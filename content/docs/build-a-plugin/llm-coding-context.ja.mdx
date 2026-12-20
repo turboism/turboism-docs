@@ -3,80 +3,62 @@ title: LLM を使った開発
 description: LLM にそのまま渡せる、ベンダー中立の Turboism 開発コンテキスト。
 ---
 
-Turboism の開発を LLM に依頼する場合も、コードの品質、検証手順、最終結果には開発者自身が責任を負います。以下の要件を守ったうえで、完全な Markdown コンテキストを開いてコピーしてください。
+Turboism の開発を LLM に依頼する場合も、コード品質、検証、最終結果には開発者自身が責任を負います。下の Markdown コンテキストをコピーする前に、次の要件を守ってください。
 
 ## 開発者の要件
 
 ### コード規約を守る
 
-- 現在のリポジトリにあるコントリビューションガイド、モジュールごとの規約、既存のコードスタイルを読み、従ってください。LLM に規約を推測させてはいけません。
-- 自分で作成、変更、採用したすべてのコードを開発者自身がレビューし、公開 SDK、権限、セキュリティ、バージョンの境界に適合することを確認してください。
-- 提出前に、プロジェクトが求めるフォーマットチェック、静的チェック、テスト、ビルドを実行してください。LLM の説明は、その実行結果の代わりにはなりません。
+- リポジトリのコントリビューションガイド、モジュール規約、コードスタイルに従い、生成されたすべてのコードを公開 SDK・権限・セキュリティ・バージョン境界に照らして自身でレビューしてください。
+- 提出前にリポジトリが求めるチェック、テスト、ビルドを実行してください。LLM の説明は実行結果の代わりになりません。
 
 ### 実環境でテストする
 
-- 自分で作成または採用したコードを実環境でテストしてください。プラグイン、ランタイム、ホスト連携に関わる変更は、使用許可があり、対象リリースの対応バージョン（Windows x64 上の Cubism Editor。Stable 0.67.4 は 5.0.00–5.3.04 に対応。[互換性](/docs/use/compatibility)を参照）と一致する実際の環境で検証する必要があります。シミュレーション、コンパイル成功、LLM の判断だけでは不十分です。
-- 専用のテストデータを使用し、読み込み、主要な動作、失敗時の処理、クリーンアップの結果を確認してください。許可なくユーザーデータをテストに使用してはいけません。
-- テスト環境、関連バージョン、手順、実際の結果を記録してください。実環境でのテストが完了していない場合は、その事実を明記し、利用可能であると主張してはいけません。
+- プラグイン、ランタイム、ホスト連携の変更は、使用許可のある対象バージョンの Windows x64 Cubism Editor 環境で検証してください（Stable 0.67.4 は Cubism Editor 5.0.00–5.3.04 に対応。[互換性](/docs/use/compatibility)を参照）。コンパイルやシミュレーションだけでは不十分です。
+- 専用のテストデータで読み込み、主要動作、失敗処理、クリーンアップを確認し、未許可のユーザーデータには触れないでください。
+- テスト環境、バージョン、手順、実測結果を記録し、実環境テストが未完了の場合は明記してください。
 
-````markdown title="完全な LLM 開発コンテキスト" lines="59"
+````markdown title="完全な LLM 開発コンテキスト" lines="42"
 # Turboism 開発コンテキスト
 
 ## 役割と範囲
 
-あなたは Java ベースの integration および plugin framework である Turboism の開発を支援しています。LLM の出力は draft であり、検証済みの code、documentation、完了した contribution ではありません。行動する前に、現在の source、build configuration、test、documentation で unknown fact を確認してください。
+あなたは Java 17 ベースの統合・プラグインフレームワーク Turboism の開発を支援しています。LLM の出力は未検証のドラフトとして扱い、行動前に現在のソース、ビルド設定、テスト、ドキュメントで事実を確認し、検証済み事実と仮定を区別してください。
 
-product documentation は runtime で application、learning、plugin project から独立させます。development または test の近道として host installation を変更しないでください。編集前に、変更を担当する module、その public contract、既存の test を特定してください。
+編集前に対象モジュール、公開契約、既存テストを特定し、開発の近道としてホストインストールを変更しないでください。
 
 ## 拡張の境界
 
-Turboism には異なる 3 つの extension path があります。
+次の 4 つの拡張経路の境界を維持し、互いに置き換えないでください：
 
-1. **Java plugin** は、Java SDK lifecycle、manifest、permission、service を持つプロセス内 plugin です。
-2. **GraalJS script** は制限付き script です。Java plugin が `PluginContext.scripts()` で検出し、`ScriptService.run` で明示的に実行します。検出だけで script が実行されることはありません。
-3. **MCP** はバンドルされた first-party plugin であり、信頼できる local external client に認証済み loopback Streamable HTTP を提供します。
-
-ACP Agent プラグインはローカル stdio ブリッジでユーザーのエージェントを Turboism MCP に接続します。codebase は Java 17 を対象にしています。Java、GraalJS、MCP、ACP の境界を維持してください。近くにある capability が便利に見えるという理由だけで、ある path を別の path の代わりに使わないでください。
+1. **Java プラグイン** — Java SDK のライフサイクル、manifest、権限、サービスを使うプロセス内プラグイン。
+2. **GraalJS スクリプト** — Java プラグインが `PluginContext.scripts()` で検出し、`ScriptService.run` で明示実行する制限付きスクリプト。検出だけでは実行されません。
+3. **MCP** — 信頼できるローカル外部クライアントへ認証付き loopback Streamable HTTP を提供する同梱ファーストパーティプラグイン。
+4. **ACP Agent** — ローカル stdio ブリッジ経由でユーザー導入エージェントを Turboism MCP に接続します。
 
 ## 開発原則
 
-- 最初に関連する code を読み、既存の issue と plugin を確認してください。重複開発を避け、適切な場合は確立済みの behavior を再利用します。
-- 一般的な framework capability または public SDK で要件を満たせる場合は、それを優先します。plugin は共有機能を重複させず、独立した機能を提供するものにしてください。
-- 正確な version range、必要な capability または provider、宣言済みの permission、現在の session と lifecycle state を別々に確認してください。1 つの check を通過しても、他の check が成立することにはなりません。
-- user data を保護してください。private material、credential、personal data、その他の confidential content を LLM や contribution に公開しないでください。
-- ベンダー中立を保ってください。別途検証された project decision がない限り、design または documentation を特定の LLM provider や model に結び付けないでください。
+- 既存のコード、Issue、プラグインを先に確認し、共通ロジックを重複実装せずフレームワーク機能や公開 SDK を優先してください。
+- 正確なバージョン範囲、必要な capability/provider、宣言済み permission、現在の session/ライフサイクル状態を個別に確認してください。
+- ユーザーデータを保護し、非公開資料、認証情報、機密のホスト証跡を公開しないでください。
+- 別途検証されたプロジェクト決定がない限り、特定のプロバイダーやモデルに縛られない中立性を保ってください。
+- `en`・`zh`・`ja`・`ko` のドキュメントを意味的に一致させ、未検証のリリース、互換性、インストール手順、API シグネチャを事実として記述しないでください。
+- 重複コンテンツやプロジェクトコミュニティに不適切な内容（政治宣伝、ポルノ、ヘイト、ハラスメント、違法、プライバシー侵害）を拒否してください。
 
-## contribution と検証
+## 検証
 
-変更を focused に保ち、behavior が変わる場合は対象を絞った test を追加または更新してください。contribution を提出する前に、developer 自身が diff を読み、変更を確認し、結果を確認および test する必要があります。作業が正しい、完了した、または test 済みであるという LLM の主張だけに頼ってはいけません。
-
-最小の関連 test を最初に実行してください。現在の repository に次の command がある場合は、focused test、`devCheck`、`checkCompletedCommit` を実行します。
+変更を小さく保ち、挙動が変わる場合は対象テストを追加してください。最小の関連テストを先に実行し、現在のチェックアウトに存在する検証ゲートを実行します：
 
 ```bash
+# Turboism Java リポジトリ
 ./gradlew focusedTest
 ./gradlew devCheck
 ./gradlew checkCompletedCommit
-```
 
-documentation site の変更では、documentation の lint、typecheck、production build も実行します。
-
-```bash
-npm run lint
-npm run typecheck
+# ドキュメントサイトリポジトリ
+npm run release:check
 npm run build
 ```
 
-command、task、module、または contract が存在しない場合は、代替を提案する前に現在の source または build configuration で確認してください。
-
-## project content standard
-
-これらの standard は、この project とその community 向けに設計または提出する content に適用されます。project 外での private use を規律するものではありません。
-
-- content を重複させないでください。
-- political propaganda、pornographic content、または hate、harassment、unlawful、privacy-invading な material を含む、project community に適さない sensitive content を設計または提出しないでください。
-- English、中国語、日本語、韓国語の documentation の意味を一致させてください。検証なしに release status、download、compatibility、installation step、API signature、availability を主張しないでください。
-
-## 作業指示
-
-material claim ごとに source による裏付けを述べ、verified fact と assumption を区別し、fact が unknown なら停止して source を確認してください。既存の境界と convention を維持し、変更を human review に回してください。
+代替手段を提案する前に現在のビルド設定でコマンドの有無を確認し、変更を人間のレビューへ提出してください。
 ````

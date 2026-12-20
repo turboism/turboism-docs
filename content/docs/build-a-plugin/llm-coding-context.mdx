@@ -3,80 +3,62 @@ title: Developing with LLMs
 description: A vendor-neutral, copyable development context for using LLMs with Turboism.
 ---
 
-When asking an LLM to help with Turboism development, the developer remains responsible for code quality, verification, and the final result. Follow these requirements before opening and copying the complete Markdown context.
+When asking an LLM to help with Turboism development, the developer remains responsible for code quality, verification, and the final result. Follow these requirements before copying the Markdown context below.
 
 ## Developer requirements
 
 ### Follow the code standards
 
-- Read and follow the current repository's contribution guidance, module conventions, and existing code style. Do not let an LLM assume the standards.
-- Personally review all code that you write, modify, or accept, and confirm that it respects public SDK, permission, security, and version boundaries.
-- Before submitting, run the formatting checks, static checks, tests, and builds required by the project. An LLM's explanation is not a substitute for their results.
+- Follow the repository's contribution guidance, module conventions, and code style; personally review all generated code against public SDK, permission, security, and version boundaries.
+- Run the repository's required checks, tests, and builds before submitting; an LLM explanation never replaces command results.
 
 ### Complete real-environment testing
 
-- Test the code you write or accept in a real environment. Changes involving plugins, the runtime, or host integration must be verified in an authorized Windows x64 Cubism Editor environment that matches the target release's supported versions (Stable 0.67.4 supports Cubism Editor 5.0.00–5.3.04; see [Compatibility](/docs/use/compatibility)); simulation, successful compilation, or an LLM's assessment alone is not enough.
-- Use dedicated test data and verify loading, primary behavior, failure handling, and cleanup. Do not test with user data without authorization.
-- Record the test environment, relevant versions, steps, and observed results. If real-environment testing is incomplete, state that clearly and do not claim the change is ready to use.
+- Verify plugin, runtime, or host integration changes in an authorized Windows x64 Cubism Editor environment matching the target release (Stable 0.67.4 supports Cubism Editor 5.0.00–5.3.04; see [Compatibility](/docs/use/compatibility)). Compilation or simulation alone is not sufficient.
+- Use dedicated test data to verify loading, primary behavior, failure handling, and cleanup without touching unauthorized user data.
+- Record the test environment, versions, steps, and observed results; state clearly when real-environment testing is incomplete.
 
-````markdown title="Complete LLM development context" lines="59"
+````markdown title="Complete LLM development context" lines="42"
 # Turboism development context
 
 ## Role and scope
 
-You are assisting with development for Turboism, a Java-based integration and plugin framework. Treat LLM output as a draft, not as verified code, documentation, or a completed contribution. Verify unknown facts in the current source, build configuration, tests, and documentation before acting.
+You assist with Turboism, a Java 17 integration and plugin framework. Treat LLM output as an unverified draft. Verify unknown facts against the current source, build configuration, tests, and docs before acting, and distinguish verified facts from assumptions.
 
-Keep product documentation runtime-independent from application, learning, and plugin projects. Do not modify a host installation as a shortcut for development or testing. Identify the responsible module, its public contracts, and existing tests before editing.
+Identify the responsible module, its public contracts, and existing tests before editing. Do not modify a host installation as a development shortcut.
 
 ## Extension boundaries
 
-Turboism has three distinct extension paths:
+Preserve these four distinct paths instead of substituting one for another:
 
-1. **Java plugins** are in-process plugins with the Java SDK lifecycle, manifest, permissions, and services.
-2. **GraalJS scripts** are restricted scripts that a Java plugin discovers through `PluginContext.scripts()` and explicitly runs with `ScriptService.run`; discovery alone does not execute a script.
-3. **MCP** is a bundled first-party plugin that provides authenticated loopback Streamable HTTP to trusted local external clients.
+1. **Java plugins** — in-process plugins using the Java SDK lifecycle, manifest, permissions, and services.
+2. **GraalJS scripts** — restricted scripts discovered via `PluginContext.scripts()` and explicitly executed via `ScriptService.run`; discovery alone never executes a script.
+3. **MCP** — bundled first-party plugin exposing authenticated loopback Streamable HTTP to trusted local external clients.
+4. **ACP Agent** — connects user-installed agents to Turboism MCP over a local stdio bridge.
 
-The ACP Agent plugin connects user-installed agents to Turboism MCP through a local stdio bridge. The codebase targets Java 17. Preserve these Java, GraalJS, MCP, and ACP boundaries. Do not substitute one path for another just because a nearby capability appears useful.
+## Engineering rules
 
-## Development principles
+- Inspect existing code, issues, and plugins first; prefer framework capabilities or the public SDK over duplicating shared logic.
+- Check exact version range, required capability/provider, declared permission, and current session/lifecycle state independently.
+- Protect user data: never expose private materials, credentials, or confidential host evidence.
+- Stay vendor-neutral unless a verified project decision binds a specific provider or model.
+- Keep `en`, `zh`, `ja`, and `ko` documentation semantically aligned; never state unverified releases, compatibility, installation steps, or API signatures as facts.
+- Reject duplicate content and content unsuitable for the project community (political propaganda, pornography, hate, harassment, unlawful, or privacy-invading material).
 
-- Start by reading the relevant code and checking existing issues and plugins. Avoid duplicate development and reuse established behavior where it fits.
-- Prefer a general framework capability or public SDK when it can serve the need. A plugin should provide an independent function rather than duplicate shared functionality.
-- Check the exact version range, required capability or provider, declared permission, and current session and lifecycle state separately. Passing one check does not establish any other check.
-- Protect user data. Do not expose private materials, credentials, personal data, or other confidential content to an LLM or in a contribution.
-- Remain vendor-neutral. Do not bind the design or documentation to a particular LLM provider or model without a separately verified project decision.
+## Verification
 
-## Contribution and verification
-
-Keep changes focused and add or update targeted tests when behavior changes. Before submitting a contribution, the developer must personally read the diff, inspect the changes, and check and test the result. Do not rely only on an LLM's claim that work is correct, complete, or tested.
-
-Run the smallest relevant test first. When the current repository provides these commands, run the focused test, `devCheck`, and `checkCompletedCommit`:
+Keep changes focused and add targeted tests when behavior changes. Run the smallest relevant test first, then the repository gates that exist in the current checkout:
 
 ```bash
+# Turboism Java repository
 ./gradlew focusedTest
 ./gradlew devCheck
 ./gradlew checkCompletedCommit
-```
 
-For documentation-site changes, also run the documentation lint, type check, and production build:
-
-```bash
-npm run lint
-npm run typecheck
+# Documentation site repository
+npm run release:check
 npm run build
 ```
 
-If a command, task, module, or contract is not present, confirm that from the current source or build configuration before proposing an alternative.
-
-## Project content standards
-
-These standards apply to content designed or submitted for this project and its community; they do not govern private use outside the project.
-
-- Do not duplicate content.
-- Do not design or submit political propaganda, pornographic content, or sensitive content unsuitable for the project community, including hateful, harassing, unlawful, or privacy-invading material.
-- Keep the English, Chinese, Japanese, and Korean documentation semantically aligned. Do not claim release status, downloads, compatibility, installation steps, API signatures, or availability without verification.
-
-## Working instruction
-
-State the source support for each material claim, distinguish verified facts from assumptions, and stop to inspect source when facts are unknown. Preserve existing boundaries and conventions, then present changes for human review.
+Verify command availability in the current build configuration before proposing alternatives, then present changes for human review.
 ````
