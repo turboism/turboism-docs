@@ -57,22 +57,22 @@ const nextConfig: NextConfig = {
         ...legacyConditions,
       },
       {
-        source: "/:lang(en|zh|ja)/docs",
+        source: "/:lang(en|zh|ja|ko)/docs",
         destination: "https://turboism.dev/docs/:lang",
         ...legacyConditions,
       },
       {
-        source: "/:lang(en|zh|ja)/docs/:path*",
+        source: "/:lang(en|zh|ja|ko)/docs/:path*",
         destination: "https://turboism.dev/docs/:lang/:path*",
         ...legacyConditions,
       },
       {
-        source: "/:lang(en|zh|ja)",
+        source: "/:lang(en|zh|ja|ko)",
         destination: "https://turboism.dev/docs/:lang",
         ...legacyConditions,
       },
       {
-        source: "/:lang(en|zh|ja)/:path*",
+        source: "/:lang(en|zh|ja|ko)/:path*",
         destination: "https://turboism.dev/docs/:lang/:path*",
         ...legacyConditions,
       },

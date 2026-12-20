@@ -11,40 +11,212 @@ import {
 } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const args = process.argv.slice(2);
-let sourceArgument;
-let sync = false;
-let interactive = false;
-let approvedPublicSurface = false;
-let approvedPreviewSurface = false;
-let approvedKnownExceptions = false;
-let expectedVersion;
+const EXACT_FILE_PREFIX = "(?:^|\\/)";
+const WILDCARD_PATTERN_TOKEN = /(\.\*|\.\+|\[\^|\||\?|\*|\+|\{|\})/;
 
-for (const argument of args) {
-  if (argument === "--sync") {
-    sync = true;
-  } else if (argument === "--interactive") {
-    interactive = true;
-    sync = true;
-  } else if (argument === "--approved-public-surface") {
-    approvedPublicSurface = true;
-  } else if (argument === "--approved-preview-surface") {
-    approvedPreviewSurface = true;
-  } else if (argument === "--approved-known-exceptions") {
-    approvedKnownExceptions = true;
-  } else if (argument.startsWith("--expected-version=")) {
-    expectedVersion = argument.slice("--expected-version=".length).trim();
-  } else if (argument.startsWith("--")) {
-    throw new Error(`Unknown option: ${argument}`);
-  } else if (sourceArgument === undefined) {
-    sourceArgument = argument;
+export const SYNC_USAGE = [
+  "Usage: node scripts/sync-sdk-api.mjs [source-dir] [options]",
+  "",
+  "Options:",
+  "  --sync                       Sync reviewed Javadoc into public/api/sdk/.",
+  "  --interactive                Prompt interactively before syncing.",
+  "  --expected-version=<semver>  Require exact Turboism SDK version.",
+  "  --approved-public-surface    Approve publishing the reviewed public API.",
+  "  --approved-preview-surface   Approve publishing files with Preview API text.",
+  "  --approved-known-exceptions  Release exact blockers listed in KNOWN_EXCEPTIONS.",
+  "  -h, --help                   Show this usage summary.",
+].join("\n");
+
+/** Parses CLI flags for SDK Javadoc generation and synchronization. */
+export function parseSyncArgs(argv) {
+  const options = {
+    sourceArgument: undefined,
+    sync: false,
+    interactive: false,
+    approvedPublicSurface: false,
+    approvedPreviewSurface: false,
+    approvedKnownExceptions: false,
+    expectedVersion: undefined,
+    help: false,
+  };
+
+  for (const argument of argv) {
+    if (argument === "--help" || argument === "-h") {
+      options.help = true;
+    } else if (argument === "--sync") {
+      options.sync = true;
+    } else if (argument === "--interactive") {
+      options.interactive = true;
+      options.sync = true;
+    } else if (argument === "--approved-public-surface") {
+      options.approvedPublicSurface = true;
+    } else if (argument === "--approved-preview-surface") {
+      options.approvedPreviewSurface = true;
+    } else if (argument === "--approved-known-exceptions") {
+      options.approvedKnownExceptions = true;
+    } else if (argument.startsWith("--expected-version=")) {
+      const value = argument.slice("--expected-version=".length).trim();
+      if (!value) {
+        throw new Error("--expected-version requires a non-empty value.");
+      }
+      options.expectedVersion = value;
+    } else if (argument.startsWith("--")) {
+      throw new Error(`Unknown option: ${argument}`);
+    } else if (options.sourceArgument === undefined) {
+      options.sourceArgument = argument;
+    } else {
+      throw new Error(`Unexpected argument: ${argument}`);
+    }
+  }
+
+  return options;
+}
+
+/** Ensures a known-exception file matcher pins one exact path without wildcards. */
+export function isExactFilePattern(pattern) {
+  if (!(pattern instanceof RegExp)) return false;
+  const source = pattern.source;
+  if (!source.endsWith("$")) return false;
+  let body = source.slice(0, -1);
+  if (body.startsWith(EXACT_FILE_PREFIX)) {
+    body = body.slice(EXACT_FILE_PREFIX.length);
+  } else if (body.startsWith("^")) {
+    body = body.slice(1);
   } else {
-    throw new Error(`Unexpected argument: ${argument}`);
+    return false;
+  }
+  const unescaped = body.replaceAll("\\.", ".").replaceAll("\\/", "/");
+  if (!unescaped.endsWith(".html") || unescaped.length === 0) return false;
+  return !WILDCARD_PATTERN_TOKEN.test(body.replaceAll("\\.", "").replaceAll("\\/", ""));
+}
+
+/** Splits blockers into exact reviewed exceptions and hard publication failures. */
+export function classifyBlockers(blockers, exceptions = KNOWN_EXCEPTIONS) {
+  const heldBackBlockers = [];
+  const failingBlockers = [];
+  for (const blocker of new Set(blockers)) {
+    const [label, ...rest] = blocker.split(": ");
+    const subject = rest.join(": ");
+    const exception = exceptions.find(
+      (candidate) => candidate.label === label && candidate.file.test(subject),
+    );
+    if (exception) heldBackBlockers.push({ blocker, exception });
+    else failingBlockers.push(blocker);
+  }
+  return { heldBackBlockers, failingBlockers };
+}
+
+/** Enforces publication blockers and explicit approval flags before syncing. */
+export function validateSyncApprovals({
+  sync,
+  interactive,
+  approvedPublicSurface,
+  approvedPreviewSurface,
+  approvedKnownExceptions,
+  previewFileCount,
+  heldBackBlockers,
+  failingBlockers,
+}) {
+  if (failingBlockers.length > 0) {
+    throw new Error(
+      `Generated SDK Javadoc failed publication checks:\n${failingBlockers
+        .map((match) => `- ${match}`)
+        .join("\n")}`,
+    );
+  }
+  if (heldBackBlockers.length > 0 && !approvedKnownExceptions) {
+    throw new Error(
+      `Generated SDK Javadoc contains ${heldBackBlockers.length} reviewed publication exception(s). ` +
+        "Review each one against the recorded reason and pass --approved-known-exceptions to sync:\n" +
+        heldBackBlockers
+          .map(
+            ({ blocker, exception }) =>
+              `- [${exception.id}] ${blocker}\n  reason: ${exception.reason}`,
+          )
+          .join("\n"),
+    );
+  }
+  if (sync && !interactive && !approvedPublicSurface) {
+    throw new Error(
+      "--sync requires --approved-public-surface after reviewing the generated public API.",
+    );
+  }
+  if (sync && !interactive && previewFileCount > 0 && !approvedPreviewSurface) {
+    throw new Error(
+      "Generated SDK Javadoc contains Preview API language. Review it and pass --approved-preview-surface to sync.",
+    );
   }
 }
+
+export const BLOCKED_CONTENT_RULES = [
+  ["snapshot version", /\b[0-9.]+-SNAPSHOT\b/i],
+  ["local workspace path", /(?:^|[\s"'(=])\/workspace\//m],
+  ["local home path", /(?:^|[\s"'(=])\/home\//m],
+  ["PreviewApi", /\bPreviewApi\b/],
+  ["private Cubism reference", /\bcubism-ref\//],
+  ["private research material", /\bresearch\//],
+  ["private evidence material", /\b(?:host-)?evidence\//],
+  ["host runtime logs", /\bruntime\/logs\//],
+  ["private SDK review script", /\bsdk_api_tiers_trust\.py\b/],
+  [
+    "private Cubism availability script",
+    /\bgenerate_cubism_editor_api_availability\.py\b/,
+  ],
+  [
+    "internal contract published as API",
+    /\bInternal contract helpers\b/i,
+  ],
+  [
+    "type excluded from the stable plugin API",
+    /\bNot part of the stable plugin API surface\b/i,
+  ],
+];
+
+/**
+ * Reviewed scope exceptions that may be published only with
+ * "--approved-known-exceptions". Each entry names one exact blocker for one exact
+ * file so wider patterns never silently absorb future findings.
+ */
+export const KNOWN_EXCEPTIONS = [
+  {
+    id: "active-read-projections-not-contractual",
+    label: "internal contract published as API",
+    file: /(?:^|\/)dev\/turboism\/sdk\/cubism\/ActiveReadProjections\.html$/,
+    reason:
+      "ActiveReadProjections is compiled as a public SDK class because CubismFacade " +
+      "and CubismReadCapabilityService default methods share its helpers. The class " +
+      "Javadoc marks it as not part of the stable plugin API surface, so publishing " +
+      "its page documents existing bytecode rather than adding a contract. The type " +
+      "must stay listed as non-contractual in reference/generated-api and in the " +
+      "SDK API guide for as long as it remains public.",
+  },
+  {
+    id: "active-read-projections-not-contractual",
+    label: "type excluded from the stable plugin API",
+    file: /(?:^|\/)dev\/turboism\/sdk\/cubism\/ActiveReadProjections\.html$/,
+    reason: "Same reviewed exception as the internal-contract blocker for this one file.",
+  },
+];
+
+async function runCli(argv) {
+  const parsed = parseSyncArgs(argv);
+  if (parsed.help) {
+    console.log(SYNC_USAGE);
+    return;
+  }
+
+  let {
+    sourceArgument,
+    sync,
+    interactive,
+    approvedPublicSurface,
+    approvedPreviewSurface,
+    approvedKnownExceptions,
+    expectedVersion,
+  } = parsed;
 
 const conventionalSourceCandidates = [];
 let currentDirectory = docsRoot;
@@ -150,56 +322,8 @@ if (!index.includes(`sdk ${expectedVersion} API`)) {
 }
 
 const textExtensions = new Set([".css", ".html", ".js", ".json", ".txt"]);
-const blockedContent = [
-  ["snapshot version", /\b[0-9.]+-SNAPSHOT\b/i],
-  ["local workspace path", /(?:^|[\s"'(=])\/workspace\//m],
-  ["local home path", /(?:^|[\s"'(=])\/home\//m],
-  ["PreviewApi", /\bPreviewApi\b/],
-  ["private Cubism reference", /\bcubism-ref\//],
-  ["private research material", /\bresearch\//],
-  ["private evidence material", /\b(?:host-)?evidence\//],
-  ["host runtime logs", /\bruntime\/logs\//],
-  ["private SDK review script", /\bsdk_api_tiers_trust\.py\b/],
-  [
-    "private Cubism availability script",
-    /\bgenerate_cubism_editor_api_availability\.py\b/,
-  ],
-  [
-    "internal contract published as API",
-    /\bInternal contract helpers\b/i,
-  ],
-  [
-    "type excluded from the stable plugin API",
-    /\bNot part of the stable plugin API surface\b/i,
-  ],
-];
-
-/**
- * Reviewed scope exceptions that may be published only with
- * "--approved-known-exceptions". Each entry names one exact blocker for one exact
- * file: a wider pattern would silently absorb future findings. Anything that does
- * not match an entry here still fails the run.
- */
-const knownExceptions = [
-  {
-    id: "active-read-projections-not-contractual",
-    label: "internal contract published as API",
-    file: /(?:^|\/)dev\/turboism\/sdk\/cubism\/ActiveReadProjections\.html$/,
-    reason:
-      "ActiveReadProjections is compiled as a public SDK class because CubismFacade "+
-      "and CubismReadCapabilityService default methods share its helpers. The class "+
-      "Javadoc marks it as not part of the stable plugin API surface, so publishing "+
-      "its page documents existing bytecode rather than adding a contract. The type "+
-      "must stay listed as non-contractual in reference/generated-api and in the "+
-      "SDK API guide for as long as it remains public.",
-  },
-  {
-    id: "active-read-projections-not-contractual",
-    label: "type excluded from the stable plugin API",
-    file: /(?:^|\/)dev\/turboism\/sdk\/cubism\/ActiveReadProjections\.html$/,
-    reason: "Same reviewed exception as the internal-contract blocker for this one file.",
-  },
-];
+const blockedContent = BLOCKED_CONTENT_RULES;
+const knownExceptions = KNOWN_EXCEPTIONS;
 
 /**
  * Repairs the one known JDK Javadoc generator defect instead of publishing it.
@@ -353,44 +477,26 @@ for (const htmlFile of htmlFiles) {
   }
 }
 
-// Classify every blocker. A blocker whose exact file and exact label match a
-// reviewed entry is held back and must be approved explicitly; everything else
-// fails immediately, so the exception list cannot widen silently.
-const heldBackBlockers = [];
-const failingBlockers = [];
-for (const blocker of new Set([
-  ...blockedMatches,
-  ...brokenLinks.map((link) => `broken local link: ${link}`),
-])) {
-  const [label, ...rest] = blocker.split(": ");
-  const subject = rest.join(": ");
-  const exception = knownExceptions.find(
-    (candidate) => candidate.label === label && candidate.file.test(subject),
-  );
-  if (exception) heldBackBlockers.push({ blocker, exception });
-  else failingBlockers.push(blocker);
-}
+const { heldBackBlockers, failingBlockers } = classifyBlockers(
+  [
+    ...blockedMatches,
+    ...brokenLinks.map((link) => `broken local link: ${link}`),
+  ],
+  knownExceptions,
+);
 
-if (failingBlockers.length > 0) {
-  throw new Error(
-    `Generated SDK Javadoc failed publication checks:\n${failingBlockers
-      .map((match) => `- ${match}`)
-      .join("\n")}`,
-  );
-}
+validateSyncApprovals({
+  sync,
+  interactive,
+  approvedPublicSurface,
+  approvedPreviewSurface,
+  approvedKnownExceptions,
+  previewFileCount: previewFiles.size,
+  heldBackBlockers,
+  failingBlockers,
+});
+
 if (heldBackBlockers.length > 0) {
-  if (!approvedKnownExceptions) {
-    throw new Error(
-      `Generated SDK Javadoc contains ${heldBackBlockers.length} reviewed publication exception(s). `+
-        "Review each one against the recorded reason and pass --approved-known-exceptions to sync:\n" +
-        heldBackBlockers
-          .map(
-            ({ blocker, exception }) =>
-              `- [${exception.id}] ${blocker}\n  reason: ${exception.reason}`,
-          )
-          .join("\n"),
-    );
-  }
   console.log(
     `Reviewed publication exceptions accepted: ${heldBackBlockers.length}`,
   );
@@ -466,3 +572,11 @@ if (!outputIndex.includes(`sdk ${expectedVersion} API`)) {
 }
 
 console.log(`SDK Javadoc synced to ${output}`);
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+) {
+  await runCli(process.argv.slice(2));
+}
