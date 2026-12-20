@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import {
+  checkContentLinks,
+  checkContentStructureParity,
   checkKnownExceptionsDocumented,
   checkLocaleParity,
   checkRepoConfigInvariants,
@@ -29,7 +31,10 @@ function writeFixtureFile(root, relPath, content) {
 }
 
 test("repository passes all live documentation, runtime, exception, and config invariants", () => {
-  assert.deepEqual(checkLocaleParity(path.join(REPO_ROOT, "content", "docs")), []);
+  const contentRoot = path.join(REPO_ROOT, "content", "docs");
+  assert.deepEqual(checkLocaleParity(contentRoot), []);
+  assert.deepEqual(checkContentLinks(REPO_ROOT, contentRoot), []);
+  assert.deepEqual(checkContentStructureParity(contentRoot), []);
   assert.deepEqual(checkRuntimeIndependence(REPO_ROOT), []);
   assert.deepEqual(checkKnownExceptionsDocumented(REPO_ROOT, KNOWN_EXCEPTIONS), []);
   assert.deepEqual(checkRepoConfigInvariants(REPO_ROOT), []);
@@ -152,5 +157,62 @@ test("checkRepoConfigInvariants catches missing style scripts, vercel git deploy
     assert.ok(errors.some((msg) => msg.includes("deploymentEnabled")));
     assert.ok(errors.some((msg) => msg.includes(".vercel")));
     assert.ok(errors.some((msg) => msg.includes('missing locale "ko"')));
+  });
+});
+
+test("checkContentLinks accepts valid routes/SDK links and flags broken or retired hosts", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs");
+    writeFixtureFile(dir, "public/api/sdk/index.html", "<html></html>");
+    writeFixtureFile(
+      contentRoot,
+      "guide.mdx",
+      "---\ntitle: Guide\ndescription: Guide\n---\n[Other](./other) [SDK](/sdk/index.html)\n",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "other.mdx",
+      "---\ntitle: Other\ndescription: Other\n---\n[Guide](/docs/guide)\n",
+    );
+    assert.deepEqual(checkContentLinks(dir, contentRoot), []);
+
+    writeFixtureFile(
+      contentRoot,
+      "broken.mdx",
+      "---\ntitle: Broken\ndescription: Broken\n---\n[Missing](/docs/does-not-exist) [Old](https://chat.turboism.dev/help) [SDK](/sdk/missing.html)\n",
+    );
+    const errors = checkContentLinks(dir, contentRoot);
+    assert.ok(errors.some((msg) => msg.includes("Broken internal docs link")));
+    assert.ok(errors.some((msg) => msg.includes("Legacy or retired host URL")));
+    assert.ok(errors.some((msg) => msg.includes("Broken SDK link")));
+  });
+});
+
+test("checkContentStructureParity catches missing headings, version drift, wrong lines attr, and untranslated markdown", () => {
+  withTempDir((dir) => {
+    const base =
+      '---\ntitle: Sample\ndescription: Sample\n---\n## A\nVersion 0.67.4\n## B\n````markdown title="Ctx" lines="2"\n# H\nBody\n````\n';
+    writeFixtureFile(dir, "sample.mdx", base);
+    writeFixtureFile(
+      dir,
+      "sample.zh.mdx",
+      '---\ntitle: 示例\ndescription: 示例\n---\n## A\n版本 0.67.4\n## B\n````markdown title="上下文" lines="2"\n# 标题\n正文\n````\n',
+    );
+    writeFixtureFile(
+      dir,
+      "sample.ja.mdx",
+      '---\ntitle: 例\ndescription: 例\n---\n## A\n0.67.2\n````markdown title="文脈" lines="9"\n# 見出し\n本文\n````\n',
+    );
+    writeFixtureFile(
+      dir,
+      "sample.ko.mdx",
+      '---\ntitle: 예\ndescription: 예\n---\n## A\n0.67.4\n## B\n````markdown title="Ctx" lines="2"\n# English only\nUntranslated\n````\n',
+    );
+
+    const errors = checkContentStructureParity(dir);
+    assert.ok(errors.some((msg) => msg.includes("Heading count mismatch") && msg.includes("sample.ja.mdx")));
+    assert.ok(errors.some((msg) => msg.includes("Version literal mismatch") && msg.includes("sample.ja.mdx")));
+    assert.ok(errors.some((msg) => msg.includes('Mismatched lines="9"') && msg.includes("sample.ja.mdx")));
+    assert.ok(errors.some((msg) => msg.includes("Untranslated markdown code block") && msg.includes("sample.ko.mdx")));
   });
 });

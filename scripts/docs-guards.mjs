@@ -29,6 +29,19 @@ const JS_IMPORT_SPECIFIER =
   /(?:import\s+(?:[\s\S]*?\s+from\s+)?|export\s+[\s\S]*?\s+from\s+|require\s*\(\s*|import\s*\(\s*)["']([^"']+)["']/g;
 const CSS_IMPORT_SPECIFIER = /@import\s+(?:url\(\s*)?["']([^"']+)["']/g;
 const REMOTE_URL_PATTERN = /^https?:\/\//i;
+const FRONTMATTER_BLOCK = /^---\n([\s\S]*?)\n---/;
+const FRONTMATTER_TITLE = /^title:\s*\S/m;
+const FRONTMATTER_DESCRIPTION = /^description:\s*\S/m;
+const FENCED_CODE_BLOCK = /^(`{3,})[^\n]*\n[\s\S]*?^\1$/gm;
+const MARKDOWN_CODE_BLOCK = /^(`{3,})markdown[^\n]*\n([\s\S]*?)^\1$/gm;
+const HEADING_LINE = /^#{2,4}\s/gm;
+const CJK_OR_HANGUL = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+const MARKDOWN_LINK = /\[[^\]]*\]\(([^)]+)\)/g;
+const EXTERNAL_OR_FRAGMENT_LINK = /^(?:https?:|mailto:|#)/i;
+const LEGACY_OR_RETIRED_HOST = /https?:\/\/(?:docs|chat)\.turboism\.dev\b/i;
+const VERSION_LITERAL = /\b(?:0\.\d+\.\d+(?:-[a-z0-9.]+)?|5\.\d+\.\d+)\b/gi;
+const FENCE_LINES_ATTR = /^(`{3,}).*\blines="(\d+)"/;
+const PUBLIC_SDK_DIR = join("public", "api", "sdk");
 
 function walkFiles(rootDir) {
   if (!existsSync(rootDir)) return [];
@@ -290,6 +303,176 @@ export function checkRepoConfigInvariants(
         if (!configured.has(locale)) {
           errors.push(`next.config.ts legacy redirect "${match[0]}" is missing locale "${locale}"`);
         }
+      }
+    }
+  }
+
+  return errors;
+}
+
+function stripFencedCodeBlocks(source) {
+  return source.replace(FENCED_CODE_BLOCK, "");
+}
+
+function extractRouteSlugs(contentRoot, requiredLocales) {
+  const localeAlternation = requiredLocales.join("|");
+  const localizedPattern = new RegExp(`\\.(${localeAlternation})\\.mdx$`);
+  const slugs = new Set();
+  for (const filePath of walkFiles(contentRoot)) {
+    if (!filePath.endsWith(".mdx") || localizedPattern.test(filePath)) continue;
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/").replace(/\.mdx$/, "");
+    slugs.add(rel === "index" ? "" : rel.replace(/\/index$/, ""));
+  }
+  return slugs;
+}
+
+/** Verifies internal docs links, SDK links, and absence of retired host URLs. */
+export function checkContentLinks(
+  repoRoot,
+  contentRoot,
+  requiredLocales = DEFAULT_REQUIRED_LOCALES,
+) {
+  const errors = [];
+  const routeSlugs = extractRouteSlugs(contentRoot, requiredLocales);
+  const sdkRoot = join(repoRoot, PUBLIC_SDK_DIR);
+
+  for (const filePath of walkFiles(contentRoot)) {
+    if (!filePath.endsWith(".mdx")) continue;
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    const raw = readFileSync(filePath, "utf8");
+    const body = stripFencedCodeBlocks(raw);
+
+    if (LEGACY_OR_RETIRED_HOST.test(raw)) {
+      errors.push(`Legacy or retired host URL found in ${rel}`);
+    }
+
+    for (const match of body.matchAll(MARKDOWN_LINK)) {
+      const href = match[1].trim();
+      if (EXTERNAL_OR_FRAGMENT_LINK.test(href)) continue;
+      const clean = href.split("#")[0].split("?")[0];
+      if (!clean) continue;
+
+      if (clean.startsWith("/docs/sdk") || clean.startsWith("/sdk")) {
+        const sub = clean.replace(/^\/(?:docs\/)?sdk\/?/, "") || "index.html";
+        if (existsSync(sdkRoot) && !existsSync(join(sdkRoot, sub))) {
+          errors.push(`Broken SDK link in ${rel}: ${href}`);
+        }
+        continue;
+      }
+
+      if (clean.startsWith("/docs")) {
+        const slug = clean
+          .replace(/^\/docs(?:\/(?:en|zh|ja|ko))?\/?/, "")
+          .replace(/\/+$/, "");
+        if (slug && !routeSlugs.has(slug)) {
+          errors.push(`Broken internal docs link in ${rel}: ${href}`);
+        }
+        continue;
+      }
+
+      if (clean.startsWith("/")) continue;
+
+      const resolved = join(dirname(rel), clean)
+        .replaceAll("\\", "/")
+        .replace(/\.mdx$/, "")
+        .replace(/\/index$/, "");
+      if (!routeSlugs.has(resolved)) {
+        errors.push(`Broken relative docs link in ${rel}: ${href}`);
+      }
+    }
+  }
+
+  return errors;
+}
+
+function countHeadings(source) {
+  const body = stripFencedCodeBlocks(source).replace(FRONTMATTER_BLOCK, "");
+  return (body.match(HEADING_LINE) ?? []).length;
+}
+
+function countFencedBlocks(source) {
+  return (source.match(FENCED_CODE_BLOCK) ?? []).length;
+}
+
+function extractVersionSet(source) {
+  return [...new Set([...source.matchAll(VERSION_LITERAL)].map((match) => match[0]))].sort();
+}
+
+/** Verifies frontmatter, heading/code parity, lines attributes, and localized markdown blocks. */
+export function checkContentStructureParity(
+  contentRoot,
+  requiredLocales = DEFAULT_REQUIRED_LOCALES,
+) {
+  const errors = [];
+  const localeAlternation = requiredLocales.join("|");
+  const localizedPattern = new RegExp(`\\.(${localeAlternation})\\.mdx$`);
+  const allMdx = walkFiles(contentRoot).filter((filePath) => filePath.endsWith(".mdx"));
+
+  for (const filePath of allMdx) {
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    const raw = readFileSync(filePath, "utf8");
+
+    const frontmatter = raw.match(FRONTMATTER_BLOCK);
+    if (
+      !frontmatter ||
+      !FRONTMATTER_TITLE.test(frontmatter[1]) ||
+      !FRONTMATTER_DESCRIPTION.test(frontmatter[1])
+    ) {
+      errors.push(`Missing title or description frontmatter in ${rel}`);
+    }
+
+    const lines = raw.split("\n");
+    for (let index = 0; index < lines.length; index++) {
+      const match = lines[index].match(FENCE_LINES_ATTR);
+      if (!match) continue;
+      const fence = match[1];
+      const declared = Number(match[2]);
+      let end = index + 1;
+      while (end < lines.length && lines[end].trim() !== fence) end++;
+      const actual = end - index - 1;
+      if (actual !== declared) {
+        errors.push(`Mismatched lines="${declared}" (actual ${actual}) in ${rel}:${index + 1}`);
+      }
+    }
+
+    if (localizedPattern.test(filePath)) {
+      for (const match of raw.matchAll(MARKDOWN_CODE_BLOCK)) {
+        if (!CJK_OR_HANGUL.test(match[2])) {
+          errors.push(`Untranslated markdown code block in ${rel}`);
+        }
+      }
+      continue;
+    }
+
+    const enHeadings = countHeadings(raw);
+    const enFences = countFencedBlocks(raw);
+    const enVersions = extractVersionSet(raw);
+
+    for (const locale of requiredLocales) {
+      const localizedPath = filePath.replace(/\.mdx$/, `.${locale}.mdx`);
+      if (!existsSync(localizedPath)) continue;
+      const locRel = relative(contentRoot, localizedPath).replaceAll("\\", "/");
+      const locRaw = readFileSync(localizedPath, "utf8");
+
+      const locHeadings = countHeadings(locRaw);
+      if (locHeadings !== enHeadings) {
+        errors.push(
+          `Heading count mismatch in ${locRel} (${locHeadings}) vs ${rel} (${enHeadings})`,
+        );
+      }
+
+      const locFences = countFencedBlocks(locRaw);
+      if (locFences !== enFences) {
+        errors.push(
+          `Fenced code block count mismatch in ${locRel} (${locFences}) vs ${rel} (${enFences})`,
+        );
+      }
+
+      const locVersions = extractVersionSet(locRaw);
+      if (JSON.stringify(locVersions) !== JSON.stringify(enVersions)) {
+        errors.push(
+          `Version literal mismatch in ${locRel} (${locVersions.join(", ")}) vs ${rel} (${enVersions.join(", ")})`,
+        );
       }
     }
   }
