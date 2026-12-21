@@ -21,6 +21,6 @@ endpoint、secret、利用可能な operation、client compatibility は capabil
 
 ## 拡張パスを分けて考える
 
-外部 client が制御された local connection を必要とする場合に MCP を使用します。プロセス内の SDK lifecycle と service には Java plugin を使用します。[GraalJS スクリプト](./graaljs-scripts)は、Java caller が `PluginContext.scripts()` と `ScriptService.run` を通じて制限付き script を明示的に実行する場合にのみ使用します。
+外部 client が制御された local connection を必要とする場合に MCP を使用します。プロセス内の SDK lifecycle と service には Java plugin を使用します。プロセス外 Python 3.10+ プラグインや `PluginContext.scripts()` と `ScriptService.run` で明示実行するスクリプトには [Python SDK とプラグイン](./python-sdk) を使用してください。
 
 ACP はファーストパーティーの ACP Agent プラグインが提供します。ユーザーがインストールした ACP 対応エージェントを起動し、ローカル stdio ブリッジで Turboism MCP に接続します。Java プラグイン API とは別で、廃止された fx ランタイムには依存しません。

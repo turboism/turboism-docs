@@ -1,0 +1,96 @@
+---
+title: Python SDK とプラグイン
+description: プロセス外 Python SDK でフルライフサイクル Python プラグインと明示実行スクリプトを構築する。
+---
+
+Turboism は廃止された GraalJS（`:graal-host`）スクリプトエンジンを、プロセス外 Python 3.10+ ランタイムおよび `:sdk` バイトコードから直接生成される `.pyi` 型スタブ付き `turboism-sdk` パッケージに置き換えました。Python プラグインとスクリプトは管理された CPython ワーカープロセス内で実行され、権限検証および EDT マーシャリング済みのバイナリ IPC ゲートウェイ経由でホストと通信します。
+
+任意の **Managed GraalVM** JVM ホストランタイム（`ManagedGraalRuntimeService`）は別系統であり、GraalJS の廃止には影響されません。
+
+## Python ランタイムの検出順序
+
+Turboism は次の順序で CPython 3.10+ インタープリタを解決します（`PythonHostConfiguration`）：
+
+1. 明示的な `-Dturboism.python.executable` システムプロパティ
+2. `<turboism.home>/python/runtime/` 配下の管理ポータブル CPython（`uv` が用意）
+3. `TURBOISM_PYTHON_EXECUTABLE` 環境変数
+4. システム `PATH` 上の `python3` / `python`（Python 3.10+）
+
+`-Dturboism.python.enabled` でホストを切り替え（インタープリタ検出時は既定で有効）、`-Dturboism.python.startupTimeoutMillis` で起動ハンドシェイクのタイムアウトを変更できます（既定 `15000` ms、`250`–`60000` ms にクランプ）。`<turboism.home>/python` 内のシンボリックリンクおよび Windows リパースポイントは fail-closed で拒否されます。
+
+## フルライフサイクル Python プラグイン
+
+`<turboism.home>/plugins/<plugin-dir>/` 配下に、`schemaVersion` が `2`、`language` が `"py"` または `"python"` の `plugin.json` を配置します。
+
+```json
+{
+  "schemaVersion": 2,
+  "id": "dev.example.py.hello",
+  "name": "Hello Python Plugin",
+  "version": "0.1.0",
+  "language": "py",
+  "entry": "main.py:HelloPlugin",
+  "turboismApi": "[0.70.0,1.0.0)",
+  "permissions": [],
+  "hotReload": false
+}
+```
+
+### `plugin.json` のサポートフィールド
+
+- 必須：`schemaVersion`（`2`）、`id`（最大 128 文字）、`name`（最大 256 文字）、`version`（最大 128 文字）、`language`（`"py"` または `"python"`）、`entry`（相対パス、任意で `:SymbolName` によりクラスやターゲットを指定）。
+- 任意：`description`、`turboismApi`（既定 `[0.70.0,1.0.0)`）、`authors`、`license`、`website`、`permissions`、`dependencies`、`hotReload`（既定 `false` のオプトイン真偽値）、`environment`。
+
+### ライフサイクルフック
+
+クラスベース（`entry: "main.py:MyPlugin"`）とモジュールレベル（`entry: "main.py"`）の両方をサポートします。必要なフックのみ実装できます。
+
+- `init(ctx)` — プラグイン初期化時に `PluginContext` を受け取って呼ばれます。
+- `enable()` — プラグイン有効化時に呼ばれます。
+- `disable()` — プラグイン無効化時に呼ばれます。
+- `shutdown()` — 破棄・アンロード時に呼ばれます。
+
+### ZIP パッケージと UI
+
+Python プラグインは `PythonPluginZipInstaller` による Zip-Slip / Zip-Bomb 対策付きで `.zip` から安全にインストールできます。
+
+- アーカイブ上限サイズ：`16 MiB`
+- 展開後合計上限サイズ：`64 MiB`
+- エントリ数上限：`512`
+
+プラグイン管理およびプラグインマーケットには **Java** / **Python** ランタイム列、フィルター、非同期インストール進捗が表示されます。
+
+## 明示実行の Python スクリプト
+
+Java 呼び出し元から必要に応じて実行するスクリプトは、`<turboism.home>/scripts/<script-dir>/` に `script.json`（`schemaVersion: 2`、`language: "py"`）とエントリファイルを配置します。
+
+```json
+{
+  "schemaVersion": 2,
+  "id": "dev.example.script.hello",
+  "name": "Hello Script",
+  "version": "0.1.0",
+  "language": "py",
+  "entry": "main.py",
+  "sourceSha256": "<SHA-256 of the source>",
+  "permissions": []
+}
+```
+
+検出だけではスクリプトは実行されません。Java プラグインは `PluginContext.scripts()` で検出し、`ScriptService.run(ScriptRunRequest)` で明示的に呼び出す必要があります。現在サポートされている `ScriptLanguage` は `py`（Python）のみです。
+
+## ランタイム IPC と補助 API
+
+ワーカーは全二重 MessagePack バイナリ IPC（POSIX は `AF_UNIX`、Windows は認証付き loopback TCP）でホスト JVM と通信し、暗号化ハンドシェイクと owner 単位のオブジェクトハンドル分離を行います。
+
+`turboism._runtime` は次のヘルパーを提供します。
+
+- `authoring_transaction(label)` — 遅延コミットのアトミック編集バッチ用コンテキストマネージャ。
+- `as_numpy()`、`to_list()`、`to_bytes()` を提供する共有メモリ数値バッファラッパー。
+- SDK イベント購読用の `@subscribe_event(event_type)` と `register_event_subscribers(ctx, target)`。
+- `active_context()` — 現在の実行スレッドにバインドされた `PluginContext` を返します。
+- `script_args()` — `ScriptRunRequest` から渡された不変の引数辞書を返します。
+
+## 実行境界
+
+すべての SDK 呼び出しは権限検証され、必要に応じてホスト EDT へマーシャリングされます。インストール時バイトコードフック、生の JDK Swing/AWT/OpenGL コンポーネント、またはサブマイクロ秒の毎フレーム JVM 内実行が必要な場合は [Java プラグイン](./designing-plugins) を使用してください。外部クライアントに認証付き loopback Streamable HTTP が必要な場合は [MCP](./mcp) を使用してください。

@@ -8,7 +8,7 @@ description: 在 Windows 安装器与便携 ZIP 之间做出选择，了解安�
 - **Windows 安装器**：`TurboismInstaller-<version>.exe`，Windows 上的推荐方式。
 - **便携 ZIP**：`turboism-<version>.zip`，用于 Windows 手动安装以及 macOS 和 Linux。
 
-两种安装包内容相同：运行时框架、配置向导（`configure_turboism.ps1`）、所有随包提供的[第一方插件](./first-party-plugins)，以及完整的离线 GraalJS 引擎。GraalVM 运行时的安装仍是单独的可选步骤。不存在不含插件的安装包，也没有逐项插件选择：插件可在 Cubism 中通过 **Turboism → 管理插件…** 启用或停用。
+两种安装包内容相同：运行时框架、配置向导（`configure_turboism.ps1`）、所有随包提供的[第一方插件](./first-party-plugins)，以及进程外 Python SDK 运行时支持（自 0.70.17 Beta 起替代 GraalJS）。GraalVM 运行时的安装仍是单独的可选步骤。不存在不含插件的安装包，也没有逐项插件选择：插件可在 Cubism 中通过 **Turboism → 管理插件…** 启用或停用。
 
 两种安装包均不会修改 Cubism 的 JAR、DLL 或授权状态。只有下文所述的可选官方 BAT 集成会修改 Cubism 启动 BAT 文件，并使用经哈希校验的备份。
 
@@ -17,7 +17,7 @@ description: 在 Windows 安装器与便携 ZIP 之间做出选择，了解安�
 | | Windows 安装器（`.exe`） | 便携 ZIP（`.zip`） |
 | --- | --- | --- |
 | 平台 | Windows x64 | Windows（手动安装）、macOS 与 Linux（预览 / 仅运行时） |
-| 随包第一方插件与离线 GraalJS | 包含 | 包含 |
+| 随包第一方插件与 Python SDK 支持 | 包含 | 包含 |
 | 安装位置 | 默认 `%LOCALAPPDATA%\Turboism`，可自选 | 解压到的任意独立文件夹 |
 | Cubism 检测 | 内置于安装向导 | 需自行运行 `configure_turboism.ps1` |
 | 启动入口 | 开始菜单与桌面快捷方式（可选） | 配置向导生成的快捷方式，或 `launch-cubism-turboism.bat` |

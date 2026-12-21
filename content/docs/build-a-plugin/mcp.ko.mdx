@@ -21,6 +21,6 @@ MCP는 번들로 제공되는 기본 제공 Turboism MCP Server 플러그인이 
 
 ## 확장 경로 분리 유지하기
 
-외부 클라이언트가 제어된 로컬 연결을 필요로 할 때 MCP를 사용하세요. 프로세스 내부 SDK 수명 주기와 서비스에는 Java 플러그인을 사용하세요. Java 호출자가 `PluginContext.scripts()`와 `ScriptService.run`을 통해 제한된 스크립트를 명시적으로 실행하는 경우에만 [GraalJS 스크립트](./graaljs-scripts)를 사용하세요.
+외부 클라이언트가 제어된 로컬 연결을 필요로 할 때 MCP를 사용하세요. 프로세스 내부 SDK 수명 주기와 서비스에는 Java 플러그인을 사용하세요. 프로세스 외부 Python 3.10+ 플러그인이나 `PluginContext.scripts()`와 `ScriptService.run`으로 명시 실행하는 스크립트에는 [Python SDK 및 플러그인](./python-sdk)을 사용하세요.
 
 ACP는 자사 ACP Agent 플러그인이 제공합니다. 사용자가 설치한 ACP 호환 에이전트를 실행하고 로컬 stdio 브리지로 Turboism MCP에 연결합니다. Java 플러그인 API와 별개이며 폐기된 fx 런타임에 의존하지 않습니다.

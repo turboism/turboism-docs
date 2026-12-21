@@ -9,9 +9,9 @@ Turboism은 세 가지 확장 경로와 그 위에 기본 제공 플러그인이
 
 SDK 수명 주기, 플러그인 디스크립터, 선언된 권한 및 `PluginContext` 서비스를 갖춘 프로세스 내 Java 17 JAR입니다. 완전한 확장 경로이며 에디터 자체의 상태에 참여하는 모든 것에 사용해야 하는 방식입니다.
 
-## 2. GraalJS 스크립트
+## 2. Python SDK 플러그인 및 스크립트
 
-Java 플러그인이 `PluginContext.scripts()`를 통해 검색하고 `ScriptService.run`으로 명시적으로 실행하는 제한된 JavaScript입니다. 검색은 스크립트를 절대 실행하지 않으며, 스크립트는 완전한 Java SDK가 아니라 제한된 브리지를 받습니다. [GraalJS 스크립트](../build-a-plugin/graaljs-scripts)를 참고하세요.
+권한 검증 바이너리 IPC 위의 `turboism-sdk`를 사용하는 프로세스 외부 Python 3.10+ 확장입니다. 전체 수명 주기 Python 플러그인은 `plugins/<dir>/plugin.json`(`schemaVersion: 2`, `init`/`enable`/`disable`/`shutdown`)에, 명시 실행 스크립트는 `scripts/<dir>/script.json`에 배치해 `ScriptService.run`으로 실행합니다. [Python SDK 및 플러그인](../build-a-plugin/python-sdk)을 참고하세요.
 
 ## 3. MCP
 

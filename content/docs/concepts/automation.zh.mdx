@@ -9,9 +9,9 @@ Turboism 支持三条扩展路径，以及第一方插件在这些路径之上�
 
 进程内的 Java 17 JAR，具有 SDK 生命周期、插件描述符、已声明的权限和 `PluginContext` 服务。这是完整的扩展路径，凡参与 Editor 自身状态的工作都应使用它。
 
-## 2. GraalJS 脚本
+## 2. Python SDK 插件与脚本
 
-受限的 JavaScript，由 Java 插件通过 `PluginContext.scripts()` 发现，并通过 `ScriptService.run` 显式运行。发现永远不会执行脚本，脚本获得的是有限的 bridge，而不是完整的 Java SDK。请参阅 [GraalJS 脚本](../build-a-plugin/graaljs-scripts)。
+基于进程外 Python 3.10+ 与 `turboism-sdk`（经权限校验的二进制 IPC）的扩展路径。全生命周期 Python 插件位于 `plugins/<dir>/plugin.json`（`schemaVersion: 2`，`init`/`enable`/`disable`/`shutdown`）；显式调用的脚本位于 `scripts/<dir>/script.json`，通过 `ScriptService.run` 运行。请参阅[Python SDK 与插件](../build-a-plugin/python-sdk)。
 
 ## 3. MCP
 

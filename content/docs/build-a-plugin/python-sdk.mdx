@@ -1,0 +1,96 @@
+---
+title: Python SDK & Plugins
+description: Build full-lifecycle Python plugins and explicitly invoked scripts with the out-of-process Python SDK.
+---
+
+Turboism replaces the retired GraalJS (`:graal-host`) script engine with an out-of-process Python 3.10+ runtime and the `turboism-sdk` package generated directly from `:sdk` bytecode with `.pyi` type stubs. Python plugins and scripts run inside a managed companion CPython worker process and call back into the host through a permission-checked, EDT-marshaled binary IPC gateway.
+
+The optional **Managed GraalVM** JVM host runtime (`ManagedGraalRuntimeService`) remains separate and is unaffected by the retirement of GraalJS scripting.
+
+## Python runtime discovery
+
+Turboism resolves the CPython 3.10+ interpreter in the following order (`PythonHostConfiguration`):
+
+1. Explicit `-Dturboism.python.executable` system property
+2. Managed portable CPython under `<turboism.home>/python/runtime/` (provisioned by `uv`)
+3. `TURBOISM_PYTHON_EXECUTABLE` environment variable
+4. `python3` / `python` on system `PATH` (Python 3.10+)
+
+Toggle the host with `-Dturboism.python.enabled` (`true` by default when an interpreter is resolved). Override the worker handshake timeout with `-Dturboism.python.startupTimeoutMillis` (default `15000` ms, clamped to `250`–`60000` ms). Symbolic links and Windows reparse points inside confined `<turboism.home>/python` paths are rejected fail-closed.
+
+## Full-lifecycle Python plugins
+
+Place a plugin directory under `<turboism.home>/plugins/<plugin-dir>/` containing a `plugin.json` manifest with `schemaVersion` set to `2` and `language` set to `"py"` or `"python"`.
+
+```json
+{
+  "schemaVersion": 2,
+  "id": "dev.example.py.hello",
+  "name": "Hello Python Plugin",
+  "version": "0.1.0",
+  "language": "py",
+  "entry": "main.py:HelloPlugin",
+  "turboismApi": "[0.70.0,1.0.0)",
+  "permissions": [],
+  "hotReload": false
+}
+```
+
+### Supported `plugin.json` fields
+
+- Required: `schemaVersion` (`2`), `id` (max 128 chars), `name` (max 256 chars), `version` (max 128 chars), `language` (`"py"` or `"python"`), `entry` (relative path, optionally `:SymbolName` for a class or object target).
+- Optional: `description`, `turboismApi` (default `[0.70.0,1.0.0)`), `authors`, `license`, `website`, `permissions`, `dependencies`, `hotReload` (opt-in boolean, default `false`), `environment`.
+
+### Lifecycle hooks
+
+Both class-based (`entry: "main.py:MyPlugin"`) and module-level (`entry: "main.py"`) plugins are supported. Implement any subset of these hooks:
+
+- `init(ctx)` — called when the plugin is initialized with its `PluginContext`.
+- `enable()` — called when the plugin is enabled.
+- `disable()` — called when the plugin is disabled.
+- `shutdown()` — called during teardown and unload.
+
+### ZIP packaging and UI
+
+Python plugins can be installed as `.zip` archives with Zip-Slip and Zip-Bomb guards enforced by `PythonPluginZipInstaller`:
+
+- Maximum archive size: `16 MiB`
+- Maximum uncompressed size: `64 MiB`
+- Maximum entries: `512`
+
+Plugin Management and Plugin Market display **Java** / **Python** runtime columns, filters, and asynchronous installation progress.
+
+## Explicitly invoked Python scripts
+
+For task-oriented scripts run on demand by a Java caller, place `script.json` (`schemaVersion: 2`, `language: "py"`) and your entry script under `<turboism.home>/scripts/<script-dir>/`:
+
+```json
+{
+  "schemaVersion": 2,
+  "id": "dev.example.script.hello",
+  "name": "Hello Script",
+  "version": "0.1.0",
+  "language": "py",
+  "entry": "main.py",
+  "sourceSha256": "<SHA-256 of the source>",
+  "permissions": []
+}
+```
+
+Making a script discoverable never executes it. A Java plugin must discover scripts through `PluginContext.scripts()` and invoke one explicitly with `ScriptService.run(ScriptRunRequest)`. `py` (Python) is the only supported `ScriptLanguage`.
+
+## Runtime IPC and authoring helpers
+
+The worker communicates with the host JVM over full-duplex MessagePack binary IPC (`AF_UNIX` sockets on POSIX, authenticated loopback TCP on Windows) with a cryptographic handshake and per-owner object handle confinement.
+
+The `turboism._runtime` module provides:
+
+- `authoring_transaction(label)` — context manager for deferred-commit atomic authoring batches.
+- Shared-memory numerical buffer wrappers exposing `as_numpy()`, `to_list()`, and `to_bytes()` to minimize copy overhead.
+- `@subscribe_event(event_type)` and `register_event_subscribers(ctx, target)` for subscribing to SDK events.
+- `active_context()` — returns the `PluginContext` bound to the active execution thread.
+- `script_args()` — returns the immutable argument dictionary passed via `ScriptRunRequest`.
+
+## Execution boundary
+
+Every SDK call is permission-checked and marshaled to the host EDT when required. Use a [Java plugin](./designing-plugins) when code needs install-time bytecode hooks, raw JDK Swing/AWT/OpenGL components, or sub-microsecond per-frame in-JVM execution. Use [MCP](./mcp) when an external client needs authenticated loopback Streamable HTTP.
