@@ -8,7 +8,7 @@ description: Windows インストーラーとポータブル ZIP のどちらを
 - **Windows インストーラー** — `TurboismInstaller-<version>.exe`。Windows での推奨手段です。
 - **ポータブル ZIP** — `turboism-<version>.zip`。Windows での手動セットアップおよび macOS・Linux 向けです。
 
-どちらのパッケージも内容は同じです。ランタイムフレームワーク、設定ツール（`configure_turboism.ps1`）、すべての同梱[ファーストパーティープラグイン](./first-party-plugins)、そして完全なオフライン GraalJS エンジンを含みます。GraalVM ランタイムのインストールは引き続き別の任意手順です。プラグインを含まないパッケージや個別プラグイン選択はありません。プラグインは後から Cubism 内の **Turboism → プラグイン管理…** で有効化・無効化します。
+どちらのパッケージも内容は同じです。ランタイムフレームワーク、設定ツール（`configure_turboism.ps1`）、すべての同梱[ファーストパーティープラグイン](./first-party-plugins)、そしてプロセス外 Python SDK ランタイムサポート（0.70.17 Beta 以降 GraalJS を置換）を含みます。GraalVM ランタイムのインストールは引き続き別の任意手順です。プラグインを含まないパッケージや個別プラグイン選択はありません。プラグインは後から Cubism 内の **Turboism → プラグイン管理…** で有効化・無効化します。
 
 どちらのパッケージも Cubism の JAR、DLL、ライセンス状態を変更しません。Cubism の起動 BAT ファイルを変更するのは後述の任意の公式 BAT 統合だけで、ハッシュで保護されたバックアップを使用します。
 
@@ -17,7 +17,7 @@ description: Windows インストーラーとポータブル ZIP のどちらを
 | | Windows インストーラー（`.exe`） | ポータブル ZIP（`.zip`） |
 | --- | --- | --- |
 | プラットフォーム | Windows x64 | Windows（手動セットアップ）、macOS と Linux（プレビュー / ランタイムのみ） |
-| 同梱ファーストパーティープラグインとオフライン GraalJS | 含む | 含む |
+| 同梱ファーストパーティープラグインと Python SDK サポート | 含む | 含む |
 | インストール先 | 既定は `%LOCALAPPDATA%\Turboism`、変更可 | 展開先の任意の独立フォルダー |
 | Cubism の検出 | ウィザードに内蔵 | `configure_turboism.ps1` を自分で実行 |
 | 起動エントリ | スタートメニューとデスクトップのショートカット（選択可） | 設定ツールが生成するショートカット、または `launch-cubism-turboism.bat` |

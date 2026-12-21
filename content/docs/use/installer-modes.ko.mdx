@@ -8,7 +8,7 @@ description: Windows 설치 프로그램과 포터블 ZIP 중에서 선택하고
 - **Windows 설치 프로그램** — `TurboismInstaller-<version>.exe`. Windows에서 권장되는 방법입니다.
 - **포터블 ZIP** — `turboism-<version>.zip`. Windows 수동 설정과 macOS 및 Linux용입니다.
 
-두 패키지의 내용은 동일합니다. 런타임 프레임워크, 설정 도구(`configure_turboism.ps1`), 모든 기본 제공 [퍼스트 파티 플러그인](./first-party-plugins), 그리고 완전한 오프라인 GraalJS 엔진이 포함됩니다. GraalVM 런타임 설치는 여전히 별도의 선택 단계입니다. 플러그인이 없는 패키지나 개별 플러그인 선택은 없습니다. 플러그인은 나중에 Cubism의 **Turboism → 플러그인 관리…**에서 사용 여부를 바꿉니다.
+두 패키지의 내용은 동일합니다. 런타임 프레임워크, 설정 도구(`configure_turboism.ps1`), 모든 기본 제공 [퍼스트 파티 플러그인](./first-party-plugins), 그리고 프로세스 외부 Python SDK 런타임 지원(0.70.17 Beta부터 GraalJS 대체)이 포함됩니다. GraalVM 런타임 설치는 여전히 별도의 선택 단계입니다. 플러그인이 없는 패키지나 개별 플러그인 선택은 없습니다. 플러그인은 나중에 Cubism의 **Turboism → 플러그인 관리…**에서 사용 여부를 바꿉니다.
 
 두 패키지 모두 Cubism JAR, DLL, 라이선스 상태를 수정하지 않습니다. Cubism 시작 BAT 파일을 수정하는 것은 아래에 설명된 선택적 공식 BAT 통합뿐이며, 해시로 보호된 백업을 사용합니다.
 
@@ -17,7 +17,7 @@ description: Windows 설치 프로그램과 포터블 ZIP 중에서 선택하고
 | | Windows 설치 프로그램(`.exe`) | 포터블 ZIP(`.zip`) |
 | --- | --- | --- |
 | 플랫폼 | Windows x64 | Windows(수동 설정), macOS 및 Linux(미리 보기 / 런타임 전용) |
-| 기본 제공 퍼스트 파티 플러그인과 오프라인 GraalJS | 포함 | 포함 |
+| 기본 제공 퍼스트 파티 플러그인과 Python SDK 지원 | 포함 | 포함 |
 | 설치 위치 | 기본값 `%LOCALAPPDATA%\Turboism`, 변경 가능 | 압축을 푼 임의의 별도 폴더 |
 | Cubism 검색 | 설치 마법사에 내장 | `configure_turboism.ps1`을 직접 실행 |
 | 시작 항목 | 시작 메뉴 및 바탕 화면 바로 가기(선택 가능) | 설정 도구가 생성한 바로 가기 또는 `launch-cubism-turboism.bat` |

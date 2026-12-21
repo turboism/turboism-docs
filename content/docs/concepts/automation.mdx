@@ -9,9 +9,9 @@ Turboism supports three extension paths, plus the automation that first-party pl
 
 In-process Java 17 JARs with the SDK lifecycle, a plugin descriptor, declared permissions, and the `PluginContext` services. This is the full extension path and the one to use for anything that participates in the editor's own state.
 
-## 2. GraalJS scripts
+## 2. Python SDK plugins and scripts
 
-Restricted JavaScript that a Java plugin discovers through `PluginContext.scripts()` and explicitly runs with `ScriptService.run`. Discovery never executes a script, and scripts receive a limited bridge rather than the complete Java SDK. See [GraalJS Scripts](../build-a-plugin/graaljs-scripts).
+Out-of-process Python 3.10+ extensions backed by `turboism-sdk` over permission-checked binary IPC. Full-lifecycle Python plugins live under `plugins/<dir>/plugin.json` (`schemaVersion: 2`, `init`/`enable`/`disable`/`shutdown`), and explicitly invoked scripts live under `scripts/<dir>/script.json` and run through `ScriptService.run`. See [Python SDK & Plugins](../build-a-plugin/python-sdk).
 
 ## 3. MCP
 

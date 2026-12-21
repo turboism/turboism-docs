@@ -21,6 +21,6 @@ The endpoint, secret, available operations, and client compatibility are capabil
 
 ## Keep extension paths separate
 
-Use MCP when an external client needs a controlled local connection. Use a Java plugin for process-internal SDK lifecycle and services. Use [GraalJS Scripts](./graaljs-scripts) only when a Java caller explicitly runs a limited script through `PluginContext.scripts()` and `ScriptService.run`.
+Use MCP when an external client needs a controlled local connection. Use a Java plugin for process-internal SDK lifecycle and services. Use [Python SDK & Plugins](./python-sdk) for out-of-process Python 3.10+ plugins or explicitly invoked scripts run through `PluginContext.scripts()` and `ScriptService.run`.
 
 ACP is provided by the first-party ACP Agent plugin. It launches a user-installed ACP-compatible agent and connects it to Turboism MCP through a local stdio bridge. It is separate from Java plugin APIs and no longer depends on the retired fx runtime.

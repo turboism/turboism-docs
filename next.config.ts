@@ -32,6 +32,26 @@ const nextConfig: NextConfig = {
 
     return [
       {
+        source: "/build-a-plugin/graaljs-scripts",
+        destination: "/build-a-plugin/python-sdk",
+        permanent: true,
+      },
+      {
+        source: "/:lang(en|zh|ja|ko)/build-a-plugin/graaljs-scripts",
+        destination: "/:lang/build-a-plugin/python-sdk",
+        permanent: true,
+      },
+      {
+        source: "/build-a-plugin/graaljs-scripts",
+        destination: "/build-a-plugin/python-sdk",
+        permanent: true,
+      },
+      {
+        source: "/:lang(en|zh|ja|ko)/build-a-plugin/graaljs-scripts",
+        destination: "/:lang/build-a-plugin/python-sdk",
+        permanent: true,
+      },
+      {
         source: "/sdk",
         destination: "/sdk/index.html",
         permanent: true,

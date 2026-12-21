@@ -9,9 +9,9 @@ Turboism は 3 つの extension 経路と、ファーストパーティプラグ
 
 SDK lifecycle、plugin descriptor、宣言された permission、`PluginContext` service を備えたプロセス内の Java 17 JAR です。これは完全な extension 経路であり、editor 自身の state に関与するものにはこれを使用します。
 
-## 2. GraalJS script
+## 2. Python SDK プラグインとスクリプト
 
-Java plugin が `PluginContext.scripts()` で検出し、`ScriptService.run` で明示的に実行する制限付き JavaScript です。検出だけで script が実行されることはなく、script は完全な Java SDK ではなく制限付きの bridge を受け取ります。[GraalJS スクリプト](../build-a-plugin/graaljs-scripts)を参照してください。
+権限検証付きバイナリ IPC 上の `turboism-sdk` を使うプロセス外 Python 3.10+ 拡張です。フルライフサイクル Python プラグインは `plugins/<dir>/plugin.json`（`schemaVersion: 2`、`init`/`enable`/`disable`/`shutdown`）に配置し、明示実行スクリプトは `scripts/<dir>/script.json` に配置して `ScriptService.run` で実行します。[Python SDK とプラグイン](../build-a-plugin/python-sdk)を参照してください。
 
 ## 3. MCP
 
