@@ -1,9 +1,9 @@
 ---
 title: プラグインインターフェース
-description: PluginContext を通じて利用できる、現在の Preview SDK interface family。
+description: PluginContext を通じて利用できる、現在の public SDK interface family。
 ---
 
-現在の Turboism plugin boundary は Java ベースで、source-backed です。plugin は `TurboismPlugin` または subinterface を実装し、Runtime から `PluginContext` を受け取ります。
+現在の Turboism Java plugin boundary は source-backed です。plugin は `TurboismPlugin` または subinterface を実装し、Runtime から `PluginContext` を受け取ります。Python plugin は同じ SDK サービス上の生成 Pythonic ラッパーを使用します。[Python SDK とプラグイン](./python-sdk)を参照してください。
 
 signature と詳細な semantics については、[SDK API ガイド](../reference/sdk-api) と [生成済み HTML reference](https://turboism.dev/sdk/index.html) を使用してください。
 
@@ -30,9 +30,12 @@ public interface TurboismPlugin {
 | Localization | `localization()` | manifest で宣言された localized text を読む |
 | Tasks | `tasks()` | 上限付き cancellable work を submit する |
 | Host reads | `hostReads()` | 上限付き asynchronous host snapshot を要求する |
+| Scripts | `scripts()` | インストール済み Python script を一覧し実行する |
+| Service directory | `services()` | オプションの型付き service を検出する |
 | Storage | `storage()` | plugin-owned data を読み、atomic に書き込む |
 | User files | `userFiles()` | user-granted external-file handle を使う |
 | Cubism | `cubism()` | snapshot を読み、unified object graph を使う |
+| Model objects | `modelObjects()` | 統一 model を通じて authoring object にアクセスする |
 | Queries | `cubism().model().active().parameters()`, `selectionQuery()`, `modelHierarchyQuery()` | 狭い型付き query |
 | Events | `eventBus()` | immutable な型付き event を publish/subscribe する |
 | Actions | `actions()` | 再利用可能な plugin action を登録する |

@@ -3,13 +3,13 @@ title: プラグインマニフェストとパッケージング
 description: schema version 2〜5 の plugin descriptor を定義し、ビルドした JAR を配布する。
 ---
 
-すべての Turboism plugin JAR には、次の場所に descriptor が正確に 1 つあります。
+すべての Turboism Java plugin JAR には、次の場所に descriptor が正確に 1 つあります。
 
 ```text
 META-INF/turboism/plugin.json
 ```
 
-descriptor は `"format": "turboism.plugin.meta"` と `schemaVersion` を宣言します。Runtime が受け入れる schema version は **2**、**3**、**4**、**5** で、対応する contract に対して厳格に検証し、descriptor を自動で upgrade することはありません。
+descriptor は `"format": "turboism.plugin.meta"` と `schemaVersion` を宣言します。Runtime が受け入れる schema version は **2**、**3**、**4**、**5** で、対応する contract に対して厳格に検証し、descriptor を自動で upgrade することはありません。Plugin Directory への提出には schema version **3**、**4**、**5** が必要です。Python プラグインは `<turboism.home>/plugins/<plugin-dir>/` の独立したルート `plugin.json` を使用します。[Python SDK とプラグイン](./python-sdk)を参照してください。
 
 | バージョン | 契約 |
 | --- | --- |
@@ -35,7 +35,7 @@ schema version 1 はロードされません。未知のフィールドは無視
   "entrypoints": [
     "dev.example.plugin.HelloPlugin"
   ],
-  "turboismApi": "[0.67.0,1.0.0)",
+  "turboismApi": "[0.67.0,)",
   "authors": [
     { "name": "Example Author" }
   ],
@@ -58,7 +58,7 @@ schema version 1 はロードされません。未知のフィールドは無視
 
 必須フィールドは `id`、`name`、`version`、`entrypoints`、`turboismApi`、`authors`、`website`、`resources`、`i18n` です。schema 3 ではさらに `category` が必須です。
 
-`turboismApi` は `[min,max)` 形式で、最小値を含み最大値を含みません。現在の plugin SDK API 範囲は `[0.67.0,1.0.0)` です。下限は最小のフレームワーク基底バージョンで、beta、nightly、SNAPSHOT のサフィックスは無視されます。使用するすべての SDK メンバーを提供する最小値を選んでください。旧来の `[0.1.0,0.2.0)` plugin は discovery の段階で `TURBOISM_API_INCOMPATIBLE` により失敗します。
+`turboismApi` は正確なバージョン、有界な半開区間 `[min,max)`、または無界な半開区間 `[min,)` を受け付けます。推奨形式は `[min,)` です。下限は使用するすべての SDK メンバーを提供する最小のフレームワーク基底バージョンで、beta、nightly、SNAPSHOT のサフィックスは無視され、人為的な上限なしですべての将来のフレームワーク API を許可します。新しい SDK でコンパイルしても、追加メンバーが古い Runtime で動くようにはなりません。既知の非互換 API ラインを拒否する必要がある場合のみ `[min,max)` を使用します。旧来の `[0.1.0,0.2.0)` plugin は discovery の段階で `TURBOISM_API_INCOMPATIBLE` により失敗します。
 
 ## Entrypoint のルール
 
@@ -179,8 +179,8 @@ Plugin ID は、少なくとも 1 つのドットを含む reverse-domain syntax
 ```
 
 - `lifecycle.hotReload` (boolean, 任意, デフォルト `false`): プラグインがホットリロードに対応しているかを宣言します。
-- `true` の場合、Cubism 内のプラグイン管理やプラグインマーケット経由での有効化・無効化・自動更新が、**Cubism を再起動することなく** メモリ上で即座に反映されます。
-- **制約条件**: 標準の SDK サービスのみを利用し、`DisposableScope` でリソースを安全に解放し、**バイトコード変換器やネイティブフックを登録しない** プラグインのみが `hotReload: true` を宣言できます。ホストのバイトコードを改変するプラグインは `false` を指定する必要があり、次回の Cubism 起動時に安全に適用されます。
+- `true` でホットリロードコーディネーターが有効な場合、Runtime は有効化、無効化、アンインストール、マーケット更新の操作でプラグインをメモリ内へホットロード、ホットアンロード、または置換でき、**Cubism を再起動しません**。
+- **制約条件**: 標準の SDK サービスのみを利用し、`DisposableScope` でリソースを安全に解放し、**バイトコード変換器やネイティブフックを登録しない** プラグインのみが `hotReload: true` を宣言できます。Runtime は `META-INF/turboism/hooks` を追加する、または安全でない capability を宣言する `hotReload: true` プラグインを拒否します。そのようなプラグインは `false` を指定する必要があり、次回の Cubism 起動時に安全に適用されます。
 
 ## cubismVersions メタデータ
 

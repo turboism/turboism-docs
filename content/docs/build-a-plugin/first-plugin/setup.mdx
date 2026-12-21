@@ -54,7 +54,7 @@ Run the script without flags to be prompted for the same values interactively. R
 
 `--requires-cubism true` records that this plugin needs a live Cubism Editor, because later steps read model data. A plugin that never touches Cubism can leave it `false`.
 
-The script reports the resolved SDK version and the Cubism Editor versions it recorded. For Stable 0.67.4 that is SDK `0.67.4`. Re-running the script is safe: it replaces stale JARs only after the new downloads pass verification.
+The script reports the resolved SDK version and the Cubism Editor versions it recorded. For Stable 0.70.16 that is SDK `0.70.16`. Re-running the script is safe: it replaces stale JARs only after the new downloads pass verification.
 
 ### Choose the plugin ID carefully
 
@@ -68,17 +68,19 @@ parameter-peek/
 ├── gradle.properties                     SDK version recorded by setup
 ├── settings.gradle.kts
 ├── libs/
-│   ├── turboism-sdk-0.67.4.jar           compile-time SDK (not shipped)
-│   └── turboism-event-processor-0.67.4.jar
-└── src/main/
-    ├── java/com/example/parameterpeek/
+│   ├── turboism-sdk-0.70.16.jar          compile-time SDK (not shipped)
+│   └── turboism-event-processor-0.70.16.jar
+└── src/
+    ├── main/java/com/example/parameterpeek/
     │   └── ParameterPeekPlugin.java      your entrypoint class
-    └── resources/META-INF/turboism/
-        ├── plugin.json                   the plugin descriptor
-        ├── cubism-versions.json          supported Cubism Editor versions
-        └── i18n/
-            ├── messages.properties       base text catalog
-            └── messages_en.properties
+    ├── main/resources/META-INF/turboism/
+    │   ├── plugin.json                   the plugin descriptor
+    │   ├── cubism-versions.json          supported Cubism Editor versions
+    │   └── i18n/
+    │       ├── messages.properties       base text catalog
+    │       └── messages_en.properties
+    └── test/java/com/example/parameterpeek/
+        └── ParameterPeekPluginTest.java  unit test scaffold
 ```
 
 | File | Role |
@@ -96,8 +98,12 @@ Open `build.gradle.kts`. The SDK is on `compileOnly`, and the event processor is
 ```kotlin
 dependencies {
     compileOnly(sdkJars)
+    testImplementation(sdkJars)
     annotationProcessor(eventProcessorJars)
     annotationProcessor(sdkJars)
+    testImplementation(platform("org.junit:junit-bom:5.10.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 ```
 
@@ -117,12 +123,12 @@ The first run downloads Gradle itself, so it needs network access. On success th
 build/libs/parameterpeek-turboism-plugin-0.1.0.jar
 ```
 
-The name comes from the last segment of your plugin ID plus the version in `build.gradle.kts`. That JAR is the only artifact you will ever distribute: there is no wrapper archive and no separate packaging step.
+The name comes from the last segment of your plugin ID plus the version in `build.gradle.kts`. That JAR is the only artifact you will ever distribute: there is no wrapper archive and no separate packaging step. The template already wires JUnit 5 and a matching `*Test.java` scaffold; `./gradlew build` runs those tests.
 
 ## Checkpoint
 
 - `java -version` reports 17 or newer.
-- `libs/` contains `turboism-sdk-0.67.4.jar` and `turboism-event-processor-0.67.4.jar`.
+- `libs/` contains `turboism-sdk-0.70.16.jar` and `turboism-event-processor-0.70.16.jar`.
 - `./gradlew build` succeeds and produces `build/libs/parameterpeek-turboism-plugin-0.1.0.jar`.
 
 The template still contains its sample `hello` action and event. Next, you replace them with your own.

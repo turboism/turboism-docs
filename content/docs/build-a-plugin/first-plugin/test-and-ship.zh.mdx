@@ -1,6 +1,6 @@
 ---
 title: "第 6 步：测试与发布"
-description: 在没有 Cubism 宿主的情况下对生命周期和清理做单元测试，运行实机检查清单，完善元数据，并分享你的插件 JAR。
+description: 在没有 Cubism 宿主的情况下对生命周期和清理做单元测试，运行实机检查清单，完善元数据，并分享或发布你的插件。
 ---
 
 插件已经能工作了。这最后一步让它值得信赖：测试不需要 Cubism 的那部分契约，在真实宿主中手动检查其余部分，整理元数据，然后把 JAR 交给别人。
@@ -177,7 +177,7 @@ class ParameterPeekPluginTest {
 | --- | --- |
 | `id` | 反向域名、唯一且已定稿。之后更改它会创建另一个插件。 |
 | `version` | 每次分发的发布都要提高它，并与 `build.gradle.kts` 中的 `version` 保持一致，使文件名匹配。 |
-| `turboismApi` | 最小值应是提供你所用全部 SDK 成员的最早框架 API。针对较新的 SDK 编译，并不会让它的新增内容在较旧的 Runtime 上可用。`[min,max)` 的上界保持在 `1.0.0` 以下。 |
+| `turboismApi` | 最小值应是提供你所用全部 SDK 成员的最早框架 API。推荐使用无界形式 `[min,)`；当必须拒绝特定 API 线时，`[min,max)` 仍然有效。针对较新的 SDK 编译，并不会让它的新增内容在较旧的 Runtime 上可用。 |
 | `description`、`authors`、`license`、`website` | 真实、最新，且不是模板的占位值。 |
 | `permissions` | 每一个都被用到，并且有审查者能接受的 `reason`。移除试验期间添加的多余权限。 |
 | `category`、`tags` | 有合适的就用经审查的分类；tags 为小写 kebab-case，最多 12 个。 |
@@ -192,13 +192,13 @@ class ParameterPeekPluginTest {
 
 1. 用 `./gradlew clean build` 从干净状态构建。
 2. 把 JAR 连同版本号、你测试过的 Turboism 与 Cubism 版本，以及一段说明它请求哪些权限及原因的简短文字发给对方。
-3. 对方通过 **管理插件… → 从 JAR 安装…** 安装，确认本地/未验证来源对话框，然后重启。参见[插件管理](/docs/use/plugin-management)。
+3. 对方通过 **管理插件… → 安装插件…** 安装，确认本地/未验证来源对话框，然后重启。参见[插件管理](/docs/use/plugin-management)。
 
 请说明这是本地安装：Turboism 不会审查或认证以这种方式安装的 JAR。
 
 ### 插件目录是经过精选的
 
-[插件目录](https://turboism.dev/plugins)是由 Turboism 团队维护的精选目录，不是自助式市场。第三方条目尚未上线，能够构建并不意味着符合收录条件。请在设计时就考虑分发，并通过 [Turboism GitHub 组织](https://github.com/turboism)讨论候选插件。当前状态请参见[参与贡献](/docs/build-a-plugin/contributing)。
+[插件目录](https://turboism.dev/plugins)是由 Turboism 团队维护的精选目录。请使用[提交向导](https://turboism.dev/plugins/submit)上传构建好的 Java JAR 或 Python ZIP，或导入公开的 GitHub Release 资产，运行预检并创建审核 Pull Request。审核采用精选模式；条目上架不代表安全认证或兼容性保证。打包要求与完整流程请参见[发布插件](/docs/build-a-plugin/publish)。
 
 ## 接下来去哪里
 

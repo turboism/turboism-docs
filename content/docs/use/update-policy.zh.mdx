@@ -58,7 +58,7 @@ https://api.turboism.dev/v1/releases/nightly.json
 
 ### 本地与第三方插件
 
-通过 **Turboism → 管理插件… → 从 JAR 安装…** 安装具有相同 plugin ID 的新版插件 JAR 会提交替换意图，并在 Cubism 重启后生效。
+通过 **Turboism → 管理插件… → 安装插件…** 安装具有相同 plugin ID 的新版插件包会替换该插件。Java JAR 替换会暂存到下次重启；Python ZIP 替换在插件声明热重载且协调器处于活动状态时立即生效，否则在重启后生效。
 
 1. 在重要时备份当前插件 JAR 以及插件的持久化 `config/<pluginId>/` 和 `data/<pluginId>/` 内容。
 2. 通过插件管理安装新版 JAR。
@@ -72,7 +72,7 @@ https://api.turboism.dev/v1/releases/nightly.json
 - Turboism 发布单一的公共 SDK 层级。源代码仓库中已审查的二进制 API 基线是兼容性门禁。
 - API 存在并不保证每个 Cubism 版本都有 Provider。
 - 不受支持或未经验证的版本上的宿主敏感操作可能仍然不可用。
-- 插件 API 范围从插件所需的最低 Turboism 框架版本开始，并在 `1.0.0` 之前结束（例如 `[0.67.0,1.0.0)`）；声明 `[0.1.0,0.2.0)` 的旧版插件会被拒绝。
+- 插件 API 范围从插件所需的最低 Turboism 框架版本开始。推荐使用 `[0.67.0,)` 这样的无界范围；当插件必须拒绝特定 API 线时，`[0.67.0,1.0.0)` 这样的有界范围仍然有效。声明 `[0.1.0,0.2.0)` 的旧版插件会被拒绝。
 - 插件作者应使用已声明的 Turboism API 范围，并测试不可用行为。
 - 插件管理会显示每个插件的 API 范围及其声明的精确 Cubism Editor 版本（自 0.67.2 起）。
 - 当前稳定版 0.67.4 支持 5.0.00 至 5.3.04 的全部 20 个已审核 Cubism Editor 版本（请参阅[兼容性](/docs/use/compatibility)），Windows x64 是受支持的宿主平台。

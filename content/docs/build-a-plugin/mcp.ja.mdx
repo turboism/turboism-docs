@@ -11,7 +11,7 @@ plugin は `127.0.0.1` のみで listen し、認証済み Streamable HTTP を�
 
 ## local client を接続する
 
-1. Turboism を起動し、同梱の **Turboism MCP Server** プラグインが有効になっていることを確認します。Stable 0.67.4 の 2 種類のダウンロード（Windows インストーラーとポータブル ZIP）には、同梱のファーストパーティプラグインがすべて含まれています。
+1. Turboism を起動し、同梱の **Turboism MCP Server** プラグインが有効になっていることを確認します。Stable 0.70.16 の 2 種類のダウンロード（Windows インストーラーとポータブル ZIP）には、同梱のファーストパーティプラグインがすべて含まれています。
 2. 信頼できる local MCP client で、plugin が示す loopback endpoint への Streamable HTTP connection を作成します。
 3. その connection に bearer secret を送るよう client を設定します。
 4. client に `initialize` を送らせ、session 中は返された `MCP-Session-Id` を保持します。
@@ -23,4 +23,4 @@ endpoint、secret、利用可能な operation、client compatibility は capabil
 
 外部 client が制御された local connection を必要とする場合に MCP を使用します。プロセス内の SDK lifecycle と service には Java plugin を使用します。プロセス外 Python 3.10+ プラグインや `PluginContext.scripts()` と `ScriptService.run` で明示実行するスクリプトには [Python SDK とプラグイン](./python-sdk) を使用してください。
 
-ACP はファーストパーティーの ACP Agent プラグインが提供します。ユーザーがインストールした ACP 対応エージェントを起動し、ローカル stdio ブリッジで Turboism MCP に接続します。Java プラグイン API とは別で、廃止された fx ランタイムには依存しません。
+ACP はファーストパーティーの ACP Agent プラグインが提供します。ユーザーがインストールした ACP 対応エージェントを起動し、ローカル stdio ブリッジで Turboism MCP に接続します。Java プラグイン API とは別です。

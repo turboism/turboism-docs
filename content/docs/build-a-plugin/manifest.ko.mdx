@@ -3,13 +3,13 @@ title: 플러그인 매니페스트 및 패키징
 description: 스키마 버전 2부터 5까지의 플러그인 디스크립터를 정의하고 빌드한 JAR을 배포합니다.
 ---
 
-모든 Turboism 플러그인 JAR에는 다음 위치에 디스크립터가 정확히 하나 포함됩니다:
+모든 Turboism Java 플러그인 JAR에는 다음 위치에 디스크립터가 정확히 하나 포함됩니다:
 
 ```text
 META-INF/turboism/plugin.json
 ```
 
-디스크립터는 `"format": "turboism.plugin.meta"`와 `schemaVersion`을 선언합니다. 런타임은 스키마 버전 **2**, **3**, **4**, **5**를 허용하고 일치하는 계약에 대해 엄격하게 검증하며, 디스크립터를 자동으로 업그레이드하지 않습니다.
+디스크립터는 `"format": "turboism.plugin.meta"`와 `schemaVersion`을 선언합니다. 런타임은 스키마 버전 **2**, **3**, **4**, **5**를 허용하고 일치하는 계약에 대해 엄격하게 검증하며, 디스크립터를 자동으로 업그레이드하지 않습니다. 플러그인 디렉터리 제출에는 스키마 버전 **3**, **4**, **5**가 필요합니다. Python 플러그인은 `<turboism.home>/plugins/<plugin-dir>/` 아래 별도 루트 `plugin.json`을 사용합니다. [Python SDK 및 플러그인](./python-sdk)을 참고하세요.
 
 | 버전 | 계약 |
 | --- | --- |
@@ -35,7 +35,7 @@ META-INF/turboism/plugin.json
   "entrypoints": [
     "dev.example.plugin.HelloPlugin"
   ],
-  "turboismApi": "[0.67.0,1.0.0)",
+  "turboismApi": "[0.67.0,)",
   "authors": [
     { "name": "Example Author" }
   ],
@@ -58,7 +58,7 @@ META-INF/turboism/plugin.json
 
 필수 필드는 `id`, `name`, `version`, `entrypoints`, `turboismApi`, `authors`, `website`, `resources`, `i18n`이며, 스키마 3은 여기에 `category`를 추가로 요구합니다.
 
-`turboismApi`는 `[min,max)` 형식으로, 최솟값은 포함하고 최댓값은 포함하지 않습니다. 현재 플러그인 SDK API 범위는 `[0.67.0,1.0.0)`이며, 하한은 최소 프레임워크 기본 버전으로 beta, nightly, SNAPSHOT 접미사는 무시됩니다. 사용하는 모든 SDK 멤버를 제공하는 최솟값을 선택하세요. 레거시 `[0.1.0,0.2.0)` 플러그인은 검색 단계에서 `TURBOISM_API_INCOMPATIBLE`로 실패합니다.
+`turboismApi`는 정확한 버전, 유계 반열린 범위 `[min,max)`, 또는 무계 반열린 범위 `[min,)`을 받습니다. 권장 형식은 `[min,)`입니다. 하한은 사용하는 모든 SDK 멤버를 제공하는 최소 프레임워크 기본 버전이며 beta, nightly, SNAPSHOT 접미사는 무시되고 인위적 상한 없이 모든 이후 프레임워크 API를 허용합니다. 더 새로운 SDK로 컴파일해도 추가 사항이 이전 Runtime에서 동작하지는 않습니다. 알려진 비호환 API 계열을 거부해야 할 때만 `[min,max)`를 사용하세요. 레거시 `[0.1.0,0.2.0)` 플러그인은 검색 단계에서 `TURBOISM_API_INCOMPATIBLE`로 실패합니다.
 
 ## 진입점 규칙
 
@@ -179,8 +179,8 @@ META-INF/turboism/i18n/messages_zh_Hans.properties
 ```
 
 - `lifecycle.hotReload` (boolean, 선택 사항, 기본값 `false`): 플러그인이 핫 리로드를 지원하는지 선언합니다.
-- `true`로 설정하면 Cubism 내 플러그인 관리나 플러그인 마켓을 통한 활성화, 비활성화 및 자동 업데이트가 **Cubism 재시작 없이** 메모리에서 즉시 적용됩니다.
-- **제약 조건**: 표준 SDK 서비스에만 의존하고 `DisposableScope`를 통해 리소스를 깨끗이 정리하며 **바이트코드 변환기나 네이티브 훅을 등록하지 않는** 플러그인만 `hotReload: true`를 선언할 수 있습니다. 호스트 바이트코드를 수정하는 플러그인은 `false`로 지정해야 하며 다음 Cubism 실행 시 안전하게 적용됩니다.
+- `true`이고 핫 리로드 코디네이터가 활성화된 경우 런타임은 활성화, 비활성화, 제거, 마켓 업데이트 작업에서 플러그인을 메모리에서 핫 로드, 핫 언로드 또는 교체할 수 있으며 **Cubism을 재시작하지 않습니다**.
+- **제약 조건**: 표준 SDK 서비스에만 의존하고 `DisposableScope`를 통해 리소스를 깨끗이 정리하며 **바이트코드 변환기나 네이티브 훅을 등록하지 않는** 플러그인만 `hotReload: true`를 선언할 수 있습니다. 런타임은 `META-INF/turboism/hooks`를 추가하거나 안전하지 않은 capability를 선언하는 `hotReload: true` 플러그인을 거부합니다. 이런 플러그인은 `false`로 지정해야 하며 다음 Cubism 실행 시 안전하게 적용됩니다.
 
 ## cubismVersions 메타데이터
 

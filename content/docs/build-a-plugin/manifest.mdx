@@ -3,13 +3,13 @@ title: Plugin Manifest and Packaging
 description: Define a plugin descriptor for schema versions 2 through 5, and distribute the built JAR.
 ---
 
-Every Turboism plugin JAR contains exactly one descriptor at:
+Every Turboism Java plugin JAR contains exactly one descriptor at:
 
 ```text
 META-INF/turboism/plugin.json
 ```
 
-The descriptor declares `"format": "turboism.plugin.meta"` and a `schemaVersion`. Runtime accepts schema versions **2**, **3**, **4**, and **5**, validates strictly against the matching contract, and does not upgrade a descriptor automatically.
+The descriptor declares `"format": "turboism.plugin.meta"` and a `schemaVersion`. Runtime accepts schema versions **2**, **3**, **4**, and **5**, validates strictly against the matching contract, and does not upgrade a descriptor automatically. Plugin Directory submissions require schema version **3**, **4**, or **5**. Python plugins use a separate root `plugin.json` under `<turboism.home>/plugins/<plugin-dir>/`; see [Python SDK & Plugins](./python-sdk).
 
 | Version | Contract |
 | --- | --- |
@@ -35,7 +35,7 @@ Schema version 1 is not loaded. Unknown fields are rejected rather than ignored.
   "entrypoints": [
     "dev.example.plugin.HelloPlugin"
   ],
-  "turboismApi": "[0.67.0,1.0.0)",
+  "turboismApi": "[0.67.0,)",
   "authors": [
     { "name": "Example Author" }
   ],
@@ -58,7 +58,7 @@ Schema version 1 is not loaded. Unknown fields are rejected rather than ignored.
 
 Required fields are `id`, `name`, `version`, `entrypoints`, `turboismApi`, `authors`, `website`, `resources`, and `i18n`; schema 3 additionally requires `category`.
 
-`turboismApi` uses `[min,max)`: the minimum is inclusive and the maximum exclusive. The current plugin SDK API range is `[0.67.0,1.0.0)`; its lower bound is the minimum framework base version, with beta, nightly, and SNAPSHOT suffixes ignored. Choose the minimum that supplies every SDK member you use. Legacy `[0.1.0,0.2.0)` plugins fail discovery with `TURBOISM_API_INCOMPATIBLE`.
+`turboismApi` accepts an exact version, a bounded half-open range `[min,max)`, or an unbounded half-open range `[min,)`. The recommended form is `[min,)`: its lower bound is the minimum framework base version that supplies every SDK member you use, with beta, nightly, and SNAPSHOT suffixes ignored, and it admits every later framework API without an artificial upper bound. Compiling against a newer SDK does not make its additions work on an older Runtime. Keep `[min,max)` only when a plugin must reject a known-incompatible API line. Legacy `[0.1.0,0.2.0)` plugins fail discovery with `TURBOISM_API_INCOMPATIBLE`.
 
 ## Entrypoint rules
 
@@ -179,8 +179,8 @@ Plugin IDs use reverse-domain syntax with at least one dot (`dev.example.plugin.
 ```
 
 - `lifecycle.hotReload` (boolean, optional, defaults to `false`): Declares whether this plugin supports hot-reloading.
-- When `true`, enabling, disabling, or automatically updating this plugin from the In-Cubism Plugin Market takes effect immediately in memory **without restarting Cubism**.
-- **Prerequisites**: Only plugins relying purely on standard SDK services, cleanly disposing resources via `DisposableScope`, and **registering zero bytecode transformers or native hooks** may declare `hotReload: true`. Plugins performing host bytecode transformations must declare `false` so the Runtime can apply changes safely on next Cubism startup.
+- When `true`, Runtime may hot-load, hot-unload, or replace the plugin in memory for enable, disable, uninstall, and marketplace update operations **without restarting Cubism** when the hot-reload coordinator is active.
+- **Prerequisites**: Only plugins relying purely on standard SDK services, cleanly disposing resources via `DisposableScope`, and **registering zero bytecode transformers or native hooks** may declare `hotReload: true`. The Runtime rejects a `hotReload: true` plugin that contributes `META-INF/turboism/hooks` or unsafe capabilities, and such plugins must declare `false` so changes apply on the next Cubism startup.
 
 ## cubismVersions metadata
 

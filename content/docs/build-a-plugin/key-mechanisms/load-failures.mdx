@@ -17,7 +17,7 @@ Do not edit plugin, config, or pending-state files while Turboism is running, an
 
 ## The JAR is rejected when you install it
 
-**Install from JAR…** inspects the file first. It can reject a JAR for:
+**Install plugin…** inspects the file first. It can reject a Java JAR for:
 
 - a symbolic link or non-regular source, or an archive that exceeds the raw-size, entry-size, total-expansion, entry-count, or compression-ratio limits;
 - malformed or duplicate entries, special files, or a missing or duplicate `META-INF/turboism/plugin.json`;
@@ -29,12 +29,25 @@ Do not edit plugin, config, or pending-state files while Turboism is running, an
 
 Rebuild from source with `./gradlew clean build` and install the JAR that Gradle produced. Do not edit the archive by hand.
 
+## The ZIP is rejected when you install it
+
+**Install plugin…** also accepts a Python plugin `.zip`. The runtime rejects the archive when it:
+
+- is not a regular file, is a symbolic link, exceeds 16 MiB, expands beyond 64 MiB, or contains more than 512 entries;
+- contains an absolute path, drive colon, `..` segment, or an entry that escapes the plugin directory;
+- lacks `plugin.json` at the ZIP root or inside one top-level folder;
+- has an invalid manifest: `schemaVersion` is not `2`, a field is unknown, `language` is unsupported, `entry` is missing, a permission ID is unknown, or `turboismApi` excludes the running API;
+- uses the reserved `dev.turboism.core` plugin ID.
+
+Rebuild the ZIP from the plugin folder and remove caches, virtual environments, and OS metadata. See [Python SDK & Plugins](/docs/build-a-plugin/python-sdk) for the manifest fields and limits.
+
 ## It installs but does not appear
 
 Check that:
 
 - the operation was **applied after a full restart** of Cubism, using the **same Turboism home** on both launches;
 - if you copied the JAR manually, it is directly in the root of `<turboism.home>/plugins/`, not a subfolder;
+- for a Python plugin, the folder under `<turboism.home>/plugins/` contains a regular `plugin.json` and the declared `entry` file, with no symbolic links;
 - no older JAR with the same plugin ID remains (a duplicate fails with `DUPLICATE_PLUGIN_ID`);
 - the plugin ID is not disabled in **Manage Plugins…**;
 - `environment.requiresCubism` matches the environment you started;
@@ -43,7 +56,7 @@ Check that:
 
 ## It is marked incompatible
 
-Plugin Management and the Plugin Market mark a plugin as incompatible when its `turboismApi` range does not include the running Turboism API. A legacy `[0.1.0,0.2.0)` range fails with `TURBOISM_API_INCOMPATIBLE`. Use `[0.67.0,1.0.0)` or a higher minimum if you rely on newer SDK members.
+Plugin Management and the Plugin Market mark a plugin as incompatible when its `turboismApi` range does not include the running Turboism API. A legacy `[0.1.0,0.2.0)` range fails with `TURBOISM_API_INCOMPATIBLE`. Use an unbounded range such as `[0.67.0,)` with a floor that covers every SDK member you use; bounded ranges remain valid when you must reject a specific API line.
 
 ## It loads, then fails to start
 

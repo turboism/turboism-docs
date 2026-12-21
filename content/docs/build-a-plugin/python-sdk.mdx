@@ -5,91 +5,233 @@ description: Build full-lifecycle Python plugins and explicitly invoked scripts 
 
 Turboism replaces the retired GraalJS (`:graal-host`) script engine with an out-of-process Python 3.10+ runtime and the `turboism-sdk` package generated directly from `:sdk` bytecode with `.pyi` type stubs. Python plugins and scripts run inside a managed companion CPython worker process and call back into the host through a permission-checked, EDT-marshaled binary IPC gateway.
 
-The optional **Managed GraalVM** JVM host runtime (`ManagedGraalRuntimeService`) remains separate and is unaffected by the retirement of GraalJS scripting.
+Full-lifecycle Python plugins and Python scripts require Turboism 0.70.17 Beta or later. The 0.70.16 Stable release does not include the Python runtime. The optional **Managed GraalVM** JVM host runtime (`ManagedGraalRuntimeService`) remains separate and is unaffected by the retirement of GraalJS scripting.
 
 ## Python runtime discovery
 
 Turboism resolves the CPython 3.10+ interpreter in the following order (`PythonHostConfiguration`):
 
 1. Explicit `-Dturboism.python.executable` system property
-2. Managed portable CPython under `<turboism.home>/python/runtime/` (provisioned by `uv`)
+2. Managed portable CPython under `<turboism.home>/python/runtime/` or `<turboism.home>/python/venv/` (provisioned by `uv`)
 3. `TURBOISM_PYTHON_EXECUTABLE` environment variable
 4. `python3` / `python` on system `PATH` (Python 3.10+)
 
-Toggle the host with `-Dturboism.python.enabled` (`true` by default when an interpreter is resolved). Override the worker handshake timeout with `-Dturboism.python.startupTimeoutMillis` (default `15000` ms, clamped to `250`–`60000` ms). Symbolic links and Windows reparse points inside confined `<turboism.home>/python` paths are rejected fail-closed.
+Disable the host with `-Dturboism.python.enabled=false`. Override the worker handshake timeout with `-Dturboism.python.startupTimeoutMillis` (default `15000` ms, clamped to `250`–`60000` ms). Symbolic links and Windows reparse points inside confined `<turboism.home>/python` paths are rejected fail-closed. The runtime materializes generated SDK files and shared-memory arenas under `<turboism.home>/state/runtime/python`.
+
+## Python SDK package
+
+The generated `turboism` package exposes Pythonic snake_case wrappers over the Java SDK, full `.pyi` type hints, permission-checked SDK calls, deferred-commit transactions, and shared-memory numerical views. The runtime embeds this package for plugin and script workers.
+
+To inspect the generated package or configure an external editor, run the generator from a Turboism source checkout:
+
+```bash
+./gradlew :runtime:generatePythonSdkBindings
+```
+
+The generated PEP 621 distribution layout is written under `build/python-sdk-dist/`, with source and stubs under `src/turboism/`. The package supports Python 3.10+ and has no required third-party dependencies; the optional `scientific` extra enables zero-copy NumPy shared-memory views. For editor completion and local runtime setup, see [Local Development and Code Completion](./local-development).
 
 ## Full-lifecycle Python plugins
 
-Place a plugin directory under `<turboism.home>/plugins/<plugin-dir>/` containing a `plugin.json` manifest with `schemaVersion` set to `2` and `language` set to `"py"` or `"python"`.
+Place a plugin directory under `<turboism.home>/plugins/<plugin-dir>/` with a regular `plugin.json` at its root. The manifest must be UTF-8 JSON of at most 64 KiB, use `schemaVersion` `2`, and contain only the fields below; the parser rejects unknown fields.
 
-```json
+| Field | Required | Rules |
+| --- | --- | --- |
+| `schemaVersion` | Yes | Integer `2`. |
+| `id` | Yes | Stable dotted reverse-domain plugin identifier, 1–128 characters. |
+| `name` | Yes | Display name, 1–256 characters. |
+| `version` | Yes | Version string, 1–128 characters. Use strict `MAJOR.MINOR.PATCH` for directory releases. |
+| `language` | Yes | `"py"` (the parser also accepts `"python"`). |
+| `entry` | Yes | Relative `.py` path, optionally suffixed with `:Symbol`. |
+| `description` | No | Short description, up to 2048 characters. |
+| `turboismApi` | No | Version range. Default `[0.70.0,1.0.0)`. Set a floor of `0.70.17` or later for the Python runtime. |
+| `authors` | No | Strings or `{ "name", "email" }` objects. |
+| `license` | No | License text or identifier. Default `Unspecified`. |
+| `website` | No | Project URL, up to 1024 characters. |
+| `permissions` | No | Up to 64 canonical permission IDs or `{ "id", "scope", "reason" }` objects. String entries default to `application` scope and a generic reason. |
+| `dependencies` | No | `{ "id", "versionRange", "optional" }` objects. `versionRange` defaults to `[0.0.0,)`; `optional` defaults to `false`. |
+| `hotReload` | No | Boolean. Default `false`. |
+| `environment` | No | `{ "requiresCubism", "ui" }`. Default `{ "requiresCubism": true, "ui": "swing" }`. |
+
+```json title="plugin.json"
 {
   "schemaVersion": 2,
-  "id": "dev.example.py.hello",
-  "name": "Hello Python Plugin",
-  "version": "0.1.0",
+  "id": "dev.example.angle-tools",
+  "name": "Angle Tools",
+  "version": "1.0.0",
+  "description": "Bump the active model angle from an action.",
   "language": "py",
-  "entry": "main.py:HelloPlugin",
-  "turboismApi": "[0.70.0,1.0.0)",
-  "permissions": [],
-  "hotReload": false
+  "entry": "main.py:AngleToolsPlugin",
+  "turboismApi": "[0.70.17,)",
+  "authors": ["Your Name"],
+  "license": "MIT",
+  "permissions": [
+    "turboism.cubism.model.read",
+    "turboism.cubism.model.write",
+    "turboism.cubism.parameter.read",
+    "turboism.action.register"
+  ]
 }
 ```
 
-### Supported `plugin.json` fields
+### Entrypoints and lifecycle hooks
 
-- Required: `schemaVersion` (`2`), `id` (max 128 chars), `name` (max 256 chars), `version` (max 128 chars), `language` (`"py"` or `"python"`), `entry` (relative path, optionally `:SymbolName` for a class or object target).
-- Optional: `description`, `turboismApi` (default `[0.70.0,1.0.0)`), `authors`, `license`, `website`, `permissions`, `dependencies`, `hotReload` (opt-in boolean, default `false`), `environment`.
+Without a `:Symbol` suffix, the loader accepts one of these module forms:
 
-### Lifecycle hooks
+- module-level functions `init`, `enable`, `disable`, or `shutdown`;
+- a `create_plugin()` factory that returns the plugin object;
+- a class named `Plugin`, which the loader instantiates.
 
-Both class-based (`entry: "main.py:MyPlugin"`) and module-level (`entry: "main.py"`) plugins are supported. Implement any subset of these hooks:
+With `entry: "main.py:DemoPlugin"`, the loader reads the named attribute and calls it when it is callable. The target can implement any subset of the hooks:
 
-- `init(ctx)` — called when the plugin is initialized with its `PluginContext`.
-- `enable()` — called when the plugin is enabled.
-- `disable()` — called when the plugin is disabled.
-- `shutdown()` — called during teardown and unload.
+- `init(ctx)` — called once with the plugin's `PluginContext`; save `ctx` for later calls.
+- `enable()` — registers actions, menus, event subscriptions, and tasks.
+- `disable()` — closes registrations and stops active work before teardown.
+- `shutdown()` — releases plugin-owned resources; do not use `ctx` after shutdown.
 
-### ZIP packaging and UI
+```python title="main.py"
+from turboism.action import Action
+from turboism.cubism.id import ParameterId
 
-Python plugins can be installed as `.zip` archives with Zip-Slip and Zip-Bomb guards enforced by `PythonPluginZipInstaller`:
 
-- Maximum archive size: `16 MiB`
-- Maximum uncompressed size: `64 MiB`
-- Maximum entries: `512`
+class AngleToolsPlugin:
+    def init(self, ctx):
+        self.ctx = ctx
+        self.registration = None
 
-Plugin Management and Plugin Market display **Java** / **Python** runtime columns, filters, and asynchronous installation progress.
+    def enable(self):
+        def bump(_action_context):
+            model = self.ctx.cubism().model().active()
+            parameter = model.parameters().find(ParameterId("ParamAngleX"))
+            if parameter is not None:
+                parameter.set_value(parameter.get_value() + 5.0)
+
+        self.registration = self.ctx.actions().register(
+            "example.angle.bump",
+            Action.of("example.angle.bump", "Bump Angle X", bump),
+        )
+
+    def disable(self):
+        if self.registration is not None:
+            self.registration.close()
+            self.registration = None
+
+    def shutdown(self):
+        self.ctx = None
+```
+
+Python callbacks run off the Swing event dispatch thread. Keep callbacks short, use the SDK UI and task services for UI and long work, and close every registration on `disable()` or through `ctx.disposable_scope()`. Set `hotReload: true` only when repeated `init`/`enable`/`disable`/`shutdown` cycles release every registration. The runtime logs unhandled callback exceptions.
+
+## Package and install a Python plugin
+
+Build a ZIP archive that contains `plugin.json`, the entry file, helper modules, and optional README files. Put `plugin.json` at the ZIP root or inside one top-level folder; the installer unwraps one top-level folder.
+
+```text
+angle-tools/
+├── plugin.json
+├── main.py
+├── helpers.py
+└── README.md
+```
+
+```bash
+# Linux or macOS
+zip -r angle-tools.zip angle-tools
+```
+
+```powershell
+# Windows PowerShell
+Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
+```
+
+- Keep the ZIP at or below 16 MiB, uncompressed content at or below 64 MiB, and entries at or below 512.
+- Use UTF-8 safe relative paths. The installer rejects absolute paths, drive colons, traversal segments, and links; it also rejects a ZIP without `plugin.json` at the root or in one top-level folder.
+- Exclude `.git`, `.venv`, `__pycache__`, editor state, and build caches.
+- The ZIP installer validates `language`, `plugin.json`, its permission IDs, `turboismApi`, and the entry file before install. It replaces an existing plugin with the same ID and refuses the reserved `dev.turboism.core` ID.
+- Include `README.md` for plugin details. The details view also reads `README_zh.md`, `readme.md`, and `README.txt` candidates up to 1 MiB; the Plugin Directory additionally accepts `README_ja.md` and `README_ko.md`.
+
+Install and verify the package:
+
+1. In Cubism Editor, open **Turboism → Manage Plugins…**.
+2. Choose **Install plugin…** and select the `.jar` or `.zip` file.
+3. Confirm the local/unverified-source prompt. A Java JAR is staged for the next restart. A Python ZIP is extracted directly into the plugins directory; when it declares `hotReload: true`, Runtime applies it immediately when the hot-reload coordinator is active.
+4. Restart Cubism through the same Turboism home when the change is pending.
+5. Open **Manage Plugins…** and check the runtime kind (`Python` or `Java`), version, effective state, and Runtime logs.
+6. Use **Enable** or **Disable** to change the desired state. The runtime stores disabled IDs in `config.json` under `disabledPlugins`. A hot-reload plugin applies enable and disable immediately when the coordinator is active; otherwise the change applies on the next launch.
+
+For a manual fallback, close Cubism and copy the complete plugin folder under `<turboism.home>/plugins/<plugin-dir>/`. Remove the plugin ID from `disabledPlugins` when present, then start Cubism again. Do not place symlinks in `plugins/`.
+
+To distribute a Python plugin through the Plugin Directory, submit the ZIP with the Direct Package Upload mode described in [Publishing Plugins](./publish). The directory records the release with runtime `python` and a `python` tag.
 
 ## Explicitly invoked Python scripts
 
-For task-oriented scripts run on demand by a Java caller, place `script.json` (`schemaVersion: 2`, `language: "py"`) and your entry script under `<turboism.home>/scripts/<script-dir>/`:
+Place each script in its own subdirectory under `<turboism.home>/scripts/`:
 
-```json
+```text
+scripts/
+  batch-angle-check/
+    script.json
+    main.py
+```
+
+`script.json` must be UTF-8 JSON of at most 64 KiB with `schemaVersion` `2`. Unknown fields are rejected.
+
+| Field | Required | Type and rules |
+| --- | --- | --- |
+| `schemaVersion` | Yes | Integer `2`. |
+| `id` | Yes | Stable script ID, 1–128 characters. |
+| `name` | Yes | Display name, 1–256 characters. |
+| `version` | Yes | Version string, 1–128 characters. |
+| `language` | Yes | `"py"`. |
+| `entry` | Yes | Relative `.py` path; source size is at most 384 KiB. |
+| `permissions` | No | Canonical permission IDs from the script-grantable subset, up to 64 entries. |
+| `sourceSha256` | No | Legacy compatibility field; the runtime does not require or use it. |
+
+The runtime admits at most 256 scripts and inspects at most 4096 directory entries. Script directories and entry files must not traverse symlinks. Discovery never runs a script.
+
+```json title="script.json"
 {
   "schemaVersion": 2,
-  "id": "dev.example.script.hello",
-  "name": "Hello Script",
-  "version": "0.1.0",
+  "id": "demo.batch-angle-check",
+  "name": "Batch Angle Check",
+  "version": "1.0.0",
   "language": "py",
   "entry": "main.py",
-  "sourceSha256": "<SHA-256 of the source>",
-  "permissions": []
+  "permissions": [
+    "turboism.cubism.model.read",
+    "turboism.cubism.parameter.read"
+  ]
 }
 ```
 
-Making a script discoverable never executes it. A Java plugin must discover scripts through `PluginContext.scripts()` and invoke one explicitly with `ScriptService.run(ScriptRunRequest)`. `py` (Python) is the only supported `ScriptLanguage`.
+```python title="main.py"
+from turboism import authoring_transaction
+from turboism.cubism.id import ParameterId
+
+ctx = context
+args = args
+
+angle = float(args.get("angle", "15"))
+model = ctx.cubism().model().active()
+parameter = model.parameters().find(ParameterId("ParamAngleX"))
+if parameter is not None:
+    with authoring_transaction("Set angle from script"):
+        parameter.set_value(angle)
+    print("updated ParamAngleX")
+```
+
+Scripts receive `context` (also available as `ctx`), `args`, `authoring_transaction`, `subscribe_event`, and `register_event_subscribers` as globals. A host plugin lists scripts through `PluginContext.scripts()` (`ScriptService`) and invokes one with `ScriptService.run(new ScriptRunRequest(new ScriptId("demo.batch-angle-check"), Map.of("angle", "15")))`. Keep the returned `ScriptRunHandle` until completion; inspect its `ScriptRunResult` status (`SUCCEEDED`, `CANCELLED`, `REJECTED`, `TIMED_OUT`, or `FAILED`), bounded output, and failure details. Scripts have no enable or disable state; update a script by replacing its directory. There is no managed script installer and scripts are not submitted to the Plugin Directory.
 
 ## Runtime IPC and authoring helpers
 
-The worker communicates with the host JVM over full-duplex MessagePack binary IPC (`AF_UNIX` sockets on POSIX, authenticated loopback TCP on Windows) with a cryptographic handshake and per-owner object handle confinement.
+The worker communicates with the host JVM over full-duplex MessagePack binary IPC (`AF_UNIX` sockets on POSIX, authenticated loopback TCP on Windows) with a cryptographic handshake and per-owner object handle confinement. Shared-memory numerical buffer wrappers expose `as_numpy()`, `to_list()`, and `to_bytes()` to minimize copy overhead.
 
 The `turboism._runtime` module provides:
 
-- `authoring_transaction(label)` — context manager for deferred-commit atomic authoring batches.
-- Shared-memory numerical buffer wrappers exposing `as_numpy()`, `to_list()`, and `to_bytes()` to minimize copy overhead.
-- `@subscribe_event(event_type)` and `register_event_subscribers(ctx, target)` for subscribing to SDK events.
-- `active_context()` — returns the `PluginContext` bound to the active execution thread.
-- `script_args()` — returns the immutable argument dictionary passed via `ScriptRunRequest`.
+- `authoring_transaction(label)` — context manager for deferred-commit atomic authoring batches; nested blocks are rejected.
+- `@subscribe_event(event_type)` and `register_event_subscribers(ctx, target)` — subscribe Python callbacks to typed SDK events; close the returned registrations on teardown.
+- `active_context()` — returns the `PluginContext` bound to the active plugin or script execution thread.
+- `script_args()` — returns the immutable argument dictionary passed through `ScriptRunRequest`.
+- `SharedArrayView` and `SharedShmArray` — shared-memory views returned by bulk numerical APIs.
 
 ## Execution boundary
 

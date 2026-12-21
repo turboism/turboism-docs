@@ -3,10 +3,10 @@ title: 開発者向けクイックスタート
 description: 公開 SDK を使用して最小限の Java 17 Turboism プラグインを構築します。
 ---
 
-Turboism は公式のスタンドアロンプロジェクトテンプレートとスキャフォールディングツールを提供しています。テンプレートから独立リポジトリを作成し、自動セットアップスクリプトを実行して対応する SDK とアノテーションプロセッサを取得できます。
+Turboism は公式のスタンドアロンプロジェクトテンプレートとスキャフォールディングツールを提供しています。テンプレートから独立リポジトリを作成し、自動セットアップスクリプトを実行して対応する SDK とアノテーションプロセッサを取得できます。このページは Java プラグイン向けです。Python プラグインと両 runtime のエディター設定については [Python SDK とプラグイン](./python-sdk) と [ローカル開発とコード補完](./local-development)を参照してください。
 
 
-この例は Stable 0.67.4 を対象としています。セットアップスクリプトは既定で stable チャネルを解決し、そのリリースから `turboism-sdk-<version>.jar` と `turboism-event-processor-<version>.jar` を取得します。`gradle.properties`（`turboismSdkVersion`）とダウンロードしたファイル名で、コンパイルに使う SDK バージョンを確認してください。`--channel beta` や `--version <version>` は、意図的に別のリリースを対象にする場合にのみ使用します。
+セットアップスクリプトは既定で stable チャネルを解決します。Stable 0.70.16 では `turboism-sdk-0.70.16.jar` と `turboism-event-processor-0.70.16.jar` を取得します。`gradle.properties`（`turboismSdkVersion`）とダウンロードしたファイル名で、コンパイルに使う SDK バージョンを確認してください。`--channel beta` や `--version <version>` は、意図的に別のリリースを対象にする場合にのみ使用します。
 
 ## 1. 公式テンプレートの使用（推奨）
 
@@ -42,6 +42,7 @@ my-plugin/
 │   ├── turboism-sdk-*.jar
 │   └── turboism-event-processor-*.jar
 ├── src/main/java/com/example/myplugin/MyPlugin.java
+├── src/test/java/com/example/myplugin/MyPluginTest.java
 ├── src/main/resources/META-INF/turboism/plugin.json
 └── src/main/resources/META-INF/turboism/cubism-versions.json
 ```
@@ -63,10 +64,18 @@ val eventProcessorJars = fileTree("libs") { include("turboism-event-processor-*.
 
 dependencies {
     compileOnly(sdkJars)
+    testImplementation(sdkJars)
     if (!eventProcessorJars.isEmpty) {
         annotationProcessor(eventProcessorJars)
         annotationProcessor(sdkJars)
     }
+    testImplementation(platform("org.junit:junit-bom:5.10.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 ```
 
@@ -138,7 +147,7 @@ public final class MyPlugin implements TurboismPlugin {
   "entrypoints": [
     "com.example.myplugin.MyPlugin"
   ],
-  "turboismApi": "[0.67.0,1.0.0)",
+  "turboismApi": "[0.67.0,)",
   "authors": [
     { "name": "Example Author" }
   ],
@@ -165,8 +174,8 @@ public final class MyPlugin implements TurboismPlugin {
 }
 ```
 
-- `"lifecycle": { "hotReload": true }` はプラグインがホットリロードに対応していることを示し、Cubism を再起動せずに有効化、無効化、更新が即座に反映されます。
-- `turboismApi` はプラグイン SDK API 範囲です。`[0.67.0,1.0.0)` は 0.67.0 以上 1.0.0 未満のすべてのフレームワーク API を受け入れます。後のリリースで追加された SDK メンバーを使う場合は下限を引き上げてください。旧来の `[0.1.0,0.2.0)` 記述子は拒否されます。
+- `"lifecycle": { "hotReload": true }` はプラグインがホットリロードに対応していることを示します。ホットリロードコーディネーターが有効なとき、有効化、無効化、アンインストール、マーケット更新がメモリ内で反映され、Cubism を再起動しません。
+- `turboismApi` は正確なバージョン、有界 `[min,max)` 範囲、または無界 `[min,)` 範囲を受け付けます。`[0.67.0,)` は 0.67.0 以降のすべてのフレームワーク API を許可します。後のリリースで追加された SDK メンバーを使う場合は下限を引き上げてください。新しい SDK でコンパイルしても、追加メンバーが古い Runtime で動くようにはなりません。旧来の `[0.1.0,0.2.0)` 記述子は拒否されます。
 - 権限、リソース、国際化の詳細については [プラグインマニフェストとパッケージング](./manifest) を参照してください。
 
 ## 5. ビルドと検証
@@ -184,8 +193,8 @@ build/libs/myplugin-turboism-plugin-0.1.0.jar
 ## 6. インストールとデバッグ
 
 1. Cubism Editor を起動し、**Turboism** メニューを開きます。
-2. **プラグイン管理…** → **JAR からインストール…** を選択し、ビルドされた `.jar` を選択します。
-3. ホットリロード対応プラグインは即座に読み込まれて有効になります。その他は Cubism 再起動後に有効になります。
+2. **プラグイン管理…** → **Install plugin…** を選択し、ビルドされた `.jar` を選択します。
+3. マネージド JAR インストールはファイルをステージし、Cubism の再起動後に適用します。`lifecycle.hotReload: true` を宣言するプラグインは、ホットリロードコーディネーターが有効なとき、有効化、無効化、アンインストール、マーケット更新のランタイムホットリロードに参加できます。
 4. ローカル開発時は `<turboism.home>/plugins/` ディレクトリに直接 JAR をコピーすることもできます。
 
 ## 上級者向け: ソースツリー内モジュール開発
@@ -207,3 +216,4 @@ include("plugins:my-plugin")
 - [プラグインマニフェストとパッケージング](./manifest) — 記述子スキーマと各フィールドの詳細
 - [SDK API ガイド](../reference/sdk-api) — アーキテクチャ、統合オブジェクトモデル、バージョン承認
 - [プラグイン管理](../use/plugin-management) — アプリ内マーケット、更新、ライフサイクル
+- [プラグインの公開](./publish) — Java または Python プラグインをパッケージ、プリフライト、Plugin Directory に提出する

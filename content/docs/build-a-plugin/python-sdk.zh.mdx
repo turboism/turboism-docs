@@ -5,92 +5,234 @@ description: 使用进程外 Python SDK 构建全生命周期 Python 插件与�
 
 Turboism 已退役原 GraalJS（`:graal-host`）脚本引擎，改用进程外 Python 3.10+ 运行时以及直接从 `:sdk` 字节码生成、附带 `.pyi` 类型存根的 `turboism-sdk` 包。Python 插件与脚本运行在受托管的伴随 CPython 工作进程中，通过经权限校验且自动切回 EDT 的二进制 IPC 网关与宿主交互。
 
-可选的 **Managed GraalVM** JVM 宿主运行时（`ManagedGraalRuntimeService`）保持独立，不受 GraalJS 退役影响。
+全生命周期 Python 插件与 Python 脚本需要 Turboism 0.70.17 Beta 或更高版本。0.70.16 Stable 不包含 Python 运行时。可选的 **Managed GraalVM** JVM 宿主运行时（`ManagedGraalRuntimeService`）保持独立，不受 GraalJS 退役影响。
 
 ## Python 运行时发现顺序
 
 Turboism 按以下顺序解析 CPython 3.10+ 解释器（`PythonHostConfiguration`）：
 
 1. 显式系统属性 `-Dturboism.python.executable`
-2. `<turboism.home>/python/runtime/` 下的受托管便携版 CPython（由 `uv` 准备）
+2. `<turboism.home>/python/runtime/` 或 `<turboism.home>/python/venv/` 下的受托管便携版 CPython（由 `uv` 准备）
 3. 环境变量 `TURBOISM_PYTHON_EXECUTABLE`
 4. 系统 `PATH` 中的 `python3` / `python`（Python 3.10+）
 
-可用 `-Dturboism.python.enabled` 开关 Python 宿主（解析到解释器时默认开启），用 `-Dturboism.python.startupTimeoutMillis` 调整启动握手超时（默认 `15000` ms，限制在 `250`–`60000` ms）。受限目录 `<turboism.home>/python` 内的符号链接与 Windows 重解析点会 fail-closed 拒绝。
+可用 `-Dturboism.python.enabled=false` 关闭 Python 宿主。用 `-Dturboism.python.startupTimeoutMillis` 调整启动握手超时（默认 `15000` ms，限制在 `250`–`60000` ms）。受限目录 `<turboism.home>/python` 内的符号链接与 Windows 重解析点会 fail-closed 拒绝。运行时会将会生成的 SDK 文件和共享内存区域放在 `<turboism.home>/state/runtime/python`。
+
+## Python SDK 包
+
+生成的 `turboism` 包提供基于 Java SDK 的 Pythonic snake_case 包装、完整的 `.pyi` 类型提示、逐调用权限校验、延迟提交事务和共享内存数值视图。运行时已为插件与脚本工作进程内嵌该包。
+
+如需检查生成的包或配置外部编辑器，请在 Turboism 源码检出中运行生成器：
+
+```bash
+./gradlew :runtime:generatePythonSdkBindings
+```
+
+生成的 PEP 621 分发布局位于 `build/python-sdk-dist/`，源码与存根位于 `src/turboism/`。该包支持 Python 3.10+，没有必需的第三方依赖；可选 `scientific` extra 启用零拷贝 NumPy 共享内存视图。编辑器代码补全与本地运行环境设置请参见[本地开发与代码补全](./local-development)。
 
 ## 全生命周期 Python 插件
 
-在 `<turboism.home>/plugins/<plugin-dir>/` 下放置插件目录，并在其中提供 `schemaVersion` 为 `2`、`language` 为 `"py"` 或 `"python"` 的 `plugin.json`：
+在 `<turboism.home>/plugins/<plugin-dir>/` 下放置插件目录，并在根目录提供常规文件 `plugin.json`。Manifest 必须是最大 64 KiB 的 UTF-8 JSON，使用 `schemaVersion` `2`，并且只能包含下表中的字段；解析器会拒绝未知字段。
 
-```json
+| 字段 | 必需 | 规则 |
+| --- | --- | --- |
+| `schemaVersion` | 是 | 整数 `2`。 |
+| `id` | 是 | 稳定的点分反向域名插件标识符，1–128 个字符。 |
+| `name` | 是 | 显示名称，1–256 个字符。 |
+| `version` | 是 | 版本字符串，1–128 个字符。目录发布使用严格的 `MAJOR.MINOR.PATCH`。 |
+| `language` | 是 | `"py"`（解析器也接受 `"python"`）。 |
+| `entry` | 是 | 相对 `.py` 路径，可选追加 `:Symbol` 后缀。 |
+| `description` | 否 | 简短描述，最多 2048 个字符。 |
+| `turboismApi` | 否 | 版本范围，默认 `[0.70.0,1.0.0)`。Python 运行时的下限应设为 `0.70.17` 或更高。 |
+| `authors` | 否 | 字符串或 `{ "name", "email" }` 对象数组。 |
+| `license` | 否 | 许可证文本或标识符，默认 `Unspecified`。 |
+| `website` | 否 | 项目 URL，最多 1024 个字符。 |
+| `permissions` | 否 | 最多 64 个规范权限 ID 或 `{ "id", "scope", "reason" }` 对象。字符串条目默认使用 `application` 作用域和通用原因。 |
+| `dependencies` | 否 | `{ "id", "versionRange", "optional" }` 对象数组。`versionRange` 默认 `[0.0.0,)`，`optional` 默认 `false`。 |
+| `hotReload` | 否 | 布尔值，默认 `false`。 |
+| `environment` | 否 | `{ "requiresCubism", "ui" }`，默认 `{ "requiresCubism": true, "ui": "swing" }`。 |
+
+```json title="plugin.json"
 {
   "schemaVersion": 2,
-  "id": "dev.example.py.hello",
-  "name": "Hello Python Plugin",
-  "version": "0.1.0",
+  "id": "dev.example.angle-tools",
+  "name": "Angle Tools",
+  "version": "1.0.0",
+  "description": "Bump the active model angle from an action.",
   "language": "py",
-  "entry": "main.py:HelloPlugin",
-  "turboismApi": "[0.70.0,1.0.0)",
-  "permissions": [],
-  "hotReload": false
+  "entry": "main.py:AngleToolsPlugin",
+  "turboismApi": "[0.70.17,)",
+  "authors": ["Your Name"],
+  "license": "MIT",
+  "permissions": [
+    "turboism.cubism.model.read",
+    "turboism.cubism.model.write",
+    "turboism.cubism.parameter.read",
+    "turboism.action.register"
+  ]
 }
 ```
 
-### `plugin.json` 支持字段
+### 入口点与生命周期钩子
 
-- 必填：`schemaVersion`（`2`）、`id`（最长 128 字符）、`name`（最长 256 字符）、`version`（最长 128 字符）、`language`（`"py"` 或 `"python"`）、`entry`（相对路径，可选 `:SymbolName` 指定类或目标对象）。
-- 可选：`description`、`turboismApi`（默认 `[0.70.0,1.0.0)`）、`authors`、`license`、`website`、`permissions`、`dependencies`、`hotReload`（可选布尔值，默认 `false`）、`environment`。
+没有 `:Symbol` 后缀时，加载器接受以下模块形式之一：
 
-### 生命周期钩子
+- 模块级函数 `init`、`enable`、`disable` 或 `shutdown`；
+- 返回插件对象的 `create_plugin()` 工厂；
+- 名为 `Plugin` 的类，加载器会实例化它。
 
-同时支持类入口（`entry: "main.py:MyPlugin"`）与模块入口（`entry: "main.py"`），按需实现以下任意钩子：
+使用 `entry: "main.py:DemoPlugin"` 时，加载器读取指定属性，并在其可调用时调用它。目标对象可以实现以下钩子的任意子集：
 
-- `init(ctx)`：插件初始化时调用，传入对应的 `PluginContext`。
-- `enable()`：插件启用时调用。
-- `disable()`：插件停用时调用。
-- `shutdown()`：插件卸载或销毁时调用。
+- `init(ctx)` — 使用插件的 `PluginContext` 调用一次；保存 `ctx` 供后续调用。
+- `enable()` — 注册操作、菜单、事件订阅和任务。
+- `disable()` — 在销毁前关闭注册并停止活动工作。
+- `shutdown()` — 释放插件自有资源；销毁后不要再使用 `ctx`。
 
-### ZIP 打包与界面标识
+```python title="main.py"
+from turboism.action import Action
+from turboism.cubism.id import ParameterId
 
-Python 插件支持 `.zip` 压缩包安全安装，由 `PythonPluginZipInstaller` 执行 Zip-Slip 与 Zip-Bomb 防护：
 
-- 压缩包大小上限：`16 MiB`
-- 解压总大小上限：`64 MiB`
-- 条目数量上限：`512`
+class AngleToolsPlugin:
+    def init(self, ctx):
+        self.ctx = ctx
+        self.registration = None
 
-插件管理与插件市场界面提供 **Java** / **Python** 运行时列、筛选器与异步安装进度条。
+    def enable(self):
+        def bump(_action_context):
+            model = self.ctx.cubism().model().active()
+            parameter = model.parameters().find(ParameterId("ParamAngleX"))
+            if parameter is not None:
+                parameter.set_value(parameter.get_value() + 5.0)
+
+        self.registration = self.ctx.actions().register(
+            "example.angle.bump",
+            Action.of("example.angle.bump", "Bump Angle X", bump),
+        )
+
+    def disable(self):
+        if self.registration is not None:
+            self.registration.close()
+            self.registration = None
+
+    def shutdown(self):
+        self.ctx = None
+```
+
+Python 回调在 Swing 事件调度线程之外运行。保持回调简短，使用 SDK 的 UI 与任务服务处理界面和耗时工作，并在 `disable()` 中或通过 `ctx.disposable_scope()` 关闭每个注册项。仅当重复执行 `init`/`enable`/`disable`/`shutdown` 循环都能释放全部注册项时，才设置 `hotReload: true`。运行时会记录未处理回调异常。
+
+## 打包并安装 Python 插件
+
+构建包含 `plugin.json`、入口文件、辅助模块和可选 README 文件的 ZIP 归档。将 `plugin.json` 放在 ZIP 根目录或单一顶层文件夹中；安装器会解开一层顶层文件夹。
+
+```text
+angle-tools/
+├── plugin.json
+├── main.py
+├── helpers.py
+└── README.md
+```
+
+```bash
+# Linux or macOS
+zip -r angle-tools.zip angle-tools
+```
+
+```powershell
+# Windows PowerShell
+Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
+```
+
+- ZIP 大小不得超过 16 MiB，解压后总大小不得超过 64 MiB，条目数不得超过 512。
+- 仅使用 UTF-8 安全的相对路径。安装器会拒绝绝对路径、盘符冒号、目录穿越片段和链接；也会拒绝根目录或单一顶层文件夹中没有 `plugin.json` 的 ZIP。
+- 排除 `.git`、`.venv`、`__pycache__`、编辑器状态和构建缓存。
+- ZIP 安装器在安装前校验 `language`、`plugin.json`、其权限 ID、`turboismApi` 和入口文件。它会替换相同 ID 的已有插件，并拒绝保留的 `dev.turboism.core` ID。
+- 为插件详情加入 `README.md`。详情视图还会读取 `README_zh.md`、`readme.md` 和 `README.txt` 候选文件（最大 1 MiB）；插件目录还接受 `README_ja.md` 和 `README_ko.md`。
+
+安装并验证该包：
+
+1. 在 Cubism Editor 中打开 **Turboism → 管理插件…**。
+2. 选择 **安装插件…**，然后选择 `.jar` 或 `.zip` 文件。
+3. 确认本地/未验证来源提示。Java JAR 会暂存到下次重启。Python ZIP 会直接解压到插件目录；当它声明 `hotReload: true` 且热重载协调器处于活动状态时，Runtime 会立即应用。
+4. 如果更改处于待处理状态，请通过同一个 Turboism home 重启 Cubism。
+5. 打开 **管理插件…**，检查运行时类型（`Python` 或 `Java`）、版本、有效状态和 Runtime 日志。
+6. 使用 **启用** 或 **禁用** 更改期望状态。运行时会将被禁用的 ID 保存在 `config.json` 的 `disabledPlugins` 中。热重载插件在协调器活动时会立即应用启用和禁用；否则更改会在下次启动时生效。
+
+手动回退时，请关闭 Cubism，将完整插件文件夹复制到 `<turboism.home>/plugins/<plugin-dir>/`。如果 `disabledPlugins` 中存在该插件 ID，请将其移除，然后重新启动 Cubism。不要在 `plugins/` 中放置符号链接。
+
+如需通过插件目录分发 Python 插件，请按照[发布插件](./publish)中的直接上传包模式提交 ZIP。目录会将该发布记录为运行时 `python`，并添加 `python` 标签。
 
 ## 显式调用的 Python 脚本
 
-对于由 Java 调用方按需执行的脚本，在 `<turboism.home>/scripts/<script-dir>/` 下放置 `script.json`（`schemaVersion: 2`、`language: "py"`）和入口文件：
+将每个脚本放在 `<turboism.home>/scripts/` 下各自的子目录中：
 
-```json
+```text
+scripts/
+  batch-angle-check/
+    script.json
+    main.py
+```
+
+`script.json` 必须是最大 64 KiB 的 UTF-8 JSON，并包含 `schemaVersion` `2`。未知字段会被拒绝。
+
+| 字段 | 必需 | 类型与规则 |
+| --- | --- | --- |
+| `schemaVersion` | 是 | 整数 `2`。 |
+| `id` | 是 | 稳定的脚本 ID，1–128 个字符。 |
+| `name` | 是 | 显示名称，1–256 个字符。 |
+| `version` | 是 | 版本字符串，1–128 个字符。 |
+| `language` | 是 | `"py"`。 |
+| `entry` | 是 | 相对 `.py` 路径；源码大小不超过 384 KiB。 |
+| `permissions` | 否 | 来自脚本可授予权限子集的规范权限 ID，最多 64 项。 |
+| `sourceSha256` | 否 | 兼容性旧字段；运行时不需要也不使用它。 |
+
+运行时最多接纳 256 个脚本，并最多检查 4096 个目录条目。脚本目录和入口文件不得穿越符号链接。发现脚本永远不会执行它。
+
+```json title="script.json"
 {
   "schemaVersion": 2,
-  "id": "dev.example.script.hello",
-  "name": "Hello Script",
-  "version": "0.1.0",
+  "id": "demo.batch-angle-check",
+  "name": "Batch Angle Check",
+  "version": "1.0.0",
   "language": "py",
   "entry": "main.py",
-  "sourceSha256": "<SHA-256 of the source>",
-  "permissions": []
+  "permissions": [
+    "turboism.cubism.model.read",
+    "turboism.cubism.parameter.read"
+  ]
 }
 ```
 
-被发现不会自动执行脚本。Java 插件必须通过 `PluginContext.scripts()` 发现脚本，并通过 `ScriptService.run(ScriptRunRequest)` 显式调用。当前唯一支持的 `ScriptLanguage` 为 `py`（Python）。
+```python title="main.py"
+from turboism import authoring_transaction
+from turboism.cubism.id import ParameterId
+
+ctx = context
+args = args
+
+angle = float(args.get("angle", "15"))
+model = ctx.cubism().model().active()
+parameter = model.parameters().find(ParameterId("ParamAngleX"))
+if parameter is not None:
+    with authoring_transaction("Set angle from script"):
+        parameter.set_value(angle)
+    print("updated ParamAngleX")
+```
+
+脚本会获得全局变量 `context`（也可作为 `ctx` 使用）、`args`、`authoring_transaction`、`subscribe_event` 和 `register_event_subscribers`。宿主插件通过 `PluginContext.scripts()`（`ScriptService`）列出脚本，并使用 `ScriptService.run(new ScriptRunRequest(new ScriptId("demo.batch-angle-check"), Map.of("angle", "15")))` 调用。请保留返回的 `ScriptRunHandle` 直到完成；检查其 `ScriptRunResult` 状态（`SUCCEEDED`、`CANCELLED`、`REJECTED`、`TIMED_OUT` 或 `FAILED`）、有界输出与失败详情。脚本没有启用或禁用状态；通过替换目录更新脚本。脚本没有托管安装器，也不提交到插件目录。
 
 ## 运行时 IPC 与辅助 API
 
-工作进程通过全双工 MessagePack 二进制 IPC（POSIX 使用 `AF_UNIX`，Windows 使用经认证的 loopback TCP）与宿主 JVM 通信，并带有加密握手与按 owner 隔离的对象句柄管理。
+工作进程通过全双工 MessagePack 二进制 IPC（POSIX 为 `AF_UNIX` 套接字，Windows 为经过认证的 loopback TCP）与宿主 JVM 通信，并使用加密握手和按所有者隔离的对象句柄。共享内存数值缓冲区包装提供 `as_numpy()`、`to_list()` 和 `to_bytes()` 以减少复制开销。
 
-`turboism._runtime` 提供以下辅助能力：
+`turboism._runtime` 模块提供：
 
-- `authoring_transaction(label)`：延迟提交的原子创作批处理上下文管理器。
-- 共享内存数值缓冲区封装，提供 `as_numpy()`、`to_list()` 与 `to_bytes()` 以减少拷贝开销。
-- `@subscribe_event(event_type)` 与 `register_event_subscribers(ctx, target)`：用于订阅 SDK 事件。
-- `active_context()`：获取当前执行线程绑定的 `PluginContext`。
-- `script_args()`：获取通过 `ScriptRunRequest` 传入的只读参数字典。
+- `authoring_transaction(label)` — 延迟提交原子编辑批次的上下文管理器；嵌套块会被拒绝。
+- `@subscribe_event(event_type)` 与 `register_event_subscribers(ctx, target)` — 将 Python 回调订阅到类型化 SDK 事件；销毁时关闭返回的注册项。
+- `active_context()` — 返回绑定到当前插件或脚本执行线程的 `PluginContext`。
+- `script_args()` — 返回通过 `ScriptRunRequest` 传入的不可变参数字典。
+- `SharedArrayView` 与 `SharedShmArray` — 大块数值 API 返回的共享内存视图。
 
 ## 执行边界
 
-每次 SDK 调用都会进行权限校验，并在需要时切回宿主 EDT。当代码需要安装期字节码钩子、原生 JDK Swing/AWT/OpenGL 组件或亚微秒级逐帧 JVM 内执行时，请使用 [Java 插件](./designing-plugins)；当外部客户端需要经认证的 loopback Streamable HTTP 时，请使用 [MCP](./mcp)。
+每个 SDK 调用都会经过权限校验，并在需要时调度到宿主 EDT。需要安装期字节码钩子、原始 JDK Swing/AWT/OpenGL 组件或亚微秒级逐帧 JVM 内执行时，请使用 [Java 插件](./designing-plugins)。外部客户端需要经过认证的 loopback Streamable HTTP 时，请使用 [MCP](./mcp)。

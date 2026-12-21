@@ -1,0 +1,67 @@
+---
+title: プラグインの公開
+description: キュレーションされた Plugin Directory または公式リリース手順で Java または Python プラグインをパッケージ、プリフライト、公開します。
+---
+
+## 配布経路を選ぶ
+
+| 経路 | 対象 | 入口 |
+| --- | --- | --- |
+| ローカルインストール | テストと私的利用 | **Manage Plugins… → Install plugin…** |
+| キュレーションされた Plugin Directory | コミュニティとサードパーティ作者 | [turboism.dev/plugins/submit](https://turboism.dev/plugins/submit) |
+| 公式公開 | Turboism メンテナー | `docs/RELEASING.md` のリリース手順 |
+
+Plugin Directory はキュレーション方式です。`reviewed-third-party` の登録は、ディレクトリが提出内容をレビューしたことを示します。Turboism がプラグインを制作したこと、セキュリティを認証したこと、互換性を保証したことを意味しません。提出には正当な公開権限が必要であり、掲載を保証しません。
+
+## Java プラグイン JAR を準備する
+
+クリーンなツリーで `./gradlew clean build` を実行してプラグインをビルドし、`build/libs/` の JAR を提出します。アーカイブを手で編集したり、別のアーカイブで包んだりしないでください。
+
+- 記述子の schema version 3、4、または 5 を使用します。ディレクトリのプリフライトは schema version 2 を拒否します。
+- 小文字の逆ドメイン形式の `id` を使用します。予約済みの `dev.turboism.*` 名前空間と `dev.turboism.core` は使用できません。
+- `version` は厳密な `MAJOR.MINOR.PATCH` 形式にし、そのプラグインの公開済みすべてのバージョンより高くします。
+- プラグインが使うすべての permission を正確な `reason` 付きで宣言します。プリフライトはプロセス実行、ネットワークアクセス、ファイルシステムアクセス、ネイティブまたは unsafe API、動的ロードまたはリフレクションをバイトコード監査します。検出された各機密呼び出しには、一致する宣言済み permission が必要です。
+- `environment.requiresCubism` が `true` の場合は、テスト済みの Editor バージョンを `META-INF/turboism/cubism-versions.json` に宣言します。
+- SDK、Runtime、テストフレームワーク、Live2D のクラスを JAR に含めないでください。サードパーティ提出ではネストした JAR、agent クラス、`META-INF/turboism/hooks`、`META-INF/turboism/contracts/` を追加しません。JAR は 16 MiB 以下に保ちます。
+- README ファイルを `META-INF/turboism/readme/` に配置します。英語は `README.md`、任意で `README_zh.md`、`README_ja.md`、`README_ko.md` です。各ファイルは 1 MiB 以下に保ちます。ウィザードはフォルダーまたは ZIP アップロードの外側にある `README*.md` もフォールバックとして読み取ります。
+
+## Python プラグイン ZIP を準備する
+
+フルライフサイクル Python プラグインには Turboism 0.70.17 Beta 以降が必要です。manifest とライフサイクルの契約は [Python SDK とプラグイン](./python-sdk) を参照してください。
+
+- `plugin.json`（`schemaVersion: 2`、`language: "py"`）を ZIP のルートまたは単一のトップレベルフォルダーに置き、入口の `.py` ファイルと補助モジュールを含めます。
+- ZIP は 16 MiB 以下、展開後の合計は 64 MiB 以下、エントリ数は 512 以下にします。
+- 絶対パス、上位ディレクトリ参照、シンボリックリンクを含まない安全な相対パスを使用します。`.git`、`.venv`、`__pycache__`、エディター状態、ビルドキャッシュを除外します。
+- 文書化された Python manifest フィールドのみを使用します。プリフライトは未知のフィールドを拒否します。正規の permission ID を宣言し、`turboismApi` の下限を `0.70.17` 以上に設定します。
+- パッケージのルートまたは単一のトップレベルフォルダーに `README.md` を含め、任意で `README_zh.md`、`README_ja.md`、`README_ko.md` を含めます。各ファイルは 1 MiB 以下にします。
+- ディレクトリ正規化は、Python リリースを runtime `python`、`requiresCubism: false`、空の Cubism バージョン一覧、別のカテゴリを選ばない限りカテゴリ `workflow`、タグ `python` として記録します。JVM バイトコード監査はスキップします。
+
+## Plugin Directory ウィザードで提出する
+
+1. [提出ページ](https://turboism.dev/plugins/submit) を開き、提示されたプロバイダーでサインインします。GitHub Release Import には GitHub サインインが必要です。
+2. **Direct Package Upload** または **GitHub Release Import** を選択します。
+   - **Direct Package Upload** は Java の `.jar`、Python の `.zip`、または展開済みのプラグインフォルダーを受け付けます。ウィザードは OS と IDE の不要ファイルを除去し、単一のトップレベルフォルダーを展開し、圧縮フォルダーから 1 つのプラグイン JAR を抽出し、決定的に再パッケージします。プラグインを再ビルドせずに slug、カテゴリ、タグ、表示ニックネーム、ホームページとサポート URL、ローカライズ概要を設定できます。
+   - **GitHub Release Import** は公開リポジトリの Release と 16 MiB 以下の `.jar` アセットを 1 つリンクします。現在の選択一覧は `.jar` アセットのみを表示するため、Python ZIP パッケージは Direct Package Upload で提出してください。リポジトリの所有者、公開組織のメンバー、または `.github/turboism-publishers.json` に記載されたユーザーである必要があります。
+3. プリフライトを実行し、すべての指摘を解消します。プリフライトは記述子、schema、ID と所有権ルール、バージョン増分、permission、互換性メタデータ、アーカイブ制限、README 上限、Java バイトコード監査を検証します。
+4. ディレクトリカードと README プレビューを確認し、パッケージの正当な公開権限を持つことを確認します。
+5. 提出します。直接アップロードはディレクトリリポジトリの不変なホスト Release としてステージされ、ディレクトリボットがレビュー Pull Request を作成します。自動検証に合格すると、ボットは Pull Request をマージして新しい署名済みカタログ世代を公開できます。
+6. ディレクトリダッシュボードまたは Pull Request で提出状況を追跡します。
+
+## 公開済みプラグインを更新する
+
+プラグインの `id` とディレクトリ slug は変更しません。リリースごとに manifest の `version` を厳密に高い `MAJOR.MINOR.PATCH` へ上げ、プリフライトを再実行して再提出します。ディレクトリは最新のカタログリリースより高くないバージョンを拒否し、公開済みのバージョンやアセットを上書きしません。既存ユーザーが更新をインストールする可能性があるため、メタデータ、permission、互換性の変更を慎重に確認してください。
+
+## 公式プラグインを公開する
+
+公式プラグインは Turboism リポジトリの `plugins/<module>` にあり、同じ公開記述子契約を使用します。そのバージョンはフレームワークバージョンから独立しています。プラグインを `packaging/market-plugins.txt` に追加し、レビュー済みの `packaging/market-plugins.json` manifest で公開判断を承認します。`publish-selected-plugins.yml` ワークフローがプラグインリリース候補をビルドします。プロモーションは `python3 scripts/release/product.py plugins --run-id <id> --attempt <n> --source <sha> --submit` でステージ済みプラグイン内容を署名済み Plugin Directory カタログへ公開するか、統合フレームワークリリースの一部として公開します。標準インストーラーへの同梱は `packaging/release-plugins.txt` が別に管理します。完全なリリースゲートは Turboism リポジトリの `docs/RELEASING.md` を参照してください。
+
+## 提出チェックリスト
+
+- [ ] パッケージが意図した配布経路を使用している。
+- [ ] クリーンビルドで生成した JAR または ZIP に、キャッシュ、秘密情報、SDK クラスが含まれていない。
+- [ ] manifest が要求 schema と ID ルールを使用し、各リリースでより高いバージョンを使用している。
+- [ ] permission が最小限で、正確な reason を持ち、Java バイトコード監査と一致している。
+- [ ] 互換性宣言が実際にテストした Cubism バージョンのみを対象にしている。
+- [ ] ローカライズ済み README ファイルが存在し、各ファイルが 1 MiB 以下である。
+- [ ] ディレクトリのプリフライトに合格し、ソースリビジョンが記録されている。
+- [ ] 提出に正当な公開権限があり、reviewed-third-party の信頼モデルを受け入れている。

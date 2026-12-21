@@ -3,10 +3,10 @@ title: Developer Quick Start
 description: Build a minimal Java 17 Turboism plugin against the public SDK.
 ---
 
-Turboism provides an official standalone project template and scaffolding tools. You can create a new standalone repository from the template and run an automated setup script to fetch the matching SDK and annotation processor.
+Turboism provides an official standalone project template and scaffolding tools. You can create a new standalone repository from the template and run an automated setup script to fetch the matching SDK and annotation processor. This page covers Java plugins; for Python plugins and editor setup for both runtimes, see [Python SDK & Plugins](./python-sdk) and [Local Development and Code Completion](./local-development).
 
 
-This example targets Stable 0.67.4. The setup script resolves the stable channel by default and downloads `turboism-sdk-<version>.jar` and `turboism-event-processor-<version>.jar` from that release. Check `gradle.properties` (`turboismSdkVersion`) and the downloaded filenames to confirm the SDK version you compile against. Use `--channel beta` or `--version <version>` only when you deliberately target another release.
+The setup script resolves the stable channel by default. For Stable 0.70.16, it downloads `turboism-sdk-0.70.16.jar` and `turboism-event-processor-0.70.16.jar`. Check `gradle.properties` (`turboismSdkVersion`) and the downloaded filenames to confirm the SDK version you compile against. Use `--channel beta` or `--version <version>` only when you deliberately target another release.
 
 ## 1. Use the standalone template (Recommended)
 
@@ -42,6 +42,7 @@ my-plugin/
 │   ├── turboism-sdk-*.jar
 │   └── turboism-event-processor-*.jar
 ├── src/main/java/com/example/myplugin/MyPlugin.java
+├── src/test/java/com/example/myplugin/MyPluginTest.java
 ├── src/main/resources/META-INF/turboism/plugin.json
 └── src/main/resources/META-INF/turboism/cubism-versions.json
 ```
@@ -63,10 +64,18 @@ val eventProcessorJars = fileTree("libs") { include("turboism-event-processor-*.
 
 dependencies {
     compileOnly(sdkJars)
+    testImplementation(sdkJars)
     if (!eventProcessorJars.isEmpty) {
         annotationProcessor(eventProcessorJars)
         annotationProcessor(sdkJars)
     }
+    testImplementation(platform("org.junit:junit-bom:5.10.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 ```
 
@@ -138,7 +147,7 @@ Edit `src/main/resources/META-INF/turboism/plugin.json`:
   "entrypoints": [
     "com.example.myplugin.MyPlugin"
   ],
-  "turboismApi": "[0.67.0,1.0.0)",
+  "turboismApi": "[0.67.0,)",
   "authors": [
     { "name": "Example Author" }
   ],
@@ -165,8 +174,8 @@ Edit `src/main/resources/META-INF/turboism/plugin.json`:
 }
 ```
 
-- `"lifecycle": { "hotReload": true }` declares that the plugin supports hot reloading, allowing enable, disable, and update actions to take effect immediately without restarting Cubism.
-- `turboismApi` is the plugin SDK API range. `[0.67.0,1.0.0)` accepts every framework API from 0.67.0 up to, but excluding, 1.0.0; raise the lower bound if you use SDK members added in a later release. Legacy `[0.1.0,0.2.0)` descriptors are rejected.
+- `"lifecycle": { "hotReload": true }` declares that the plugin supports hot reloading, allowing enable, disable, uninstall, and marketplace update actions to take effect in memory without restarting Cubism when the hot-reload coordinator is active.
+- `turboismApi` accepts an exact version, a bounded `[min,max)` range, or an unbounded `[min,)` range. `[0.67.0,)` admits every framework API from 0.67.0 onward; raise the lower bound if you use SDK members added in a later release. Compiling against a newer SDK does not make its additions work on an older Runtime. Legacy `[0.1.0,0.2.0)` descriptors are rejected.
 - For permissions, resources, i18n, and schema details, see [Plugin Manifest and Packaging](./manifest).
 
 ## 5. Build and verify
@@ -186,8 +195,8 @@ The JAR in `build/libs/` is your distribution artifact.
 ## 6. Install and debug
 
 1. Start Cubism Editor and open the **Turboism** menu.
-2. Select **Manage Plugins…** → **Install from JAR…**, and select your built `.jar` file.
-3. Plugins declaring hot-reload support load immediately; others take effect upon restarting Cubism.
+2. Select **Manage Plugins…** → **Install plugin…**, and select your built `.jar` file.
+3. Managed JAR installation stages the file; restart Cubism to apply it. A plugin that declares `lifecycle.hotReload: true` can participate in runtime hot reload for enable, disable, uninstall, and marketplace updates.
 4. For local debugging, you can also copy the JAR directly into `<turboism.home>/plugins/`.
 
 ## Advanced: In-tree module development
@@ -209,3 +218,4 @@ include("plugins:my-plugin")
 - [Plugin Manifest and Packaging](./manifest) — Descriptor schema and fields
 - [SDK API Guide](../reference/sdk-api) — Architecture, unified object model, and version admission
 - [Plugin Management](../use/plugin-management) — In-App Market, updates, and lifecycle governance
+- [Publishing Plugins](./publish) — Package, preflight, and submit Java or Python plugins to the Plugin Directory

@@ -1,0 +1,67 @@
+---
+title: 플러그인 게시
+description: 큐레이션된 플러그인 디렉터리 또는 공식 릴리스 절차로 Java 또는 Python 플러그인을 패키징, 사전 검사, 게시합니다.
+---
+
+## 배포 경로 선택
+
+| 경로 | 대상 | 진입점 |
+| --- | --- | --- |
+| 로컬 설치 | 테스트와 개인 사용 | **Manage Plugins… → Install plugin…** |
+| 큐레이션된 플러그인 디렉터리 | 커뮤니티와 서드파티 작성자 | [turboism.dev/plugins/submit](https://turboism.dev/plugins/submit) |
+| 공식 게시 | Turboism 유지관리자 | `docs/RELEASING.md`의 릴리스 절차 |
+
+플러그인 디렉터리는 큐레이션 방식입니다. `reviewed-third-party` 등록은 디렉터리가 제출물을 검토했다는 뜻입니다. Turboism이 플러그인을 제작했거나 보안을 인증했거나 호환성을 보장한다는 뜻이 아닙니다. 제출에는 합법적인 게시 권한이 필요하며 등록을 보장하지 않습니다.
+
+## Java 플러그인 JAR 준비
+
+깨끗한 소스 트리에서 `./gradlew clean build`로 플러그인을 빌드하고 `build/libs/`의 JAR을 제출합니다. 아카이브를 직접 편집하거나 다른 아카이브로 감싸지 마세요.
+
+- 설명자 스키마 버전 3, 4 또는 5를 사용합니다. 디렉터리 사전 검사는 스키마 버전 2를 거부합니다.
+- 소문자 역도메인 형식의 `id`를 사용합니다. 예약된 `dev.turboism.*` 네임스페이스와 `dev.turboism.core`를 사용하지 마세요.
+- `version`은 엄격한 `MAJOR.MINOR.PATCH` 형식이어야 하며 플러그인의 모든 공개 버전보다 높아야 합니다.
+- 플러그인이 사용하는 모든 권한을 정확한 `reason`과 함께 선언합니다. 사전 검사는 프로세스 실행, 네트워크 접근, 파일 시스템 접근, 네이티브 또는 unsafe API, 동적 로딩 또는 리플렉션을 바이트코드 감사합니다. 감지된 각 민감한 호출에는 일치하는 선언 권한이 필요합니다.
+- `environment.requiresCubism`이 `true`이면 테스트한 Editor 버전을 `META-INF/turboism/cubism-versions.json`에 선언합니다.
+- SDK, Runtime, 테스트 프레임워크, Live2D 클래스를 JAR에 포함하지 마세요. 서드파티 제출에는 중첩 JAR, agent 클래스, `META-INF/turboism/hooks`, `META-INF/turboism/contracts/`를 추가하지 마세요. JAR은 16 MiB 이하여야 합니다.
+- README 파일을 `META-INF/turboism/readme/`에 넣습니다. 영어는 `README.md`, 선택적으로 `README_zh.md`, `README_ja.md`, `README_ko.md`를 포함합니다. 각 파일은 1 MiB 이하여야 합니다. 마법사는 폴더 또는 ZIP 업로드의 바깥쪽 `README*.md` 파일도 대체 문서로 읽습니다.
+
+## Python 플러그인 ZIP 준비
+
+전체 수명 주기 Python 플러그인에는 Turboism 0.70.17 Beta 이상이 필요합니다. 매니페스트와 수명 주기 계약은 [Python SDK 및 플러그인](./python-sdk)을 참고하세요.
+
+- `plugin.json`(`schemaVersion: 2`, `language: "py"`)을 ZIP 루트 또는 하나의 최상위 폴더에 두고 진입 `.py` 파일과 도우미 모듈을 포함합니다.
+- ZIP은 16 MiB 이하, 압축 해제 총량은 64 MiB 이하, 항목 수는 512 이하여야 합니다.
+- 절대 경로, 상위 경로 탐색, 심볼릭 링크가 없는 안전한 상대 경로를 사용합니다. `.git`, `.venv`, `__pycache__`, 편집기 상태, 빌드 캐시를 제외합니다.
+- 문서에 정의된 Python 매니페스트 필드만 사용합니다. 사전 검사는 알 수 없는 필드를 거부합니다. 표준 권한 ID를 선언하고 `turboismApi`의 하한을 `0.70.17` 이상으로 설정합니다.
+- 패키지 루트 또는 단일 최상위 폴더에 `README.md`를 포함하고 선택적으로 `README_zh.md`, `README_ja.md`, `README_ko.md`를 포함합니다. 각 파일은 1 MiB 이하여야 합니다.
+- 디렉터리 정규화는 Python 릴리스를 런타임 `python`, `requiresCubism: false`, 빈 Cubism 버전 목록, 다른 범주를 선택하지 않으면 `workflow` 범주, `python` 태그로 기록합니다. JVM 바이트코드 감사는 건너뜁니다.
+
+## 플러그인 디렉터리 마법사로 제출
+
+1. [제출 페이지](https://turboism.dev/plugins/submit)를 열고 제공된 로그인 방식으로 로그인합니다. GitHub Release 가져오기에는 GitHub 로그인이 필요합니다.
+2. **직접 패키지 업로드** 또는 **GitHub Release 가져오기**를 선택합니다.
+   - **직접 패키지 업로드**는 Java `.jar`, Python `.zip` 또는 압축을 푼 플러그인 폴더를 받습니다. 마법사는 OS 및 IDE 불필요 파일을 제거하고 단일 최상위 폴더를 풀며 압축된 폴더에서 플러그인 JAR 하나를 추출하고 결정적으로 다시 패키징합니다. 플러그인을 다시 빌드하지 않고 slug, 범주, 태그, 표시 닉네임, 홈페이지와 지원 URL, 번역된 요약을 설정할 수 있습니다.
+   - **GitHub Release 가져오기**는 공개 저장소의 Release와 16 MiB 이하의 `.jar` 자산 하나를 연결합니다. 현재 선택기는 `.jar` 자산만 표시하므로 Python ZIP 패키지는 직접 패키지 업로드로 제출하세요. 저장소 소유자, 게시 조직 구성원 또는 `.github/turboism-publishers.json`에 등록된 사용자여야 합니다.
+3. 사전 검사를 실행하고 모든 문제를 해결합니다. 사전 검사는 설명자, 스키마, ID 및 소유권 규칙, 버전 증가, 권한, 호환성 메타데이터, 아카이브 제한, README 크기, Java 바이트코드 감사를 검증합니다.
+4. 디렉터리 카드와 README 미리보기를 검토한 뒤 패키지에 대한 합법적인 게시 권한을 보유했음을 확인합니다.
+5. 제출합니다. 직접 업로드는 디렉터리 저장소의 불변 호스팅 Release로 준비되며 디렉터리 봇이 검토 Pull Request를 엽니다. 자동 검증을 통과하면 봇이 Pull Request를 병합하고 새 서명 카탈로그 세대를 게시할 수 있습니다.
+6. 디렉터리 대시보드 또는 Pull Request에서 제출 상태를 추적합니다.
+
+## 공개된 플러그인 업데이트
+
+플러그인 `id`와 디렉터리 slug를 유지하세요. 릴리스마다 매니페스트의 `version`을 엄격히 더 높은 `MAJOR.MINOR.PATCH`로 올린 뒤 사전 검사를 다시 실행하고 제출합니다. 디렉터리는 최신 카탈로그 릴리스보다 높지 않은 버전을 거부하며 이미 공개된 버전이나 자산을 덮어쓰지 않습니다. 기존 사용자가 업데이트를 설치할 수 있으므로 메타데이터, 권한, 호환성 변경을 주의 깊게 검토하세요.
+
+## 공식 플러그인 게시
+
+공식 플러그인은 Turboism 저장소의 `plugins/<module>` 아래에 있으며 동일한 공개 설명자 계약을 사용합니다. 버전은 프레임워크 버전과 독립적입니다. 플러그인을 `packaging/market-plugins.txt`에 추가한 뒤 검토된 `packaging/market-plugins.json` 매니페스트에서 게시 결정을 승인합니다. `publish-selected-plugins.yml` 워크플로가 플러그인 릴리스 후보를 빌드합니다. 프로모션은 `python3 scripts/release/product.py plugins --run-id <id> --attempt <n> --source <sha> --submit`로 준비된 플러그인 내용을 서명된 플러그인 디렉터리 카탈로그에 게시하거나 통합 프레임워크 릴리스의 일부로 게시합니다. 표준 설치 프로그램 번들링은 `packaging/release-plugins.txt`가 별도로 관리합니다. 전체 릴리스 게이트는 Turboism 저장소의 `docs/RELEASING.md`를 참고하세요.
+
+## 제출 체크리스트
+
+- [ ] 패키지가 의도한 배포 경로를 사용합니다.
+- [ ] 깨끗한 빌드가 캐시, 비밀 정보, SDK 클래스가 없는 JAR 또는 ZIP을 생성합니다.
+- [ ] 매니페스트가 요구 스키마와 ID 규칙을 사용하고 릴리스마다 더 높은 버전을 사용합니다.
+- [ ] 권한이 최소이며 정확한 reason을 가지고 Java 바이트코드 감사와 일치합니다.
+- [ ] 호환성 선언이 실제로 테스트한 Cubism 버전만 포함합니다.
+- [ ] 번역된 README 파일이 존재하고 각 파일이 1 MiB 이하입니다.
+- [ ] 디렉터리 사전 검사를 통과하고 소스 개정이 기록되었습니다.
+- [ ] 제출에 합법적인 게시 권한이 있으며 reviewed-third-party 신뢰 모델을 수용합니다.

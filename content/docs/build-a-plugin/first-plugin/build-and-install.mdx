@@ -23,7 +23,7 @@ You should see your class, `META-INF/turboism/plugin.json`, `META-INF/turboism/c
 
 1. Close any Cubism Editor session you care about, or save your work. Installation takes effect after a restart.
 2. Start Cubism Editor through your Turboism launcher and open the **Turboism** menu.
-3. Choose **Manage Plugins…**, then **Install from JAR…**, and select `parameterpeek-turboism-plugin-0.1.0.jar`.
+3. Choose **Manage Plugins…**, then **Install plugin…**, and select `parameterpeek-turboism-plugin-0.1.0.jar`.
 4. Confirm the dialog that marks the JAR as a **local/unverified source**. Turboism cannot vouch for a JAR you built yourself, and this dialog says so.
 5. Confirm that the operation is listed as **pending**.
 6. Close Cubism fully, then start it again through the **same** Turboism home.
@@ -71,12 +71,12 @@ For ordinary development the loop is:
 
 1. Edit code.
 2. `./gradlew build`.
-3. **Manage Plugins… → Install from JAR…** with the new JAR. A JAR with the same plugin ID stages a replacement.
+3. **Manage Plugins… → Install plugin…** with the new JAR. A JAR with the same plugin ID stages a replacement.
 4. Restart Cubism and re-test.
 
 Back up any plugin data you care about before replacing a plugin; a failed apply restores the previous plugin files, but your own data is your responsibility.
 
-For quicker local iteration you can instead copy a trusted JAR directly into the root of `<turboism.home>/plugins/` (not a subdirectory) and restart. This skips the managed preflight checks above, so use it only for your own builds, and prefer **Install from JAR…** when you want to see exactly the rejection a user would see. Remove any older JAR with the same plugin ID first: a duplicate ID fails with `DUPLICATE_PLUGIN_ID`.
+For quicker local iteration you can instead copy a trusted JAR directly into the root of `<turboism.home>/plugins/` (not a subdirectory) and restart. This skips the managed preflight checks above, so use it only for your own builds, and prefer **Install plugin…** when you want to see exactly the rejection a user would see. Remove any older JAR with the same plugin ID first: a duplicate ID fails with `DUPLICATE_PLUGIN_ID`.
 
 `lifecycle.hotReload: true` in the descriptor declares that the plugin can be enabled, disabled, and updated in memory without a Cubism restart. Whether and when Runtime applies a particular change in memory is decided by the update path (for example, background updates from the Plugin Market); for your local loop, plan on restarting.
 
