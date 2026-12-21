@@ -54,7 +54,7 @@ cd parameter-peek
 
 `--requires-cubism true` 表示该插件需要运行中的 Cubism Editor，因为后续步骤会读取模型数据。从不接触 Cubism 的插件可以保持 `false`。
 
-脚本会报告解析到的 SDK 版本，以及它记录的 Cubism Editor 版本。对于 Stable 0.67.4，SDK 版本为 `0.67.4`。重复运行脚本是安全的：只有新下载通过校验后，才会替换旧的 JAR。
+脚本会报告解析到的 SDK 版本，以及它记录的 Cubism Editor 版本。对于 Stable 0.70.16，SDK 版本为 `0.70.16`。重复运行脚本是安全的：只有新下载通过校验后，才会替换旧的 JAR。
 
 ### 慎重选择插件 ID
 
@@ -68,17 +68,19 @@ parameter-peek/
 ├── gradle.properties                     SDK version recorded by setup
 ├── settings.gradle.kts
 ├── libs/
-│   ├── turboism-sdk-0.67.4.jar           compile-time SDK (not shipped)
-│   └── turboism-event-processor-0.67.4.jar
-└── src/main/
-    ├── java/com/example/parameterpeek/
+│   ├── turboism-sdk-0.70.16.jar          compile-time SDK (not shipped)
+│   └── turboism-event-processor-0.70.16.jar
+└── src/
+    ├── main/java/com/example/parameterpeek/
     │   └── ParameterPeekPlugin.java      your entrypoint class
-    └── resources/META-INF/turboism/
-        ├── plugin.json                   the plugin descriptor
-        ├── cubism-versions.json          supported Cubism Editor versions
-        └── i18n/
-            ├── messages.properties       base text catalog
-            └── messages_en.properties
+    ├── main/resources/META-INF/turboism/
+    │   ├── plugin.json                   the plugin descriptor
+    │   ├── cubism-versions.json          supported Cubism Editor versions
+    │   └── i18n/
+    │       ├── messages.properties       base text catalog
+    │       └── messages_en.properties
+    └── test/java/com/example/parameterpeek/
+        └── ParameterPeekPluginTest.java  unit test scaffold
 ```
 
 | 文件 | 作用 |
@@ -96,8 +98,12 @@ parameter-peek/
 ```kotlin
 dependencies {
     compileOnly(sdkJars)
+    testImplementation(sdkJars)
     annotationProcessor(eventProcessorJars)
     annotationProcessor(sdkJars)
+    testImplementation(platform("org.junit:junit-bom:5.10.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 ```
 
@@ -117,12 +123,12 @@ dependencies {
 build/libs/parameterpeek-turboism-plugin-0.1.0.jar
 ```
 
-文件名来自插件 ID 的最后一段加上 `build.gradle.kts` 中的版本。这个 JAR 是你唯一需要分发的产物：没有包装压缩包，也没有单独的打包步骤。
+文件名来自插件 ID 的最后一段加上 `build.gradle.kts` 中的版本。这个 JAR 是你唯一需要分发的产物：没有包装压缩包，也没有单独的打包步骤。模板已经配置 JUnit 5 与匹配的 `*Test.java` 测试骨架；`./gradlew build` 会运行这些测试。
 
 ## 检查清单
 
 - `java -version` 报告 17 或更新版本。
-- `libs/` 包含 `turboism-sdk-0.67.4.jar` 和 `turboism-event-processor-0.67.4.jar`。
+- `libs/` 包含 `turboism-sdk-0.70.16.jar` 和 `turboism-event-processor-0.70.16.jar`。
 - `./gradlew build` 成功并生成 `build/libs/parameterpeek-turboism-plugin-0.1.0.jar`。
 
 模板里仍保留着它自带的 `hello` 示例操作和事件。接下来，你将用自己的代码替换它们。

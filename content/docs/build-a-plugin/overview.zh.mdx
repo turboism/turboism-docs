@@ -1,6 +1,6 @@
 ---
 title: 开发
-description: 参与 Turboism 开发，或使用 Java、Python SDK 和 MCP。
+description: 参与 Turboism 开发，或使用 Java、Python SDK 开发和发布插件。
 ---
 
 ## 参与 Turboism 开发
@@ -11,6 +11,25 @@ description: 参与 Turboism 开发，或使用 Java、Python SDK 和 MCP。
 
 刚接触 Turboism 插件？请跟随[开发你的第一个插件](./first-plugin)，这是一个六步教程，带你从项目模板一路走到已安装、经过测试的插件，其中包含菜单命令、实时 Cubism 数据和一个已保存的设置。[关键机制](./key-mechanisms/lifecycle-and-cleanup)页面讲解生命周期与清理、权限与可用性、线程与任务，以及如何诊断无法加载的插件。
 
+## 比较 Java 与 Python 插件
+
+Turboism 支持两种插件运行时，它们使用相同的 SDK 服务、权限和发布路径。请根据任务选择合适的运行时：
+
+| 方面 | Java 插件 | Python 插件 |
+| --- | --- | --- |
+| 运行时模型 | 进程内加载的 Java 17 JAR | 带二进制 IPC 的 Python 3.10+ 工作进程 |
+| 可用版本 | Stable 0.70.16 及更高版本 | Turboism 0.70.17 Beta 或更高版本 |
+| Manifest | `META-INF/turboism/plugin.json`，schema 版本 2–5（插件目录要求 3–5） | 根目录 `plugin.json`，schema 版本 2，且 `"language": "py"` |
+| 入口点 | 实现 `TurboismPlugin` 的公共类 | 模块、`Plugin` 类、`create_plugin()` 或 `entry: "file.py:Symbol"` |
+| 生命周期 | Java `init` / `enable` / `disable` / `shutdown` | Python `init(ctx)` / `enable()` / `disable()` / `shutdown()` |
+| 打包与安装 | 通过 **安装插件…** 安装 Gradle 构建的 `.jar` | 通过 **安装插件…** 安装 `.zip` 或插件文件夹 |
+| SDK 访问 | 进程内 Java SDK | 通过逐调用权限校验的 IPC 使用生成的 Pythonic `turboism` 包 |
+| UI 与性能 | 完整 SDK，包括原始 Swing/AWT 组件、逐帧钩子和进程内调用 | 通过网关使用 SDK 操作、菜单、设置和服务；大块数据使用共享内存数组；不适合原始宿主控件或亚微秒级逐帧任务 |
+| 热重载 | 描述符中的 `lifecycle.hotReload` | `plugin.json` 中的 `hotReload` |
+| 目录发布 | 直接上传 `.jar` 或通过 GitHub Release 导入 `.jar` | 直接上传 `.zip` |
+
+需要进程内集成、原生 Swing/AWT UI、逐帧钩子、高频宿主操作或兼容 Stable 0.70.16 时，请选择 Java 插件。希望在 Python 中更快迭代、编写自动化、使用 SDK 服务注册回调，或需要更容易编辑并作为源码重新分发的包时，请选择 Python 插件。Python 脚本是独立的单次自动化路径，由 `ScriptService` 显式调用，不是全生命周期插件。
+
 ## Java 插件
 
 请查看[快速入门](./quick-start)、[插件接口](./plugin-interfaces)、[插件 Manifest 与打包](./manifest)和[设计插件](./designing-plugins)。Java 插件是在进程内加载的 Java 17 JAR，使用公共 SDK 生命周期与服务。
@@ -18,6 +37,14 @@ description: 参与 Turboism 开发，或使用 Java、Python SDK 和 MCP。
 ## Python SDK 与插件
 
 请阅读[Python SDK 与插件](./python-sdk)，了解进程外 Python 3.10+ 全生命周期插件（`plugins/<dir>/plugin.json`）以及由 Java 调用方通过 `ScriptService` 显式运行的脚本（`scripts/<dir>/script.json`）。仅发现脚本不会自动执行。
+
+## 本地开发与代码补全
+
+请阅读[本地开发与代码补全](./local-development)，了解如何为 Java 与 Python 插件开发配置 IntelliJ IDEA、VS Code、PyCharm 或其他编辑器。内容涵盖 Java 的 Gradle 同步、Python 生成的 `turboism` 存根、本地解释器选择，以及两种运行时的构建—安装—调试循环。
+
+## 发布插件
+
+请阅读[发布插件](./publish)，了解如何打包 Java JAR 或 Python ZIP、运行插件目录预检、向精选[插件目录](https://turboism.dev/plugins)提交条目，或遵循官方发布流程。
 
 ## MCP
 
@@ -27,4 +54,4 @@ description: 参与 Turboism 开发，或使用 Java、Python SDK 和 MCP。
 
 [LLM 编程上下文](./llm-coding-context)是面向编程代理、供应商中立的项目说明，不是另一种开发方式。
 
-ACP 由第一方 ACP Agent 插件提供。它启动用户安装的 ACP 兼容代理，并通过本地 stdio 桥接连接 Turboism MCP。它独立于 Java 插件 API，已不再依赖退役的 fx 运行时。
+ACP 由第一方 ACP Agent 插件提供。它启动用户安装的 ACP 兼容代理，并通过本地 stdio 桥接连接 Turboism MCP。它独立于 Java 插件 API。

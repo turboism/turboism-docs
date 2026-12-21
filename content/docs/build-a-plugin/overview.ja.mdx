@@ -1,6 +1,6 @@
 ---
 title: 開発
-description: Turboism への貢献、または Java、Python SDK、MCP を使った開発。
+description: Turboism への貢献、または Java・Python SDK を使ったプラグインの開発と公開。
 ---
 
 ## Turboism に貢献する
@@ -11,13 +11,40 @@ Turboism 自体を改善する場合は[コントリビューション](./contri
 
 Turboism プラグインが初めての方は、[最初のプラグインを作る](./first-plugin)に沿って進めてください。プロジェクトテンプレートから、メニューコマンド、Cubism のライブデータ、保存される設定を備えた、インストール済みでテスト済みのプラグインまでを進める 6 ステップのチュートリアルです。[主要な仕組み](./key-mechanisms/lifecycle-and-cleanup)のページでは、ライフサイクルとクリーンアップ、permission と可用性、スレッドとタスク、そして読み込まれないプラグインの診断方法を説明しています。
 
+## Java プラグインと Python プラグインを比較する
+
+Turboism は、同じ SDK サービス、permission、公開経路を使う 2 つのプラグイン runtime をサポートします。用途に合う runtime を選んでください。
+
+| 項目 | Java プラグイン | Python プラグイン |
+| --- | --- | --- |
+| runtime モデル | プロセス内に読み込む Java 17 JAR | バイナリ IPC を使う Python 3.10+ worker プロセス |
+| 利用可能バージョン | Stable 0.70.16 以降 | Turboism 0.70.17 Beta 以降 |
+| manifest | `META-INF/turboism/plugin.json`、schema version 2〜5（Plugin Directory では 3〜5） | ルートの `plugin.json`、schema version 2、`"language": "py"` |
+| entrypoint | `TurboismPlugin` を実装する public class | module、`Plugin` class、`create_plugin()`、または `entry: "file.py:Symbol"` |
+| lifecycle | Java の `init` / `enable` / `disable` / `shutdown` | Python の `init(ctx)` / `enable()` / `disable()` / `shutdown()` |
+| package と導入 | **Install plugin…** で入れる Gradle ビルドの `.jar` | **Install plugin…** で入れる `.zip` またはプラグインフォルダー |
+| SDK アクセス | プロセス内の Java SDK | 呼び出しごとの permission 検証付き IPC 上の生成 Pythonic `turboism` パッケージ |
+| UI と性能 | 生の Swing/AWT component、フレームごとの hook、プロセス内呼び出しを含む完全な SDK | gateway 経由の SDK action、menu、設定、service。大量データは共有メモリ array。生の host widget やサブマイクロ秒のフレーム処理には不向き |
+| ホットリロード | descriptor の `lifecycle.hotReload` | `plugin.json` の `hotReload` |
+| ディレクトリ公開 | `.jar` の直接 upload、または GitHub Release からの `.jar` import | `.zip` の直接 upload |
+
+プロセス内 integration、ネイティブ Swing/AWT UI、フレームごとの hook、高頻度な host operation、または Stable 0.70.16 との互換性が必要な場合は Java プラグインを選んでください。Python での素早い反復、automation、SDK service を使う callback、編集してソースとして再配布しやすい package が必要な場合は Python プラグインを選んでください。Python script は `ScriptService` で明示呼び出しする独立した単発 automation 経路であり、フルライフサイクル plugin ではありません。
+
 ## Java プラグイン
 
 [クイックスタート](./quick-start)、[プラグインインターフェース](./plugin-interfaces)、[プラグインマニフェストとパッケージング](./manifest)、[プラグインの設計](./designing-plugins)を確認してください。Java プラグインはプロセス内で読み込まれる Java 17 JAR で、public SDK のライフサイクルとサービスを使用します。
 
 ## Python SDK とプラグイン
 
-プロセス外 Python 3.10+ のフルライフサイクルプラグイン（`plugins/<dir>/plugin.json`）と、Java の呼び出し元が `ScriptService` で明示実行するスクリプト（`scripts/<dir>/script.json`）については[Python SDK とプラグイン](./python-sdk)を確認してください。検出だけでは自動実行されません。
+プロセス外 Python 3.10+ のフルライフサイクルプラグイン（`plugins/<dir>/plugin.json`）と、Java の呼び出し元が `ScriptService` で明示実行するスクリプト（`scripts/<dir>/script.json`）については [Python SDK とプラグイン](./python-sdk)を確認してください。検出だけでは自動実行されません。
+
+## ローカル開発とコード補完
+
+[ローカル開発とコード補完](./local-development)では、Java と Python のプラグイン開発向けに IntelliJ IDEA、VS Code、PyCharm などのエディターを設定する方法を説明します。Java の Gradle sync、Python の生成済み `turboism` stub、ローカルインタープリターの選択、両 runtime の build-install-debug ループを扱います。
+
+## プラグインを公開する
+
+[プラグインの公開](./publish)では、Java JAR または Python ZIP のパッケージ作成、Plugin Directory のプリフライト、キュレーションされた [Plugin Directory](https://turboism.dev/plugins) への登録申請、公式リリース手順を説明します。
 
 ## MCP
 
@@ -27,4 +54,4 @@ Turboism プラグインが初めての方は、[最初のプラグインを作�
 
 [LLM コーディングコンテキスト](./llm-coding-context)は、コーディングエージェント向けの vendor-neutral なプロジェクト概要です。別の開発方法ではありません。
 
-ACP はファーストパーティーの ACP Agent プラグインが提供します。ユーザーがインストールした ACP 対応エージェントを起動し、ローカル stdio ブリッジで Turboism MCP に接続します。Java プラグイン API とは別で、廃止された fx ランタイムには依存しません。
+ACP はファーストパーティーの ACP Agent プラグインが提供します。ユーザーがインストールした ACP 対応エージェントを起動し、ローカル stdio ブリッジで Turboism MCP に接続します。Java プラグイン API とは別です。

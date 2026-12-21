@@ -5,91 +5,233 @@ description: プロセス外 Python SDK でフルライフサイクル Python �
 
 Turboism は廃止された GraalJS（`:graal-host`）スクリプトエンジンを、プロセス外 Python 3.10+ ランタイムおよび `:sdk` バイトコードから直接生成される `.pyi` 型スタブ付き `turboism-sdk` パッケージに置き換えました。Python プラグインとスクリプトは管理された CPython ワーカープロセス内で実行され、権限検証および EDT マーシャリング済みのバイナリ IPC ゲートウェイ経由でホストと通信します。
 
-任意の **Managed GraalVM** JVM ホストランタイム（`ManagedGraalRuntimeService`）は別系統であり、GraalJS の廃止には影響されません。
+フルライフサイクル Python プラグインと Python スクリプトには Turboism 0.70.17 Beta 以降が必要です。0.70.16 Stable には Python ランタイムが含まれません。任意の **Managed GraalVM** JVM ホストランタイム（`ManagedGraalRuntimeService`）は別系統であり、GraalJS の廃止には影響されません。
 
 ## Python ランタイムの検出順序
 
 Turboism は次の順序で CPython 3.10+ インタープリタを解決します（`PythonHostConfiguration`）：
 
 1. 明示的な `-Dturboism.python.executable` システムプロパティ
-2. `<turboism.home>/python/runtime/` 配下の管理ポータブル CPython（`uv` が用意）
+2. `<turboism.home>/python/runtime/` または `<turboism.home>/python/venv/` 配下の管理ポータブル CPython（`uv` が用意）
 3. `TURBOISM_PYTHON_EXECUTABLE` 環境変数
 4. システム `PATH` 上の `python3` / `python`（Python 3.10+）
 
-`-Dturboism.python.enabled` でホストを切り替え（インタープリタ検出時は既定で有効）、`-Dturboism.python.startupTimeoutMillis` で起動ハンドシェイクのタイムアウトを変更できます（既定 `15000` ms、`250`–`60000` ms にクランプ）。`<turboism.home>/python` 内のシンボリックリンクおよび Windows リパースポイントは fail-closed で拒否されます。
+`-Dturboism.python.enabled=false` で Python ホストを無効にできます。起動ハンドシェイクのタイムアウトは `-Dturboism.python.startupTimeoutMillis` で変更します（既定 `15000` ms、`250`–`60000` ms にクランプ）。`<turboism.home>/python` 内のシンボリックリンクおよび Windows リパースポイントは fail-closed で拒否されます。ランタイムは生成 SDK ファイルと共有メモリアリーナを `<turboism.home>/state/runtime/python` に展開します。
+
+## Python SDK パッケージ
+
+生成される `turboism` パッケージは、Java SDK 上の Pythonic snake_case ラッパー、完全な `.pyi` 型ヒント、呼び出しごとの権限検証、遅延コミットトランザクション、共有メモリ数値ビューを提供します。ランタイムはプラグインとスクリプトのワーカー向けにこのパッケージを内蔵しています。
+
+生成パッケージを確認したり外部エディタを設定したりするには、Turboism のソースチェックアウトで生成タスクを実行します：
+
+```bash
+./gradlew :runtime:generatePythonSdkBindings
+```
+
+生成される PEP 621 配布レイアウトは `build/python-sdk-dist/` に書き出され、ソースとスタブは `src/turboism/` にあります。パッケージは Python 3.10+ に対応し、必須のサードパーティ依存はありません。任意の `scientific` extra がゼロコピー NumPy 共有メモリビューを有効にします。エディターのコード補完とローカル実行環境の設定は [ローカル開発とコード補完](./local-development)を参照してください。
 
 ## フルライフサイクル Python プラグイン
 
-`<turboism.home>/plugins/<plugin-dir>/` 配下に、`schemaVersion` が `2`、`language` が `"py"` または `"python"` の `plugin.json` を配置します。
+`<turboism.home>/plugins/<plugin-dir>/` 配下にプラグインディレクトリを置き、ルートに通常ファイルの `plugin.json` を配置します。manifest は最大 64 KiB の UTF-8 JSON で、`schemaVersion` `2` を使用し、下記のフィールドのみを含めます。パーサーは未知のフィールドを拒否します。
 
-```json
+| フィールド | 必須 | ルール |
+| --- | --- | --- |
+| `schemaVersion` | はい | 整数 `2`。 |
+| `id` | はい | 安定したドット区切り逆ドメイン形式のプラグイン識別子、1–128 文字。 |
+| `name` | はい | 表示名、1–256 文字。 |
+| `version` | はい | バージョン文字列、1–128 文字。ディレクトリ公開には厳密な `MAJOR.MINOR.PATCH` を使用します。 |
+| `language` | はい | `"py"`（パーサーは `"python"` も受け付けます）。 |
+| `entry` | はい | 相対 `.py` パス。任意で `:Symbol` を付けます。 |
+| `description` | いいえ | 短い説明、最大 2048 文字。 |
+| `turboismApi` | いいえ | バージョン範囲。既定は `[0.70.0,1.0.0)`。Python ランタイムでは下限を `0.70.17` 以上にします。 |
+| `authors` | いいえ | 文字列または `{ "name", "email" }` オブジェクト。 |
+| `license` | いいえ | ライセンステキストまたは識別子。既定は `Unspecified`。 |
+| `website` | いいえ | プロジェクト URL、最大 1024 文字。 |
+| `permissions` | いいえ | 最大 64 の正規 permission ID または `{ "id", "scope", "reason" }` オブジェクト。文字列は既定で `application` スコープと汎用理由になります。 |
+| `dependencies` | いいえ | `{ "id", "versionRange", "optional" }` オブジェクト。`versionRange` の既定は `[0.0.0,)`、`optional` の既定は `false`。 |
+| `hotReload` | いいえ | 真偽値。既定は `false`。 |
+| `environment` | いいえ | `{ "requiresCubism", "ui" }`。既定は `{ "requiresCubism": true, "ui": "swing" }`。 |
+
+```json title="plugin.json"
 {
   "schemaVersion": 2,
-  "id": "dev.example.py.hello",
-  "name": "Hello Python Plugin",
-  "version": "0.1.0",
+  "id": "dev.example.angle-tools",
+  "name": "Angle Tools",
+  "version": "1.0.0",
+  "description": "Bump the active model angle from an action.",
   "language": "py",
-  "entry": "main.py:HelloPlugin",
-  "turboismApi": "[0.70.0,1.0.0)",
-  "permissions": [],
-  "hotReload": false
+  "entry": "main.py:AngleToolsPlugin",
+  "turboismApi": "[0.70.17,)",
+  "authors": ["Your Name"],
+  "license": "MIT",
+  "permissions": [
+    "turboism.cubism.model.read",
+    "turboism.cubism.model.write",
+    "turboism.cubism.parameter.read",
+    "turboism.action.register"
+  ]
 }
 ```
 
-### `plugin.json` のサポートフィールド
+### 入口点とライフサイクルフック
 
-- 必須：`schemaVersion`（`2`）、`id`（最大 128 文字）、`name`（最大 256 文字）、`version`（最大 128 文字）、`language`（`"py"` または `"python"`）、`entry`（相対パス、任意で `:SymbolName` によりクラスやターゲットを指定）。
-- 任意：`description`、`turboismApi`（既定 `[0.70.0,1.0.0)`）、`authors`、`license`、`website`、`permissions`、`dependencies`、`hotReload`（既定 `false` のオプトイン真偽値）、`environment`。
+`:Symbol` サフィックスがない場合、ローダーは次のいずれかのモジュール形式を受け付けます：
 
-### ライフサイクルフック
+- モジュールレベルの関数 `init`、`enable`、`disable`、`shutdown`；
+- プラグインオブジェクトを返す `create_plugin()` ファクトリ；
+- `Plugin` という名前のクラス。ローダーがインスタンス化します。
 
-クラスベース（`entry: "main.py:MyPlugin"`）とモジュールレベル（`entry: "main.py"`）の両方をサポートします。必要なフックのみ実装できます。
+`entry: "main.py:DemoPlugin"` の場合、ローダーは指定属性を読み取り、呼び出し可能なら呼び出します。ターゲットは次のフックの任意の一部を実装できます：
 
-- `init(ctx)` — プラグイン初期化時に `PluginContext` を受け取って呼ばれます。
-- `enable()` — プラグイン有効化時に呼ばれます。
-- `disable()` — プラグイン無効化時に呼ばれます。
-- `shutdown()` — 破棄・アンロード時に呼ばれます。
+- `init(ctx)` — プラグインの `PluginContext` で一度だけ呼ばれます。後続呼び出し用に `ctx` を保持します。
+- `enable()` — アクション、メニュー、イベント購読、タスクを登録します。
+- `disable()` — 破棄前に登録を閉じ、実行中の処理を停止します。
+- `shutdown()` — プラグイン所有リソースを解放します。シャットダウン後に `ctx` を使用しないでください。
 
-### ZIP パッケージと UI
+```python title="main.py"
+from turboism.action import Action
+from turboism.cubism.id import ParameterId
 
-Python プラグインは `PythonPluginZipInstaller` による Zip-Slip / Zip-Bomb 対策付きで `.zip` から安全にインストールできます。
 
-- アーカイブ上限サイズ：`16 MiB`
-- 展開後合計上限サイズ：`64 MiB`
-- エントリ数上限：`512`
+class AngleToolsPlugin:
+    def init(self, ctx):
+        self.ctx = ctx
+        self.registration = None
 
-プラグイン管理およびプラグインマーケットには **Java** / **Python** ランタイム列、フィルター、非同期インストール進捗が表示されます。
+    def enable(self):
+        def bump(_action_context):
+            model = self.ctx.cubism().model().active()
+            parameter = model.parameters().find(ParameterId("ParamAngleX"))
+            if parameter is not None:
+                parameter.set_value(parameter.get_value() + 5.0)
+
+        self.registration = self.ctx.actions().register(
+            "example.angle.bump",
+            Action.of("example.angle.bump", "Bump Angle X", bump),
+        )
+
+    def disable(self):
+        if self.registration is not None:
+            self.registration.close()
+            self.registration = None
+
+    def shutdown(self):
+        self.ctx = None
+```
+
+Python コールバックは Swing イベントディスパッチスレッド外で実行されます。コールバックは短く保ち、UI と長時間処理には SDK の UI およびタスクサービスを使用し、すべての登録を `disable()` または `ctx.disposable_scope()` で閉じます。`init`/`enable`/`disable`/`shutdown` の反復サイクルがすべての登録を解放できる場合のみ `hotReload: true` を設定してください。ランタイムは未処理のコールバック例外を記録します。
+
+## Python プラグインをパッケージしてインストールする
+
+`plugin.json`、入口ファイル、補助モジュール、任意の README ファイルを含む ZIP アーカイブを作成します。`plugin.json` は ZIP のルートまたは単一のトップレベルフォルダーに置きます。インストーラーは 1 層のトップレベルフォルダーを展開します。
+
+```text
+angle-tools/
+├── plugin.json
+├── main.py
+├── helpers.py
+└── README.md
+```
+
+```bash
+# Linux or macOS
+zip -r angle-tools.zip angle-tools
+```
+
+```powershell
+# Windows PowerShell
+Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
+```
+
+- ZIP は 16 MiB 以下、展開後の合計は 64 MiB 以下、エントリ数は 512 以下に保ちます。
+- UTF-8 で安全な相対パスを使用します。インストーラーは絶対パス、ドライブのコロン、上位パス参照、リンクを拒否します。ルートまたは単一トップレベルフォルダーに `plugin.json` がない ZIP も拒否します。
+- `.git`、`.venv`、`__pycache__`、エディター状態、ビルドキャッシュを除外します。
+- ZIP インストーラーはインストール前に `language`、`plugin.json`、その permission ID、`turboismApi`、入口ファイルを検証します。同じ ID の既存プラグインを置き換え、予約済みの `dev.turboism.core` ID を拒否します。
+- プラグイン詳細用に `README.md` を含めます。詳細ビューは `README_zh.md`、`readme.md`、`README.txt` 候補（最大 1 MiB）も読み取ります。Plugin Directory はさらに `README_ja.md` と `README_ko.md` を受け付けます。
+
+パッケージをインストールして確認します：
+
+1. Cubism Editor で **Turboism → Manage Plugins…** を開きます。
+2. **Install plugin…** を選択し、`.jar` または `.zip` ファイルを選びます。
+3. ローカル/未検証ソースの確認ダイアログで確認します。Java JAR は次回再起動用にステージされます。Python ZIP はプラグインディレクトリへ直接展開されます。`hotReload: true` を宣言し、ホットリロードコーディネーターが有効な場合は Runtime が即座に適用します。
+4. 変更が保留中の場合は、同じ Turboism home で Cubism を再起動します。
+5. **Manage Plugins…** を開き、ランタイム種別（`Python` または `Java`）、バージョン、有効状態、Runtime ログを確認します。
+6. **Enable** または **Disable** で希望状態を変更します。ランタイムは無効 ID を `config.json` の `disabledPlugins` に保存します。ホットリロードプラグインはコーディネーターが有効な場合に有効化と無効化を即時適用し、それ以外は次回起動時に適用します。
+
+手動フォールバックとして、Cubism を閉じてプラグインフォルダー全体を `<turboism.home>/plugins/<plugin-dir>/` にコピーします。`disabledPlugins` にプラグイン ID があれば削除し、Cubism を再起動します。`plugins/` にシンボリックリンクを置かないでください。
+
+Python プラグインを Plugin Directory で配布するには、[プラグインの公開](./publish)に記載された Direct Package Upload モードで ZIP を提出します。ディレクトリはそのリリースを runtime `python` として記録し、`python` タグを付けます。
 
 ## 明示実行の Python スクリプト
 
-Java 呼び出し元から必要に応じて実行するスクリプトは、`<turboism.home>/scripts/<script-dir>/` に `script.json`（`schemaVersion: 2`、`language: "py"`）とエントリファイルを配置します。
+各スクリプトを `<turboism.home>/scripts/` の専用サブディレクトリに置きます：
 
-```json
+```text
+scripts/
+  batch-angle-check/
+    script.json
+    main.py
+```
+
+`script.json` は最大 64 KiB の UTF-8 JSON で、`schemaVersion` `2` を含めます。未知のフィールドは拒否されます。
+
+| フィールド | 必須 | 型とルール |
+| --- | --- | --- |
+| `schemaVersion` | はい | 整数 `2`。 |
+| `id` | はい | 安定したスクリプト ID、1–128 文字。 |
+| `name` | はい | 表示名、1–256 文字。 |
+| `version` | はい | バージョン文字列、1–128 文字。 |
+| `language` | はい | `"py"`。 |
+| `entry` | はい | 相対 `.py` パス。ソースサイズは最大 384 KiB。 |
+| `permissions` | いいえ | スクリプトに付与可能なサブセットの正規 permission ID、最大 64 項。 |
+| `sourceSha256` | いいえ | 旧互換フィールド。ランタイムは要求も使用もしません。 |
+
+ランタイムは最大 256 のスクリプトを受理し、最大 4096 のディレクトリエントリを検査します。スクリプトディレクトリと入口ファイルはシンボリックリンクをたどれません。検出だけでスクリプトは実行されません。
+
+```json title="script.json"
 {
   "schemaVersion": 2,
-  "id": "dev.example.script.hello",
-  "name": "Hello Script",
-  "version": "0.1.0",
+  "id": "demo.batch-angle-check",
+  "name": "Batch Angle Check",
+  "version": "1.0.0",
   "language": "py",
   "entry": "main.py",
-  "sourceSha256": "<SHA-256 of the source>",
-  "permissions": []
+  "permissions": [
+    "turboism.cubism.model.read",
+    "turboism.cubism.parameter.read"
+  ]
 }
 ```
 
-検出だけではスクリプトは実行されません。Java プラグインは `PluginContext.scripts()` で検出し、`ScriptService.run(ScriptRunRequest)` で明示的に呼び出す必要があります。現在サポートされている `ScriptLanguage` は `py`（Python）のみです。
+```python title="main.py"
+from turboism import authoring_transaction
+from turboism.cubism.id import ParameterId
+
+ctx = context
+args = args
+
+angle = float(args.get("angle", "15"))
+model = ctx.cubism().model().active()
+parameter = model.parameters().find(ParameterId("ParamAngleX"))
+if parameter is not None:
+    with authoring_transaction("Set angle from script"):
+        parameter.set_value(angle)
+    print("updated ParamAngleX")
+```
+
+スクリプトはグローバルとして `context`（`ctx` でも利用可能）、`args`、`authoring_transaction`、`subscribe_event`、`register_event_subscribers` を受け取ります。ホストプラグインは `PluginContext.scripts()`（`ScriptService`）でスクリプトを一覧し、`ScriptService.run(new ScriptRunRequest(new ScriptId("demo.batch-angle-check"), Map.of("angle", "15")))` で実行します。返された `ScriptRunHandle` を完了まで保持し、`ScriptRunResult` の状態（`SUCCEEDED`、`CANCELLED`、`REJECTED`、`TIMED_OUT`、`FAILED`）、有界出力、失敗詳細を確認します。スクリプトには有効/無効状態がありません。更新はディレクトリを置き換えます。スクリプトに管理インストーラーはなく、Plugin Directory にも提出されません。
 
 ## ランタイム IPC と補助 API
 
-ワーカーは全二重 MessagePack バイナリ IPC（POSIX は `AF_UNIX`、Windows は認証付き loopback TCP）でホスト JVM と通信し、暗号化ハンドシェイクと owner 単位のオブジェクトハンドル分離を行います。
+ワーカーは全二重 MessagePack バイナリ IPC（POSIX の `AF_UNIX` ソケット、Windows の認証付き loopback TCP）でホスト JVM と通信し、暗号化ハンドシェイクと owner 単位のオブジェクトハンドル分離を使用します。共有メモリ数値バッファラッパーは `as_numpy()`、`to_list()`、`to_bytes()` を提供してコピー負荷を下げます。
 
-`turboism._runtime` は次のヘルパーを提供します。
+`turboism._runtime` モジュールは次を提供します：
 
-- `authoring_transaction(label)` — 遅延コミットのアトミック編集バッチ用コンテキストマネージャ。
-- `as_numpy()`、`to_list()`、`to_bytes()` を提供する共有メモリ数値バッファラッパー。
-- SDK イベント購読用の `@subscribe_event(event_type)` と `register_event_subscribers(ctx, target)`。
-- `active_context()` — 現在の実行スレッドにバインドされた `PluginContext` を返します。
-- `script_args()` — `ScriptRunRequest` から渡された不変の引数辞書を返します。
+- `authoring_transaction(label)` — 遅延コミットのアトミック編集バッチ用コンテキストマネージャ。ネストしたブロックは拒否されます。
+- `@subscribe_event(event_type)` と `register_event_subscribers(ctx, target)` — Python コールバックを型付き SDK イベントへ購読します。返された登録は破棄時に閉じます。
+- `active_context()` — 現在のプラグインまたはスクリプト実行スレッドにバインドされた `PluginContext` を返します。
+- `script_args()` — `ScriptRunRequest` で渡された不変の引数辞書を返します。
+- `SharedArrayView` と `SharedShmArray` — 大規模数値 API が返す共有メモリビュー。
 
 ## 実行境界
 

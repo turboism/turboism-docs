@@ -54,7 +54,7 @@ cd parameter-peek
 
 `--requires-cubism true`는 이후 단계에서 모델 데이터를 읽으므로 이 플러그인이 실행 중인 Cubism Editor를 필요로 한다는 사실을 기록합니다. Cubism을 전혀 다루지 않는 플러그인은 `false`로 두면 됩니다.
 
-스크립트는 해석된 SDK 버전과 기록한 Cubism Editor 버전을 보고합니다. Stable 0.67.4에서는 SDK `0.67.4`입니다. 스크립트를 다시 실행해도 안전합니다. 새 다운로드가 검증을 통과한 후에만 오래된 JAR를 교체합니다.
+스크립트는 해석된 SDK 버전과 기록한 Cubism Editor 버전을 보고합니다. Stable 0.70.16에서는 SDK `0.70.16`입니다. 스크립트를 다시 실행해도 안전합니다. 새 다운로드가 검증을 통과한 후에만 오래된 JAR를 교체합니다.
 
 ### 플러그인 ID를 신중하게 선택하세요
 
@@ -68,17 +68,19 @@ parameter-peek/
 ├── gradle.properties                     SDK version recorded by setup
 ├── settings.gradle.kts
 ├── libs/
-│   ├── turboism-sdk-0.67.4.jar           compile-time SDK (not shipped)
-│   └── turboism-event-processor-0.67.4.jar
-└── src/main/
-    ├── java/com/example/parameterpeek/
+│   ├── turboism-sdk-0.70.16.jar          compile-time SDK (not shipped)
+│   └── turboism-event-processor-0.70.16.jar
+└── src/
+    ├── main/java/com/example/parameterpeek/
     │   └── ParameterPeekPlugin.java      your entrypoint class
-    └── resources/META-INF/turboism/
-        ├── plugin.json                   the plugin descriptor
-        ├── cubism-versions.json          supported Cubism Editor versions
-        └── i18n/
-            ├── messages.properties       base text catalog
-            └── messages_en.properties
+    ├── main/resources/META-INF/turboism/
+    │   ├── plugin.json                   the plugin descriptor
+    │   ├── cubism-versions.json          supported Cubism Editor versions
+    │   └── i18n/
+    │       ├── messages.properties       base text catalog
+    │       └── messages_en.properties
+    └── test/java/com/example/parameterpeek/
+        └── ParameterPeekPluginTest.java  unit test scaffold
 ```
 
 | 파일 | 역할 |
@@ -96,8 +98,12 @@ parameter-peek/
 ```kotlin
 dependencies {
     compileOnly(sdkJars)
+    testImplementation(sdkJars)
     annotationProcessor(eventProcessorJars)
     annotationProcessor(sdkJars)
+    testImplementation(platform("org.junit:junit-bom:5.10.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 ```
 
@@ -117,12 +123,12 @@ dependencies {
 build/libs/parameterpeek-turboism-plugin-0.1.0.jar
 ```
 
-이름은 플러그인 ID의 마지막 세그먼트와 `build.gradle.kts`의 버전에서 만들어집니다. 이 JAR가 배포하는 유일한 산출물입니다. 래퍼 아카이브도, 별도의 패키징 단계도 없습니다.
+이름은 플러그인 ID의 마지막 세그먼트와 `build.gradle.kts`의 버전에서 만들어집니다. 이 JAR가 배포하는 유일한 산출물입니다. 래퍼 아카이브도, 별도의 패키징 단계도 없습니다. 템플릿에는 JUnit 5와 대응하는 `*Test.java` 테스트 스캐폴드가 이미 구성되어 있으며 `./gradlew build`가 이 테스트를 실행합니다.
 
 ## 체크포인트
 
 - `java -version`이 17 이상을 보고합니다.
-- `libs/`에 `turboism-sdk-0.67.4.jar`와 `turboism-event-processor-0.67.4.jar`가 있습니다.
+- `libs/`에 `turboism-sdk-0.70.16.jar`와 `turboism-event-processor-0.70.16.jar`가 있습니다.
 - `./gradlew build`가 성공하고 `build/libs/parameterpeek-turboism-plugin-0.1.0.jar`를 생성합니다.
 
 템플릿에는 아직 샘플 `hello` 액션과 이벤트가 남아 있습니다. 다음 단계에서 이를 직접 만든 것으로 교체합니다.

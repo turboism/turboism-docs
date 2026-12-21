@@ -54,7 +54,7 @@ cd parameter-peek
 
 `--requires-cubism true` は、後のステップでモデルデータを読み取るため、このプラグインがライブの Cubism Editor を必要とすることを記録します。Cubism に一切触れないプラグインでは `false` のままで構いません。
 
-スクリプトは、解決した SDK バージョンと、記録した Cubism Editor バージョンを報告します。Stable 0.67.4 では SDK は `0.67.4` です。スクリプトは再実行しても安全です。新しいダウンロードが検証を通過した後にのみ、古い JAR を置き換えます。
+スクリプトは、解決した SDK バージョンと、記録した Cubism Editor バージョンを報告します。Stable 0.70.16 では SDK は `0.70.16` です。スクリプトは再実行しても安全です。新しいダウンロードが検証を通過した後にのみ、古い JAR を置き換えます。
 
 ### プラグイン ID は慎重に選ぶ
 
@@ -68,17 +68,19 @@ parameter-peek/
 ├── gradle.properties                     SDK version recorded by setup
 ├── settings.gradle.kts
 ├── libs/
-│   ├── turboism-sdk-0.67.4.jar           compile-time SDK (not shipped)
-│   └── turboism-event-processor-0.67.4.jar
-└── src/main/
-    ├── java/com/example/parameterpeek/
+│   ├── turboism-sdk-0.70.16.jar          compile-time SDK (not shipped)
+│   └── turboism-event-processor-0.70.16.jar
+└── src/
+    ├── main/java/com/example/parameterpeek/
     │   └── ParameterPeekPlugin.java      your entrypoint class
-    └── resources/META-INF/turboism/
-        ├── plugin.json                   the plugin descriptor
-        ├── cubism-versions.json          supported Cubism Editor versions
-        └── i18n/
-            ├── messages.properties       base text catalog
-            └── messages_en.properties
+    ├── main/resources/META-INF/turboism/
+    │   ├── plugin.json                   the plugin descriptor
+    │   ├── cubism-versions.json          supported Cubism Editor versions
+    │   └── i18n/
+    │       ├── messages.properties       base text catalog
+    │       └── messages_en.properties
+    └── test/java/com/example/parameterpeek/
+        └── ParameterPeekPluginTest.java  unit test scaffold
 ```
 
 | ファイル | 役割 |
@@ -96,8 +98,12 @@ parameter-peek/
 ```kotlin
 dependencies {
     compileOnly(sdkJars)
+    testImplementation(sdkJars)
     annotationProcessor(eventProcessorJars)
     annotationProcessor(sdkJars)
+    testImplementation(platform("org.junit:junit-bom:5.10.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 ```
 
@@ -117,12 +123,12 @@ dependencies {
 build/libs/parameterpeek-turboism-plugin-0.1.0.jar
 ```
 
-名前は、プラグイン ID の最後のセグメントと `build.gradle.kts` のバージョンから決まります。この JAR が、配布する唯一の成果物です。ラッパーアーカイブも、別のパッケージング手順もありません。
+名前は、プラグイン ID の最後のセグメントと `build.gradle.kts` のバージョンから決まります。この JAR が、配布する唯一の成果物です。ラッパーアーカイブも、別のパッケージング手順もありません。テンプレートには JUnit 5 と対応する `*Test.java` のテスト雛形がすでに設定され、`./gradlew build` がこれらのテストを実行します。
 
 ## チェックポイント
 
 - `java -version` が 17 以降を報告する。
-- `libs/` に `turboism-sdk-0.67.4.jar` と `turboism-event-processor-0.67.4.jar` がある。
+- `libs/` に `turboism-sdk-0.70.16.jar` と `turboism-event-processor-0.70.16.jar` がある。
 - `./gradlew build` が成功し、`build/libs/parameterpeek-turboism-plugin-0.1.0.jar` が生成される。
 
 テンプレートにはまだサンプルの `hello` アクションとイベントが残っています。次は、それらを自分のものに置き換えます。

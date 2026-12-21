@@ -3,7 +3,7 @@ title: SDK API ガイド
 description: 現在の Turboism プラグイン SDK のエントリーポイント、サービス、オブジェクトモデル、ライフサイクル、機能境界。
 ---
 
-Turboism SDK は plugin にとって唯一の public dependency です。Turboism は単一の public SDK 階層を公開し、source repository のレビュー済みバイナリ API ベースライン（現在は 0.67.4 の現行リリースゲートである **v23**。v2–v22 は過去の監査記録として保持）が compatibility gate です。利用可能性は、次の 4 つの事実に分かれます。
+Turboism SDK は plugin にとって唯一の public dependency です。Turboism は単一の public SDK 階層を公開し、source repository のレビュー済みバイナリ API ベースライン（`sdk/api-contracts/`。古いベースラインは過去の監査記録として保持）が compatibility gate です。利用可能性は、次の 4 つの事実に分かれます。
 
 1. SDK に API が存在する。
 2. plugin が必要な permission を宣言している。
@@ -14,7 +14,7 @@ Turboism SDK は plugin にとって唯一の public dependency です。Turbois
 
 ## SDK API 範囲と incubating API
 
-plugin は `"turboismApi": "[0.67.0,1.0.0)"` を宣言します。下限は plugin が必要とする最小のフレームワーク基底バージョンで、Runtime が API バージョンを算出する際は beta、nightly、SNAPSHOT のサフィックスを無視します。旧来の `[0.1.0,0.2.0)` plugin は拒否されます。後のリリースで追加された SDK メンバーを使う場合は、意図的に下限を引き上げてください。新しい SDK でコンパイルしても、その追加分が古い Runtime で動くわけではありません。たとえば公式 plugin の `atlas-folder-layout`、`atlas-bitmask-nesting`、`atlas-dalsoo-polygon`、`psd-clip-mask-import` は `0.67.4` を、`external-psd-edit` と `atlas-maxrects-bssf` は `0.67.2` を必要とします。
+plugin は `"turboismApi": "[0.67.0,)"` を宣言します。下限は plugin が必要とする最小のフレームワーク基底バージョンで、Runtime が API バージョンを算出する際は beta、nightly、SNAPSHOT のサフィックスを無視します。無界形式 `[min,)` を推奨します。既知の非互換 API ラインを拒否する必要がある場合は、有界形式 `[min,max)` も有効です。旧来の `[0.1.0,0.2.0)` plugin は拒否されます。後のリリースで追加された SDK メンバーを使う場合は、意図的に下限を引き上げてください。新しい SDK でコンパイルしても、その追加分が古い Runtime で動くわけではありません。たとえば公式 plugin の `atlas-folder-layout`、`atlas-bitmask-nesting`、`atlas-dalsoo-polygon`、`psd-clip-mask-import` は少なくとも `0.67.4` を、`external-psd-edit` と `atlas-maxrects-bssf` は少なくとも `0.67.2` を必要とします。Python plugin は `plugin.json` で同じ範囲文法を使用し、Python ランタイムは少なくとも `0.70.17` の下限を必要とします。
 
 `@Incubating`（`dev.turboism.sdk.Incubating`）は、破壊的なシグネチャ変更を含め、変更または削除される可能性がある実験的 API を示します。厳密な互換性ベースラインからは除外され、型への付与はそのメンバー全体に及びます。incubating API への依存はビルドに使った SDK バージョンに固定されたものとして扱い、SDK を更新するたびに見直してください。最初の安定 SDK リリースまでは破壊的変更が許容されるため、アノテーションがないことは最初の安定 SDK リリースが行われた証拠にはなりません。
 

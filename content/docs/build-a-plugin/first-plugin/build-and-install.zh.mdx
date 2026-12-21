@@ -23,7 +23,7 @@ unzip -l build/libs/parameterpeek-turboism-plugin-0.1.0.jar
 
 1. 关闭你在意的 Cubism Editor 会话，或先保存工作。安装在重启后才生效。
 2. 通过 Turboism 启动器启动 Cubism Editor，打开 **Turboism** 菜单。
-3. 选择 **管理插件…**，然后选择 **从 JAR 安装…**（Install from JAR…），选中 `parameterpeek-turboism-plugin-0.1.0.jar`。
+3. 选择 **管理插件…**，然后选择 **安装插件…**，选中 `parameterpeek-turboism-plugin-0.1.0.jar`。
 4. 确认把该 JAR 标记为**本地/未验证来源**的对话框。Turboism 无法为你自己构建的 JAR 背书，这个对话框会如实告知。
 5. 确认该操作被列为**待处理（pending）**。
 6. 完全关闭 Cubism，再通过**同一个** Turboism home 重新启动。
@@ -71,12 +71,12 @@ Hello from Parameter Peek!
 
 1. 修改代码。
 2. `./gradlew build`。
-3. 用新 JAR 执行 **管理插件… → 从 JAR 安装…**。同一插件 ID 的 JAR 会暂存为替换。
+3. 用新 JAR 执行 **管理插件… → 安装插件…**。同一插件 ID 的 JAR 会暂存为替换。
 4. 重启 Cubism 并重新测试。
 
 替换插件之前，请备份你在意的插件数据；应用失败时会恢复之前的插件文件，但你自己的数据要由你负责。
 
-为了更快地本地迭代，你也可以把受信任的 JAR 直接复制到 `<turboism.home>/plugins/` 的根目录（不是子目录）并重启。这会跳过上述托管预检，所以只用于你自己的构建；当你想看到用户会遇到的确切拒绝信息时，请优先使用 **从 JAR 安装…**。请先移除同一插件 ID 的旧 JAR：重复 ID 会以 `DUPLICATE_PLUGIN_ID` 失败。
+为了更快地本地迭代，你也可以把受信任的 JAR 直接复制到 `<turboism.home>/plugins/` 的根目录（不是子目录）并重启。这会跳过上述托管预检，所以只用于你自己的构建；当你想看到用户会遇到的确切拒绝信息时，请优先使用 **安装插件…**。请先移除同一插件 ID 的旧 JAR：重复 ID 会以 `DUPLICATE_PLUGIN_ID` 失败。
 
 描述符中的 `lifecycle.hotReload: true` 声明该插件可以在不重启 Cubism 的情况下于内存中启用、禁用和更新。Runtime 是否以及何时在内存中应用某个具体变更，由更新路径决定（例如来自插件市场的后台更新）；在你的本地循环中，请按需要重启来规划。
 

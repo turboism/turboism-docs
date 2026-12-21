@@ -11,7 +11,7 @@ MCP 由随包提供的第一方 Turboism MCP Server 插件提供。它是供可�
 
 ## 连接本地客户端
 
-1. 启动 Turboism，并确认内置的 **Turboism MCP Server** 插件已启用。Stable 0.67.4 的两种下载（Windows 安装程序和便携 ZIP）都包含全部内置第一方插件。
+1. 启动 Turboism，并确认内置的 **Turboism MCP Server** 插件已启用。Stable 0.70.16 的两种下载（Windows 安装程序和便携 ZIP）都包含全部内置第一方插件。
 2. 在可信的本地 MCP 客户端中，创建通向该插件报告的 loopback endpoint 的 Streamable HTTP 连接。
 3. 配置客户端为该连接发送 bearer secret。
 4. 让客户端发送 `initialize`，并在会话中保留返回的 `MCP-Session-Id`。
@@ -23,4 +23,4 @@ endpoint、secret、可用操作和客户端兼容性都与 capability 相关，
 
 当外部客户端需要受控的本地连接时，请使用 MCP。进程内的 SDK 生命周期和服务请使用 Java 插件。对于进程外 Python 3.10+ 插件或通过 `PluginContext.scripts()` 和 `ScriptService.run` 显式运行的脚本，请使用[Python SDK 与插件](./python-sdk)。
 
-ACP 由第一方 ACP Agent 插件提供。它启动用户安装的 ACP 兼容代理，并通过本地 stdio 桥接连接 Turboism MCP。它独立于 Java 插件 API，已不再依赖退役的 fx 运行时。
+ACP 由第一方 ACP Agent 插件提供。它启动用户安装的 ACP 兼容代理，并通过本地 stdio 桥接连接 Turboism MCP。它独立于 Java 插件 API。

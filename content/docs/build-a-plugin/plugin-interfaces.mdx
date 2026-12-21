@@ -1,9 +1,9 @@
 ---
 title: Plugin Interfaces
-description: Current Preview SDK interface families available through PluginContext.
+description: Current public SDK interface families available through PluginContext.
 ---
 
-The current Turboism plugin boundary is Java-based and source-backed. Plugins implement `TurboismPlugin` or a subinterface and receive a `PluginContext` from Runtime.
+The current Turboism Java plugin boundary is source-backed. Plugins implement `TurboismPlugin` or a subinterface and receive a `PluginContext` from Runtime. Python plugins use the generated Pythonic wrapper over the same SDK services; see [Python SDK & Plugins](./python-sdk).
 
 For signatures and detailed semantics, use the [SDK API Guide](../reference/sdk-api) and [generated HTML reference](https://turboism.dev/sdk/index.html).
 
@@ -30,9 +30,12 @@ Use `init` for context and configuration setup, `enable` for active registration
 | Localization | `localization()` | Read localized text declared in the manifest |
 | Tasks | `tasks()` | Submit bounded cancellable work |
 | Host reads | `hostReads()` | Request bounded asynchronous host snapshots |
+| Scripts | `scripts()` | List and run installed Python scripts |
+| Service directory | `services()` | Discover optional typed services |
 | Storage | `storage()` | Read and atomically write plugin-owned data |
 | User files | `userFiles()` | Use user-granted external-file handles |
 | Cubism | `cubism()` | Read snapshots and use the unified object graph |
+| Model objects | `modelObjects()` | Authoring object access through the unified model |
 | Queries | `cubism().model().active().parameters()`, `selectionQuery()`, `modelHierarchyQuery()` | Narrow typed queries |
 | Events | `eventBus()` | Publish and subscribe to immutable typed events |
 | Actions | `actions()` | Register reusable plugin actions |

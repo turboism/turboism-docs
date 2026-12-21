@@ -3,10 +3,10 @@ title: 开发者快速入门
 description: 基于公共 SDK 构建一个最小的 Java 17 Turboism 插件。
 ---
 
-Turboism 提供官方独立项目模板与脚手架工具。你可以直接从模板创建独立仓库，通过自动设置脚本拉取匹配的 SDK 与注解处理器进行开发。
+Turboism 提供官方独立项目模板与脚手架工具。你可以直接从模板创建独立仓库，通过自动设置脚本拉取匹配的 SDK 与注解处理器进行开发。本页介绍 Java 插件；Python 插件以及两种运行时的编辑器配置请参见 [Python SDK 与插件](./python-sdk) 和[本地开发与代码补全](./local-development)。
 
 
-本示例对应 Stable 0.67.4。设置脚本默认解析 stable 渠道，并从该发行版下载 `turboism-sdk-<version>.jar` 和 `turboism-event-processor-<version>.jar`。请核对 `gradle.properties`（`turboismSdkVersion`）和下载的文件名，确认实际编译所用的 SDK 版本。仅在有意针对其他发行版时才使用 `--channel beta` 或 `--version <version>`。
+设置脚本默认解析 stable 渠道。对于 Stable 0.70.16，它会下载 `turboism-sdk-0.70.16.jar` 和 `turboism-event-processor-0.70.16.jar`。请核对 `gradle.properties`（`turboismSdkVersion`）和下载的文件名，确认实际编译所用的 SDK 版本。仅在有意针对其他发行版时才使用 `--channel beta` 或 `--version <version>`。
 
 ## 1. 使用官方独立模板（推荐）
 
@@ -42,6 +42,7 @@ my-plugin/
 │   ├── turboism-sdk-*.jar
 │   └── turboism-event-processor-*.jar
 ├── src/main/java/com/example/myplugin/MyPlugin.java
+├── src/test/java/com/example/myplugin/MyPluginTest.java
 ├── src/main/resources/META-INF/turboism/plugin.json
 └── src/main/resources/META-INF/turboism/cubism-versions.json
 ```
@@ -63,10 +64,18 @@ val eventProcessorJars = fileTree("libs") { include("turboism-event-processor-*.
 
 dependencies {
     compileOnly(sdkJars)
+    testImplementation(sdkJars)
     if (!eventProcessorJars.isEmpty) {
         annotationProcessor(eventProcessorJars)
         annotationProcessor(sdkJars)
     }
+    testImplementation(platform("org.junit:junit-bom:5.10.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 ```
 
@@ -138,7 +147,7 @@ public final class MyPlugin implements TurboismPlugin {
   "entrypoints": [
     "com.example.myplugin.MyPlugin"
   ],
-  "turboismApi": "[0.67.0,1.0.0)",
+  "turboismApi": "[0.67.0,)",
   "authors": [
     { "name": "Example Author" }
   ],
@@ -165,8 +174,8 @@ public final class MyPlugin implements TurboismPlugin {
 }
 ```
 
-- `"lifecycle": { "hotReload": true }` 声明该插件支持热重载，在插件管理中启用、停用或更新时可立即生效而无需重启 Cubism。
-- `turboismApi` 是插件 SDK API 范围。`[0.67.0,1.0.0)` 接受从 0.67.0 起、不含 1.0.0 的所有框架 API；如使用后续版本新增的 SDK 成员，请提高下限。旧式 `[0.1.0,0.2.0)` 描述符会被拒绝。
+- `"lifecycle": { "hotReload": true }` 声明该插件支持热重载；当热重载协调器处于活动状态时，启用、停用、卸载和市场更新操作可在内存中生效而无需重启 Cubism。
+- `turboismApi` 接受精确版本、有界 `[min,max)` 范围或无界 `[min,)` 范围。`[0.67.0,)` 接受从 0.67.0 起的所有框架 API；如使用后续版本新增的 SDK 成员，请提高下限。针对较新的 SDK 编译，并不会让新增内容在较旧 Runtime 上可用。旧式 `[0.1.0,0.2.0)` 描述符会被拒绝。
 - 详细的权限、资源、本地化与 schema 规范请阅读[插件 Manifest 与打包](./manifest)。
 
 ## 5. 构建与验证
@@ -186,8 +195,8 @@ build/libs/myplugin-turboism-plugin-0.1.0.jar
 ## 6. 安装与调试
 
 1. 启动 Cubism Editor 并打开 **Turboism** 菜单。
-2. 选择 **管理插件…** → **从 JAR 安装…**，选取构建好的 `.jar` 文件。
-3. 支持热重载的插件会立即加载并生效；其他插件在重启 Cubism 后生效。
+2. 选择 **管理插件…** → **安装插件…**，选取构建好的 `.jar` 文件。
+3. 托管的 JAR 安装会先暂存文件；重启 Cubism 后应用。声明 `lifecycle.hotReload: true` 的插件可在热重载协调器活动时参与启用、停用、卸载和市场更新的运行时热重载。
 4. 本地调试也可直接将 JAR 复制到 `<turboism.home>/plugins/` 目录。
 
 ## 进阶：源码树内模块开发
@@ -209,3 +218,4 @@ include("plugins:my-plugin")
 - [插件 Manifest 与打包](./manifest) — 描述符完整规范与字段说明
 - [SDK API 指南](../reference/sdk-api) — SDK 架构、统一对象模型与版本准入
 - [插件管理](../use/plugin-management) — 插件市场、版本更新与生命周期治理
+- [发布插件](./publish) — 打包、预检并向插件目录提交 Java 或 Python 插件

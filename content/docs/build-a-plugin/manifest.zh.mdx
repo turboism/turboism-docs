@@ -3,13 +3,13 @@ title: 插件 Manifest 与打包
 description: 为 schema 版本 2 至 5 定义插件描述符，并分发构建产物 JAR。
 ---
 
-每个 Turboism 插件 JAR 都恰好包含一个位于以下位置的描述符：
+每个 Turboism Java 插件 JAR 都恰好包含一个位于以下位置的描述符：
 
 ```text
 META-INF/turboism/plugin.json
 ```
 
-描述符声明 `"format": "turboism.plugin.meta"` 和 `schemaVersion`。Runtime 接受 schema 版本 **2**、**3**、**4** 和 **5**，并严格按对应契约进行校验，不会自动升级描述符。
+描述符声明 `"format": "turboism.plugin.meta"` 和 `schemaVersion`。Runtime 接受 schema 版本 **2**、**3**、**4** 和 **5**，并严格按对应契约进行校验，不会自动升级描述符。插件目录提交要求使用 schema 版本 **3**、**4** 或 **5**。Python 插件在 `<turboism.home>/plugins/<plugin-dir>/` 下使用独立的根目录 `plugin.json`；请参阅 [Python SDK 与插件](./python-sdk)。
 
 | 版本 | 契约 |
 | --- | --- |
@@ -35,7 +35,7 @@ META-INF/turboism/plugin.json
   "entrypoints": [
     "dev.example.plugin.HelloPlugin"
   ],
-  "turboismApi": "[0.67.0,1.0.0)",
+  "turboismApi": "[0.67.0,)",
   "authors": [
     { "name": "Example Author" }
   ],
@@ -58,7 +58,7 @@ META-INF/turboism/plugin.json
 
 必需字段为 `id`、`name`、`version`、`entrypoints`、`turboismApi`、`authors`、`website`、`resources` 和 `i18n`；schema 3 还额外要求 `category`。
 
-`turboismApi` 使用 `[min,max)`：最小值包含在内，最大值不包含。当前插件 SDK API 范围是 `[0.67.0,1.0.0)`；其下限是最低框架基础版本，忽略 beta、nightly 和 SNAPSHOT 后缀。请选择能提供你所用全部 SDK 成员的最低版本。旧式 `[0.1.0,0.2.0)` 插件会在发现阶段以 `TURBOISM_API_INCOMPATIBLE` 失败。
+`turboismApi` 接受精确版本、有界半开区间 `[min,max)` 或无界半开区间 `[min,)`。推荐使用 `[min,)`：其下限是提供你所用全部 SDK 成员的最低框架基础版本，忽略 beta、nightly 和 SNAPSHOT 后缀，并会在没有人为上限的情况下接纳所有更高版本的框架 API。针对较新的 SDK 编译，并不会让新增内容在较旧 Runtime 上可用。只有当插件必须拒绝某条已知不兼容的 API 线时，才使用 `[min,max)`。旧式 `[0.1.0,0.2.0)` 插件会在发现阶段以 `TURBOISM_API_INCOMPATIBLE` 失败。
 
 ## 入口点规则
 
@@ -179,8 +179,8 @@ Plugin IDs use reverse-domain syntax with at least one dot (`dev.example.plugin.
 ```
 
 - `lifecycle.hotReload`（boolean，可选，默认 `false`）：声明插件是否支持热重载。
-- 设为 `true` 时，用户在 Cubism 内的插件管理中启用、停用或通过插件市场自动更新该插件时，Runtime 能够直接在内存中卸载旧实例并加载新实例，**无需重启 Cubism**。
-- **约束条件**：仅依赖 SDK 规范服务、通过 `DisposableScope` 完整清理资源且**未注册字节码转换器或原生 Hook** 的插件才可声明 `hotReload: true`。若插件包含底层宿主字节码改写，必须设为 `false`，由 Runtime 在下一次 Cubism 启动时安全应用。
+- 当为 `true` 且热重载协调器处于活动状态时，Runtime 可以在启用、停用、卸载和市场更新操作中于内存内热加载、热卸载或替换该插件，**无需重启 Cubism**。
+- **约束条件**：仅依赖 SDK 规范服务、通过 `DisposableScope` 完整清理资源且**未注册字节码转换器或原生 Hook** 的插件才可声明 `hotReload: true`。Runtime 会拒绝贡献 `META-INF/turboism/hooks` 或声明不安全能力的 `hotReload: true` 插件；此类插件必须设为 `false`，由 Runtime 在下一次 Cubism 启动时安全应用。
 
 ## cubismVersions 元数据
 

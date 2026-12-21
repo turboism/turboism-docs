@@ -1,0 +1,82 @@
+---
+title: ローカル開発とコード補完
+description: Java と Python のプラグインワークスペースを設定し、エディターのコード補完を有効にして、ローカルのビルド・インストール・デバッグループを実行します。
+---
+
+このページでは、Java または Python プラグイン開発のためのエディターワークスペースを準備します。実行時の違いは [Java プラグインと Python プラグインを比較する](./overview)を参照してください。manifest のルールは [プラグインマニフェストとパッケージング](./manifest) と [Python SDK とプラグイン](./python-sdk)を参照してください。
+
+## Java プラグイン: コード補完
+
+スタンドアロンのプラグインテンプレートは Gradle プロジェクトです。プロジェクトのルートを IntelliJ IDEA、Java 拡張機能を入れた VS Code、またはその他の Gradle 対応エディターで開きます。プロジェクト SDK を JDK 17 に設定し、Gradle sync を実行します。
+
+- 先にテンプレートのセットアップスクリプトを実行します。`turboism-sdk-<version>.jar` と `turboism-event-processor-<version>.jar` が `libs/` に配置され、プロジェクト ID が書き換わります。
+- `build.gradle.kts` は SDK を `compileOnly` と `testImplementation` に、イベントプロセッサを `annotationProcessor` に宣言します。Gradle sync により SDK JAR がエディターのコンパイルクラスパスに追加され、補完、ナビゲーション、Javadoc 参照が利用できます。
+- SDK は `compileOnly` のままにします。`implementation` に変更しないでください。Runtime が SDK を提供し、SDK を同梱した JAR を拒否します。
+- エディターで annotation processing が無効な場合は有効にします。通常は Gradle sync が自動的に設定し、`@SubscribeEvent` の生成カタログが IDE で解決されます。
+- ローカルの SDK 変更に対して開発するには、Turboism のソースチェックアウトで SDK とイベントプロセッサをローカル Maven リポジトリへ publish します。`libs/` の JAR を削除し、`gradle.properties` の `turboismSdkVersion` をそのバージョンに設定し、Gradle を再読み込みします。`libs/` に SDK JAR がない場合、テンプレートは `mavenLocal()` から `dev.turboism:sdk` と `dev.turboism:event-processor` を解決します。
+- `plugins/<name>` 配下のツリー内プラグインモジュールでは、Turboism リポジトリを Gradle プロジェクトとしてインポートします。プラグイン規約が `compileOnly project(":sdk")`、`annotationProcessor project(":event-processor")`、`testImplementation project(":sdk")` を追加するため、エディターはプロジェクトのソースから SDK を解決できます。
+
+```bash
+# Fetch the released SDK and event processor into libs/
+./scripts/setup.sh --channel stable
+
+# Optional: publish a local SDK for mavenLocal() resolution
+./gradlew :sdk:publishToMavenLocal :event-processor:publishToMavenLocal
+
+# Build and test from the command line
+./gradlew clean build
+./gradlew :plugins:my-plugin:test :plugins:my-plugin:jar validatePluginMeta --console=plain
+```
+
+Windows では、最初のコマンドに `.\scripts\setup.ps1 -Channel stable` を使用します。
+
+## Python プラグイン: コード補完
+
+Python プラグインには Turboism 0.70.17 Beta 以降と Python 3.10+ インタープリターが必要です。Runtime は実行用に生成済み `turboism` パッケージを内蔵していますが、外部エディターは分析パス上に生成パッケージと `.pyi` スタブが必要です。
+
+- Turboism のソースチェックアウトで Python SDK 配布レイアウトを生成します。生成器は `turboism` パッケージ、`.pyi` スタブ、`py.typed` マーカーを `build/python-sdk-dist/` に書き出します。
+- プラグインプロジェクト用の virtual environment を作成し、生成した配布物をローカルパスからインストールします。editable install にすると、パッケージとスタブがエディターに公開され、import が生成ファイルを指します。
+- VS Code（Python/Pylance）、PyCharm、または別の Python language server で、その virtual environment をエディターのインタープリターに選択します。`py.typed` マーカーと隣接する `.pyi` ファイルにより、`turboism`、`turboism.cubism`、record、enum、例外の補完が利用できます。
+- エディターがインストール済み環境ではなく明示的な分析パスを使う場合は、`build/python-sdk-dist/src` を追加パスに指定します。
+- 同じ環境でローカルプラグインを実行するには、`-Dturboism.python.executable=<path>` または `TURBOISM_PYTHON_EXECUTABLE` で Turboism にその virtual environment の Python を指定します。Windows では実行ファイルは `.venv\Scripts\python.exe`、Linux と macOS では `.venv/bin/python` です。コードが `numpy` などの任意依存を import する場合は、プラグインを実行するインタープリターへインストールします。
+- ツリー内の Python プラグインまたはスクリプトは、`<turboism.home>/plugins/<plugin-dir>/` または `<turboism.home>/scripts/<script-dir>/` に置きます。Python ソースファイルに Gradle sync は不要です。エディターをプラグインフォルダーと virtual environment に向けます。
+
+```bash
+# From a Turboism source checkout
+./gradlew :runtime:generatePythonSdkBindings
+
+# From your Python plugin project
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e /path/to/Turboism/build/python-sdk-dist
+```
+
+Windows PowerShell では `.\.venv\Scripts\Activate.ps1` で環境を有効にします。
+
+## Java プラグイン: ビルド、インストール、デバッグ
+
+Gradle ビルドがインストール可能な JAR を生成します。マネージドインストールはアーカイブを検証してステージし、Cubism 再起動後に適用します。
+
+1. `./gradlew clean build` を実行します。インストールするのは `build/libs/` に生成された JAR で、手作業のアーカイブではありません。
+2. **Turboism → プラグイン管理… → プラグインをインストール…** を開き、JAR を選択します。ローカル/未検証ソースの確認ダイアログを承認します。
+3. 同じ Turboism home で Cubism を再起動します。**プラグイン管理…** で runtime 種別（`Java`）、バージョン、有効状態を確認し、**Turboism → ログ…** でプラグイン ID のログを確認します。
+4. fake `PluginContext` を使って Cubism なしでライフサイクルとクリーンアップをテストします。[ステップ 6: テストと公開](./first-plugin/test-and-ship)を参照してください。実ホストの動作は Editor でのテストが必要です。
+5. `lifecycle.hotReload: true` を宣言しクリーンアップ規約を満たすプラグインは、ホットリロードコーディネーターが有効なとき、メモリ内で有効化、無効化、アンインストール、更新できます。ローカル JAR インストールは再起動までステージされます。
+6. `<turboism.home>/plugins/` へ JAR を直接コピーするのはデバッグ用の代替手段です。先に Cubism を停止し、プラグイン ID ごとに 1 つの JAR を保ち、シンボリックリンクを使用しないでください。
+
+## Python プラグイン: ビルド、インストール、デバッグ
+
+Python プラグインは、ルートに `plugin.json` を置き、その横に入口モジュールを置くディレクトリとして開発します。配布時はそのディレクトリを ZIP にします。ローカル反復では、Cubism を停止した状態でディレクトリを Turboism home に直接コピーします。
+
+```text
+my-python-plugin/
+├── plugin.json
+├── main.py
+└── helpers.py
+```
+
+1. `plugin.json` には `schemaVersion: 2`、`"language": "py"`、`"main.py"` や `"main.py:MyPlugin"` のような相対 `entry` を指定します。すべてのフィールドとライフサイクルフックは [Python SDK とプラグイン](./python-sdk)を参照してください。
+2. ZIP からインストールするには **Turboism → プラグイン管理… → プラグインをインストール…** を開き、`plugin.json` が ZIP のルートまたは単一のトップレベルフォルダーにある `.zip` を選択します。ローカル/未検証ソースの確認ダイアログを承認します。`hotReload: true` のプラグインはホットリロードコーディネーターが有効な場合に即座に適用され、それ以外は Cubism を再起動します。
+3. 手動のローカル代替手順では、Cubism を停止してプラグインフォルダー全体を `<turboism.home>/plugins/<plugin-dir>/` にコピーします。そのフォルダーのルートに `plugin.json` を置き、プラグイン ID が `disabledPlugins` にないことを確認し、同じ Turboism home で Cubism を起動します。シンボリックリンクやネストしたプラグインフォルダーを使用しないでください。
+4. **プラグイン管理…** と **Turboism → ログ…** で、runtime 種別（`Python`）、バージョン、有効状態、Runtime ログを確認します。Runtime は未処理のコールバック例外を記録します。
+5. Python script は別の経路です。`script.json` と入口ファイルを `<turboism.home>/scripts/<script-dir>/` に置きます。script には有効状態がなく、検出時に実行されることはなく、ホストプラグインが `ScriptService.run` を呼び出したときだけ実行されます。

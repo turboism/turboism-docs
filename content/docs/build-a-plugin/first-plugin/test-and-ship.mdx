@@ -1,6 +1,6 @@
 ---
 title: "Step 6: Test and ship"
-description: Unit-test lifecycle and cleanup without a Cubism host, run a real-host checklist, finish the metadata, and share your plugin JAR.
+description: Unit-test lifecycle and cleanup without a Cubism host, run a real-host checklist, finish the metadata, and share or publish your plugin.
 ---
 
 The plugin works. This last step makes it trustworthy: you test the contract that does not need Cubism, check the rest by hand in a real host, tidy the metadata, and hand the JAR to someone else.
@@ -177,7 +177,7 @@ Review `plugin.json` as a user would:
 | --- | --- |
 | `id` | Reverse-domain, unique, and final. Changing it later creates a different plugin. |
 | `version` | Bump it for every release you distribute, and keep it equal to `version` in `build.gradle.kts` so the file name matches. |
-| `turboismApi` | The minimum should be the earliest framework API that supplies every SDK member you use. Compiling against a newer SDK does not make its additions work on an older Runtime. The `[min,max)` upper bound stays below `1.0.0`. |
+| `turboismApi` | The minimum should be the earliest framework API that supplies every SDK member you use. `[min,)` is the recommended unbounded form; `[min,max)` remains valid when you must reject a specific API line. Compiling against a newer SDK does not make its additions work on an older Runtime. |
 | `description`, `authors`, `license`, `website` | Real, current, and not the template's placeholder values. |
 | `permissions` | Each one is used and has a `reason` a reviewer would accept. Remove any you added while experimenting. |
 | `category`, `tags` | A reviewed category if one fits; tags are lowercase kebab-case, at most 12. |
@@ -192,13 +192,13 @@ The file in `build/libs/` is the distributable. There is no installer and no wra
 
 1. Build from a clean state with `./gradlew clean build`.
 2. Send them the JAR with its version, the Turboism and Cubism versions you tested, and a short note on what permissions it requests and why.
-3. They install it with **Manage Plugins… → Install from JAR…**, confirm the local/unverified-source dialog, and restart. See [Plugin Management](/docs/use/plugin-management).
+3. They install it with **Manage Plugins… → Install plugin…**, confirm the local/unverified-source dialog, and restart. See [Plugin Management](/docs/use/plugin-management).
 
 Be clear that this is local installation: Turboism does not review or certify a JAR installed this way.
 
 ### The Plugin Directory is curated
 
-The [Plugin Directory](https://turboism.dev/plugins) is a curated catalog maintained by the Turboism team, not a self-service marketplace. Third-party listings are not live yet, and being buildable does not qualify a plugin for it. Design with distribution in mind, and use the [Turboism GitHub organization](https://github.com/turboism) to discuss a candidate. See [Contributing](/docs/build-a-plugin/contributing) for the current status.
+The [Plugin Directory](https://turboism.dev/plugins) is a curated catalog maintained by the Turboism team. Use the [submission wizard](https://turboism.dev/plugins/submit) to upload a built Java JAR or Python ZIP, or import a public GitHub Release asset, run preflight, and open a review pull request. Reviews are curated; a listing is not a security certification or compatibility guarantee. See [Publishing Plugins](/docs/build-a-plugin/publish) for packaging requirements and the full workflow.
 
 ## Where to go next
 

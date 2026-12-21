@@ -3,7 +3,7 @@ title: SDK API Guide
 description: The current Turboism plugin SDK entrypoints, services, object model, lifecycle, and capability boundaries.
 ---
 
-The Turboism SDK is the only public dependency for plugins. Turboism publishes one public SDK tier, and the reviewed binary API baseline in the source repository (currently **v23**, the live release gate for 0.67.4; v2–v22 are kept as historical audits) is the compatibility gate. Availability depends on four separate facts:
+The Turboism SDK is the only public dependency for plugins. Turboism publishes one public SDK tier, and the reviewed binary API baseline in the source repository (`sdk/api-contracts/`; older baselines remain historical audits) is the compatibility gate. Availability depends on four separate facts:
 
 1. the API exists in the SDK;
 2. the plugin declares the required permission;
@@ -14,7 +14,7 @@ For the generated type and method index, open the [SDK HTML API reference](https
 
 ## SDK API range and incubating APIs
 
-Plugins declare `"turboismApi": "[0.67.0,1.0.0)"`. The lower bound is the minimum framework base version the plugin needs; beta, nightly, and SNAPSHOT suffixes are ignored when Runtime computes its API version. Legacy `[0.1.0,0.2.0)` plugins are rejected. Raise the lower bound deliberately when you use SDK members added later: compiling against a newer SDK does not make its additions work on an older Runtime. For example, the official `atlas-folder-layout`, `atlas-bitmask-nesting`, `atlas-dalsoo-polygon`, and `psd-clip-mask-import` plugins require `0.67.4`, while `external-psd-edit` and `atlas-maxrects-bssf` require `0.67.2`.
+Plugins declare `"turboismApi": "[0.67.0,)"`. The lower bound is the minimum framework base version the plugin needs; beta, nightly, and SNAPSHOT suffixes are ignored when Runtime computes its API version. Unbounded `[min,)` is recommended; bounded `[min,max)` remains valid when a plugin must reject a known-incompatible API line. Legacy `[0.1.0,0.2.0)` plugins are rejected. Raise the lower bound deliberately when you use SDK members added later: compiling against a newer SDK does not make its additions work on an older Runtime. For example, the official `atlas-folder-layout`, `atlas-bitmask-nesting`, `atlas-dalsoo-polygon`, and `psd-clip-mask-import` plugins require at least `0.67.4`, while `external-psd-edit` and `atlas-maxrects-bssf` require at least `0.67.2`. Python plugins use the same range grammar in their `plugin.json`; the Python runtime requires a floor of at least `0.70.17`.
 
 `@Incubating` (`dev.turboism.sdk.Incubating`) marks experimental API that may change or disappear, including breaking signature changes. It is excluded from the exact compatibility baselines, and an annotation on a type covers its members. Treat any dependency on incubating API as pinned to the SDK version you built against and review it on every SDK update. Before the first stable SDK release, breaking changes are still allowed, so an unannotated API is not proof that the first stable SDK release has happened.
 

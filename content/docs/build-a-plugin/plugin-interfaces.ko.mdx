@@ -1,9 +1,9 @@
 ---
 title: 플러그인 인터페이스
-description: PluginContext를 통해 사용할 수 있는 현재 Preview SDK 인터페이스 계열입니다.
+description: PluginContext를 통해 사용할 수 있는 현재 공개 SDK 인터페이스 계열입니다.
 ---
 
-현재 Turboism 플러그인 경계는 Java 기반이며 소스에 근거합니다. 플러그인은 `TurboismPlugin` 또는 그 하위 인터페이스를 구현하고 런타임에서 `PluginContext`를 받습니다.
+현재 Turboism Java 플러그인 경계는 소스에 근거합니다. 플러그인은 `TurboismPlugin` 또는 그 하위 인터페이스를 구현하고 런타임에서 `PluginContext`를 받습니다. Python 플러그인은 같은 SDK 서비스 위의 생성된 Pythonic 래퍼를 사용합니다. [Python SDK 및 플러그인](./python-sdk)을 참고하세요.
 
 시그니처와 자세한 의미는 [SDK API 가이드](../reference/sdk-api)와 [생성된 HTML 레퍼런스](https://turboism.dev/sdk/index.html)를 사용하세요.
 
@@ -30,9 +30,12 @@ public interface TurboismPlugin {
 | 현지화 | `localization()` | 매니페스트에 선언된 현지화 텍스트 읽기 |
 | 작업 | `tasks()` | 범위가 제한된 취소 가능 작업 제출 |
 | 호스트 읽기 | `hostReads()` | 범위가 제한된 비동기 호스트 스냅샷 요청 |
+| 스크립트 | `scripts()` | 설치된 Python 스크립트 나열 및 실행 |
+| 서비스 디렉터리 | `services()` | 선택적 타입 서비스 검색 |
 | 저장소 | `storage()` | 플러그인이 소유한 데이터 읽기 및 원자적 쓰기 |
 | 사용자 파일 | `userFiles()` | 사용자가 허용한 외부 파일 핸들 사용 |
 | Cubism | `cubism()` | 스냅샷 읽기 및 통합 오브젝트 그래프 사용 |
+| 모델 오브젝트 | `modelObjects()` | 통합 모델을 통한 작성 오브젝트 접근 |
 | 쿼리 | `cubism().model().active().parameters()`, `selectionQuery()`, `modelHierarchyQuery()` | 범위가 좁은 타입 지정 쿼리 |
 | 이벤트 | `eventBus()` | 변경 불가능한 타입 지정 이벤트 게시 및 구독 |
 | 액션 | `actions()` | 재사용 가능한 플러그인 액션 등록 |

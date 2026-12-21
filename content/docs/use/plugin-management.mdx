@@ -1,25 +1,25 @@
 ---
 title: Plugin Management
-description: Discover, configure, enable, disable, and manage Turboism plugins safely.
+description: Discover, configure, enable, disable, and manage Turboism Java and Python plugins safely.
 ---
 
 Turboism provides several complementary ways to manage plugins:
 
 - the **in-Cubism Plugin Market** (**Turboism** menu → **Plugin Market…**) or [turboism.dev/plugins](https://turboism.dev/plugins) to discover and install first-party and catalog plugins;
 - **background auto-updates** for verified first-party plugins;
-- **Manage Plugins…** to enable, disable, uninstall, or stage local plugin JARs;
+- **Manage Plugins…** to enable, disable, uninstall, or install local Java `.jar` and Python `.zip` packages;
 - **Plugin Settings…** in a dedicated two-pane window to configure plugin options.
 
 Every installer and ZIP package already ships the reviewed [first-party plugin bundle](./first-party-plugins). Additional plugins, or bundled plugins you removed, can be installed from the Plugin Market.
 
-All plugin lifecycle and file changes are staged and applied safely. Staged updates apply after Cubism restarts, while plugins marked with hot-reload support can update immediately.
+Java JAR installation and updates are staged and applied after Cubism restarts. Python plugin ZIP installation starts with Turboism 0.70.17 Beta. The runtime extracts a Python ZIP directly into the plugins directory; a plugin that declares `hotReload: true` applies immediately when the hot-reload coordinator is active, and otherwise applies on the next restart.
 
 ## The Turboism top menu
 
 In Cubism Editor, all framework and plugin controls are centralized under the top-level **Turboism** menu (previously named "插件"/Plugins). Its items are:
 
 1. **Plugin Market…** — browse and install first-party and curated plugins from the live catalog.
-2. **Manage Plugins…** — view installed plugins, toggle enable/disable state, install local JARs, and uninstall plugins.
+2. **Manage Plugins…** — view installed plugins, toggle enable/disable state, install local `.jar` and `.zip` packages, and uninstall plugins.
 3. **Plugin Settings…** — open the dedicated two-pane settings window to configure options for all installed plugins.
 4. **Check for Updates** — check for new Turboism releases.
 5. **Turboism Settings…** — configure framework-level preferences (updates, runtime logging, locale, and launch options).
@@ -39,17 +39,20 @@ Since 0.67.0, first-party plugins can be installed and kept up-to-date without r
 - Users can disable automatic plugin updates anytime in framework settings.
 - Since 0.67.4, the plugin management windows show how many plugins are installed and how many are available in the market.
 - Plugins whose declared API range does not include the running Turboism API are marked as incompatible in the market.
+- Plugin Management filters installed plugins by runtime (`All`, `Java`, or `Python`) and displays the runtime column, current state, post-restart state, pending operation, author, category, and tags.
 
 ## Plugin details: API range and Cubism versions
 
 In **Turboism → Manage Plugins…**, double-click a plugin or press Enter to view its details. Since 0.67.2, the details show:
 
-- the plugin's **SDK API compatibility range**, for example `[0.67.0,1.0.0)`;
+- the plugin's **SDK API compatibility range**, for example `[0.67.0,)`;
 - the exact Cubism Editor versions the plugin declares, listed separately as versions with **available features**, versions with **full functionality**, and versions with **partial functionality**. Missing or invalid declarations are shown as **Not declared**.
 
-First-party plugin JARs carry these declarations in `META-INF/turboism/cubism-versions.json`, generated from reviewed capability requirements. See [Compatibility](./compatibility) for the per-plugin ranges.
+The details view also shows the runtime kind (`Java` or `Python`), author, license, website, entrypoints, permissions, dependencies, category, tags, hot-update support, and any bundled README.
 
-Plugin API ranges start at the minimum Turboism framework version the plugin needs and end before `1.0.0`. Most official plugins require `0.67.0`; some require `0.67.2` or `0.67.4` because they use newer SDK additions (see [First-Party Plugins](./first-party-plugins)). Legacy plugins declaring `[0.1.0,0.2.0)` are rejected.
+First-party plugin JARs carry the Cubism version declarations in `META-INF/turboism/cubism-versions.json`, generated from reviewed capability requirements. See [Compatibility](./compatibility) for the per-plugin ranges.
+
+Plugin API ranges start at the minimum Turboism framework version the plugin needs. Unbounded ranges such as `[0.67.0,)` are recommended so later framework APIs stay admitted; bounded ranges such as `[0.67.0,1.0.0)` remain valid when a plugin must reject a specific API line. Most official plugins require `0.67.0`; some require `0.67.2` or `0.67.4` because they use newer SDK additions (see [First-Party Plugins](./first-party-plugins)). Python plugins require a floor of at least `0.70.17` because the Python runtime starts with that Beta release. Legacy plugins declaring `[0.1.0,0.2.0)` are rejected.
 
 ## Plugin Settings
 
@@ -59,42 +62,42 @@ To configure plugin-specific options, select **Turboism → Plugin Settings…**
 - Settings are validated before being saved to `config/<pluginId>/`.
 - Built-in framework settings remain separate under **Turboism → Turboism Settings…**.
 
-## Managed local JAR installation
+## Managed local plugin installation
 
-To install a custom or locally built plugin JAR:
+To install a custom or locally built plugin package:
 
-1. Build or obtain a plugin JAR from a source you trust.
+1. Build or obtain a trusted Java `.jar`, or a Python plugin `.zip` on Turboism 0.70.17 Beta or later.
 2. In Cubism, choose **Turboism → Manage Plugins…**.
-3. Choose **Install from JAR…**.
-4. Select the local `.jar` file.
-5. Confirm the dialog that marks the JAR as a local/unverified source.
-6. Confirm that the operation is shown as pending.
-7. Close Cubism normally and restart through the same Turboism home.
-8. Check the plugin list in **Manage Plugins…** and Runtime logs for the effective state.
+3. Choose **Install plugin…**.
+4. Select the local `.jar` or `.zip` file.
+5. Confirm the dialog that marks the package as a local/unverified source.
+6. For a Java JAR, confirm that the operation is shown as pending, close Cubism, and restart through the same Turboism home. For a Python ZIP, the package extracts into `<turboism.home>/plugins/`; restart Cubism unless the plugin declares `hotReload: true` and applied immediately.
+7. Check the plugin list in **Manage Plugins…** and Runtime logs for the effective state.
 
-Before staging, Runtime treats the selected JAR as untrusted local input. It opens a regular non-symlink JAR under bounded archive limits (raw size, per-entry size, total expansion, entry count, and compression ratio), inspects exactly one descriptor and the plugin content, then snapshots the payload into pending state.
+Before staging a Java JAR, Runtime treats it as untrusted local input. It opens a regular non-symlink JAR under bounded archive limits (raw size, per-entry size, total expansion, entry count, and compression ratio), inspects exactly one descriptor and the plugin content, then snapshots the payload into pending state. The staging journal persists the raw JAR SHA-256 and size, the descriptor hash, the plugin ID, and the version. On the next startup, Runtime revalidates the staged JAR against that identity before applying it.
 
-The staging journal persists the raw JAR SHA-256 and size, the descriptor hash, the plugin ID, and the version. On the next startup, Runtime revalidates the staged JAR against that identity before applying it.
+For a Python ZIP, Runtime validates the manifest, permission IDs, API range, entry file, archive limits, and safe paths before extraction. It replaces any existing plugin with the same ID, stores the plugin as a directory under `<turboism.home>/plugins/`, and does not run the JVM bytecode audit. See [Python SDK & Plugins](/docs/build-a-plugin/python-sdk) for manifest and packaging rules.
 
 ## Replace or update a plugin
 
 - **First-party plugins**: update automatically in the background or via the **Plugin Market…**.
-- **Local/third-party plugins**: install the newer JAR with the same plugin ID through **Manage Plugins… → Install from JAR…** to stage a replacement intent.
+- **Local/third-party Java plugins**: install the newer JAR with the same plugin ID through **Manage Plugins… → Install plugin…** to stage a replacement intent.
+- **Local/third-party Python plugins**: install the newer ZIP with the same plugin ID through **Manage Plugins… → Install plugin…**. The ZIP replaces the plugin directory; the new version applies immediately when it declares hot reload and the coordinator is active, otherwise after restart.
 
 Recommended procedure for local replacements:
 
-1. Back up the current JAR and the plugin's persistent configuration/data.
-2. Install the newer JAR through plugin management.
+1. Back up the current package and the plugin's persistent configuration/data.
+2. Install the newer package through plugin management.
 3. Restart Cubism.
-4. Verify the displayed version, lifecycle state, configuration migration, and logs.
+4. Verify the displayed version, runtime kind, lifecycle state, configuration migration, and logs.
 
-Startup preflight revalidates the staged JAR, and a failed apply restores the previous plugin files from a private backup. There is no retained historical version list, and no complete user-facing rollback or purge UI.
+Startup preflight revalidates a staged JAR, and a failed apply restores the previous plugin files from a private backup. There is no retained historical version list, and no complete user-facing rollback or purge UI.
 
 ## Disable or enable a plugin
 
 In **Turboism → Manage Plugins…**, toggle the active state for any installed plugin.
 
-- The desired state is persisted in `config.json` under `disabledPlugins` and applies after Cubism restarts.
+- The desired state is persisted in `config.json` under `disabledPlugins`. A hot-reload plugin applies the change immediately when the coordinator is active; other changes apply after Cubism restarts.
 - The Runtime-owned `turboism.core` shell is built-in framework code and cannot be disabled.
 - Disabled plugins are skipped during the next startup discovery.
 - Rerunning or upgrading the installer preserves your `disabledPlugins` list: it never silently re-enables plugins you previously disabled.
@@ -108,7 +111,7 @@ In **Turboism → Manage Plugins…**, toggle the active state for any installed
 5. Confirm that the plugin is no longer loaded.
 6. Decide whether to retain or remove its persistent data.
 
-Removing the plugin JAR does not automatically erase every plugin-owned file:
+For a Python plugin, uninstall removes its plugin directory under `<turboism.home>/plugins/` immediately after the runtime unloads it. Removing the plugin package does not automatically erase every plugin-owned file:
 
 - retain `config/<pluginId>/` and `data/<pluginId>/` if settings or data may be needed after reinstall;
 - `cache/<pluginId>/`, `state/<pluginId>/`, and `logs/<pluginId>/` can be removed while Turboism is stopped;
@@ -116,18 +119,19 @@ Removing the plugin JAR does not automatically erase every plugin-owned file:
 
 ## Manual installation (advanced fallback)
 
-Manual installation is a fallback for testing trusted plugin JARs outside the UI. It copies a JAR directly into `<turboism.home>/plugins/` instead of going through managed staging. Ordinary users should prefer the Plugin Market or managed installation.
+Manual installation is a fallback for testing trusted packages outside the UI. Ordinary users should prefer the Plugin Market or managed installation.
 
-A plugin JAR is the JAR built from plugin source. It is not the Turboism installer executable or archive.
+A Java plugin JAR is the JAR built from plugin source. It is not the Turboism installer executable or archive. A Python plugin is a directory containing a regular `plugin.json` at its root, together with the entry file and helper modules.
 
-### Install a plugin JAR manually
+### Install a plugin package manually
 
-1. Fully close Cubism and Turboism. Plugin JARs are scanned at startup, so changes require a full stop and restart.
+1. Fully close Cubism and Turboism. Plugin packages are scanned at startup, so changes require a full stop and restart.
 2. Identify the exact Turboism home used by the launcher.
 3. Create or open `<turboism.home>/plugins/`.
-4. Copy the plugin JAR directly into the root of `<turboism.home>/plugins/`, and keep at most one JAR for each plugin ID. Do not place it in a nested folder and do not use a symlink.
-5. Start Cubism again through the same Turboism home.
-6. Check the plugin state in **Manage Plugins…** and Runtime logs.
+4. For a Java plugin, copy the JAR directly into the root of `<turboism.home>/plugins/`, and keep at most one JAR for each plugin ID. Do not place it in a nested folder and do not use a symlink.
+5. For a Python plugin, copy the complete plugin folder directly into `<turboism.home>/plugins/<plugin-dir>/`. Keep a regular `plugin.json` at the folder root, include the entry file, and do not use symlinks.
+6. Start Cubism again through the same Turboism home.
+7. Check the plugin state in **Manage Plugins…** and Runtime logs.
 
 The `plugins/` location depends on the installation:
 
@@ -137,33 +141,33 @@ The `plugins/` location depends on the installation:
 ### Replace or update a manually installed plugin
 
 1. Stop Cubism and Turboism first.
-2. Back up the old JAR and the plugin's `config/<pluginId>/` and `data/<pluginId>/` content.
-3. Remove the old same-ID JAR before copying the replacement. Two JARs with the same plugin ID fail with `DUPLICATE_PLUGIN_ID`.
+2. Back up the old package and the plugin's `config/<pluginId>/` and `data/<pluginId>/` content.
+3. Remove the old same-ID package or plugin directory before copying the replacement. Two JARs with the same plugin ID fail with `DUPLICATE_PLUGIN_ID`. Keep only one folder with the same Python plugin ID.
 4. Restart with the same Turboism home and verify the version, state, and logs.
 
 ### Uninstall a manually installed plugin
 
 1. Stop Cubism and Turboism.
-2. Remove the plugin JAR from `<turboism.home>/plugins/`.
+2. Remove the plugin JAR or the Python plugin folder from `<turboism.home>/plugins/`.
 3. Restart and confirm the plugin is no longer loaded.
 4. Remove `config/<pluginId>/` or `data/<pluginId>/` only while Turboism is stopped, and only with a backup.
 
-## JAR rejection
+## Package rejection
 
-A managed JAR can be rejected for reasons including:
+A managed Java JAR or Python ZIP can be rejected for reasons including:
 
 - a symbolic link or non-regular source path;
 - a size, entry, expansion, or compression-ratio limit violation;
-- malformed or ambiguous ZIP paths;
+- malformed or ambiguous ZIP paths, or traversal entries;
 - duplicate entries or special files;
-- more or fewer than one `META-INF/turboism/plugin.json`;
+- more or fewer than one `META-INF/turboism/plugin.json` in a Java JAR, or a missing or invalid Python `plugin.json`;
 - descriptor ID, version, or API-range inconsistencies;
 - copied SDK, Runtime, test, or Live2D classes;
-- native or installer payloads;
-- nested JAR content;
-- missing entrypoint classes, declared resources, or i18n catalogs.
+- native or installer payloads or nested JAR content;
+- missing entrypoint classes, declared resources, i18n catalogs, or Python entry files;
+- unknown Python manifest fields or permission IDs.
 
-Rebuild the JAR from the current plugin source. Do not edit the archive manually or disable inspection.
+Rebuild the package from the current plugin source. Do not edit the archive manually or disable inspection.
 
 ## Current limitations
 

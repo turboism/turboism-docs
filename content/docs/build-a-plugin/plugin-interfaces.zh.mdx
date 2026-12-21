@@ -1,9 +1,9 @@
 ---
 title: 插件接口
-description: 可通过 PluginContext 使用的当前 Preview SDK 接口系列。
+description: 可通过 PluginContext 使用的当前公共 SDK 接口系列。
 ---
 
-当前 Turboism 插件边界以 Java 为基础并由源代码支持。插件实现 `TurboismPlugin` 或其子接口，并从 Runtime 接收 `PluginContext`。
+当前 Turboism Java 插件边界由源代码支持。插件实现 `TurboismPlugin` 或其子接口，并从 Runtime 接收 `PluginContext`。Python 插件使用同一组 SDK 服务上生成的 Pythonic 包装；请参阅 [Python SDK 与插件](./python-sdk)。
 
 有关签名和详细语义，请使用 [SDK API 指南](../reference/sdk-api) 和[生成的 HTML 参考文档](https://turboism.dev/sdk/index.html)。
 
@@ -30,9 +30,12 @@ public interface TurboismPlugin {
 | 本地化 | `localization()` | 读取 manifest 中声明的本地化文本 |
 | 任务 | `tasks()` | 提交有界且可取消的工作 |
 | 主机读取 | `hostReads()` | 请求有界的异步主机快照 |
+| 脚本 | `scripts()` | 列出并运行已安装的 Python 脚本 |
+| 服务目录 | `services()` | 发现可选的类型化服务 |
 | 存储 | `storage()` | 读取并原子写入插件自有数据 |
 | 用户文件 | `userFiles()` | 使用用户授予的外部文件句柄 |
 | Cubism | `cubism()` | 读取快照并使用统一对象图 |
+| 模型对象 | `modelObjects()` | 通过统一模型访问创作对象 |
 | 查询 | `cubism().model().active().parameters()`、`selectionQuery()`、`modelHierarchyQuery()` | 范围受限的类型化查询 |
 | 事件 | `eventBus()` | 发布和订阅不可变类型化事件 |
 | 操作 | `actions()` | 注册可复用的插件操作 |
