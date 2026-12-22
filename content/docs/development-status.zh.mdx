@@ -38,11 +38,11 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 - Java Agent bootstrap、Runtime、SDK、第一方插件、测试框架和集成测试模块。
 - 插件 SDK API 范围从 `0.67.0` 开始，在 `1.0.0` 之前结束。下界是最低框架基础版本（忽略 beta、nightly 和 SNAPSHOT 后缀），旧版 `[0.1.0,0.2.0)` 插件会被拒绝。
-- 插件元数据 schema 版本 **2**、**3**（新增必需的 `category` 和有界的 `tags`）以及 **4**（新增声明式事件导入与导出），并按版本严格校验。
+- 插件元数据 schema 版本 **2**、**3**（新增必需的 `category` 和有界的 `tags`）、**4**（新增声明式事件导入与导出）以及 **5**（新增用于内嵌公共事件契约产物的 `eventContracts`），并按版本严格校验。
 - 本地插件 JAR 发现、manifest 和 API 范围验证、依赖解析、每个插件一个 ClassLoader、生命周期执行、逆序关闭以及 scope/ClassLoader 清理。
 - 每个 JAR 支持有序的多个入口点，并支持整个 JAR 的启动回滚。
 - `PluginContext` 服务涵盖日志、路径、本地化、任务、配置、存储、用户文件、事件、操作、UI 贡献项、Cubism 访问和诊断。
-- 托管本地 JAR 安装、替换、启用、禁用和卸载。变更会写入 journal 暂存，并在 Cubism 重启后应用；内置框架 shell（`dev.turboism.shell`，在 0.67.0 中取代了独立的 core 插件）是 Runtime 自有的框架代码，不是插件，无法被禁用或卸载。
+- 托管本地 JAR 安装、替换、启用、禁用和卸载。变更会写入 journal 暂存，并在 Cubism 重启后应用；内置框架 shell（`turboism.core`，在 0.67.0 中取代了独立的 core 插件）是 Runtime 自有的框架代码，不是插件，无法被禁用或卸载。
 - 启动 preflight 会在应用前重新验证暂存载荷的身份（SHA-256、大小、描述符哈希），私有 backup/restore 保护失败的替换应用。
 - 框架消息 catalog 与第一方插件遵循相同的 locale 矩阵，因此缺失的 catalog 会使构建门禁失败，而不是静默降级为英文。
 
