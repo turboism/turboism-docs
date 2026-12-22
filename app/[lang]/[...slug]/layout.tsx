@@ -26,7 +26,6 @@ export default async function Layout({
     <DocsLayout
       {...baseOptions(lang)}
       tree={activeSource.getPageTree(lang)}
-      nav={{ enabled: false }}
       sidebar={{
         className: "bg-white/60 backdrop-blur-md",
         banner: (

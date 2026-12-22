@@ -38,11 +38,11 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 - Java Agent 부트스트랩, 런타임, SDK, 기본 제공 플러그인, 테스트 프레임워크 및 통합 테스트 모듈.
 - 플러그인 SDK API 범위는 `0.67.0`에서 시작해 `1.0.0` 이전에서 끝납니다. 하한은 최소 프레임워크 기본 버전이며(beta, nightly, SNAPSHOT 접미사는 무시됨), 레거시 `[0.1.0,0.2.0)` 플러그인은 거부됩니다.
-- 플러그인 메타데이터 스키마 버전 **2**, **3**(필수 `category`와 범위가 제한된 `tags` 추가), **4**(선언된 이벤트 가져오기와 내보내기 추가)와 버전별 엄격한 검증.
+- 플러그인 메타데이터 스키마 버전 **2**, **3**(필수 `category`와 범위가 제한된 `tags` 추가), **4**(선언된 이벤트 가져오기와 내보내기 추가), **5**(내장 공개 이벤트 계약 아티팩트용 `eventContracts` 추가)와 버전별 엄격한 검증.
 - 로컬 플러그인 JAR 검색, 매니페스트와 API 범위 검증, 종속성 해석, 플러그인별 하나의 ClassLoader, 수명 주기 실행, 역순 종료 및 스코프/ClassLoader 정리.
 - JAR별로 순서가 지정된 다중 진입점과 JAR 전체 시작 롤백.
 - 로깅, 경로, 현지화, 작업, 구성, 저장소, 사용자 파일, 이벤트, 액션, UI 기여 및 Cubism 접근을 위한 `PluginContext` 서비스와 진단.
-- 관리형 로컬 JAR 설치, 교체, 사용, 사용 안 함 및 제거. 변경 사항은 저널에 스테이징되어 Cubism 재시작 후 적용됩니다. 내장 프레임워크 셸(`dev.turboism.shell`, 0.67.0에서 별도의 core 플러그인을 대체함)은 Runtime이 소유한 프레임워크 코드이지 플러그인이 아니므로 비활성화하거나 제거할 수 없습니다.
+- 관리형 로컬 JAR 설치, 교체, 사용, 사용 안 함 및 제거. 변경 사항은 저널에 스테이징되어 Cubism 재시작 후 적용됩니다. 내장 프레임워크 셸(`turboism.core`, 0.67.0에서 별도의 core 플러그인을 대체함)은 Runtime이 소유한 프레임워크 코드이지 플러그인이 아니므로 비활성화하거나 제거할 수 없습니다.
 - 시작 사전 검사는 적용 전에 스테이징된 페이로드 신원(SHA-256, 크기, 디스크립터 해시)을 다시 검증하고, 비공개 백업/복원이 실패한 교체 적용을 보호합니다.
 - 프레임워크 메시지 카탈로그는 기본 제공 플러그인과 동일한 로캘 매트릭스를 적용받으므로, 카탈로그가 없으면 조용히 영어로 저하되지 않고 빌드 게이트가 실패합니다.
 
@@ -50,12 +50,12 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 0.67.0부터 각 릴리스의 제품 다운로드는 두 가지뿐입니다:
 
-- Windows 네이티브 NSIS 설치 프로그램 `TurboismInstaller-<version>.exe`: 선택적 관리형 GraalVM 구성 요소 및 안전한 업그레이드 제공;
+- Windows 네이티브 NSIS 설치 프로그램 `TurboismInstaller-<version>.exe`: 번들 플러그인 선택(`disabled-plugins.txt`) 및 안전한 업그레이드 제공;
 - 이식 가능한 `turboism-<version>.zip` 아카이브.
 
-두 패키지 모두 번들된 모든 퍼스트 파티 플러그인과(0.70.17 Beta부터 폐기된 오프라인 GraalJS 엔진을 대체하는) 프로세스 외부 Python SDK 런타임(Python 3.10+)을 포함합니다. 선택적 GraalVM 런타임 설치는 여전히 별도로 진행합니다. Full/Thin 4개 다운로드 구성(`-full` 및 `-thin` 설치 프로그램과 ZIP)은 0.67.0 Beta 릴리스에만 있었으며 폐지되었습니다. 0.44.0까지의 릴리스에서는 레거시 자산(`TurboismInstaller-<version>.exe`, Java 17 IzPack 설치 프로그램 `TurboismInstaller-<version>.jar`, `turboism-<version>-full.zip` / `turboism-<version>-lite.zip`)을 사용했습니다. Java 설치 프로그램은 더 이상 게시되지 않습니다.
+두 패키지 모두 번들된 모든 퍼스트 파티 플러그인과(0.70.17 Beta부터 기존에 **Turboism 설정 > 성능**에서 온디맨드 다운로드로 제공되던 GraalJS를 대체하는) 프로세스 외부 Python SDK 런타임(Python 3.10+)을 포함합니다. 선택적 GraalVM 런타임은 여전히 Cubism 내 **Turboism 설정 > 성능**에서 별도로 설치합니다. Full/Thin 4개 다운로드 구성(`-full` 및 `-thin` 설치 프로그램과 ZIP)은 0.67.0 Beta 릴리스에만 있었으며 폐지되었습니다. 0.44.0까지의 릴리스에서는 레거시 자산(`TurboismInstaller-<version>.exe`, Java 17 IzPack 설치 프로그램 `TurboismInstaller-<version>.jar`, `turboism-<version>-full.zip` / `turboism-<version>-lite.zip`)을 사용했습니다. Java 설치 프로그램은 더 이상 게시되지 않습니다.
 
-설치 프로그램에는 모드 선택이나 플러그인 선택 페이지가 없습니다. 0.70.16부터 Windows 설치 프로그램은 Turboism 브랜딩을 사용하며 권한 상승된 구성 콘솔을 숨깁니다. Cubism Editor 내에서 상단 메뉴 이름은 **Turboism**(이전에는 "플러그인"/Plugins)이며, 인앱 **플러그인 마켓…**, **플러그인 관리…**, **플러그인 설정…**(전용 2열 창), **업데이트 확인**, 그리고 서명 검증된 퍼스트 파티 플러그인의 백그라운드 자동 업데이트를 제공합니다.
+설치 프로그램에는 Full/Thin 모드 선택 페이지가 없지만, Windows 마법사에는 **공식 플러그인 선택** 페이지가 포함되어 선택 해제한 플러그인을 `disabled-plugins.txt`를 통해 `config.json`의 `disabledPlugins`에 기록합니다. 0.70.16부터 Windows 설치 프로그램은 Turboism 브랜딩을 사용하며 권한 상승된 구성 콘솔을 숨깁니다. Cubism Editor 내에서 상단 메뉴 이름은 **Turboism**(이전에는 "플러그인"/Plugins)이며, 인앱 **플러그인 마켓…**, **플러그인 관리…**, **플러그인 설정…**(전용 2열 창), **업데이트 확인**, 그리고 서명 검증된 퍼스트 파티 플러그인의 백그라운드 자동 업데이트를 제공합니다.
 
 설치 프로그램은 네 가지 필수 확인 항목과 전체 현지화된 런타임 선언을 통과해야 설치를 진행합니다. `config.json`의 업데이트 소유권은 명시적이며, 기존의 유효한 설정에서는 사용자 구성을 보존합니다. Windows 설정 도구는 정확히 지원되는 Cubism 설치만 나열하며, Turboism 소유의 바로 가기를 공식 BAT 통합과 분리해 유지합니다. 0.67.0부터 설치 프로그램은 공식 Cubism BAT 통합을 기본으로 선택합니다. 선택된 `CubismEditor5.bat` 런처를 백업하고 수정하여 기존 Cubism 바로 가기와 파일 연결에서 Turboism이 로드되도록 합니다. 이 옵션은 실행 옵션 페이지에서 해제할 수 있고, 해시로 보호되며 멱등적이고, 제거 시 복원되며, 자동(silent) 설치에도 적용되고, UAC로 권한을 상승하는 유일한 단계입니다.
 
@@ -80,8 +80,8 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 ## 업데이트 검사기
 
-- Turboism은 배포된 릴리스 API를 대상으로 안정 채널 업데이트를 확인합니다. 비교에는 설치된 패키지에 내장된 신뢰할 수 있는 빌드 번호를 사용합니다.
-- 사용 가능한 업데이트는 그리기 영역 위의 네이티브 Cubism 힌트로 표시됩니다. 클릭하면 고정된 자사 다운로드 페이지가 열립니다. 설치 프로그램이 자동으로 다운로드되거나 실행되는 일은 없습니다.
+- Turboism은 선택한 채널의 릴리스 API(`https://api.turboism.dev/v1/releases/<channel>.json`)를 대상으로 프레임워크 업데이트를 확인합니다. 사용자는 **설정 → 시작 → 업데이트 채널**에서 `stable`과 `beta` 간에 전환할 수 있으며, 프레임워크 업데이트가 `DOWNLOADING` 또는 `APPLY_PENDING` 상태인 동안에는 채널 전환이 차단됩니다. 비교에는 설치된 패키지에 내장된 신뢰할 수 있는 빌드 번호를 사용합니다.
+- 사용 가능한 업데이트는 그리기 영역 위의 네이티브 Cubism 힌트로 표시됩니다. 힌트를 클릭하거나 **Turboism → 업데이트 확인**을 선택하면 `FrameworkUpdatesWindow`가 열리며, 사용자는 검증된 인앱 프레임워크 업데이트(`IDLE` → `DOWNLOADING` → `STAGED` → `APPLY_PENDING`)를 시작할 수 있습니다. Cubism이 종료된 후 분리된 도우미 프로세스가 `journal.json` 백업/복원을 사용해 스테이징된 업데이트를 적용하며, 다음 시작 시 `FrameworkUpdateHealth`가 서명된 설치 영수증을 검증한 뒤 백업을 정리합니다. 수동 `.exe` 및 `.zip` 업그레이드도 오프라인 또는 대체 경로로 계속 지원됩니다.
 - 업데이트 검사기는 UI를 차단하지 않으며 24시간에 최대 한 번 실행되고, 수동 확인은 항상 사용할 수 있습니다. 자동 확인에는 Startup 설정 탭에 전용 영구 토글이 있습니다.
 - 플러그인은 canvas-hint UI 기능(`turboism.ui.canvas.hint` 권한)을 통해 그리기 영역 위에 네이티브 Cubism 힌트를 표시할 수 있으며, 검증된 호스트 라우트(사용 가능한 버전은 [호환성](/docs/beta/use/compatibility) 참고)를 통해 버전 라우팅됩니다.
 
@@ -140,9 +140,9 @@ Turboism은 현재 다음을 약속하지 않습니다:
 
 - 설치 프로그램 패키지를 위한 서명되거나 공증된 공개 릴리스 채널;
 - 검증된 macOS Cubism 호스트 지원;
-- 프레임워크 설치 프로그램의 자동 다운로드 및 백그라운드 실행(업데이트 확인 및 플러그인 백그라운드 자동 업데이트는 제공되며, 프레임워크 설치 프로그램 자동 업데이트는 제공되지 않음);
+- 사용자 확인 없는 프레임워크 설치 프로그램 패키지의 무인 자동 실행(`FrameworkUpdatesWindow`를 통한 사용자 주도 인앱 프레임워크 업데이트 및 퍼스트 파티 플러그인의 백그라운드 자동 업데이트는 제공됨);
 - 플러그인 디렉터리 항목에 대한 게시자 서명 또는 폐기;
-- 완전한 사용자 대상 설치, 복구, 롤백, 되돌리기 및 완전 제거 UI;
+- 사용자 대상 과거 버전 롤백, 일반 다운그레이드, 복구 및 완전 제거 UI(자동 저널 백업 복원은 실패한 인앱 프레임워크 적용에만 해당함);
 - Cubism 런처의 전역 수정;
 - 모든 Cubism 버전에 걸친 일관된 기능 준비 상태;
 - 가짜, 정적 또는 단일 버전 근거만에 기반한 프로덕션 준비 상태.

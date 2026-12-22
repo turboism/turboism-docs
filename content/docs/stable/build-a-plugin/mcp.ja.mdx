@@ -7,20 +7,22 @@ MCP は、バンドルされた first-party の Turboism MCP Server plugin に�
 
 ## 接続要件
 
-plugin は `127.0.0.1` のみで listen し、認証済み Streamable HTTP を使用します。local client は、その connection に発行された bearer secret を送る必要があります。生成された connection metadata は、同じ machine 上で信頼できる client にのみ渡してください。secret を入手した人は、利用可能な MCP capability を通じて操作できる可能性があります。connection file は機密性のある local state として扱い、その内容をコピー、記録、共有、同期、公開しないでください。
+plugin は `127.0.0.1` のみで listen し（既定の endpoint は `http://127.0.0.1:43123/mcp`）、プロトコル `2025-11-25` の MCP Streamable HTTP を提供します（以前の対応バージョンとの互換ネゴシエーションにも対応）。既定では読み取り専用の HTTP メソッドは認証情報なしで動作し、変更を伴うツール呼び出しとセッション終了に `Authorization: Bearer <token>`（plugin の state ディレクトリ内にある `mcp.token` の内容）が必要です（`turboism.mcp.requireAuthForRead=true` を設定すると、読み取り系の `tools/call` にも bearer token が必須になります）。
+
+ローカル client には、同梱の `TurboismMcpBridge`（state ディレクトリ内で `mcp.token` と同じ場所に配置される `TurboismMcpBridge.java`）経由の stdio 接続を推奨します。ブリッジが stdio フレームを loopback endpoint に中継し、bearer token を自動付与するため、client 側でトークンを扱う必要がありません。生成された connection metadata は、同じ machine 上で信頼できる client にのみ渡してください。トークンを入手した人は、利用可能な MCP capability を通じて操作できる可能性があります。`mcp.token` と `mcp-connection.json` は機密性のある local state として扱い、その内容をコピー、記録、共有、同期、公開しないでください。
 
 ## local client を接続する
 
-1. Turboism を起動し、同梱の **Turboism MCP Server** プラグインが有効になっていることを確認します。Stable 0.70.16 の 2 種類のダウンロード（Windows インストーラーとポータブル ZIP）には、同梱のファーストパーティプラグインがすべて含まれています。
-2. 信頼できる local MCP client で、plugin が示す loopback endpoint への Streamable HTTP connection を作成します。
-3. その connection に bearer secret を送るよう client を設定します。
-4. client に `initialize` を送らせ、session 中は返された `MCP-Session-Id` を保持します。
-5. 初期化後、MCP で必要な initialized notification を送り、インストール済みの plugin が公開する operation だけを使用します。
+1. Turboism を起動し、同梱の **Turboism MCP Server** プラグインが有効になっていることを確認して、**Turboism → MCP Connection** を開きます。Stable 0.70.16 の 2 種類のダウンロード（Windows インストーラーとポータブル ZIP）には、同梱のファーストパーティプラグインがすべて含まれています。
+2. **Stdio（推奨）:** **Turboism → MCP Connection** から **Stdio client config** をコピーし、`java` で `TurboismMcpBridge.java` を起動します。ブリッジが stdio フレームをローカルサーバーに転送し、bearer token を自動付与します。
+3. **直接 Streamable HTTP:** 信頼できる local MCP client を表示された loopback endpoint（既定は `http://127.0.0.1:43123/mcp`）に接続します。既定では読み取り専用リクエストにトークンは不要ですが、変更系ツール呼び出しとセッション終了には `mcp.token` の内容を使った `Authorization: Bearer <token>` を設定してください。
+4. client で `initialize` を完了し、session 中は返された `MCP-Session-Id` を保持して、`notifications/initialized` を送信し、以降のリクエストにネゴシエーション済みプロトコルバージョン（既定 `2025-11-25`）を含めます。
+5. インストール済みの plugin が公開する operation だけを使用します。
 
-endpoint、secret、利用可能な operation、client compatibility は capability に依存し、build ごとに変わり得ます。client がこの順序を完了できない場合、loopback または authentication control を迂回しないでください。
+endpoint、トークン、利用可能な operation、client compatibility は capability に依存し、build ごとに変わり得ます。client がこの順序を完了できない場合、loopback または authentication control を迂回しないでください。
 
 ## 拡張パスを分けて考える
 
 外部 client が制御された local connection を必要とする場合に MCP を使用します。プロセス内の SDK lifecycle と service には Java plugin を使用します。[GraalJS スクリプト](./graaljs-scripts)は、Java caller が `PluginContext.scripts()` と `ScriptService.run` を通じて制限付き script を明示的に実行する場合にのみ使用します。
 
-ACP はファーストパーティーの ACP Agent プラグインが提供します。ユーザーがインストールした ACP 対応エージェントを起動し、ローカル stdio ブリッジで Turboism MCP に接続します。Java プラグイン API とは別で、廃止された fx ランタイムには依存しません。
+ACP はファーストパーティーの ACP Agent プラグインが提供します。`claude`、`codex`、`pi` の各 CLI をネイティブアダプターで直接起動できるほか、Gemini CLI、OpenCode、Devin CLI、Antigravity、DeepSeek Harness などの ACP 対応エージェントやカスタムコマンドも利用でき、認証情報不要のローカル stdio ブリッジで Turboism MCP に接続します。コンポーザーにはプロジェクトアクセス切替スイッチ（緑の **Read** は ACP ブリッジ経由の編集をブロック、オレンジの **Write** はパラメーターバインドなどの編集を許可）と、編集可能なプラグイン作成クイックコマンド（**Create a plugin**、**Install and enable a plugin**、**Submit a plugin**）を備えています。Java プラグイン API とは別です。

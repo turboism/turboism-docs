@@ -20,7 +20,7 @@ description: 공개된 Turboism 패키지를 설치하고 구성한 뒤 첫 실�
    - `TurboismInstaller-<version>.exe`: Windows 설치 프로그램(Windows에서 권장).
    - `turboism-<version>.zip`: Windows, macOS 또는 Linux에서 수동 설정하기 위한 포터블 아카이브.
 
-   두 패키지 모두 런타임 프레임워크, 모든 기본 제공 퍼스트 파티 플러그인, 완전한 오프라인 GraalJS 엔진을 포함합니다.
+   두 패키지 모두 런타임 프레임워크와 모든 기본 제공 퍼스트 파티 플러그인을 포함하며, GraalJS 스크립트 엔진은 Cubism 내부(**Turboism 설정 > 성능**)에서 선택적 온디맨드 다운로드로 설치할 수 있습니다.
 3. 예를 들어 PowerShell에서 파일 해시를 검증하세요:
 
    ```powershell
@@ -36,11 +36,11 @@ description: 공개된 Turboism 패키지를 설치하고 구성한 뒤 첫 실�
 1. `TurboismInstaller-<version>.exe`를 실행하세요.
 2. 설치 프로그램 언어(영어, 중국어 간체, 일본어 또는 한국어)를 선택하세요.
 3. 라이선스를 읽고 네 가지 필수 확인 항목을 모두 확인하세요.
-4. 설치 디렉터리를 선택하세요(기본값 `%LOCALAPPDATA%\Turboism`). 모드 선택이나 플러그인 선택 페이지는 없으며, 모든 기본 제공 퍼스트 파티 플러그인이 설치됩니다.
-5. 선택적 Turboism 관리형 GraalVM 런타임을 지금 다운로드할지, 나중에 설정 도구에서 설치할지 선택하세요.
+4. 설치 디렉터리를 선택하세요(기본값 `%LOCALAPPDATA%\Turboism`).
+5. **공식 플러그인 선택** 페이지에서 기본 제공 퍼스트 파티 플러그인을 확인하고 비활성화할 플러그인의 선택을 해제하세요(`disabled-plugins.txt`를 통해 `config.json`의 `disabledPlugins`에 저장됩니다).
 6. 설치 프로그램이 찾은 Cubism 설치를 확인하거나 **버전 가져오기**로 추가하세요. 하나도 찾지 못해도 Turboism은 설치되며, 나중에 `configure_turboism.ps1`로 Cubism을 구성할 수 있습니다.
 7. 시작 옵션 페이지에서 시작 메뉴 바로 가기, 바탕 화면 바로 가기, Cubism 공식 BAT 통합 선택을 유지하거나 변경하세요. BAT 통합은 기본 선택되어 있어 기존 Cubism 바로 가기에서 Turboism이 로드됩니다. 해제하면 공식 BAT 파일은 변경되지 않습니다.
-8. Turboism 바로 가기, 기존 Cubism 바로 가기(BAT 통합 시) 또는 `launch-cubism-turboism.bat`으로 Cubism을 시작하세요.
+8. 설치 시작 전에 실행 중인 Cubism Editor가 감지되면 안내에 따라 저장 후 종료하세요(취소하면 종료 코드 3으로 중단됩니다). 완료 후 Turboism 바로 가기, 기존 Cubism 바로 가기(BAT 통합 시) 또는 `launch-cubism-turboism.bat`으로 Cubism을 시작하세요. Cubism은 번들 Java로 시작하며, 나중에 GraalVM을 사용하려면 Cubism의 **Turboism 설정 > 성능**에서 **다운로드 및 설치**를 실행하거나 로컬 사용자 지정 경로를 지정하세요.
 
 ### 포터블 ZIP
 
@@ -79,7 +79,7 @@ description: 공개된 Turboism 패키지를 설치하고 구성한 뒤 첫 실�
 로컬 또는 서드파티 플러그인 JAR을 추가하려면:
 
 1. Turboism을 열고 **Turboism → 플러그인 관리…**를 선택하세요.
-2. **JAR에서 설치…**(Install from JAR…)를 선택하세요.
+2. **플러그인 설치…**(Install plugin…)를 선택하세요.
 3. 로컬 `.jar` 파일을 선택하세요.
 4. JAR을 로컬/미검증 소스로 표시하는 대화 상자를 확인하세요.
 5. 작업이 보류 중(pending)으로 표시되면 Cubism을 재시작하세요.

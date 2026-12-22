@@ -49,7 +49,9 @@ In **Turboism → Manage Plugins…**, double-click a plugin or press Enter to v
 
 First-party plugin JARs carry these declarations in `META-INF/turboism/cubism-versions.json`, generated from reviewed capability requirements. See [Compatibility](./compatibility) for the per-plugin ranges.
 
-Plugin API ranges start at the minimum Turboism framework version the plugin needs and end before `1.0.0`. Most official plugins require `0.67.0`; some require `0.67.2` or `0.70.16` because they use newer SDK additions (see [First-Party Plugins](./first-party-plugins)). Legacy plugins declaring `[0.1.0,0.2.0)` are rejected.
+First-party plugin JARs carry the Cubism version declarations in `META-INF/turboism/cubism-versions.json`, generated from reviewed capability requirements. See [Compatibility](./compatibility) for the per-plugin ranges.
+
+Plugin API ranges start at the minimum Turboism framework version the plugin needs. Unbounded ranges such as `[0.67.0,)` are recommended so later framework APIs stay admitted; bounded ranges such as `[0.67.0,1.0.0)` remain valid when a plugin must reject a specific API line. Most official plugins require `0.67.0`; some require `0.67.2` or `0.70.16` because they use newer SDK additions (see [First-Party Plugins](./first-party-plugins)). Legacy plugins declaring `[0.1.0,0.2.0)` are rejected.
 
 ## Plugin Settings
 

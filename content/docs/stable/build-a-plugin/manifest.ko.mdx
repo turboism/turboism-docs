@@ -151,8 +151,7 @@ META-INF/turboism/i18n/messages_zh_Hans.properties
   {
     "id": "dev.example.event.hello",
     "contractVersion": "1.0.0",
-    "eventType": "dev.example.api.HelloEvent",
-    "abiSha256": "<sha256 of the event type bytes>"
+    "eventType": "dev.example.api.HelloEvent"
   }
 ],
 "eventImports": [
@@ -160,13 +159,12 @@ META-INF/turboism/i18n/messages_zh_Hans.properties
     "provider": "dev.example.plugin.base",
     "eventId": "dev.example.event.base-status",
     "contractVersion": "1.0.0",
-    "eventType": "dev.example.api.BaseStatusEvent",
-    "abiSha256": "<sha256 of the event type bytes>"
+    "eventType": "dev.example.api.BaseStatusEvent"
   }
 ]
 ```
 
-`eventImports` 항목은 `"required": true`를 함께 지정해 해당 프로바이더 계약이 허용되어야 함을 요구할 수도 있습니다. 런타임은 모든 항목에 대해 선언된 ABI 다이제스트를 검증하고, 플러그인 내 중복 내보내기 ID나 이벤트 타입을 거부하며, 허용된 프로바이더 계약으로 해석되지 않는 가져오기를 거부합니다.
+`eventImports` 항목은 `"required": true`를 함께 지정해 해당 프로바이더 계약이 허용되어야 함을 요구할 수도 있습니다. 런타임은 플러그인 내 중복 내보내기 ID나 이벤트 타입을 거부하고 허용된 프로바이더 계약으로 해석되지 않는 가져오기를 거부합니다. 레거시 `abiSha256` 필드는 폐기되어 런타임이 무시합니다.
 
 플러그인 ID는 점이 하나 이상 있는 역도메인 문법(`dev.example.plugin.hello`)을 사용하고, 이벤트 ID는 소문자 점/대시 토큰 형식을 사용합니다.
 
@@ -200,7 +198,7 @@ META-INF/turboism/i18n/messages_zh_Hans.properties
 저장소 내 플러그인 모듈의 경우:
 
 ```bash
-./gradlew :plugins:hello:test :plugins:hello:jar validatePluginMeta \
+./gradlew :plugins:demo:test :plugins:demo:jar validatePluginMeta \
   --no-daemon --console=plain
 ```
 

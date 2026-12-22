@@ -38,11 +38,11 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 - Java Agent bootstrap、Runtime、SDK、first-party plugin、test-framework、integration-test モジュール。
 - plugin の SDK API 範囲は `0.67.0` から始まり `1.0.0` の手前で終わります。下限は最低限必要な framework のベースバージョンです（beta、nightly、SNAPSHOT の接尾辞は無視されます）。旧来の `[0.1.0,0.2.0)` plugin は拒否されます。
-- plugin メタデータスキーマバージョン **2**、**3**（必須の `category` と上限付きの `tags` を追加）、**4**（宣言された event import と export を追加）。バージョンごとに厳格に検証されます。
+- plugin メタデータスキーマバージョン **2**、**3**（必須の `category` と上限付きの `tags` を追加）、**4**（宣言された event import と export を追加）、**5**（組み込みの公開イベントコントラクト成果物用 `eventContracts` を追加）。バージョンごとに厳格に検証されます。
 - ローカルプラグイン JAR の検出、マニフェストと API 範囲の検証、依存関係の解決、プラグインごとの ClassLoader、ライフサイクル実行、逆順シャットダウン、scope/ClassLoader のクリーンアップ。
 - JAR ごとの順序付き複数エントリポイントと、JAR 全体の起動ロールバック。
 - ロギング、パス、ローカライズ、タスク、設定、ストレージ、ユーザーファイル、イベント、アクション、UI 貢献、Cubism アクセス、診断のための `PluginContext` サービス。
-- ローカル JAR の install、replacement、enable、disable、uninstall のマネージド管理。変更は journal にステージングされ、Cubism の再起動後に適用されます。組み込みの framework shell（`dev.turboism.shell`。0.67.0 で独立した core plugin を置き換えました）は Runtime 所有の framework コードであり plugin ではないため、無効化もアンインストールもできません。
+- ローカル JAR の install、replacement、enable、disable、uninstall のマネージド管理。変更は journal にステージングされ、Cubism の再起動後に適用されます。組み込みの framework shell（`turboism.core`。0.67.0 で独立した core plugin を置き換えました）は Runtime 所有の framework コードであり plugin ではないため、無効化もアンインストールもできません。
 - startup preflight は適用前にステージング済み payload の identity（SHA-256、size、descriptor hash）を再検証し、private backup/restore が失敗した置換適用を保護します。
 - フレームワークのメッセージカタログは、first-party plugin と同じ locale matrix に従います。カタログが欠けている場合は、黙って英語に縮退するのではなく build gate で失敗します。
 
@@ -50,12 +50,12 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 0.67.0 以降、各リリースの製品ダウンロードは次の 2 つだけです。
 
-- Windows ネイティブの NSIS インストーラー `TurboismInstaller-<version>.exe`。オプションのマネージド GraalVM コンポーネントと安全なアップグレードを提供します。
+- Windows ネイティブの NSIS インストーラー `TurboismInstaller-<version>.exe`。同梱プラグインの選択（`disabled-plugins.txt`）と安全なアップグレードを提供します。
 - ポータブルな `turboism-<version>.zip` アーカイブ。
 
-どちらにもバンドルされたすべてのファーストパーティプラグインと完全なオフライン GraalJS エンジンが含まれます。GraalVM ランタイムのインストールは引き続き別途行います。Full/Thin の 4 ダウンロード構成（`-full` と `-thin` のインストーラーおよび ZIP）は 0.67.0 の Beta リリースにのみ存在し、廃止されました。0.44.0 までのリリースでは従来の資産（`TurboismInstaller-<version>.exe`、Java 17 IzPack インストーラー `TurboismInstaller-<version>.jar`、`turboism-<version>-full.zip` / `turboism-<version>-lite.zip`）が使用されていました。Java インストーラーは公開されなくなりました。
+どちらにもバンドルされたすべてのファーストパーティプラグインが含まれ、GraalJS スクリプトエンジンは Cubism 内の **Turboism の設定 > パフォーマンス** から任意のオンデマンドダウンロードとして導入できます。オプションの GraalVM ランタイムは引き続き Cubism 内の **Turboism の設定 > パフォーマンス** から別途導入します。Full/Thin の 4 ダウンロード構成（`-full` と `-thin` のインストーラーおよび ZIP）は 0.67.0 の Beta リリースにのみ存在し、廃止されました。0.44.0 までのリリースでは従来の資産（`TurboismInstaller-<version>.exe`、Java 17 IzPack インストーラー `TurboismInstaller-<version>.jar`、`turboism-<version>-full.zip` / `turboism-<version>-lite.zip`）が使用されていました。Java インストーラーは公開されなくなりました。
 
-インストーラーにモード選択や個別プラグイン選択の画面はありません。0.70.16 以降、Windows インストーラーは Turboism のブランディングを使用し、昇格された設定コンソールを表示しません。Cubism Editor 内では、トップメニュー名が **Turboism**（以前は「プラグイン」/「插件」）になり、アプリ内の**プラグインマーケット…**、**プラグイン管理…**、**プラグイン設定…**（専用の 2 ペインウィンドウ）、**更新を確認**、および署名検証付きファーストパーティプラグインのバックグラウンド自動更新を提供します。
+インストーラーに Full/Thin モード選択ページはありませんが、Windows ウィザードには **公式プラグインの選択** ページがあり、チェックを外したプラグインを `disabled-plugins.txt` 経由で `config.json` の `disabledPlugins` に保存します。0.70.16 以降、Windows インストーラーは Turboism のブランディングを使用し、昇格された設定コンソールを表示しません。Cubism Editor 内では、トップメニュー名が **Turboism**（以前は「プラグイン」/「插件」）になり、アプリ内の**プラグインマーケット…**、**プラグイン管理…**、**プラグイン設定…**（専用の 2 ペインウィンドウ）、**更新を確認**、および署名検証付きファーストパーティプラグインのバックグラウンド自動更新を提供します。
 
 インストーラーは、4 つの必須の確認事項と完全なローカライズ済みランタイム宣言を前提とします。`config.json` は更新の所有権を明示しており、既存の有効な設定ではユーザー構成が保持されます。Windows の設定ツールは正確に対応する Cubism インストールのみを一覧表示し、Turboism 所有のショートカットを公式 BAT 連携とは分離して管理します。0.67.0 以降、インストーラーは公式 Cubism BAT 連携を既定で選択します。選択された `CubismEditor5.bat` ランチャーをバックアップして変更し、既存の Cubism ショートカットやファイル関連付けから Turboism が読み込まれるようにします。このオプションは起動オプション画面で解除でき、ハッシュで保護され冪等であり、アンインストール時に復元され、サイレントインストールにも適用されます。UAC で昇格するのはこの手順だけです。
 
@@ -80,8 +80,8 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 ## 更新チェッカー
 
-- Turboism はデプロイ済みの release API に対して stable 更新を確認します。比較には、インストール済みパッケージに埋め込まれた正規の build number を使用します。
-- 利用可能な更新は、描画領域上のネイティブ Cubism hint として提示されます。クリックすると固定のファーストパーティダウンロードページが開きます。インストーラーが自動でダウンロードまたは実行されることはありません。
+- Turboism は選択されたチャンネルの release API（`https://api.turboism.dev/v1/releases/<channel>.json`）に対してフレームワーク更新を確認します。ユーザーは **設定 → 起動 → 更新チャンネル** で `stable` と `beta` を切り替えられます。フレームワーク更新が `DOWNLOADING` または `APPLY_PENDING` の間はチャンネル切り替えがブロックされます。比較には、インストール済みパッケージに埋め込まれた正規の build number を使用します。
+- 利用可能な更新は、描画領域上のネイティブ Cubism hint として提示されます。ヒントをクリックするか **Turboism → 更新を確認** を選択すると `FrameworkUpdatesWindow` が開き、ユーザーは検証済みアプリ内フレームワーク更新（`IDLE` → `DOWNLOADING` → `STAGED` → `APPLY_PENDING`）を開始できます。Cubism 終了後に独立ヘルパープロセスが `journal.json` のバックアップ／復元を用いてステージング済み更新を適用し、次回起動時に `FrameworkUpdateHealth` が署名済みインストールレシートを検証してからバックアップを削除します。手動の `.exe` および `.zip` によるアップグレードもオフラインまたはフォールバック経路として引き続きサポートされます。
 - 更新チェッカーは UI をブロックせず、24 時間に最大 1 回実行され、手動チェックは常に利用できます。自動チェックは Startup 設定タブに専用の永続トグルを持ちます。
 - plugin は、canvas-hint UI capability（`turboism.ui.canvas.hint` 権限）を通じて、描画領域上にネイティブ Cubism hint を表示できます。検証済みのホストルート（利用できるバージョンは[互換性](/docs/use/compatibility)を参照）を通じてバージョンルーティングされます。
 
@@ -140,9 +140,9 @@ Turboism は現在、次のものを約束していません。
 
 - インストーラーパッケージの署名またはノータリゼーション済みの公開リリースチャネル。
 - 検証済みの macOS Cubism ホスト対応。
-- フレームワークインストーラーの自動ダウンロードとバックグラウンド実行（更新チェックとプラグインのバックグラウンド自動更新は利用可能。フレームワークインストーラー自体の自動更新は対象外）。
+- ユーザーの確認なしに行うフレームワークインストーラーパッケージのサイレント無人実行（`FrameworkUpdatesWindow` からのユーザー主導アプリ内フレームワーク更新およびファーストパーティプラグインのバックグラウンド自動更新は利用可能）。
 - プラグインディレクトリ掲載項目の publisher signing または revocation。
-- 完全なユーザー向けの install、repair、rollback、recovery、purge UI。
+- ユーザー向けの過去バージョンロールバック、汎用ダウングレード、修復、パージ UI（自動ジャーナルバックアップ復元は失敗したアプリ内フレームワーク適用のみを対象とします）。
 - Cubism launcher のグローバルな変更。
 - すべての Cubism バージョンに対する一様な機能準備。
 - fake、static、または単一バージョンの証拠だけに基づく本番対応。

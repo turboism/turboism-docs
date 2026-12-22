@@ -151,8 +151,7 @@ Schema 4 允许插件声明其拥有和消费的公共事件类型，使 Runtime
   {
     "id": "dev.example.event.hello",
     "contractVersion": "1.0.0",
-    "eventType": "dev.example.api.HelloEvent",
-    "abiSha256": "<sha256 of the event type bytes>"
+    "eventType": "dev.example.api.HelloEvent"
   }
 ],
 "eventImports": [
@@ -160,13 +159,12 @@ Schema 4 允许插件声明其拥有和消费的公共事件类型，使 Runtime
     "provider": "dev.example.plugin.base",
     "eventId": "dev.example.event.base-status",
     "contractVersion": "1.0.0",
-    "eventType": "dev.example.api.BaseStatusEvent",
-    "abiSha256": "<sha256 of the event type bytes>"
+    "eventType": "dev.example.api.BaseStatusEvent"
   }
 ]
 ```
 
-`eventImports` 条目还可以携带 `"required": true`，以要求其提供程序契约被接纳。Runtime 会校验每个条目声明的 ABI 摘要，拒绝同一插件内重复的导出 ID 或事件类型，并拒绝无法解析到已接纳提供程序契约的导入。
+`eventImports` 条目还可以携带 `"required": true`，以要求其提供程序契约被接纳。Runtime 会拒绝同一插件内重复的导出 ID 或事件类型，并拒绝无法解析到已接纳提供程序契约的导入；旧版 `abiSha256` 字段已退役，运行时会忽略它。
 
 Plugin IDs use reverse-domain syntax with at least one dot (`dev.example.plugin.hello`); event IDs use a lowercase dot/dash token form.
 
@@ -200,7 +198,7 @@ Plugin IDs use reverse-domain syntax with at least one dot (`dev.example.plugin.
 对于仓库内的插件模块：
 
 ```bash
-./gradlew :plugins:hello:test :plugins:hello:jar validatePluginMeta \
+./gradlew :plugins:demo:test :plugins:demo:jar validatePluginMeta \
   --no-daemon --console=plain
 ```
 

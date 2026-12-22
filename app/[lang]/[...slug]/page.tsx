@@ -2,10 +2,11 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { ComponentType } from "react";
 import type { MDXComponents } from "mdx/types";
-import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
+import { DocsBody, DocsDescription, DocsTitle } from "fumadocs-ui/layouts/docs/page";
 import { SidebarTrigger } from "fumadocs-ui/layouts/docs/slots/sidebar";
 import { PanelLeft } from "lucide-react";
 import { BetaPrereleaseBanner } from "@/components/beta-prerelease-banner";
+import { DocsArticlePage } from "@/components/docs-article-page";
 import { getMDXComponents } from "@/components/mdx";
 import {
   buildChannelTarget,
@@ -102,7 +103,7 @@ export default async function DocumentationPage({
   }>;
 
   return (
-    <DocsPage
+    <DocsArticlePage
       full={page.data.full}
       toc={page.data.toc}
       className="rounded-3xl border border-slate-200/70 bg-white/70 shadow-sm backdrop-blur-md"
@@ -123,6 +124,6 @@ export default async function DocumentationPage({
       <DocsBody lang={lang === "ko" && !/\.ko\.mdx?$/.test(page.path) ? "en" : lang} className="[&_a]:text-blue-600">
         <MDX components={getMDXComponents()} />
       </DocsBody>
-    </DocsPage>
+    </DocsArticlePage>
   );
 }

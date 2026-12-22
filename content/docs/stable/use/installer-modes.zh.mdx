@@ -8,7 +8,7 @@ description: 在 Windows 安装器与便携 ZIP 之间做出选择，了解安�
 - **Windows 安装器**：`TurboismInstaller-<version>.exe`，Windows 上的推荐方式。
 - **便携 ZIP**：`turboism-<version>.zip`，用于 Windows 手动安装以及 macOS 和 Linux。
 
-两种安装包内容相同：运行时框架、配置向导（`configure_turboism.ps1`）、所有随包提供的[第一方插件](./first-party-plugins)，以及完整的离线 GraalJS 引擎。GraalVM 运行时的安装仍是单独的可选步骤。不存在不含插件的安装包，也没有逐项插件选择：插件可在 Cubism 中通过 **Turboism → 管理插件…** 启用或停用。
+两种安装包内容相同：运行时框架、配置向导（`configure_turboism.ps1`）以及所有随包提供的[第一方插件](./first-party-plugins)，GraalJS 脚本引擎可在 Cubism 内（**Turboism 设置 > 性能**）按需下载。GraalVM 运行时的安装仍是 Cubism 内单独的可选步骤（**Turboism 设置 > 性能**）。不存在不含插件的安装包或 Full/Thin 模式选择页；Windows `.exe` 向导提供**选择第一方插件**页面（未勾选的插件 ID 会经由 `disabled-plugins.txt` 写入 `config.json` 的 `disabledPlugins`），插件也可稍后在 Cubism 中通过 **Turboism → 管理插件…** 启用或停用。
 
 两种安装包均不会修改 Cubism 的 JAR、DLL 或授权状态。只有下文所述的可选官方 BAT 集成会修改 Cubism 启动 BAT 文件，并使用经哈希校验的备份。
 
@@ -17,7 +17,7 @@ description: 在 Windows 安装器与便携 ZIP 之间做出选择，了解安�
 | | Windows 安装器（`.exe`） | 便携 ZIP（`.zip`） |
 | --- | --- | --- |
 | 平台 | Windows x64 | Windows（手动安装）、macOS 与 Linux（预览 / 仅运行时） |
-| 随包第一方插件与离线 GraalJS | 包含 | 包含 |
+| 随包第一方插件（GraalJS 可在 Cubism 内按需下载） | 包含 | 包含 |
 | 安装位置 | 默认 `%LOCALAPPDATA%\Turboism`，可自选 | 解压到的任意独立文件夹 |
 | Cubism 检测 | 内置于安装向导 | 需自行运行 `configure_turboism.ps1` |
 | 启动入口 | 开始菜单与桌面快捷方式（可选） | 配置向导生成的快捷方式，或 `launch-cubism-turboism.bat` |
@@ -29,9 +29,9 @@ description: 在 Windows 安装器与便携 ZIP 之间做出选择，了解安�
 Windows 安装器按当前用户安装，依次包含以下页面：
 
 1. **语言**：在欢迎页之前选择英语、简体中文、日语或韩语。该选择只影响安装器界面，绝不会写入 `config.json`。
-2. **许可与确认**：接受 AGPL-3.0-only 许可，阅读《最终用户运行时声明与免责声明》，并勾选全部四项必需确认。
+2. **欢迎、许可与确认**：阅读欢迎页，接受 AGPL-3.0-only 许可，阅读《最终用户运行声明与免责声明》，并勾选全部四项必需确认。
 3. **目录**：Turboism 主目录，默认 `%LOCALAPPDATA%\Turboism`。
-4. **GraalVM**：为可选的 Turboism 托管 GraalVM 运行时（约 326 MiB）选择 **稍后安装** 或 **立即下载并安装**（推荐）。下载内容会校验大小、SHA-256 与发布元数据，且只在选择后才会下载；也可以稍后通过 Turboism 配置向导安装。
+4. **选择第一方插件**：选择初始启用的随包第一方插件，并查看每个插件的元数据与 README。未勾选的插件 ID 会记录到 `disabled-plugins.txt`，并写入 `config.json` 的 `disabledPlugins`。
 5. **Cubism 安装**：安装器会扫描已安装的 Cubism Editor，也可通过 **导入版本** 添加文件夹。即使未找到受支持的安装，Turboism 仍可安装，之后再用 `configure_turboism.ps1` 配置。
 6. **启动选项**：选择 Cubism 如何随 Turboism 启动：
    - **创建 Turboism 开始菜单快捷方式**（推荐，默认勾选）；
@@ -39,7 +39,8 @@ Windows 安装器按当前用户安装，依次包含以下页面：
    - **修改所选 Cubism 官方启动 BAT，使现有 Cubism 快捷方式加载 Turboism**（推荐，默认勾选）。
 
    如果三项全部取消，安装器会警告 Turboism 将无法通过任何常规启动路径激活。
-7. **完成**：可选择立即启动 Turboism。
+7. **安装**：在修改文件或配置之前，安装器会检查正在运行的 Cubism Editor 或 Turboism Java 进程（`SecCheckCubismClosed`），提示保存并关闭 Cubism（取消则以**退出码 3** 中止安装），然后校验并安装载荷。
+8. **完成**：可选择启动 Turboism 或打开安装目录。Cubism 默认使用内置 Java，向导中不包含 GraalVM 安装页；如需使用 GraalVM，请在 Cubism 中打开 **Turboism 设置 > 性能**，选择 GraalVM 并点击**下载并安装**，或指定本地 GraalVM 路径。
 
 ### Cubism 官方 BAT 集成
 

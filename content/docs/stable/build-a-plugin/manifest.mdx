@@ -151,8 +151,7 @@ Schema 4 lets a plugin declare the public event types it owns and consumes, so R
   {
     "id": "dev.example.event.hello",
     "contractVersion": "1.0.0",
-    "eventType": "dev.example.api.HelloEvent",
-    "abiSha256": "<sha256 of the event type bytes>"
+    "eventType": "dev.example.api.HelloEvent"
   }
 ],
 "eventImports": [
@@ -160,13 +159,12 @@ Schema 4 lets a plugin declare the public event types it owns and consumes, so R
     "provider": "dev.example.plugin.base",
     "eventId": "dev.example.event.base-status",
     "contractVersion": "1.0.0",
-    "eventType": "dev.example.api.BaseStatusEvent",
-    "abiSha256": "<sha256 of the event type bytes>"
+    "eventType": "dev.example.api.BaseStatusEvent"
   }
 ]
 ```
 
-An `eventImports` entry may also carry `"required": true` to demand that its provider contract be admitted. Runtime validates the declared ABI digest for every entry, rejects duplicate export IDs or event types within a plugin, and refuses imports that do not resolve to an admitted provider contract.
+An `eventImports` entry may also carry `"required": true` to demand that its provider contract be admitted. Runtime rejects duplicate export IDs or event types within a plugin and refuses imports that do not resolve to an admitted provider contract; the legacy `abiSha256` field is retired and ignored by the runtime.
 
 Plugin IDs use reverse-domain syntax with at least one dot (`dev.example.plugin.hello`); event IDs use a lowercase dot/dash token form.
 
@@ -200,7 +198,7 @@ Version support metadata lives in **`META-INF/turboism/cubism-versions.json`**, 
 For an in-repository plugin module:
 
 ```bash
-./gradlew :plugins:hello:test :plugins:hello:jar validatePluginMeta \
+./gradlew :plugins:demo:test :plugins:demo:jar validatePluginMeta \
   --no-daemon --console=plain
 ```
 
