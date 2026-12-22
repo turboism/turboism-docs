@@ -1,0 +1,219 @@
+---
+title: 開発者向けクイックスタート
+description: 公開 SDK を使用して最小限の Java 17 Turboism プラグインを構築します。
+---
+
+Turboism は公式のスタンドアロンプロジェクトテンプレートとスキャフォールディングツールを提供しています。テンプレートから独立リポジトリを作成し、自動セットアップスクリプトを実行して対応する SDK とアノテーションプロセッサを取得できます。エディター設定とローカル開発手順は [ローカル開発とコード補完](./local-development) を参照してください。
+
+
+セットアップスクリプトは既定で stable チャネルを解決します。Stable 0.70.16 では `turboism-sdk-0.70.16.jar` と `turboism-event-processor-0.70.16.jar` を取得します。`gradle.properties`（`turboismSdkVersion`）とダウンロードしたファイル名で、コンパイルに使う SDK バージョンを確認してください。`--channel beta` や `--version <version>` は、意図的に別のリリースを対象にする場合にのみ使用します。
+
+## 1. 公式テンプレートの使用（推奨）
+
+GitHub の **Use this template** から [`turboism/turboism-plugin-template`](https://github.com/turboism/turboism-plugin-template) リポジトリをもとに作成するか、直接クローンします:
+
+```bash
+git clone https://github.com/turboism/turboism-plugin-template.git my-plugin
+cd my-plugin
+```
+
+セットアップスクリプトを実行します（公式リリースフィードから対応バージョンの SDK とイベントアノテーションプロセッサをダウンロードし、SHA-256 を検証します）:
+
+```bash
+# Linux / macOS
+./scripts/setup.sh --channel stable
+
+# Windows (PowerShell)
+.\scripts\setup.ps1 -Channel stable
+```
+
+ターミナルの対話式プロンプトに従ってプラグイン ID（例: `com.example.myplugin`）、表示名、パッケージ名、作者情報を入力します。スクリプトが Java パッケージとクラス名を再構成し、`libs/` に依存関係を設定します。
+
+## 2. プロジェクト構造とビルド構成
+
+スタンドアロンテンプレートのディレクトリ構造:
+
+```text
+my-plugin/
+├── gradlew
+├── gradlew.bat
+├── build.gradle.kts
+├── libs/
+│   ├── turboism-sdk-*.jar
+│   └── turboism-event-processor-*.jar
+├── src/main/java/com/example/myplugin/MyPlugin.java
+├── src/test/java/com/example/myplugin/MyPluginTest.java
+├── src/main/resources/META-INF/turboism/plugin.json
+└── src/main/resources/META-INF/turboism/cubism-versions.json
+```
+
+セットアップスクリプトが JAR を `libs/` に配置した場合の `build.gradle.kts` の構成（JAR がない場合、テンプレートは `turboismSdkVersion` を使って `mavenLocal()` から `dev.turboism:sdk` と `dev.turboism:event-processor` を解決します）:
+
+```kotlin
+plugins {
+    `java-library`
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+val sdkJars = fileTree("libs") { include("turboism-sdk-*.jar") }
+val eventProcessorJars = fileTree("libs") { include("turboism-event-processor-*.jar") }
+
+dependencies {
+    compileOnly(sdkJars)
+    testImplementation(sdkJars)
+    if (!eventProcessorJars.isEmpty) {
+        annotationProcessor(eventProcessorJars)
+        annotationProcessor(sdkJars)
+    }
+    testImplementation(platform("org.junit:junit-bom:5.10.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+```
+
+`compileOnly` は意図的なものです: Runtime が実行時に SDK を提供します。プラグイン JAR に `dev/turboism/sdk/**` クラスを含めないでください。
+
+Runtime、Bootstrap、`com.live2d.*` 内部クラス、他のプラグインのプライベート実装、リフレクションブリッジ、ネイティブハンドルには依存しないでください。
+
+## 3. エントリポイントとイベント受信の実装
+
+```java
+package com.example.myplugin;
+
+import dev.turboism.sdk.event.SubscribeEvent;
+import dev.turboism.sdk.cubism.event.ParameterValueEvent;
+import dev.turboism.sdk.plugin.PluginContext;
+import dev.turboism.sdk.plugin.TurboismPlugin;
+
+public final class MyPlugin implements TurboismPlugin {
+    private PluginContext context;
+
+    @Override
+    public void init(final PluginContext context) {
+        this.context = java.util.Objects.requireNonNull(context, "context");
+        context.logger().info("MyPlugin initialized");
+    }
+
+    @Override
+    public void enable() {
+        context.logger().info("MyPlugin enabled");
+    }
+
+    @SubscribeEvent
+    public void onParameterChanged(final ParameterValueEvent.On event) {
+        context.logger().info("Parameter changed: " + event.parameter().id());
+    }
+
+    @Override
+    public void disable() {
+        context.logger().info("MyPlugin disabled");
+    }
+
+    @Override
+    public void shutdown() {
+        context.logger().info("MyPlugin shutdown");
+        context = null;
+    }
+}
+```
+
+- クラスは public であり、`TurboismPlugin` またはそのサブインターフェースを実装し、public 引数なしコンストラクタを提供する必要があります。
+- `@SubscribeEvent` アノテーションを使ってイベント購読メソッドを宣言でき、コンパイル時に `turboism-event-processor` がインデックスを生成します。
+
+`@CubismEditor` は API のバージョン制約を表します。権限や機能の可用性は保証しません。プラグインの対応バージョンは別ファイル `META-INF/turboism/cubism-versions.json` に記載します（[マニフェスト](./manifest)参照）。
+
+## 4. プラグイン記述子の追加
+
+`src/main/resources/META-INF/turboism/plugin.json` を編集します:
+
+```json
+{
+  "format": "turboism.plugin.meta",
+  "schemaVersion": 3,
+  "id": "com.example.myplugin",
+  "name": "My Plugin",
+  "version": "0.1.0",
+  "description": "Minimal Turboism plugin lifecycle example.",
+  "category": "workflow",
+  "tags": ["example"],
+  "entrypoints": [
+    "com.example.myplugin.MyPlugin"
+  ],
+  "turboismApi": "[0.67.0,)",
+  "authors": [
+    { "name": "Example Author" }
+  ],
+  "license": "MIT",
+  "website": "https://example.org/my-plugin",
+  "resources": [],
+  "i18n": {
+    "baseName": "META-INF/turboism/i18n/messages",
+    "locales": []
+  },
+  "dependencies": [],
+  "permissions": [
+    { "id": "turboism.event.subscribe", "scope": "application", "reason": "Subscribe to parameter observations." },
+    { "id": "turboism.cubism.model.observe", "scope": "application", "reason": "Observe parameter value changes." }
+  ],
+  "capabilities": [],
+  "lifecycle": {
+    "hotReload": true
+  },
+  "environment": {
+    "requiresCubism": true,
+    "ui": "none"
+  }
+}
+```
+
+- `"lifecycle": { "hotReload": true }` はプラグインがホットリロードに対応していることを示します。ホットリロードコーディネーターが有効なとき、有効化、無効化、アンインストール、マーケット更新がメモリ内で反映され、Cubism を再起動しません。
+- `turboismApi` は正確なバージョン、有界 `[min,max)` 範囲、または無界 `[min,)` 範囲を受け付けます。`[0.67.0,)` は 0.67.0 以降のすべてのフレームワーク API を許可します。後のリリースで追加された SDK メンバーを使う場合は下限を引き上げてください。新しい SDK でコンパイルしても、追加メンバーが古い Runtime で動くようにはなりません。旧来の `[0.1.0,0.2.0)` 記述子は拒否されます。
+- 権限、リソース、国際化の詳細については [プラグインマニフェストとパッケージング](./manifest) を参照してください。
+
+## 5. ビルドと検証
+
+```bash
+./gradlew build
+```
+
+成果物は以下に書き込まれます:
+
+```text
+build/libs/myplugin-turboism-plugin-0.1.0.jar
+```
+
+## 6. インストールとデバッグ
+
+1. Cubism Editor を起動し、**Turboism** メニューを開きます。
+2. **プラグイン管理…** → **Install plugin…** を選択し、ビルドされた `.jar` を選択します。
+3. マネージド JAR インストールはファイルをステージし、Cubism の再起動後に適用します。`lifecycle.hotReload: true` を宣言するプラグインは、ホットリロードコーディネーターが有効なとき、有効化、無効化、アンインストール、マーケット更新のランタイムホットリロードに参加できます。
+4. ローカル開発時は `<turboism.home>/plugins/` ディレクトリに直接 JAR をコピーすることもできます。
+
+## 上級者向け: ソースツリー内モジュール開発
+
+Turboism コアコントリビューターはリポジトリ内で直接 `plugins/<name>` モジュールを追加できます:
+
+```bash
+# settings.gradle.kts に追加
+include("plugins:my-plugin")
+
+# ビルドと検証
+./gradlew :plugins:my-plugin:test :plugins:my-plugin:jar validatePluginMeta --console=plain
+```
+
+## 次のステップ
+
+- [最初のプラグインを作る](./first-plugin) — このページを完全なプラグインへと発展させる、6 ステップのガイド付きチュートリアル
+- [プラグインインターフェース](./plugin-interfaces) — サービス、アクション、メニュー、イベント購読
+- [プラグインマニフェストとパッケージング](./manifest) — 記述子スキーマと各フィールドの詳細
+- [SDK API ガイド](../reference/sdk-api) — アーキテクチャ、統合オブジェクトモデル、バージョン承認
+- [プラグイン管理](../use/plugin-management) — アプリ内マーケット、更新、ライフサイクル
+- [プラグインの公開](./publish) — Java プラグインをパッケージ、プリフライト、Plugin Directory に提出する

@@ -1,0 +1,19 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import DefaultSearchDialog, {
+  type DefaultSearchDialogProps,
+} from "fumadocs-ui/components/dialog/search-default";
+import { getChannelFromPathname } from "@/lib/channels";
+
+export function ChannelSearchDialog(props: DefaultSearchDialogProps) {
+  const pathname = usePathname() ?? "";
+  const activeChannel = getChannelFromPathname(pathname);
+
+  return (
+    <DefaultSearchDialog
+      {...props}
+      defaultTag={activeChannel}
+    />
+  );
+}

@@ -1,0 +1,42 @@
+---
+title: Local Development and Code Completion
+description: Set up Java plugin workspaces, enable editor code completion, and run local build, install, and debug loops.
+---
+
+Use this page to prepare an editor workspace for Java plugin development. For manifest rules, see [Plugin Manifest and Packaging](./manifest).
+
+## Java plugins: code completion
+
+The standalone plugin template is a Gradle project. Open the project root in IntelliJ IDEA, VS Code with a Java extension, or another Gradle-capable editor. Set the project SDK to JDK 17 and run a Gradle sync.
+
+- Run the template setup script first. It places `turboism-sdk-<version>.jar` and `turboism-event-processor-<version>.jar` under `libs/` and rewrites the project identity.
+- `build.gradle.kts` declares the SDK on `compileOnly` and `testImplementation`, and the event processor on `annotationProcessor`. Gradle sync puts the SDK JAR on the editor compile classpath for completion, navigation, and Javadoc lookup.
+- Keep `compileOnly` for the SDK. Do not change it to `implementation`, because the Runtime provides the SDK and rejects a JAR that bundles it.
+- Enable annotation processing in the editor if it is off. Gradle sync normally wires the annotation processor automatically so `@SubscribeEvent` generated catalogs resolve in the IDE.
+- To develop against local SDK changes, publish the SDK and event processor from a Turboism source checkout to the local Maven repository. Remove the JARs from `libs/`, set `turboismSdkVersion` in `gradle.properties` to that version, and reload Gradle. The template resolves `dev.turboism:sdk` and `dev.turboism:event-processor` from `mavenLocal()` when `libs/` contains no SDK JAR.
+- For an in-tree plugin module under `plugins/<name>`, import the Turboism repository as a Gradle project. The plugin convention adds `compileOnly project(":sdk")`, `annotationProcessor project(":event-processor")`, and `testImplementation project(":sdk")`, so the editor resolves the SDK from project sources.
+
+```bash
+# Fetch the released SDK and event processor into libs/
+./scripts/setup.sh --channel stable
+
+# Optional: publish a local SDK for mavenLocal() resolution
+./gradlew :sdk:publishToMavenLocal :event-processor:publishToMavenLocal
+
+# Build and test from the command line
+./gradlew clean build
+./gradlew :plugins:my-plugin:test :plugins:my-plugin:jar validatePluginMeta --console=plain
+```
+
+On Windows, run `.\scripts\setup.ps1 -Channel stable` for the first command.
+
+## Java plugins: build, install, and debug
+
+The Gradle build produces the installable JAR. Managed installation validates the archive, stages it, and applies it after Cubism restarts.
+
+1. Run `./gradlew clean build`. Install the JAR produced under `build/libs/`, not a hand-made archive.
+2. Open **Turboism → Manage Plugins… → Install plugin…** and choose the JAR. Confirm the local/unverified-source prompt.
+3. Restart Cubism through the same Turboism home. Check the plugin's runtime kind (`Java`), version, effective state, and **Turboism → Logs…** entries for the plugin ID.
+4. Test lifecycle and cleanup without Cubism with a fake `PluginContext`; see [Step 6: Test and ship](./first-plugin/test-and-ship). Real-host behavior still requires testing in the Editor.
+5. A plugin that declares `lifecycle.hotReload: true` and meets the cleanup rules can be enabled, disabled, uninstalled, and updated in memory when the hot-reload coordinator is active. Local JAR installation still stages until restart.
+6. Copying a JAR directly into `<turboism.home>/plugins/` is a debugging fallback only. Stop Cubism first, keep one JAR per plugin ID, and do not use symlinks.

@@ -30,7 +30,7 @@ test("release table covers 0.67.4 stable and 0.44.0 history", () => {
 test("all four locales provide compatibility pages and navigation entries", () => {
   for (const suffix of ["", ".zh", ".ja", ".ko"]) {
     const meta = JSON.parse(
-      readFileSync(`content/docs/use/meta${suffix}.json`, "utf8"),
+      readFileSync(`content/docs/stable/use/meta${suffix}.json`, "utf8"),
     );
     assert.ok(
       meta.pages.includes("compatibility"),
@@ -38,14 +38,14 @@ test("all four locales provide compatibility pages and navigation entries", () =
     );
 
     const page = readFileSync(
-      `content/docs/use/compatibility${suffix}.mdx`,
+      `content/docs/stable/use/compatibility${suffix}.mdx`,
       "utf8",
     );
     assert.match(page, /<CompatibilityReleaseTable\b/);
     assert.match(page, /<CompatibilityPluginTable\b/);
     assert.match(page, /<CompatibilityCapabilityTable\b/);
     assert.match(page, /0\.44\.0/);
-    assert.match(page, /0\.67\.4/);
+    assert.match(page, /0\.70\.16/);
     assert.match(page, /5\.1\.02/);
     assert.match(page, /5\.2\.00/);
   }

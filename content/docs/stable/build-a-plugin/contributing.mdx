@@ -1,0 +1,29 @@
+---
+title: Contributing
+description: Principles and ways to contribute to Turboism and its extension ecosystem.
+---
+
+Help strengthen Turboism by improving the framework or by building extensions and plugins. Use the following principles to make contributions reliable, safe, and useful to more people.
+
+## Contribution principles
+
+- Work within the general framework boundary rather than adding behavior for a single host or use case.
+- Prefer the public SDK over internal APIs, host objects, reflection, or unsupported integration paths.
+- Keep each change focused on one clear user or developer need.
+- Verify target-version compatibility, capability availability, and required permissions separately. A granted permission does not prove that a capability is available.
+- Add or update appropriate tests, keep the English, Simplified Chinese, Japanese, and Korean documentation in sync, and regenerate and review the SDK Javadoc whenever the public SDK or its documentation changes.
+- Protect user files, personal data, and privacy. Request and handle only the access and data that are necessary; do not expose sensitive information in code, logs, or documentation.
+
+## Ways to participate
+
+### 1. Improve the framework
+
+Use [GitHub Issues](https://github.com/turboism/turboism/issues) to report, discuss, or refine framework work. Propose implementation changes through [GitHub Pull Requests](https://github.com/turboism/turboism/pulls).
+
+### 2. Build an extension
+
+Use the extension path that fits the job: build [Java plugins](./designing-plugins) for in-process SDK integration, use [GraalJS Scripts](./graaljs-scripts) for explicitly invoked limited scripts, or use [MCP](./mcp) for trusted local client integration.
+
+### 3. Build a plugin for the Plugin Directory
+
+Develop plugins with Plugin Directory distribution in mind. The signed directory client exists, but production activation is not ready and third-party listings are not live, so they must not be presented as published. For now, submit or discuss candidate plugins through the [Turboism GitHub repository](https://github.com/turboism).

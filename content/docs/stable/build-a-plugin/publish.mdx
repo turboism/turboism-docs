@@ -1,0 +1,56 @@
+---
+title: Publishing Plugins
+description: Package, preflight, and publish Java plugins through the curated Plugin Directory or the official release workflow.
+---
+
+## Choose a distribution path
+
+| Path | Audience | Entry point |
+| --- | --- | --- |
+| Local installation | Testing and private use | **Manage Plugins… → Install plugin…** |
+| Curated Plugin Directory | Community and third-party authors | [turboism.dev/plugins/submit](https://turboism.dev/plugins/submit) |
+| Official publication | Turboism maintainers | The release workflow in `docs/RELEASING.md` |
+
+The Plugin Directory is curated. A `reviewed-third-party` listing means the directory reviewed the submission. It does not mean Turboism authored the plugin, certifies its security, or guarantees compatibility. Submission requires lawful publishing authority and does not guarantee listing.
+
+## Prepare a Java plugin JAR
+
+Build the plugin from a clean tree with `./gradlew clean build`, and submit the JAR from `build/libs/`. Do not edit the archive by hand or wrap it in another archive.
+
+- Use descriptor schema version 3, 4, or 5. Directory preflight rejects schema version 2.
+- Use a lowercase reverse-domain `id`. Do not use the reserved `dev.turboism.*` namespace or `dev.turboism.core`.
+- Use a strict `MAJOR.MINOR.PATCH` `version` that is higher than every published version of the plugin.
+- Declare every permission the plugin uses with an accurate `reason`. Preflight runs a bytecode audit for process execution, network access, filesystem access, native or unsafe APIs, and dynamic loading or reflection. Each detected sensitive call needs a matching declared permission.
+- When `environment.requiresCubism` is `true`, declare the tested Editor versions in `META-INF/turboism/cubism-versions.json`.
+- Keep SDK, Runtime, test-framework, and Live2D classes out of the JAR. Do not add nested JARs, agent classes, `META-INF/turboism/hooks`, or `META-INF/turboism/contracts/` to a third-party submission. Keep the JAR at or below 16 MiB.
+- Bundle README files under `META-INF/turboism/readme/`: `README.md` for English, and optional `README_zh.md`, `README_ja.md`, and `README_ko.md` files. Keep each file at or below 1 MiB. The wizard also reads outer `README*.md` files from a folder or ZIP upload as a fallback.
+
+## Submit through the Plugin Directory wizard
+
+1. Open [the submission page](https://turboism.dev/plugins/submit) and sign in with an offered provider. GitHub sign-in is required for GitHub Release import.
+2. Choose **Direct Package Upload** or **GitHub Release Import**.
+   - **Direct Package Upload** accepts a Java `.jar` or an unpacked plugin folder. The wizard strips OS and IDE junk, unwraps one top-level folder, extracts one plugin JAR from a zipped folder, and repacks the package deterministically. You can set the slug, category, tags, display nickname, homepage and support URLs, and localized summaries without rebuilding the plugin.
+   - **GitHub Release Import** links a public repository release and one `.jar` asset of at most 16 MiB. You must own the repository, belong to the publishing organization, or be listed in `.github/turboism-publishers.json`.
+3. Run preflight and resolve every finding. Preflight validates the descriptor, schema, ID and ownership rules, version increment, permissions, compatibility metadata, archive bounds, README limits, and the Java bytecode audit.
+4. Review the directory card and README preview, then confirm that you hold lawful publishing authority for the package.
+5. Submit. Direct uploads are staged as an immutable hosted Release in the directory repository, and the directory bot opens a review pull request. After automated validation passes, the bot can merge the pull request and publish a new signed catalog generation.
+6. Track the submission on the directory dashboard or in the pull request.
+
+## Update a published plugin
+
+Keep the plugin `id` and directory slug stable. Bump `version` in the manifest to a strictly higher `MAJOR.MINOR.PATCH` value for each release, then run preflight and submit again. The directory rejects a version that is not higher than the latest catalog release and never overwrites a published version or asset. Review metadata, permission, and compatibility changes carefully because existing users may install the update.
+
+## Publish official plugins
+
+Official plugins live under `plugins/<module>` in the Turboism repository and use the same public descriptor contract. Their version is independent of the framework version. Add a plugin to `packaging/market-plugins.txt`, then approve its publication decision in the reviewed `packaging/market-plugins.json` manifest. The `publish-selected-plugins.yml` workflow builds a plugin release candidate. Promotion publishes staged plugin content to the signed Plugin Directory catalog with `python3 scripts/release/product.py plugins --run-id <id> --attempt <n> --source <sha> --submit`, or as part of a combined framework release. Bundling in standard installers is controlled separately by `packaging/release-plugins.txt`. See `docs/RELEASING.md` in the Turboism repository for the full release gates.
+
+## Submission checklist
+
+- [ ] The package uses the intended distribution path.
+- [ ] A clean build produces the submitted JAR with no caches, secrets, or SDK classes.
+- [ ] The manifest uses the required schema, ID rules, and a higher version for every release.
+- [ ] Permissions are minimal, have accurate reasons, and match the Java bytecode audit.
+- [ ] Compatibility declarations cover only tested Cubism versions.
+- [ ] Localized README files exist and each file is at most 1 MiB.
+- [ ] Directory preflight passes and the source revision is recorded.
+- [ ] The submission carries lawful publishing authority and accepts the reviewed-third-party trust model.

@@ -1,0 +1,42 @@
+---
+title: 本地开发与代码补全
+description: 配置 Java 插件工作区、启用编辑器代码补全，并运行本地构建、安装与调试循环。
+---
+
+本页用于准备 Java 插件开发的编辑器工作区。Manifest 规则请参阅 [插件 Manifest 与打包](./manifest)。
+
+## Java 插件：代码补全
+
+独立插件模板是一个 Gradle 项目。请在 IntelliJ IDEA、带 Java 扩展的 VS Code 或其他支持 Gradle 的编辑器中打开项目根目录。将项目 SDK 设为 JDK 17，并执行 Gradle 同步。
+
+- 先运行模板设置脚本。它会把 `turboism-sdk-<version>.jar` 和 `turboism-event-processor-<version>.jar` 放到 `libs/` 下，并改写项目身份。
+- `build.gradle.kts` 将 SDK 声明为 `compileOnly` 和 `testImplementation`，并将事件处理器声明为 `annotationProcessor`。Gradle 同步后，SDK JAR 会进入编辑器的编译类路径，用于代码补全、跳转和 Javadoc 查询。
+- SDK 必须保持 `compileOnly`。不要改为 `implementation`，因为 Runtime 会提供 SDK，并拒绝捆绑 SDK 的 JAR。
+- 如果编辑器中禁用了注解处理，请启用它。Gradle 同步通常会自动接入注解处理器，使 `@SubscribeEvent` 生成的目录在 IDE 中可解析。
+- 如需针对本地 SDK 变更开发，请在 Turboism 源码检出中将 SDK 和事件处理器发布到本地 Maven 仓库。删除 `libs/` 中的 JAR，在 `gradle.properties` 中把 `turboismSdkVersion` 设为该版本，然后重新加载 Gradle。当 `libs/` 中没有 SDK JAR 时，模板会从 `mavenLocal()` 解析 `dev.turboism:sdk` 和 `dev.turboism:event-processor`。
+- 对于 `plugins/<name>` 下的源码树内插件模块，请将 Turboism 仓库作为 Gradle 项目导入。插件约定会自动加入 `compileOnly project(":sdk")`、`annotationProcessor project(":event-processor")` 和 `testImplementation project(":sdk")`，因此编辑器可以直接从项目源码解析 SDK。
+
+```bash
+# Fetch the released SDK and event processor into libs/
+./scripts/setup.sh --channel stable
+
+# Optional: publish a local SDK for mavenLocal() resolution
+./gradlew :sdk:publishToMavenLocal :event-processor:publishToMavenLocal
+
+# Build and test from the command line
+./gradlew clean build
+./gradlew :plugins:my-plugin:test :plugins:my-plugin:jar validatePluginMeta --console=plain
+```
+
+在 Windows 上，第一条命令请使用 `.\scripts\setup.ps1 -Channel stable`。
+
+## Java 插件：构建、安装与调试
+
+Gradle 构建会生成可安装的 JAR。托管安装会验证归档、暂存文件，并在重启 Cubism 后应用。
+
+1. 运行 `./gradlew clean build`。请安装 `build/libs/` 中生成的 JAR，而不是手工制作的归档。
+2. 打开 **Turboism → 管理插件… → 安装插件…**，选择该 JAR，并确认本地/未验证来源提示。
+3. 通过同一个 Turboism home 重启 Cubism。在 **管理插件…** 中检查插件运行时类型（`Java`）、版本和有效状态，并在 **Turboism → 日志…** 中按插件 ID 查看日志。
+4. 使用假的 `PluginContext` 在没有 Cubism 的情况下测试生命周期和清理；参见[第 6 步：测试与发布](./first-plugin/test-and-ship)。真实宿主行为仍需要在 Editor 中测试。
+5. 声明 `lifecycle.hotReload: true` 且满足清理规则的插件，在热重载协调器活动时可以在内存中启用、禁用、卸载和更新。本地 JAR 安装仍会暂存到重启后生效。
+6. 将 JAR 直接复制到 `<turboism.home>/plugins/` 仅作为调试回退方案。请先停止 Cubism，每个插件 ID 只保留一个 JAR，并且不要使用符号链接。

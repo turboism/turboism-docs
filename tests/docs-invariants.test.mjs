@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import {
+  checkChannelContentGuards,
+  checkChannelManifest,
   checkContentLinks,
   checkContentStructureParity,
   checkKnownExceptionsDocumented,
@@ -30,11 +32,15 @@ function writeFixtureFile(root, relPath, content) {
   writeFileSync(fullPath, content, "utf8");
 }
 
-test("repository passes all live documentation, runtime, exception, and config invariants", () => {
-  const contentRoot = path.join(REPO_ROOT, "content", "docs");
-  assert.deepEqual(checkLocaleParity(contentRoot), []);
-  assert.deepEqual(checkContentLinks(REPO_ROOT, contentRoot), []);
-  assert.deepEqual(checkContentStructureParity(contentRoot), []);
+test("repository passes all live documentation, runtime, exception, channel, and config invariants", () => {
+  for (const channel of ["stable", "beta"]) {
+    const contentRoot = path.join(REPO_ROOT, "content", "docs", channel);
+    assert.deepEqual(checkLocaleParity(contentRoot), []);
+    assert.deepEqual(checkContentLinks(REPO_ROOT, contentRoot, undefined, { channel }), []);
+    assert.deepEqual(checkContentStructureParity(contentRoot), []);
+  }
+  assert.deepEqual(checkChannelManifest(REPO_ROOT), []);
+  assert.deepEqual(checkChannelContentGuards(REPO_ROOT), []);
   assert.deepEqual(checkRuntimeIndependence(REPO_ROOT), []);
   assert.deepEqual(checkKnownExceptionsDocumented(REPO_ROOT, KNOWN_EXCEPTIONS), []);
   assert.deepEqual(checkRepoConfigInvariants(REPO_ROOT), []);
@@ -232,4 +238,81 @@ test("language switcher aria-label starts with visible displayName in every loca
       `${locale} language switcher aria-label must start with ${displayName}`,
     );
   }
+});
+
+test("checkChannelContentGuards fails when Stable MDX cites 0.67.4, 5.3.04, 0.70.17, or unshipped Python APIs", () => {
+  withTempDir((dir) => {
+    const manifest = {
+      format: "turboism-docs.channels/v1",
+      retiredVersions: ["0.67.4", "5.3.04"],
+      channels: {
+        stable: {
+          version: "0.70.16",
+          contentDir: "content/docs/stable",
+          disallowedVersionPrefixes: ["0.70.17"],
+        },
+        beta: {
+          version: "0.70.17-beta.x",
+          contentDir: "content/docs/beta",
+          noindex: true,
+          disallowedVersionPrefixes: [],
+        },
+      },
+    };
+    writeFixtureFile(dir, "docs-channels.json", JSON.stringify(manifest));
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/stale.mdx",
+      "---\ntitle: Stale\ndescription: Stale\n---\nSupports 0.67.4 and Cubism 5.3.04.\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/beta-leak.mdx",
+      "---\ntitle: Leak\ndescription: Leak\n---\nRequires 0.70.17 and Python SDK (`python-sdk`).\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/python-sdk.mdx",
+      "---\ntitle: Python SDK\ndescription: Python SDK\n---\nRequires 0.70.17-beta.3 and Python SDK.\n",
+    );
+
+    const errors = checkChannelContentGuards(dir);
+    assert.ok(errors.some((msg) => msg.includes('Retired version "0.67.4"') && msg.includes("stale.mdx")));
+    assert.ok(errors.some((msg) => msg.includes('Retired version "5.3.04"') && msg.includes("stale.mdx")));
+    assert.ok(errors.some((msg) => msg.includes('Disallowed version "0.70.17"') && msg.includes("beta-leak.mdx")));
+    assert.ok(errors.some((msg) => msg.includes("Unshipped Python term") && msg.includes("beta-leak.mdx")));
+    assert.ok(!errors.some((msg) => msg.includes("content/docs/beta/python-sdk.mdx")));
+  });
+});
+
+test("checkRepoConfigInvariants rejects duplicate redirect entries in next.config.ts", () => {
+  withTempDir((dir) => {
+    writeFixtureFile(
+      dir,
+      "package.json",
+      JSON.stringify({
+        scripts: {
+          dev: "node scripts/style-sdk-api.mjs && next dev",
+          build: "node scripts/style-sdk-api.mjs && next build && node scripts/style-sdk-fonts.mjs",
+        },
+      }),
+    );
+    writeFixtureFile(dir, "vercel.json", JSON.stringify({ git: { deploymentEnabled: false } }));
+    writeFixtureFile(dir, ".gitignore", ".vercel\n");
+    writeFixtureFile(
+      dir,
+      "next.config.ts",
+      `export default {
+        basePath: "/docs",
+        redirects: () => [
+          { source: "/build-a-plugin/graaljs-scripts", destination: "/build-a-plugin/python-sdk", permanent: true },
+          { source: "/build-a-plugin/graaljs-scripts", destination: "/build-a-plugin/python-sdk", permanent: true },
+          { source: "/:lang(en|zh|ja|ko)/docs", destination: "https://turboism.dev/docs/:lang", permanent: true },
+        ],
+      };\n`,
+    );
+
+    const errors = checkRepoConfigInvariants(dir);
+    assert.ok(errors.some((msg) => msg.includes("Duplicate redirect entry")));
+  });
 });
