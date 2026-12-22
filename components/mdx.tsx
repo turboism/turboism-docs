@@ -7,8 +7,13 @@ import {
 } from "@/components/collapsible-code-block";
 import {
   CompatibilityCapabilityTable,
+  CompatibilityCoverageSummary,
+  CompatibilityCurrentVersion,
+  CompatibilityMinorLineRange,
   CompatibilityPluginTable,
+  CompatibilityReleaseSummary,
   CompatibilityReleaseTable,
+  CompatibilityReviewedRange,
 } from "@/components/compatibility-tables";
 
 const DefaultLink = defaultMdxComponents.a;
@@ -17,6 +22,11 @@ export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     CompatibilityReleaseTable,
+    CompatibilityReleaseSummary,
+    CompatibilityCurrentVersion,
+    CompatibilityReviewedRange,
+    CompatibilityMinorLineRange,
+    CompatibilityCoverageSummary,
     CompatibilityPluginTable,
     CompatibilityCapabilityTable,
     a: (props) => {

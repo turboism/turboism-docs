@@ -81,6 +81,9 @@ jobs:
           TURBOISM_WORKTREE_ID: docs-sdk-api
         run: node scripts/publish-sdk-api.mjs sync .sdk-source
 
+      - name: Sync compatibility data from the reviewed stable source
+        run: node scripts/sync-compatibility.mjs --source=.sdk-source --release-version=${{ steps.sdk.outputs.version }}
+
       - name: Validate deployment configuration
         shell: bash
         env:
