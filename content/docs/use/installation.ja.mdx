@@ -32,6 +32,11 @@ Turboism は [GitHub Releases](https://github.com/turboism/Turboism/releases) �
 - macOS のパッケージングはプレビュー段階です。macOS の Cubism ホスト対応は未検証で、macOS ランチャーもインストールされません。
 - Linux の対象はインストーラーとランタイムファイルの配置挙動に限られます。Linux は対応する Cubism ホストではありません。
 
+### ストレージとファイルシステム要件
+
+- プライベートな更新レシートおよび更新キャッシュには、**POSIX パーミッション**または **Windows NTFS ACL** をサポートするファイルシステムが必要です。POSIX パーミッションまたは ACL をサポートしないファイルシステム（FAT32 や exFAT など）では、プライベートな更新レシートおよびキャッシュは fail closed で失敗します。
+- Windows の UAC スプリットトークン環境で、昇格プロセスが `BUILTIN\Administrators` 所有のディレクトリを作成した場合、Turboism は `BUILTIN\Administrators` と併せて現在の対話ユーザー主体を保持し、他のアカウントへプライベート状態を露出させることなく通常の非昇格実行でもアクセスを維持します。
+
 ## インストーラーの言語
 
 すべての Turboism インストーラーは **英語、簡体字中国語、日本語、韓国語** で提供されます。
@@ -42,7 +47,7 @@ Turboism は [GitHub Releases](https://github.com/turboism/Turboism/releases) �
 
 ## 同梱プラグイン
 
-どのパッケージもすべての同梱ファーストパーティプラグインをインストールします。モード選択や個別プラグイン選択の画面はありません。プラグインは後から Cubism 内の **Turboism → プラグイン管理…** で有効化・無効化でき、追加のプラグインは Cubism 内のプラグインマーケット（**Turboism** メニュー → **プラグインマーケット…**）または [turboism.dev/plugins](https://turboism.dev/plugins) から導入できます。
+どのパッケージにもすべての同梱ファーストパーティプラグインが含まれており、Full/Thin のモード選択画面はありません。Windows `.exe` ウィザードの **公式プラグインの選択** ページでは、各プラグインのメタデータと README を確認しながら有効にするプラグインを選べます。チェックを外したプラグイン ID は `disabled-plugins.txt` に記録され、`config.json` の `disabledPlugins` に保存されます。プラグインは後から Cubism 内の **Turboism → プラグイン管理…** でも有効化・無効化でき、追加のプラグインは Cubism 内のプラグインマーケット（**Turboism** メニュー → **プラグインマーケット…**）または [turboism.dev/plugins](https://turboism.dev/plugins) から導入できます。
 
 ファーストパーティプラグインは署名検証を経てバックグラウンドで自動更新されます。ホットリロード（hot-reload）対応プラグインは即座に反映され、その他の更新は Cubism 再起動後に反映されます。設定で公式プラグインの自動更新を無効化することも可能です。
 
@@ -55,10 +60,12 @@ Turboism は [GitHub Releases](https://github.com/turboism/Turboism/releases) �
 `TurboismInstaller-<version>.exe` を実行します。Windows では推奨される経路です。
 
 - ユーザー単位で実行されます。UAC で昇格するのは Cubism 公式 BAT 統合の手順だけです。
+- ファイルや設定を変更する前に、実行中の Cubism Editor や Turboism Java プロセス（`Win32_Process`）を確認します。作業を保存して Cubism を終了するよう促し、キャンセルすると **終了コード 3** でインストールを中止します。
 - 既定では `%LOCALAPPDATA%\Turboism` にインストールされます（別のディレクトリも選択可能）。
-- 任意の Turboism 管理 GraalVM ランタイムのダウンロード（今すぐ、または後で）を提示します。
+- **公式プラグインの選択** ページで、同梱プラグインのメタデータと README を確認し、無効化するプラグインのチェックを外せます（`disabled-plugins.txt` 経由で `config.json` の `disabledPlugins` に反映）。
 - インストール済みの Cubism Editor をスキャンし、別のインストールフォルダーを追加できます。見つからない場合でも Turboism はインストールでき、後から設定できます。
 - スタートメニューのショートカット、デスクトップのショートカット、Cubism 公式 BAT 統合を選択できます。BAT 統合は既定で選択されており解除できます。ハッシュで保護され、冪等で、アンインストール時に復元されます。
+- Cubism は同梱 Java で起動します（ウィザード内に GraalVM ダウンロード手順はありません）。GraalVM を使用する場合は、インストール後に Cubism 内の **Turboism の設定 > パフォーマンス** で GraalVM を選び、**ダウンロードしてインストール** を実行するか、ローカルのカスタムパスを指定します。
 - 現在のユーザーの「プログラムと機能」にアンインストールを登録します。
 - 既存のインストールをアップグレードします。新しいインストーラーを再実行すると現在のファーストパーティプラグインが導入され、既存の `disabledPlugins` 設定は維持されます。
 - 後で削除するための `uninstall.exe` を書き込みます。
@@ -97,11 +104,29 @@ Get-FileHash ".\TurboismInstaller-<version>.exe" -Algorithm SHA256
 2. 解除しない限り、Windows インストーラーは Cubism 公式 BAT 統合を適用します。ハッシュ検証付きバックアップが記録され、その後ユーザーがこれらのファイルを編集すると競合として扱われ、再試行用に状態が保持されます。ZIP 手動インストールでは有効化されません。
 3. Turboism のショートカット、BAT 統合が適用されている場合は既存の Cubism ショートカット、または選択した Cubism ルートの管理ランチャー（Windows では `launch-cubism-turboism.bat`）から起動します。
 4. Turboism が正常に起動し、Turboism home に診断ログが出力されることを確認します。
-5. Cubism 上の **Turboism** トップメニューから、**プラグインマーケット…**、**プラグイン管理…**、**プラグイン設定…**、**更新を確認** などの機能を利用できます。
+5. Cubism 上の **Turboism** トップメニューから、**プラグインマーケット…**、**プラグイン管理…**、**プラグイン設定…**、**更新を確認**（検証済みアプリ内フレームワーク更新用の `FrameworkUpdatesWindow` を開きます）などの機能を利用できます。
+
+## 管理ランチャーの CLI パラメーター
+
+Windows で `launch-cubism-turboism.ps1` を直接実行する（または `launch-cubism-turboism.bat` 経由で起動する）場合、管理ランチャーは次の 11 個の PowerShell パラメーターを受け付けます。
+
+| パラメーター | 型 | 用途 |
+| --- | --- | --- |
+| `-HomePath`（別名 `-Home`） | `string` | `TURBOISM_HOME` やランチャー自身のフォルダーの代わりに Turboism ホームディレクトリを指定します。 |
+| `-CubismRoot` | `string` | 指定した Cubism インストールディレクトリを直接起動します。 |
+| `-CubismJava` | `string` | Java 実行ファイルのパスを上書きします（ローカルの GraalVM など）。 |
+| `-ProjectPath` | `string` | 起動時に開くプロジェクトまたはファイルのパスを渡します。 |
+| `-Variant` | `normal` \| `d3d` | 公式起動 BAT のバリアントを選びます（既定は `normal`、`CubismEditor5_d3d.bat` には `d3d`）。 |
+| `-ProbeOnly` | `switch` | Cubism を起動せず、起動環境と設定の検証のみを実行します。 |
+| `-Gui` | `switch` | 対話セッションで GUI ランチャーダイアログおよびバージョン選択を有効にします。 |
+| `-NoGui` | `switch` | スクリプト実行やヘッドレス起動向けに GUI ダイアログと対話的な昇格プロンプトを抑制します。 |
+| `-ShowLauncher` | `switch` | 記憶された選択がある場合でも、ランチャー選択ウィンドウを強制表示します。 |
+| `-SkipAutoDiscovery` | `switch` | 起動時に新しくインストールされた Cubism バージョンの対話的な自動検出をスキップします。 |
+| `-CubismArguments` | `string[]` | 残りの引数を Cubism の公式起動 BAT へそのままパススルーします。 |
 
 ## アンインストール
 
-- **`.exe` インストーラーでインストールした場合**: Turboism home ディレクトリの `uninstall.exe` を実行します。Turboism が記録した管理ショートカットや管理ファイルのみを削除します。確認画面で `config.json` を保持するか選択できます（既定でチェックあり）。インストーラーが配置したファーストパーティプラグイン JAR のみを削除し、不明なファイルやサードパーティプラグインは保持します。適用済みの公式 BAT 統合は、ハッシュで保護されたバックアップから復元されます。
+- **`.exe` インストーラーでインストールした場合**: Turboism home ディレクトリの `uninstall.exe` を実行します。まずショートカットと BAT のクリーンアップを実行し、クリーンアップが失敗した場合や `cubism-installations.json` が残っている場合は、レジストリキーやランタイムペイロードを削除する前にアンインストール全体を中止します。それ以外の場合は、Turboism が記録した管理ショートカットや管理ファイルのみを削除します。確認画面で `config.json` を保持するか選択できます（既定でチェックあり）。インストーラーが配置したファーストパーティプラグイン JAR のみを削除し、不明なファイルやサードパーティプラグインは保持します。適用済みの公式 BAT 統合は、ハッシュで保護されたバックアップから復元されます。
 - **ZIP 手動インストールの場合**: Cubism を終了し、Turboism フォルダを削除します。
 - **0.44.0 以前の旧インストール**: 廃止された Java インストーラーでインストールした環境では、Windows/Linux では `java -jar <home>\Uninstaller\uninstaller.jar`、macOS では `uninstall.command` を使用していました。
 
@@ -109,5 +134,5 @@ Get-FileHash ".\TurboismInstaller-<version>.exe" -Algorithm SHA256
 
 - インストーラーパッケージはコード署名・公証されていません。
 - macOS の Cubism ホスト対応は未検証で、macOS ランチャーは提供されません。
-- フレームワークインストーラー自体の自動更新はありません。Turboism は更新を確認して通知しますが、フレームワークの更新には新しいインストーラーの実行または新しい ZIP の展開が必要です。
+- フレームワーク更新はユーザーの確認なしにサイレント実行されることはありません。検証済みのアプリ内更新は `FrameworkUpdatesWindow` から開始し（Cubism 終了後に独立ヘルパーが適用）、オフラインまたはフォールバック経路として新しい `.exe` インストーラーまたはポータブル `.zip` を使用してください。
 - 機能の利用可否は capability およびバージョンに依存します。
