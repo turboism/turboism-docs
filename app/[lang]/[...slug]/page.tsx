@@ -8,6 +8,7 @@ import { PanelLeft } from "lucide-react";
 import { getMDXComponents } from "@/components/mdx";
 import { source } from "@/lib/source";
 import { isLanguage } from "@/lib/i18n";
+import { sidebarTriggerLabels } from "@/lib/layout.shared";
 
 export function generateStaticParams() {
   return source.generateParams().filter((params) => params.slug?.length);
@@ -60,8 +61,11 @@ export default async function DocumentationPage({
       className="rounded-3xl border border-slate-200/70 bg-white/70 shadow-sm backdrop-blur-md"
       tableOfContent={{ container: { className: "border-s border-slate-200/60 bg-white/50 backdrop-blur-md" } }}
     >
-      <SidebarTrigger className="flex size-11 items-center justify-center self-start rounded-lg border border-slate-200/70 bg-white/70 text-slate-600 shadow-sm backdrop-blur-md transition-colors hover:bg-white/90 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 md:hidden">
-        <PanelLeft className="size-5" />
+      <SidebarTrigger
+        aria-label={sidebarTriggerLabels[lang]}
+        className="flex size-11 items-center justify-center self-start rounded-lg border border-slate-200/70 bg-white/70 text-slate-600 shadow-sm backdrop-blur-md transition-colors hover:bg-white/90 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 md:hidden"
+      >
+        <PanelLeft className="size-5" aria-hidden="true" />
       </SidebarTrigger>
       {lang === "ko" && !/\.ko\.mdx?$/.test(page.path) && <p role="note" data-language-fallback="en" lang="ko">이 문서의 한국어 번역은 아직 제공되지 않아 영어 원문을 표시합니다.</p>}
       <DocsTitle className="text-blue-600">{page.data.title}</DocsTitle>

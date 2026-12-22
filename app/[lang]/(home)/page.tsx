@@ -1,23 +1,40 @@
 "use client";
 
-import { ArrowRight, Blocks, BookOpen } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { ArrowRight, Blocks, BookOpen, Search } from "lucide-react";
 import Link from "next/link";
+import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { useLanguage } from "@/components/language-provider";
+import { searchTriggerLabels } from "@/lib/layout.shared";
 
 const audienceLinks = [
   { key: "use", href: "/use/overview", title: "useTurboismTitle", description: "useTurboismDescription", icon: BookOpen },
   { key: "plugin", href: "/build-a-plugin/overview", title: "buildPluginTitle", description: "buildPluginDescription", icon: Blocks },
 ] as const;
 
+const subscribeNoop = () => () => {};
+
+function getShortcutHint() {
+  return /Windows|Linux/i.test(window.navigator.userAgent) ? "Ctrl K" : "Cmd K";
+}
+
+function getServerShortcutHint() {
+  return "Cmd K";
+}
+
 type Copy = ReturnType<typeof useLanguage>["copy"];
 
 export default function HomePage() {
   const { language, copy } = useLanguage();
+  const { enabled, setOpenSearch } = useSearchContext();
+  const shortcutHint = useSyncExternalStore(subscribeNoop, getShortcutHint, getServerShortcutHint);
+
+  const searchLabel = searchTriggerLabels[language];
 
   return (
     <div className="relative overflow-hidden">
       <div className="mx-auto flex max-w-[90rem] flex-col gap-12 px-6 py-16 md:px-10 md:py-20">
-        <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 text-center">
+        <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-5 text-center">
           <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-blue-600">
             {copy.home.eyebrow}
           </p>
@@ -25,6 +42,22 @@ export default function HomePage() {
             {copy.home.title}
           </h1>
           <p className="text-lg leading-relaxed text-slate-600">{copy.home.description}</p>
+          {enabled && (
+            <button
+              type="button"
+              data-home-search-trigger=""
+              onClick={() => setOpenSearch(true)}
+              className="mt-2 flex min-h-12 w-full max-w-md cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-left text-slate-600 shadow-sm backdrop-blur transition-[background-color,border-color,color,box-shadow] hover:border-blue-300 hover:bg-white hover:text-slate-900 hover:shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <Search className="size-4 shrink-0 text-slate-500" aria-hidden="true" />
+                <span className="truncate text-sm font-medium">{searchLabel}</span>
+              </span>
+              <kbd className="shrink-0 rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-blue-600">
+                {shortcutHint}
+              </kbd>
+            </button>
+          )}
         </div>
 
         <div className="grid gap-6 min-[1410px]:grid-cols-2">
