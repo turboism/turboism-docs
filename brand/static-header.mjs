@@ -1,4 +1,5 @@
 import { persistLanguagePreference, readLanguagePreference } from './language-preference.mjs';
+import { attachMenu } from './menu.mjs';
 import { readFileSync } from 'node:fs';
 import { qqMarkup, qqStaticScript } from './qq.mjs';
 const navigation = JSON.parse(readFileSync(new URL('./navigation.json', import.meta.url), 'utf8'));
@@ -13,8 +14,10 @@ export function renderStaticHeader(active = 'sdk', locale = 'en') {
 export const staticHeaderScript = `(() => {
  const persistLanguagePreference=${persistLanguagePreference.toString()};
  const readLanguagePreference=${readLanguagePreference.toString()};
+ const attachMenu=${attachMenu.toString()};
  const labels=${JSON.stringify(navigation.labels)};
  const header=document.querySelector('[data-turboism-nav]'); if(!header)return;
+ attachMenu(header);
  const change=(locale,persist)=>{if(!labels[locale])return;header.lang=locale==='zh'?'zh-CN':locale;
   header.querySelectorAll('[data-tb-label]').forEach(link=>link.textContent=labels[locale][link.dataset.tbLabel]);
   header.querySelectorAll('nav').forEach(nav=>nav.setAttribute('aria-label',labels[locale].nav));
