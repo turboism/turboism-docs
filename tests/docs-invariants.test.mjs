@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -215,4 +215,21 @@ test("checkContentStructureParity catches missing headings, version drift, wrong
     assert.ok(errors.some((msg) => msg.includes('Mismatched lines="9"') && msg.includes("sample.ja.mdx")));
     assert.ok(errors.some((msg) => msg.includes("Untranslated markdown code block") && msg.includes("sample.ko.mdx")));
   });
+});
+
+test("language switcher aria-label starts with visible displayName in every locale", () => {
+  const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
+  const expected = {
+    en: { displayName: "English", prefix: "English" },
+    ko: { displayName: "한국어", prefix: "한국어" },
+    zh: { displayName: "简体中文", prefix: "简体中文" },
+    ja: { displayName: "日本語", prefix: "日本語" },
+  };
+  for (const [locale, { displayName, prefix }] of Object.entries(expected)) {
+    assert.match(
+      layoutShared,
+      new RegExp(`"Choose a language\\(language switcher\\)\\(aria-label\\)"\\s*:\\s*"${prefix}[^"]+"`),
+      `${locale} language switcher aria-label must start with ${displayName}`,
+    );
+  }
 });
