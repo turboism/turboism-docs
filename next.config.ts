@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
         source: "/sdk/:path*",
         destination: "/api/sdk/:path*",
       },
+      {
+        source: "/python-sdk/:path*",
+        destination: "/api/python-sdk/:path*",
+      },
     ];
   },
   async redirects() {
@@ -34,6 +38,16 @@ const nextConfig: NextConfig = {
       {
         source: "/sdk",
         destination: "/sdk/index.html",
+        permanent: true,
+      },
+      {
+        source: "/python-sdk",
+        destination: "/python-sdk/index.html",
+        permanent: true,
+      },
+      {
+        source: "/api/python-sdk/:path*",
+        destination: "/python-sdk/:path*",
         permanent: true,
       },
       {

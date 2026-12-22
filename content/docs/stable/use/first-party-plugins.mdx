@@ -12,17 +12,24 @@ Availability of an individual feature still depends on the Cubism Editor version
 | Plugin | What it does |
 | --- | --- |
 | 3D Model Import | Imports 3D meshes, textures, and geometry from GLB, glTF, OBJ, or ZIP archives directly into Cubism. |
+| ArtMesh Mirror | Independent ArtMesh mirror editing with a freely movable and rotatable axis. |
+| Batch Rename Deformers | Previews and batch-renames Warp and Rotation Deformers from descendant names and bound parameters. |
 | Bitmask Nesting | Concave texture-atlas nesting with conservative bit masks; uses rectangle packing on versions without the polygon service. |
 | Bounding Box Warp Mirror | Aligns and mirrors Warp deformers during bounding box manipulation. |
 | DalSoo Polygon Layout Algorithm | Compact texture-atlas layout algorithm optimized for complex and irregular polygons. |
 | Folder Atlas Layout | One-click texture-atlas layout by Part folder hierarchy using the registered packing algorithms, including Bitmask and Dalsoo polygon packing with cross-folder page reuse; creates the atlas automatically for a newly imported PSD. |
 | Frame Animation Import | Imports sequence frame animations from sprite sheets or image lists and binds them to a parameter with keyframe visibility. |
+| Geometric Mesh Layout | Generates circular or equilateral-triangle mesh vertices and edges around a canvas anchor in mesh edit mode. |
 | MaxRects-BSSF Layout Algorithm | Registers a MaxRects-BSSF texture-atlas packing algorithm with parallel search. |
 | Mesh Edit Mirror Axis Enhance | Adds mirror-axis rotation and exact-host mirror-tool parity to mesh editing. |
+| Mirror Relation | Glue-inspired bidirectional Mirror Relations for ArtMeshes, Warp Deformers, and Rotation Deformers with real-time sync, topology verification, configurable parameter mapping, and Parts tree custom nodes. |
 | Parameter Batch Transfer | Batch-transfers the parameter bindings of one ArtMesh or Deformer to other parameters, with optional inversion. |
-| Physics Editor | Adds Physics Settings group select-all and reopen retention. |
+| Parameter Sync | Synchronizes parameter values in real time with normalized range mapping across checked parameters. |
+| Physics Settings Enhancer | Adds Physics Settings group select-all, reopen retention, and preview GIF recording. |
 | Selection Brush | Brush-based vertex and object selection tool in mesh editing and modeling views. |
+| Turbo Mesh | Custom ArtMesh point placement with curvature-aware boundary resampling, autonomous region subdivision, and constrained Delaunay triangulation, committed as one undoable edit. |
 | Warp Deformer Alt Symmetry | Provides symmetric control-point manipulation for Warp deformers when dragging with the Alt key held. |
+| Warp Row/Column Deform | Adds a custom temporary deform tool that moves whole rows or columns of Warp Deformer control points from outward edge handles or direct grid picks. |
 
 ## Workflow
 
@@ -30,11 +37,15 @@ Availability of an individual feature still depends on the Cubism Editor version
 | --- | --- |
 | Command Palette | IDE-style global command palette (shortcut Ctrl+K) for instant search and execution of Cubism and Turboism actions. |
 | Cubism Tab Filter | Adds keyword filter boxes to the Parameter, Deformer, Scene, and Log palette tabs. |
-| Parameter Lock | Locks Cubism parameter values against accidental editing, with cross-session persistence and native lock icons. |
 | External PSD Edit | Integrates with external image editors (Photoshop, etc.) for native PSD export, editing, and reload. |
 | PSD Clip Mask Import | Imports ordered PSD clipping relationships into ArtMesh clip-mask assignments with an explicit overwrite policy. |
 | History Panel | Projects the active document's native Undo history into a Photoshop-style pane with snapshot-bound Undo/Redo navigation. |
+| Main View IME Lock | Disables input method composition while operating Cubism's main view so single-letter shortcuts never misfire, while keeping IME active for text inputs and other windows. |
+| Paste in Place | Duplicates selected Parts, Deformers, and ArtMeshes in place so every copy stays under its original parent at the original palette position, including nested subtrees. |
+| Project Work Time | Shows Editor session time and the active project's cumulative work time in the Cubism status bar. |
 | Recent Preview | Captures bounded preview thumbnails for recent project files in the Recent Files hover popup. |
+| Recent Project Board | Shows recent project thumbnails over the empty Cubism viewport and opens a project on double-click. |
+| Sidebar Panels | Adds Photoshop-style vertical-strip flyout toggles for native Cubism palettes and custom Turboism tabs, sharing one reusable flyout window with real-time live content. |
 | WebDAV Auto-Backup Sync | Uploads Cubism auto-backup artifacts to a WebDAV endpoint using the JDK HTTP client. Plugin ID: `dev.turboism.plugin.webdav`. |
 | Protected Export | Optional protected runtime-model export: works on a task-owned copy, flattens Warp/Rotation deformers, obfuscates ArtMesh identities, validates the complete staged output, and publishes atomically. Admitted only on reviewed Cubism versions and eligible models. |
 
@@ -63,12 +74,24 @@ Availability of an individual feature still depends on the Cubism Editor version
 
 ## Minimum Turboism API
 
-Each plugin declares the Turboism API range it needs. Most bundled plugins require `[0.67.0,1.0.0)`. Plugins that use newer SDK additions have higher floors:
+Each plugin declares its required Turboism API range using an open-ended `[min,)` floor. In Turboism `0.70.16`, the 40 bundled plugins declare the following `turboismApi` floors:
 
-| Minimum API | Plugins |
+| Turboism API Range | Plugins |
 | --- | --- |
-| `0.70.16` | Folder Atlas Layout (`atlas-folder-layout`), Bitmask Nesting (`atlas-bitmask-nesting`), DalSoo Polygon Layout Algorithm (`atlas-dalsoo-polygon`), PSD Clip Mask Import (`psd-clip-mask-import`) |
-| `0.67.2` | External PSD Edit (`external-psd-edit`), MaxRects-BSSF Layout Algorithm (`atlas-maxrects-bssf`) |
+| `[0.70.16,)` | Paste in Place (`paste-in-place`) |
+| `[0.70.15,)` | Turboism MCP Server (`mcp`) |
+| `[0.70.14,)` | Frame Animation Import (`frame-animation-import`) |
+| `[0.70.13,)` | ACP Agent Client (`acp`) |
+| `[0.70.11,)` | Sidebar Panels (`palette-flyout`) |
+| `[0.70.10,)` | PSD Clip Mask Import (`psd-clip-mask-import`), UI Theme (`ui-theme`) |
+| `[0.70.7,)` | Mirror Relation (`mirror-relation`), Recent Project Board (`recent-project-board`), Turbo Mesh (`turbo-mesh`) |
+| `[0.70.4,)` | History Panel (`history-panel`), Recent Preview (`recent-preview`), Texture Atlas Statistics (`texture-atlas-stats`), Warp Row/Column Deform (`warp-row-column-deform`), WebDAV Auto-Backup Sync (`webdav-backup`) |
+| `[0.70.0,)` | 3D Model Import (`model-import-3d`), ArtMesh Mirror (`artmesh-mirror`), Batch Rename Deformers (`deformer-batch-rename`), Bounding Box Warp Mirror (`boundingbox-warp-mirror`), Geometric Mesh Layout (`geometric-mesh-layout`), Mesh Edit Mirror Axis Enhance (`mesh-edit-mirror-axis-enhance`), Physics Settings Enhancer (`physics-editor`), Project Work Time (`project-work-time`), Protected Export (`protected-export`), Warp Deformer Alt Symmetry (`warp-deformer-alt-symmetry`) |
+| `[0.68.1,)` | Clip Mask Viewer (`clipmask-viewer`), Command Palette (`command-palette`), Main View IME Lock (`main-view-ime-lock`), Performance Statistics (`perf-stats`) |
+| `[0.68.0,)` | Parameter Batch Transfer (`parameter-batch-transfer`) |
+| `[0.67.4,)` | Bitmask Nesting (`atlas-bitmask-nesting`), DalSoo Polygon Layout Algorithm (`atlas-dalsoo-polygon`), Folder Atlas Layout (`atlas-folder-layout`) |
+| `[0.67.2,)` | External PSD Edit (`external-psd-edit`), MaxRects-BSSF Layout Algorithm (`atlas-maxrects-bssf`) |
+| `[0.67.0,)` | Cubism Tab Filter (`cubism-tab-filter`), Palette Label Style (`palette-label-style`), Parameter Sync (`parameter-sync`), Scene Palette Enhancer (`scene-palette-enhancer`), Selection Brush (`selection-brush`) |
 
 The plugin details in **Turboism → Manage Plugins…** show each plugin's API range and its declared Cubism Editor versions.
 

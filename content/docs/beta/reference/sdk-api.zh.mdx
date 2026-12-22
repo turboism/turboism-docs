@@ -276,39 +276,37 @@ UI API 使用 SDK DTO，而不是 Swing/AWT 或主机小部件。当前族包括
 
 使用 schema 4 的插件描述符可以声明其导出和导入的公共事件类型，每个类型都绑定一个契约版本和事件类型的 ABI 摘要。Runtime 无需 ClassLoader 委托即可解析这些契约，拒绝重复的导出，并拒绝提供程序契约未被接纳的导入。声明事件契约不授予任何主机写入权限；它只是让插件自有的事件类型可供其他插件使用。请参阅[插件 Manifest 与打包](../build-a-plugin/manifest)。
 
-## 0.67.2 与 0.70.16 的 SDK 新增内容
+## 截至 0.70.16 的 SDK 新增内容
 
-v22（0.67.2）和 v23（0.70.16）基线只新增 API，未移除任何现有公共类型或可调用的 JVM 描述符：
+截至 Stable `0.70.16`（70 个公共包、1,183 个可搜索公共类型），SDK 新增了 9 个能力包：
 
-- **纹理集逐页尺寸**：`TextureAtlasPageSize`，以及支持各页独立尺寸的 `TextureAtlasLayoutPlan` 构造器；`TextureAtlasLayoutPlanner.supportsCompleteAtlas()` 是默认方法，仅支持当前页的规划器应覆盖它并返回 `false`。
-- **打包失败**：规划器通过公开、可扩展的 `TextureAtlasPackingException` 及其 `Reason`（`PAGE_BUDGET_EXHAUSTED`、`ITEM_DOES_NOT_FIT`、`INVALID_RESERVED_SIZE`）报告输入无法放入。
-- **多边形轮廓与多边形页面**（0.70.16）：`TextureAtlasLayoutItem` 新增可选的源 `outline`（四参数构造器及访问器；保留三参数构造器），`TextureAtlasLayoutPlan` 新增 `polygonPages`（八参数构造器及访问器），`TextureAtlasOutline` 新增值相等、`hashCode` 和 `toString`。`TextureAtlasPolygonLayoutPlanner` 标注为 `@Incubating`。
-- **PSD 编辑**：`PsdEditFile.openInApplication(String)` 是默认方法。
-- **`SettingsControl.FilePath`**：`SettingsControl` 是密封接口，因此新变体对穷举式 `switch` 而言是源码层面的变更。针对当前 SDK 重新编译时，请补充 `FilePath` 分支。
-- **`TurboismProgressDialog`**（`dev.turboism.sdk.ui.window`，0.70.16）：在 Cubism Editor 上居中显示的共享非模态进度窗口，提供 `(title, message)` 构造器以及 `show`、`focus`、`setMessage`、`setProgress` 和 `close`，并实现 `AutoCloseable`。
-
-新增了组件的 record 会改变其反射形态、`equals`、`hashCode` 和 `toString`，保留下来的原规范构造器会丢失参数名元数据。以反射方式检查这些 record 的代码必须相应调整。
-
-## 非契约的公共类型
-
-少数类会因为共享的内部辅助方法而编译为 public 的 SDK 类，但它们自身的说明明确指出其不属于稳定插件 API 面。当前的例子是 `dev.turboism.sdk.cubism.ActiveReadProjections`。
-
-请不要调用这些类型，也不要将其签名视为兼容性承诺。它们出现在生成的参考中，是因为它们已存在于已发行的字节码里；具体原因记录在 [生成的 API 参考](./generated-api) 中。
+- **变形路径**（`dev.turboism.sdk.cubism.deformpath`）：`DeformPathService`，用于读取和编辑活动模型上的变形路径。
+- **自动网格算法**（`dev.turboism.sdk.cubism.mesh.automesh`）：`AutoMeshAlgorithmRegistry`、`AutoMeshAlgorithm`、`AutoMeshRequest` 和 `AutoMeshResult`，用于与原生生成器并列贡献自定义自动网格排布算法。
+- **预览帧流**（`dev.turboism.sdk.cubism.preview`）：`PreviewFrameService`、`PreviewFrameSource` 和 `PreviewFrame`，用于有界读取渲染预览帧。
+- **蒙皮**（`dev.turboism.sdk.cubism.skinning`）：`SkinningService`，用于活动模型的蒙皮操作。
+- **模型模板**（`dev.turboism.sdk.cubism.template`）：`ModelTemplateService`，用于模板工作流。
+- **临时变形工具**（`dev.turboism.sdk.cubism.temporarydeform`）：`TemporaryDeformToolRegistry`、`TemporaryDeformTool`、`TemporaryDeformSession` 和 `TemporaryDeformContext`，用于交互式临时变形工具。
+- **项目工时统计**（`dev.turboism.sdk.cubism.worktime`）：`ProjectWorkTimeService`、`ProjectWorkTime` 和 `ProjectWorkTimeSnapshot`，用于读取已记录的项目编辑时长。
+- **计算几何**（`dev.turboism.sdk.geometry`）：`ConstrainedDelaunay` 和 `MeshRefiner`，用于三角剖分和网格细化工具。
+- **部件树自定义对象**（`dev.turboism.sdk.ui.partstree`）：`PartsTreeCustomObjectRegistry`、`PartsTreeCustomObject` 和 `PartsTreeCustomObjectHandler`，用于在部件树中贡献自定义条目。
+- **早期 0.67.x 新增项**：逐页 `TextureAtlasPageSize`、`TextureAtlasPackingException`、`TextureAtlasPolygonLayoutPlanner`（`@Incubating`）、`PsdEditFile.openInApplication(String)`、`SettingsControl.FilePath` 和 `TurboismProgressDialog` 均继续保留在 Stable 表面中。
+- **`ActiveReadProjections`**：`dev.turboism.sdk.cubism.ActiveReadProjections` 现已纳入已审查的 SDK 表面，作为 `CubismFacade` 和 `CubismReadCapabilityService` 的共享投影辅助类。
 
 ## 版本与就绪状态说明
 
-- **20 版本覆盖**：当前已审查的 Cubism Editor 版本矩阵覆盖 **5.0.00 至 5.3.05** 全部 21 个版本。
+- **21 版本覆盖**：当前已审查的 Cubism Editor 版本矩阵覆盖 **5.0.00 至 5.3.05** 全部 21 个版本。
 - **版本约束**：`@CubismEditor` 支持精确 `value` 列表或闭区间 `from`/`to`，并可用 `exclude` 排除版本。空注解不增加版本下限；权限、提供程序、能力和对象代际检查仍然生效。请逐版本查看矩阵；覆盖范围不代表所有操作在所有宿主上均可用。
-- **0.67 新增的核心能力族**：
+- **0.70.16 的核心能力族**：
   - **统一模型对象图**（`CubismModel`、`Drawables`、`Deformers`、`Parts`、`Parameters`）；
-  - **网格建模与会话**（`MeshEditService`、`MeshEditParticipation`、`MeshMirrorAxisService`）；
+  - **网格建模、自动网格与几何**（`MeshEditService`、`MeshEditParticipation`、`MeshMirrorAxisService`、`AutoMeshAlgorithmRegistry`、`ConstrainedDelaunay`、`MeshRefiner`）；
+  - **变形路径、蒙皮与临时变形**（`DeformPathService`、`SkinningService`、`TemporaryDeformToolRegistry`、`TemporaryDeformSession`）；
+  - **预览、模板与项目工时**（`PreviewFrameService`、`ModelTemplateService`、`ProjectWorkTimeService`）；
   - **纹理集排版与统计**（`TextureAtlasLayoutService`、`TextureAtlasEditorSession`、`TextureAtlasSummary`、`TextureAtlasLayoutPlanner`、`TextureAtlasPageSize`、`TextureAtlasPackingException`、`TextureAtlasOutline`；`TextureAtlasPolygonLayoutPlanner` 标注为 `@Incubating`）；
   - **PSD 与剪贴蒙版**（`PsdClipMaskDocumentSnapshot`、`PsdEditFile`，包括 `openInApplication`）；
   - **参数批量操作**（`ParameterBindingBatchOperations`、`ParameterBindingTransferPlan`）；
   - **3D 模型导入挂钩**（`ModelObjectCreateRequest` 等）；
-  - **独立插件设置**（`SettingsRegistry`、`SettingsContribution`，`SettingsControl` 变体 `Choice`、`Toggle`、`Text`、`FilePath` 和 `Note`）；
-  - **进度窗口**（`TurboismProgressDialog`）；
-  - **绘图区原生提示**（`CanvasHintNotification`、`turboism.ui.canvas.hint`）。
+  - **独立插件设置与部件树贡献**（`SettingsRegistry`、`SettingsContribution`，`SettingsControl` 变体 `Choice`、`Toggle`、`Text`、`FilePath` 和 `Note`；`PartsTreeCustomObjectRegistry`）；
+  - **进度窗口与绘图区原生提示**（`TurboismProgressDialog`、`CanvasHintNotification`、`turboism.ui.canvas.hint`）。
 - 确切的版本边界与能力差异已在[兼容性文档](../use/compatibility)中完整列出。
 - History DTO（`HistoryEntry`、`HistoryChange`、`HistoryEditContext`、`HistoryGroup`、`HistoryOrigin`、`HistoryTarget`）是有界的不可变语义投影。它们绝不授予主机写入权限。
 - Fake 和静态测试仅证明其所命名的层。

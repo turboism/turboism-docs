@@ -9,8 +9,7 @@ Turboism における Cubism Editor のバージョン対応は、インスト�
 
 各 Turboism リリースには、レビュー済みの Cubism Editor バージョン集合が組み込まれ、リリースメタデータで宣言されています。
 
-- 現在の **Stable `0.70.16`** は、すべての 0.67.x 安定版（`0.67.0`、`0.67.1`、`0.67.2`）と同様に、Windows x64 上の **5.0.00 から 5.3.05 までのレビュー済み全 20 の Cubism Editor バージョン**（`5.0.00–5.0.06`、`5.1.00–5.1.03`、`5.2.00–5.2.03`、`5.3.00–5.3.05`）に対応しています。
-- 以前の安定版 `0.44.0` は、正確なバージョン **5.2.03**、**5.3.02**、**5.3.03** のみに対応していました。履歴としてのみ記載しています。
+<CompatibilityReleaseSummary locale="ja" />
 
 <CompatibilityReleaseTable locale="ja" />
 
@@ -24,7 +23,7 @@ Beta および Nightly ビルドは、それぞれのリリースメタデータ
 
 ## ファーストパーティプラグインの互換性
 
-以下の各行は、0.70.16 リリースコミット時点の Turboism ソースリポジトリにあるレビュー済み互換性マトリクスから生成されています。マトリクスには、開発専用の demo プラグインなど、リリースバンドルに含まれないリポジトリ内プラグインも含まれます。同梱されるプラグインについては[ファーストパーティプラグイン](./first-party-plugins)を参照してください。**対応バージョン**はプラグインの宣言ケイパビリティが解決されるレビュー済み Cubism Editor ビルドを示し、**バージョン差分**は一部のバージョンでのみ利用可能な機能を示します。
+以下の各行は、<CompatibilityCurrentVersion /> リリースコミット時点の Turboism ソースリポジトリにあるレビュー済み互換性マトリクスから生成されています。マトリクスには、開発専用の demo プラグインなど、リリースバンドルに含まれないリポジトリ内プラグインも含まれます。同梱されるプラグインについては[ファーストパーティプラグイン](./first-party-plugins)を参照してください。**対応バージョン**はプラグインの宣言ケイパビリティが解決されるレビュー済み Cubism Editor ビルドを示し、**バージョン差分**は一部のバージョンでのみ利用可能な機能を示します。
 
 Cubism を **FREE** ライセンスで実行すると、保存は FREE のパラメータ数などの制限を受けます。**PRO** ライセンス（PRO トライアルを含む）ではこの制限はありません。Turboism プラグインのバージョン対応はライセンス階層とは無関係であり、制限はランタイムが許可する API ではなく、エディタが保存できる内容に適用されます。
 
@@ -32,7 +31,7 @@ Cubism を **FREE** ライセンスで実行すると、保存は FREE のパラ
 
 ## マイナーライン別のケイパビリティカバレッジ
 
-Turboism はホスト機能を **37 個のケイパビリティグループ**（合計 **143 個のケイパビリティ**）に分類しています。レビュー済み全 21 バージョン（`5.0.00–5.3.05`）のうち、**143 個中 129 個のケイパビリティ**はすべてのバージョンで許可されています。カバレッジは `5.3.x` で **100%**、`5.2.x` で **97.9%**、`5.1.x` で最大 **95.1%**、`5.0.x` で **90.2%** です。**37 グループ中 27 グループ**はすべてのバージョンで完全に許可されており、残りの **10 グループ**には Cubism Editor が該当サブシステムを導入したバージョンに応じた下限があります。したがって、バージョンが対応していても、すべての機能がすべてのバージョンで利用できるわけではありません。
+<CompatibilityCoverageSummary locale="ja" />
 
 <CompatibilityCapabilityTable locale="ja" />
 
@@ -44,12 +43,12 @@ Turboism は、特定の Cubism Editor ビルドで機能が動作するかど�
 2. **セレクタコントラクトとクラスピンゲート** — 特定の adapter やクラスピンテーブルが一部のバージョンにのみ配線されている場合、ランタイムコントラクトがケイパビリティを該当バージョン集合に絞り込みます。
 3. **確認済みホスト境界（`version-boundaries.json`）** — Cubism Editor のビルドに機能が存在しない場合、Turboism は Live2D Cubism の公式更新履歴とレビュー済み JAR バイトコードの両方で不在を検証したうえで確認済みホスト境界として記録します。未確認のギャップを「Editor 側に機能がない」と誤記することはありません。
 
-`5.0.00–5.3.05` における主なバージョン境界は次のとおりです。
+<CompatibilityReviewedRange /> における主なバージョン境界は次のとおりです。
 
 - **`5.0.x`（`5.0.00–5.0.06`）には自動バックアップと保護付きエクスポートがない** — `CModelingDocument::getDocumentUID()`（`cubism.autobackup.backup`、`cubism.autobackup.settings`、`EditorAutoBackupService` が依存するドキュメント UID 識別チェーン）はすべての `5.0.x` JAR に存在しません（`5.0.x` には `getFileContentInstanceGuid()` のみ存在）。保護付きエクスポート（`cubism.protected-export.orchestration` と `ExportSettingsContributionService`）も、ステージング出力コールバックとモーションシンク設定ソースが **5.1.00** で導入されたため `5.0.x` では利用できません。トップメニューの外部アプリ統合（`cubism.editor-ui.top-menu`）、`EditorCommandService`、自動揺れ読み取り（`cubism.editor-model.auto-yure.read`）も **5.1.00** 以降が対象です。
 - **編集プロトコル（`CubismFacade#edit()`、`cubism.integration.edit-api-bridge.dispatch`）には `5.1.02` 以降が必要** — `5.0.x` には `com/live2d/cubism/doc/webSocket` パッケージ自体が存在せず、`5.1.00` と `5.1.01` ではセッション検索メソッドが private であり外部アプリ認証マネージャの呼び出し形式も `5.1.02+` の契約と異なります。
 - **アニメーションタイムライン書き込みと通常ビューのモデリング選択ブラシには `5.2.00` 以降が必要** — タイムラインのカーブ種別書き込み（`cubism.editor-model.animation-timeline.write`）と評価済みパラメータベイク（`cubism.editor-model.animation-eval`）は **5.2.00** で導入されたトラック・カーブ API に依存します。通常ビューのモデリング選択ブラシ（`cubism.modeling-tool.selection-brush`、`ModelingBrush`、`ModelingToolRegistry`）も **5.2.00** で導入されたモデリングツールのビューコンテキストリスナー API を必要とします（**5.3.00** でブラシの拡張/収縮および円/四角/線ブラシ形状が追加）。Core のデフォーマ/グルージオメトリ読み取り（`cubism.geometry.read`）、ポリゴン対応テクスチャアトラス配置（`TextureAtlasPolygonLayoutService`）、ネイティブ PSD 原画像のエクスポート/置き換え（`ModelTextures#exportRawImagePsd()`、`replaceRawImagePsd()`）も **5.2.00** 以降が必要です。
-- **パーツ不透明度/インスペクタ書き込み、アルファ合成、公式 MOC 5.3 エクスポートには `5.3.00` 以降が必要** — パーツフォームの不透明度アクセサ（`cubism.editor-model.part-opacity.write`）、拡張パーツインスペクタのマスク/ブレンドモード書き込み（`cubism.editor-model.part-inspector.write`）、`AlphaComposition`、および `cubism.editor-model.moc-export.read` は **5.3.00–5.3.05** でのみ利用できます。
+- **パーツ不透明度/インスペクタ書き込み、アルファ合成、公式 MOC 5.3 エクスポートには `5.3.00` 以降が必要** — パーツフォームの不透明度アクセサ（`cubism.editor-model.part-opacity.write`）、拡張パーツインスペクタのマスク/ブレンドモード書き込み（`cubism.editor-model.part-inspector.write`）、`AlphaComposition`、および `cubism.editor-model.moc-export.read` は <CompatibilityMinorLineRange line="5.3.x" /> でのみ利用できます。
 
 ### 実行時のケイパビリティ照会
 

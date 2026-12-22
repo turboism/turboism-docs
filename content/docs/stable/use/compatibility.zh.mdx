@@ -9,8 +9,7 @@ Turboism 对 Cubism Editor 的版本支持同时取决于你安装的 Turboism �
 
 每个 Turboism 发行版都内嵌其经过审核的 Cubism Editor 版本集合，并在发布元数据中声明：
 
-- 当前 **Stable `0.70.16`** 与所有 0.67.x 稳定版（`0.67.0`、`0.67.1`、`0.67.2`）一样，支持 Windows x64 上 **从 5.0.00 到 5.3.05 的全部 21 个已审核 Cubism Editor 版本**（涵盖 `5.0.00–5.0.06`、`5.1.00–5.1.03`、`5.2.00–5.2.03` 和 `5.3.00–5.3.05`）。
-- 上一个稳定版 `0.44.0` 仅支持精确版本 **5.2.03**、**5.3.02** 和 **5.3.03**，此处仅作历史记录列出。
+<CompatibilityReleaseSummary locale="zh" />
 
 <CompatibilityReleaseTable locale="zh" />
 
@@ -24,7 +23,7 @@ Beta 与 Nightly 构建会在各自的发布元数据中声明其版本集合；
 
 ## 第一方插件兼容性
 
-下表中的每一行均由 Turboism 源码仓库在 0.70.16 发布提交时已审核的兼容性矩阵生成。该矩阵也涵盖未包含在发行捆绑包中的仓库内插件，例如仅用于开发的 demo 插件；随包插件集合请参阅[第一方插件](./first-party-plugins)。**支持版本**列出插件声明能力可解析的已审核 Cubism Editor 构件；**版本差异**列出仅在部分已审核版本上可用的功能。
+下表中的每一行均由 Turboism 源码仓库在 <CompatibilityCurrentVersion /> 发布提交时已审核的兼容性矩阵生成。该矩阵也涵盖未包含在发行捆绑包中的仓库内插件，例如仅用于开发的 demo 插件；随包插件集合请参阅[第一方插件](./first-party-plugins)。**支持版本**列出插件声明能力可解析的已审核 Cubism Editor 构件；**版本差异**列出仅在部分已审核版本上可用的功能。
 
 当 Cubism 以 **FREE** 许可运行时，保存受 FREE 参数数量等限制；使用 **PRO** 许可（含 PRO 试用）则无此限制。Turboism 插件的版本支持与许可层级无关——许可约束的是编辑器允许保存的内容，而非运行时准入的 API。
 
@@ -32,7 +31,7 @@ Beta 与 Nightly 构建会在各自的发布元数据中声明其版本集合；
 
 ## 按小版本线的能力覆盖
 
-Turboism 将宿主能力划分为 **37 个能力组**（共 **143 项能力**）。在全部 21 个已审核版本（`5.0.00–5.3.05`）中，**143 项中的 129 项能力**在每个已审核版本上均准入。覆盖率在 `5.3.x` 上为 **100%**，`5.2.x` 上为 **97.9%**，`5.1.x` 上最高为 **95.1%**，`5.0.x` 上为 **90.2%**。**37 个能力组中的 27 个**在所有已审核版本上均完整准入，其余 **10 个能力组**则因 Cubism Editor 在特定版本才引入相应底层子系统而存在版本下限。因此，版本受支持并不意味着每项功能在每个版本上都可用。
+<CompatibilityCoverageSummary locale="zh" />
 
 <CompatibilityCapabilityTable locale="zh" />
 
@@ -44,12 +43,12 @@ Turboism 绝不猜测某项功能在特定 Cubism Editor 构建上是否可用�
 2. **选择器契约与类 pin 门禁** — 当特定 adapter 或类 pin 表仅针对部分版本接线时，运行时契约会将能力收窄到对应版本集合。
 3. **已确认宿主边界（`version-boundaries.json`）** — 当某个 Cubism Editor 版本缺少某项功能时，Turboism 会同时核对官方 Live2D Cubism 更新历史与已审核 JAR 字节码，确认后才将其标记为宿主边界；未经确认的缺口绝不会被误标为编辑器缺少该功能。
 
-`5.0.00–5.3.05` 范围内的关键证据边界包括：
+<CompatibilityReviewedRange /> 范围内的关键证据边界包括：
 
 - **`5.0.x`（`5.0.00–5.0.06`）无自动备份与受保护导出** — `CModelingDocument::getDocumentUID()`（`cubism.autobackup.backup`、`cubism.autobackup.settings` 与 `EditorAutoBackupService` 依赖的文档 UID 身份链）在所有 `5.0.x` JAR 中均不存在（`5.0.x` 仅暴露 `getFileContentInstanceGuid()`）。受保护导出（`cubism.protected-export.orchestration` 与 `ExportSettingsContributionService`）在 `5.0.x` 上同样不可用，因为分阶段导出驱动回调与动态同步设置源是在 **5.1.00** 引入的。顶部菜单外部应用集成（`cubism.editor-ui.top-menu`）、`EditorCommandService` 与自动摇动读取（`cubism.editor-model.auto-yure.read`）同样始于 **5.1.00**。
 - **编辑协议（`CubismFacade#edit()`、`cubism.integration.edit-api-bridge.dispatch`）要求 `5.1.02` 或更高版本** — `5.0.x` 中完全不存在 `com/live2d/cubism/doc/webSocket` 包；而在 `5.1.00` 与 `5.1.01` 中，会话查找方法为私有且外部应用认证管理器使用单参数调用签名，尚不具备 `5.1.02+` 的公共编辑桥接契约。
 - **动画时间线写入与普通视图建模选区笔刷要求 `5.2.00` 或更高版本** — 时间线曲线类型写入（`cubism.editor-model.animation-timeline.write`）与求值参数烘焙（`cubism.editor-model.animation-eval`）依赖 **5.2.00** 引入的动画轨道与曲线 API；普通视图建模选区笔刷（`cubism.modeling-tool.selection-brush`、`ModelingBrush`、`ModelingToolRegistry`）依赖 **5.2.00** 引入的建模工具视图上下文监听器 API（**5.3.00** 进一步新增了笔刷扩张/收缩与圆/方/线笔刷形状）。Core 变形器/胶水几何读取（`cubism.geometry.read`）、多边形感知纹理图集布局（`TextureAtlasPolygonLayoutService`）以及原生 PSD 原图导出/替换（`ModelTextures#exportRawImagePsd()`、`replaceRawImagePsd()`）也要求 **5.2.00** 或更高版本。
-- **部件不透明度/检查器写入、Alpha 合成与官方 MOC 5.3 导出要求 `5.3.00` 或更高版本** — 部件形态不透明度访问器（`cubism.editor-model.part-opacity.write`）、扩展部件检查器蒙版与混合模式写入（`cubism.editor-model.part-inspector.write`）、`AlphaComposition` 以及 `cubism.editor-model.moc-export.read` 仅存在于 **5.3.00–5.3.05**。
+- **部件不透明度/检查器写入、Alpha 合成与官方 MOC 5.3 导出要求 `5.3.00` 或更高版本** — 部件形态不透明度访问器（`cubism.editor-model.part-opacity.write`）、扩展部件检查器蒙版与混合模式写入（`cubism.editor-model.part-inspector.write`）、`AlphaComposition` 以及 `cubism.editor-model.moc-export.read` 仅存在于 <CompatibilityMinorLineRange line="5.3.x" />。
 
 ### 运行时能力查询
 

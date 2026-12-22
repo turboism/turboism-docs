@@ -1,0 +1,3673 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="generator" content="pdoc 16.0.0"/>
+    <title>turboism.config API documentation</title>
+
+    <style>/*! * Bootstrap Reboot v5.0.0 (https://getbootstrap.com/) * Copyright 2011-2021 The Bootstrap Authors * Copyright 2011-2021 Twitter, Inc. * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE) * Forked from Normalize.css, licensed MIT (https://github.com/necolas/normalize.css/blob/master/LICENSE.md) */*,::after,::before{box-sizing:border-box}@media (prefers-reduced-motion:no-preference){:root{scroll-behavior:smooth}}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans","Liberation Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";font-size:1rem;font-weight:400;line-height:1.5;color:#212529;background-color:#fff;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}hr{margin:1rem 0;color:inherit;background-color:currentColor;border:0;opacity:.25}hr:not([size]){height:1px}h1,h2,h3,h4,h5,h6{margin-top:0;margin-bottom:.5rem;font-weight:500;line-height:1.2}h1{font-size:calc(1.375rem + 1.5vw)}@media (min-width:1200px){h1{font-size:2.5rem}}h2{font-size:calc(1.325rem + .9vw)}@media (min-width:1200px){h2{font-size:2rem}}h3{font-size:calc(1.3rem + .6vw)}@media (min-width:1200px){h3{font-size:1.75rem}}h4{font-size:calc(1.275rem + .3vw)}@media (min-width:1200px){h4{font-size:1.5rem}}h5{font-size:1.25rem}h6{font-size:1rem}p{margin-top:0;margin-bottom:1rem}abbr[data-bs-original-title],abbr[title]{-webkit-text-decoration:underline dotted;text-decoration:underline dotted;cursor:help;-webkit-text-decoration-skip-ink:none;text-decoration-skip-ink:none}address{margin-bottom:1rem;font-style:normal;line-height:inherit}ol,ul{padding-left:2rem}dl,ol,ul{margin-top:0;margin-bottom:1rem}ol ol,ol ul,ul ol,ul ul{margin-bottom:0}dt{font-weight:700}dd{margin-bottom:.5rem;margin-left:0}blockquote{margin:0 0 1rem}b,strong{font-weight:bolder}small{font-size:.875em}mark{padding:.2em;background-color:#fcf8e3}sub,sup{position:relative;font-size:.75em;line-height:0;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}a{color:#0d6efd;text-decoration:underline}a:hover{color:#0a58ca}a:not([href]):not([class]),a:not([href]):not([class]):hover{color:inherit;text-decoration:none}code,kbd,pre,samp{font-family:SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;font-size:1em;direction:ltr;unicode-bidi:bidi-override}pre{display:block;margin-top:0;margin-bottom:1rem;overflow:auto;font-size:.875em}pre code{font-size:inherit;color:inherit;word-break:normal}code{font-size:.875em;color:#d63384;word-wrap:break-word}a>code{color:inherit}kbd{padding:.2rem .4rem;font-size:.875em;color:#fff;background-color:#212529;border-radius:.2rem}kbd kbd{padding:0;font-size:1em;font-weight:700}figure{margin:0 0 1rem}img,svg{vertical-align:middle}table{caption-side:bottom;border-collapse:collapse}caption{padding-top:.5rem;padding-bottom:.5rem;color:#6c757d;text-align:left}th{text-align:inherit;text-align:-webkit-match-parent}tbody,td,tfoot,th,thead,tr{border-color:inherit;border-style:solid;border-width:0}label{display:inline-block}button{border-radius:0}button:focus:not(:focus-visible){outline:0}button,input,optgroup,select,textarea{margin:0;font-family:inherit;font-size:inherit;line-height:inherit}button,select{text-transform:none}[role=button]{cursor:pointer}select{word-wrap:normal}select:disabled{opacity:1}[list]::-webkit-calendar-picker-indicator{display:none}[type=button],[type=reset],[type=submit],button{-webkit-appearance:button}[type=button]:not(:disabled),[type=reset]:not(:disabled),[type=submit]:not(:disabled),button:not(:disabled){cursor:pointer}::-moz-focus-inner{padding:0;border-style:none}textarea{resize:vertical}fieldset{min-width:0;padding:0;margin:0;border:0}legend{float:left;width:100%;padding:0;margin-bottom:.5rem;font-size:calc(1.275rem + .3vw);line-height:inherit}@media (min-width:1200px){legend{font-size:1.5rem}}legend+*{clear:left}::-webkit-datetime-edit-day-field,::-webkit-datetime-edit-fields-wrapper,::-webkit-datetime-edit-hour-field,::-webkit-datetime-edit-minute,::-webkit-datetime-edit-month-field,::-webkit-datetime-edit-text,::-webkit-datetime-edit-year-field{padding:0}::-webkit-inner-spin-button{height:auto}[type=search]{outline-offset:-2px;-webkit-appearance:textfield}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-color-swatch-wrapper{padding:0}::file-selector-button{font:inherit}::-webkit-file-upload-button{font:inherit;-webkit-appearance:button}output{display:inline-block}iframe{border:0}summary{display:list-item;cursor:pointer}progress{vertical-align:baseline}[hidden]{display:none!important}</style>
+    <style>/*! syntax-highlighting.css */pre{line-height:125%;}span.linenos{color:inherit; background-color:transparent; padding-left:5px; padding-right:20px;}.pdoc-code .hll{background-color:#ffffcc}.pdoc-code{background:#f8f8f8;}.pdoc-code .c{color:#3D7B7B; font-style:italic}.pdoc-code .err{border:1px solid #FF0000}.pdoc-code .k{color:#008000; font-weight:bold}.pdoc-code .o{color:#666666}.pdoc-code .ch{color:#3D7B7B; font-style:italic}.pdoc-code .cm{color:#3D7B7B; font-style:italic}.pdoc-code .cp{color:#9C6500}.pdoc-code .cpf{color:#3D7B7B; font-style:italic}.pdoc-code .c1{color:#3D7B7B; font-style:italic}.pdoc-code .cs{color:#3D7B7B; font-style:italic}.pdoc-code .gd{color:#A00000}.pdoc-code .ge{font-style:italic}.pdoc-code .gr{color:#E40000}.pdoc-code .gh{color:#000080; font-weight:bold}.pdoc-code .gi{color:#008400}.pdoc-code .go{color:#717171}.pdoc-code .gp{color:#000080; font-weight:bold}.pdoc-code .gs{font-weight:bold}.pdoc-code .gu{color:#800080; font-weight:bold}.pdoc-code .gt{color:#0044DD}.pdoc-code .kc{color:#008000; font-weight:bold}.pdoc-code .kd{color:#008000; font-weight:bold}.pdoc-code .kn{color:#008000; font-weight:bold}.pdoc-code .kp{color:#008000}.pdoc-code .kr{color:#008000; font-weight:bold}.pdoc-code .kt{color:#B00040}.pdoc-code .m{color:#666666}.pdoc-code .s{color:#BA2121}.pdoc-code .na{color:#687822}.pdoc-code .nb{color:#008000}.pdoc-code .nc{color:#0000FF; font-weight:bold}.pdoc-code .no{color:#880000}.pdoc-code .nd{color:#AA22FF}.pdoc-code .ni{color:#717171; font-weight:bold}.pdoc-code .ne{color:#CB3F38; font-weight:bold}.pdoc-code .nf{color:#0000FF}.pdoc-code .nl{color:#767600}.pdoc-code .nn{color:#0000FF; font-weight:bold}.pdoc-code .nt{color:#008000; font-weight:bold}.pdoc-code .nv{color:#19177C}.pdoc-code .ow{color:#AA22FF; font-weight:bold}.pdoc-code .w{color:#bbbbbb}.pdoc-code .mb{color:#666666}.pdoc-code .mf{color:#666666}.pdoc-code .mh{color:#666666}.pdoc-code .mi{color:#666666}.pdoc-code .mo{color:#666666}.pdoc-code .sa{color:#BA2121}.pdoc-code .sb{color:#BA2121}.pdoc-code .sc{color:#BA2121}.pdoc-code .dl{color:#BA2121}.pdoc-code .sd{color:#BA2121; font-style:italic}.pdoc-code .s2{color:#BA2121}.pdoc-code .se{color:#AA5D1F; font-weight:bold}.pdoc-code .sh{color:#BA2121}.pdoc-code .si{color:#A45A77; font-weight:bold}.pdoc-code .sx{color:#008000}.pdoc-code .sr{color:#A45A77}.pdoc-code .s1{color:#BA2121}.pdoc-code .ss{color:#19177C}.pdoc-code .bp{color:#008000}.pdoc-code .fm{color:#0000FF}.pdoc-code .vc{color:#19177C}.pdoc-code .vg{color:#19177C}.pdoc-code .vi{color:#19177C}.pdoc-code .vm{color:#19177C}.pdoc-code .il{color:#666666}</style>
+    <style>/*! theme.css */:root{--pdoc-background:#fff;}.pdoc{--text:#212529;--muted:#6c757d;--link:#3660a5;--link-hover:#1659c5;--code:#f8f8f8;--active:#fff598;--accent:#eee;--accent2:#c1c1c1;--nav-hover:rgba(255, 255, 255, 0.5);--name:#0066BB;--def:#008800;--annotation:#007020;}</style>
+    <style>/*! layout.css */html, body{width:100%;height:100%;}html, main{scroll-behavior:smooth;}body{background-color:var(--pdoc-background);}@media (max-width:769px){#navtoggle{cursor:pointer;position:absolute;width:50px;height:40px;top:1rem;right:1rem;border-color:var(--text);color:var(--text);display:flex;opacity:0.8;z-index:999;}#navtoggle:hover{opacity:1;}#togglestate + div{display:none;}#togglestate:checked + div{display:inherit;}main, header{padding:2rem 3vw;}header + main{margin-top:-3rem;}.git-button{display:none !important;}nav input[type="search"]{max-width:77%;}nav input[type="search"]:first-child{margin-top:-6px;}nav input[type="search"]:valid ~ *{display:none !important;}}@media (min-width:770px){:root{--sidebar-width:clamp(12.5rem, 28vw, 22rem);}nav{position:fixed;overflow:auto;height:100vh;width:var(--sidebar-width);}main, header{padding:3rem 2rem 3rem calc(var(--sidebar-width) + 3rem);width:calc(54rem + var(--sidebar-width));max-width:100%;}header + main{margin-top:-4rem;}#navtoggle{display:none;}}#togglestate{position:absolute;height:0;opacity:0;}nav.pdoc{--pad:clamp(0.5rem, 2vw, 1.75rem);--indent:1.5rem;background-color:var(--accent);border-right:1px solid var(--accent2);box-shadow:0 0 20px rgba(50, 50, 50, .2) inset;padding:0 0 0 var(--pad);overflow-wrap:anywhere;scrollbar-width:thin; scrollbar-color:var(--accent2) transparent; z-index:1}nav.pdoc::-webkit-scrollbar{width:.4rem; }nav.pdoc::-webkit-scrollbar-thumb{background-color:var(--accent2); }nav.pdoc > div{padding:var(--pad) 0;}nav.pdoc .module-list-button{display:inline-flex;align-items:center;color:var(--text);border-color:var(--muted);margin-bottom:1rem;}nav.pdoc .module-list-button:hover{border-color:var(--text);}nav.pdoc input[type=search]{display:block;outline-offset:0;width:calc(100% - var(--pad));}nav.pdoc .logo{max-width:calc(100% - var(--pad));max-height:35vh;display:block;margin:0 auto 1rem;transform:translate(calc(-.5 * var(--pad)), 0);}nav.pdoc ul{list-style:none;padding-left:0;}nav.pdoc > div > ul{margin-left:calc(0px - var(--pad));}nav.pdoc li a{padding:.2rem 0 .2rem calc(var(--pad) + var(--indent));}nav.pdoc > div > ul > li > a{padding-left:var(--pad);}nav.pdoc li{transition:all 100ms;}nav.pdoc li:hover{background-color:var(--nav-hover);}nav.pdoc a, nav.pdoc a:hover{color:var(--text);}nav.pdoc a{display:block;}nav.pdoc > h2:first-of-type{margin-top:1.5rem;}nav.pdoc .class:before{content:"class ";color:var(--muted);}nav.pdoc .function:after{content:"()";color:var(--muted);}nav.pdoc footer:before{content:"";display:block;width:calc(100% - var(--pad));border-top:solid var(--accent2) 1px;margin-top:1.5rem;padding-top:.5rem;}nav.pdoc footer{font-size:small;}</style>
+    <style>/*! content.css */.pdoc{color:var(--text);box-sizing:border-box;line-height:1.5;background:none;}.pdoc .pdoc-button{cursor:pointer;display:inline-block;border:solid black 1px;border-radius:2px;font-size:.75rem;padding:calc(0.5em - 1px) 1em;transition:100ms all;}.pdoc .alert{padding:1rem 1rem 1rem calc(1.5rem + 24px);border:1px solid transparent;border-radius:.25rem;background-repeat:no-repeat;background-position:.75rem center;margin-bottom:1rem;}.pdoc .alert > em{display:none;}.pdoc .alert > *:last-child{margin-bottom:0;}.pdoc .alert.note{color:#084298;background-color:#cfe2ff;border-color:#b6d4fe;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23084298%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%2016A8%208%200%201%200%208%200a8%208%200%200%200%200%2016zm.93-9.412-1%204.705c-.07.34.029.533.304.533.194%200%20.487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703%200-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381%202.29-.287zM8%205.5a1%201%200%201%201%200-2%201%201%200%200%201%200%202z%22/%3E%3C/svg%3E");}.pdoc .alert.tip{color:#0a3622;background-color:#d1e7dd;border-color:#a3cfbb;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%230a3622%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2%206a6%206%200%201%201%2010.174%204.31c-.203.196-.359.4-.453.619l-.762%201.769A.5.5%200%200%201%2010.5%2013a.5.5%200%200%201%200%201%20.5.5%200%200%201%200%201l-.224.447a1%201%200%200%201-.894.553H6.618a1%201%200%200%201-.894-.553L5.5%2015a.5.5%200%200%201%200-1%20.5.5%200%200%201%200-1%20.5.5%200%200%201-.46-.302l-.761-1.77a2%202%200%200%200-.453-.618A5.98%205.98%200%200%201%202%206m6-5a5%205%200%200%200-3.479%208.592c.263.254.514.564.676.941L5.83%2012h4.342l.632-1.467c.162-.377.413-.687.676-.941A5%205%200%200%200%208%201%22/%3E%3C/svg%3E");}.pdoc .alert.important{color:#055160;background-color:#cff4fc;border-color:#9eeaf9;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23055160%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2%200a2%202%200%200%200-2%202v12a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V2a2%202%200%200%200-2-2zm6%204c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%204.995A.905.905%200%200%201%208%204m.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2%22/%3E%3C/svg%3E");}.pdoc .alert.warning{color:#664d03;background-color:#fff3cd;border-color:#ffecb5;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23664d03%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8.982%201.566a1.13%201.13%200%200%200-1.96%200L.165%2013.233c-.457.778.091%201.767.98%201.767h13.713c.889%200%201.438-.99.98-1.767L8.982%201.566zM8%205c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%205.995A.905.905%200%200%201%208%205zm.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2z%22/%3E%3C/svg%3E");}.pdoc .alert.caution{color:#842029;background-color:#f8d7da;border-color:#f5c2c7;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23842029%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M11.46.146A.5.5%200%200%200%2011.107%200H4.893a.5.5%200%200%200-.353.146L.146%204.54A.5.5%200%200%200%200%204.893v6.214a.5.5%200%200%200%20.146.353l4.394%204.394a.5.5%200%200%200%20.353.146h6.214a.5.5%200%200%200%20.353-.146l4.394-4.394a.5.5%200%200%200%20.146-.353V4.893a.5.5%200%200%200-.146-.353zM8%204c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%204.995A.905.905%200%200%201%208%204m.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2%22/%3E%3C/svg%3E");}.pdoc .alert.danger{color:#842029;background-color:#f8d7da;border-color:#f5c2c7;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23842029%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M5.52.359A.5.5%200%200%201%206%200h4a.5.5%200%200%201%20.474.658L8.694%206H12.5a.5.5%200%200%201%20.395.807l-7%209a.5.5%200%200%201-.873-.454L6.823%209.5H3.5a.5.5%200%200%201-.48-.641l2.5-8.5z%22/%3E%3C/svg%3E");}.pdoc .visually-hidden{position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;margin:-1px !important;overflow:hidden !important;clip:rect(0, 0, 0, 0) !important;white-space:nowrap !important;border:0 !important;}.pdoc h1, .pdoc h2, .pdoc h3{font-weight:300;margin:.3em 0;padding:.2em 0;}.pdoc > section:not(.module-info) h1{font-size:1.5rem;font-weight:500;}.pdoc > section:not(.module-info) h2{font-size:1.4rem;font-weight:500;}.pdoc > section:not(.module-info) h3{font-size:1.3rem;font-weight:500;}.pdoc > section:not(.module-info) h4{font-size:1.2rem;}.pdoc > section:not(.module-info) h5{font-size:1.1rem;}.pdoc a{text-decoration:none;color:var(--link);}.pdoc a:hover{color:var(--link-hover);}.pdoc blockquote{margin-left:2rem;}.pdoc pre{border-top:1px solid var(--accent2);border-bottom:1px solid var(--accent2);margin-top:0;margin-bottom:1em;padding:.5rem 0 .5rem .5rem;overflow-x:auto;background-color:var(--code);}.pdoc code{color:var(--text);padding:.2em .4em;margin:0;font-size:85%;background-color:var(--accent);border-radius:6px;}.pdoc a > code{color:inherit;}.pdoc pre > code{display:inline-block;font-size:inherit;background:none;border:none;padding:0;}.pdoc > section:not(.module-info){margin-bottom:1.5rem;}.pdoc .modulename{margin-top:0;font-weight:bold;}.pdoc .modulename a{color:var(--link);transition:100ms all;}.pdoc .git-button{float:right;border:solid var(--link) 1px;}.pdoc .git-button:hover{background-color:var(--link);color:var(--pdoc-background);}.view-source-toggle-state,.view-source-toggle-state ~ .pdoc-code{display:none;}.view-source-toggle-state:checked ~ .pdoc-code{display:block;}.view-source-button{display:inline-block;float:right;font-size:.75rem;line-height:1.5rem;color:var(--muted);padding:0 .4rem 0 1.3rem;cursor:pointer;text-indent:-2px;}.view-source-button > span{visibility:hidden;}.module-info .view-source-button{float:none;display:flex;justify-content:flex-end;margin:-1.2rem .4rem -.2rem 0;}.view-source-button::before{position:absolute;content:"View Source";display:list-item;list-style-type:disclosure-closed;}.view-source-toggle-state:checked ~ .attr .view-source-button::before,.view-source-toggle-state:checked ~ .view-source-button::before{list-style-type:disclosure-open;}.pdoc .docstring{margin-bottom:1.5rem;}.pdoc section:not(.module-info) .docstring{margin-left:clamp(0rem, 5vw - 2rem, 1rem);}.pdoc .docstring .pdoc-code{margin-left:1em;margin-right:1em;}.pdoc h1:target,.pdoc h2:target,.pdoc h3:target,.pdoc h4:target,.pdoc h5:target,.pdoc h6:target,.pdoc .pdoc-code > pre > span:target{background-color:var(--active);box-shadow:-1rem 0 0 0 var(--active);}.pdoc .pdoc-code > pre > span:target{display:block;}.pdoc div:target > .attr,.pdoc section:target > .attr,.pdoc dd:target > a{background-color:var(--active);}.pdoc *{scroll-margin:2rem;}.pdoc .pdoc-code .linenos{user-select:none;}.pdoc .attr:hover{filter:contrast(0.95);}.pdoc section, .pdoc .classattr{position:relative;}.pdoc .headerlink{--width:clamp(1rem, 3vw, 2rem);position:absolute;top:0;left:calc(0rem - var(--width));transition:all 100ms ease-in-out;opacity:0;}.pdoc .headerlink::before{content:"#";display:block;text-align:center;width:var(--width);height:2.3rem;line-height:2.3rem;font-size:1.5rem;}.pdoc .attr:hover ~ .headerlink,.pdoc *:target > .headerlink,.pdoc .headerlink:hover{opacity:1;}.pdoc .attr{display:block;margin:.5rem 0 .5rem;padding:.4rem .4rem .4rem 1rem;background-color:var(--accent);overflow-x:auto;}.pdoc .classattr{margin-left:2rem;}.pdoc .decorator-deprecated{color:#842029;}.pdoc .decorator-deprecated ~ span{filter:grayscale(1) opacity(0.8);}.pdoc .name{color:var(--name);font-weight:bold;}.pdoc .def{color:var(--def);font-weight:bold;}.pdoc .signature{background-color:transparent;}.pdoc .param, .pdoc .return-annotation{white-space:pre;}.pdoc .signature.multiline .param{display:block;}.pdoc .signature.condensed .param{display:inline-block;}.pdoc .annotation{color:var(--annotation);}.pdoc .view-value-toggle-state,.pdoc .view-value-toggle-state ~ .default_value{display:none;}.pdoc .view-value-toggle-state:checked ~ .default_value{display:inherit;}.pdoc .view-value-button{font-size:.5rem;vertical-align:middle;border-style:dashed;margin-top:-0.1rem;}.pdoc .view-value-button:hover{background:white;}.pdoc .view-value-button::before{content:"show";text-align:center;width:2.2em;display:inline-block;}.pdoc .view-value-toggle-state:checked ~ .view-value-button::before{content:"hide";}.pdoc .inherited{margin-left:2rem;}.pdoc .inherited dt{font-weight:700;}.pdoc .inherited dt, .pdoc .inherited dd{display:inline;margin-left:0;margin-bottom:.5rem;}.pdoc .inherited dd:not(:last-child):after{content:", ";}.pdoc .inherited .class:before{content:"class ";}.pdoc .inherited .function a:after{content:"()";}.pdoc .search-result .docstring{overflow:auto;max-height:25vh;}.pdoc .search-result.focused > .attr{background-color:var(--active);}.pdoc .attribution{margin-top:2rem;display:block;opacity:0.5;transition:all 200ms;filter:grayscale(100%);}.pdoc .attribution:hover{opacity:1;filter:grayscale(0%);}.pdoc .attribution img{margin-left:5px;height:27px;vertical-align:bottom;width:50px;transition:all 200ms;}.pdoc table{display:block;width:max-content;max-width:100%;overflow:auto;margin-bottom:1rem;}.pdoc table th{font-weight:600;}.pdoc table th, .pdoc table td{padding:6px 13px;border:1px solid var(--accent2);}</style>
+    <style>/*! custom.css */</style></head>
+<body>
+    <nav class="pdoc">
+        <label id="navtoggle" for="togglestate" class="pdoc-button"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke-linecap='round' stroke="currentColor" stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg></label>
+        <input id="togglestate" type="checkbox" aria-hidden="true" tabindex="-1">
+        <div>            <a class="pdoc-button module-list-button" href="../turboism.html">
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-box-arrow-in-left" viewBox="0 0 16 16">
+  <path fill-rule="evenodd" d="M10 3.5a.5.5 0 0 0-.5-.5h-8a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 1 1 0v2A1.5 1.5 0 0 1 9.5 14h-8A1.5 1.5 0 0 1 0 12.5v-9A1.5 1.5 0 0 1 1.5 2h8A1.5 1.5 0 0 1 11 3.5v2a.5.5 0 0 1-1 0v-2z"/>
+  <path fill-rule="evenodd" d="M4.146 8.354a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H14.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3z"/>
+</svg>                &nbsp;turboism</a>
+
+
+            <input type="search" placeholder="Search..." role="searchbox" aria-label="search"
+                   pattern=".+" required>
+
+
+
+            <h2>API Documentation</h2>
+                <ul class="memberlist">
+            <li>
+                    <a class="class" href="#ConfigCodec">ConfigCodec</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#ConfigCodec.type_id">type_id</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigCodecs">ConfigCodecs</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#ConfigCodecs.boolean_value">boolean_value</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#ConfigCodecs.bounded_int">bounded_int</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#ConfigCodecs.bounded_string_list">bounded_string_list</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#ConfigCodecs.enum_value">enum_value</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#ConfigCodecs.string_value">string_value</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigDocument">ConfigDocument</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#ConfigDocument.__init__">ConfigDocument</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigDocument.schema_version">schema_version</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigDocument.encoded_values">encoded_values</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigError">ConfigError</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#ConfigError.__init__">ConfigError</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigError.code">code</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigError.message">message</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigError.key">key</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigErrorCode">ConfigErrorCode</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="variable" href="#ConfigErrorCode.SCHEMA_NOT_REGISTERED">SCHEMA_NOT_REGISTERED</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigErrorCode.INVALID_VALUE">INVALID_VALUE</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigErrorCode.FUTURE_SCHEMA_VERSION">FUTURE_SCHEMA_VERSION</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigErrorCode.MIGRATION_GAP">MIGRATION_GAP</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigErrorCode.MIGRATION_FAILED">MIGRATION_FAILED</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigErrorCode.REVISION_CONFLICT">REVISION_CONFLICT</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigErrorCode.PERMISSION_DENIED">PERMISSION_DENIED</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigErrorCode.PERSISTENCE_FAILED">PERSISTENCE_FAILED</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigErrorCode.RUNTIME_UNAVAILABLE">RUNTIME_UNAVAILABLE</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigKey">ConfigKey</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#ConfigKey.__init__">ConfigKey</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigKey.config_id">config_id</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigKey.name">name</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigKey.default_value">default_value</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigKey.codec">codec</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigMigration">ConfigMigration</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#ConfigMigration.from_version">from_version</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#ConfigMigration.migrate">migrate</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#ConfigMigration.to_version">to_version</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigMigrationException">ConfigMigrationException</a>
+                            <ul class="memberlist">
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigReadResult">ConfigReadResult</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#ConfigReadResult.__init__">ConfigReadResult</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigReadResult.value">value</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigReadResult.error">error</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigRegistrationError">ConfigRegistrationError</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="variable" href="#ConfigRegistrationError.PERMISSION_DENIED">PERMISSION_DENIED</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigRegistrationError.RUNTIME_UNAVAILABLE">RUNTIME_UNAVAILABLE</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigRegistrationError.REGISTRATION_FAILED">REGISTRATION_FAILED</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigRegistrationException">ConfigRegistrationException</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#ConfigRegistrationException.error">error</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigSchema">ConfigSchema</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#ConfigSchema.__init__">ConfigSchema</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchema.config_id">config_id</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchema.relative_path">relative_path</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchema.version">version</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchema.keys">keys</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigSchemaEditor">ConfigSchemaEditor</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#ConfigSchemaEditor.__init__">ConfigSchemaEditor</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchemaEditor.fields">fields</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#ConfigSchemaEditor.Choice">ConfigSchemaEditor.Choice</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#ConfigSchemaEditor.Choice.__init__">Choice</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ConfigSchemaEditor.Choice.key">key</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ConfigSchemaEditor.Choice.label">label</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ConfigSchemaEditor.Choice.options">options</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ConfigSchemaEditor.Choice.index">index</a>
+                                    </li>
+                            </ul>
+
+                        </li>
+                        <li>
+                                <a class="class" href="#ConfigSchemaEditor.Field">ConfigSchemaEditor.Field</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#ConfigSchemaEditor.Field.index">index</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ConfigSchemaEditor.Field.key">key</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ConfigSchemaEditor.Field.label">label</a>
+                                    </li>
+                            </ul>
+
+                        </li>
+                        <li>
+                                <a class="class" href="#ConfigSchemaEditor.Option">ConfigSchemaEditor.Option</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#ConfigSchemaEditor.Option.__init__">Option</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ConfigSchemaEditor.Option.value">value</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ConfigSchemaEditor.Option.label">label</a>
+                                    </li>
+                            </ul>
+
+                        </li>
+                        <li>
+                                <a class="class" href="#ConfigSchemaEditor.Text">ConfigSchemaEditor.Text</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#ConfigSchemaEditor.Text.__init__">Text</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ConfigSchemaEditor.Text.key">key</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ConfigSchemaEditor.Text.label">label</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ConfigSchemaEditor.Text.columns">columns</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ConfigSchemaEditor.Text.index">index</a>
+                                    </li>
+                            </ul>
+
+                        </li>
+                        <li>
+                                <a class="class" href="#ConfigSchemaEditor.Toggle">ConfigSchemaEditor.Toggle</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#ConfigSchemaEditor.Toggle.__init__">Toggle</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ConfigSchemaEditor.Toggle.key">key</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ConfigSchemaEditor.Toggle.label">label</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ConfigSchemaEditor.Toggle.index">index</a>
+                                    </li>
+                            </ul>
+
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="variable" href="#ConfigSchemaValidationError.INVALID_SCHEMA">INVALID_SCHEMA</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchemaValidationError.INVALID_CONFIG_ID">INVALID_CONFIG_ID</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchemaValidationError.INVALID_PATH">INVALID_PATH</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchemaValidationError.INVALID_VERSION">INVALID_VERSION</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchemaValidationError.DUPLICATE_CONFIG_ID">DUPLICATE_CONFIG_ID</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchemaValidationError.DUPLICATE_PATH">DUPLICATE_PATH</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchemaValidationError.INVALID_KEY">INVALID_KEY</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchemaValidationError.DUPLICATE_KEY">DUPLICATE_KEY</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchemaValidationError.INVALID_CODEC">INVALID_CODEC</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchemaValidationError.INVALID_DEFAULT_VALUE">INVALID_DEFAULT_VALUE</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchemaValidationError.INVALID_MIGRATION">INVALID_MIGRATION</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchemaValidationError.MIGRATION_GAP">MIGRATION_GAP</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchemaValidationError.MIGRATION_BRANCH">MIGRATION_BRANCH</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigSchemaValidationError.MIGRATION_CYCLE">MIGRATION_CYCLE</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigSchemaValidationException">ConfigSchemaValidationException</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#ConfigSchemaValidationException.error">error</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigValue">ConfigValue</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#ConfigValue.__init__">ConfigValue</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigValue.value">value</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigValue.source">source</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigValue.revision">revision</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigValueSource">ConfigValueSource</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="variable" href="#ConfigValueSource.STORED">STORED</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigValueSource.DEFAULT_MISSING">DEFAULT_MISSING</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigValueSource.DEFAULT_INVALID">DEFAULT_INVALID</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigValueSource.DEFAULT_FUTURE_VERSION">DEFAULT_FUTURE_VERSION</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigValueSource.DEFAULT_MIGRATION_FAILED">DEFAULT_MIGRATION_FAILED</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigValueSource.DEFAULT_UNAVAILABLE">DEFAULT_UNAVAILABLE</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigWriteResult">ConfigWriteResult</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#ConfigWriteResult.__init__">ConfigWriteResult</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigWriteResult.written">written</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigWriteResult.revision">revision</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigWriteResult.error">error</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#PluginConfigChangedEvent">PluginConfigChangedEvent</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="class" href="#PluginConfigChangedEvent.After">PluginConfigChangedEvent.After</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#PluginConfigChangedEvent.After.__init__">After</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginConfigChangedEvent.After.plugin_id">plugin_id</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginConfigChangedEvent.After.document_path">document_path</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginConfigChangedEvent.After.key">key</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginConfigChangedEvent.After.succeeded">succeeded</a>
+                                    </li>
+                            </ul>
+
+                        </li>
+                        <li>
+                                <a class="class" href="#PluginConfigChangedEvent.Before">PluginConfigChangedEvent.Before</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#PluginConfigChangedEvent.Before.__init__">Before</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigChangedEvent.Before.cancel">cancel</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigChangedEvent.Before.cancellation_reason">cancellation_reason</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigChangedEvent.Before.document_path">document_path</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigChangedEvent.Before.is_cancelled">is_cancelled</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigChangedEvent.Before.key">key</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigChangedEvent.Before.plugin_id">plugin_id</a>
+                                    </li>
+                            </ul>
+
+                        </li>
+                        <li>
+                                <a class="class" href="#PluginConfigChangedEvent.On">PluginConfigChangedEvent.On</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#PluginConfigChangedEvent.On.__init__">On</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginConfigChangedEvent.On.plugin_id">plugin_id</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginConfigChangedEvent.On.document_path">document_path</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginConfigChangedEvent.On.key">key</a>
+                                    </li>
+                            </ul>
+
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigChangedEvent.plugin_id">plugin_id</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#PluginConfigException">PluginConfigException</a>
+                            <ul class="memberlist">
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#PluginConfigRegistry">PluginConfigRegistry</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="class" href="#PluginConfigRegistry.ConfigScope">PluginConfigRegistry.ConfigScope</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#PluginConfigRegistry.ConfigScope.__init__">ConfigScope</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginConfigRegistry.ConfigScope.relative_path">relative_path</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginConfigRegistry.ConfigScope.permission_id">permission_id</a>
+                                    </li>
+                            </ul>
+
+                        </li>
+                        <li>
+                                <a class="class" href="#PluginConfigRegistry.Unavailable">PluginConfigRegistry.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="variable" href="#PluginConfigRegistry.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigRegistry.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigRegistry.Unavailable.read_scope">read_scope</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigRegistry.Unavailable.read_string">read_string</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigRegistry.Unavailable.write_scope">write_scope</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigRegistry.Unavailable.write_string">write_string</a>
+                                    </li>
+                            </ul>
+
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigRegistry.is_available">is_available</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigRegistry.read">read</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigRegistry.read_scope">read_scope</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigRegistry.read_string">read_string</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigRegistry.register_schema">register_schema</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigRegistry.register_user_editable_schema">register_user_editable_schema</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigRegistry.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigRegistry.write">write</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigRegistry.write_scope">write_scope</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigRegistry.write_string">write_string</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#PluginConfigStore">PluginConfigStore</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#PluginConfigStore.__init__">PluginConfigStore</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#PluginConfigStore.WritePolicy">PluginConfigStore.WritePolicy</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="variable" href="#PluginConfigStore.WritePolicy.IMMEDIATE">IMMEDIATE</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginConfigStore.WritePolicy.DEFERRED">DEFERRED</a>
+                                    </li>
+                            </ul>
+
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigStore.flush">flush</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigStore.flush_after_model_save">flush_after_model_save</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigStore.get">get</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigStore.project_path">project_path</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#PluginConfigStore.put">put</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#Choice">Choice</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#Choice.__init__">Choice</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#Choice.key">key</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#Choice.label">label</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#Choice.options">options</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#Choice.index">index</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#ConfigScope">ConfigScope</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#ConfigScope.__init__">ConfigScope</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigScope.relative_path">relative_path</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ConfigScope.permission_id">permission_id</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#Field">Field</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#Field.index">index</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#Field.key">key</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#Field.label">label</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#Option">Option</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#Option.__init__">Option</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#Option.value">value</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#Option.label">label</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#Text">Text</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#Text.__init__">Text</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#Text.key">key</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#Text.label">label</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#Text.columns">columns</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#Text.index">index</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#Toggle">Toggle</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#Toggle.__init__">Toggle</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#Toggle.key">key</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#Toggle.label">label</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#Toggle.index">index</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#WritePolicy">WritePolicy</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="variable" href="#WritePolicy.IMMEDIATE">IMMEDIATE</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#WritePolicy.DEFERRED">DEFERRED</a>
+                        </li>
+                </ul>
+
+            </li>
+    </ul>
+
+
+            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+
+        <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
+            built with <span class="visually-hidden">pdoc</span><img
+                alt="pdoc logo"
+                src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20role%3D%22img%22%20aria-label%3D%22pdoc%20logo%22%20width%3D%22300%22%20height%3D%22160%22%20viewBox%3D%220%200%20150%2080%22%3E%3Ctitle%3Epdoc%3C/title%3E%3Cpath%20d%3D%22M132.316%2048.886c.276-4.679%202.342-6.698%204.409-7.982s4.27-1.165%206.751-1.055c1.586.07%203.044.156%204.222-.482%201.142-.619%202.026-1.932%202.162-3.739.268-3.576-1.929-5.368-5.006-5.551s-7.599.524-10.517%201.606c-4.455%201.652-8.588%206.606-9.552%208.992s-2.342%206.193-1.745%2010.873%202.664%209.221%205.878%2011.79%205.878%203.808%2010.103%204.312%203.444.229%206.062.229%205.006-2.202%204.914-4.909-2.296-5.001-4.501-4.863-3.077.505-5.281.229-7.715-2.064-7.899-9.451z%22%20fill%3D%22%23198754%22/%3E%3Ccircle%20cx%3D%22101.504%22%20cy%3D%2248.943%22%20r%3D%2214.208%22%20fill%3D%22none%22%20stroke%3D%22%23198754%22%20stroke-width%3D%229.354%22/%3E%3Cpath%20d%3D%22M87.81.002c-3.637.065-5.001.454-7.014%201.232s-3.443%201.363-6.3%204.282c-1.723%201.76-3.148%205.019-3.776%207.329-.413%201.521-.316%202.63-.316%202.63l-.195%2034.612c.065%205.774-6.755%208.305-9.612%208.37s-9.678-1.038-9.743-9.408%207.128-9.521%208.362-9.521c1.413-.13%202.526-.021%203.718-.016%202.071.009%204.157-.778%204.092-4.671s-4.157-4.736-4.157-4.736c-6.3-.843-11.43%202.206-11.43%202.206S40.917%2038.15%2041.372%2049.634%2051.568%2068.19%2061.311%2068.125s18.316-7.007%2018.445-17.193l.13-22.772c.046-2.291%202.683-3.644%204.476-4.203.745-.232%201.694-.274%201.694-.274l10.457-.13s4.871-.324%207.729-3.114%204.352-6.294%204.352-6.294.974-3.049.13-4.606-.195-1.233-2.792-3.309-8.573-4.477-8.573-4.477S91.447-.063%2087.81.002zM0%2047.169l.065%2028.417S0%2080.127%204.481%2079.997s5.072-3.866%205.049-4.152l-.113-28.482s1.624-7.656%209.937-7.721%2010.002%206.942%2010.002%208.499-.909%2010.51-9.093%2010.51c-.948%200-2.99-.567-4.145-.272-3.919%201-3.194%204.554-3.194%204.554s.065%205.061%207.404%204.996%2018.575-6.034%2018.575-19.074S26.953%2030.04%2019.549%2029.91%201.234%2035.296%200%2047.169z%22%20fill%3D%22%23198754%22/%3E%3Cg%20transform%3D%22matrix%28.325601%200%200%20.325256%20-10.32669%20-45.802786%29%22%3E%3Ccircle%20cx%3D%22297.554%22%20cy%3D%22172.286%22%20r%3D%2216.5%22%20fill%3D%22%23fff%22/%3E%3Cellipse%20cx%3D%22297.709%22%20cy%3D%22172.642%22%20rx%3D%2211.071%22%20ry%3D%2210.871%22%20fill%3D%22%23105a48%22/%3E%3Ccircle%20cx%3D%22304.104%22%20cy%3D%22167.667%22%20r%3D%224.5%22%20fill%3D%22%23fff%22/%3E%3C/g%3E%3Cpath%20d%3D%22M94.661%2017.032l.893-1.476s.99.714%201.916.925%201.575.114%202.955.114l14.565-.162c1.283-.032%203.085-.762%203.02-3.293s-.373-3.503-.373-3.503l1.283-.487s.52.503.877%201.573.309%201.995.292%202.66-.227%201.541-.227%201.541%201.564-.308%202.359-1.038.823-.779%201.489-1.508.812-.86.812-.86.552-.13.877.26.341.957.065%201.46-1.672%202.206-3.247%203.066-2.76%201.427-3.929%201.768-3.848.73-7.063.714l-10.944-.114s-2.143-.081-3.02-.373-2.241-.973-2.598-1.265z%22%20fill%3D%22%23d36d49%22/%3E%3Cg%20fill%3D%22%23105a48%22%3E%3Cellipse%20cx%3D%2293.052%22%20cy%3D%2243.567%22%20rx%3D%22.869%22%20ry%3D%221.014%22%20transform%3D%22rotate%28341.022%29%22/%3E%3Cellipse%20cx%3D%22104.3%22%20cy%3D%22-16.184%22%20rx%3D%22.865%22%20ry%3D%221.009%22%20transform%3D%22rotate%2814.786%29%22/%3E%3C/g%3E%3C/svg%3E"/>
+        </a>
+</div>
+    </nav>
+    <main class="pdoc">
+            <section class="module-info">
+                    <h1 class="modulename">
+<a href="./../turboism.html">turboism</a><wbr>.config    </h1>
+
+                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+</div>
+
+                
+                
+                
+            </section>
+                <section id="ConfigCodec">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">ConfigCodec</span><wbr>(<span class="base"><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigCodec"></a>
+    
+            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+</div>
+
+
+                            <div id="ConfigCodec.type_id" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">type_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigCodec.type_id"></a>
+    
+    
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="ConfigCodec.__init__" class="function"><a href="_runtime.html#SdkObject.__init__">SdkObject</a></dd>
+                <dd id="ConfigCodec.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="ConfigCodecs">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">ConfigCodecs</span><wbr>(<span class="base"><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigCodecs"></a>
+    
+            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+</div>
+
+
+                            <div id="ConfigCodecs.boolean_value" class="classattr">
+                                <div class="attr function">
+                    <div class="decorator decorator-staticmethod">@staticmethod</div>
+
+        <span class="def">def</span>
+        <span class="name">boolean_value</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigCodecs.boolean_value"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigCodecs.bounded_int" class="classattr">
+                                <div class="attr function">
+                    <div class="decorator decorator-staticmethod">@staticmethod</div>
+
+        <span class="def">def</span>
+        <span class="name">bounded_int</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigCodecs.bounded_int"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigCodecs.bounded_string_list" class="classattr">
+                                <div class="attr function">
+                    <div class="decorator decorator-staticmethod">@staticmethod</div>
+
+        <span class="def">def</span>
+        <span class="name">bounded_string_list</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigCodecs.bounded_string_list"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigCodecs.enum_value" class="classattr">
+                                <div class="attr function">
+                    <div class="decorator decorator-staticmethod">@staticmethod</div>
+
+        <span class="def">def</span>
+        <span class="name">enum_value</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigCodecs.enum_value"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigCodecs.string_value" class="classattr">
+                                <div class="attr function">
+                    <div class="decorator decorator-staticmethod">@staticmethod</div>
+
+        <span class="def">def</span>
+        <span class="name">string_value</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigCodecs.string_value"></a>
+    
+    
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="ConfigCodecs.__init__" class="function"><a href="_runtime.html#SdkObject.__init__">SdkObject</a></dd>
+                <dd id="ConfigCodecs.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="ConfigDocument">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">ConfigDocument</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigDocument"></a>
+    
+    
+
+                            <div id="ConfigDocument.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">ConfigDocument</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">schema_version</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">encoded_values</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigDocument.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigDocument.schema_version" class="classattr">
+                                <div class="attr variable">
+            <span class="name">schema_version</span><span class="annotation">: int</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigDocument.schema_version"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigDocument.encoded_values" class="classattr">
+                                <div class="attr variable">
+            <span class="name">encoded_values</span><span class="annotation">: dict[typing.Any, typing.Any]</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigDocument.encoded_values"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigError">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">ConfigError</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigError"></a>
+    
+    
+
+                            <div id="ConfigError.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">ConfigError</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">code</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">message</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">key</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigError.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigError.code" class="classattr">
+                                <div class="attr variable">
+            <span class="name">code</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigError.code"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigError.message" class="classattr">
+                                <div class="attr variable">
+            <span class="name">message</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigError.message"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigError.key" class="classattr">
+                                <div class="attr variable">
+            <span class="name">key</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigError.key"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigErrorCode">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">ConfigErrorCode</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigErrorCode"></a>
+    
+            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+</div>
+
+
+                            <div id="ConfigErrorCode.SCHEMA_NOT_REGISTERED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">SCHEMA_NOT_REGISTERED</span><span class="annotation">: <a href="#ConfigErrorCode">ConfigErrorCode</a></span>        =
+<span class="default_value"><a href="#ConfigErrorCode.SCHEMA_NOT_REGISTERED">ConfigErrorCode.SCHEMA_NOT_REGISTERED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigErrorCode.SCHEMA_NOT_REGISTERED"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigErrorCode.INVALID_VALUE" class="classattr">
+                                <div class="attr variable">
+            <span class="name">INVALID_VALUE</span><span class="annotation">: <a href="#ConfigErrorCode">ConfigErrorCode</a></span>        =
+<span class="default_value"><a href="#ConfigErrorCode.INVALID_VALUE">ConfigErrorCode.INVALID_VALUE</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigErrorCode.INVALID_VALUE"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigErrorCode.FUTURE_SCHEMA_VERSION" class="classattr">
+                                <div class="attr variable">
+            <span class="name">FUTURE_SCHEMA_VERSION</span><span class="annotation">: <a href="#ConfigErrorCode">ConfigErrorCode</a></span>        =
+<span class="default_value"><a href="#ConfigErrorCode.FUTURE_SCHEMA_VERSION">ConfigErrorCode.FUTURE_SCHEMA_VERSION</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigErrorCode.FUTURE_SCHEMA_VERSION"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigErrorCode.MIGRATION_GAP" class="classattr">
+                                <div class="attr variable">
+            <span class="name">MIGRATION_GAP</span><span class="annotation">: <a href="#ConfigErrorCode">ConfigErrorCode</a></span>        =
+<span class="default_value"><a href="#ConfigErrorCode.MIGRATION_GAP">ConfigErrorCode.MIGRATION_GAP</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigErrorCode.MIGRATION_GAP"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigErrorCode.MIGRATION_FAILED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">MIGRATION_FAILED</span><span class="annotation">: <a href="#ConfigErrorCode">ConfigErrorCode</a></span>        =
+<span class="default_value"><a href="#ConfigErrorCode.MIGRATION_FAILED">ConfigErrorCode.MIGRATION_FAILED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigErrorCode.MIGRATION_FAILED"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigErrorCode.REVISION_CONFLICT" class="classattr">
+                                <div class="attr variable">
+            <span class="name">REVISION_CONFLICT</span><span class="annotation">: <a href="#ConfigErrorCode">ConfigErrorCode</a></span>        =
+<span class="default_value"><a href="#ConfigErrorCode.REVISION_CONFLICT">ConfigErrorCode.REVISION_CONFLICT</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigErrorCode.REVISION_CONFLICT"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigErrorCode.PERMISSION_DENIED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">PERMISSION_DENIED</span><span class="annotation">: <a href="#ConfigErrorCode">ConfigErrorCode</a></span>        =
+<span class="default_value"><a href="#ConfigErrorCode.PERMISSION_DENIED">ConfigErrorCode.PERMISSION_DENIED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigErrorCode.PERMISSION_DENIED"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigErrorCode.PERSISTENCE_FAILED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">PERSISTENCE_FAILED</span><span class="annotation">: <a href="#ConfigErrorCode">ConfigErrorCode</a></span>        =
+<span class="default_value"><a href="#ConfigErrorCode.PERSISTENCE_FAILED">ConfigErrorCode.PERSISTENCE_FAILED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigErrorCode.PERSISTENCE_FAILED"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigErrorCode.RUNTIME_UNAVAILABLE" class="classattr">
+                                <div class="attr variable">
+            <span class="name">RUNTIME_UNAVAILABLE</span><span class="annotation">: <a href="#ConfigErrorCode">ConfigErrorCode</a></span>        =
+<span class="default_value"><a href="#ConfigErrorCode.RUNTIME_UNAVAILABLE">ConfigErrorCode.RUNTIME_UNAVAILABLE</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigErrorCode.RUNTIME_UNAVAILABLE"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigKey">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">ConfigKey</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigKey"></a>
+    
+    
+
+                            <div id="ConfigKey.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">ConfigKey</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">config_id</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">name</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">default_value</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">codec</span><span class="p">:</span> <span class="n">Any</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigKey.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigKey.config_id" class="classattr">
+                                <div class="attr variable">
+            <span class="name">config_id</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigKey.config_id"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigKey.name" class="classattr">
+                                <div class="attr variable">
+            <span class="name">name</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigKey.name"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigKey.default_value" class="classattr">
+                                <div class="attr variable">
+            <span class="name">default_value</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigKey.default_value"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigKey.codec" class="classattr">
+                                <div class="attr variable">
+            <span class="name">codec</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigKey.codec"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigMigration">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">ConfigMigration</span><wbr>(<span class="base"><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigMigration"></a>
+    
+            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+</div>
+
+
+                            <div id="ConfigMigration.from_version" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">from_version</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">int</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigMigration.from_version"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigMigration.migrate" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">migrate</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigMigration.migrate"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigMigration.to_version" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">to_version</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">int</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigMigration.to_version"></a>
+    
+    
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="ConfigMigration.__init__" class="function"><a href="_runtime.html#SdkObject.__init__">SdkObject</a></dd>
+                <dd id="ConfigMigration.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="ConfigMigrationException">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">ConfigMigrationException</span><wbr>(<span class="base"><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigMigrationException"></a>
+    
+            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+</div>
+
+
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
+                                <dd id="ConfigMigrationException.__init__" class="function"><a href="_runtime.html#SdkException.__init__">SdkException</a></dd>
+                <dd id="ConfigMigrationException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
+                <dd id="ConfigMigrationException.java_type" class="variable"><a href="_runtime.html#SdkException.java_type">java_type</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="ConfigReadResult">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">ConfigReadResult</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigReadResult"></a>
+    
+    
+
+                            <div id="ConfigReadResult.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">ConfigReadResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">error</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigReadResult.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigReadResult.value" class="classattr">
+                                <div class="attr variable">
+            <span class="name">value</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigReadResult.value"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigReadResult.error" class="classattr">
+                                <div class="attr variable">
+            <span class="name">error</span><span class="annotation">: typing.Any | None</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigReadResult.error"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigRegistrationError">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">ConfigRegistrationError</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigRegistrationError"></a>
+    
+            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+</div>
+
+
+                            <div id="ConfigRegistrationError.PERMISSION_DENIED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">PERMISSION_DENIED</span><span class="annotation">: <a href="#ConfigRegistrationError">ConfigRegistrationError</a></span>        =
+<span class="default_value"><a href="#ConfigRegistrationError.PERMISSION_DENIED">ConfigRegistrationError.PERMISSION_DENIED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigRegistrationError.PERMISSION_DENIED"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigRegistrationError.RUNTIME_UNAVAILABLE" class="classattr">
+                                <div class="attr variable">
+            <span class="name">RUNTIME_UNAVAILABLE</span><span class="annotation">: <a href="#ConfigRegistrationError">ConfigRegistrationError</a></span>        =
+<span class="default_value"><a href="#ConfigRegistrationError.RUNTIME_UNAVAILABLE">ConfigRegistrationError.RUNTIME_UNAVAILABLE</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigRegistrationError.RUNTIME_UNAVAILABLE"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigRegistrationError.REGISTRATION_FAILED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">REGISTRATION_FAILED</span><span class="annotation">: <a href="#ConfigRegistrationError">ConfigRegistrationError</a></span>        =
+<span class="default_value"><a href="#ConfigRegistrationError.REGISTRATION_FAILED">ConfigRegistrationError.REGISTRATION_FAILED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigRegistrationError.REGISTRATION_FAILED"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigRegistrationException">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">ConfigRegistrationException</span><wbr>(<span class="base"><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigRegistrationException"></a>
+    
+            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+</div>
+
+
+                            <div id="ConfigRegistrationException.error" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">error</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigRegistrationException.error"></a>
+    
+    
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
+                                <dd id="ConfigRegistrationException.__init__" class="function"><a href="_runtime.html#SdkException.__init__">SdkException</a></dd>
+                <dd id="ConfigRegistrationException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
+                <dd id="ConfigRegistrationException.java_type" class="variable"><a href="_runtime.html#SdkException.java_type">java_type</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="ConfigSchema">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">ConfigSchema</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchema"></a>
+    
+    
+
+                            <div id="ConfigSchema.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">ConfigSchema</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">config_id</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">relative_path</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">version</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">keys</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchema.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchema.config_id" class="classattr">
+                                <div class="attr variable">
+            <span class="name">config_id</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchema.config_id"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchema.relative_path" class="classattr">
+                                <div class="attr variable">
+            <span class="name">relative_path</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchema.relative_path"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchema.version" class="classattr">
+                                <div class="attr variable">
+            <span class="name">version</span><span class="annotation">: int</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchema.version"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchema.keys" class="classattr">
+                                <div class="attr variable">
+            <span class="name">keys</span><span class="annotation">: list[typing.Any]</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchema.keys"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigSchemaEditor">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">ConfigSchemaEditor</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor"></a>
+    
+    
+
+                            <div id="ConfigSchemaEditor.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">ConfigSchemaEditor</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">fields</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.fields" class="classattr">
+                                <div class="attr variable">
+            <span class="name">fields</span><span class="annotation">: list[typing.Any]</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.fields"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigSchemaEditor.Choice">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">ConfigSchemaEditor.Choice</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Choice"></a>
+    
+    
+
+                            <div id="ConfigSchemaEditor.Choice.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">ConfigSchemaEditor.Choice</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">key</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">options</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>, </span><span class="param"><span class="n">index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Choice.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Choice.key" class="classattr">
+                                <div class="attr variable">
+            <span class="name">key</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Choice.key"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Choice.label" class="classattr">
+                                <div class="attr variable">
+            <span class="name">label</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Choice.label"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Choice.options" class="classattr">
+                                <div class="attr variable">
+            <span class="name">options</span><span class="annotation">: list[typing.Any]</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Choice.options"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Choice.index" class="classattr">
+                                <div class="attr variable">
+            <span class="name">index</span><span class="annotation">: int | None</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Choice.index"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigSchemaEditor.Field">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">ConfigSchemaEditor.Field</span><wbr>(<span class="base"><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Field"></a>
+    
+            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+</div>
+
+
+                            <div id="ConfigSchemaEditor.Field.index" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">index</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Field.index"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Field.key" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">key</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Field.key"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Field.label" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">label</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Field.label"></a>
+    
+    
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="ConfigSchemaEditor.Field.__init__" class="function"><a href="_runtime.html#SdkObject.__init__">SdkObject</a></dd>
+                <dd id="ConfigSchemaEditor.Field.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="ConfigSchemaEditor.Option">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">ConfigSchemaEditor.Option</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Option"></a>
+    
+    
+
+                            <div id="ConfigSchemaEditor.Option.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">ConfigSchemaEditor.Option</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Option.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Option.value" class="classattr">
+                                <div class="attr variable">
+            <span class="name">value</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Option.value"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Option.label" class="classattr">
+                                <div class="attr variable">
+            <span class="name">label</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Option.label"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigSchemaEditor.Text">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">ConfigSchemaEditor.Text</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Text"></a>
+    
+    
+
+                            <div id="ConfigSchemaEditor.Text.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">ConfigSchemaEditor.Text</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">key</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">columns</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Text.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Text.key" class="classattr">
+                                <div class="attr variable">
+            <span class="name">key</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Text.key"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Text.label" class="classattr">
+                                <div class="attr variable">
+            <span class="name">label</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Text.label"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Text.columns" class="classattr">
+                                <div class="attr variable">
+            <span class="name">columns</span><span class="annotation">: int</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Text.columns"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Text.index" class="classattr">
+                                <div class="attr variable">
+            <span class="name">index</span><span class="annotation">: int | None</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Text.index"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigSchemaEditor.Toggle">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">ConfigSchemaEditor.Toggle</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Toggle"></a>
+    
+    
+
+                            <div id="ConfigSchemaEditor.Toggle.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">ConfigSchemaEditor.Toggle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">key</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Toggle.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Toggle.key" class="classattr">
+                                <div class="attr variable">
+            <span class="name">key</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Toggle.key"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Toggle.label" class="classattr">
+                                <div class="attr variable">
+            <span class="name">label</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Toggle.label"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Toggle.index" class="classattr">
+                                <div class="attr variable">
+            <span class="name">index</span><span class="annotation">: int | None</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Toggle.index"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigSchemaValidationError">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">ConfigSchemaValidationError</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationError"></a>
+    
+            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+</div>
+
+
+                            <div id="ConfigSchemaValidationError.INVALID_SCHEMA" class="classattr">
+                                <div class="attr variable">
+            <span class="name">INVALID_SCHEMA</span><span class="annotation">: <a href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a></span>        =
+<span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_SCHEMA">ConfigSchemaValidationError.INVALID_SCHEMA</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_SCHEMA"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaValidationError.INVALID_CONFIG_ID" class="classattr">
+                                <div class="attr variable">
+            <span class="name">INVALID_CONFIG_ID</span><span class="annotation">: <a href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a></span>        =
+<span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_CONFIG_ID">ConfigSchemaValidationError.INVALID_CONFIG_ID</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_CONFIG_ID"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaValidationError.INVALID_PATH" class="classattr">
+                                <div class="attr variable">
+            <span class="name">INVALID_PATH</span><span class="annotation">: <a href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a></span>        =
+<span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_PATH">ConfigSchemaValidationError.INVALID_PATH</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_PATH"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaValidationError.INVALID_VERSION" class="classattr">
+                                <div class="attr variable">
+            <span class="name">INVALID_VERSION</span><span class="annotation">: <a href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a></span>        =
+<span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_VERSION">ConfigSchemaValidationError.INVALID_VERSION</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_VERSION"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaValidationError.DUPLICATE_CONFIG_ID" class="classattr">
+                                <div class="attr variable">
+            <span class="name">DUPLICATE_CONFIG_ID</span><span class="annotation">: <a href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a></span>        =
+<span class="default_value"><a href="#ConfigSchemaValidationError.DUPLICATE_CONFIG_ID">ConfigSchemaValidationError.DUPLICATE_CONFIG_ID</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationError.DUPLICATE_CONFIG_ID"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaValidationError.DUPLICATE_PATH" class="classattr">
+                                <div class="attr variable">
+            <span class="name">DUPLICATE_PATH</span><span class="annotation">: <a href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a></span>        =
+<span class="default_value"><a href="#ConfigSchemaValidationError.DUPLICATE_PATH">ConfigSchemaValidationError.DUPLICATE_PATH</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationError.DUPLICATE_PATH"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaValidationError.INVALID_KEY" class="classattr">
+                                <div class="attr variable">
+            <span class="name">INVALID_KEY</span><span class="annotation">: <a href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a></span>        =
+<span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_KEY">ConfigSchemaValidationError.INVALID_KEY</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_KEY"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaValidationError.DUPLICATE_KEY" class="classattr">
+                                <div class="attr variable">
+            <span class="name">DUPLICATE_KEY</span><span class="annotation">: <a href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a></span>        =
+<span class="default_value"><a href="#ConfigSchemaValidationError.DUPLICATE_KEY">ConfigSchemaValidationError.DUPLICATE_KEY</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationError.DUPLICATE_KEY"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaValidationError.INVALID_CODEC" class="classattr">
+                                <div class="attr variable">
+            <span class="name">INVALID_CODEC</span><span class="annotation">: <a href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a></span>        =
+<span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_CODEC">ConfigSchemaValidationError.INVALID_CODEC</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_CODEC"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaValidationError.INVALID_DEFAULT_VALUE" class="classattr">
+                                <div class="attr variable">
+            <span class="name">INVALID_DEFAULT_VALUE</span><span class="annotation">: <a href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a></span>        =
+<span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_DEFAULT_VALUE">ConfigSchemaValidationError.INVALID_DEFAULT_VALUE</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_DEFAULT_VALUE"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaValidationError.INVALID_MIGRATION" class="classattr">
+                                <div class="attr variable">
+            <span class="name">INVALID_MIGRATION</span><span class="annotation">: <a href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a></span>        =
+<span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_MIGRATION">ConfigSchemaValidationError.INVALID_MIGRATION</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_MIGRATION"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaValidationError.MIGRATION_GAP" class="classattr">
+                                <div class="attr variable">
+            <span class="name">MIGRATION_GAP</span><span class="annotation">: <a href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a></span>        =
+<span class="default_value"><a href="#ConfigSchemaValidationError.MIGRATION_GAP">ConfigSchemaValidationError.MIGRATION_GAP</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationError.MIGRATION_GAP"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaValidationError.MIGRATION_BRANCH" class="classattr">
+                                <div class="attr variable">
+            <span class="name">MIGRATION_BRANCH</span><span class="annotation">: <a href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a></span>        =
+<span class="default_value"><a href="#ConfigSchemaValidationError.MIGRATION_BRANCH">ConfigSchemaValidationError.MIGRATION_BRANCH</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationError.MIGRATION_BRANCH"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaValidationError.MIGRATION_CYCLE" class="classattr">
+                                <div class="attr variable">
+            <span class="name">MIGRATION_CYCLE</span><span class="annotation">: <a href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a></span>        =
+<span class="default_value"><a href="#ConfigSchemaValidationError.MIGRATION_CYCLE">ConfigSchemaValidationError.MIGRATION_CYCLE</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationError.MIGRATION_CYCLE"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigSchemaValidationException">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">ConfigSchemaValidationException</span><wbr>(<span class="base"><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationException"></a>
+    
+            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+</div>
+
+
+                            <div id="ConfigSchemaValidationException.error" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">error</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaValidationException.error"></a>
+    
+    
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
+                                <dd id="ConfigSchemaValidationException.__init__" class="function"><a href="_runtime.html#SdkException.__init__">SdkException</a></dd>
+                <dd id="ConfigSchemaValidationException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
+                <dd id="ConfigSchemaValidationException.java_type" class="variable"><a href="_runtime.html#SdkException.java_type">java_type</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="ConfigValue">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">ConfigValue</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigValue"></a>
+    
+    
+
+                            <div id="ConfigValue.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">ConfigValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">source</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">revision</span><span class="p">:</span> <span class="nb">int</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigValue.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigValue.value" class="classattr">
+                                <div class="attr variable">
+            <span class="name">value</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigValue.value"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigValue.source" class="classattr">
+                                <div class="attr variable">
+            <span class="name">source</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigValue.source"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigValue.revision" class="classattr">
+                                <div class="attr variable">
+            <span class="name">revision</span><span class="annotation">: int</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigValue.revision"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigValueSource">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">ConfigValueSource</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigValueSource"></a>
+    
+            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+</div>
+
+
+                            <div id="ConfigValueSource.STORED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">STORED</span><span class="annotation">: <a href="#ConfigValueSource">ConfigValueSource</a></span>        =
+<span class="default_value"><a href="#ConfigValueSource.STORED">ConfigValueSource.STORED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigValueSource.STORED"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigValueSource.DEFAULT_MISSING" class="classattr">
+                                <div class="attr variable">
+            <span class="name">DEFAULT_MISSING</span><span class="annotation">: <a href="#ConfigValueSource">ConfigValueSource</a></span>        =
+<span class="default_value"><a href="#ConfigValueSource.DEFAULT_MISSING">ConfigValueSource.DEFAULT_MISSING</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigValueSource.DEFAULT_MISSING"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigValueSource.DEFAULT_INVALID" class="classattr">
+                                <div class="attr variable">
+            <span class="name">DEFAULT_INVALID</span><span class="annotation">: <a href="#ConfigValueSource">ConfigValueSource</a></span>        =
+<span class="default_value"><a href="#ConfigValueSource.DEFAULT_INVALID">ConfigValueSource.DEFAULT_INVALID</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigValueSource.DEFAULT_INVALID"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigValueSource.DEFAULT_FUTURE_VERSION" class="classattr">
+                                <div class="attr variable">
+            <span class="name">DEFAULT_FUTURE_VERSION</span><span class="annotation">: <a href="#ConfigValueSource">ConfigValueSource</a></span>        =
+<span class="default_value"><a href="#ConfigValueSource.DEFAULT_FUTURE_VERSION">ConfigValueSource.DEFAULT_FUTURE_VERSION</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigValueSource.DEFAULT_FUTURE_VERSION"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigValueSource.DEFAULT_MIGRATION_FAILED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">DEFAULT_MIGRATION_FAILED</span><span class="annotation">: <a href="#ConfigValueSource">ConfigValueSource</a></span>        =
+<span class="default_value"><a href="#ConfigValueSource.DEFAULT_MIGRATION_FAILED">ConfigValueSource.DEFAULT_MIGRATION_FAILED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigValueSource.DEFAULT_MIGRATION_FAILED"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigValueSource.DEFAULT_UNAVAILABLE" class="classattr">
+                                <div class="attr variable">
+            <span class="name">DEFAULT_UNAVAILABLE</span><span class="annotation">: <a href="#ConfigValueSource">ConfigValueSource</a></span>        =
+<span class="default_value"><a href="#ConfigValueSource.DEFAULT_UNAVAILABLE">ConfigValueSource.DEFAULT_UNAVAILABLE</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigValueSource.DEFAULT_UNAVAILABLE"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigWriteResult">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">ConfigWriteResult</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigWriteResult"></a>
+    
+    
+
+                            <div id="ConfigWriteResult.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">ConfigWriteResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">written</span><span class="p">:</span> <span class="nb">bool</span>, </span><span class="param"><span class="n">revision</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">error</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigWriteResult.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigWriteResult.written" class="classattr">
+                                <div class="attr variable">
+            <span class="name">written</span><span class="annotation">: bool</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigWriteResult.written"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigWriteResult.revision" class="classattr">
+                                <div class="attr variable">
+            <span class="name">revision</span><span class="annotation">: int</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigWriteResult.revision"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigWriteResult.error" class="classattr">
+                                <div class="attr variable">
+            <span class="name">error</span><span class="annotation">: typing.Any | None</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigWriteResult.error"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="PluginConfigChangedEvent">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">PluginConfigChangedEvent</span><wbr>(<span class="base"><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent"></a>
+    
+            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+</div>
+
+
+                            <div id="PluginConfigChangedEvent.plugin_id" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">plugin_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.plugin_id"></a>
+    
+    
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="PluginConfigChangedEvent.__init__" class="function"><a href="_runtime.html#SdkObject.__init__">SdkObject</a></dd>
+                <dd id="PluginConfigChangedEvent.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="PluginConfigChangedEvent.After">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">PluginConfigChangedEvent.After</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.After"></a>
+    
+    
+
+                            <div id="PluginConfigChangedEvent.After.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">PluginConfigChangedEvent.After</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">plugin_id</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">document_path</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">key</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">succeeded</span><span class="p">:</span> <span class="nb">bool</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.After.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.After.plugin_id" class="classattr">
+                                <div class="attr variable">
+            <span class="name">plugin_id</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.After.plugin_id"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.After.document_path" class="classattr">
+                                <div class="attr variable">
+            <span class="name">document_path</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.After.document_path"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.After.key" class="classattr">
+                                <div class="attr variable">
+            <span class="name">key</span><span class="annotation">: typing.Any | None</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.After.key"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.After.succeeded" class="classattr">
+                                <div class="attr variable">
+            <span class="name">succeeded</span><span class="annotation">: bool</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.After.succeeded"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="PluginConfigChangedEvent.Before">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">PluginConfigChangedEvent.Before</span><wbr>(<span class="base"><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.Before"></a>
+    
+            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+</div>
+
+
+                            <div id="PluginConfigChangedEvent.Before.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">PluginConfigChangedEvent.Before</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.Before.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.Before.cancel" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">cancel</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.Before.cancel"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.Before.cancellation_reason" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">cancellation_reason</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.Before.cancellation_reason"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.Before.document_path" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">document_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.Before.document_path"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.Before.is_cancelled" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_cancelled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.Before.is_cancelled"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.Before.key" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">key</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.Before.key"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.Before.plugin_id" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">plugin_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.Before.plugin_id"></a>
+    
+    
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="PluginConfigChangedEvent.Before.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="PluginConfigChangedEvent.On">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">PluginConfigChangedEvent.On</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.On"></a>
+    
+    
+
+                            <div id="PluginConfigChangedEvent.On.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">PluginConfigChangedEvent.On</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">plugin_id</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">document_path</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">key</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.On.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.On.plugin_id" class="classattr">
+                                <div class="attr variable">
+            <span class="name">plugin_id</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.On.plugin_id"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.On.document_path" class="classattr">
+                                <div class="attr variable">
+            <span class="name">document_path</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.On.document_path"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.On.key" class="classattr">
+                                <div class="attr variable">
+            <span class="name">key</span><span class="annotation">: typing.Any | None</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.On.key"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="PluginConfigException">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">PluginConfigException</span><wbr>(<span class="base"><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigException"></a>
+    
+            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+</div>
+
+
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
+                                <dd id="PluginConfigException.__init__" class="function"><a href="_runtime.html#SdkException.__init__">SdkException</a></dd>
+                <dd id="PluginConfigException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
+                <dd id="PluginConfigException.java_type" class="variable"><a href="_runtime.html#SdkException.java_type">java_type</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="PluginConfigRegistry">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">PluginConfigRegistry</span><wbr>(<span class="base"><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry"></a>
+    
+            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+</div>
+
+
+                            <div id="PluginConfigRegistry.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.is_available"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.read" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">read</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.read"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.read_scope" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">read_scope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.read_scope"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.read_string" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">read_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.read_string"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.register_schema" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">register_schema</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.register_schema"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.register_user_editable_schema" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">register_user_editable_schema</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.register_user_editable_schema"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.unavailable" class="classattr">
+                                <div class="attr function">
+                    <div class="decorator decorator-staticmethod">@staticmethod</div>
+
+        <span class="def">def</span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.unavailable"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.write" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">write</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.write"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.write_scope" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">write_scope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.write_scope"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.write_string" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">write_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.write_string"></a>
+    
+    
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="PluginConfigRegistry.__init__" class="function"><a href="_runtime.html#SdkObject.__init__">SdkObject</a></dd>
+                <dd id="PluginConfigRegistry.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="PluginConfigRegistry.ConfigScope">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">PluginConfigRegistry.ConfigScope</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.ConfigScope"></a>
+    
+    
+
+                            <div id="PluginConfigRegistry.ConfigScope.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">PluginConfigRegistry.ConfigScope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">relative_path</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">permission_id</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.ConfigScope.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.ConfigScope.relative_path" class="classattr">
+                                <div class="attr variable">
+            <span class="name">relative_path</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.ConfigScope.relative_path"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.ConfigScope.permission_id" class="classattr">
+                                <div class="attr variable">
+            <span class="name">permission_id</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.ConfigScope.permission_id"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="PluginConfigRegistry.Unavailable">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">PluginConfigRegistry.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.Unavailable"></a>
+    
+            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+</div>
+
+
+                            <div id="PluginConfigRegistry.Unavailable.INSTANCE" class="classattr">
+                                <div class="attr variable">
+            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
+<span class="default_value">PluginConfigRegistry$Unavailable.INSTANCE</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.Unavailable.INSTANCE"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.Unavailable.is_available"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.Unavailable.read_scope" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">read_scope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.Unavailable.read_scope"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.Unavailable.read_string" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">read_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.Unavailable.read_string"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.Unavailable.write_scope" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">write_scope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.Unavailable.write_scope"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigRegistry.Unavailable.write_string" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">write_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.Unavailable.write_string"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="PluginConfigStore">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">PluginConfigStore</span><wbr>(<span class="base"><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigStore"></a>
+    
+            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+</div>
+
+
+                            <div id="PluginConfigStore.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">PluginConfigStore</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">arg_2</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">arg_3</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_4</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">arg_5</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigStore.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigStore.flush" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">flush</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigStore.flush"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigStore.flush_after_model_save" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">flush_after_model_save</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigStore.flush_after_model_save"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigStore.get" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">get</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigStore.get"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigStore.project_path" class="classattr">
+                                <div class="attr function">
+                    <div class="decorator decorator-staticmethod">@staticmethod</div>
+
+        <span class="def">def</span>
+        <span class="name">project_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigStore.project_path"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigStore.put" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">put</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigStore.put"></a>
+    
+    
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="PluginConfigStore.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="PluginConfigStore.WritePolicy">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">PluginConfigStore.WritePolicy</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigStore.WritePolicy"></a>
+    
+            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+</div>
+
+
+                            <div id="PluginConfigStore.WritePolicy.IMMEDIATE" class="classattr">
+                                <div class="attr variable">
+            <span class="name">IMMEDIATE</span><span class="annotation">: <a href="#WritePolicy">WritePolicy</a></span>        =
+<span class="default_value">PluginConfigStore$<a href="#WritePolicy.IMMEDIATE">WritePolicy.IMMEDIATE</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigStore.WritePolicy.IMMEDIATE"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigStore.WritePolicy.DEFERRED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">DEFERRED</span><span class="annotation">: <a href="#WritePolicy">WritePolicy</a></span>        =
+<span class="default_value">PluginConfigStore$<a href="#WritePolicy.DEFERRED">WritePolicy.DEFERRED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigStore.WritePolicy.DEFERRED"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="Choice">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">Choice</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#Choice"></a>
+    
+    
+
+                            <div id="Choice.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">Choice</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">key</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">options</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>, </span><span class="param"><span class="n">index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Choice.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="Choice.key" class="classattr">
+                                <div class="attr variable">
+            <span class="name">key</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Choice.key"></a>
+    
+    
+
+                            </div>
+                            <div id="Choice.label" class="classattr">
+                                <div class="attr variable">
+            <span class="name">label</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Choice.label"></a>
+    
+    
+
+                            </div>
+                            <div id="Choice.options" class="classattr">
+                                <div class="attr variable">
+            <span class="name">options</span><span class="annotation">: list[typing.Any]</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Choice.options"></a>
+    
+    
+
+                            </div>
+                            <div id="Choice.index" class="classattr">
+                                <div class="attr variable">
+            <span class="name">index</span><span class="annotation">: int | None</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Choice.index"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="ConfigScope">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">ConfigScope</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigScope"></a>
+    
+    
+
+                            <div id="ConfigScope.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">ConfigScope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">relative_path</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">permission_id</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigScope.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigScope.relative_path" class="classattr">
+                                <div class="attr variable">
+            <span class="name">relative_path</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigScope.relative_path"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigScope.permission_id" class="classattr">
+                                <div class="attr variable">
+            <span class="name">permission_id</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigScope.permission_id"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="Field">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">Field</span><wbr>(<span class="base"><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#Field"></a>
+    
+            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+</div>
+
+
+                            <div id="Field.index" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">index</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#Field.index"></a>
+    
+    
+
+                            </div>
+                            <div id="Field.key" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">key</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#Field.key"></a>
+    
+    
+
+                            </div>
+                            <div id="Field.label" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">label</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#Field.label"></a>
+    
+    
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="Field.__init__" class="function"><a href="_runtime.html#SdkObject.__init__">SdkObject</a></dd>
+                <dd id="Field.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="Option">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">Option</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#Option"></a>
+    
+    
+
+                            <div id="Option.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">Option</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Option.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="Option.value" class="classattr">
+                                <div class="attr variable">
+            <span class="name">value</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Option.value"></a>
+    
+    
+
+                            </div>
+                            <div id="Option.label" class="classattr">
+                                <div class="attr variable">
+            <span class="name">label</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Option.label"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="Text">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">Text</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#Text"></a>
+    
+    
+
+                            <div id="Text.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">Text</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">key</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">columns</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Text.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="Text.key" class="classattr">
+                                <div class="attr variable">
+            <span class="name">key</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Text.key"></a>
+    
+    
+
+                            </div>
+                            <div id="Text.label" class="classattr">
+                                <div class="attr variable">
+            <span class="name">label</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Text.label"></a>
+    
+    
+
+                            </div>
+                            <div id="Text.columns" class="classattr">
+                                <div class="attr variable">
+            <span class="name">columns</span><span class="annotation">: int</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Text.columns"></a>
+    
+    
+
+                            </div>
+                            <div id="Text.index" class="classattr">
+                                <div class="attr variable">
+            <span class="name">index</span><span class="annotation">: int | None</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Text.index"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="Toggle">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">Toggle</span><wbr>(<span class="base"><a href="_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#Toggle"></a>
+    
+    
+
+                            <div id="Toggle.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">Toggle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">key</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Toggle.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="Toggle.key" class="classattr">
+                                <div class="attr variable">
+            <span class="name">key</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Toggle.key"></a>
+    
+    
+
+                            </div>
+                            <div id="Toggle.label" class="classattr">
+                                <div class="attr variable">
+            <span class="name">label</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Toggle.label"></a>
+    
+    
+
+                            </div>
+                            <div id="Toggle.index" class="classattr">
+                                <div class="attr variable">
+            <span class="name">index</span><span class="annotation">: int | None</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#Toggle.index"></a>
+    
+    
+
+                            </div>
+                </section>
+                <section id="WritePolicy">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">WritePolicy</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#WritePolicy"></a>
+    
+            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+</div>
+
+
+                            <div id="WritePolicy.IMMEDIATE" class="classattr">
+                                <div class="attr variable">
+            <span class="name">IMMEDIATE</span><span class="annotation">: <a href="#WritePolicy">WritePolicy</a></span>        =
+<span class="default_value">PluginConfigStore$<a href="#WritePolicy.IMMEDIATE">WritePolicy.IMMEDIATE</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#WritePolicy.IMMEDIATE"></a>
+    
+    
+
+                            </div>
+                            <div id="WritePolicy.DEFERRED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">DEFERRED</span><span class="annotation">: <a href="#WritePolicy">WritePolicy</a></span>        =
+<span class="default_value">PluginConfigStore$<a href="#WritePolicy.DEFERRED">WritePolicy.DEFERRED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#WritePolicy.DEFERRED"></a>
+    
+    
+
+                            </div>
+                </section>
+    </main>
+<script>
+    function escapeHTML(html) {
+        return document.createElement('div').appendChild(document.createTextNode(html)).parentNode.innerHTML;
+    }
+
+    const originalContent = document.querySelector("main.pdoc");
+    let currentContent = originalContent;
+
+    function setContent(innerHTML) {
+        let elem;
+        if (innerHTML) {
+            elem = document.createElement("main");
+            elem.classList.add("pdoc");
+            elem.innerHTML = innerHTML;
+        } else {
+            elem = originalContent;
+        }
+        if (currentContent !== elem) {
+            currentContent.replaceWith(elem);
+            currentContent = elem;
+        }
+    }
+
+    function getSearchTerm() {
+        return (new URL(window.location)).searchParams.get("search");
+    }
+
+    const searchBox = document.querySelector(".pdoc input[type=search]");
+    searchBox.addEventListener("input", function () {
+        let url = new URL(window.location);
+        if (searchBox.value.trim()) {
+            url.hash = "";
+            url.searchParams.set("search", searchBox.value);
+        } else {
+            url.searchParams.delete("search");
+        }
+        history.replaceState("", "", url.toString());
+        onInput();
+    });
+    window.addEventListener("popstate", onInput);
+
+
+    let search, searchErr;
+
+    async function initialize() {
+        try {
+            search = await new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.type = "text/javascript";
+                script.async = true;
+                script.onload = () => resolve(window.pdocSearch);
+                script.onerror = (e) => reject(e);
+                script.src = "../search.js";
+                document.getElementsByTagName("head")[0].appendChild(script);
+            });
+        } catch (e) {
+            console.error("Cannot fetch pdoc search index");
+            searchErr = "Cannot fetch search index.";
+        }
+        onInput();
+
+        document.querySelector("nav.pdoc").addEventListener("click", e => {
+            if (e.target.hash) {
+                searchBox.value = "";
+                searchBox.dispatchEvent(new Event("input"));
+            }
+        });
+    }
+
+    function onInput() {
+        setContent((() => {
+            const term = getSearchTerm();
+            if (!term) {
+                return null
+            }
+            if (searchErr) {
+                return `<h3>Error: ${searchErr}</h3>`
+            }
+            if (!search) {
+                return "<h3>Searching...</h3>"
+            }
+
+            window.scrollTo({top: 0, left: 0, behavior: 'auto'});
+
+            const results = search(term);
+
+            let html;
+            if (results.length === 0) {
+                html = `No search results for '${escapeHTML(term)}'.`
+            } else {
+                html = `<h4>${results.length} search result${results.length > 1 ? "s" : ""} for '${escapeHTML(term)}'.</h4>`;
+            }
+            for (let result of results.slice(0, 10)) {
+                let doc = result.doc;
+                let url = `../${doc.modulename.replaceAll(".", "/")}.html`;
+                if (doc.qualname) {
+                    url += `#${doc.qualname}`;
+                }
+
+                let heading;
+                switch (result.doc.kind) {
+                    case "function":
+                        if (doc.fullname.endsWith(".__init__")) {
+                            heading = `<span class="name">${doc.fullname.replace(/\.__init__$/, "")}</span>${doc.signature}`;
+                        } else {
+                            heading = `<span class="def">${doc.funcdef}</span> <span class="name">${doc.fullname}</span>${doc.signature}`;
+                        }
+                        break;
+                    case "class":
+                        heading = `<span class="def">class</span> <span class="name">${doc.fullname}</span>`;
+                        if (doc.bases)
+                            heading += `<wbr>(<span class="base">${doc.bases}</span>)`;
+                        heading += `:`;
+                        break;
+                    case "variable":
+                        heading = `<span class="name">${doc.fullname}</span>`;
+                        if (doc.annotation)
+                            heading += `<span class="annotation">${doc.annotation}</span>`;
+                        if (doc.default_value)
+                            heading += `<span class="default_value"> = ${doc.default_value}</span>`;
+                        break;
+                    default:
+                        heading = `<span class="name">${doc.fullname}</span>`;
+                        break;
+                }
+                html += `
+                        <section class="search-result">
+                        <a href="${url}" class="attr ${doc.kind}">${heading}</a>
+                        <div class="docstring">${doc.doc}</div>
+                        </section>
+                    `;
+
+            }
+            return html;
+        })());
+    }
+
+    if (getSearchTerm()) {
+        initialize();
+        searchBox.value = getSearchTerm();
+        onInput();
+    } else {
+        searchBox.addEventListener("focus", initialize, {once: true});
+    }
+
+    searchBox.addEventListener("keydown", e => {
+        if (["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) {
+            let focused = currentContent.querySelector(".search-result.focused");
+            if (!focused) {
+                currentContent.querySelector(".search-result").classList.add("focused");
+            } else if (
+                e.key === "ArrowDown"
+                && focused.nextElementSibling
+                && focused.nextElementSibling.classList.contains("search-result")
+            ) {
+                focused.classList.remove("focused");
+                focused.nextElementSibling.classList.add("focused");
+                focused.nextElementSibling.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest",
+                    inline: "nearest"
+                });
+            } else if (
+                e.key === "ArrowUp"
+                && focused.previousElementSibling
+                && focused.previousElementSibling.classList.contains("search-result")
+            ) {
+                focused.classList.remove("focused");
+                focused.previousElementSibling.classList.add("focused");
+                focused.previousElementSibling.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest",
+                    inline: "nearest"
+                });
+            } else if (
+                e.key === "Enter"
+            ) {
+                focused.querySelector("a").click();
+            }
+        }
+    });
+</script></body>
+</html>

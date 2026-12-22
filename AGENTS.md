@@ -7,3 +7,17 @@
 - Before changing Next.js routing or APIs, read the matching document in `node_modules/next/dist/docs/`.
 - When starting a local preview server, expose it via a public tunnel and share that URL.
 - The owner authorizes standing automated SDK Javadoc publication for each newly published Stable release (`sdk-publication.json`). Never weaken SDK review, approval, or exception guards for visual updates.
+
+## Local Verification
+
+Run these checks locally before pushing so agent runs match `.github/workflows/ci.yml`:
+
+- Brand tests, docs tests, lint, and typecheck (`release:check` includes `test:brand`):
+  ```bash
+  npm run test:brand
+  npm run release:check
+  ```
+- Production Next.js build:
+  ```bash
+  npm run build
+  ```
