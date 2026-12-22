@@ -1,10 +1,10 @@
 name: Verify explicit QQ action
 on:
   pull_request:
-    paths: ['brand/qq*', '.github/workflows/verify-qq-explicit.yml']
+    paths: ['brand/qq*', 'brand/static-header.mjs', 'tests/sdk-style.test.mjs', '.github/workflows/verify-qq-explicit.yml']
   push:
     branches: [main]
-    paths: ['brand/qq*', '.github/workflows/verify-qq-explicit.yml']
+    paths: ['brand/qq*', 'brand/static-header.mjs', 'tests/sdk-style.test.mjs', '.github/workflows/verify-qq-explicit.yml']
 permissions:
   contents: read
 jobs:
@@ -16,4 +16,4 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '22'
-      - run: node --test brand/qq-explicit.test.mjs
+      - run: node --test brand/qq-explicit.test.mjs tests/sdk-style.test.mjs
