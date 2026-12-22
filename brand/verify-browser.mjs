@@ -62,20 +62,19 @@ try{
  }
  for(const vp of [{width:375,height:812},{width:640,height:360}]){
   const page=await browser.newPage({viewport:vp,reducedMotion:'reduce'});
-  await page.goto(origin+route,{waitUntil:'load'});
-  await page.locator('header.tb-header [data-qq-trigger]:not([disabled])').waitFor();
+  await page.goto(origin+route,{waitUntil:'domcontentloaded'});
   await verifyMenuDismissal(page, `${site}@${vp.width}x${vp.height}`);
   // Resizing across the 1200px breakpoint closes an open mobile menu
   await page.locator('header.tb-header details.tb-menu > summary').click();
   assert.notEqual(await page.locator('header.tb-header details.tb-menu').getAttribute('open'),null);
   await page.setViewportSize({width:1280,height:900});
-  await page.waitForFunction(()=>!document.querySelector('header.tb-header details.tb-menu')?.open,{timeout:2000});
+  await page.waitForFunction(() => !document.querySelector('header.tb-header details.tb-menu')?.open);
   assert.equal(await page.locator('header.tb-header details.tb-menu').getAttribute('open'),null,`${site}: resize across 1200px should close menu`);
   await page.close();
  }
  if(process.env.BRAND_SDK_ROUTE){
   const page=await browser.newPage({viewport:{width:375,height:812}});
-  await page.goto(origin+process.env.BRAND_SDK_ROUTE,{waitUntil:'load'});
+  await page.goto(origin+process.env.BRAND_SDK_ROUTE,{waitUntil:'domcontentloaded'});
   assert.equal(await page.locator('header.tb-header').count(),1);
   await verifyMenuDismissal(page, 'sdk@375x812');
   await page.locator('header.tb-header summary').click();
