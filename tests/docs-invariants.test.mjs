@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -353,4 +353,33 @@ test("checkInstallerContractDocs flags omitted launcher flags, GraalVM wizard cl
       ),
     );
   });
+});
+
+test("docs do not reference removed Python symbols or nonexistent Gradle commands", () => {
+  const contentRoot = path.join(REPO_ROOT, "content", "docs");
+  const forbiddenReferences = ["SharedShmArray", "./gradlew focusedTest", ":plugins:hello"];
+  const mdxFiles = [];
+  const visit = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        visit(fullPath);
+      } else if (entry.name.endsWith(".mdx")) {
+        mdxFiles.push(fullPath);
+      }
+    }
+  };
+  visit(contentRoot);
+
+  const violations = [];
+  for (const filePath of mdxFiles) {
+    const content = readFileSync(filePath, "utf8");
+    const relPath = path.relative(contentRoot, filePath).replaceAll("\\", "/");
+    for (const forbidden of forbiddenReferences) {
+      if (content.includes(forbidden)) {
+        violations.push(`${relPath} contains forbidden reference "${forbidden}"`);
+      }
+    }
+  }
+  assert.deepEqual(violations, []);
 });

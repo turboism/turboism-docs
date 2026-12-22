@@ -104,7 +104,7 @@ Get-FileHash ".\TurboismInstaller-<version>.exe" -Algorithm SHA256
 2. 해제하지 않았다면 Windows 설치 프로그램이 Cubism 공식 BAT 통합을 적용합니다. 해시 검증 백업을 기록하며, 이후 사용자가 해당 파일을 편집하면 충돌로 처리되고 재시도를 위해 상태가 보존됩니다. ZIP 수동 설치에서는 활성화되지 않습니다.
 3. Turboism 바로 가기, BAT 통합이 적용된 경우 기존 Cubism 바로 가기, 또는 선택한 Cubism 루트의 관리형 런처(Windows의 경우 `launch-cubism-turboism.bat`)로 실행하세요.
 4. Turboism이 정상적으로 시작되고 Turboism home에 진단 로그가 기록되는지 확인하세요.
-5. Cubism 실행 후 상단 **Turboism** 메뉴에서 **플러그인 마켓…**, **플러그인 관리…**, **플러그인 설정…**, **업데이트 확인** 등의 기능을 사용할 수 있습니다.
+5. Cubism 실행 후 상단 **Turboism** 메뉴에서 **플러그인 마켓…**, **플러그인 관리…**, **플러그인 설정…**, **업데이트 확인**(검증된 인앱 프레임워크 업데이트용 `FrameworkUpdatesWindow` 열기) 등의 기능을 사용할 수 있습니다.
 
 ## 관리형 런처 CLI 매개변수
 
@@ -134,5 +134,5 @@ Windows에서 `launch-cubism-turboism.ps1`을 직접 실행(또는 `launch-cubis
 
 - 설치 패키지는 코드 서명되거나 공증되지 않았습니다.
 - macOS의 Cubism 호스트 지원은 검증되지 않았으며 macOS 런처는 제공되지 않습니다.
-- 프레임워크 설치 프로그램 자체의 자동 업데이트는 없습니다. Turboism은 업데이트를 확인하고 알림을 제공하지만, 프레임워크 업데이트는 최신 설치 프로그램을 실행하거나 최신 ZIP 압축을 풀어야 합니다.
+- 프레임워크 업데이트는 사용자 확인 없이 조용히 실행되지 않습니다. `FrameworkUpdatesWindow`에서 검증된 인앱 업데이트를 시작하거나(Cubism 종료 후 분리된 도우미가 적용), 오프라인 또는 대체 업그레이드 경로로 최신 `.exe` 설치 프로그램이나 포터블 `.zip`을 사용하세요.
 - 기능 가용성은 기능 및 버전별로 다릅니다.

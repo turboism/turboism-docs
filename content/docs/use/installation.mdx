@@ -104,7 +104,7 @@ Compare the result with the published value. A SHA-256 checksum proves file inte
 2. The Windows installer applies official Cubism BAT integration unless you unchecked it. It records a hash-guarded backup; later user edits to those files become conflicts and preserve state for retry. ZIP manual installs do not enable it.
 3. Start Cubism through a Turboism shortcut, an existing Cubism shortcut when BAT integration is applied, or the managed launcher for your Cubism root (`launch-cubism-turboism.bat` on Windows).
 4. Confirm that Turboism starts and writes diagnostics in the Turboism home.
-5. In Cubism, use the top **Turboism** menu to access the **Plugin Market…**, **Manage Plugins…**, **Plugin Settings…**, **Check for Updates**, and other features.
+5. In Cubism, use the top **Turboism** menu to access the **Plugin Market…**, **Manage Plugins…**, **Plugin Settings…**, **Check for updates** (which opens `FrameworkUpdatesWindow` for verified in-app framework updates), and other features.
 
 ## Managed launcher CLI parameters
 
@@ -134,5 +134,5 @@ When running `launch-cubism-turboism.ps1` directly (or via `launch-cubism-turboi
 
 - Installer packages are not signed or notarized.
 - macOS Cubism host support is not verified, and no macOS launcher is installed.
-- There is no automatic framework installer update: Turboism checks for updates, but framework updates require running a newer installer or extracting a newer ZIP.
+- Framework updates are never executed silently without user confirmation: initiate verified in-app updates in `FrameworkUpdatesWindow` (applied by the detached helper after Cubism exits), or use a newer `.exe` installer or portable `.zip` as an offline or fallback upgrade path.
 - Feature readiness remains capability- and version-specific.

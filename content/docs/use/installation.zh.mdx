@@ -104,7 +104,7 @@ Get-FileHash ".\TurboismInstaller-<version>.exe" -Algorithm SHA256
 2. 除非你取消勾选，Windows 安装器会应用 Cubism 官方 BAT 集成。它会记录一份带哈希保护的备份；之后用户对这些文件的编辑会变成冲突，并保留状态以便重试。ZIP 手动安装不会启用该集成。
 3. 通过 Turboism 快捷方式、已应用 BAT 集成时的现有 Cubism 快捷方式，或所选 Cubism 根目录的托管启动器（Windows 上为 `launch-cubism-turboism.bat`）启动 Cubism。
 4. 确认 Turboism 正常启动，并在 Turboism home 中写入诊断日志。
-5. 在 Cubism 界面中，通过顶部 **Turboism** 菜单访问**插件市场…**、**管理插件…**、**插件设置…**、**检查更新**等功能。
+5. 在 Cubism 界面中，通过顶部 **Turboism** 菜单访问**插件市场…**、**管理插件…**、**插件设置…**、**检查更新**（打开 `FrameworkUpdatesWindow` 以执行经校验的应用内框架更新）等功能。
 
 ## 托管启动器 CLI 参数
 
@@ -134,5 +134,5 @@ Get-FileHash ".\TurboismInstaller-<version>.exe" -Algorithm SHA256
 
 - 安装包目前未签名或公证。
 - macOS 的 Cubism 宿主支持尚未验证，未安装 macOS 启动器。
-- 框架安装器本身不会自动更新：Turboism 会提示新版本，但更新框架需要运行新版安装器或解压新版 ZIP。
+- 框架更新绝不会在未经用户确认的情况下静默执行：请在 `FrameworkUpdatesWindow` 中发起经校验的应用内更新（由独立辅助进程在 Cubism 退出后应用），或使用新版 `.exe` 安装器或便携式 `.zip` 作为离线或回退升级路径。
 - 具体功能就绪情况仍取决于具体能力与 Cubism Editor 版本。

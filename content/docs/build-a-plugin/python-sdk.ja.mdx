@@ -101,7 +101,7 @@ class AngleToolsPlugin:
     def enable(self):
         def bump(_action_context):
             model = self.ctx.cubism().model().active()
-            parameter = model.parameters().find(ParameterId("ParamAngleX"))
+            parameter = model.parameters().find_by_id(ParameterId("ParamAngleX"))
             if parameter is not None:
                 parameter.set_value(parameter.get_value() + 5.0)
 
@@ -198,6 +198,7 @@ scripts/
   "entry": "main.py",
   "permissions": [
     "turboism.cubism.model.read",
+    "turboism.cubism.model.write",
     "turboism.cubism.parameter.read"
   ]
 }
@@ -212,7 +213,7 @@ args = args
 
 angle = float(args.get("angle", "15"))
 model = ctx.cubism().model().active()
-parameter = model.parameters().find(ParameterId("ParamAngleX"))
+parameter = model.parameters().find_by_id(ParameterId("ParamAngleX"))
 if parameter is not None:
     with authoring_transaction("Set angle from script"):
         parameter.set_value(angle)
@@ -231,7 +232,7 @@ if parameter is not None:
 - `@subscribe_event(event_type)` と `register_event_subscribers(ctx, target)` — Python コールバックを型付き SDK イベントへ購読します。返された登録は破棄時に閉じます。
 - `active_context()` — 現在のプラグインまたはスクリプト実行スレッドにバインドされた `PluginContext` を返します。
 - `script_args()` — `ScriptRunRequest` で渡された不変の引数辞書を返します。
-- `SharedArrayView` と `SharedShmArray` — 大規模数値 API が返す共有メモリビュー。
+- `SharedArrayView` — 大規模数値 API が返す共有メモリビュー。
 
 ## 実行境界
 
