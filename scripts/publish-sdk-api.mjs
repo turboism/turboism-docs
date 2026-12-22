@@ -9,6 +9,113 @@ const pythonTargetFile = join(root, "build", "python-sdk-publication-target.json
 
 const STABLE_TAG_PATTERN = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const PRERELEASE_TAG_PATTERN = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*$/;
+const NIGHTLY_TAG_PATTERN = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-0\.nightly\.\d+$/;
+const PYTHON_APPROVAL_SCOPES = new Set(["pinned-prerelease-or-stable", "latest-prerelease-or-stable"]);
+
+function parseSemver(version) {
+  if (typeof version !== "string") {
+    throw new Error(`Invalid semantic version: ${String(version)}`);
+  }
+  const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/.exec(version);
+  if (!match) {
+    throw new Error(`Invalid semantic version: ${version}`);
+  }
+  const core = [BigInt(match[1]), BigInt(match[2]), BigInt(match[3])];
+  const prerelease = match[4] ? match[4].split(".") : [];
+  for (const id of prerelease) {
+    if (/^0\d+$/.test(id)) {
+      throw new Error(`Invalid numeric prerelease identifier with leading zero: ${version}`);
+    }
+  }
+  return { core, prerelease };
+}
+
+/** Compares two SemVer 2.0.0 version strings (without leading 'v'). */
+export function compareReleaseVersions(leftVersion, rightVersion) {
+  const left = parseSemver(leftVersion);
+  const right = parseSemver(rightVersion);
+  for (let index = 0; index < 3; index++) {
+    if (left.core[index] !== right.core[index]) {
+      return left.core[index] > right.core[index] ? 1 : -1;
+    }
+  }
+  if (left.prerelease.length === 0 && right.prerelease.length === 0) return 0;
+  if (left.prerelease.length === 0) return 1;
+  if (right.prerelease.length === 0) return -1;
+  const maxLen = Math.max(left.prerelease.length, right.prerelease.length);
+  for (let index = 0; index < maxLen; index++) {
+    if (index >= left.prerelease.length) return -1;
+    if (index >= right.prerelease.length) return 1;
+    const a = left.prerelease[index];
+    const b = right.prerelease[index];
+    if (a === b) continue;
+    const aNum = /^\d+$/.test(a);
+    const bNum = /^\d+$/.test(b);
+    if (aNum && bNum) {
+      return BigInt(a) > BigInt(b) ? 1 : -1;
+    }
+    if (aNum !== bNum) {
+      return aNum ? -1 : 1;
+    }
+    return a > b ? 1 : -1;
+  }
+  return 0;
+}
+
+function validatePythonPolicy(policy) {
+  const pythonPolicy = policy?.python;
+  if (
+    !pythonPolicy ||
+    pythonPolicy.repository !== "turboism/Turboism" ||
+    !["beta", "stable"].includes(pythonPolicy.channel) ||
+    !PYTHON_APPROVAL_SCOPES.has(pythonPolicy.approvalScope)
+  ) {
+    throw new Error("Python SDK publication requires an explicit Turboism python channel policy.");
+  }
+  if (pythonPolicy.approvedPublicSurface !== true) {
+    throw new Error("Python SDK publication requires explicit approvedPublicSurface approval.");
+  }
+  return pythonPolicy;
+}
+
+function isEligiblePythonRelease(pythonPolicy, release) {
+  if (!release || release.draft !== false) return false;
+  const tag = release.tag_name ?? "";
+  const isStableRelease = release.prerelease === false && STABLE_TAG_PATTERN.test(tag);
+  if (isStableRelease) return true;
+  if (pythonPolicy.channel !== "beta" || release.prerelease !== true) return false;
+  if (!PRERELEASE_TAG_PATTERN.test(tag) || NIGHTLY_TAG_PATTERN.test(tag)) return false;
+  if (pythonPolicy.approvalScope === "latest-prerelease-or-stable") {
+    return true;
+  }
+  return (
+    typeof pythonPolicy.pinnedTag === "string" &&
+    PRERELEASE_TAG_PATTERN.test(pythonPolicy.pinnedTag) &&
+    tag === pythonPolicy.pinnedTag
+  );
+}
+
+/**
+ * Selects the highest semantic-version published release eligible under the Python SDK policy.
+ * Excludes drafts, nightly tags, and malformed tags.
+ */
+export function selectLatestPythonRelease(policy, releases) {
+  const pythonPolicy = validatePythonPolicy(policy);
+  if (!Array.isArray(releases)) {
+    throw new Error("Expected an array of GitHub releases when resolving the latest Python SDK release.");
+  }
+  let best = null;
+  for (const candidate of releases) {
+    if (!isEligiblePythonRelease(pythonPolicy, candidate)) continue;
+    if (best === null || compareReleaseVersions(candidate.tag_name.slice(1), best.tag_name.slice(1)) > 0) {
+      best = candidate;
+    }
+  }
+  if (best === null) {
+    throw new Error("No eligible published release found for the Python SDK documentation policy.");
+  }
+  return best;
+}
 
 /** Standing approval covers published Stable releases, never a moving branch. */
 export function publicationTarget(policy, release, sourceRevision) {
@@ -52,38 +159,22 @@ export function needsPublication(target, published) {
 
 /**
  * Validates Python SDK publication target against an explicit Python channel policy.
- * Allows either a published Stable release or an explicitly pinned Beta prerelease,
+ * Allows a published Stable release or an eligible Beta prerelease (either pinned or latest),
  * keeping this approval separate from the Stable-only Java Javadoc gate.
  */
 export function pythonPublicationTarget(policy, release, sourceRevision) {
-  const pythonPolicy = policy?.python;
-  if (
-    !pythonPolicy ||
-    pythonPolicy.repository !== "turboism/Turboism" ||
-    !["beta", "stable"].includes(pythonPolicy.channel) ||
-    pythonPolicy.approvalScope !== "pinned-prerelease-or-stable"
-  ) {
-    throw new Error("Python SDK publication requires an explicit Turboism python channel policy.");
-  }
-  if (pythonPolicy.approvedPublicSurface !== true) {
-    throw new Error("Python SDK publication requires explicit approvedPublicSurface approval.");
-  }
+  const pythonPolicy = validatePythonPolicy(policy);
   if (release.draft !== false) {
     throw new Error("Python SDK documentation requires a non-draft published release.");
   }
   const tag = release.tag_name ?? "";
   const isStableRelease = release.prerelease === false && STABLE_TAG_PATTERN.test(tag);
-  const isPinnedPrerelease =
-    pythonPolicy.channel === "beta" &&
-    typeof pythonPolicy.pinnedTag === "string" &&
-    PRERELEASE_TAG_PATTERN.test(pythonPolicy.pinnedTag) &&
-    release.prerelease === true &&
-    tag === pythonPolicy.pinnedTag;
-
-  if (!isStableRelease && !isPinnedPrerelease) {
-    throw new Error(
-      "Python SDK documentation requires a published stable release or the explicitly pinned beta prerelease.",
-    );
+  if (!isEligiblePythonRelease(pythonPolicy, release)) {
+    const detail =
+      pythonPolicy.approvalScope === "latest-prerelease-or-stable"
+        ? "Python SDK documentation requires a published stable release or non-nightly beta prerelease."
+        : "Python SDK documentation requires a published stable release or the explicitly pinned beta prerelease.";
+    throw new Error(detail);
   }
   if (!/^[a-f0-9]{40}$/.test(sourceRevision)) {
     throw new Error("The release tag must resolve to a full source commit SHA.");
@@ -98,7 +189,7 @@ export function pythonPublicationTarget(policy, release, sourceRevision) {
   };
 }
 
-/** Determines whether the Python SDK publication target differs from the published output. */
+/** Determines whether the Python SDK publication target advances the published output. */
 export function needsPythonPublication(target, published) {
   if (published === null) return true;
   if (
@@ -110,7 +201,11 @@ export function needsPythonPublication(target, published) {
   ) {
     throw new Error("Invalid production Python SDK publication identity.");
   }
-  if (target.tag === published.tag) {
+  const ordering = compareReleaseVersions(target.version, published.version);
+  if (ordering < 0) {
+    throw new Error("Refusing to downgrade the published Python SDK reference.");
+  }
+  if (ordering === 0) {
     if (target.sourceRevision !== published.sourceRevision) {
       throw new Error("Published Python SDK tag moved to a different source commit.");
     }
@@ -183,12 +278,18 @@ function syncTarget(sourceArgument) {
 
 function resolvePythonTarget() {
   const policy = JSON.parse(readFileSync(join(root, "sdk-publication.json"), "utf8"));
-  const pythonPolicy = policy.python;
-  const endpoint =
-    pythonPolicy?.channel === "beta" && pythonPolicy.pinnedTag
-      ? `repos/turboism/Turboism/releases/tags/${encodeURIComponent(pythonPolicy.pinnedTag)}`
-      : "repos/turboism/Turboism/releases/latest";
-  const release = github(endpoint);
+  const pythonPolicy = validatePythonPolicy(policy);
+  let release;
+  if (pythonPolicy.approvalScope === "latest-prerelease-or-stable") {
+    const releases = github("repos/turboism/Turboism/releases?per_page=100");
+    release = selectLatestPythonRelease(policy, releases);
+  } else {
+    const endpoint =
+      pythonPolicy.channel === "beta" && pythonPolicy.pinnedTag
+        ? `repos/turboism/Turboism/releases/tags/${encodeURIComponent(pythonPolicy.pinnedTag)}`
+        : "repos/turboism/Turboism/releases/latest";
+    release = github(endpoint);
+  }
   const commit = github(`repos/turboism/Turboism/commits/${encodeURIComponent(release.tag_name)}`);
   const target = pythonPublicationTarget(policy, release, commit.sha);
   mkdirSync(dirname(pythonTargetFile), { recursive: true });

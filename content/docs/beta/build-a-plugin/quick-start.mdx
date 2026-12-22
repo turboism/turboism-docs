@@ -3,7 +3,7 @@ title: Developer Quick Start
 description: Build a minimal Java 17 Turboism plugin against the public SDK.
 ---
 
-Turboism provides an official standalone project template and scaffolding tools. You can create a new standalone repository from the template and run an automated setup script to fetch the matching SDK and annotation processor. This page covers Java plugins; for Python plugins and editor setup for both runtimes, see [Python SDK & Plugins](./python-sdk) and [Local Development and Code Completion](./local-development).
+Turboism provides official standalone project templates and scaffolding tools for both Java and Python plugins. For Java, you can create a new repository from the template and run an automated setup script to fetch the matching SDK and annotation processor. For Python plugins, use the starter template under `templates/python-plugin-template/` in [`turboism/Turboism`](https://github.com/turboism/Turboism/tree/main/templates/python-plugin-template) (with `scripts/setup.sh`, `scripts/setup.ps1`, and `scripts/build.py`) to install the standalone `turboism_sdk` wheel and package vendored dependencies; see [Python SDK & Plugins](./python-sdk) and [Local Development and Code Completion](./local-development).
 
 
 The setup script resolves the stable channel by default. For Stable 0.70.16, it downloads `turboism-sdk-0.70.16.jar` and `turboism-event-processor-0.70.16.jar`. Check `gradle.properties` (`turboismSdkVersion`) and the downloaded filenames to confirm the SDK version you compile against. Use `--channel beta` or `--version <version>` only when you deliberately target another release.

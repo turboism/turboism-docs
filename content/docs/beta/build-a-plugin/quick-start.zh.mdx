@@ -3,7 +3,7 @@ title: 开发者快速入门
 description: 基于公共 SDK 构建一个最小的 Java 17 Turboism 插件。
 ---
 
-Turboism 提供官方独立项目模板与脚手架工具。你可以直接从模板创建独立仓库，通过自动设置脚本拉取匹配的 SDK 与注解处理器进行开发。本页介绍 Java 插件；Python 插件以及两种运行时的编辑器配置请参见 [Python SDK 与插件](./python-sdk) 和[本地开发与代码补全](./local-development)。
+Turboism 为 Java 和 Python 插件均提供官方独立项目模板与脚手架工具。对于 Java，你可以直接从模板创建独立仓库，通过自动设置脚本拉取匹配的 SDK 与注解处理器；对于 Python 插件，请使用 [`turboism/Turboism`](https://github.com/turboism/Turboism/tree/main/templates/python-plugin-template) 中 `templates/python-plugin-template/` 下的起步模板（包含 `scripts/setup.sh`、`scripts/setup.ps1` 和 `scripts/build.py`）安装独立的 `turboism_sdk` wheel 并打包 vendor 依赖，详见 [Python SDK 与插件](./python-sdk) 和[本地开发与代码补全](./local-development)。
 
 
 设置脚本默认解析 stable 渠道。对于 Stable 0.70.16，它会下载 `turboism-sdk-0.70.16.jar` 和 `turboism-event-processor-0.70.16.jar`。请核对 `gradle.properties`（`turboismSdkVersion`）和下载的文件名，确认实际编译所用的 SDK 版本。仅在有意针对其他发行版时才使用 `--channel beta` 或 `--version <version>`。

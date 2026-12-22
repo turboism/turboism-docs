@@ -32,26 +32,28 @@ On Windows, run `.\scripts\setup.ps1 -Channel stable` for the first command.
 
 ## Python plugins: code completion
 
-Python plugins require Turboism 0.70.17 Beta or later and a Python 3.10+ interpreter. The runtime embeds the generated `turboism` package for execution, but an external editor needs the generated package and `.pyi` stubs on its analysis path.
+Python plugins require Turboism 0.70.17 Beta or later and a Python 3.10+ interpreter. The runtime embeds the generated `turboism` package for execution, and each GitHub Release also publishes a standalone pure-Python wheel (`turboism_sdk-<pep440_version>-py3-none-any.whl` with a `.sha256` checksum) so you can enable editor completion without cloning the Turboism source repository.
 
-- Generate the Python SDK distribution from a Turboism source checkout. The generator writes the `turboism` package, `.pyi` stubs, and the `py.typed` marker under `build/python-sdk-dist/`.
-- Create a virtual environment for the plugin project and install the generated distribution from its local path. An editable install exposes the package and stubs to your editor and keeps imports pointing at the generated files.
-- Select that virtual environment as the editor interpreter in VS Code (Python/Pylance), PyCharm, or another Python language server. The `py.typed` marker and adjacent `.pyi` files provide completion for `turboism`, `turboism.cubism`, records, enums, and exceptions.
-- If your editor uses explicit analysis paths instead of an installed environment, add `build/python-sdk-dist/src` to its extra paths.
-- To run local plugins with the same environment, point Turboism at the virtual environment Python with `-Dturboism.python.executable=<path>` or `TURBOISM_PYTHON_EXECUTABLE`. On Windows the executable is `.venv\Scripts\python.exe`; on Linux and macOS it is `.venv/bin/python`. Install optional dependencies such as `numpy` into the interpreter that runs the plugin when your code imports them.
-- For an in-tree Python plugin or script, place it under `<turboism.home>/plugins/<plugin-dir>/` or `<turboism.home>/scripts/<script-dir>/`. Python source files do not need a Gradle sync; point the editor at the plugin folder and the virtual environment.
+- Copy the official Python plugin starter template (`templates/python-plugin-template/` in [`turboism/Turboism`](https://github.com/turboism/Turboism/tree/main/templates/python-plugin-template)) and run `./scripts/setup.sh --channel beta` (or `.\scripts\setup.ps1 -Channel beta` on Windows PowerShell). The setup script creates `.venv`, downloads the matching `turboism_sdk` wheel from GitHub Releases, verifies its SHA-256 digest, and installs it into `.venv`.
+- Select `.venv/bin/python` (Linux/macOS) or `.venv\Scripts\python.exe` (Windows) as the editor interpreter in VS Code (Python/Pylance), PyCharm, or another Python language server. The `py.typed` marker and adjacent `.pyi` stubs provide completion for `turboism`, `turboism.cubism`, records, enums, and exceptions.
+- To develop against local SDK changes from a Turboism source checkout, run `./gradlew :runtime:generatePythonSdkBindings` (which writes `build/python-sdk-dist/` and `build/python-sdk-dist/dist/turboism_sdk-<pep440_version>-py3-none-any.whl`) and install it into `.venv` with `./scripts/setup.sh --wheel /path/to/turboism_sdk-*.whl` or `python -m pip install -e /path/to/Turboism/build/python-sdk-dist`.
+- If your plugin needs third-party Python packages, declare them in `requirements.txt`, vendor them into `vendor/` at build time (`python scripts/build.py`), and set `"python": { "vendorDir": "vendor" }` in `plugin.json`. Plugins with `vendorDir` run in a dedicated companion CPython worker isolated from other plugins, while plugin installation inside Cubism remains 100% offline.
+- To run local plugins with a custom interpreter, point Turboism at it with `-Dturboism.python.executable=<path>` or `TURBOISM_PYTHON_EXECUTABLE`.
+- For an in-tree Python plugin or script, place it under `<turboism.home>/plugins/<plugin-dir>/` or `<turboism.home>/scripts/<script-dir>/`. Python source files do not need a Gradle sync; point the editor at the plugin folder and `.venv`.
 
 ```bash
-# From a Turboism source checkout
-./gradlew :runtime:generatePythonSdkBindings
+# Recommended: fetch the released standalone wheel into .venv
+./scripts/setup.sh --channel beta
 
-# From your Python plugin project
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e /path/to/Turboism/build/python-sdk-dist
+# Optional: build and install a local wheel from a Turboism source checkout
+./gradlew :runtime:generatePythonSdkBindings
+./scripts/setup.sh --wheel /path/to/Turboism/build/python-sdk-dist/dist/turboism_sdk-*.whl
+
+# Package plugin (and vendor requirements.txt into vendor/ if present)
+.venv/bin/python scripts/build.py
 ```
 
-On Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1`.
+On Windows PowerShell, run `.\scripts\setup.ps1 -Channel beta` and `.\.venv\Scripts\python.exe scripts\build.py`.
 
 ## Java plugins: build, install, and debug
 
