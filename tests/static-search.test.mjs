@@ -56,12 +56,13 @@ test("search API routes and RootProvider are configured for static per-locale se
 
 test("mobile SidebarTrigger has a non-empty localized aria-label for every locale", () => {
   const slugPage = readRepoFile("app/[lang]/[...slug]/page.tsx");
-  assert.match(slugPage, /<SidebarTrigger[\s\S]*?aria-label=\{sidebarTriggerLabel\[lang\]\}/);
+  const layoutShared = readRepoFile("lib/layout.shared.tsx");
+  assert.match(slugPage, /<SidebarTrigger[\s\S]*?aria-label=\{sidebarTriggerLabels\[lang\]\}/);
   for (const locale of LOCALES) {
     assert.match(
-      slugPage,
+      layoutShared,
       new RegExp(`${locale}:\\s*"[^"]+"`),
-      `Expected non-empty sidebarTriggerLabel entry for locale ${locale}`,
+      `Expected non-empty sidebarTriggerLabels entry for locale ${locale}`,
     );
   }
 });

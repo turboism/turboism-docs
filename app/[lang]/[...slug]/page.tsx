@@ -7,14 +7,8 @@ import { SidebarTrigger } from "fumadocs-ui/layouts/docs/slots/sidebar";
 import { PanelLeft } from "lucide-react";
 import { getMDXComponents } from "@/components/mdx";
 import { source } from "@/lib/source";
-import { isLanguage, type Language } from "@/lib/i18n";
-
-const sidebarTriggerLabel: Record<Language, string> = {
-  en: "Open documentation sidebar",
-  zh: "打开文档侧边栏",
-  ja: "ドキュメントサイドバーを開く",
-  ko: "문서 사이드바 열기",
-};
+import { isLanguage } from "@/lib/i18n";
+import { sidebarTriggerLabels } from "@/lib/layout.shared";
 
 export function generateStaticParams() {
   return source.generateParams().filter((params) => params.slug?.length);
@@ -68,7 +62,7 @@ export default async function DocumentationPage({
       tableOfContent={{ container: { className: "border-s border-slate-200/60 bg-white/50 backdrop-blur-md" } }}
     >
       <SidebarTrigger
-        aria-label={sidebarTriggerLabel[lang]}
+        aria-label={sidebarTriggerLabels[lang]}
         className="flex size-11 items-center justify-center self-start rounded-lg border border-slate-200/70 bg-white/70 text-slate-600 shadow-sm backdrop-blur-md transition-colors hover:bg-white/90 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 md:hidden"
       >
         <PanelLeft className="size-5" aria-hidden="true" />
