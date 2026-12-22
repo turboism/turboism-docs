@@ -996,7 +996,7 @@ export function CompatibilityCapabilityTable({
               {data.minorLines.map((line) => (
                 <th key={line.line} scope="col">
                   <code>{line.line}</code>{" "}
-                  <span className="font-normal text-slate-500 text-xs">
+                  <span className="font-normal text-[var(--tb-muted-on-soft)] text-xs">
                     ({line.range})
                   </span>
                 </th>
