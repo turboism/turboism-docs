@@ -90,3 +90,21 @@ test('SDK styling injects a visible skip link, normalizes Javadoc landmarks, and
   assert.equal(readFileSync(redirectFile, 'utf8'), firstRedirect);
  } finally {rmSync(fixture,{recursive:true,force:true});}
 });
+test('SDK styling includes QQ trigger after Discord and attaches QQ behavior in turboism-nav.js', () => {
+ const fixture = mkdtempSync(path.join(tmpdir(), 'turboism-sdk-qq-'));
+ try {
+  const file = path.join(fixture, 'index.html');
+  writeFileSync(file, '<html><head><title>SDK</title></head><body><div class="flex-box"><main>API</main></div></body></html>');
+  const run = () => spawnSync(process.execPath, [script, fixture], {cwd:site,encoding:'utf8'});
+  assert.equal(run().status, 0);
+  const styled = readFileSync(file, 'utf8');
+  const socials = styled.match(/<div class="tb-socials">[\s\S]*?<\/div>/)?.[0] ?? '';
+  assert.match(socials, /<a\b[^>]*title="Discord"[^>]*>[\s\S]*?<\/a><span\b[^>]*data-tb-qq\b[^>]*>[\s\S]*?data-qq-trigger/);
+  assert.equal((styled.match(/data-tb-qq/g) || []).length, 1);
+  assert.equal((styled.match(/data-qq-trigger/g) || []).length, 1);
+  const navScript = readFileSync(path.join(fixture, 'turboism-nav.js'), 'utf8');
+  assert.ok(navScript.includes('attachQQ'), 'turboism-nav.js must include attachQQ');
+  assert.equal(run().status, 0);
+  assert.equal(readFileSync(file, 'utf8'), styled);
+ } finally {rmSync(fixture,{recursive:true,force:true});}
+});
