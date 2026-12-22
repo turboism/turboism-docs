@@ -80,8 +80,8 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 ## 更新チェッカー
 
-- Turboism はデプロイ済みの release API に対して stable 更新を確認します。比較には、インストール済みパッケージに埋め込まれた正規の build number を使用します。
-- 利用可能な更新は、描画領域上のネイティブ Cubism hint として提示されます。クリックすると固定のファーストパーティダウンロードページが開きます。インストーラーが自動でダウンロードまたは実行されることはありません。
+- Turboism は選択されたチャンネルの release API（`https://api.turboism.dev/v1/releases/<channel>.json`）に対してフレームワーク更新を確認します。ユーザーは **設定 → 起動 → 更新チャンネル** で `stable` と `beta` を切り替えられます。フレームワーク更新が `DOWNLOADING` または `APPLY_PENDING` の間はチャンネル切り替えがブロックされます。比較には、インストール済みパッケージに埋め込まれた正規の build number を使用します。
+- 利用可能な更新は、描画領域上のネイティブ Cubism hint として提示されます。ヒントをクリックするか **Turboism → 更新を確認** を選択すると `FrameworkUpdatesWindow` が開き、ユーザーは検証済みアプリ内フレームワーク更新（`IDLE` → `DOWNLOADING` → `STAGED` → `APPLY_PENDING`）を開始できます。Cubism 終了後に独立ヘルパープロセスが `journal.json` のバックアップ／復元を用いてステージング済み更新を適用し、次回起動時に `FrameworkUpdateHealth` が署名済みインストールレシートを検証してからバックアップを削除します。手動の `.exe` および `.zip` によるアップグレードもオフラインまたはフォールバック経路として引き続きサポートされます。
 - 更新チェッカーは UI をブロックせず、24 時間に最大 1 回実行され、手動チェックは常に利用できます。自動チェックは Startup 設定タブに専用の永続トグルを持ちます。
 - plugin は、canvas-hint UI capability（`turboism.ui.canvas.hint` 権限）を通じて、描画領域上にネイティブ Cubism hint を表示できます。検証済みのホストルート（利用できるバージョンは[互換性](/docs/use/compatibility)を参照）を通じてバージョンルーティングされます。
 
@@ -140,9 +140,9 @@ Turboism は現在、次のものを約束していません。
 
 - インストーラーパッケージの署名またはノータリゼーション済みの公開リリースチャネル。
 - 検証済みの macOS Cubism ホスト対応。
-- フレームワークインストーラーの自動ダウンロードとバックグラウンド実行（更新チェックとプラグインのバックグラウンド自動更新は利用可能。フレームワークインストーラー自体の自動更新は対象外）。
+- ユーザーの確認なしに行うフレームワークインストーラーパッケージのサイレント無人実行（`FrameworkUpdatesWindow` からのユーザー主導アプリ内フレームワーク更新およびファーストパーティプラグインのバックグラウンド自動更新は利用可能）。
 - プラグインディレクトリ掲載項目の publisher signing または revocation。
-- 完全なユーザー向けの install、repair、rollback、recovery、purge UI。
+- ユーザー向けの過去バージョンロールバック、汎用ダウングレード、修復、パージ UI（自動ジャーナルバックアップ復元は失敗したアプリ内フレームワーク適用のみを対象とします）。
 - Cubism launcher のグローバルな変更。
 - すべての Cubism バージョンに対する一様な機能準備。
 - fake、static、または単一バージョンの証拠だけに基づく本番対応。
