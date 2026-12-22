@@ -36,11 +36,11 @@ description: 安装已发布的 Turboism 安装包，进行配置，并验证首
 1. 运行 `TurboismInstaller-<version>.exe`。
 2. 选择安装器语言（英语、简体中文、日语或韩语）。
 3. 阅读许可协议，并确认全部四项必需确认。
-4. 选择安装目录（默认为 `%LOCALAPPDATA%\Turboism`）。安装器没有模式选择页或插件勾选页：会安装全部随包第一方插件。
-5. 选择立即下载可选的 Turboism 托管 GraalVM 运行时，或稍后通过配置向导安装。
+4. 选择安装目录（默认为 `%LOCALAPPDATA%\Turboism`）。
+5. 在**选择第一方插件**页面查看随包第一方插件，并取消勾选不希望启用的插件（会经由 `disabled-plugins.txt` 写入 `config.json` 的 `disabledPlugins`）。
 6. 检查安装器找到的 Cubism 安装，或通过 **导入版本** 添加。即使一个都没找到，Turboism 仍会完成安装，之后可用 `configure_turboism.ps1` 配置 Cubism。
 7. 在启动选项页保留或更改开始菜单快捷方式、桌面快捷方式和 Cubism 官方 BAT 集成的选择。BAT 集成默认勾选，使现有 Cubism 快捷方式加载 Turboism；取消勾选则不会改动官方 BAT 文件。
-8. 通过 Turboism 快捷方式、现有 Cubism 快捷方式（启用 BAT 集成时）或 `launch-cubism-turboism.bat` 启动 Cubism。
+8. 若安装开始前提示检测到运行中的 Cubism Editor，请先保存并关闭它（取消会以退出码 3 中止安装）。安装完成后，通过 Turboism 快捷方式、现有 Cubism 快捷方式（启用 BAT 集成时）或 `launch-cubism-turboism.bat` 启动 Cubism。Cubism 默认使用内置 Java；如需使用 GraalVM，可在 Cubism 中打开 **Turboism 设置 > 性能** 并选择**下载并安装**（或填写本地自定义路径）。
 
 ### 便携式 ZIP
 
@@ -79,7 +79,7 @@ description: 安装已发布的 Turboism 安装包，进行配置，并验证首
 如需添加本地或第三方插件 JAR：
 
 1. 打开 Turboism，选择 **Turboism → 管理插件…**。
-2. 选择 **从 JAR 安装…**（Install from JAR…）。
+2. 选择 **安装插件…**（Install plugin…）。
 3. 选择本地 `.jar` 文件。
 4. 确认将 JAR 标记为本地/未验证来源的对话框。
 5. 当操作显示为 pending 时重启 Cubism。
