@@ -1,0 +1,59 @@
+---
+title: Generated API Reference
+description: The hosted Java SDK API reference, how it is generated, and which review checks apply.
+---
+
+The hosted Java SDK Javadoc automatically follows the latest published Stable release and is generated from that release’s exact source commit. [Publication metadata](https://turboism.dev/sdk/publication.json) records the live version and source, and `sdk-metadata.json` records the synchronized release tag, commit SHA, package count, type count, and package list in git.
+
+## Documented baseline: Stable 0.70.16
+
+| Item | Value |
+| --- | --- |
+| Generated from | Turboism Stable source `4125271d5` (tag `v0.70.16`) |
+| Identifies itself as | `sdk 0.70.16 API` |
+| Public packages | 70 |
+| Searchable public types | 1,183 |
+| Hosted at | [turboism.dev/sdk/index.html](https://turboism.dev/sdk/index.html) |
+
+This documented snapshot is generated from the [Stable `0.70.16`](https://github.com/turboism/Turboism/releases/tag/v0.70.16) release tag. Use that release’s `turboism-sdk-0.70.16.jar` and `turboism-event-processor-0.70.16.jar` with these examples. The template setup script defaults to the stable channel; check `gradle.properties` and the filenames to confirm the version you are compiling against.
+
+## Changes since the 0.67.x reference
+
+Compared with the previous 0.67.x reference (63 packages, 948 types), the 0.70.16 baseline exposes 70 public packages and 1,183 searchable public types, adding 9 packages and removing 2 packages:
+
+- Added packages (9): `dev.turboism.sdk.cubism.deformpath`, `dev.turboism.sdk.cubism.mesh.automesh`, `dev.turboism.sdk.cubism.preview`, `dev.turboism.sdk.cubism.skinning`, `dev.turboism.sdk.cubism.template`, `dev.turboism.sdk.cubism.temporarydeform`, `dev.turboism.sdk.cubism.worktime`, `dev.turboism.sdk.geometry`, and `dev.turboism.sdk.ui.partstree`.
+- Removed packages (2): `dev.turboism.sdk.cubism.motion3` and `dev.turboism.sdk.failure`.
+- `dev.turboism.sdk.cubism.ActiveReadProjections` is now included as part of the reviewed SDK surface rather than tracked as a publication exception.
+
+
+## Documentation update workflow
+
+When the public SDK, its documentation, or its version changes:
+
+1. generate Java Javadoc with the source repository's `:sdk:javadoc` task in release-version mode;
+2. verify the exact version and reject snapshot output;
+3. review every publicly searchable package and type and refresh `sdk-metadata.json`;
+4. confirm that internal implementation types and unapproved Preview APIs are not presented as public contracts;
+5. check generated text for private data, local paths, credentials, host logs, or implementation-only evidence;
+6. synchronize the reviewed output to the documentation site via automated PR sync; and
+7. run the documentation lint, type check, and production build.
+
+Successful generation alone does not approve publication.
+
+## Reviewed publication checks
+
+The documented baseline reproduces the compiled public surface of `4125271d5` with zero open `KNOWN_EXCEPTIONS` blockers. Automated synchronization still re-checks every blocked-content rule and local link on every run.
+
+### Repaired constant-values anchor
+
+The JDK Javadoc generator writes a contents link to `#dev.turboism` in `constant-values.html` without emitting a matching target. The synchronisation script adds the missing anchor, reports the repair on every run, and still fails on any other broken link.
+
+## Preview API language
+
+Some public types still describe themselves as Preview contributions. That wording means the type is capability- and version-sensitive, not that it is part of a Stable line. Availability still depends on the permission, the capability Provider, and the exact Cubism Editor version, as described in [SDK API Guide](./sdk-api).
+
+## Using this reference
+
+- Treat generated Javadoc as documentation of the current source, not as an independent stability promise. The reviewed binary API baseline in the Turboism source repository remains the compatibility gate.
+- For guided behavior, version limits, and readiness boundaries, use the [SDK API Guide](./sdk-api) first.
+- Do not rely on the hosted HTML reference alone for release, deployment, or compatibility claims.

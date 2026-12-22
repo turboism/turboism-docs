@@ -1,0 +1,38 @@
+---
+title: 開発
+description: Turboism への貢献、または Java、GraalJS、MCP を使った開発。
+---
+
+## Turboism に貢献する
+
+Turboism 自体を改善する場合は[コントリビューション](./contributing)を確認してください。
+
+## まずはここから: 最初のプラグインを作る
+
+Turboism プラグインが初めての方は、[最初のプラグインを作る](./first-plugin)に沿って進めてください。プロジェクトテンプレートから、メニューコマンド、Cubism のライブデータ、保存される設定を備えた、インストール済みでテスト済みのプラグインまでを進める 6 ステップのチュートリアルです。[主要な仕組み](./key-mechanisms/lifecycle-and-cleanup)のページでは、ライフサイクルとクリーンアップ、permission と可用性、スレッドとタスク、そして読み込まれないプラグインの診断方法を説明しています。
+
+## Java プラグイン
+
+[クイックスタート](./quick-start)、[プラグインインターフェース](./plugin-interfaces)、[プラグインマニフェストとパッケージング](./manifest)、[プラグインの設計](./designing-plugins)を確認してください。Java プラグインはプロセス内で読み込まれる Java 17 JAR で、public SDK のライフサイクルとサービスを使用します。
+
+## GraalJS スクリプト
+
+制限されたスクリプトについては[GraalJS スクリプト](./graaljs-scripts)を確認してください。Java の呼び出し元が `ScriptService` を通じて明示的に実行する必要があります。検出だけでは自動実行されず、完全な Java SDK も提供されません。
+
+## ローカル開発とコード補完
+
+IntelliJ IDEA、VS Code、またはその他の Gradle 対応エディターで Java プラグイン開発環境を整え、Gradle 同期とビルド・インストール・デバッグ手順を進めるには [ローカル開発とコード補完](./local-development) を参照してください。
+
+## プラグインの公開
+
+Java JAR のパッケージング、Plugin Directory プリフライト、キュレーションされた [Plugin Directory](https://turboism.dev/plugins) への提出、または公式リリース手順については [プラグインの公開](./publish) を参照してください。
+
+## MCP
+
+信頼できる外部クライアントが、認証された loopback Streamable HTTP automation を必要とする場合は[MCP](./mcp)を確認してください。MCP はプロセス内の plugin API ではありません。
+
+## コーディングエージェント向けコンテキスト
+
+[LLM コーディングコンテキスト](./llm-coding-context)は、コーディングエージェント向けの vendor-neutral なプロジェクト概要です。別の開発方法ではありません。
+
+ACP はファーストパーティーの ACP Agent プラグインが提供します。`claude`、`codex`、`pi` の各 CLI をネイティブアダプターで直接起動できるほか、Gemini CLI、OpenCode、Devin CLI、Antigravity、DeepSeek Harness などの ACP 対応エージェントやカスタムコマンドも利用でき、認証情報不要のローカル stdio ブリッジで Turboism MCP に接続します。コンポーザーにはプロジェクトアクセス切替スイッチ（緑の **Read** は ACP ブリッジ経由の編集をブロック、オレンジの **Write** はパラメーターバインドなどの編集を許可）と、編集可能なプラグイン作成クイックコマンド（**Create a plugin**、**Install and enable a plugin**、**Submit a plugin**）を備えています。Java プラグイン API とは別です。

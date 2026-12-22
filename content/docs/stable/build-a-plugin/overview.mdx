@@ -1,0 +1,38 @@
+---
+title: Development
+description: Contribute to Turboism or develop with Java, GraalJS, and MCP.
+---
+
+## Contribute to Turboism
+
+Read [Contributing](./contributing) to work on Turboism itself.
+
+## Start here: build your first plugin
+
+New to Turboism plugins? Follow [Build Your First Plugin](./first-plugin), a six-step tutorial that takes you from the project template to an installed, tested plugin with a menu command, live Cubism data, and a saved setting. The [Key Mechanisms](./key-mechanisms/lifecycle-and-cleanup) pages explain lifecycle and cleanup, permissions and availability, threads and tasks, and how to diagnose a plugin that does not load.
+
+## Java plugins
+
+Use [Quick Start](./quick-start), [Plugin Interfaces](./plugin-interfaces), [Plugin Manifest and Packaging](./manifest), and [Designing Plugins](./designing-plugins). Java plugins are Java 17 JARs loaded in process and use the public SDK lifecycle and services.
+
+## GraalJS scripts
+
+Read [GraalJS Scripts](./graaljs-scripts) for restricted scripting. A Java caller must explicitly run a script through `ScriptService`; discovery does not execute it automatically, and scripts do not receive the complete Java SDK.
+
+## Local development and code completion
+
+Read [Local Development and Code Completion](./local-development) to set up IntelliJ IDEA, VS Code, or another Gradle-capable editor for Java plugin development, Gradle sync, and the build-install-debug loop.
+
+## Publish plugins
+
+Read [Publishing Plugins](./publish) to package a Java JAR, run Plugin Directory preflight, submit a listing to the curated [Plugin Directory](https://turboism.dev/plugins), or follow the official release workflow.
+
+## MCP
+
+Read [MCP](./mcp) when a trusted external client needs authenticated loopback Streamable HTTP automation. MCP is not an in-process plugin API.
+
+## Coding-agent context
+
+[LLM Coding Context](./llm-coding-context) is a vendor-neutral project brief for coding agents. It is not another development approach.
+
+ACP is provided by the first-party ACP Agent plugin. It launches native `claude`, `codex`, and `pi` CLI adapters directly—alongside ACP-compatible agents such as Gemini CLI, OpenCode, Devin CLI, Antigravity, DeepSeek Harness, and custom commands—and attaches Turboism MCP through a credential-free stdio bridge. Its composer includes a project-access toggle (Green **Read** blocks edits through the ACP bridge; Orange **Write** allows edits such as parameter binding) and editable plugin authoring quick commands (**Create a plugin**, **Install and enable a plugin**, and **Submit a plugin**). It is separate from Java plugin APIs.

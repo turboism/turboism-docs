@@ -1,0 +1,113 @@
+---
+title: 更新策略
+description: 安全更新 Turboism 及插件，了解后台自动更新，并在各发布渠道之间做出选择。
+---
+
+Turboism 在三个渠道发布产品版本，并在机器可读的发布信息源后镜像每个安装包。Turboism 支持由用户发起的应用内框架更新（带完整校验暂存与失败时的日志自动回滚），并在后台自动更新经签名验证的第一方插件。手动 `.exe` 安装器和便携式 `.zip` 升级仍作为离线或回退方案受支持。
+
+## 发布渠道
+
+| 渠道 | 版本形态 | 用途 |
+| --- | --- | --- |
+| `stable` | `X.Y.Z` | 日常使用。已审查的发行说明和翻译。 |
+| `beta` | `X.Y.Z-beta.N`、`X.Y.Z-rc.N` 或 `X.Y.Z-alpha.N` | 在变更稳定之前提前试用。 |
+| `nightly` | `X.Y.Z-0.nightly.BUILD` | 每日开发构建，仅在源代码发生变化时产出。 |
+
+- 可在 Cubism 内的 **设置 → 启动 → 更新频道** 中切换 `stable` 与 `beta`。Turboism 会查询所选渠道的信息源（`https://api.turboism.dev/v1/releases/<channel>.json`）。当框架更新处于 `DOWNLOADING` 或 `APPLY_PENDING` 状态时，频道切换会被阻止——请先完成或取消当前更新，再切换渠道。
+- 渠道可以合法地报告 `status: not_published`；这表示渠道为空，而不是错误。
+- nightly 构建是开发构建：使用前请备份项目。
+- 自 **0.67.0** 稳定版起，每个发行版只提供两种产品下载：`TurboismInstaller-<version>.exe` 和 `turboism-<version>.zip`，并附带配对的 `.sha256` 校验和。两者都包含全部随包第一方插件，并在 **Turboism 设置 > 性能** 中提供 GraalJS 作为可选按需下载。开发者构件（`turboism-sdk-<version>.jar` 和 `turboism-event-processor-<version>.jar`）也会一同发布。
+- 当前稳定版为 **0.70.16**。0.67.0 Beta 版本（0.67.0-beta.3 至 0.67.0-beta.7）曾临时采用四种下载的 Full/Thin 布局，该布局现已退役。0.44.0 及更早版本采用旧版构件（`TurboismInstaller-<version>.exe`、Java 安装器 `TurboismInstaller-<version>.jar` 以及 `turboism-<version>-full.zip` / `turboism-<version>-lite.zip`）。Java 安装器已不再发布。
+
+## 机器可读的信息源
+
+每个渠道发布一份 JSON 文档：
+
+```text
+https://api.turboism.dev/v1/releases/stable.json
+https://api.turboism.dev/v1/releases/beta.json
+https://api.turboism.dev/v1/releases/nightly.json
+```
+
+文档包含渠道、所选发行版（`version`、`tag`、`buildNumber`、`sourceRevision`、`publishedAt`）、本地化发行说明，以及每个资产的一行记录，含名称、大小、SHA-256、校验和文件和可用来源（`official` 镜像与 `github`）。支持条件请求。服务错误、空响应或请求失败都不得被视为“已是最新”。
+
+产品网站使用相同的数据支撑 [turboism.dev/download](https://turboism.dev/download)。
+
+## 更新框架
+
+### 应用内框架更新（推荐）
+
+Turboism 内置由 `https://api.turboism.dev/v1/framework/` 支撑的经校验应用内框架更新管线：
+
+1. 点击 **Turboism → 检查更新**（或在有新版本时点击绘图区上的原生 Cubism 更新提示），打开 `FrameworkUpdatesWindow` 并触发手动更新检查。
+2. 在 `FrameworkUpdatesWindow` 中启动更新。每次更新都会按明确、可观测的状态推进：
+   - `IDLE` — 当前没有进行中的框架更新。
+   - `DOWNLOADING` — 下载发布文档与载荷，并对照已签名清单逐字节校验。
+   - `STAGED` — 所有暂存字节已在隔离的暂存目录中完成校验，但尚未排期安装。
+   - `APPLY_PENDING` — 已启动独立的辅助进程（detached helper），等待当前运行的 Cubism 进程退出。Turboism 绝不会强制关闭 Cubism，因此未保存的工作不会面临风险。
+   - `CANCELLED` / `FAILED` — 取消或失败后的终态，已安装文件保持原样。
+3. 准备好后保存工作并退出 Cubism。Cubism 退出后，独立辅助进程会写入 `journal.json`、备份现有框架文件，并仅原子替换框架自有文件（用户配置、项目和插件不会被改动）。
+4. 若应用步骤失败，辅助进程会自动依据 `journal.json` 还原备份文件。下次启动时，Turboism 会先验证已签名的安装回执，确认更新健康后再清理备份（参见[降级与恢复](./downgrade-recovery)）。
+
+### 手动 `.exe` 安装器或便携式 `.zip` 升级（离线 / 回退）
+
+如果你更倾向于离线升级或需要回退路径：
+
+1. 备份 `config.json` 以及任何重要的持久化插件 `config/` 和 `data/` 内容。
+2. 下载适用于你的平台和渠道的更新安装包，并验证其 SHA-256 校验和。
+3. 运行新版安装器并指向同一个 Turboism home 目录，或替换你解压出的便携归档中的文件。
+4. 安装器没有 Full/Thin 模式选择页；其**选择第一方插件**页面允许选择初始启用的随包插件（未勾选的插件 ID 会通过 `disabled-plugins.txt` 记录）。它会安装或更新随包第一方插件，退役已废弃的官方插件 JAR，并保持现有 `disabledPlugins` 条目为停用状态。通过已退役的 0.67.0 Beta Thin 安装器安装的环境也会以同样方式获得随包插件。
+5. 更新后验证启动、插件发现、宿主 capability 状态和日志。
+
+重新运行安装器会更新同一个 home，不会盲目覆盖无关配置。不要把覆盖或重写 Cubism 安装文件作为更新机制。
+
+## 插件更新与后台自动更新
+
+### 第一方插件自动更新
+
+自 0.67.0 起，第一方插件可在后台自动更新：
+
+- 运行时会对照官方在线目录检查第一方插件更新。
+- 下载的更新在暂存前经过严格的数字签名与文件完整性校验。
+- 标记为**热更新**（hot-reload）的插件会在当前会话中即刻生效，无需重启 Cubism。
+- 其他插件更新会在下一次重启 Cubism 时应用。
+- 用户可在框架设置中随时关闭官方插件自动更新（**自动更新官方插件**，`settings.plugins.automatic-updates`）。
+- 只有当更新声明的 Turboism API 范围包含当前运行的框架时才会安装该更新。部分官方插件要求 API `0.67.2` 或 `0.70.16`（参见[第一方插件](./first-party-plugins)）；请更新框架以获取这些插件。
+- 你也可以随时通过 **Turboism → 插件市场…** 或访问 [turboism.dev/plugins](https://turboism.dev/plugins) 手动浏览和更新插件。
+
+### 本地与第三方插件
+
+通过 **Turboism → 管理插件… → 从 JAR 安装…** 安装具有相同 plugin ID 的新版插件 JAR 会提交替换意图，并在 Cubism 重启后生效。
+
+1. 在重要时备份当前插件 JAR 以及插件的持久化 `config/<pluginId>/` 和 `data/<pluginId>/` 内容。
+2. 通过插件管理安装新版 JAR。
+3. 重启 Cubism。
+4. 验证显示的版本、生命周期状态、配置迁移和日志。
+
+应用失败时，会从私有备份恢复之前的插件文件。
+
+## 兼容性预期
+
+- Turboism 发布单一的公共 SDK 层级。源代码仓库中已审查的二进制 API 基线是兼容性门禁。
+- API 存在并不保证每个 Cubism 版本都有 Provider。
+- 不受支持或未经验证的版本上的宿主敏感操作可能仍然不可用。
+- 插件 API 范围从插件所需的最低 Turboism 框架版本开始，并在 `1.0.0` 之前结束（例如 `[0.67.0,1.0.0)`）；声明 `[0.1.0,0.2.0)` 的旧版插件会被拒绝。
+- 插件作者应使用已声明的 Turboism API 范围，并测试不可用行为。
+- 插件管理会显示每个插件的 API 范围及其声明的精确 Cubism Editor 版本（自 0.67.2 起）。
+- 当前稳定版 0.70.16 支持 5.0.00 至 5.3.05 的全部 21 个已审核 Cubism Editor 版本（请参阅[兼容性](/docs/use/compatibility)），Windows x64 是受支持的宿主平台。
+
+## 更新检查
+
+Turboism 会针对你所选渠道的发布信息源检查框架更新（`https://api.turboism.dev/v1/releases/<channel>.json`，可在 **设置 → 启动 → 更新频道** 中切换 `stable` 与 `beta`）。比较使用安装包内嵌的权威构建号，因此更低的构建号永远不会被当作更新提供，构建号相同但版本不同的情况会被视为身份冲突而不是更新。
+
+可用更新以绘图区上的原生 Cubism 提示呈现。点击提示——或从顶部菜单选择 **Turboism → 检查更新**——都会打开 `FrameworkUpdatesWindow`，便于查看更新详情并发起经校验的应用内更新流程。框架更新绝不会在未经用户确认的情况下静默安装，发布信息源中的任何 URL 都不会被自动执行。
+
+更新检查不阻塞界面，最多每 24 小时运行一次，并始终提供手动检查。自动检查在设置中有独立的持久开关，且不受 Cubism 自身更新抑制设置的影响。
+
+## 当前不可用
+
+- 未经用户确认的框架安装程序静默无人值守执行（应用内框架更新需由用户在 `FrameworkUpdatesWindow` 中发起，并由独立辅助进程在 Cubism 退出后应用）；
+- 未经验证的第三方签名权威机构；
+- 保留不可变的 JAR 历史版本世代；
+- 面向用户的历史版本回滚或通用降级 UI（自动日志回滚仅用于处理失败的应用内框架更新）；
+- 对 Cubism 官方启动文件的全局系统级修改。

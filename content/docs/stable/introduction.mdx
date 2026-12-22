@@ -1,0 +1,53 @@
+---
+title: Introduction
+description: What Turboism is, how its plugin boundary works, and how to read this documentation.
+---
+
+Turboism is a runtime enhancement tool and plugin framework for Live2D Cubism Editor.
+
+```text
+Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
+```
+
+Plugins depend on the Turboism SDK only. Runtime owns host access, lifecycle, safety, threading, transactions, diagnostics, compatibility, and version differences.
+
+## What this means for plugin authors
+
+- use Turboism-owned Java types instead of `com.live2d.*` classes;
+- use `PluginContext` for configuration, storage, user files, tasks, UI, events, and Cubism access;
+- register closeable resources in `DisposableScope`;
+- declare a supported plugin metadata schema version and the exact permissions the plugin uses;
+- handle Provider or host-version unavailability explicitly;
+- never bypass Runtime with reflection, raw host widgets, native handles, or bytecode transformers.
+
+## Turboism in Cubism Editor
+
+At runtime, Turboism integrates directly into Live2D Cubism Editor under a top-level **Turboism** menu (previously named "插件"/Plugins in releases before 0.67.0):
+
+- **Plugin Market…** — discover and install first-party and curated plugins from the in-app market or [turboism.dev/plugins](https://turboism.dev/plugins).
+- **Manage Plugins…** — enable, disable, and uninstall plugins, or stage local plugin JARs.
+- **Plugin Settings…** — configure options for all installed plugins in a dedicated two-pane window.
+- **Check for Updates** — check for the latest framework releases.
+- **Turboism Settings…**, **Keybindings…**, **Logs…**, active plugin actions, and **About**.
+
+Since 0.67.0, first-party plugins auto-update in the background after signature verification. Plugins marked hot-reload apply immediately, while others apply upon restarting Cubism. Background updates can be turned off in settings.
+
+## Documentation scope
+
+Turboism publishes one public SDK tier. The reviewed binary API baseline in the source repository is the compatibility gate, and the [SDK API Guide](./reference/sdk-api) describes the current surface.
+
+Two limits apply throughout this documentation:
+
+- an API that exists in the SDK does not mean every supported Cubism Editor version can execute it;
+- a supported Editor version does not mean every plugin feature is available on it.
+
+Windows x64 is the supported host platform. The current Stable release, 0.70.16, supports all 21 reviewed Cubism Editor versions from 5.0.00 to 5.3.05 (see [Compatibility](/docs/use/compatibility)). Unsupported combinations fail closed rather than falling back to an unverified path.
+
+Since 0.67.0, each release ships exactly two product downloads: the Windows installer `TurboismInstaller-<version>.exe` and the portable `turboism-<version>.zip`, each with a `.sha256` file. Both include every bundled first-party plugin. The Full/Thin four-download layout used only by the 0.67.0 Beta releases is retired, and the cross-platform Java installer JAR is no longer published.
+
+Continue with:
+
+- [Use Turboism](./use/overview)
+- [Build a Plugin](./build-a-plugin/overview)
+- [SDK API Guide](./reference/sdk-api)
+- [Development Status](./development-status)

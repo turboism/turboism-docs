@@ -1,0 +1,28 @@
+---
+title: MCP
+description: Connect a trusted local client to the first-party loopback MCP plugin.
+---
+
+MCP is provided by the bundled first-party Turboism MCP Server plugin. It is an integration path for trusted local external clients, not a fourth in-process extension type and not part of the in-process SDK lifecycle.
+
+## Connection requirements
+
+The plugin listens only on `127.0.0.1` (default endpoint `http://127.0.0.1:43123/mcp`) and serves MCP Streamable HTTP using protocol `2025-11-25` (with compatibility negotiation for earlier supported versions). Read-only HTTP methods work without a credential by default; mutating tool calls and session close require `Authorization: Bearer <token>`, where `<token>` is the contents of `mcp.token` in the plugin state directory (set `turboism.mcp.requireAuthForRead=true` to require the bearer token on read-effect `tools/call` requests as well).
+
+For local clients, the recommended path is the bundled `TurboismMcpBridge` (`TurboismMcpBridge.java` next to `mcp.token` in the plugin state directory), which relays stdio frames to the loopback endpoint and attaches the bearer token automatically so the client never handles the token directly. Give the generated connection metadata only to a client you trust on the same machine: anyone who obtains the token may be able to act through the available MCP capability. Treat `mcp.token` and `mcp-connection.json` as sensitive local state—do not copy, log, share, synchronize, or publish their contents.
+
+## Connect a local client
+
+1. Start Turboism, make sure the bundled **Turboism MCP Server** plugin is enabled, and open **Turboism → MCP Connection**. Both Stable 0.70.16 downloads (the Windows installer and the portable ZIP) include every bundled first-party plugin.
+2. **Stdio (recommended):** Copy the **Stdio client config** from **Turboism → MCP Connection** to launch `TurboismMcpBridge.java` with `java`. The bridge forwards stdio frames to the local server and supplies the bearer token automatically.
+3. **Direct Streamable HTTP:** Connect a trusted local MCP client to the displayed loopback endpoint (default `http://127.0.0.1:43123/mcp`). Read-only requests work without a token by default; configure `Authorization: Bearer <token>` (from `mcp.token`) for mutating tool calls and session close.
+4. Have the client complete `initialize`, retain the `MCP-Session-Id` returned for the session, send `notifications/initialized`, and include the negotiated protocol version (`2025-11-25` by default) on later requests.
+5. Use only the operations the installed plugin exposes.
+
+The endpoint, token, available operations, and client compatibility are capability-sensitive and can change between builds. If a client cannot complete this sequence, do not bypass loopback or authentication controls.
+
+## Keep extension paths separate
+
+Use MCP when an external client needs a controlled local connection. Use a Java plugin for process-internal SDK lifecycle and services. Use [GraalJS Scripts](./graaljs-scripts) only when a Java caller explicitly runs a limited script through `PluginContext.scripts()` and `ScriptService.run`.
+
+ACP is provided by the first-party ACP Agent plugin. It launches native `claude`, `codex`, and `pi` CLI adapters directly—alongside ACP-compatible agents such as Gemini CLI, OpenCode, Devin CLI, Antigravity, DeepSeek Harness, and custom commands—and attaches Turboism MCP through a credential-free stdio bridge. Its composer includes a project-access toggle (Green **Read** blocks edits through the ACP bridge; Orange **Write** allows edits such as parameter binding) and editable plugin authoring quick commands (**Create a plugin**, **Install and enable a plugin**, and **Submit a plugin**). It is separate from Java plugin APIs.

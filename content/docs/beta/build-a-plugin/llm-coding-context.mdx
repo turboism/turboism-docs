@@ -1,0 +1,64 @@
+---
+title: Developing with LLMs
+description: A vendor-neutral, copyable development context for using LLMs with Turboism.
+---
+
+When asking an LLM to help with Turboism development, the developer remains responsible for code quality, verification, and the final result. Follow these requirements before copying the Markdown context below.
+
+## Developer requirements
+
+### Follow the code standards
+
+- Follow the repository's contribution guidance, module conventions, and code style; personally review all generated code against public SDK, permission, security, and version boundaries.
+- Run the repository's required checks, tests, and builds before submitting; an LLM explanation never replaces command results.
+
+### Complete real-environment testing
+
+- Verify plugin, runtime, or host integration changes in an authorized Windows x64 Cubism Editor environment matching the target release (Stable 0.70.16 supports Cubism Editor 5.0.00–5.3.05; see [Compatibility](/docs/beta/use/compatibility)). Compilation or simulation alone is not sufficient.
+- Use dedicated test data to verify loading, primary behavior, failure handling, and cleanup without touching unauthorized user data.
+- Record the test environment, versions, steps, and observed results; state clearly when real-environment testing is incomplete.
+
+````markdown title="Complete LLM development context" lines="42"
+# Turboism development context
+
+## Role and scope
+
+You assist with Turboism, a Java 17 integration and plugin framework. Treat LLM output as an unverified draft. Verify unknown facts against the current source, build configuration, tests, and docs before acting, and distinguish verified facts from assumptions.
+
+Identify the responsible module, its public contracts, and existing tests before editing. Do not modify a host installation as a development shortcut.
+
+## Extension boundaries
+
+Preserve these four distinct paths instead of substituting one for another:
+
+1. **Java plugins** — in-process plugins using the Java SDK lifecycle, manifest, permissions, and services.
+2. **Python SDK plugins & scripts** — out-of-process Python 3.10+ plugins (`plugins/<dir>/plugin.json`, `schemaVersion: 2`) and scripts (`scripts/<dir>/script.json`) discovered via `PluginContext.scripts()` and executed via `ScriptService.run`; discovery alone never executes a script.
+3. **MCP** — bundled first-party plugin exposing authenticated loopback Streamable HTTP to trusted local external clients.
+4. **ACP Agent** — connects user-installed agents to Turboism MCP over a local stdio bridge.
+
+## Engineering rules
+
+- Inspect existing code, issues, and plugins first; prefer framework capabilities or the public SDK over duplicating shared logic.
+- Check exact version range, required capability/provider, declared permission, and current session/lifecycle state independently.
+- Protect user data: never expose private materials, credentials, or confidential host evidence.
+- Stay vendor-neutral unless a verified project decision binds a specific provider or model.
+- Keep `en`, `zh`, `ja`, and `ko` documentation semantically aligned; never state unverified releases, compatibility, installation steps, or API signatures as facts.
+- Reject duplicate content and content unsuitable for the project community (political propaganda, pornography, hate, harassment, unlawful, or privacy-invading material).
+
+## Verification
+
+Keep changes focused and add targeted tests when behavior changes. Run the smallest relevant test first, then the repository gates that exist in the current checkout:
+
+```bash
+# Turboism Java repository
+./gradlew :<module>:test
+./gradlew devCheck
+./gradlew checkCompletedCommit
+
+# Documentation site repository
+npm run release:check
+npm run build
+```
+
+Verify command availability in the current build configuration before proposing alternatives, then present changes for human review.
+````

@@ -1,0 +1,113 @@
+---
+title: Update Policy
+description: Update Turboism and its plugins safely, understand background updates, and choose between release channels.
+---
+
+Turboism publishes product releases in three channels and mirrors every package behind a machine-readable release feed. Turboism supports user-initiated in-app framework updates with verified staging and automatic journaled rollback on apply failure, alongside background auto-updates for verified first-party plugins. Manual `.exe` installer and portable `.zip` upgrades remain supported for offline or fallback use.
+
+## Release channels
+
+| Channel | Version shape | Purpose |
+| --- | --- | --- |
+| `stable` | `X.Y.Z` | Everyday use. Reviewed release notes and translations. |
+| `beta` | `X.Y.Z-beta.N`, `X.Y.Z-rc.N`, or `X.Y.Z-alpha.N` | Try upcoming changes before they are stable. |
+| `nightly` | `X.Y.Z-0.nightly.BUILD` | Daily development builds, produced only when the source changed. |
+
+- Switch between `stable` and `beta` inside Cubism under **Settings → Startup → Update channel**. Turboism queries the selected channel feed (`https://api.turboism.dev/v1/releases/<channel>.json`). Switching channels is blocked while a framework update is `DOWNLOADING` or `APPLY_PENDING` — finish or cancel the active update before changing channels.
+- A channel can legitimately report `status: not_published`; that is an empty channel, not an error.
+- Nightly builds are development builds: back up projects before use.
+- Since **0.67.0** Stable, each release provides exactly two product downloads: `TurboismInstaller-<version>.exe` and `turboism-<version>.zip`, with matching `.sha256` checksums. Both include every bundled first-party plugin (releases prior to 0.70.17 Beta offered GraalJS as an optional on-demand download under **Turboism Settings > Performance**, now replaced by the out-of-process Python SDK runtime). Developer assets (`turboism-sdk-<version>.jar` and `turboism-event-processor-<version>.jar`) are published alongside them.
+- The current Stable release is **0.70.16**. The 0.67.0 Beta releases (0.67.0-beta.3 to 0.67.0-beta.7) temporarily used a four-download Full/Thin layout, which is retired. Releases 0.44.0 and earlier used legacy assets (`TurboismInstaller-<version>.exe`, the Java installer `TurboismInstaller-<version>.jar`, and `turboism-<version>-full.zip` / `turboism-<version>-lite.zip`). The Java installer is no longer published.
+
+## Machine-readable feeds
+
+Each channel publishes a JSON document:
+
+```text
+https://api.turboism.dev/v1/releases/stable.json
+https://api.turboism.dev/v1/releases/beta.json
+https://api.turboism.dev/v1/releases/nightly.json
+```
+
+A document carries the channel, the selected release (`version`, `tag`, `buildNumber`, `sourceRevision`, `publishedAt`), localized release notes, and one row per asset with its name, size, SHA-256, checksum file, and available sources (`official` mirror and `github`). Conditional requests are supported. A service error, an empty response, or a failed request must not be treated as “up to date”.
+
+The product website uses the same data for [turboism.dev/download](https://turboism.dev/download).
+
+## Update the framework
+
+### In-app framework updates (recommended)
+
+Turboism includes a verified in-app framework update pipeline backed by `https://api.turboism.dev/v1/framework/`:
+
+1. Open **Turboism → Check for updates** (or click the native Cubism canvas update hint when an update is available). This opens `FrameworkUpdatesWindow` and triggers a manual update check.
+2. Start the update from `FrameworkUpdatesWindow`. Each update progresses through explicit, observable states:
+   - `IDLE` — no framework update is in progress.
+   - `DOWNLOADING` — downloads the release documents and payload and verifies every byte against the signed manifest.
+   - `STAGED` — every staged byte is complete and verified in an isolated stage directory, but installation is not yet scheduled.
+   - `APPLY_PENDING` — a detached helper process has been launched and is waiting for the running Cubism process to exit. Turboism never forces Cubism to close, so unsaved work is not at risk.
+   - `CANCELLED` / `FAILED` — terminal states for a cancelled or failed attempt, leaving the installed files untouched.
+3. Save your work and exit Cubism when you are ready. After Cubism exits, the detached helper writes `journal.json`, backs up existing framework files, and atomically replaces only framework-owned files (user configuration, projects, and plugins are not touched).
+4. If the apply step fails, the helper automatically restores the backed-up files from `journal.json`. On the next startup, Turboism verifies the signed installation receipt before confirming update health and clearing backups (see [Downgrade and Recovery](./downgrade-recovery)).
+
+### Manual `.exe` installer or portable `.zip` upgrade (offline / fallback)
+
+If you prefer an offline upgrade or need a fallback path:
+
+1. Back up `config.json` and any persistent plugin `config/` and `data/` content that matters.
+2. Download the newer package for your platform and channel, and verify its SHA-256 checksum.
+3. Run the newer installer targeting the same Turboism home directory, or replace the files of a portable archive you extracted.
+4. The installer has no Full/Thin mode page; its **Select First-Party Plugins** page lets you choose which bundled plugins start enabled (recording unchecked plugin IDs via `disabled-plugins.txt`). It installs or updates bundled first-party plugins, retires obsolete official plugin JARs, and keeps existing `disabledPlugins` entries disabled. Installations from the retired 0.67.0 Beta Thin installer receive the bundled plugins the same way.
+5. Verify startup, plugin discovery, host capability status, and logs after the update.
+
+Rerunning the installer updates the same home without overwriting unrelated configuration. Do not overwrite or rewrite Cubism installation files as an update mechanism.
+
+## Plugin updates and automatic background updates
+
+### First-party plugin auto-updates
+
+Since 0.67.0, first-party plugins auto-update in the background:
+
+- The runtime checks for signed first-party updates against the catalog.
+- Downloaded updates undergo strict signature and payload verification before staging.
+- Plugins marked **hot-reload** apply immediately to the running session without restarting Cubism.
+- Other plugin updates apply the next time Cubism restarts.
+- Users can disable automatic first-party plugin updates anytime in framework settings (**Automatically update official plugins**, `settings.plugins.automatic-updates`).
+- An update is installed only if its declared Turboism API range includes the running framework. Several official plugins require API `0.67.2` or `0.70.16` (see [First-Party Plugins](./first-party-plugins)); update the framework to receive them.
+- You can also manually browse, install, or update plugins via **Turboism → Plugin Market…** or [turboism.dev/plugins](https://turboism.dev/plugins).
+
+### Custom and third-party plugins
+
+Installing a newer plugin package with the same plugin ID through **Turboism → Manage Plugins… → Install plugin…** replaces the plugin. Java JAR replacements stage for the next restart; a Python ZIP replacement applies immediately when it declares hot reload and the coordinator is active, otherwise after restart.
+
+1. Back up the current plugin JAR and the plugin's persistent `config/<pluginId>/` and `data/<pluginId>/` content.
+2. Install the newer JAR through plugin management.
+3. Restart Cubism.
+4. Verify the displayed version, lifecycle state, configuration migration, and logs.
+
+A failed apply restores the previous plugin files from a private backup.
+
+## Compatibility expectations
+
+- Turboism publishes one public SDK tier. The reviewed binary API baseline in the source repository is the compatibility gate.
+- API presence does not guarantee every Cubism version has a Provider.
+- Host-sensitive operations can remain unavailable on unsupported or unverified versions.
+- Plugin API ranges start at the minimum Turboism framework version a plugin needs. Unbounded ranges such as `[0.67.0,)` are recommended; bounded ranges such as `[0.67.0,1.0.0)` remain valid when a plugin must reject a specific API line. Legacy `[0.1.0,0.2.0)` plugins are rejected.
+- Plugin authors should use the declared Turboism API range and test unavailable behavior.
+- Plugin management shows each plugin's API range and its declared exact Cubism Editor versions (since 0.67.2).
+- The current Stable release 0.70.16 supports all 21 reviewed Cubism Editor versions from 5.0.00 to 5.3.05 (see [Compatibility](/docs/beta/use/compatibility)), with Windows x64 as the supported host platform.
+
+## Update checker
+
+Turboism checks for framework updates against the release feed for your selected channel (`https://api.turboism.dev/v1/releases/<channel>.json`, supporting `stable` and `beta` via **Settings → Startup → Update channel**). The comparison uses the authoritative build number embedded in the installed package, so a lower build is never offered as an update and an equal build number with a different version is treated as an identity conflict rather than an update.
+
+An available update is presented as a native Cubism hint over the drawing area. Clicking the hint — or choosing **Turboism → Check for updates** from the top menu — opens `FrameworkUpdatesWindow` so you can inspect the update and initiate the verified in-app update workflow. No framework update is installed silently without user confirmation, and no URL from the release feed is executed automatically.
+
+The update checker is non-blocking and runs at most once per 24 hours, with a manual check always available. Automatic checks have their own persistent toggle in settings and are independent of Cubism's own update suppression.
+
+## Not currently available
+
+- silent, unattended execution of framework installers without user confirmation (in-app framework updates are user-initiated in `FrameworkUpdatesWindow` and apply via the detached helper only after Cubism exits);
+- unverified third-party signature authority;
+- retained immutable historical JAR generations;
+- a user-facing historical version rollback or general downgrade UI (automatic journaled rollback covers failed in-app applies only);
+- global modification of Cubism launchers.

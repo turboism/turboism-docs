@@ -157,7 +157,7 @@ test("Japanese compatibility labels use 貢献 instead of simplified Chinese 贡
 test("all four locales provide dynamic compatibility pages without hardcoded 0.67.4 or 5.3.04 baseline", () => {
   for (const suffix of ["", ".zh", ".ja", ".ko"]) {
     const meta = JSON.parse(
-      readFileSync(`content/docs/use/meta${suffix}.json`, "utf8"),
+      readFileSync(`content/docs/stable/use/meta${suffix}.json`, "utf8"),
     );
     assert.ok(
       meta.pages.includes("compatibility"),
@@ -165,7 +165,7 @@ test("all four locales provide dynamic compatibility pages without hardcoded 0.6
     );
 
     const page = readFileSync(
-      `content/docs/use/compatibility${suffix}.mdx`,
+      `content/docs/stable/use/compatibility${suffix}.mdx`,
       "utf8",
     );
     assert.match(page, /<CompatibilityReleaseSummary\b/);

@@ -1,0 +1,59 @@
+---
+title: 생성된 API 레퍼런스
+description: 현재 호스팅하는 Java SDK API 레퍼런스 버전, 생성 방식, 그리고 검토 검사 규칙.
+---
+
+호스팅된 Java SDK Javadoc은 최신 정식 Stable 릴리스를 자동으로 따르며 해당 릴리스의 정확한 소스 커밋에서 생성됩니다. [게시 메타데이터](https://turboism.dev/sdk/publication.json)에 현재 버전과 소스를 기록하며, 저장소의 `sdk-metadata.json`에 동기화된 릴리스 태그, 커밋 SHA, 패키지 수, 타입 수, 패키지 목록을 기록합니다.
+
+## 문서화된 기준: Stable 0.70.16
+
+| 항목 | 값 |
+| --- | --- |
+| 생성 출처 | Turboism Stable 소스 `4125271d5` (태그 `v0.70.16`) |
+| 자체 표기 버전 | `sdk 0.70.16 API` |
+| 공개 패키지 수 | 70 |
+| 검색 가능한 공개 타입 수 | 1,183 |
+| 호스팅 위치 | [turboism.dev/sdk/index.html](https://turboism.dev/sdk/index.html) |
+
+이 문서 스냅샷은 [Stable `0.70.16`](https://github.com/turboism/Turboism/releases/tag/v0.70.16) 릴리스 태그에서 생성되었습니다. 예제를 컴파일할 때는 해당 릴리스의 `turboism-sdk-0.70.16.jar`와 `turboism-event-processor-0.70.16.jar`를 사용하세요. 템플릿 설정 스크립트는 기본적으로 stable 채널을 사용합니다. `gradle.properties`와 파일명에서 실제로 컴파일하는 버전을 확인하세요.
+
+## 0.67.x 레퍼런스 이후 변경 사항
+
+이전 0.67.x 레퍼런스(63개 패키지, 948개 타입)와 비교해 0.70.16 기준선은 70개 공개 패키지와 1,183개 검색 가능한 공개 타입을 제공하며, 9개 패키지가 추가되고 2개 패키지가 제거되었습니다.
+
+- 추가된 패키지(9개): `dev.turboism.sdk.cubism.deformpath`, `dev.turboism.sdk.cubism.mesh.automesh`, `dev.turboism.sdk.cubism.preview`, `dev.turboism.sdk.cubism.skinning`, `dev.turboism.sdk.cubism.template`, `dev.turboism.sdk.cubism.temporarydeform`, `dev.turboism.sdk.cubism.worktime`, `dev.turboism.sdk.geometry`, `dev.turboism.sdk.ui.partstree`.
+- 제거된 패키지(2개): `dev.turboism.sdk.cubism.motion3`, `dev.turboism.sdk.failure`.
+- `dev.turboism.sdk.cubism.ActiveReadProjections`는 이제 게시 예외가 아니라 검토된 SDK 표면의 일부로 포함됩니다.
+
+
+## 문서 갱신 절차
+
+공개 SDK, 그 설명 또는 버전이 바뀌면 다음 순서로 진행합니다.
+
+1. 소스 저장소의 `:sdk:javadoc` 작업을 릴리스 버전 모드로 실행해 Java Javadoc을 생성합니다.
+2. 정확한 버전을 확인하고 snapshot 표기가 있는 출력은 거부합니다.
+3. 공개 검색 가능한 모든 패키지와 타입을 검토하고 `sdk-metadata.json`을 갱신합니다.
+4. 내부 구현 타입과 승인되지 않은 Preview API가 공개 계약으로 제시되지 않았는지 확인합니다.
+5. 생성된 텍스트에 비공개 자료, 로컬 경로, 자격 증명, 호스트 로그, 구현 전용 검증 정보가 없는지 확인합니다.
+6. 자동 PR 동기화를 통해 검토를 통과한 결과를 문서 사이트로 동기화합니다.
+7. 문서 lint, 타입 검사, 프로덕션 빌드를 실행합니다.
+
+생성에 성공한 것만으로는 게시가 승인되지 않습니다.
+
+## 검토된 게시 검사
+
+문서화된 기준은 `4125271d5`의 컴파일된 공개 표면을 그대로 반영하며, 남아 있는 `KNOWN_EXCEPTIONS` 차단 항목은 0건입니다. 모든 동기화 실행마다 차단 콘텐츠 규칙과 로컬 링크 검사가 다시 수행됩니다.
+
+### 복구한 constant-values 앵커
+
+JDK Javadoc 생성기는 `constant-values.html`에 `#dev.turboism`으로 향하는 목차 링크를 기록하지만 대응하는 대상은 출력하지 않습니다. 동기화 스크립트가 누락된 앵커를 채우고 그 복구를 매번 보고합니다. 그 밖의 깨진 링크는 여전히 실패로 처리됩니다.
+
+## Preview API 표기
+
+일부 공개 타입은 여전히 스스로를 Preview 기여로 설명합니다. 이 표기는 해당 타입이 기능과 버전에 의존한다는 뜻이며, Stable 계열에 속한다는 의미가 아닙니다. 가용성은 여전히 권한, 기능 Provider, 정확한 Cubism Editor 버전에 따라 결정됩니다. 자세한 내용은 [SDK API 가이드](./sdk-api)를 참고하십시오.
+
+## 이 레퍼런스 사용 방법
+
+- 생성된 Javadoc은 현재 소스에 대한 설명으로 취급하고, 독립적인 안정성 약속으로 보지 마십시오. 호환성 판정 기준은 Turboism 소스 저장소에서 검토된 바이너리 API 베이스라인입니다.
+- 동작 지침, 버전 제한, 준비 상태 경계는 [SDK API 가이드](./sdk-api)를 먼저 확인하십시오.
+- 호스팅된 HTML 레퍼런스만 근거로 릴리스, 배포, 호환성을 판단하지 마십시오.

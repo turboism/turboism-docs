@@ -1,5 +1,13 @@
-import { defineConfig } from "fumadocs-mdx/config";
+import { defineConfig, defineDocs } from "fumadocs-mdx/config";
 import { parseCodeBlockAttributes } from "fumadocs-core/mdx-plugins";
+
+export const stableDocs = defineDocs({
+  dir: "content/docs/stable",
+});
+
+export const betaDocs = defineDocs({
+  dir: "content/docs/beta",
+});
 
 export default defineConfig({
   mdxOptions: {

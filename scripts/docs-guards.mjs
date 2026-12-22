@@ -17,8 +17,25 @@ export const FORBIDDEN_SIBLING_REPOS = [
 
 const SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".mjs", ".css"]);
 const BRAND_DIR = "brand";
-const GENERATED_API_DIR = join("content", "docs", "reference");
+const CHANNEL_MANIFEST_FILE = "docs-channels.json";
+const GENERATED_API_DIRS = [
+  join("content", "docs", "stable", "reference"),
+  join("content", "docs", "reference"),
+];
 const GENERATED_API_BASE = "generated-api";
+const REDIRECT_ENTRY_PATTERN =
+  /\{\s*source\s*:\s*["']([^"']+)["']\s*,\s*destination\s*:\s*["']([^"']+)["']/g;
+const UNSHIPPED_PYTHON_API_PATTERNS = [
+  /\bpython-sdk(?:-dist)?\b/i,
+  /\bpython\s+(?:sdk|plugins?|scripts?|runtime|zip|3\.\d+)\b/i,
+  /\bpython\s+`\.zip`/i,
+  /Python\s*(?:插件|脚本|运行时|プラグイン|スクリプト|ランタイム|플러그인|스크립트|런타임)/i,
+  /\b(?:pyproject\.toml|plugin\.py|pip\s+install|cpython|pylance|pycharm|__pycache__|generatePythonSdkBindings|TURBOISM_PYTHON_EXECUTABLE)\b/i,
+  /-Dturboism\.python\b/i,
+  /(?:^|[\s`"'(])\.venv(?:$|[\s`"'/\\)])/i,
+  /\b(?:from|import)\s+turboism\b/,
+  /["']language["']\s*:\s*["']py["']/,
+];
 const STYLE_SDK_API_SCRIPT = "scripts/style-sdk-api.mjs";
 const STYLE_SDK_FONTS_SCRIPT = "scripts/style-sdk-fonts.mjs";
 const BASE_PATH_DECLARATION = /basePath\s*:\s*["']\/docs["']/;
@@ -199,10 +216,14 @@ export function checkKnownExceptionsDocumented(
   requiredLocales = DEFAULT_REQUIRED_LOCALES,
 ) {
   const errors = [];
+  const generatedApiDir =
+    GENERATED_API_DIRS.find((dir) =>
+      existsSync(join(repoRoot, dir, `${GENERATED_API_BASE}.mdx`)),
+    ) ?? GENERATED_API_DIRS[0];
   const generatedApiPages = [
-    join(repoRoot, GENERATED_API_DIR, `${GENERATED_API_BASE}.mdx`),
+    join(repoRoot, generatedApiDir, `${GENERATED_API_BASE}.mdx`),
     ...requiredLocales.map((locale) =>
-      join(repoRoot, GENERATED_API_DIR, `${GENERATED_API_BASE}.${locale}.mdx`),
+      join(repoRoot, generatedApiDir, `${GENERATED_API_BASE}.${locale}.mdx`),
     ),
   ];
 
@@ -306,6 +327,16 @@ export function checkRepoConfigInvariants(
         }
       }
     }
+
+    const seenRedirects = new Set();
+    for (const match of nextConfig.matchAll(REDIRECT_ENTRY_PATTERN)) {
+      const key = `${match[1]} -> ${match[2]}`;
+      if (seenRedirects.has(key)) {
+        errors.push(`Duplicate redirect entry in next.config.ts: ${key}`);
+      } else {
+        seenRedirects.add(key);
+      }
+    }
   }
 
   return errors;
@@ -332,7 +363,9 @@ export function checkContentLinks(
   repoRoot,
   contentRoot,
   requiredLocales = DEFAULT_REQUIRED_LOCALES,
+  options = {},
 ) {
+  const { channel = "stable" } = options;
   const errors = [];
   const routeSlugs = extractRouteSlugs(contentRoot, requiredLocales);
   const sdkRoot = join(repoRoot, PUBLIC_SDK_DIR);
@@ -371,9 +404,11 @@ export function checkContentLinks(
       }
 
       if (clean.startsWith("/docs")) {
-        const slug = clean
+        const stripped = clean
           .replace(/^\/docs(?:\/(?:en|zh|ja|ko))?\/?/, "")
           .replace(/\/+$/, "");
+        const slug =
+          channel === "beta" ? stripped.replace(/^beta(?:\/|$)/, "") : stripped;
         if (slug && !routeSlugs.has(slug)) {
           errors.push(`Broken internal docs link in ${rel}: ${href}`);
         }
@@ -483,6 +518,99 @@ export function checkContentStructureParity(
         errors.push(
           `Version literal mismatch in ${locRel} (${locVersions.join(", ")}) vs ${rel} (${enVersions.join(", ")})`,
         );
+      }
+    }
+  }
+
+  return errors;
+}
+
+/** Verifies docs-channels.json pins active Stable and Beta versions and retired versions. */
+export function checkChannelManifest(repoRoot) {
+  const errors = [];
+  const manifestPath = join(repoRoot, CHANNEL_MANIFEST_FILE);
+  if (!existsSync(manifestPath)) {
+    return [`Missing channel manifest: ${CHANNEL_MANIFEST_FILE}`];
+  }
+
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  if (manifest.format !== "turboism-docs.channels/v1") {
+    errors.push(`Unexpected channel manifest format: ${manifest.format}`);
+  }
+  if (!Array.isArray(manifest.retiredVersions) || manifest.retiredVersions.length === 0) {
+    errors.push("docs-channels.json must declare retiredVersions");
+  }
+  for (const requiredRetired of ["0.67.4", "5.3.04"]) {
+    if (!manifest.retiredVersions?.includes(requiredRetired)) {
+      errors.push(`docs-channels.json retiredVersions must include ${requiredRetired}`);
+    }
+  }
+
+  const stable = manifest.channels?.stable;
+  const beta = manifest.channels?.beta;
+  if (!stable?.version || !stable?.contentDir) {
+    errors.push("docs-channels.json must define channels.stable with version and contentDir");
+  }
+  if (!beta?.version || !beta?.contentDir || beta?.noindex !== true) {
+    errors.push("docs-channels.json must define channels.beta with version, contentDir, and noindex: true");
+  }
+
+  return errors;
+}
+
+/** Enforces channel version allowlists, retired version bans, and unshipped Python bans in Stable docs. */
+export function checkChannelContentGuards(repoRoot, manifestOverride = null) {
+  const errors = [];
+  let manifest = manifestOverride;
+  if (!manifest) {
+    const manifestPath = join(repoRoot, CHANNEL_MANIFEST_FILE);
+    if (!existsSync(manifestPath)) {
+      return [`Missing channel manifest: ${CHANNEL_MANIFEST_FILE}`];
+    }
+    manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  }
+
+  const retiredVersions = new Set(manifest.retiredVersions ?? []);
+
+  for (const [channelId, channelConfig] of Object.entries(manifest.channels ?? {})) {
+    const contentRoot = join(repoRoot, channelConfig.contentDir);
+    if (!existsSync(contentRoot)) {
+      errors.push(`Missing content directory for channel "${channelId}": ${channelConfig.contentDir}`);
+      continue;
+    }
+
+    const disallowedPrefixes = channelConfig.disallowedVersionPrefixes ?? [];
+
+    for (const filePath of walkFiles(contentRoot)) {
+      if (!filePath.endsWith(".mdx")) continue;
+      const rel = relative(repoRoot, filePath).replaceAll("\\", "/");
+      const raw = readFileSync(filePath, "utf8");
+      const versions = extractVersionSet(raw);
+      const nonRangeVersions = new Set(
+        extractVersionSet(raw.replace(/\[\d+\.\d+\.\d+,[^)]*\)/g, "")),
+      );
+
+      for (const version of versions) {
+        if (retiredVersions.has(version) && nonRangeVersions.has(version)) {
+          errors.push(`Retired version "${version}" found in ${channelId} doc ${rel}`);
+        }
+        for (const prefix of disallowedPrefixes) {
+          if (version === prefix || version.startsWith(`${prefix}-`) || version.startsWith(`${prefix}.`)) {
+            errors.push(`Disallowed version "${version}" for ${channelId} channel in ${rel}`);
+          }
+        }
+      }
+
+      if (channelId === "stable") {
+        for (const pattern of UNSHIPPED_PYTHON_API_PATTERNS) {
+          const match = raw.match(pattern);
+          if (match) {
+            errors.push(
+              `Unshipped Python term "${match[0].trim()}" found in stable doc ${rel}`,
+            );
+            break;
+          }
+        }
       }
     }
   }

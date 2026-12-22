@@ -1,0 +1,38 @@
+---
+title: 개발
+description: Turboism에 기여하거나 Java, GraalJS 및 MCP로 개발합니다.
+---
+
+## Turboism에 기여
+
+Turboism 자체에 기여하려면 [기여](./contributing)를 읽어 주세요.
+
+## 여기서 시작: 첫 플러그인 만들기
+
+Turboism 플러그인이 처음이라면 [첫 플러그인 만들기](./first-plugin)를 따라 하세요. 프로젝트 템플릿에서 시작하여 메뉴 명령, 실시간 Cubism 데이터, 저장된 설정을 갖춘 설치 및 테스트 완료 플러그인까지 안내하는 6단계 튜토리얼입니다. [핵심 메커니즘](./key-mechanisms/lifecycle-and-cleanup) 페이지는 수명 주기와 정리, 권한과 가용성, 스레드와 작업, 그리고 로드되지 않는 플러그인을 진단하는 방법을 설명합니다.
+
+## Java 플러그인
+
+[빠른 시작](./quick-start), [플러그인 인터페이스](./plugin-interfaces), [플러그인 매니페스트 및 패키징](./manifest) 및 [플러그인 설계](./designing-plugins)를 사용하세요. Java 플러그인은 프로세스 내에 로드되는 Java 17 JAR이며 공개 SDK 수명 주기와 서비스를 사용합니다.
+
+## GraalJS 스크립트
+
+제한된 스크립팅은 [GraalJS 스크립트](./graaljs-scripts)를 읽어 주세요. Java 호출자가 `ScriptService`를 통해 스크립트를 명시적으로 실행해야 하며, 검색만으로 자동 실행되지 않고 스크립트는 완전한 Java SDK를 받지 않습니다.
+
+## 로컬 개발 및 코드 완성
+
+IntelliJ IDEA, VS Code 또는 기타 Gradle 지원 편집기에서 Java 플러그인 개발 환경을 구성하고 Gradle 동기화 및 빌드·설치·디버그 루프를 진행하려면 [로컬 개발 및 코드 완성](./local-development)을 참고하세요.
+
+## 플러그인 게시
+
+Java JAR 패키징, 플러그인 디렉터리 사전 검사, 큐레이션된 [플러그인 디렉터리](https://turboism.dev/plugins) 제출 또는 공식 릴리스 절차는 [플러그인 게시](./publish)를 참고하세요.
+
+## MCP
+
+신뢰하는 외부 클라이언트가 인증된 루프백 Streamable HTTP 자동화를 필요로 할 때 [MCP](./mcp)를 읽어 주세요. MCP는 프로세스 내 플러그인 API가 아닙니다.
+
+## 코딩 에이전트 컨텍스트
+
+[LLM으로 개발하기](./llm-coding-context)는 코딩 에이전트를 위한 벤더 중립적인 프로젝트 브리프입니다. 또 다른 개발 방식이 아닙니다.
+
+ACP는 자사 ACP Agent 플러그인이 제공합니다. 네이티브 어댑터로 `claude`, `codex`, `pi` CLI를 직접 실행할 수 있으며, Gemini CLI, OpenCode, Devin CLI, Antigravity, DeepSeek Harness 등 ACP 호환 에이전트와 사용자 지정 명령도 지원하고 자격 증명 없는 로컬 stdio 브리지로 Turboism MCP에 연결합니다. 입력기에는 프로젝트 접근 토글(초록색 **Read**는 ACP 브리지를 통한 편집을 차단하고, 주황색 **Write**는 파라미터 바인딩 같은 편집을 허용)과 편집 가능한 플러그인 제작 빠른 명령(**Create a plugin**, **Install and enable a plugin**, **Submit a plugin**)이 포함되어 있습니다. Java 플러그인 API와 별개입니다.

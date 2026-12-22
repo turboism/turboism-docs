@@ -1,0 +1,56 @@
+---
+title: 发布插件
+description: 通过精选插件目录或官方发布流程打包、预检并发布 Java 插件。
+---
+
+## 选择分发路径
+
+| 路径 | 适用对象 | 入口 |
+| --- | --- | --- |
+| 本地安装 | 测试与自用 | **管理插件… → 安装插件…** |
+| 精选插件目录 | 社区与第三方作者 | [turboism.dev/plugins/submit](https://turboism.dev/plugins/submit) |
+| 官方发布 | Turboism 维护者 | `docs/RELEASING.md` 中的发布流程 |
+
+插件目录采用精选模式。`reviewed-third-party` 条目表示目录已审核该提交。它不代表插件由 Turboism 编写，也不代表 Turboism 认证其安全性或保证兼容性。提交需要合法的发布权限，且不保证被收录。
+
+## 准备 Java 插件 JAR
+
+在干净的源码树中运行 `./gradlew clean build` 构建插件，并提交 `build/libs/` 目录中的 JAR。不要手工修改归档，也不要把它再包装进另一个归档。
+
+- 使用描述符 schema 版本 3、4 或 5。插件目录预检会拒绝 schema 版本 2。
+- `id` 使用小写反向域名。不要使用保留的 `dev.turboism.*` 命名空间或 `dev.turboism.core`。
+- `version` 使用严格的 `MAJOR.MINOR.PATCH`，并且高于该插件所有已发布版本。
+- 为插件用到的每个权限声明准确的 `reason`。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射。每项检测到的敏感调用都需要有匹配的已声明权限。
+- 当 `environment.requiresCubism` 为 `true` 时，在 `META-INF/turboism/cubism-versions.json` 中声明已测试的 Editor 版本。
+- 不要把 SDK、Runtime、测试框架和 Live2D 类打入 JAR。第三方提交不要包含嵌套 JAR、agent 类、`META-INF/turboism/hooks` 或 `META-INF/turboism/contracts/`。JAR 大小不得超过 16 MiB。
+- 在 `META-INF/turboism/readme/` 下放置 README 文件：英文使用 `README.md`，可选 `README_zh.md`、`README_ja.md` 和 `README_ko.md`。每个文件不得超过 1 MiB。上传文件夹或 ZIP 时，向导也会读取外层的 `README*.md` 文件作为回退。
+
+## 通过插件目录向导提交
+
+1. 打开[提交页面](https://turboism.dev/plugins/submit)，使用站点提供的登录方式登录。GitHub Release 导入需要使用 GitHub 登录。
+2. 选择 **直接上传包** 或 **GitHub Release 导入**。
+   - **直接上传包** 接受 Java `.jar` 或解压后的插件文件夹。向导会清理系统与 IDE 垃圾文件、解包单一顶层文件夹、从压缩文件夹中提取单个插件 JAR，并确定性地重新打包。你可以直接在向导中设置 slug、分类、标签、展示昵称、主页与支持 URL，以及本地化简介，无需重新构建插件。
+   - **GitHub Release 导入** 关联公开仓库的 Release 和一个不超过 16 MiB 的 `.jar` 资产。你必须是仓库所有者、发布组织成员，或列在 `.github/turboism-publishers.json` 中。
+3. 运行预检并解决所有问题。预检会校验描述符、schema、ID 与归属规则、版本递增、权限、兼容性元数据、归档限制、README 大小以及 Java 字节码审计。
+4. 检查目录卡片和 README 预览，然后确认你拥有该包的合法发布权限。
+5. 提交。直接上传的包会作为不可变的托管 Release 暂存到插件目录仓库，然后目录机器人创建审核 Pull Request。自动校验通过后，机器人可以合并该 Pull Request 并发布新的签名目录代次。
+6. 在插件目录控制台或 Pull Request 中跟踪提交状态。
+
+## 更新已发布的插件
+
+保持插件 `id` 与目录 slug 不变。每次发布都将 manifest 中的 `version` 提升为严格更高的 `MAJOR.MINOR.PATCH`，然后重新运行预检并提交。插件目录会拒绝不高于最新目录版本的版本号，并且不会覆盖已发布的版本或资产。请仔细检查元数据、权限和兼容性变更，因为现有用户可能会安装该更新。
+
+## 发布官方插件
+
+官方插件位于 Turboism 仓库的 `plugins/<module>` 下，并使用相同的公共描述符契约。它们的版本独立于框架版本。将插件加入 `packaging/market-plugins.txt`，然后在经过审核的 `packaging/market-plugins.json` manifest 中批准其发布决定。`publish-selected-plugins.yml` 工作流会构建插件发布候选。提升发布时，使用 `python3 scripts/release/product.py plugins --run-id <id> --attempt <n> --source <sha> --submit` 将暂存的插件内容发布到已签名的插件目录 catalog，或作为合并框架发布的一部分发布。标准安装包是否捆绑插件由 `packaging/release-plugins.txt` 单独控制。完整发布门禁请参见 Turboism 仓库中的 `docs/RELEASING.md`。
+
+## 提交检查清单
+
+- [ ] 包使用预期的分发路径。
+- [ ] 干净构建生成的 JAR 不包含缓存、密钥或 SDK 类。
+- [ ] Manifest 使用要求的 schema、ID 规则，且每次发布都使用更高的版本号。
+- [ ] 权限保持最小化，具有准确的 reason，并与 Java 字节码审计一致。
+- [ ] 兼容性声明只覆盖实际测试过的 Cubism 版本。
+- [ ] 本地化 README 文件存在，且每个文件不超过 1 MiB。
+- [ ] 插件目录预检通过，并记录了源码修订。
+- [ ] 提交具有合法发布权限，并接受 reviewed-third-party 信任模型。

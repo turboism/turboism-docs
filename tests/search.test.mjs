@@ -7,7 +7,8 @@ import { defineI18n } from "fumadocs-core/i18n";
 import { createCjkTokenizer, createSearchLocaleMap } from "../lib/search-tokenizer.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
-const CONTENT_ROOT = path.join(REPO_ROOT, "content", "docs");
+const STABLE_CONTENT_ROOT = path.join(REPO_ROOT, "content", "docs", "stable");
+const BETA_CONTENT_ROOT = path.join(REPO_ROOT, "content", "docs", "beta");
 const LOCALES = ["en", "zh", "ja", "ko"];
 
 function collectMdxFiles(dir) {
@@ -23,54 +24,57 @@ function collectMdxFiles(dir) {
   return files;
 }
 
-function parseMdxRecord(filePath) {
-  const rel = path.relative(CONTENT_ROOT, filePath).replaceAll(path.sep, "/");
-  const localeMatch = rel.match(/\.(zh|ja|ko)\.mdx$/);
-  const locale = localeMatch ? localeMatch[1] : "en";
-  const slug = rel.replace(/\.(zh|ja|ko)\.mdx$/, "").replace(/\.mdx$/, "");
-  const raw = readFileSync(filePath, "utf8");
-  const frontmatterMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
-  const frontmatter = frontmatterMatch ? frontmatterMatch[1] : "";
-  const body = frontmatterMatch ? frontmatterMatch[2] : raw;
-  const titleMatch = frontmatter.match(/^title:\s*(.+)$/m);
-  const descMatch = frontmatter.match(/^description:\s*(.+)$/m);
-  const title = (titleMatch ? titleMatch[1] : slug).trim().replace(/^["']|["']$/g, "");
-  const description = (descMatch ? descMatch[1] : "").trim().replace(/^["']|["']$/g, "");
-  const url = `/${locale}/${slug}`;
+function parseMdxRecord(contentRoot, basePrefix) {
+  return (filePath) => {
+    const rel = path.relative(contentRoot, filePath).replaceAll(path.sep, "/");
+    const localeMatch = rel.match(/\.(zh|ja|ko)\.mdx$/);
+    const locale = localeMatch ? localeMatch[1] : "en";
+    const slug = rel.replace(/\.(zh|ja|ko)\.mdx$/, "").replace(/\.mdx$/, "");
+    const raw = readFileSync(filePath, "utf8");
+    const frontmatterMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+    const frontmatter = frontmatterMatch ? frontmatterMatch[1] : "";
+    const body = frontmatterMatch ? frontmatterMatch[2] : raw;
+    const titleMatch = frontmatter.match(/^title:\s*(.+)$/m);
+    const descMatch = frontmatter.match(/^description:\s*(.+)$/m);
+    const title = (titleMatch ? titleMatch[1] : slug).trim().replace(/^["']|["']$/g, "");
+    const description = (descMatch ? descMatch[1] : "").trim().replace(/^["']|["']$/g, "");
+    const url = `/${locale}${basePrefix}/${slug}`;
 
-  return {
-    id: url,
-    title,
-    description,
-    url,
-    locale,
-    structuredData: {
-      headings: [],
-      contents: [
-        {
-          heading: undefined,
-          content: `${title}\n${description}\n${body}`,
-        },
-      ],
-    },
+    return {
+      id: url,
+      title,
+      description,
+      url,
+      locale,
+      structuredData: {
+        headings: [],
+        contents: [
+          {
+            heading: undefined,
+            content: `${title}\n${description}\n${body}`,
+          },
+        ],
+      },
+    };
   };
 }
 
-test("RootProvider configures /docs/api/search matching basePath", () => {
+test("RootProvider configures /docs/api/search matching basePath with ChannelSearchDialog", () => {
   const nextConfig = readFileSync(path.join(REPO_ROOT, "next.config.ts"), "utf8");
   const langLayout = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "layout.tsx"), "utf8");
 
   assert.match(nextConfig, /basePath:\s*["']\/docs["']/);
   assert.match(
     langLayout,
-    /<RootProvider[^>]*search=\{\{\s*options:\s*\{\s*api:\s*["']\/docs\/api\/search["']\s*\}\s*\}\}/,
-    "RootProvider must set search.options.api to /docs/api/search",
+    /<RootProvider[^>]*search=\{\{[\s\S]*SearchDialog:\s*ChannelSearchDialog[\s\S]*options:\s*\{\s*api:\s*["']\/docs\/api\/search["']\s*\}[\s\S]*\}\}/,
+    "RootProvider must wire ChannelSearchDialog and set search.options.api to /docs/api/search",
   );
 });
 
-test("search API route configures createFromSource with localeMap for all four locales", () => {
+test("search API route configures separate stable and beta search handlers with localeMap", () => {
   const route = readFileSync(path.join(REPO_ROOT, "app", "api", "search", "route.ts"), "utf8");
-  assert.match(route, /createFromSource\s*\(\s*source\s*,\s*\{[\s\S]*localeMap/);
+  assert.match(route, /createFromSource\s*\(\s*stableSource\s*,\s*\{[\s\S]*localeMap/);
+  assert.match(route, /createFromSource\s*\(\s*betaSource\s*,\s*\{[\s\S]*localeMap/);
 
   const localeMap = createSearchLocaleMap();
   assert.deepEqual(Object.keys(localeMap).sort(), [...LOCALES].sort());
@@ -117,11 +121,12 @@ test("CJK tokenizer supports word, substring, and mixed Latin queries", () => {
   assert.ok(koTokens.includes("turboism"));
 });
 
-test("i18n search API indexes all 184 MDX files and returns localized results across en, zh, ja, and ko", async () => {
-  const files = collectMdxFiles(CONTENT_ROOT);
-  assert.equal(files.length, 184, "Expected all 184 MDX files to be indexed");
+test("channel-scoped i18n search API isolates Stable and Beta indexes across all four locales", async () => {
+  const stableFiles = collectMdxFiles(STABLE_CONTENT_ROOT);
+  const betaFiles = collectMdxFiles(BETA_CONTENT_ROOT);
+  assert.equal(stableFiles.length, 184, "Expected all 184 Stable MDX files to be indexed");
+  assert.equal(betaFiles.length, 184, "Expected all 184 Beta MDX files to be indexed");
 
-  const indexes = files.map(parseMdxRecord);
   const i18n = defineI18n({
     defaultLanguage: "en",
     languages: LOCALES,
@@ -130,15 +135,21 @@ test("i18n search API indexes all 184 MDX files and returns localized results ac
     parser: "dot",
   });
 
-  const searchApi = createI18nSearchAPI("advanced", {
+  const stableSearchApi = createI18nSearchAPI("advanced", {
     i18n,
-    indexes,
+    indexes: stableFiles.map(parseMdxRecord(STABLE_CONTENT_ROOT, "")),
     localeMap: createSearchLocaleMap(),
   });
 
-  const cases = [
+  const betaSearchApi = createI18nSearchAPI("advanced", {
+    i18n,
+    indexes: betaFiles.map(parseMdxRecord(BETA_CONTENT_ROOT, "/beta")),
+    localeMap: createSearchLocaleMap(),
+  });
+
+  const stableCases = [
     { locale: "en", query: "plugin" },
-    { locale: "en", query: "Python SDK" },
+    { locale: "en", query: "GraalJS" },
     { locale: "zh", query: "插件" },
     { locale: "zh", query: "安装" },
     { locale: "zh", query: "更新" },
@@ -150,12 +161,12 @@ test("i18n search API indexes all 184 MDX files and returns localized results ac
     { locale: "ko", query: "러그인" },
   ];
 
-  for (const { locale, query } of cases) {
+  for (const { locale, query } of stableCases) {
     const reqUrl = new URL("https://turboism.dev/docs/api/search");
     reqUrl.searchParams.set("query", query);
     reqUrl.searchParams.set("locale", locale);
 
-    const response = await searchApi.GET(new Request(reqUrl));
+    const response = await stableSearchApi.GET(new Request(reqUrl));
     assert.equal(response.status, 200, `Expected HTTP 200 for ${locale} query "${query}"`);
 
     const results = await response.json();
@@ -164,8 +175,37 @@ test("i18n search API indexes all 184 MDX files and returns localized results ac
       `Expected matching results for ${locale} query "${query}"`,
     );
     assert.ok(
-      results.every((item) => item.url.startsWith(`/${locale}/`)),
-      `Expected all results for ${locale} query "${query}" to belong to locale /${locale}/`,
+      results.every((item) => item.url.startsWith(`/${locale}/`) && !item.url.includes("/beta/")),
+      `Expected all Stable results for ${locale} query "${query}" to stay in Stable /${locale}/`,
     );
   }
+
+  // Searching for Python on Stable returns zero Beta Python pages
+  const stablePythonUrl = new URL("https://turboism.dev/docs/api/search?query=Python&locale=en");
+  const stablePythonResults = await (await stableSearchApi.GET(new Request(stablePythonUrl))).json();
+  assert.ok(
+    stablePythonResults.every((item) => !item.url.includes("/beta/") && !item.url.includes("python-sdk")),
+    `Expected zero Beta Python pages on Stable, got: ${JSON.stringify(stablePythonResults.map((r) => r.url))}`,
+  );
+
+  // Searching for GraalJS on Stable returns the Stable GraalJS guide
+  const stableGraalUrl = new URL("https://turboism.dev/docs/api/search?query=GraalJS&locale=en");
+  const stableGraalResults = await (await stableSearchApi.GET(new Request(stableGraalUrl))).json();
+  assert.ok(
+    stableGraalResults.some((item) => item.url.includes("/en/build-a-plugin/graaljs-scripts")),
+    "Expected Stable search for GraalJS to return Stable GraalJS guide",
+  );
+
+  // Searching for Python on Beta returns Beta Python guides
+  const betaPythonUrl = new URL("https://turboism.dev/docs/api/search?query=Python&locale=en");
+  const betaPythonResults = await (await betaSearchApi.GET(new Request(betaPythonUrl))).json();
+  assert.ok(
+    betaPythonResults.length > 0 &&
+      betaPythonResults.some((item) => item.url.includes("/en/beta/build-a-plugin/python-sdk")),
+    "Expected Beta search for Python to return Beta Python SDK guide",
+  );
+  assert.ok(
+    betaPythonResults.every((item) => item.url.startsWith("/en/beta/")),
+    "Expected all Beta search results to stay within /en/beta/",
+  );
 });

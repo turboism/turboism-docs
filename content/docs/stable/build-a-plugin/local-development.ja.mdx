@@ -1,0 +1,42 @@
+---
+title: ローカル開発とコード補完
+description: Java プラグインのワークスペースを構成し、エディターのコード補完を有効にして、ローカルのビルド・インストール・デバッグ手順を実行します。
+---
+
+このページでは Java プラグイン開発用のエディターワークスペースを準備します。manifest ルールは [プラグイン Manifest とパッケージング](./manifest) を参照してください。
+
+## Java プラグイン: コード補完
+
+スタンドアロンのプラグインテンプレートは Gradle プロジェクトです。プロジェクトのルートを IntelliJ IDEA、Java 拡張機能を入れた VS Code、またはその他の Gradle 対応エディターで開きます。プロジェクト SDK を JDK 17 に設定し、Gradle sync を実行します。
+
+- 先にテンプレートのセットアップスクリプトを実行します。`turboism-sdk-<version>.jar` と `turboism-event-processor-<version>.jar` が `libs/` に配置され、プロジェクト ID が書き換わります。
+- `build.gradle.kts` は SDK を `compileOnly` と `testImplementation` に、イベントプロセッサを `annotationProcessor` に宣言します。Gradle sync により SDK JAR がエディターのコンパイルクラスパスに追加され、補完、ナビゲーション、Javadoc 参照が利用できます。
+- SDK は `compileOnly` のままにします。`implementation` に変更しないでください。Runtime が SDK を提供し、SDK を同梱した JAR を拒否します。
+- エディターで annotation processing が無効な場合は有効にします。通常は Gradle sync が自動的に設定し、`@SubscribeEvent` の生成カタログが IDE で解決されます。
+- ローカルの SDK 変更に対して開発するには、Turboism のソースチェックアウトで SDK とイベントプロセッサをローカル Maven リポジトリへ publish します。`libs/` の JAR を削除し、`gradle.properties` の `turboismSdkVersion` をそのバージョンに設定し、Gradle を再読み込みします。`libs/` に SDK JAR がない場合、テンプレートは `mavenLocal()` から `dev.turboism:sdk` と `dev.turboism:event-processor` を解決します。
+- `plugins/<name>` 配下のツリー内プラグインモジュールでは、Turboism リポジトリを Gradle プロジェクトとしてインポートします。プラグイン規約が `compileOnly project(":sdk")`、`annotationProcessor project(":event-processor")`、`testImplementation project(":sdk")` を追加するため、エディターはプロジェクトのソースから SDK を解決できます。
+
+```bash
+# Fetch the released SDK and event processor into libs/
+./scripts/setup.sh --channel stable
+
+# Optional: publish a local SDK for mavenLocal() resolution
+./gradlew :sdk:publishToMavenLocal :event-processor:publishToMavenLocal
+
+# Build and test from the command line
+./gradlew clean build
+./gradlew :plugins:my-plugin:test :plugins:my-plugin:jar validatePluginMeta --console=plain
+```
+
+Windows では、最初のコマンドに `.\scripts\setup.ps1 -Channel stable` を使用します。
+
+## Java プラグイン: ビルド、インストール、デバッグ
+
+Gradle ビルドがインストール可能な JAR を生成します。マネージドインストールはアーカイブを検証してステージし、Cubism 再起動後に適用します。
+
+1. `./gradlew clean build` を実行します。インストールするのは `build/libs/` に生成された JAR で、手作業のアーカイブではありません。
+2. **Turboism → プラグイン管理… → プラグインをインストール…** を開き、JAR を選択します。ローカル/未検証ソースの確認ダイアログを承認します。
+3. 同じ Turboism home で Cubism を再起動します。**プラグイン管理…** で runtime 種別（`Java`）、バージョン、有効状態を確認し、**Turboism → ログ…** でプラグイン ID のログを確認します。
+4. fake `PluginContext` を使って Cubism なしでライフサイクルとクリーンアップをテストします。[ステップ 6: テストと公開](./first-plugin/test-and-ship)を参照してください。実ホストの動作は Editor でのテストが必要です。
+5. `lifecycle.hotReload: true` を宣言しクリーンアップ規約を満たすプラグインは、ホットリロードコーディネーターが有効なとき、メモリ内で有効化、無効化、アンインストール、更新できます。ローカル JAR インストールは再起動までステージされます。
+6. `<turboism.home>/plugins/` へ JAR を直接コピーするのはデバッグ用の代替手段です。先に Cubism を停止し、プラグイン ID ごとに 1 つの JAR を保ち、シンボリックリンクを使用しないでください。

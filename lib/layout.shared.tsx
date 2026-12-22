@@ -1,6 +1,10 @@
 import { uiTranslations, i18nProvider } from "fumadocs-ui/i18n";
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
+import { CHANNEL_MANIFEST } from "@/lib/channels";
 import { i18n, type Language } from "@/lib/i18n";
+
+const STABLE_VERSION = CHANNEL_MANIFEST.channels.stable.version;
+const BETA_VERSION = CHANNEL_MANIFEST.channels.beta.version;
 
 export const searchTriggerLabels: Record<Language, string> = {
   en: "Search documentation",
@@ -14,6 +18,89 @@ export const sidebarTriggerLabels: Record<Language, string> = {
   zh: "打开导航侧边栏",
   ja: "ナビゲーションサイドバーを開く",
   ko: "탐색 사이드바 열기",
+};
+
+export interface ChannelUiLabels {
+  switcherLabel: string;
+  stableTitle: string;
+  stableBadge: string;
+  stableSummary: string;
+  betaTitle: string;
+  betaBadge: string;
+  betaSummary: string;
+  openBetaOverview: string;
+  fallbackToStableRoot: string;
+  fallbackToBetaRoot: string;
+  prereleaseTitle: string;
+  prereleaseBody: string;
+  prereleaseAction: string;
+}
+
+export const channelUiLabels: Record<Language, ChannelUiLabels> = {
+  en: {
+    switcherLabel: "Documentation channel",
+    stableTitle: "Stable",
+    stableBadge: STABLE_VERSION,
+    stableSummary: "Current release",
+    betaTitle: "Beta",
+    betaBadge: BETA_VERSION,
+    betaSummary: "Prerelease preview",
+    openBetaOverview: "Open Beta overview",
+    fallbackToStableRoot: "This page is Beta-only. Switching opens the Stable docs home.",
+    fallbackToBetaRoot: "This page is Stable-only. Switching opens the Beta docs home.",
+    prereleaseTitle: `Beta prerelease documentation (${BETA_VERSION})`,
+    prereleaseBody:
+      `You are reading prerelease documentation for Turboism 0.70.17 Beta. Behavior and APIs may differ from Stable ${STABLE_VERSION}.`,
+    prereleaseAction: `Switch to Stable ${STABLE_VERSION}`,
+  },
+  zh: {
+    switcherLabel: "文档通道",
+    stableTitle: "稳定版",
+    stableBadge: STABLE_VERSION,
+    stableSummary: "当前稳定版本",
+    betaTitle: "Beta 测试版",
+    betaBadge: BETA_VERSION,
+    betaSummary: "预发布测试版本",
+    openBetaOverview: "查看 Beta 概览",
+    fallbackToStableRoot: "此页面仅存在于 Beta 通道，切换后将打开稳定版文档首页。",
+    fallbackToBetaRoot: "此页面仅存在于稳定版通道，切换后将打开 Beta 文档首页。",
+    prereleaseTitle: `Beta 预发布文档（${BETA_VERSION}）`,
+    prereleaseBody:
+      `您正在阅读 Turboism 0.70.17 Beta 预发布文档。部分行为与 API 可能与稳定版 ${STABLE_VERSION} 不同。`,
+    prereleaseAction: `切换到稳定版 ${STABLE_VERSION}`,
+  },
+  ja: {
+    switcherLabel: "ドキュメントチャンネル",
+    stableTitle: "安定版",
+    stableBadge: STABLE_VERSION,
+    stableSummary: "現在の安定リリース",
+    betaTitle: "ベータ版",
+    betaBadge: BETA_VERSION,
+    betaSummary: "プレリリース版",
+    openBetaOverview: "ベータ版の概要を開く",
+    fallbackToStableRoot: "このページは Beta 専用です。切り替えると安定版ドキュメントのトップへ移動します。",
+    fallbackToBetaRoot: "このページは安定版専用です。切り替えると Beta ドキュメントのトップへ移動します。",
+    prereleaseTitle: `ベータ先行公開ドキュメント（${BETA_VERSION}）`,
+    prereleaseBody:
+      `現在 Turboism 0.70.17 Beta のプレリリースドキュメントを閲覧しています。動作や API は安定版 ${STABLE_VERSION} と異なる場合があります。`,
+    prereleaseAction: `安定版 ${STABLE_VERSION} に切り替える`,
+  },
+  ko: {
+    switcherLabel: "문서 채널",
+    stableTitle: "안정판",
+    stableBadge: STABLE_VERSION,
+    stableSummary: "현재 안정 릴리스",
+    betaTitle: "베타",
+    betaBadge: BETA_VERSION,
+    betaSummary: "사전 릴리스 미리보기",
+    openBetaOverview: "베타 개요 열기",
+    fallbackToStableRoot: "이 페이지는 Beta 전용입니다. 전환하면 안정판 문서 홈으로 이동합니다.",
+    fallbackToBetaRoot: "이 페이지는 안정판 전용입니다. 전환하면 Beta 문서 홈으로 이동합니다.",
+    prereleaseTitle: `베타 사전 릴리스 문서 (${BETA_VERSION})`,
+    prereleaseBody:
+      `현재 Turboism 0.70.17 Beta 사전 릴리스 문서를 보고 있습니다. 동작과 API는 안정판 ${STABLE_VERSION}과 다를 수 있습니다.`,
+    prereleaseAction: `안정판 ${STABLE_VERSION}으로 전환`,
+  },
 };
 
 export const translations = i18n

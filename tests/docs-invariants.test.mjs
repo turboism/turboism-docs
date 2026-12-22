@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import {
+  checkChannelContentGuards,
+  checkChannelManifest,
   checkContentLinks,
   checkContentStructureParity,
   checkInstallerContractDocs,
@@ -13,6 +15,15 @@ import {
   checkRuntimeIndependence,
 } from "../scripts/docs-guards.mjs";
 import { KNOWN_EXCEPTIONS } from "../scripts/sync-sdk-api.mjs";
+import {
+  CHANNEL_BETA,
+  CHANNEL_STABLE,
+  buildAudienceHref,
+  buildChannelTarget,
+  extractDocSlugFromPathname,
+  getChannelFromPathname,
+  isDocsHomePathname,
+} from "../lib/channel-routing.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 
@@ -31,12 +42,16 @@ function writeFixtureFile(root, relPath, content) {
   writeFileSync(fullPath, content, "utf8");
 }
 
-test("repository passes all live documentation, runtime, exception, and config invariants", () => {
-  const contentRoot = path.join(REPO_ROOT, "content", "docs");
-  assert.deepEqual(checkLocaleParity(contentRoot), []);
-  assert.deepEqual(checkContentLinks(REPO_ROOT, contentRoot), []);
-  assert.deepEqual(checkContentStructureParity(contentRoot), []);
-  assert.deepEqual(checkInstallerContractDocs(REPO_ROOT, contentRoot), []);
+test("repository passes all live documentation, runtime, exception, channel, installer, and config invariants", () => {
+  for (const channel of ["stable", "beta"]) {
+    const contentRoot = path.join(REPO_ROOT, "content", "docs", channel);
+    assert.deepEqual(checkLocaleParity(contentRoot), []);
+    assert.deepEqual(checkContentLinks(REPO_ROOT, contentRoot, undefined, { channel }), []);
+    assert.deepEqual(checkContentStructureParity(contentRoot), []);
+    assert.deepEqual(checkInstallerContractDocs(REPO_ROOT, contentRoot), []);
+  }
+  assert.deepEqual(checkChannelManifest(REPO_ROOT), []);
+  assert.deepEqual(checkChannelContentGuards(REPO_ROOT), []);
   assert.deepEqual(checkRuntimeIndependence(REPO_ROOT), []);
   assert.deepEqual(checkKnownExceptionsDocumented(REPO_ROOT, KNOWN_EXCEPTIONS), []);
   assert.deepEqual(checkRepoConfigInvariants(REPO_ROOT), []);
@@ -236,6 +251,83 @@ test("language switcher aria-label starts with visible displayName in every loca
   }
 });
 
+test("checkChannelContentGuards fails when Stable MDX cites 0.67.4, 5.3.04, 0.70.17, or unshipped Python APIs", () => {
+  withTempDir((dir) => {
+    const manifest = {
+      format: "turboism-docs.channels/v1",
+      retiredVersions: ["0.67.4", "5.3.04"],
+      channels: {
+        stable: {
+          version: "0.70.16",
+          contentDir: "content/docs/stable",
+          disallowedVersionPrefixes: ["0.70.17"],
+        },
+        beta: {
+          version: "0.70.17-beta.x",
+          contentDir: "content/docs/beta",
+          noindex: true,
+          disallowedVersionPrefixes: [],
+        },
+      },
+    };
+    writeFixtureFile(dir, "docs-channels.json", JSON.stringify(manifest));
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/stale.mdx",
+      "---\ntitle: Stale\ndescription: Stale\n---\nSupports 0.67.4 and Cubism 5.3.04.\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/beta-leak.mdx",
+      "---\ntitle: Leak\ndescription: Leak\n---\nRequires 0.70.17 and Python SDK (`python-sdk`).\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/python-sdk.mdx",
+      "---\ntitle: Python SDK\ndescription: Python SDK\n---\nRequires 0.70.17-beta.3 and Python SDK.\n",
+    );
+
+    const errors = checkChannelContentGuards(dir);
+    assert.ok(errors.some((msg) => msg.includes('Retired version "0.67.4"') && msg.includes("stale.mdx")));
+    assert.ok(errors.some((msg) => msg.includes('Retired version "5.3.04"') && msg.includes("stale.mdx")));
+    assert.ok(errors.some((msg) => msg.includes('Disallowed version "0.70.17"') && msg.includes("beta-leak.mdx")));
+    assert.ok(errors.some((msg) => msg.includes("Unshipped Python term") && msg.includes("beta-leak.mdx")));
+    assert.ok(!errors.some((msg) => msg.includes("content/docs/beta/python-sdk.mdx")));
+  });
+});
+
+test("checkRepoConfigInvariants rejects duplicate redirect entries in next.config.ts", () => {
+  withTempDir((dir) => {
+    writeFixtureFile(
+      dir,
+      "package.json",
+      JSON.stringify({
+        scripts: {
+          dev: "node scripts/style-sdk-api.mjs && next dev",
+          build: "node scripts/style-sdk-api.mjs && next build && node scripts/style-sdk-fonts.mjs",
+        },
+      }),
+    );
+    writeFixtureFile(dir, "vercel.json", JSON.stringify({ git: { deploymentEnabled: false } }));
+    writeFixtureFile(dir, ".gitignore", ".vercel\n");
+    writeFixtureFile(
+      dir,
+      "next.config.ts",
+      `export default {
+        basePath: "/docs",
+        redirects: () => [
+          { source: "/build-a-plugin/graaljs-scripts", destination: "/build-a-plugin/python-sdk", permanent: true },
+          { source: "/build-a-plugin/graaljs-scripts", destination: "/build-a-plugin/python-sdk", permanent: true },
+          { source: "/:lang(en|zh|ja|ko)/docs", destination: "https://turboism.dev/docs/:lang", permanent: true },
+        ],
+      };\n`,
+    );
+
+    const errors = checkRepoConfigInvariants(dir);
+    assert.ok(errors.some((msg) => msg.includes("Duplicate redirect entry")));
+  });
+});
+
 test("checkInstallerContractDocs flags omitted launcher flags, GraalVM wizard claims, no-plugin-selection claims, offline GraalJS, and missing uninstall abort state", () => {
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs");
@@ -382,4 +474,80 @@ test("docs do not reference removed Python symbols or nonexistent Gradle command
     }
   }
   assert.deepEqual(violations, []);
+});
+
+test("channel routing helpers resolve basePath-prefixed paths, home routes, and fallback targets", () => {
+  assert.equal(getChannelFromPathname("/en/beta/use/overview"), CHANNEL_BETA);
+  assert.equal(getChannelFromPathname("/docs/zh/beta/build-a-plugin/python-sdk"), CHANNEL_BETA);
+  assert.equal(getChannelFromPathname("/docs/ja/use/overview"), CHANNEL_STABLE);
+  assert.equal(isDocsHomePathname("/docs/en"), true);
+  assert.equal(isDocsHomePathname("/zh/"), true);
+  assert.equal(isDocsHomePathname("/docs/en/beta"), false);
+  assert.equal(isDocsHomePathname("/en/use/overview"), false);
+
+  assert.deepEqual(extractDocSlugFromPathname("/docs/ko/beta/use/installation"), {
+    channel: CHANNEL_BETA,
+    docSlug: "use/installation",
+  });
+  assert.equal(buildAudienceHref("zh", CHANNEL_STABLE, "/use/overview"), "/zh/use/overview");
+  assert.equal(buildAudienceHref("zh", CHANNEL_BETA, "/use/overview"), "/zh/beta/use/overview");
+
+  assert.deepEqual(
+    buildChannelTarget({
+      language: "en",
+      targetChannel: CHANNEL_BETA,
+      currentDocSlug: "use/overview",
+      targetChannelSlugs: ["use/overview", "build-a-plugin/python-sdk"],
+    }),
+    { href: "/en/beta/use/overview", isFallback: false },
+  );
+  assert.deepEqual(
+    buildChannelTarget({
+      language: "en",
+      targetChannel: CHANNEL_BETA,
+      currentDocSlug: "build-a-plugin/graaljs-scripts",
+      targetChannelSlugs: ["use/overview", "build-a-plugin/python-sdk"],
+    }),
+    { href: "/en/beta", isFallback: true },
+  );
+  assert.deepEqual(
+    buildChannelTarget({
+      language: "ja",
+      targetChannel: CHANNEL_STABLE,
+      currentDocSlug: "build-a-plugin/python-sdk",
+      targetChannelSlugs: ["use/overview", "build-a-plugin/graaljs-scripts"],
+    }),
+    { href: "/ja", isFallback: true },
+  );
+});
+
+test("channel dropdown switcher exposes accessible dropdown controls on home, sidebar, and mobile article bar", () => {
+  const switcher = readFileSync(path.join(REPO_ROOT, "components", "channel-switcher.tsx"), "utf8");
+  const banner = readFileSync(path.join(REPO_ROOT, "components", "beta-prerelease-banner.tsx"), "utf8");
+  const homePage = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "(home)", "page.tsx"), "utf8");
+  const slugLayout = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "[...slug]", "layout.tsx"), "utf8");
+  const slugPage = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "[...slug]", "page.tsx"), "utf8");
+  const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
+  const languageProvider = readFileSync(path.join(REPO_ROOT, "components", "language-provider.tsx"), "utf8");
+
+  assert.match(switcher, /data-channel-trigger=""/);
+  assert.match(switcher, /aria-expanded=\{open\}/);
+  assert.match(switcher, /aria-controls=\{panelId\}/);
+  assert.match(switcher, /data-channel-menu=""/);
+  assert.doesNotMatch(switcher, /outline-blue-600|bg-blue-600|backdrop-blur/);
+  assert.doesNotMatch(banner, /outline-blue-600/);
+
+  assert.match(homePage, /<ChannelSwitcher\b[\s\S]*mode="select"[\s\S]*variant="home"/);
+  assert.match(slugLayout, /<ChannelSwitcher\b/);
+  assert.match(slugPage, /<ChannelSwitcher\b[\s\S]*variant="compact"/);
+
+  for (const key of ["stableSummary", "betaSummary", "openBetaOverview"]) {
+    const matches = [...layoutShared.matchAll(new RegExp(`\\b${key}:`, "g"))];
+    assert.equal(matches.length, 5, `Expected interface + 4 localized entries for ${key}`);
+  }
+  assert.equal(
+    [...languageProvider.matchAll(/buildPluginDescriptionBeta/g)].length,
+    5,
+    "Expected type + 4 localized entries for buildPluginDescriptionBeta",
+  );
 });
