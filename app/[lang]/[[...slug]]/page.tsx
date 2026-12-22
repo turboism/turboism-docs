@@ -26,13 +26,14 @@ import { isLanguage } from "@/lib/i18n";
 import { sidebarTriggerLabels } from "@/lib/layout.shared";
 
 export function generateStaticParams() {
-  const stableParams = stableSource
-    .generateParams()
-    .filter((params) => params.slug?.length);
+  const stableParams = stableSource.generateParams().map((params) => ({
+    lang: params.lang,
+    slug: params.slug ?? [],
+  }));
 
   const betaParams = betaSource.generateParams().map((params) => ({
     lang: params.lang,
-    slug: ["beta", ...(params.slug ?? [])],
+    slug: [CHANNEL_BETA, ...(params.slug ?? [])],
   }));
 
   return [...stableParams, ...betaParams];
@@ -41,7 +42,7 @@ export function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: string; slug: string[] }>;
+  params: Promise<{ lang: string; slug?: string[] }>;
 }): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!isLanguage(lang)) return {};
@@ -52,12 +53,12 @@ export async function generateMetadata({
   const page = activeSource.getPage(docSlug, lang);
   if (!page) return {};
 
-  const path = `/docs/${lang}/${slug.join("/")}`;
+  const suffix = slug?.length ? `/${slug.join("/")}` : "";
 
   return {
     title: page.data.title,
     description: page.data.description,
-    ...(channel === "beta"
+    ...(channel === CHANNEL_BETA
       ? {
           robots: {
             index: false,
@@ -68,10 +69,10 @@ export async function generateMetadata({
     alternates: {
       canonical: `/docs${page.url}`,
       languages: {
-        en: path.replace(`/docs/${lang}/`, "/docs/en/"),
-        zh: path.replace(`/docs/${lang}/`, "/docs/zh/"),
-        ja: path.replace(`/docs/${lang}/`, "/docs/ja/"),
-        ko: path.replace(`/docs/${lang}/`, "/docs/ko/"),
+        en: `/docs/en${suffix}`,
+        zh: `/docs/zh${suffix}`,
+        ja: `/docs/ja${suffix}`,
+        ko: `/docs/ko${suffix}`,
       },
     },
   };
@@ -80,7 +81,7 @@ export async function generateMetadata({
 export default async function DocumentationPage({
   params,
 }: {
-  params: Promise<{ lang: string; slug: string[] }>;
+  params: Promise<{ lang: string; slug?: string[] }>;
 }) {
   const { lang, slug } = await params;
   if (!isLanguage(lang)) notFound();
@@ -137,7 +138,13 @@ export default async function DocumentationPage({
       <DocsTitle className="text-blue-600">{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
       <DocsBody lang={lang === "ko" && !/\.ko\.mdx?$/.test(page.path) ? "en" : lang} className="[&_a]:text-blue-600">
-        <MDX components={getMDXComponents()} />
+        <MDX
+          components={getMDXComponents(undefined, {
+            language: lang,
+            channel,
+            pagePath: page.path,
+          })}
+        />
       </DocsBody>
     </DocsArticlePage>
   );

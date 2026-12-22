@@ -17,8 +17,6 @@ import { channelUiLabels } from "@/lib/layout.shared";
 
 const VARIANT_SIDEBAR = "sidebar";
 const VARIANT_COMPACT = "compact";
-const VARIANT_HOME = "home";
-const MODE_SELECT = "select";
 const OPTION_SELECTOR = "[data-channel-option]";
 
 const KEY_ESCAPE = "Escape";
@@ -27,28 +25,15 @@ const KEY_ARROW_UP = "ArrowUp";
 const KEY_HOME = "Home";
 const KEY_END = "End";
 
-type SwitcherVariant = typeof VARIANT_SIDEBAR | typeof VARIANT_COMPACT | typeof VARIANT_HOME;
+type SwitcherVariant = typeof VARIANT_SIDEBAR | typeof VARIANT_COMPACT;
 
-interface NavigateChannelSwitcherProps {
-  mode?: "navigate";
+export interface ChannelSwitcherProps {
   variant?: SwitcherVariant;
   language: Language;
   initialChannel: DocChannel;
   stableSlugs: string[];
   betaSlugs: string[];
 }
-
-interface SelectChannelSwitcherProps {
-  mode: typeof MODE_SELECT;
-  variant?: SwitcherVariant;
-  language: Language;
-  activeChannel: DocChannel;
-  onSelectChannel: (channel: DocChannel) => void;
-}
-
-export type ChannelSwitcherProps =
-  | NavigateChannelSwitcherProps
-  | SelectChannelSwitcherProps;
 
 interface ChannelAppearance {
   dotClass: string;
@@ -76,13 +61,11 @@ const CHANNEL_APPEARANCE: Record<DocChannel, ChannelAppearance> = {
 const PANEL_POSITION_BY_VARIANT: Record<SwitcherVariant, string> = {
   [VARIANT_SIDEBAR]: "left-0 right-0 mt-1.5",
   [VARIANT_COMPACT]: "right-0 mt-1.5 w-64 max-w-[calc(100vw-2rem)]",
-  [VARIANT_HOME]: "left-1/2 mt-2 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2",
 };
 
 const CONTAINER_CLASS_BY_VARIANT: Record<SwitcherVariant, string> = {
   [VARIANT_SIDEBAR]: "relative mb-3",
   [VARIANT_COMPACT]: "relative",
-  [VARIANT_HOME]: "relative inline-flex flex-col items-center",
 };
 
 const TRIGGER_BASE_CLASS =
@@ -91,15 +74,19 @@ const TRIGGER_BASE_CLASS =
 const TRIGGER_SIZE_BY_VARIANT: Record<SwitcherVariant, string> = {
   [VARIANT_SIDEBAR]: "min-h-11 w-full px-3 py-2",
   [VARIANT_COMPACT]: "min-h-11 px-3 py-2",
-  [VARIANT_HOME]: "min-h-11 px-3.5 py-2",
 };
 
 const OPTION_BASE_CLASS =
   "flex w-full cursor-pointer items-start justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]";
 
 /** Renders an accessible Violet V4 dropdown to inspect and switch Stable/Beta docs channels. */
-export function ChannelSwitcher(props: ChannelSwitcherProps) {
-  const { language, variant = VARIANT_SIDEBAR } = props;
+export function ChannelSwitcher({
+  language,
+  initialChannel,
+  stableSlugs,
+  betaSlugs,
+  variant = VARIANT_SIDEBAR,
+}: ChannelSwitcherProps) {
   const pathname = usePathname() ?? "";
   const labels = channelUiLabels[language];
   const triggerId = useId();
@@ -196,46 +183,34 @@ export function ChannelSwitcher(props: ChannelSwitcherProps) {
     [closeMenu, focusOptionAt],
   );
 
-  const isSelectMode = props.mode === MODE_SELECT;
-  const parsedRoute =
-    !isSelectMode && pathname
-      ? extractDocSlugFromPathname(pathname)
-      : {
-          channel: isSelectMode ? props.activeChannel : props.initialChannel,
-          docSlug: "",
-        };
+  const parsedRoute = pathname
+    ? extractDocSlugFromPathname(pathname)
+    : { channel: initialChannel, docSlug: "" };
+  const activeChannel = parsedRoute.channel;
 
-  const activeChannel: DocChannel = isSelectMode
-    ? props.activeChannel
-    : parsedRoute.channel;
-
-  const navigationTargets = isSelectMode
-    ? null
-    : {
-        [CHANNEL_STABLE]: buildChannelTarget({
-          language,
-          targetChannel: CHANNEL_STABLE,
-          currentDocSlug: parsedRoute.docSlug,
-          targetChannelSlugs: props.stableSlugs,
-        }),
-        [CHANNEL_BETA]: buildChannelTarget({
-          language,
-          targetChannel: CHANNEL_BETA,
-          currentDocSlug: parsedRoute.docSlug,
-          targetChannelSlugs: props.betaSlugs,
-        }),
-      };
+  const navigationTargets = {
+    [CHANNEL_STABLE]: buildChannelTarget({
+      language,
+      targetChannel: CHANNEL_STABLE,
+      currentDocSlug: parsedRoute.docSlug,
+      targetChannelSlugs: stableSlugs,
+    }),
+    [CHANNEL_BETA]: buildChannelTarget({
+      language,
+      targetChannel: CHANNEL_BETA,
+      currentDocSlug: parsedRoute.docSlug,
+      targetChannelSlugs: betaSlugs,
+    }),
+  };
 
   const inactiveFallbackNote =
-    navigationTargets === null
-      ? null
-      : activeChannel === CHANNEL_STABLE
-        ? navigationTargets[CHANNEL_BETA].isFallback
-          ? labels.fallbackToBetaRoot
-          : null
-        : navigationTargets[CHANNEL_STABLE].isFallback
-          ? labels.fallbackToStableRoot
-          : null;
+    activeChannel === CHANNEL_STABLE
+      ? navigationTargets[CHANNEL_BETA].isFallback
+        ? labels.fallbackToBetaRoot
+        : null
+      : navigationTargets[CHANNEL_STABLE].isFallback
+        ? labels.fallbackToStableRoot
+        : null;
 
   const channelMeta: Record<
     DocChannel,
@@ -291,11 +266,6 @@ export function ChannelSwitcher(props: ChannelSwitcherProps) {
             aria-hidden="true"
             className={`size-2 shrink-0 rounded-full ${activeAppearance.dotClass}`}
           />
-          {variant === VARIANT_HOME && (
-            <span className="hidden text-xs font-medium text-[var(--tb-muted)] sm:inline">
-              {labels.switcherLabel}
-            </span>
-          )}
           <span className="truncate text-xs font-semibold leading-tight text-[var(--tb-ink)]">
             {activeMeta.title}
           </span>
@@ -325,15 +295,23 @@ export function ChannelSwitcher(props: ChannelSwitcherProps) {
               const meta = channelMeta[channel];
               const appearance = CHANNEL_APPEARANCE[channel];
               const isActive = channel === activeChannel;
-              const target = navigationTargets?.[channel] ?? null;
+              const target = navigationTargets[channel];
               const itemClass = `${OPTION_BASE_CLASS} ${
                 isActive
                   ? appearance.activeItemClass
                   : "text-[var(--tb-ink)] hover:bg-[var(--tb-soft)]/60"
               }`;
 
-              const itemBody = (
-                <>
+              return (
+                <Link
+                  key={channel}
+                  href={target.href}
+                  data-channel-option={channel}
+                  data-channel-fallback={target.isFallback ? "true" : "false"}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={closeMenu}
+                  className={itemClass}
+                >
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span className="flex items-center gap-2">
                       <span
@@ -350,7 +328,7 @@ export function ChannelSwitcher(props: ChannelSwitcherProps) {
                       </span>
                     </span>
                     <span className="pl-4 text-[11px] leading-snug text-[var(--tb-muted-on-soft)]">
-                      {target?.isFallback ? meta.fallbackNote : meta.summary}
+                      {target.isFallback ? meta.fallbackNote : meta.summary}
                     </span>
                   </span>
                   {isActive && (
@@ -359,39 +337,6 @@ export function ChannelSwitcher(props: ChannelSwitcherProps) {
                       className={`mt-0.5 size-4 shrink-0 ${appearance.checkClass}`}
                     />
                   )}
-                </>
-              );
-
-              if (isSelectMode) {
-                return (
-                  <button
-                    key={channel}
-                    type="button"
-                    data-channel-option={channel}
-                    aria-pressed={isActive}
-                    onClick={() => {
-                      props.onSelectChannel(channel);
-                      closeMenu();
-                      triggerRef.current?.focus();
-                    }}
-                    className={itemClass}
-                  >
-                    {itemBody}
-                  </button>
-                );
-              }
-
-              return (
-                <Link
-                  key={channel}
-                  href={target?.href ?? `/${language}`}
-                  data-channel-option={channel}
-                  data-channel-fallback={target?.isFallback ? "true" : "false"}
-                  aria-current={isActive ? "page" : undefined}
-                  onClick={closeMenu}
-                  className={itemClass}
-                >
-                  {itemBody}
                 </Link>
               );
             })}

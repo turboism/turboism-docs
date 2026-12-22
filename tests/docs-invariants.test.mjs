@@ -18,11 +18,10 @@ import { KNOWN_EXCEPTIONS } from "../scripts/sync-sdk-api.mjs";
 import {
   CHANNEL_BETA,
   CHANNEL_STABLE,
-  buildAudienceHref,
   buildChannelTarget,
   extractDocSlugFromPathname,
   getChannelFromPathname,
-  isDocsHomePathname,
+  resolveDocsLinkHref,
 } from "../lib/channel-routing.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
@@ -263,7 +262,7 @@ test("checkChannelContentGuards fails when Stable MDX cites 0.67.4, 5.3.04, 0.70
           disallowedVersionPrefixes: ["0.70.17"],
         },
         beta: {
-          version: "0.70.17-beta.x",
+          version: "0.70.17-beta.3",
           contentDir: "content/docs/beta",
           noindex: true,
           disallowedVersionPrefixes: [],
@@ -476,22 +475,91 @@ test("docs do not reference removed Python symbols or nonexistent Gradle command
   assert.deepEqual(violations, []);
 });
 
-test("channel routing helpers resolve basePath-prefixed paths, home routes, and fallback targets", () => {
+test("checkChannelManifest rejects wildcard placeholder beta versions", () => {
+  withTempDir((dir) => {
+    writeFixtureFile(
+      dir,
+      "docs-channels.json",
+      JSON.stringify({
+        format: "turboism-docs.channels/v1",
+        retiredVersions: ["0.67.4", "5.3.04"],
+        channels: {
+          stable: { version: "0.70.16", contentDir: "content/docs/stable" },
+          beta: { version: "0.70.17-beta.x", contentDir: "content/docs/beta", noindex: true },
+        },
+      }),
+    );
+
+    const errors = checkChannelManifest(dir);
+    assert.ok(errors.some((msg) => msg.includes("beta version must be a concrete release version")));
+  });
+});
+
+test("channel routing helpers resolve basePath-prefixed paths, relative MDX links, and fallback targets", () => {
   assert.equal(getChannelFromPathname("/en/beta/use/overview"), CHANNEL_BETA);
   assert.equal(getChannelFromPathname("/docs/zh/beta/build-a-plugin/python-sdk"), CHANNEL_BETA);
   assert.equal(getChannelFromPathname("/docs/ja/use/overview"), CHANNEL_STABLE);
-  assert.equal(isDocsHomePathname("/docs/en"), true);
-  assert.equal(isDocsHomePathname("/zh/"), true);
-  assert.equal(isDocsHomePathname("/docs/en/beta"), false);
-  assert.equal(isDocsHomePathname("/en/use/overview"), false);
 
   assert.deepEqual(extractDocSlugFromPathname("/docs/ko/beta/use/installation"), {
     channel: CHANNEL_BETA,
     docSlug: "use/installation",
   });
-  assert.equal(buildAudienceHref("zh", CHANNEL_STABLE, "/use/overview"), "/zh/use/overview");
-  assert.equal(buildAudienceHref("zh", CHANNEL_BETA, "/use/overview"), "/zh/beta/use/overview");
 
+  assert.equal(
+    resolveDocsLinkHref({
+      href: "./use/overview",
+      language: "zh",
+      channel: CHANNEL_STABLE,
+      pagePath: "index.zh.mdx",
+    }),
+    "/zh/use/overview",
+  );
+  assert.equal(
+    resolveDocsLinkHref({
+      href: "./use/overview",
+      language: "zh",
+      channel: CHANNEL_BETA,
+      pagePath: "index.zh.mdx",
+    }),
+    "/zh/beta/use/overview",
+  );
+  assert.equal(
+    resolveDocsLinkHref({
+      href: "../concepts/architecture#layers",
+      language: "en",
+      channel: CHANNEL_BETA,
+      pagePath: "use/overview.mdx",
+    }),
+    "/en/beta/concepts/architecture#layers",
+  );
+  assert.equal(
+    resolveDocsLinkHref({
+      href: "./setup",
+      language: "ja",
+      channel: CHANNEL_STABLE,
+      pagePath: "build-a-plugin/first-plugin/index.ja.mdx",
+    }),
+    "/ja/build-a-plugin/first-plugin/setup",
+  );
+  assert.equal(
+    resolveDocsLinkHref({
+      href: "/docs/sdk/index.html",
+      language: "en",
+      channel: CHANNEL_STABLE,
+      pagePath: "index.mdx",
+    }),
+    "/sdk/index.html",
+  );
+
+  assert.deepEqual(
+    buildChannelTarget({
+      language: "en",
+      targetChannel: CHANNEL_BETA,
+      currentDocSlug: "",
+      targetChannelSlugs: ["use/overview", "build-a-plugin/python-sdk"],
+    }),
+    { href: "/en/beta", isFallback: false },
+  );
   assert.deepEqual(
     buildChannelTarget({
       language: "en",
@@ -521,14 +589,16 @@ test("channel routing helpers resolve basePath-prefixed paths, home routes, and 
   );
 });
 
-test("channel dropdown switcher exposes accessible dropdown controls on home, sidebar, and mobile article bar", () => {
+test("channel dropdown switcher exposes accessible controls on sidebar and mobile bar with concrete beta version", () => {
   const switcher = readFileSync(path.join(REPO_ROOT, "components", "channel-switcher.tsx"), "utf8");
   const banner = readFileSync(path.join(REPO_ROOT, "components", "beta-prerelease-banner.tsx"), "utf8");
-  const homePage = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "(home)", "page.tsx"), "utf8");
-  const slugLayout = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "[...slug]", "layout.tsx"), "utf8");
-  const slugPage = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "[...slug]", "page.tsx"), "utf8");
+  const slugLayout = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "layout.tsx"), "utf8");
+  const slugPage = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "page.tsx"), "utf8");
   const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
-  const languageProvider = readFileSync(path.join(REPO_ROOT, "components", "language-provider.tsx"), "utf8");
+  const channelManifest = JSON.parse(readFileSync(path.join(REPO_ROOT, "docs-channels.json"), "utf8"));
+
+  assert.doesNotMatch(channelManifest.channels.beta.version, /beta\.x/i);
+  assert.equal(channelManifest.channels.beta.version, "0.70.17-beta.3");
 
   assert.match(switcher, /data-channel-trigger=""/);
   assert.match(switcher, /aria-expanded=\{open\}/);
@@ -537,17 +607,11 @@ test("channel dropdown switcher exposes accessible dropdown controls on home, si
   assert.doesNotMatch(switcher, /outline-blue-600|bg-blue-600|backdrop-blur/);
   assert.doesNotMatch(banner, /outline-blue-600/);
 
-  assert.match(homePage, /<ChannelSwitcher\b[\s\S]*mode="select"[\s\S]*variant="home"/);
   assert.match(slugLayout, /<ChannelSwitcher\b/);
   assert.match(slugPage, /<ChannelSwitcher\b[\s\S]*variant="compact"/);
 
-  for (const key of ["stableSummary", "betaSummary", "openBetaOverview"]) {
+  for (const key of ["stableSummary", "betaSummary"]) {
     const matches = [...layoutShared.matchAll(new RegExp(`\\b${key}:`, "g"))];
     assert.equal(matches.length, 5, `Expected interface + 4 localized entries for ${key}`);
   }
-  assert.equal(
-    [...languageProvider.matchAll(/buildPluginDescriptionBeta/g)].length,
-    5,
-    "Expected type + 4 localized entries for buildPluginDescriptionBeta",
-  );
 });

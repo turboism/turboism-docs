@@ -84,16 +84,12 @@ test("search API route configures separate stable and beta search handlers with 
   }
 });
 
-test("home page renders localized search trigger and inner docs page labels mobile SidebarTrigger", () => {
-  const homePage = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "(home)", "page.tsx"), "utf8");
-  const slugPage = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "[...slug]", "page.tsx"), "utf8");
+test("docs layout wires localized search trigger and docs page labels mobile SidebarTrigger", () => {
+  const slugLayout = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "layout.tsx"), "utf8");
+  const slugPage = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "page.tsx"), "utf8");
   const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
 
-  assert.match(homePage, /useSearchContext/);
-  assert.match(homePage, /searchTriggerLabels/);
-  assert.match(homePage, /Cmd K/);
-  assert.match(homePage, /Ctrl K/);
-
+  assert.match(slugLayout, /<DocsLayout\b[\s\S]*baseOptions\(lang\)/);
   assert.match(slugPage, /<SidebarTrigger[\s\S]*aria-label=\{sidebarTriggerLabels\[lang\]\}/);
 
   for (const locale of LOCALES) {

@@ -28,7 +28,6 @@ export interface ChannelUiLabels {
   betaTitle: string;
   betaBadge: string;
   betaSummary: string;
-  openBetaOverview: string;
   fallbackToStableRoot: string;
   fallbackToBetaRoot: string;
   prereleaseTitle: string;
@@ -45,12 +44,11 @@ export const channelUiLabels: Record<Language, ChannelUiLabels> = {
     betaTitle: "Beta",
     betaBadge: BETA_VERSION,
     betaSummary: "Prerelease preview",
-    openBetaOverview: "Open Beta overview",
     fallbackToStableRoot: "This page is Beta-only. Switching opens the Stable docs home.",
     fallbackToBetaRoot: "This page is Stable-only. Switching opens the Beta docs home.",
     prereleaseTitle: `Beta prerelease documentation (${BETA_VERSION})`,
     prereleaseBody:
-      `You are reading prerelease documentation for Turboism 0.70.17 Beta. Behavior and APIs may differ from Stable ${STABLE_VERSION}.`,
+      `You are reading prerelease documentation for Turboism ${BETA_VERSION}. Behavior and APIs may differ from Stable ${STABLE_VERSION}.`,
     prereleaseAction: `Switch to Stable ${STABLE_VERSION}`,
   },
   zh: {
@@ -61,12 +59,11 @@ export const channelUiLabels: Record<Language, ChannelUiLabels> = {
     betaTitle: "Beta 测试版",
     betaBadge: BETA_VERSION,
     betaSummary: "预发布测试版本",
-    openBetaOverview: "查看 Beta 概览",
     fallbackToStableRoot: "此页面仅存在于 Beta 通道，切换后将打开稳定版文档首页。",
     fallbackToBetaRoot: "此页面仅存在于稳定版通道，切换后将打开 Beta 文档首页。",
     prereleaseTitle: `Beta 预发布文档（${BETA_VERSION}）`,
     prereleaseBody:
-      `您正在阅读 Turboism 0.70.17 Beta 预发布文档。部分行为与 API 可能与稳定版 ${STABLE_VERSION} 不同。`,
+      `您正在阅读 Turboism ${BETA_VERSION} 预发布文档。部分行为与 API 可能与稳定版 ${STABLE_VERSION} 不同。`,
     prereleaseAction: `切换到稳定版 ${STABLE_VERSION}`,
   },
   ja: {
@@ -77,12 +74,11 @@ export const channelUiLabels: Record<Language, ChannelUiLabels> = {
     betaTitle: "ベータ版",
     betaBadge: BETA_VERSION,
     betaSummary: "プレリリース版",
-    openBetaOverview: "ベータ版の概要を開く",
     fallbackToStableRoot: "このページは Beta 専用です。切り替えると安定版ドキュメントのトップへ移動します。",
     fallbackToBetaRoot: "このページは安定版専用です。切り替えると Beta ドキュメントのトップへ移動します。",
     prereleaseTitle: `ベータ先行公開ドキュメント（${BETA_VERSION}）`,
     prereleaseBody:
-      `現在 Turboism 0.70.17 Beta のプレリリースドキュメントを閲覧しています。動作や API は安定版 ${STABLE_VERSION} と異なる場合があります。`,
+      `現在 Turboism ${BETA_VERSION} のプレリリースドキュメントを閲覧しています。動作や API は安定版 ${STABLE_VERSION} と異なる場合があります。`,
     prereleaseAction: `安定版 ${STABLE_VERSION} に切り替える`,
   },
   ko: {
@@ -93,12 +89,11 @@ export const channelUiLabels: Record<Language, ChannelUiLabels> = {
     betaTitle: "베타",
     betaBadge: BETA_VERSION,
     betaSummary: "사전 릴리스 미리보기",
-    openBetaOverview: "베타 개요 열기",
     fallbackToStableRoot: "이 페이지는 Beta 전용입니다. 전환하면 안정판 문서 홈으로 이동합니다.",
     fallbackToBetaRoot: "이 페이지는 안정판 전용입니다. 전환하면 Beta 문서 홈으로 이동합니다.",
     prereleaseTitle: `베타 사전 릴리스 문서 (${BETA_VERSION})`,
     prereleaseBody:
-      `현재 Turboism 0.70.17 Beta 사전 릴리스 문서를 보고 있습니다. 동작과 API는 안정판 ${STABLE_VERSION}과 다를 수 있습니다.`,
+      `현재 Turboism ${BETA_VERSION} 사전 릴리스 문서를 보고 있습니다. 동작과 API는 안정판 ${STABLE_VERSION}과 다를 수 있습니다.`,
     prereleaseAction: `안정판 ${STABLE_VERSION}으로 전환`,
   },
 };

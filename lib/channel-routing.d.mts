@@ -14,12 +14,12 @@ export function extractDocSlugFromPathname(pathname: string): {
   docSlug: string;
 };
 export function getChannelFromPathname(pathname: string): DocChannel;
-export function isDocsHomePathname(pathname: string): boolean;
-export function buildAudienceHref(
-  language: Language,
-  channel: DocChannel,
-  subPath: string,
-): string;
+export function resolveDocsLinkHref(options: {
+  href: string | undefined;
+  language: Language;
+  channel: DocChannel;
+  pagePath: string;
+}): string | undefined;
 export function buildChannelTarget(options: {
   language: Language;
   targetChannel: DocChannel;
