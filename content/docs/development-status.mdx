@@ -38,11 +38,11 @@ Plugins depend on the Turboism SDK only. Runtime owns host access, lifecycle, sa
 
 - Java Agent bootstrap, Runtime, SDK, first-party plugin, test-framework, and integration-test modules.
 - Plugin SDK API ranges start at `0.67.0` and end before `1.0.0`. The lower bound is the minimum framework base version (beta, nightly, and SNAPSHOT suffixes are ignored), and legacy `[0.1.0,0.2.0)` plugins are rejected.
-- Plugin metadata schema versions **2**, **3** (adds required `category` and bounded `tags`), and **4** (adds declared event imports and exports), with strict validation per version.
+- Plugin metadata schema versions **2**, **3** (adds required `category` and bounded `tags`), **4** (adds declared event imports and exports), and **5** (adds `eventContracts` for embedded public event contract artifacts), with strict validation per version.
 - Local plugin JAR discovery, manifest and API-range validation, dependency resolution, one ClassLoader per plugin, lifecycle execution, reverse shutdown, and scope/ClassLoader cleanup.
 - Ordered multiple entrypoints per JAR with whole-JAR startup rollback.
 - `PluginContext` services for logging, paths, localization, tasks, configuration, storage, user files, events, actions, UI contributions, Cubism access, and diagnostics.
-- Managed local JAR install, replacement, enable, disable, and uninstall. Changes are staged in a journal and applied after Cubism restarts; the built-in framework shell (`dev.turboism.shell`, which replaced the separate core plugin in 0.67.0) is runtime-owned framework code, not a plugin, and cannot be disabled or uninstalled.
+- Managed local JAR install, replacement, enable, disable, and uninstall. Changes are staged in a journal and applied after Cubism restarts; the built-in framework shell (`turboism.core`, which replaced the separate core plugin in 0.67.0) is runtime-owned framework code, not a plugin, and cannot be disabled or uninstalled.
 - Startup preflight revalidates the staged payload identity (SHA-256, size, descriptor hash) before apply, and a private backup/restore protects failed replacement applies.
 - Framework message catalogs are held to the same locale matrix as the first-party plugins, so a missing catalog fails a build gate instead of silently degrading to English.
 

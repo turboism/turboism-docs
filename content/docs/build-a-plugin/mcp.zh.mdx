@@ -7,20 +7,22 @@ MCP 由随包提供的第一方 Turboism MCP Server 插件提供。它是供可�
 
 ## 连接要求
 
-该插件仅监听 `127.0.0.1`，并使用经过认证的 Streamable HTTP。本地客户端必须发送为该连接签发的 bearer secret。生成的连接元数据只能交给同一台机器上你信任的客户端：任何获得该 secret 的人都可能通过可用的 MCP capability 执行操作。请把连接文件视为敏感的本地状态——不要复制、记录、分享、同步或发布其中的内容。
+该插件仅监听 `127.0.0.1`（默认地址为 `http://127.0.0.1:43123/mcp`），并使用 `2025-11-25` 协议提供 MCP Streamable HTTP（支持与更早的受支持协议版本协商兼容）。默认情况下，只读 HTTP 方法无需凭据；修改类工具调用和会话关闭需要携带 `Authorization: Bearer <token>`，其中 `<token>` 为插件状态目录中 `mcp.token` 的内容（设置 `turboism.mcp.requireAuthForRead=true` 可将 bearer 令牌要求扩展到只读类 `tools/call` 请求）。
+
+对于本地客户端，推荐使用内置的 `TurboismMcpBridge`（位于插件状态目录中 `mcp.token` 旁的 `TurboismMcpBridge.java`），它会将 stdio 帧转发到 loopback endpoint 并自动附加 bearer 令牌，客户端无需直接接触令牌。生成的连接元数据只能交给同一台机器上你信任的客户端：任何获得令牌的人都可能通过可用的 MCP capability 执行操作。请把 `mcp.token` 和 `mcp-connection.json` 视为敏感的本地状态——不要复制、记录、分享、同步或发布其中的内容。
 
 ## 连接本地客户端
 
-1. 启动 Turboism，并确认内置的 **Turboism MCP Server** 插件已启用。Stable 0.70.16 的两种下载（Windows 安装程序和便携 ZIP）都包含全部内置第一方插件。
-2. 在可信的本地 MCP 客户端中，创建通向该插件报告的 loopback endpoint 的 Streamable HTTP 连接。
-3. 配置客户端为该连接发送 bearer secret。
-4. 让客户端发送 `initialize`，并在会话中保留返回的 `MCP-Session-Id`。
-5. 初始化后，发送 MCP 所需的 initialized notification，然后只使用已安装插件公开的操作。
+1. 启动 Turboism，确认内置的 **Turboism MCP Server** 插件已启用，并打开 **Turboism → MCP Connection**。Stable 0.70.16 的两种下载（Windows 安装程序和便携 ZIP）都包含全部内置第一方插件。
+2. **Stdio（推荐）：** 从 **Turboism → MCP Connection** 复制 **Stdio client config**，使用 `java` 启动 `TurboismMcpBridge.java`。桥接器会将 stdio 帧转发到本地服务器并自动附带 bearer 令牌。
+3. **直连 Streamable HTTP：** 在可信的本地 MCP 客户端中连接到显示的 loopback endpoint（默认 `http://127.0.0.1:43123/mcp`）。默认情况下只读请求无需令牌；修改类工具调用和会话关闭需要配置 `Authorization: Bearer <token>`（来自 `mcp.token`）。
+4. 让客户端完成 `initialize`，在会话中保留返回的 `MCP-Session-Id`，发送 `notifications/initialized`，并在后续请求中附带协商后的协议版本（默认 `2025-11-25`）。
+5. 仅使用已安装插件公开的操作。
 
-endpoint、secret、可用操作和客户端兼容性都与 capability 相关，并且可能因构建而异。如果客户端无法完成此序列，不要绕过 loopback 或认证控制。
+endpoint、令牌、可用操作和客户端兼容性都与 capability 相关，并且可能因构建而异。如果客户端无法完成此序列，不要绕过 loopback 或认证控制。
 
 ## 保持扩展路径分离
 
 当外部客户端需要受控的本地连接时，请使用 MCP。进程内的 SDK 生命周期和服务请使用 Java 插件。对于进程外 Python 3.10+ 插件或通过 `PluginContext.scripts()` 和 `ScriptService.run` 显式运行的脚本，请使用[Python SDK 与插件](./python-sdk)。
 
-ACP 由第一方 ACP Agent 插件提供。它启动用户安装的 ACP 兼容代理，并通过本地 stdio 桥接连接 Turboism MCP。它独立于 Java 插件 API。
+ACP 由第一方 ACP Agent 插件提供。它直接通过原生适配器启动 `claude`、`codex` 和 `pi` CLI，同时支持 Gemini CLI、OpenCode、Devin CLI、Antigravity、DeepSeek Harness 等 ACP 兼容代理和自定义命令，并通过免凭据的本地 stdio 桥接连接 Turboism MCP。其输入栏提供项目访问开关（绿色 **Read** 会阻止经由 ACP 桥接的编辑；橙色 **Write** 允许参数绑定等编辑操作）以及可编辑的插件开发快捷命令（**Create a plugin**、**Install and enable a plugin** 和 **Submit a plugin**）。它独立于 Java 插件 API。
