@@ -80,8 +80,8 @@ The installer gates installation behind four required acknowledgements and a ful
 
 ## Update checker
 
-- Turboism checks for stable updates against the deployed release API. The comparison uses the authoritative build number embedded in the installed package.
-- An available update is presented as a native Cubism hint over the drawing area. Clicking it opens the fixed first-party download page; no installer is downloaded or executed automatically.
+- Turboism checks for framework updates against the release API for the selected channel (`https://api.turboism.dev/v1/releases/<channel>.json`). Users can switch between `stable` and `beta` under **Settings → Startup → Update channel**; channel switches are blocked while a framework update is `DOWNLOADING` or `APPLY_PENDING`. The comparison uses the authoritative build number embedded in the installed package.
+- An available update is presented as a native Cubism hint over the drawing area. Clicking the hint — or choosing **Turboism → Check for updates** — opens `FrameworkUpdatesWindow`, where the user can initiate a verified in-app framework update (`IDLE` → `DOWNLOADING` → `STAGED` → `APPLY_PENDING`). A detached helper process applies the staged update after Cubism exits using `journal.json` backup/restore, and `FrameworkUpdateHealth` verifies the signed installation receipt on next startup before clearing backups. Manual `.exe` and `.zip` upgrades remain supported as offline or fallback paths.
 - The update checker is non-blocking and runs at most once per 24 hours, with a manual check always available. Automatic checks have their own persistent toggle in the Startup settings tab.
 - Plugins can show native Cubism hints over the drawing area through the canvas-hint UI capability (`turboism.ui.canvas.hint` permission), version-routed through verified host routes (see [Compatibility](/docs/use/compatibility) for the versions on which it is available).
 
@@ -140,9 +140,9 @@ Turboism does not currently promise:
 
 - a signed or notarized public release channel for installer packages;
 - verified macOS Cubism host support;
-- automatic download and silent execution of framework installer packages (update checks and background plugin updates are available; automatic framework installer updates are not);
+- silent, unattended execution of framework installer packages without user confirmation (user-initiated in-app framework updates via `FrameworkUpdatesWindow` and background first-party plugin updates are available);
 - publisher signing or revocation for Plugin Directory entries;
-- a complete user-facing install, repair, rollback, recovery, and purge UI;
+- a user-facing historical version rollback, general downgrade, repair, and purge UI (automatic journaled backup restoration covers failed in-app framework applies only);
 - global modification of Cubism launchers;
 - uniform feature readiness across every Cubism version;
 - production readiness based only on fake, static, or single-version evidence.

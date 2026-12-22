@@ -3,7 +3,7 @@ title: 更新策略
 description: 安全更新 Turboism 及插件，了解后台自动更新，并在各发布渠道之间做出选择。
 ---
 
-Turboism 在三个渠道发布产品版本，并在机器可读的发布信息源后镜像每个安装包。Turboism 会自动检查更新并在后台自动更新经签名验证的第一方插件，而框架更新仍需明确的手动步骤。
+Turboism 在三个渠道发布产品版本，并在机器可读的发布信息源后镜像每个安装包。Turboism 支持由用户发起的应用内框架更新（带完整校验暂存与失败时的日志自动回滚），并在后台自动更新经签名验证的第一方插件。手动 `.exe` 安装器和便携式 `.zip` 升级仍作为离线或回退方案受支持。
 
 ## 发布渠道
 
@@ -13,6 +13,7 @@ Turboism 在三个渠道发布产品版本，并在机器可读的发布信息�
 | `beta` | `X.Y.Z-beta.N`、`X.Y.Z-rc.N` 或 `X.Y.Z-alpha.N` | 在变更稳定之前提前试用。 |
 | `nightly` | `X.Y.Z-0.nightly.BUILD` | 每日开发构建，仅在源代码发生变化时产出。 |
 
+- 可在 Cubism 内的 **设置 → 启动 → 更新频道** 中切换 `stable` 与 `beta`。Turboism 会查询所选渠道的信息源（`https://api.turboism.dev/v1/releases/<channel>.json`）。当框架更新处于 `DOWNLOADING` 或 `APPLY_PENDING` 状态时，频道切换会被阻止——请先完成或取消当前更新，再切换渠道。
 - 渠道可以合法地报告 `status: not_published`；这表示渠道为空，而不是错误。
 - nightly 构建是开发构建：使用前请备份项目。
 - 自 **0.67.0** 稳定版起，每个发行版只提供两种产品下载：`TurboismInstaller-<version>.exe` 和 `turboism-<version>.zip`，并附带配对的 `.sha256` 校验和。两者都包含全部随包第一方插件（0.70.17 Beta 之前的发行版还随包提供离线 GraalJS 引擎，现已由进程外 Python SDK 运行时替代）。开发者构件（`turboism-sdk-<version>.jar` 和 `turboism-event-processor-<version>.jar`）也会一同发布。
@@ -33,6 +34,24 @@ https://api.turboism.dev/v1/releases/nightly.json
 产品网站使用相同的数据支撑 [turboism.dev/download](https://turboism.dev/download)。
 
 ## 更新框架
+
+### 应用内框架更新（推荐）
+
+Turboism 内置由 `https://api.turboism.dev/v1/framework/` 支撑的经校验应用内框架更新管线：
+
+1. 点击 **Turboism → 检查更新**（或在有新版本时点击绘图区上的原生 Cubism 更新提示），打开 `FrameworkUpdatesWindow` 并触发手动更新检查。
+2. 在 `FrameworkUpdatesWindow` 中启动更新。每次更新都会按明确、可观测的状态推进：
+   - `IDLE` — 当前没有进行中的框架更新。
+   - `DOWNLOADING` — 下载发布文档与载荷，并对照已签名清单逐字节校验。
+   - `STAGED` — 所有暂存字节已在隔离的暂存目录中完成校验，但尚未排期安装。
+   - `APPLY_PENDING` — 已启动独立的辅助进程（detached helper），等待当前运行的 Cubism 进程退出。Turboism 绝不会强制关闭 Cubism，因此未保存的工作不会面临风险。
+   - `CANCELLED` / `FAILED` — 取消或失败后的终态，已安装文件保持原样。
+3. 准备好后保存工作并退出 Cubism。Cubism 退出后，独立辅助进程会写入 `journal.json`、备份现有框架文件，并仅原子替换框架自有文件（用户配置、项目和插件不会被改动）。
+4. 若应用步骤失败，辅助进程会自动依据 `journal.json` 还原备份文件。下次启动时，Turboism 会先验证已签名的安装回执，确认更新健康后再清理备份（参见[降级与恢复](./downgrade-recovery)）。
+
+### 手动 `.exe` 安装器或便携式 `.zip` 升级（离线 / 回退）
+
+如果你更倾向于离线升级或需要回退路径：
 
 1. 备份 `config.json` 以及任何重要的持久化插件 `config/` 和 `data/` 内容。
 2. 下载适用于你的平台和渠道的更新安装包，并验证其 SHA-256 校验和。
@@ -79,15 +98,16 @@ https://api.turboism.dev/v1/releases/nightly.json
 
 ## 更新检查
 
-Turboism 会针对已部署的发布 API（`api.turboism.dev/v1/releases/stable.json`）检查稳定版更新。比较使用安装包内嵌的权威构建号，因此更低的构建号永远不会被当作更新提供，构建号相同但版本不同的情况会被视为身份冲突而不是更新。
+Turboism 会针对你所选渠道的发布信息源检查框架更新（`https://api.turboism.dev/v1/releases/<channel>.json`，可在 **设置 → 启动 → 更新频道** 中切换 `stable` 与 `beta`）。比较使用安装包内嵌的权威构建号，因此更低的构建号永远不会被当作更新提供，构建号相同但版本不同的情况会被视为身份冲突而不是更新。
 
-可用更新以绘图区上的原生 Cubism 提示呈现。点击提示会打开固定的官方下载页；不会自动下载或执行安装程序。你也可以通过顶部菜单中的 **Turboism → 检查更新** 随时进行手动检查。
+可用更新以绘图区上的原生 Cubism 提示呈现。点击提示——或从顶部菜单选择 **Turboism → 检查更新**——都会打开 `FrameworkUpdatesWindow`，便于查看更新详情并发起经校验的应用内更新流程。框架更新绝不会在未经用户确认的情况下静默安装，发布信息源中的任何 URL 都不会被自动执行。
 
 更新检查不阻塞界面，最多每 24 小时运行一次，并始终提供手动检查。自动检查在设置中有独立的持久开关，且不受 Cubism 自身更新抑制设置的影响。
 
 ## 当前不可用
 
-- 框架安装程序的自动静默下载与后台执行（框架更新需手动运行安装器或解压 ZIP）；
+- 未经用户确认的框架安装程序静默无人值守执行（应用内框架更新需由用户在 `FrameworkUpdatesWindow` 中发起，并由独立辅助进程在 Cubism 退出后应用）；
 - 未经验证的第三方签名权威机构；
-- 保留不可变的 JAR 历史版本回滚 UI；
+- 保留不可变的 JAR 历史版本世代；
+- 面向用户的历史版本回滚或通用降级 UI（自动日志回滚仅用于处理失败的应用内框架更新）；
 - 对 Cubism 官方启动文件的全局系统级修改。
