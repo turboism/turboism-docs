@@ -33,5 +33,5 @@ export default async function HomePageLayout({
 }>) {
   const { lang } = await params;
   if (!isLanguage(lang)) notFound();
-  return <HomeLayout {...baseOptions(lang)} nav={{ enabled: false }}>{children}</HomeLayout>;
+  return <HomeLayout {...baseOptions(lang)}>{children}</HomeLayout>;
 }
