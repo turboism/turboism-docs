@@ -2,6 +2,7 @@ name: Deploy to Vercel
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: '7,22,37,52 * * * *' # Detect new Stable releases without cross-repository credentials.
@@ -12,11 +13,6 @@ permissions:
 concurrency:
   group: vercel-${{ github.ref }}
   cancel-in-progress: false
-
-env:
-  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
 jobs:
   check-sdk-release:
@@ -40,9 +36,12 @@ jobs:
 
   deploy:
     needs: check-sdk-release
-    if: ${{ !cancelled() && !github.event.deleted && (github.event_name != 'schedule' || needs.check-sdk-release.outputs.changed == 'true') }}
+    if: ${{ !cancelled() && !github.event.deleted && github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || needs.check-sdk-release.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    environment:
+      name: production
+      url: https://docs.turboism.dev
 
     steps:
       - name: Check out repository
@@ -84,6 +83,10 @@ jobs:
 
       - name: Validate deployment configuration
         shell: bash
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           : "${VERCEL_TOKEN:?Set the VERCEL_TOKEN repository secret}"
           : "${VERCEL_ORG_ID:?Set the VERCEL_ORG_ID repository secret}"
@@ -97,6 +100,10 @@ jobs:
 
       - name: Pull Vercel project settings
         shell: bash
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
@@ -107,6 +114,10 @@ jobs:
 
       - name: Build release
         shell: bash
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
@@ -124,6 +135,10 @@ jobs:
       - name: Deploy release
         id: deploy
         shell: bash
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
@@ -135,8 +150,16 @@ jobs:
           printf '### Vercel deployment\n\n%s\n' "$deployment_url" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify deployment
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: npm run verify:deployment -- "${{ steps.deploy.outputs.url }}" --token="$VERCEL_TOKEN"
 
       - name: Verify production alias
         if: github.ref == 'refs/heads/main'
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: npm run verify:production -- --token="$VERCEL_TOKEN"
