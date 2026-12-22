@@ -163,6 +163,42 @@ const FEATURE_LABELS = {
     ja: "パーツ不透明度書き込み",
     ko: "파트 불투명도 쓰기",
   },
+  "cubism.editor-model.moc-export.display-info": {
+    en: "MOC export display info",
+    zh: "MOC 导出显示信息",
+    ja: "MOC エクスポート表示情報",
+    ko: "MOC 내보내기 표시 정보",
+  },
+  "cubism.integration.external-app.command": {
+    en: "External-app WebSocket commands",
+    zh: "外部应用 WebSocket 命令",
+    ja: "外部アプリ WebSocket コマンド",
+    ko: "외부 앱 WebSocket 명령",
+  },
+  "dev.turboism.sdk.cubism.model.Part#maskIds": {
+    en: "Part clipping mask IDs",
+    zh: "部件剪贴蒙版 ID",
+    ja: "パーツクリッピングマスク ID",
+    ko: "파트 클리핑 마스크 ID",
+  },
+  "dev.turboism.sdk.cubism.model.Part#setOpacity": {
+    en: "Part opacity writes",
+    zh: "部件不透明度写入",
+    ja: "パーツ不透明度書き込み",
+    ko: "파트 불투명도 쓰기",
+  },
+  "dev.turboism.sdk.cubism.CubismFacade#edit": {
+    en: "External edit-session API (edit())",
+    zh: "外部编辑会话 API（edit()）",
+    ja: "外部編集セッション API（edit()）",
+    ko: "외부 편집 세션 API(edit())",
+  },
+  "dev.turboism.sdk.cubism.CubismFacade#textureAtlasEditorSession": {
+    en: "Native atlas editor session access",
+    zh: "原生纹理图集编辑器会话访问",
+    ja: "ネイティブアトラスエディタセッションへのアクセス",
+    ko: "네이티브 아틀라스 편집기 세션 액세스",
+  },
 };
 
 const BOUNDARY_TRIAGE = new Set(["CAPABILITY_BOUNDARY", "ADMISSION_STATIC"]);
