@@ -30,7 +30,7 @@ Review the remaining Turboism directory after uninstalling and back up anything 
 
 ## Launcher integration
 
-Official Cubism startup BAT integration is pre-selected by the Windows installer. If it was applied, the uninstaller automatically restores the original BAT file from its hash-guarded backup. If those files were edited manually after installation, cleanup reports a conflict and preserves both state and backups instead of overwriting your changes.
+Official Cubism startup BAT integration is pre-selected by the Windows installer. If it was applied, `uninstall.exe` runs shortcut and BAT cleanup (`configure_turboism.ps1 -Cleanup`) first to restore the original BAT file from its hash-guarded backup. If those files were edited manually after installation, cleanup reports a conflict and preserves both state and backups instead of overwriting your changes. Whenever shortcut/BAT cleanup exits non-zero or `cubism-installations.json` still exists afterward, `uninstall.exe` aborts the entire removal before deleting registry keys or runtime payloads—nothing else is removed until you resolve the conflict and retry uninstall.
 
 ## Before and after
 
