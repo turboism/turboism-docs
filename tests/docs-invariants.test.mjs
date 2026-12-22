@@ -15,6 +15,15 @@ import {
   checkRuntimeIndependence,
 } from "../scripts/docs-guards.mjs";
 import { KNOWN_EXCEPTIONS } from "../scripts/sync-sdk-api.mjs";
+import {
+  CHANNEL_BETA,
+  CHANNEL_STABLE,
+  buildAudienceHref,
+  buildChannelTarget,
+  extractDocSlugFromPathname,
+  getChannelFromPathname,
+  isDocsHomePathname,
+} from "../lib/channel-routing.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 
@@ -465,4 +474,80 @@ test("docs do not reference removed Python symbols or nonexistent Gradle command
     }
   }
   assert.deepEqual(violations, []);
+});
+
+test("channel routing helpers resolve basePath-prefixed paths, home routes, and fallback targets", () => {
+  assert.equal(getChannelFromPathname("/en/beta/use/overview"), CHANNEL_BETA);
+  assert.equal(getChannelFromPathname("/docs/zh/beta/build-a-plugin/python-sdk"), CHANNEL_BETA);
+  assert.equal(getChannelFromPathname("/docs/ja/use/overview"), CHANNEL_STABLE);
+  assert.equal(isDocsHomePathname("/docs/en"), true);
+  assert.equal(isDocsHomePathname("/zh/"), true);
+  assert.equal(isDocsHomePathname("/docs/en/beta"), false);
+  assert.equal(isDocsHomePathname("/en/use/overview"), false);
+
+  assert.deepEqual(extractDocSlugFromPathname("/docs/ko/beta/use/installation"), {
+    channel: CHANNEL_BETA,
+    docSlug: "use/installation",
+  });
+  assert.equal(buildAudienceHref("zh", CHANNEL_STABLE, "/use/overview"), "/zh/use/overview");
+  assert.equal(buildAudienceHref("zh", CHANNEL_BETA, "/use/overview"), "/zh/beta/use/overview");
+
+  assert.deepEqual(
+    buildChannelTarget({
+      language: "en",
+      targetChannel: CHANNEL_BETA,
+      currentDocSlug: "use/overview",
+      targetChannelSlugs: ["use/overview", "build-a-plugin/python-sdk"],
+    }),
+    { href: "/en/beta/use/overview", isFallback: false },
+  );
+  assert.deepEqual(
+    buildChannelTarget({
+      language: "en",
+      targetChannel: CHANNEL_BETA,
+      currentDocSlug: "build-a-plugin/graaljs-scripts",
+      targetChannelSlugs: ["use/overview", "build-a-plugin/python-sdk"],
+    }),
+    { href: "/en/beta", isFallback: true },
+  );
+  assert.deepEqual(
+    buildChannelTarget({
+      language: "ja",
+      targetChannel: CHANNEL_STABLE,
+      currentDocSlug: "build-a-plugin/python-sdk",
+      targetChannelSlugs: ["use/overview", "build-a-plugin/graaljs-scripts"],
+    }),
+    { href: "/ja", isFallback: true },
+  );
+});
+
+test("channel dropdown switcher exposes accessible dropdown controls on home, sidebar, and mobile article bar", () => {
+  const switcher = readFileSync(path.join(REPO_ROOT, "components", "channel-switcher.tsx"), "utf8");
+  const banner = readFileSync(path.join(REPO_ROOT, "components", "beta-prerelease-banner.tsx"), "utf8");
+  const homePage = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "(home)", "page.tsx"), "utf8");
+  const slugLayout = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "[...slug]", "layout.tsx"), "utf8");
+  const slugPage = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "[...slug]", "page.tsx"), "utf8");
+  const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
+  const languageProvider = readFileSync(path.join(REPO_ROOT, "components", "language-provider.tsx"), "utf8");
+
+  assert.match(switcher, /data-channel-trigger=""/);
+  assert.match(switcher, /aria-expanded=\{open\}/);
+  assert.match(switcher, /aria-controls=\{panelId\}/);
+  assert.match(switcher, /data-channel-menu=""/);
+  assert.doesNotMatch(switcher, /outline-blue-600|bg-blue-600|backdrop-blur/);
+  assert.doesNotMatch(banner, /outline-blue-600/);
+
+  assert.match(homePage, /<ChannelSwitcher\b[\s\S]*mode="select"[\s\S]*variant="home"/);
+  assert.match(slugLayout, /<ChannelSwitcher\b/);
+  assert.match(slugPage, /<ChannelSwitcher\b[\s\S]*variant="compact"/);
+
+  for (const key of ["stableSummary", "betaSummary", "openBetaOverview"]) {
+    const matches = [...layoutShared.matchAll(new RegExp(`\\b${key}:`, "g"))];
+    assert.equal(matches.length, 5, `Expected interface + 4 localized entries for ${key}`);
+  }
+  assert.equal(
+    [...languageProvider.matchAll(/buildPluginDescriptionBeta/g)].length,
+    5,
+    "Expected type + 4 localized entries for buildPluginDescriptionBeta",
+  );
 });

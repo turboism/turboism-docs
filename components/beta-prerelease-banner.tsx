@@ -37,7 +37,7 @@ export function BetaPrereleaseBanner({
       </div>
       <Link
         href={stableHref}
-        className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-amber-400/80 bg-white px-3 py-1.5 text-xs font-semibold text-amber-950 shadow-xs transition-colors hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:self-center"
+        className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-amber-400/80 bg-white px-3 py-1.5 text-xs font-semibold text-amber-950 shadow-xs transition-colors hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)] sm:self-center"
       >
         <span>{labels.prereleaseAction}</span>
         <ArrowRight className="size-3.5" aria-hidden="true" />
