@@ -41,6 +41,9 @@ public interface TurboismPlugin {
 | 액션 | `actions()` | 재사용 가능한 플러그인 액션 등록 |
 | 메뉴 및 UI | `menus()`, 도구 모음/컨텍스트 메뉴 레지스트리, `services().require(UiHostCapabilityService.class)` | 툴킷 중립적 UI 디스크립터 기여 |
 | 캔버스 힌트 | `services().require(UiHostCapabilityService.class)` | 그리기 영역 위에 네이티브 Cubism 힌트 표시(`turboism.ui.canvas.hint` 권한) |
+| 모델링 가이드(`0.70.17 Beta`) | `services().find(ModelingGuideService.class)` | 네이티브 모델링 가이드를 조회하고 런타임 각도 및 스냅 적용(`dev.turboism.sdk.cubism.guide.ModelingGuideService`) |
+| 자동 메시 알고리즘(`0.70.17 Beta`) | `services().find(AutoMeshAlgorithmRegistry.class)` | 네이티브 생성기와 함께 사용자 정의 자동 메시 배치 알고리즘 등록(`dev.turboism.sdk.cubism.mesh.automesh.AutoMeshAlgorithmRegistry`) |
+| 모델 대상 버전(`0.70.17 Beta`) | `ModelTargetVersion` | 모델에 설정된 Live2D Cubism SDK 호환 대상 버전 조회 또는 선택(`dev.turboism.sdk.cubism.model.ModelTargetVersion`) |
 | 구성 | `config()` | 타입 지정 스키마 등록, 값 읽기 및 compare-and-set 쓰기 |
 | 진단 | `diagnostics()` | 구조화된 런타임 진단 조회 |
 | 정리 | `disposableScope()` | 닫을 수 있는 수명 주기 리소스 등록 |
