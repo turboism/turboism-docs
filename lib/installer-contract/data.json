@@ -1,0 +1,135 @@
+{
+  "format": "turboism-docs.installer-contract/v1",
+  "sourceCommit": "7dbd77b01",
+  "sourceCommitFull": "7dbd77b01ed4b75aa654ffb3586ab9bb1bea64e5",
+  "sourceFiles": {
+    "nsis": "packaging/windows-installer/installer.nsi",
+    "launcher": "packaging/windows-installer/launch-cubism-turboism.ps1"
+  },
+  "wizardPages": [
+    {
+      "id": "MUI_PAGE_WELCOME",
+      "kind": "MUI_PAGE_WELCOME"
+    },
+    {
+      "id": "MUI_PAGE_LICENSE_AGPL",
+      "kind": "MUI_PAGE_LICENSE",
+      "argument": "\"${LICENSE_FILE}\""
+    },
+    {
+      "id": "MUI_PAGE_LICENSE_EULA",
+      "kind": "MUI_PAGE_LICENSE",
+      "argument": "\"$(EulaFile)\""
+    },
+    {
+      "id": "EulaAcknowledgementsCreate",
+      "kind": "CUSTOM",
+      "createFunction": "EulaAcknowledgementsCreate",
+      "leaveFunction": "EulaAcknowledgementsLeave"
+    },
+    {
+      "id": "MUI_PAGE_DIRECTORY",
+      "kind": "MUI_PAGE_DIRECTORY"
+    },
+    {
+      "id": "PluginSelectionCreate",
+      "kind": "CUSTOM",
+      "createFunction": "PluginSelectionCreate",
+      "leaveFunction": "PluginSelectionLeave"
+    },
+    {
+      "id": "CubismDiscoveryCreate",
+      "kind": "CUSTOM",
+      "createFunction": "CubismDiscoveryCreate",
+      "leaveFunction": "CubismDiscoveryLeave"
+    },
+    {
+      "id": "LaunchOptionsCreate",
+      "kind": "CUSTOM",
+      "createFunction": "LaunchOptionsCreate",
+      "leaveFunction": "LaunchOptionsLeave"
+    },
+    {
+      "id": "MUI_PAGE_INSTFILES",
+      "kind": "MUI_PAGE_INSTFILES"
+    },
+    {
+      "id": "MUI_PAGE_FINISH",
+      "kind": "MUI_PAGE_FINISH"
+    }
+  ],
+  "hasPluginSelectionPage": true,
+  "hasGraalVmWizardPage": false,
+  "disabledPluginsFile": "disabled-plugins.txt",
+  "finishGraalGuidancePath": "Turboism Settings > Performance",
+  "processLock": {
+    "section": "SecCheckCubismClosed",
+    "processQuery": "Win32_Process",
+    "cancelExitCode": 3
+  },
+  "uninstallAbort": {
+    "abortsOnNonZeroCleanup": true,
+    "abortsIfStateFileRemains": true,
+    "stateFile": "cubism-installations.json"
+  },
+  "launcherParameters": [
+    {
+      "name": "HomePath",
+      "type": "string",
+      "aliases": [
+        "Home"
+      ],
+      "defaultValue": ""
+    },
+    {
+      "name": "CubismRoot",
+      "type": "string",
+      "defaultValue": ""
+    },
+    {
+      "name": "CubismJava",
+      "type": "string",
+      "defaultValue": ""
+    },
+    {
+      "name": "ProjectPath",
+      "type": "string",
+      "defaultValue": ""
+    },
+    {
+      "name": "Variant",
+      "type": "string",
+      "validateSet": [
+        "normal",
+        "d3d"
+      ],
+      "defaultValue": "normal"
+    },
+    {
+      "name": "ProbeOnly",
+      "type": "switch"
+    },
+    {
+      "name": "Gui",
+      "type": "switch"
+    },
+    {
+      "name": "NoGui",
+      "type": "switch"
+    },
+    {
+      "name": "ShowLauncher",
+      "type": "switch"
+    },
+    {
+      "name": "SkipAutoDiscovery",
+      "type": "switch"
+    },
+    {
+      "name": "CubismArguments",
+      "type": "string[]",
+      "remainingArguments": true,
+      "defaultValue": []
+    }
+  ]
+}
