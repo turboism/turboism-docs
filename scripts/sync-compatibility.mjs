@@ -163,6 +163,42 @@ const FEATURE_LABELS = {
     ja: "パーツ不透明度書き込み",
     ko: "파트 불투명도 쓰기",
   },
+  "cubism.editor-model.moc-export.display-info": {
+    en: "MOC export display info",
+    zh: "MOC 导出显示信息",
+    ja: "MOC エクスポート表示情報",
+    ko: "MOC 내보내기 표시 정보",
+  },
+  "cubism.integration.external-app.command": {
+    en: "External-app WebSocket commands",
+    zh: "外部应用 WebSocket 命令",
+    ja: "外部アプリ WebSocket コマンド",
+    ko: "외부 앱 WebSocket 명령",
+  },
+  "dev.turboism.sdk.cubism.model.Part#maskIds": {
+    en: "Part clipping mask IDs",
+    zh: "部件剪贴蒙版 ID",
+    ja: "パーツクリッピングマスク ID",
+    ko: "파트 클리핑 마스크 ID",
+  },
+  "dev.turboism.sdk.cubism.model.Part#setOpacity": {
+    en: "Part opacity writes",
+    zh: "部件不透明度写入",
+    ja: "パーツ不透明度書き込み",
+    ko: "파트 불투명도 쓰기",
+  },
+  "dev.turboism.sdk.cubism.CubismFacade#edit": {
+    en: "External edit-session API (edit())",
+    zh: "外部编辑会话 API（edit()）",
+    ja: "外部編集セッション API（edit()）",
+    ko: "외부 편집 세션 API(edit())",
+  },
+  "dev.turboism.sdk.cubism.CubismFacade#textureAtlasEditorSession": {
+    en: "Native atlas editor session access",
+    zh: "原生纹理图集编辑器会话访问",
+    ja: "ネイティブアトラスエディタセッションへのアクセス",
+    ko: "네이티브 아틀라스 편집기 세션 액세스",
+  },
 };
 
 const BOUNDARY_TRIAGE = new Set(["CAPABILITY_BOUNDARY", "ADMISSION_STATIC"]);
@@ -242,6 +278,30 @@ function summarizeHostValidation(tasks, reviewed) {
   };
 }
 
+function resolveMatrixPath(sourceRoot) {
+  const generatedPath = join(
+    sourceRoot,
+    "build",
+    "generated",
+    "compatibility",
+    "cubism",
+    "compatibility-matrix.json",
+  );
+  if (existsSync(generatedPath)) {
+    return generatedPath;
+  }
+  const legacyPath = join(
+    sourceRoot,
+    "compatibility",
+    "cubism",
+    "compatibility-matrix.json",
+  );
+  if (existsSync(legacyPath)) {
+    return legacyPath;
+  }
+  return null;
+}
+
 function resolveSourceRoot(sourceArgument) {
   const conventionalCandidates = ["/opt/dev/projects/turboism"];
   let current = docsRoot;
@@ -263,9 +323,7 @@ function resolveSourceRoot(sourceArgument) {
   for (const candidate of candidates) {
     const resolved = resolve(candidate);
     if (
-      existsSync(
-        join(resolved, "compatibility", "cubism", "compatibility-matrix.json"),
-      ) &&
+      resolveMatrixPath(resolved) !== null &&
       existsSync(
         join(resolved, "compatibility", "cubism", "version-boundaries.json"),
       )
@@ -275,7 +333,7 @@ function resolveSourceRoot(sourceArgument) {
   }
 
   throw new Error(
-    "Turboism source repository with compatibility/cubism/{compatibility-matrix,version-boundaries}.json not found. Pass its directory or set TURBOISM_SOURCE_ROOT.",
+    "Turboism source repository with build/generated/compatibility/cubism/compatibility-matrix.json (or compatibility/cubism/compatibility-matrix.json) and compatibility/cubism/version-boundaries.json not found. Pass its directory or set TURBOISM_SOURCE_ROOT.",
   );
 }
 
@@ -292,12 +350,12 @@ function readGitCommit(sourceRoot) {
 }
 
 export function buildCompatibilityData(sourceRoot) {
-  const matrixPath = join(
-    sourceRoot,
-    "compatibility",
-    "cubism",
-    "compatibility-matrix.json",
-  );
+  const matrixPath = resolveMatrixPath(sourceRoot);
+  if (!matrixPath) {
+    throw new Error(
+      `Compatibility matrix not found under ${sourceRoot} (checked build/generated/compatibility/cubism/compatibility-matrix.json and compatibility/cubism/compatibility-matrix.json).`,
+    );
+  }
   const boundariesPath = join(
     sourceRoot,
     "compatibility",
@@ -496,7 +554,7 @@ export function buildCompatibilityData(sourceRoot) {
 
   const releases = [
     {
-      version: "0.67.4",
+      version: "0.70.16",
       channel: "stable",
       cubismVersions: reviewed,
       cubismRange: reviewedRange,

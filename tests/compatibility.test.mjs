@@ -6,21 +6,21 @@ const data = JSON.parse(readFileSync("lib/compatibility/data.json", "utf8"));
 
 test("compatibility data records pinned source commit and reviewed versions", () => {
   assert.equal(data.format, "turboism-docs.compatibility/v1");
-  assert.equal(data.sourceCommit, "5e0f8b02c");
-  assert.equal(data.reviewedVersions.length, 20);
-  assert.equal(data.reviewedRange, "5.0.00–5.3.04");
-  assert.equal(data.plugins.length, 32);
+  assert.equal(data.sourceCommit, "4125271d5");
+  assert.equal(data.reviewedVersions.length, 21);
+  assert.equal(data.reviewedRange, "5.0.00–5.3.05");
+  assert.equal(data.plugins.length, 44);
   assert.equal(data.capabilityGroups.length, 37);
-  assert.equal(data.restrictedCapabilities.length, 14);
+  assert.equal(data.restrictedCapabilities.length, 15);
 });
 
-test("release table covers 0.67.4 stable and 0.44.0 history", () => {
-  const current = data.releases.find((r) => r.version === "0.67.4");
+test("release table covers 0.70.16 stable and 0.44.0 history", () => {
+  const current = data.releases.find((r) => r.version === "0.70.16");
   const previous = data.releases.find((r) => r.version === "0.44.0");
   assert.ok(current);
   assert.equal(current.channel, "stable");
-  assert.equal(current.cubismVersions.length, 20);
-  assert.equal(current.cubismRange, "5.0.00–5.3.04");
+  assert.equal(current.cubismVersions.length, 21);
+  assert.equal(current.cubismRange, "5.0.00–5.3.05");
   assert.deepEqual(current.platforms, ["windows-x64"]);
   assert.ok(previous);
   assert.deepEqual(previous.cubismVersions, ["5.2.03", "5.3.02", "5.3.03"]);
@@ -45,7 +45,7 @@ test("all four locales provide compatibility pages and navigation entries", () =
     assert.match(page, /<CompatibilityPluginTable\b/);
     assert.match(page, /<CompatibilityCapabilityTable\b/);
     assert.match(page, /0\.44\.0/);
-    assert.match(page, /0\.67\.4/);
+    assert.match(page, /0\.70\.16/);
     assert.match(page, /5\.1\.02/);
     assert.match(page, /5\.2\.00/);
   }
