@@ -19,11 +19,13 @@ test("LanguageLayout stays a non-landmark div so HomeLayout and NotFound do not 
   assert.match(layout, /title:\s*\{\s*default:\s*"Turboism Docs",\s*template:\s*"%s · Turboism Docs"\s*\}/);
 });
 
-test("DocsArticlePage provides a single native main landmark preserving Fumadocs grid-area:main", () => {
+test("DocsArticlePage provides a single native main landmark wrapping the article and preserving Fumadocs grid-area:main", () => {
   const wrapper = readRepoFile("components/docs-article-page.tsx");
   assert.equal(countMatches(wrapper, /<main\b/g), 1);
   assert.equal(countMatches(wrapper, /<\/main>/g), 1);
-  assert.match(wrapper, /id="nd-page"/);
+  assert.equal(countMatches(wrapper, /<article\b/g), 1);
+  assert.equal(countMatches(wrapper, /<\/article>/g), 1);
+  assert.match(wrapper, /<article\s+id="nd-page"/);
   assert.match(wrapper, /\[grid-area:main\]/);
   assert.match(wrapper, /container:\s*DocsMainContainer/);
 });
