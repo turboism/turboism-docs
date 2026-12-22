@@ -276,39 +276,37 @@ UI API는 Swing/AWT나 호스트 위젯이 아니라 SDK DTO를 사용합니다.
 
 스키마 4를 사용하는 플러그인 디스크립터는 자신이 내보내고 가져오는 공개 이벤트 타입을 선언할 수 있으며, 각각은 계약 버전과 이벤트 타입의 ABI 다이제스트에 바인딩됩니다. 런타임은 ClassLoader 위임 없이 그 계약을 해석하고, 중복 내보내기를 거부하며, 프로바이더 계약이 허용되지 않은 가져오기를 거부합니다. 이벤트 계약 선언은 호스트 쓰기 권한을 부여하지 않으며, 플러그인 소유 이벤트 타입을 다른 플러그인이 소비할 수 있게 할 뿐입니다. [플러그인 매니페스트 및 패키징](../build-a-plugin/manifest)을 참고하세요.
 
-## 0.67.2 및 0.67.4의 SDK 추가 사항
+## 0.70.16까지의 SDK 추가 사항
 
-v22(0.67.2)와 v23(0.67.4) 기준선은 API를 추가할 뿐, 기존 공개 타입이나 호출 가능한 JVM 디스크립터를 제거하지 않습니다.
+Stable `0.70.16`(70개 공개 패키지, 1,183개 검색 가능한 공개 타입)까지 9개의 신규 기능 패키지가 추가되었습니다.
 
-- **텍스처 아틀라스 페이지별 크기**: `TextureAtlasPageSize`와 페이지마다 독립된 크기를 받는 `TextureAtlasLayoutPlan` 생성자. `TextureAtlasLayoutPlanner.supportsCompleteAtlas()`는 기본 메서드이며, 현재 페이지 전용 플래너는 이를 재정의해 `false`를 반환합니다.
-- **패킹 실패**: 플래너는 입력이 들어가지 않음을 공개적이고 확장 가능한 `TextureAtlasPackingException`과 그 `Reason`(`PAGE_BUDGET_EXHAUSTED`, `ITEM_DOES_NOT_FIT`, `INVALID_RESERVED_SIZE`)으로 보고합니다.
-- **폴리곤 윤곽과 폴리곤 페이지**(0.67.4): `TextureAtlasLayoutItem`에 선택적 소스 `outline`(4인자 생성자와 접근자, 3인자 생성자는 유지), `TextureAtlasLayoutPlan`에 `polygonPages`(8인자 생성자와 접근자)가 추가되고, `TextureAtlasOutline`은 값 동등성, `hashCode`, `toString`을 갖게 되었습니다. `TextureAtlasPolygonLayoutPlanner`는 `@Incubating`입니다.
-- **PSD 편집**: `PsdEditFile.openInApplication(String)`은 기본 메서드입니다.
-- **`SettingsControl.FilePath`**: `SettingsControl`은 sealed 인터페이스이므로 새 변형은 완전한(exhaustive) `switch`에 대한 소스 수준 변경입니다. 현재 SDK로 다시 컴파일할 때 `FilePath` case를 추가하세요.
-- **`TurboismProgressDialog`**(`dev.turboism.sdk.ui.window`, 0.67.4): Cubism Editor 중앙에 표시되는 공유 모드리스 진행 창으로, `(title, message)` 생성자와 `show`, `focus`, `setMessage`, `setProgress`, `close`를 제공하며 `AutoCloseable`을 구현합니다.
-
-컴포넌트가 추가된 record는 리플렉션 형태, `equals`, `hashCode`, `toString`이 바뀌며, 유지된 이전 정식(canonical) 생성자는 매개변수 이름 메타데이터를 잃습니다. 이 record를 리플렉션으로 검사하는 코드는 이에 맞게 조정해야 합니다.
-
-## 비계약 공개 타입
-
-일부 클래스는 공유 내부 도우미가 필요로 하기 때문에 public SDK 클래스로 컴파일되지만, 해당 클래스 자체의 문서는 이것이 안정적인 플러그인 API 표면에 속하지 않는다고 명시합니다. 현재 예는 `dev.turboism.sdk.cubism.ActiveReadProjections`입니다.
-
-이 타입을 호출하지 말고, 그 시그니처를 호환성 약속으로 취급하지 마십시오. 생성된 레퍼런스에 실려 있는 이유는 이것이 이미 릴리스된 바이트코드에 존재하기 때문이며, 그 사유는 [생성된 API 레퍼런스](./generated-api)에 기록되어 있습니다.
+- **변형 경로**(`dev.turboism.sdk.cubism.deformpath`): 활성 모델의 변형 경로를 읽고 편집하는 `DeformPathService`.
+- **자동 메시 알고리즘**(`dev.turboism.sdk.cubism.mesh.automesh`): 네이티브 생성기와 함께 사용자 정의 자동 메시 배치 알고리즘을 등록하는 `AutoMeshAlgorithmRegistry`, `AutoMeshAlgorithm`, `AutoMeshRequest`, `AutoMeshResult`.
+- **미리보기 프레임 스트리밍**(`dev.turboism.sdk.cubism.preview`): 렌더링된 미리보기 프레임에 범위 제한 읽기 접근을 제공하는 `PreviewFrameService`, `PreviewFrameSource`, `PreviewFrame`.
+- **스키닝**(`dev.turboism.sdk.cubism.skinning`): 활성 모델의 스키닝 작업을 위한 `SkinningService`.
+- **모델 템플릿**(`dev.turboism.sdk.cubism.template`): 템플릿 워크플로용 `ModelTemplateService`.
+- **임시 변형 도구**(`dev.turboism.sdk.cubism.temporarydeform`): 대화형 임시 변형 도구를 위한 `TemporaryDeformToolRegistry`, `TemporaryDeformTool`, `TemporaryDeformSession`, `TemporaryDeformContext`.
+- **프로젝트 작업 시간**(`dev.turboism.sdk.cubism.worktime`): 기록된 프로젝트 편집 시간을 조회하는 `ProjectWorkTimeService`, `ProjectWorkTime`, `ProjectWorkTimeSnapshot`.
+- **계산 기하**(`dev.turboism.sdk.geometry`): 삼각 분할 및 메시 세분화 유틸리티인 `ConstrainedDelaunay`, `MeshRefiner`.
+- **파츠 트리 사용자 정의 오브젝트**(`dev.turboism.sdk.ui.partstree`): 파츠 트리에 사용자 정의 항목을 추가하는 `PartsTreeCustomObjectRegistry`, `PartsTreeCustomObject`, `PartsTreeCustomObjectHandler`.
+- **이전 0.67.x 추가 사항**: 페이지별 `TextureAtlasPageSize`, `TextureAtlasPackingException`, `TextureAtlasPolygonLayoutPlanner`(`@Incubating`), `PsdEditFile.openInApplication(String)`, `SettingsControl.FilePath`, `TurboismProgressDialog`도 계속 Stable 표면에 포함됩니다.
+- **`ActiveReadProjections`**: `dev.turboism.sdk.cubism.ActiveReadProjections`는 `CubismFacade`와 `CubismReadCapabilityService`의 공유 프로젝션 도우미로서 검토된 SDK 표면에 포함됩니다.
 
 ## 버전 및 준비 상태 참고
 
-- **20개 버전 커버리지**: 검토된 Cubism Editor 버전 매트릭스는 **5.0.00부터 5.3.04까지** 전체 20개 버전을 포괄합니다.
+- **21개 버전 커버리지**: 검토된 Cubism Editor 버전 매트릭스는 **5.0.00부터 5.3.05까지** 전체 21개 버전을 포괄합니다.
 - **버전 제약**: `@CubismEditor`는 정확한 `value` 목록 또는 양 끝을 포함하는 `from`/`to` 범위와 `exclude`를 지원합니다. 빈 선언은 버전 하한을 추가하지 않습니다. 권한, 제공자, 기능, 객체 세대 검사는 계속 적용됩니다. 버전별 매트릭스를 확인하세요. 모든 호스트에서 모든 작업이 가능하다는 뜻은 아닙니다.
-- **0.67 추가 주요 핵심 기능 계열**:
+- **0.70.16 핵심 기능 계열**:
   - **통합 모델 오브젝트 그래프**(`CubismModel`, `Drawables`, `Deformers`, `Parts`, `Parameters`);
-  - **메시 모델링 및 세션**(`MeshEditService`, `MeshEditParticipation`, `MeshMirrorAxisService`);
+  - **메시 모델링, 자동 메시 및 기하**(`MeshEditService`, `MeshEditParticipation`, `MeshMirrorAxisService`, `AutoMeshAlgorithmRegistry`, `ConstrainedDelaunay`, `MeshRefiner`);
+  - **변형 경로, 스키닝 및 임시 변형**(`DeformPathService`, `SkinningService`, `TemporaryDeformToolRegistry`, `TemporaryDeformSession`);
+  - **미리보기, 템플릿 및 작업 시간**(`PreviewFrameService`, `ModelTemplateService`, `ProjectWorkTimeService`);
   - **텍스처 아틀라스 배치 및 통계**(`TextureAtlasLayoutService`, `TextureAtlasEditorSession`, `TextureAtlasSummary`, `TextureAtlasLayoutPlanner`, `TextureAtlasPageSize`, `TextureAtlasPackingException`, `TextureAtlasOutline`; `TextureAtlasPolygonLayoutPlanner`는 `@Incubating`);
   - **PSD 및 클립 마스크 작업**(`PsdClipMaskDocumentSnapshot`, `openInApplication`을 포함한 `PsdEditFile`);
   - **파라미터 일괄 이전 및 모프 작업**(`ParameterBindingBatchOperations`, `ParameterBindingTransferPlan`);
   - **3D 모델 가져오기 연동**(`ModelObjectCreateRequest` 등);
-  - **전용 플러그인 설정**(`SettingsRegistry`, `SettingsContribution`, `SettingsControl` 변형 `Choice`, `Toggle`, `Text`, `FilePath`, `Note`);
-  - **진행 창**(`TurboismProgressDialog`);
-  - **캔버스 네이티브 힌트 알림**(`CanvasHintNotification`, `turboism.ui.canvas.hint`).
+  - **전용 플러그인 설정 및 파츠 트리 기여**(`SettingsRegistry`, `SettingsContribution`, `SettingsControl` 변형 `Choice`, `Toggle`, `Text`, `FilePath`, `Note`, `PartsTreeCustomObjectRegistry`);
+  - **진행 창 및 캔버스 네이티브 힌트 알림**(`TurboismProgressDialog`, `CanvasHintNotification`, `turboism.ui.canvas.hint`).
 - 모든 버전의 구체적인 기능 경계와 차이점은 [호환성 문서](../use/compatibility)를 참고하십시오.
 - 히스토리 DTO(`HistoryEntry`, `HistoryChange`, `HistoryEditContext`, `HistoryGroup`, `HistoryOrigin`, `HistoryTarget`)는 범위가 제한된 변경 불가능한 의미 투영입니다. 호스트 쓰기 권한을 부여하지 않습니다.
 - 가짜 및 정적 테스트는 그 이름이 붙은 계층만 증명합니다.

@@ -276,45 +276,37 @@ A permission does not bypass operation validation and does not create a missing 
 
 Plugin descriptors using schema 4 can declare the public event types they export and import, each bound to a contract version and an ABI digest of the event type. Runtime resolves those contracts without ClassLoader delegation, rejects duplicate exports, and refuses imports whose provider contract is not admitted. Declaring an event contract grants no host write authority; it only makes a plugin-owned event type consumable by another plugin. See [Plugin Manifest and Packaging](../build-a-plugin/manifest).
 
-## SDK additions in 0.67.2 and 0.67.4
+## SDK additions through 0.70.16
 
-The v22 (0.67.2) and v23 (0.67.4) baselines add API without removing any existing public type or callable JVM descriptor:
+Through Stable `0.70.16` (70 public packages, 1,183 searchable public types), the SDK expands with nine new capability packages:
 
-- **Texture atlas per-page sizes**: `TextureAtlasPageSize` and a `TextureAtlasLayoutPlan` constructor with independent page sizes; `TextureAtlasLayoutPlanner.supportsCompleteAtlas()` is a default method that current-page-only planners override to return `false`.
-- **Packing failures**: planners report that inputs cannot fit with the public, extensible `TextureAtlasPackingException` and its `Reason` (`PAGE_BUDGET_EXHAUSTED`, `ITEM_DOES_NOT_FIT`, `INVALID_RESERVED_SIZE`).
-- **Polygon outlines and polygon pages** (0.67.4): `TextureAtlasLayoutItem` gains an optional source `outline` (a four-argument constructor and accessor; the three-argument constructor is retained), `TextureAtlasLayoutPlan` gains `polygonPages` (an eight-argument constructor and accessor), and `TextureAtlasOutline` gains value equality, `hashCode`, and `toString`. `TextureAtlasPolygonLayoutPlanner` is `@Incubating`.
-- **PSD editing**: `PsdEditFile.openInApplication(String)` is a default method.
-- **`SettingsControl.FilePath`**: `SettingsControl` is a sealed interface, so the new variant is a source change for exhaustive `switch` statements. Add a `FilePath` case when you recompile against the current SDK.
-- **`TurboismProgressDialog`** (`dev.turboism.sdk.ui.window`, 0.67.4): a shared modeless progress window centered on the Cubism Editor, with a `(title, message)` constructor and `show`, `focus`, `setMessage`, `setProgress`, and `close`. It implements `AutoCloseable`.
-
-Records that gained components change their reflection shape, `equals`, `hashCode`, and `toString`, and the retained former canonical constructors lose parameter-name metadata. Code that inspects these records reflectively must adapt.
-
-## Non-contractual public types
-
-A few classes are compiled as public SDK classes because shared internal helpers
-need them, while their own documentation states that they are not part of the
-stable plugin API surface. `dev.turboism.sdk.cubism.ActiveReadProjections` is the
-current example.
-
-Do not call these types and do not treat their signatures as a compatibility
-promise. They appear in the generated reference because they exist in released
-bytecode, and they are listed with their reason on the
-[Generated API Reference](./generated-api).
+- **Deform paths** (`dev.turboism.sdk.cubism.deformpath`): `DeformPathService` for reading and editing deform paths on active models.
+- **Auto-mesh algorithms** (`dev.turboism.sdk.cubism.mesh.automesh`): `AutoMeshAlgorithmRegistry`, `AutoMeshAlgorithm`, `AutoMeshRequest`, and `AutoMeshResult` for contributing custom auto-mesh placement algorithms alongside the native generator.
+- **Preview frame streaming** (`dev.turboism.sdk.cubism.preview`): `PreviewFrameService`, `PreviewFrameSource`, and `PreviewFrame` for bounded read access to rendered preview frames.
+- **Skinning** (`dev.turboism.sdk.cubism.skinning`): `SkinningService` for skinning operations on active models.
+- **Model templates** (`dev.turboism.sdk.cubism.template`): `ModelTemplateService` for template workflows.
+- **Temporary deform tools** (`dev.turboism.sdk.cubism.temporarydeform`): `TemporaryDeformToolRegistry`, `TemporaryDeformTool`, `TemporaryDeformSession`, and `TemporaryDeformContext` for interactive temporary deformation tools.
+- **Project work time** (`dev.turboism.sdk.cubism.worktime`): `ProjectWorkTimeService`, `ProjectWorkTime`, and `ProjectWorkTimeSnapshot` for inspecting tracked project editing duration.
+- **Computational geometry** (`dev.turboism.sdk.geometry`): `ConstrainedDelaunay` and `MeshRefiner` for triangulation and mesh refinement utilities.
+- **Parts-tree custom objects** (`dev.turboism.sdk.ui.partstree`): `PartsTreeCustomObjectRegistry`, `PartsTreeCustomObject`, and `PartsTreeCustomObjectHandler` for contributing custom entries in the Parts tree.
+- **Earlier 0.67.x additions**: per-page `TextureAtlasPageSize`, `TextureAtlasPackingException`, `TextureAtlasPolygonLayoutPlanner` (`@Incubating`), `PsdEditFile.openInApplication(String)`, `SettingsControl.FilePath`, and `TurboismProgressDialog` remain part of the Stable surface.
+- **`ActiveReadProjections`**: `dev.turboism.sdk.cubism.ActiveReadProjections` is included in the reviewed SDK surface as shared projection helpers for `CubismFacade` and `CubismReadCapabilityService`.
 
 ## Version and readiness notes
 
-- **20-Version Coverage**: The reviewed Cubism Editor version matrix covers all 20 versions from **5.0.00 to 5.3.04**.
+- **21-Version Coverage**: The reviewed Cubism Editor version matrix covers all 21 versions from **5.0.00 to 5.3.05**.
 - **Version constraints**: `@CubismEditor` supports exact `value` lists or inclusive `from`/`to` ranges, plus `exclude`. Empty declarations add no version floor; permission, provider, capability and generation checks still apply. Consult the matrix for each version; coverage is not a promise that every operation works on every host.
-- **Core Capability Families in 0.67**:
+- **Core Capability Families in 0.70.16**:
   - **Unified Model Object Graph** (`CubismModel`, `Drawables`, `Deformers`, `Parts`, `Parameters`);
-  - **Mesh Modeling & Tool Session** (`MeshEditService`, `MeshEditParticipation`, `MeshMirrorAxisService`);
+  - **Mesh Modeling, Auto-Mesh & Geometry** (`MeshEditService`, `MeshEditParticipation`, `MeshMirrorAxisService`, `AutoMeshAlgorithmRegistry`, `ConstrainedDelaunay`, `MeshRefiner`);
+  - **Deform Paths, Skinning & Temporary Deform** (`DeformPathService`, `SkinningService`, `TemporaryDeformToolRegistry`, `TemporaryDeformSession`);
+  - **Preview, Templates & Project Work Time** (`PreviewFrameService`, `ModelTemplateService`, `ProjectWorkTimeService`);
   - **Texture Atlas Layout & Stats** (`TextureAtlasLayoutService`, `TextureAtlasEditorSession`, `TextureAtlasSummary`, `TextureAtlasLayoutPlanner`, `TextureAtlasPageSize`, `TextureAtlasPackingException`, `TextureAtlasOutline`; `TextureAtlasPolygonLayoutPlanner` is `@Incubating`);
   - **PSD & Clipmask Operations** (`PsdClipMaskDocumentSnapshot`, `PsdEditFile`, including `openInApplication`);
   - **Parameter Batch Transfer & Morph Operations** (`ParameterBindingBatchOperations`, `ParameterBindingTransferPlan`);
   - **3D Model Import Hooks** (`ModelObjectCreateRequest`, etc.);
-  - **Dedicated Plugin Settings** (`SettingsRegistry`, `SettingsContribution`, `SettingsControl` variants `Choice`, `Toggle`, `Text`, `FilePath`, and `Note`);
-  - **Progress Window** (`TurboismProgressDialog`);
-  - **Canvas Hint Notifications** (`CanvasHintNotification`, `turboism.ui.canvas.hint`).
+  - **Dedicated Plugin Settings & Parts-Tree Contributions** (`SettingsRegistry`, `SettingsContribution`, `SettingsControl` variants `Choice`, `Toggle`, `Text`, `FilePath`, and `Note`; `PartsTreeCustomObjectRegistry`);
+  - **Progress Window & Canvas Hint Notifications** (`TurboismProgressDialog`, `CanvasHintNotification`, `turboism.ui.canvas.hint`).
 - For exact capability and SDK surface details across all versions, see [Compatibility](../use/compatibility).
 - History DTOs (`HistoryEntry`, `HistoryChange`, `HistoryEditContext`, `HistoryGroup`, `HistoryOrigin`, `HistoryTarget`) are bounded immutable semantic projections. They never grant host write authority.
 - Fake and static tests prove their named layer only.
