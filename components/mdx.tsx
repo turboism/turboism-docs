@@ -1,6 +1,6 @@
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
-import type { ReactElement } from "react";
+import type { ComponentProps, ReactElement } from "react";
 import {
   CollapsibleCodeBlock,
   CollapsiblePre,
@@ -17,10 +17,35 @@ import {
 } from "@/components/compatibility-tables";
 
 const DefaultLink = defaultMdxComponents.a;
+const HEADING_FOCUS_CLASS =
+  "[&_button]:focus-visible:opacity-100 [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2";
+
+type HeadingTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+type HeadingProps = ComponentProps<typeof defaultMdxComponents.h1>;
+
+function createAccessibleHeading(tag: HeadingTag) {
+  const DefaultHeading = defaultMdxComponents[tag];
+  return function AccessibleHeading(props: HeadingProps) {
+    const className = props.className
+      ? `${props.className} ${HEADING_FOCUS_CLASS}`
+      : HEADING_FOCUS_CLASS;
+    return <DefaultHeading {...props} className={className} />;
+  };
+}
+
+const headingComponents = {
+  h1: createAccessibleHeading("h1"),
+  h2: createAccessibleHeading("h2"),
+  h3: createAccessibleHeading("h3"),
+  h4: createAccessibleHeading("h4"),
+  h5: createAccessibleHeading("h5"),
+  h6: createAccessibleHeading("h6"),
+};
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
+    ...headingComponents,
     CompatibilityReleaseTable,
     CompatibilityReleaseSummary,
     CompatibilityCurrentVersion,

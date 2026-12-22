@@ -1,0 +1,42 @@
+"use client";
+
+import type { ComponentProps } from "react";
+import {
+  DocsPage as FumadocsPage,
+  useDocsPage,
+  type DocsPageProps,
+} from "fumadocs-ui/layouts/docs/page";
+
+function DocsMainContainer({ className, children, ...props }: ComponentProps<"article">) {
+  const { full } = useDocsPage();
+  const mainClasses = [
+    "flex flex-col w-full mx-auto [grid-area:main]",
+    full ? "max-w-[1168px]" : "max-w-[900px]",
+  ].join(" ");
+  const articleClasses = [
+    "flex flex-col flex-1 w-full px-4 py-6 gap-4 md:px-6 md:pt-8 xl:px-8 xl:pt-14",
+    className ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <main className={mainClasses}>
+      <article id="nd-page" data-full={full} {...props} className={articleClasses}>
+        {children}
+      </article>
+    </main>
+  );
+}
+
+export function DocsArticlePage(props: DocsPageProps) {
+  return (
+    <FumadocsPage
+      {...props}
+      slots={{
+        ...props.slots,
+        container: DocsMainContainer,
+      }}
+    />
+  );
+}
