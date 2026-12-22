@@ -50,12 +50,12 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 自 0.67.0 起，每个发行版只提供两个产品下载：
 
-- Windows 原生的 NSIS 安装器 `TurboismInstaller-<version>.exe`，提供可选的托管 GraalVM 组件与安全升级；
+- Windows 原生的 NSIS 安装器 `TurboismInstaller-<version>.exe`，提供随包插件选择（`disabled-plugins.txt`）与安全升级；
 - 便携式 `turboism-<version>.zip` 归档。
 
-两者都包含全部内置第一方插件以及（自 0.70.17 Beta 起替代已退役的离线 GraalJS 引擎的）进程外 Python SDK 运行时（Python 3.10+）；可选的 GraalVM 运行时仍需单独安装。Full/Thin 四下载布局（`-full` 与 `-thin` 安装器及 ZIP）仅存在于 0.67.0 Beta 版本中，现已退役。0.44.0 及更早的版本采用旧版构件（`TurboismInstaller-<version>.exe`、Java 17 IzPack 安装器 `TurboismInstaller-<version>.jar` 以及 `turboism-<version>-full.zip` / `turboism-<version>-lite.zip`）。Java 安装器已不再发布。
+两者都包含全部内置第一方插件以及（自 0.70.17 Beta 起替代此前在 **Turboism 设置 > 性能** 中按需下载的 GraalJS 的）进程外 Python SDK 运行时（Python 3.10+）；可选的 GraalVM 运行时仍在 Cubism 内（**Turboism 设置 > 性能**）单独安装。Full/Thin 四下载布局（`-full` 与 `-thin` 安装器及 ZIP）仅存在于 0.67.0 Beta 版本中，现已退役。0.44.0 及更早的版本采用旧版构件（`TurboismInstaller-<version>.exe`、Java 17 IzPack 安装器 `TurboismInstaller-<version>.jar` 以及 `turboism-<version>-full.zip` / `turboism-<version>-lite.zip`）。Java 安装器已不再发布。
 
-安装器没有模式选择页或插件勾选页。自 0.67.4 起，Windows 安装器使用 Turboism 品牌，并隐藏提权后的配置控制台。在 Cubism Editor 中，顶部菜单更名为 **Turboism**（原为“插件”/Plugins 菜单），提供应用内**插件市场…**、**管理插件…**、**插件设置…**（专用双栏窗口）、**检查更新**，以及经签名验证的第一方插件后台自动更新。
+安装器没有 Full/Thin 模式选择页；Windows 向导包含**选择第一方插件**页面，会将未勾选的插件经由 `disabled-plugins.txt` 写入 `config.json` 的 `disabledPlugins`。自 0.67.4 起，Windows 安装器使用 Turboism 品牌，并隐藏提权后的配置控制台。在 Cubism Editor 中，顶部菜单更名为 **Turboism**（原为“插件”/Plugins 菜单），提供应用内**插件市场…**、**管理插件…**、**插件设置…**（专用双栏窗口）、**检查更新**，以及经签名验证的第一方插件后台自动更新。
 
 安装器在通过四项必需确认和完整的本地化运行时声明之后才进行安装。`config.json` 有明确的更新归属：在现有有效配置上安装时保留用户设置。Windows 配置器只列出确切受支持的 Cubism 安装，并将 Turboism 自有的快捷方式与官方 BAT 集成分开。自 0.67.0 起，安装器默认勾选官方 Cubism BAT 集成：它会备份并修改所选的 `CubismEditor5.bat` 启动器，使现有的 Cubism 快捷方式和文件关联加载 Turboism。该选项可在启动选项页取消勾选，带哈希保护且幂等，卸载时会还原，静默安装时同样生效，并且是唯一通过 UAC 提权的步骤。
 

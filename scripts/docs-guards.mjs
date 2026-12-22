@@ -479,3 +479,189 @@ export function checkContentStructureParity(
 
   return errors;
 }
+
+const INSTALLER_CONTRACT_FORMAT = "turboism-docs.installer-contract/v1";
+const INSTALLER_CONTRACT_DEFAULT_PATH = join("lib", "installer-contract", "data.json");
+const INSTALLER_SETUP_GUIDE_BASES = [
+  join("use", "installation"),
+  join("use", "installer-modes"),
+  join("use", "quick-start"),
+  join("use", "update-policy"),
+  "development-status",
+];
+const RETIRED_NO_PLUGIN_SELECTION_PATTERNS = [
+  /\bno\s+(?:mode\s+or\s+)?(?:per-)?plugin[- ]selection\b/i,
+  /没有(?:模式(?:选择页)?或)?(?:逐项)?插件(?:选择|勾选)|不存在(?:模式(?:选择页)?或)?(?:逐项)?插件(?:选择|勾选)/,
+  /(?:個別)?プラグイン選択(?:の画面|画面)?(?:はあり|は|が)ありません|プラグイン選択画面はなく/,
+  /(?:개별\s*)?플러그인\s*선택(?:\s*페이지)?(?:은|는|이)?\s*없/,
+];
+const RETIRED_GRAALVM_WIZARD_PATTERNS = [
+  /^\d+\.\s+\*\*GraalVM\*\*/m,
+  /\boptional\s+Turboism-managed\s+GraalVM\s+runtime\s+download\b/i,
+  /\bdownload\s+the\s+optional\s+Turboism-managed\s+GraalVM\s+runtime\s+now\b/i,
+  /\boptional\s+managed\s+GraalVM\s+component\b/i,
+  /可选的\s*Turboism\s*托管\s*GraalVM\s*运行时下载|立即下载可选的\s*Turboism\s*托管\s*GraalVM\s*运行时|可选的托管\s*GraalVM\s*组件/,
+  /任意の\s*Turboism\s*管理\s*GraalVM\s*ランタイムのダウンロード|任意の\s*Turboism\s*管理\s*GraalVM\s*ランタイムを今すぐダウンロード|オプションのマネージド\s*GraalVM\s*コンポーネント/,
+  /선택적\s*Turboism\s*관리형\s*GraalVM\s*런타임\s*다운로드|선택적\s*Turboism\s*관리형\s*GraalVM\s*런타임을\s*지금\s*다운로드|선택적\s*관리형\s*GraalVM\s*구성\s*요소/,
+];
+const RETIRED_OFFLINE_GRAALJS_PATTERNS = [
+  /\boffline\s+GraalJS\b/i,
+  /离线\s*GraalJS/,
+  /オフライン\s*GraalJS/,
+  /오프라인\s*GraalJS/,
+];
+
+function localizedGuidePaths(contentRoot, baseName, requiredLocales) {
+  return [
+    join(contentRoot, `${baseName}.mdx`),
+    ...requiredLocales.map((locale) => join(contentRoot, `${baseName}.${locale}.mdx`)),
+  ];
+}
+
+/** Verifies localized installer, launcher, and uninstall guides match the checked-in contract manifest. */
+export function checkInstallerContractDocs(
+  repoRoot,
+  contentRoot,
+  manifestPath = join(repoRoot, INSTALLER_CONTRACT_DEFAULT_PATH),
+  requiredLocales = DEFAULT_REQUIRED_LOCALES,
+) {
+  const errors = [];
+
+  if (!existsSync(manifestPath)) {
+    return [`Missing installer contract manifest: ${relative(repoRoot, manifestPath)}`];
+  }
+
+  let manifest;
+  try {
+    manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  } catch (error) {
+    return [
+      `Invalid installer contract manifest JSON at ${relative(repoRoot, manifestPath)}: ${error.message}`,
+    ];
+  }
+
+  if (manifest.format !== INSTALLER_CONTRACT_FORMAT) {
+    errors.push(`Unexpected installer contract manifest format: ${manifest.format}`);
+  }
+  if (!Array.isArray(manifest.wizardPages) || manifest.wizardPages.length === 0) {
+    errors.push("Installer contract manifest must define non-empty wizardPages");
+  }
+  if (!Array.isArray(manifest.launcherParameters) || manifest.launcherParameters.length === 0) {
+    errors.push("Installer contract manifest must define non-empty launcherParameters");
+  }
+
+  for (const baseName of INSTALLER_SETUP_GUIDE_BASES) {
+    for (const filePath of localizedGuidePaths(contentRoot, baseName, requiredLocales)) {
+      const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+      if (!existsSync(filePath)) {
+        errors.push(`Missing installer guide: ${rel}`);
+        continue;
+      }
+      const raw = readFileSync(filePath, "utf8");
+
+      if (manifest.hasPluginSelectionPage) {
+        for (const pattern of RETIRED_NO_PLUGIN_SELECTION_PATTERNS) {
+          if (pattern.test(raw)) {
+            errors.push(`Retired claim denying plugin selection found in ${rel}`);
+            break;
+          }
+        }
+      }
+
+      if (!manifest.hasGraalVmWizardPage) {
+        for (const pattern of RETIRED_GRAALVM_WIZARD_PATTERNS) {
+          if (pattern.test(raw)) {
+            errors.push(`Retired GraalVM wizard/component claim found in ${rel}`);
+            break;
+          }
+        }
+      }
+
+      for (const pattern of RETIRED_OFFLINE_GRAALJS_PATTERNS) {
+        if (pattern.test(raw)) {
+          errors.push(`Retired offline GraalJS claim found in ${rel}`);
+          break;
+        }
+      }
+    }
+  }
+
+  for (const filePath of localizedGuidePaths(
+    contentRoot,
+    join("use", "installation"),
+    requiredLocales,
+  )) {
+    if (!existsSync(filePath)) continue;
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    const raw = readFileSync(filePath, "utf8");
+
+    for (const param of manifest.launcherParameters ?? []) {
+      const paramPattern = new RegExp(`\\b${param.name}\\b`);
+      if (!paramPattern.test(raw)) {
+        errors.push(`Missing launcher CLI parameter "${param.name}" in ${rel}`);
+      }
+    }
+
+    if (manifest.disabledPluginsFile && !raw.includes(manifest.disabledPluginsFile)) {
+      errors.push(`Missing disabled plugins file "${manifest.disabledPluginsFile}" in ${rel}`);
+    }
+
+    if (!raw.includes("POSIX") || !raw.includes("NTFS") || !raw.includes("BUILTIN\\Administrators")) {
+      errors.push(`Missing private storage POSIX/NTFS/BUILTIN\\Administrators rules in ${rel}`);
+    }
+
+    if (manifest.processLock?.processQuery && !raw.includes(manifest.processLock.processQuery)) {
+      errors.push(`Missing process lock query "${manifest.processLock.processQuery}" in ${rel}`);
+    }
+    if (
+      manifest.processLock?.cancelExitCode != null &&
+      !new RegExp(`\\b${manifest.processLock.cancelExitCode}\\b`).test(raw)
+    ) {
+      errors.push(
+        `Missing process lock cancel exit code ${manifest.processLock.cancelExitCode} in ${rel}`,
+      );
+    }
+  }
+
+  for (const filePath of localizedGuidePaths(
+    contentRoot,
+    join("use", "installer-modes"),
+    requiredLocales,
+  )) {
+    if (!existsSync(filePath)) continue;
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    const raw = readFileSync(filePath, "utf8");
+
+    if (manifest.disabledPluginsFile && !raw.includes(manifest.disabledPluginsFile)) {
+      errors.push(`Missing disabled plugins file "${manifest.disabledPluginsFile}" in ${rel}`);
+    }
+    if (manifest.processLock?.section && !raw.includes(manifest.processLock.section)) {
+      errors.push(`Missing process lock section "${manifest.processLock.section}" in ${rel}`);
+    }
+  }
+
+  for (const filePath of localizedGuidePaths(
+    contentRoot,
+    join("use", "uninstall"),
+    requiredLocales,
+  )) {
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    if (!existsSync(filePath)) {
+      errors.push(`Missing uninstall guide: ${rel}`);
+      continue;
+    }
+    const raw = readFileSync(filePath, "utf8");
+
+    if (
+      manifest.uninstallAbort?.abortsIfStateFileRemains &&
+      manifest.uninstallAbort?.stateFile &&
+      !raw.includes(manifest.uninstallAbort.stateFile)
+    ) {
+      errors.push(
+        `Missing uninstall abort state file "${manifest.uninstallAbort.stateFile}" in ${rel}`,
+      );
+    }
+  }
+
+  return errors;
+}
