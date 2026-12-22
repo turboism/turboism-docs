@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -215,4 +215,50 @@ test("checkContentStructureParity catches missing headings, version drift, wrong
     assert.ok(errors.some((msg) => msg.includes('Mismatched lines="9"') && msg.includes("sample.ja.mdx")));
     assert.ok(errors.some((msg) => msg.includes("Untranslated markdown code block") && msg.includes("sample.ko.mdx")));
   });
+});
+
+test("language switcher aria-label starts with visible displayName in every locale", () => {
+  const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
+  const expected = {
+    en: { displayName: "English", prefix: "English" },
+    ko: { displayName: "한국어", prefix: "한국어" },
+    zh: { displayName: "简体中文", prefix: "简体中文" },
+    ja: { displayName: "日本語", prefix: "日本語" },
+  };
+  for (const [locale, { displayName, prefix }] of Object.entries(expected)) {
+    assert.match(
+      layoutShared,
+      new RegExp(`"Choose a language\\(language switcher\\)\\(aria-label\\)"\\s*:\\s*"${prefix}[^"]+"`),
+      `${locale} language switcher aria-label must start with ${displayName}`,
+    );
+  }
+});
+
+test("docs do not reference removed Python symbols or nonexistent Gradle commands", () => {
+  const contentRoot = path.join(REPO_ROOT, "content", "docs");
+  const forbiddenReferences = ["SharedShmArray", "./gradlew focusedTest", ":plugins:hello"];
+  const mdxFiles = [];
+  const visit = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        visit(fullPath);
+      } else if (entry.name.endsWith(".mdx")) {
+        mdxFiles.push(fullPath);
+      }
+    }
+  };
+  visit(contentRoot);
+
+  const violations = [];
+  for (const filePath of mdxFiles) {
+    const content = readFileSync(filePath, "utf8");
+    const relPath = path.relative(contentRoot, filePath).replaceAll("\\", "/");
+    for (const forbidden of forbiddenReferences) {
+      if (content.includes(forbidden)) {
+        violations.push(`${relPath} contains forbidden reference "${forbidden}"`);
+      }
+    }
+  }
+  assert.deepEqual(violations, []);
 });

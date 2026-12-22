@@ -52,7 +52,7 @@ The details view also shows the runtime kind (`Java` or `Python`), author, licen
 
 First-party plugin JARs carry the Cubism version declarations in `META-INF/turboism/cubism-versions.json`, generated from reviewed capability requirements. See [Compatibility](./compatibility) for the per-plugin ranges.
 
-Plugin API ranges start at the minimum Turboism framework version the plugin needs. Unbounded ranges such as `[0.67.0,)` are recommended so later framework APIs stay admitted; bounded ranges such as `[0.67.0,1.0.0)` remain valid when a plugin must reject a specific API line. Most official plugins require `0.67.0`; some require `0.67.2` or `0.67.4` because they use newer SDK additions (see [First-Party Plugins](./first-party-plugins)). Python plugins require a floor of at least `0.70.17` because the Python runtime starts with that Beta release. Legacy plugins declaring `[0.1.0,0.2.0)` are rejected.
+Plugin API ranges start at the minimum Turboism framework version the plugin needs. Unbounded ranges such as `[0.67.0,)` are recommended so later framework APIs stay admitted; bounded ranges such as `[0.67.0,1.0.0)` remain valid when a plugin must reject a specific API line. Most official plugins require `0.67.0`; some require `0.67.2` or `0.67.4` because they use newer SDK additions (see [First-Party Plugins](./first-party-plugins)). For Python plugins, the runtime and Plugin Directory preflight default `turboismApi` to `[0.70.0,1.0.0)`, while authors should declare `[0.70.17,)` to target the Python runtime introduced in that Beta release. Legacy plugins declaring `[0.1.0,0.2.0)` are rejected.
 
 ## Plugin Settings
 

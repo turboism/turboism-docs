@@ -50,3 +50,112 @@ test("all four locales provide compatibility pages and navigation entries", () =
     assert.match(page, /5\.2\.00/);
   }
 });
+
+const tablesSource = readFileSync("components/compatibility-tables.tsx", "utf8");
+
+test("all four locales define localized captions for all five compatibility tables", () => {
+  const captionKeys = [
+    "releaseTableCaption",
+    "pluginTableCaption",
+    "minorLineSummaryTableCaption",
+    "capabilityGroupTableCaption",
+    "restrictedCapabilityTableCaption",
+  ];
+
+  for (const locale of ["en", "zh", "ja", "ko"]) {
+    const localePattern = new RegExp(
+      `\\b${locale}:\\s*\\{([\\s\\S]*?)\\n  \\},`,
+    );
+    const localeMatch = tablesSource.match(localePattern);
+    assert.ok(localeMatch, `UI_STRINGS must define locale "${locale}"`);
+
+    for (const key of captionKeys) {
+      const valuePattern = new RegExp(`\\b${key}:\\s*(?:\\n\\s*)?"([^"]+)"`);
+      const valueMatch = localeMatch[1].match(valuePattern);
+      assert.ok(
+        valueMatch && valueMatch[1].trim().length > 0,
+        `UI_STRINGS.${locale}.${key} must be a non-empty string`,
+      );
+    }
+  }
+});
+
+test("compatibility tables use focusable ScrollableTableRegion wrappers and sr-only captions", () => {
+  const helperMatch = tablesSource.match(
+    /function ScrollableTableRegion\([\s\S]*?\n\}\n/,
+  );
+  assert.ok(helperMatch, "ScrollableTableRegion helper must be defined");
+  const helperBody = helperMatch[0];
+
+  assert.match(helperBody, /role="region"/);
+  assert.match(helperBody, /aria-label=\{caption\}/);
+  assert.match(helperBody, /tabIndex=\{0\}/);
+  assert.match(
+    helperBody,
+    /focus-visible:outline-2 focus-visible:outline-offset-2/,
+  );
+
+  const regionUsages = tablesSource.match(/<ScrollableTableRegion\b/g) ?? [];
+  assert.equal(
+    regionUsages.length,
+    5,
+    "All five compatibility tables must use ScrollableTableRegion",
+  );
+
+  const srOnlyCaptions =
+    tablesSource.match(/<caption className="sr-only">/g) ?? [];
+  assert.equal(
+    srOnlyCaptions.length,
+    5,
+    "All five compatibility tables must render an sr-only caption",
+  );
+});
+
+test("compatibility tables declare scope='col' on column headers and scope='row' on row headers", () => {
+  const bareThTags = tablesSource.match(/<th\b(?![^>]*\bscope=)/g) ?? [];
+  assert.equal(
+    bareThTags.length,
+    0,
+    "Every <th> in compatibility-tables.tsx must declare a scope attribute",
+  );
+
+  const colHeaders = tablesSource.match(/<th\b[^>]*\bscope="col"/g) ?? [];
+  assert.equal(
+    colHeaders.length,
+    19,
+    "All 19 <thead> <th> templates across the five tables must declare scope='col'",
+  );
+
+  const rowHeaders = tablesSource.match(/<th\b[^>]*\bscope="row"/g) ?? [];
+  assert.equal(
+    rowHeaders.length,
+    5,
+    "All five compatibility tables must render a <th scope='row'> in tbody",
+  );
+});
+
+test("renderCoverageCell hides raw status glyphs and provides sr-only text alternatives", () => {
+  const fnMatch = tablesSource.match(
+    /function renderCoverageCell\([\s\S]*?\n\}/,
+  );
+  assert.ok(fnMatch, "renderCoverageCell must be defined");
+  const fnBody = fnMatch[0];
+
+  for (const glyph of ["✓", "✗", "◐ → ✓", "◐"]) {
+    assert.ok(
+      fnBody.includes(`<span aria-hidden="true">${glyph}</span>`),
+      `renderCoverageCell must wrap "${glyph}" in <span aria-hidden="true">`,
+    );
+  }
+
+  for (const labelKey of [
+    "statusFullLabel",
+    "statusNoneLabel",
+    "statusPartialLabel",
+  ]) {
+    assert.ok(
+      fnBody.includes(`<span className="sr-only">{s.${labelKey}}</span>`),
+      `renderCoverageCell must render sr-only text using s.${labelKey}`,
+    );
+  }
+});

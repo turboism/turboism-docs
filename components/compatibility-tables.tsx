@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import compatibilityData from "@/lib/compatibility/data.json";
 import type { Language } from "@/lib/i18n";
 
@@ -97,6 +98,11 @@ const data = compatibilityData as {
 const UI_STRINGS: Record<
   Language,
   {
+    releaseTableCaption: string;
+    pluginTableCaption: string;
+    minorLineSummaryTableCaption: string;
+    capabilityGroupTableCaption: string;
+    restrictedCapabilityTableCaption: string;
     releaseColRelease: string;
     releaseColChannel: string;
     releaseColVersions: string;
@@ -137,6 +143,13 @@ const UI_STRINGS: Record<
   }
 > = {
   en: {
+    releaseTableCaption: "Supported Cubism Editor versions by Turboism release",
+    pluginTableCaption: "First-party plugin compatibility",
+    minorLineSummaryTableCaption:
+      "Capability coverage summary by Cubism Editor minor line",
+    capabilityGroupTableCaption:
+      "Capability group admission matrix by minor line",
+    restrictedCapabilityTableCaption: "Capabilities with version boundaries",
     releaseColRelease: "Turboism release",
     releaseColChannel: "Channel",
     releaseColVersions: "Supported Cubism Editor versions",
@@ -186,6 +199,11 @@ const UI_STRINGS: Record<
     colAbsentVersions: "No verified record",
   },
   zh: {
+    releaseTableCaption: "各 Turboism 版本支持的 Cubism Editor 版本",
+    pluginTableCaption: "第一方插件兼容性",
+    minorLineSummaryTableCaption: "按 Cubism Editor 小版本线的能力覆盖摘要",
+    capabilityGroupTableCaption: "按小版本线的能力组准入矩阵",
+    restrictedCapabilityTableCaption: "存在版本边界的能力",
     releaseColRelease: "Turboism 版本",
     releaseColChannel: "发布渠道",
     releaseColVersions: "支持的 Cubism Editor 版本",
@@ -235,6 +253,13 @@ const UI_STRINGS: Record<
     colAbsentVersions: "无已验证记录",
   },
   ja: {
+    releaseTableCaption: "Turboism リリース別の対応 Cubism Editor バージョン",
+    pluginTableCaption: "ファーストパーティプラグインの互換性",
+    minorLineSummaryTableCaption:
+      "Cubism Editor マイナーライン別のケイパビリティカバレッジ概要",
+    capabilityGroupTableCaption:
+      "マイナーライン別のケイパビリティグループ許可マトリクス",
+    restrictedCapabilityTableCaption: "バージョン境界のあるケイパビリティ",
     releaseColRelease: "Turboism リリース",
     releaseColChannel: "チャンネル",
     releaseColVersions: "対応する Cubism Editor バージョン",
@@ -284,6 +309,12 @@ const UI_STRINGS: Record<
     colAbsentVersions: "検証済みレコードなし",
   },
   ko: {
+    releaseTableCaption: "Turboism 릴리스별 지원 Cubism Editor 버전",
+    pluginTableCaption: "퍼스트파티 플러그인 호환성",
+    minorLineSummaryTableCaption:
+      "Cubism Editor 마이너 라인별 capability 커버리지 요약",
+    capabilityGroupTableCaption: "마이너 라인별 capability 그룹 허용 매트릭스",
+    restrictedCapabilityTableCaption: "버전 경계가 있는 capability",
     releaseColRelease: "Turboism 릴리스",
     releaseColChannel: "채널",
     releaseColVersions: "지원되는 Cubism Editor 버전",
@@ -377,6 +408,25 @@ function renderPartialFeatureNote(note: PartialFeature, locale: Language) {
   );
 }
 
+function ScrollableTableRegion({
+  caption,
+  children,
+}: {
+  caption: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      role="region"
+      aria-label={caption}
+      tabIndex={0}
+      className="relative my-6 overflow-auto prose-no-margin focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary"
+    >
+      {children}
+    </div>
+  );
+}
+
 export function CompatibilityReleaseTable({
   locale = "en",
 }: {
@@ -386,14 +436,15 @@ export function CompatibilityReleaseTable({
 
   return (
     <div>
-      <div className="relative my-6 overflow-auto prose-no-margin">
+      <ScrollableTableRegion caption={s.releaseTableCaption}>
         <table>
+          <caption className="sr-only">{s.releaseTableCaption}</caption>
           <thead>
             <tr>
-              <th>{s.releaseColRelease}</th>
-              <th>{s.releaseColChannel}</th>
-              <th>{s.releaseColVersions}</th>
-              <th>{s.releaseColPlatform}</th>
+              <th scope="col">{s.releaseColRelease}</th>
+              <th scope="col">{s.releaseColChannel}</th>
+              <th scope="col">{s.releaseColVersions}</th>
+              <th scope="col">{s.releaseColPlatform}</th>
             </tr>
           </thead>
           <tbody>
@@ -402,9 +453,9 @@ export function CompatibilityReleaseTable({
                 rel.cubismVersions.length === data.reviewedVersions.length;
               return (
                 <tr key={rel.version}>
-                  <td>
+                  <th scope="row" className="bg-transparent font-normal">
                     <code>{rel.version}</code>
-                  </td>
+                  </th>
                   <td>{s.channelLabels[rel.channel]}</td>
                   <td>
                     <code>{rel.cubismRange}</code>{" "}
@@ -426,7 +477,7 @@ export function CompatibilityReleaseTable({
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollableTableRegion>
       <p className="text-slate-500 text-xs">
         {s.sourcePinnedNote(
           data.sourceCommit,
@@ -447,14 +498,15 @@ export function CompatibilityPluginTable({
 
   return (
     <div>
-      <div className="relative my-6 overflow-auto prose-no-margin">
+      <ScrollableTableRegion caption={s.pluginTableCaption}>
         <table>
+          <caption className="sr-only">{s.pluginTableCaption}</caption>
           <thead>
             <tr>
-              <th>{s.colPlugin}</th>
-              <th>{s.colSupported}</th>
-              <th>{s.colDeltas}</th>
-              <th>{s.colHostValidation}</th>
+              <th scope="col">{s.colPlugin}</th>
+              <th scope="col">{s.colSupported}</th>
+              <th scope="col">{s.colDeltas}</th>
+              <th scope="col">{s.colHostValidation}</th>
             </tr>
           </thead>
           <tbody>
@@ -468,9 +520,9 @@ export function CompatibilityPluginTable({
 
               return (
                 <tr key={plugin.directory}>
-                  <td>
+                  <th scope="row" className="bg-transparent font-normal">
                     <code>{plugin.directory}</code>
-                  </td>
+                  </th>
                   <td>
                     {plugin.supportedRange === "all" ? (
                       s.allReviewed
@@ -531,7 +583,7 @@ export function CompatibilityPluginTable({
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollableTableRegion>
       <p className="text-slate-500 text-xs">{s.validationLegend}</p>
     </div>
   );
@@ -542,7 +594,8 @@ function renderCoverageCell(cell: MinorCoverageCell, locale: Language) {
   if (cell.status === "full") {
     return (
       <span title={s.statusFullLabel}>
-        ✓{" "}
+        <span aria-hidden="true">✓</span>
+        <span className="sr-only">{s.statusFullLabel}</span>{" "}
         <span className="text-slate-500 text-xs">
           ({cell.total}/{cell.total})
         </span>
@@ -552,14 +605,18 @@ function renderCoverageCell(cell: MinorCoverageCell, locale: Language) {
   if (cell.status === "none") {
     return (
       <span className="text-slate-500" title={s.statusNoneLabel}>
-        ✗ <span className="text-xs">(0/{cell.total})</span>
+        <span aria-hidden="true">✗</span>
+        <span className="sr-only">{s.statusNoneLabel}</span>{" "}
+        <span className="text-xs">(0/{cell.total})</span>
       </span>
     );
   }
   if (cell.fullFrom) {
     return (
       <span title={s.statusPartialLabel}>
-        ◐ → ✓ <code>{cell.fullFrom}+</code>{" "}
+        <span aria-hidden="true">◐ → ✓</span>
+        <span className="sr-only">{s.statusPartialLabel}</span>{" "}
+        <code>{cell.fullFrom}+</code>{" "}
         <span className="text-slate-500 text-xs">
           ({cell.minAdmitted}–{cell.maxAdmitted}/{cell.total})
         </span>
@@ -568,7 +625,8 @@ function renderCoverageCell(cell: MinorCoverageCell, locale: Language) {
   }
   return (
     <span title={s.statusPartialLabel}>
-      ◐{" "}
+      <span aria-hidden="true">◐</span>
+      <span className="sr-only">{s.statusPartialLabel}</span>{" "}
       <span className="text-slate-500 text-xs">
         ({cell.maxAdmitted}/{cell.total})
       </span>
@@ -585,15 +643,18 @@ export function CompatibilityCapabilityTable({
 
   return (
     <div>
-      <div className="relative my-6 overflow-auto prose-no-margin">
+      <ScrollableTableRegion caption={s.minorLineSummaryTableCaption}>
         <table>
+          <caption className="sr-only">
+            {s.minorLineSummaryTableCaption}
+          </caption>
           <thead>
             <tr>
-              <th>{s.colMinorLine}</th>
-              <th>{s.colReviewedRange}</th>
-              <th>{s.colPatchCount}</th>
-              <th>{s.colAdmittedCaps}</th>
-              <th>{s.colGroupSummary}</th>
+              <th scope="col">{s.colMinorLine}</th>
+              <th scope="col">{s.colReviewedRange}</th>
+              <th scope="col">{s.colPatchCount}</th>
+              <th scope="col">{s.colAdmittedCaps}</th>
+              <th scope="col">{s.colGroupSummary}</th>
             </tr>
           </thead>
           <tbody>
@@ -604,9 +665,9 @@ export function CompatibilityCapabilityTable({
                   : `${line.admittedCapabilitiesStart}–${line.admittedCapabilitiesEnd} / ${line.totalCapabilities}`;
               return (
                 <tr key={line.line}>
-                  <td>
+                  <th scope="row" className="bg-transparent font-normal">
                     <code>{line.line}</code>
-                  </td>
+                  </th>
                   <td>
                     <code>{line.range}</code>
                   </td>
@@ -626,17 +687,20 @@ export function CompatibilityCapabilityTable({
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollableTableRegion>
 
       <p className="text-slate-500 text-xs">{s.legendText}</p>
 
-      <div className="relative my-6 overflow-auto prose-no-margin">
+      <ScrollableTableRegion caption={s.capabilityGroupTableCaption}>
         <table>
+          <caption className="sr-only">
+            {s.capabilityGroupTableCaption}
+          </caption>
           <thead>
             <tr>
-              <th>{s.colCapabilityGroup}</th>
+              <th scope="col">{s.colCapabilityGroup}</th>
               {data.minorLines.map((line) => (
-                <th key={line.line}>
+                <th key={line.line} scope="col">
                   <code>{line.line}</code>{" "}
                   <span className="font-normal text-slate-500 text-xs">
                     ({line.range})
@@ -648,7 +712,9 @@ export function CompatibilityCapabilityTable({
           <tbody>
             {data.capabilityGroups.map((group) => (
               <tr key={group.id}>
-                <td>{group.label[locale] ?? group.label.en}</td>
+                <th scope="row" className="bg-transparent font-normal">
+                  {group.label[locale] ?? group.label.en}
+                </th>
                 {data.minorLines.map((line) => (
                   <td key={line.line}>
                     {renderCoverageCell(
@@ -661,24 +727,27 @@ export function CompatibilityCapabilityTable({
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollableTableRegion>
 
-      <div className="relative my-6 overflow-auto prose-no-margin">
+      <ScrollableTableRegion caption={s.restrictedCapabilityTableCaption}>
         <table>
+          <caption className="sr-only">
+            {s.restrictedCapabilityTableCaption}
+          </caption>
           <thead>
             <tr>
-              <th>{s.colCapabilityId}</th>
-              <th>{s.colCapabilityFeature}</th>
-              <th>{s.colAdmittedVersions}</th>
-              <th>{s.colAbsentVersions}</th>
+              <th scope="col">{s.colCapabilityId}</th>
+              <th scope="col">{s.colCapabilityFeature}</th>
+              <th scope="col">{s.colAdmittedVersions}</th>
+              <th scope="col">{s.colAbsentVersions}</th>
             </tr>
           </thead>
           <tbody>
             {data.restrictedCapabilities.map((cap) => (
               <tr key={cap.id}>
-                <td>
+                <th scope="row" className="bg-transparent font-normal">
                   <code>{cap.id}</code>
-                </td>
+                </th>
                 <td>{cap.label[locale] ?? cap.label.en}</td>
                 <td>
                   <code>{cap.admittedRange}</code>
@@ -690,7 +759,7 @@ export function CompatibilityCapabilityTable({
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollableTableRegion>
     </div>
   );
 }

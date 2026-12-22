@@ -38,11 +38,11 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 - Java Agent bootstrap、Runtime、SDK、first-party plugin、test-framework、integration-test モジュール。
 - plugin の SDK API 範囲は `0.67.0` から始まり `1.0.0` の手前で終わります。下限は最低限必要な framework のベースバージョンです（beta、nightly、SNAPSHOT の接尾辞は無視されます）。旧来の `[0.1.0,0.2.0)` plugin は拒否されます。
-- plugin メタデータスキーマバージョン **2**、**3**（必須の `category` と上限付きの `tags` を追加）、**4**（宣言された event import と export を追加）。バージョンごとに厳格に検証されます。
+- plugin メタデータスキーマバージョン **2**、**3**（必須の `category` と上限付きの `tags` を追加）、**4**（宣言された event import と export を追加）、**5**（組み込みの公開イベントコントラクト成果物用 `eventContracts` を追加）。バージョンごとに厳格に検証されます。
 - ローカルプラグイン JAR の検出、マニフェストと API 範囲の検証、依存関係の解決、プラグインごとの ClassLoader、ライフサイクル実行、逆順シャットダウン、scope/ClassLoader のクリーンアップ。
 - JAR ごとの順序付き複数エントリポイントと、JAR 全体の起動ロールバック。
 - ロギング、パス、ローカライズ、タスク、設定、ストレージ、ユーザーファイル、イベント、アクション、UI 貢献、Cubism アクセス、診断のための `PluginContext` サービス。
-- ローカル JAR の install、replacement、enable、disable、uninstall のマネージド管理。変更は journal にステージングされ、Cubism の再起動後に適用されます。組み込みの framework shell（`dev.turboism.shell`。0.67.0 で独立した core plugin を置き換えました）は Runtime 所有の framework コードであり plugin ではないため、無効化もアンインストールもできません。
+- ローカル JAR の install、replacement、enable、disable、uninstall のマネージド管理。変更は journal にステージングされ、Cubism の再起動後に適用されます。組み込みの framework shell（`turboism.core`。0.67.0 で独立した core plugin を置き換えました）は Runtime 所有の framework コードであり plugin ではないため、無効化もアンインストールもできません。
 - startup preflight は適用前にステージング済み payload の identity（SHA-256、size、descriptor hash）を再検証し、private backup/restore が失敗した置換適用を保護します。
 - フレームワークのメッセージカタログは、first-party plugin と同じ locale matrix に従います。カタログが欠けている場合は、黙って英語に縮退するのではなく build gate で失敗します。
 
