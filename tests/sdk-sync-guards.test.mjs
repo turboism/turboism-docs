@@ -5,6 +5,7 @@ import { test } from "node:test";
 import {
   KNOWN_EXCEPTIONS,
   SYNC_USAGE,
+  buildSdkMetadata,
   classifyBlockers,
   isExactFilePattern,
   parseSyncArgs,
@@ -71,22 +72,42 @@ test("isExactFilePattern accepts exact HTML paths and rejects widened patterns",
   }
 });
 
+const SAMPLE_EXCEPTIONS = [
+  {
+    id: "sample-known-exception",
+    label: "internal contract published as API",
+    file: /(?:^|\/)dev\/turboism\/sdk\/cubism\/SampleExceptionType\.html$/,
+    reason: "Synthetic fixture exception for testing blocker classification.",
+  },
+];
+
+test("KNOWN_EXCEPTIONS contains no obsolete ActiveReadProjections entries", () => {
+  assert.equal(
+    KNOWN_EXCEPTIONS.some((entry) => /ActiveReadProjections/.test(entry.file.source)),
+    false,
+  );
+});
+
 test("classifyBlockers isolates exact known exceptions and fails all other blockers", () => {
-  const { heldBackBlockers, failingBlockers } = classifyBlockers([
-    "internal contract published as API: dev/turboism/sdk/cubism/ActiveReadProjections.html",
-    "internal contract published as API: dev/turboism/sdk/cubism/OtherType.html",
-    "PreviewApi: dev/turboism/sdk/cubism/ActiveReadProjections.html",
-    "broken local link: index.html -> missing.html",
-  ]);
+  const { heldBackBlockers, failingBlockers } = classifyBlockers(
+    [
+      "internal contract published as API: dev/turboism/sdk/cubism/SampleExceptionType.html",
+      "internal contract published as API: dev/turboism/sdk/cubism/OtherType.html",
+      "PreviewApi: dev/turboism/sdk/cubism/SampleExceptionType.html",
+      "broken local link: index.html -> missing.html",
+    ],
+    SAMPLE_EXCEPTIONS,
+  );
   assert.equal(heldBackBlockers.length, 1);
-  assert.equal(heldBackBlockers[0].exception.id, "active-read-projections-not-contractual");
+  assert.equal(heldBackBlockers[0].exception.id, "sample-known-exception");
   assert.equal(failingBlockers.length, 3);
 });
 
 test("validateSyncApprovals enforces all three explicit approval gates and blocks hard failures", () => {
-  const exactHeldBack = classifyBlockers([
-    "internal contract published as API: dev/turboism/sdk/cubism/ActiveReadProjections.html",
-  ]).heldBackBlockers;
+  const exactHeldBack = classifyBlockers(
+    ["internal contract published as API: dev/turboism/sdk/cubism/SampleExceptionType.html"],
+    SAMPLE_EXCEPTIONS,
+  ).heldBackBlockers;
 
   assert.throws(
     () =>
@@ -160,4 +181,22 @@ test("validateSyncApprovals enforces all three explicit approval gates and block
       failingBlockers: [],
     }),
   );
+});
+
+test("buildSdkMetadata returns sorted packages and accurate counts", () => {
+  const meta = buildSdkMetadata({
+    version: "0.70.16",
+    tag: "v0.70.16",
+    commitSha: "4125271d55697b08de4c23dd714da771626c4c77",
+    packages: ["dev.turboism.sdk.ui", "dev.turboism.sdk.action"],
+    typeCount: 1183,
+  });
+  assert.deepEqual(meta, {
+    version: "0.70.16",
+    tag: "v0.70.16",
+    commitSha: "4125271d55697b08de4c23dd714da771626c4c77",
+    packageCount: 2,
+    typeCount: 1183,
+    packages: ["dev.turboism.sdk.action", "dev.turboism.sdk.ui"],
+  });
 });

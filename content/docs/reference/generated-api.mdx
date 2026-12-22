@@ -1,59 +1,51 @@
 ---
 title: Generated API Reference
-description: The hosted SDK Javadoc version, how it is generated, and which review exceptions apply.
+description: The hosted Java and Python SDK API references, how they are generated, and which review checks apply.
 ---
 
-The hosted SDK Javadoc automatically follows the latest published Stable release and is generated from that release’s exact source commit. [Publication metadata](https://turboism.dev/sdk/publication.json) records the live version and source. The baseline snapshot below remains documented for the versioned examples and reviewed exceptions.
+The hosted Java SDK Javadoc automatically follows the latest published Stable release and is generated from that release’s exact source commit. [Publication metadata](https://turboism.dev/sdk/publication.json) records the live version and source, and `sdk-metadata.json` records the synchronized release tag, commit SHA, package count, type count, and package list in git.
 
-## Documented baseline: Stable 0.67.4
+## Documented baseline: Stable 0.70.16
 
 | Item | Value |
 | --- | --- |
-| Generated from | Turboism Stable source `5e0f8b02c` (tag `v0.67.4`) |
-| Identifies itself as | `sdk 0.67.4 API` |
-| Public packages | 63 |
-| Searchable public types | 948 |
+| Generated from | Turboism Stable source `4125271d5` (tag `v0.70.16`) |
+| Identifies itself as | `sdk 0.70.16 API` |
+| Public packages | 70 |
+| Searchable public types | 1,183 |
 | Hosted at | [turboism.dev/sdk/index.html](https://turboism.dev/sdk/index.html) |
 
+This documented snapshot is generated from the [Stable `0.70.16`](https://github.com/turboism/Turboism/releases/tag/v0.70.16) release tag. Use that release’s `turboism-sdk-0.70.16.jar` and `turboism-event-processor-0.70.16.jar` with these examples. The template setup script defaults to the stable channel; check `gradle.properties` and the filenames to confirm the version you are compiling against.
 
-This documented snapshot is generated from the [Stable `0.67.4`](https://github.com/turboism/Turboism/releases/tag/v0.67.4) release tag. Use that release’s `turboism-sdk-0.67.4.jar` and `turboism-event-processor-0.67.4.jar` with these examples. The template setup script defaults to the stable channel; check `gradle.properties` and the filenames to confirm the version you are compiling against.
+## Changes since the 0.67.4 reference
 
-## Changes since the 0.67.0 reference
+Compared with the previous 0.67.4 reference (63 packages, 948 types), the 0.70.16 baseline exposes 70 public packages and 1,183 searchable public types, adding 9 packages and removing 2 packages:
 
-The hosted reference adds 15 public types compared with the previous 0.67.0 reference:
+- Added packages (9): `dev.turboism.sdk.cubism.deformpath`, `dev.turboism.sdk.cubism.mesh.automesh`, `dev.turboism.sdk.cubism.preview`, `dev.turboism.sdk.cubism.skinning`, `dev.turboism.sdk.cubism.template`, `dev.turboism.sdk.cubism.temporarydeform`, `dev.turboism.sdk.cubism.worktime`, `dev.turboism.sdk.geometry`, and `dev.turboism.sdk.ui.partstree`.
+- Removed packages (2): `dev.turboism.sdk.cubism.motion3` and `dev.turboism.sdk.failure`.
+- `dev.turboism.sdk.cubism.ActiveReadProjections` is now included as part of the reviewed SDK surface rather than tracked as a publication exception.
 
-- `dev.turboism.sdk.cubism.model`: `AtlasPageAppendPlan`, `Drawables.SourceGeometryRequest`, `ModelImagePlacement`, `WarpMorphSnapshot` (with `WarpMorphSnapshot.Form` and `WarpMorphSnapshot.Key`);
-- `dev.turboism.sdk.cubism.textureatlas`: `TextureAtlasPackingException` (with `TextureAtlasPackingException.Reason`), `TextureAtlasPageSize`, and `TextureAtlasPolygonLayoutPlanner`, which is `@Incubating`;
-- `dev.turboism.sdk.plugin`: `AbstractTurboismPlugin`;
-- `dev.turboism.sdk.ui.appearance`: `PaletteRowAction` (with `PaletteRowAction.State`);
-- `dev.turboism.sdk.ui.settings`: `SettingsControl.FilePath`;
-- `dev.turboism.sdk.ui.window`: `TurboismProgressDialog`.
+## Python SDK API reference
+
+The hosted [Python SDK HTML API reference](/docs/python-sdk/index.html) documents the generated Pythonic `turboism` package and `.pyi` stubs built from `0.70.17-beta.3` via `./gradlew :runtime:generatePythonSdkBindings` and `pdoc`. Its channel configuration is tracked separately from the Stable-only Java Javadoc gate in `sdk-publication.json`.
 
 ## Documentation update workflow
 
 When the public SDK, its documentation, or its version changes:
 
-1. generate Javadoc with the source repository's `:sdk:javadoc` task in release-version mode;
+1. generate Java Javadoc with the source repository's `:sdk:javadoc` task in release-version mode and Python HTML docs via `:runtime:generatePythonSdkBindings` and `pdoc`;
 2. verify the exact version and reject snapshot output;
-3. review every publicly searchable package and type;
+3. review every publicly searchable package and type and refresh `sdk-metadata.json`;
 4. confirm that internal implementation types and unapproved Preview APIs are not presented as public contracts;
 5. check generated text for private data, local paths, credentials, host logs, or implementation-only evidence;
-6. synchronize the reviewed output to the documentation site; and
+6. synchronize the reviewed output to the documentation site via automated PR sync; and
 7. run the documentation lint, type check, and production build.
 
 Successful generation alone does not approve publication.
 
-## Reviewed publication exceptions
+## Reviewed publication checks
 
-The documented baseline reproduces the compiled public surface of `5e0f8b02c`, so it documents two conditions that review classified as exceptions rather than as hidden problems. Both are re-checked on every synchronisation, and any blocker outside this list still fails the run.
-
-### `ActiveReadProjections` is public but not a contract
-
-`dev.turboism.sdk.cubism.ActiveReadProjections` is compiled as a public class because `CubismFacade` and `CubismReadCapabilityService` default methods share its helpers. The class Javadoc states that it is not part of the stable plugin API surface.
-
-- Its page is hosted because the type already exists in the generated source bytecode.
-- It is **not** a supported extension point. Do not call it, and do not treat its signatures as a compatibility promise.
-- It must remain listed as non-contractual here and in the [SDK API Guide](./sdk-api) for as long as the type stays public.
+The documented baseline reproduces the compiled public surface of `4125271d5` with zero open `KNOWN_EXCEPTIONS` blockers. Automated synchronization still re-checks every blocked-content rule and local link on every run.
 
 ### Repaired constant-values anchor
 
@@ -65,6 +57,6 @@ Some public types still describe themselves as Preview contributions. That wordi
 
 ## Using this reference
 
-- Treat generated Javadoc as documentation of the current source, not as an independent stability promise. The reviewed binary API baseline in the Turboism source repository remains the compatibility gate.
+- Treat generated Javadoc and Python HTML reference pages as documentation of the current source, not as an independent stability promise. The reviewed binary API baseline in the Turboism source repository remains the compatibility gate.
 - For guided behavior, version limits, and readiness boundaries, use the [SDK API Guide](./sdk-api) first.
 - Do not rely on the hosted HTML reference alone for release, deployment, or compatibility claims.

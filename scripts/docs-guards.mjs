@@ -42,6 +42,7 @@ const LEGACY_OR_RETIRED_HOST = /https?:\/\/(?:docs|chat)\.turboism\.dev\b/i;
 const VERSION_LITERAL = /\b(?:0\.\d+\.\d+(?:-[a-z0-9.]+)?|5\.\d+\.\d+)\b/gi;
 const FENCE_LINES_ATTR = /^(`{3,}).*\blines="(\d+)"/;
 const PUBLIC_SDK_DIR = join("public", "api", "sdk");
+const PUBLIC_PYTHON_SDK_DIR = join("public", "api", "python-sdk");
 
 function walkFiles(rootDir) {
   if (!existsSync(rootDir)) return [];
@@ -335,6 +336,7 @@ export function checkContentLinks(
   const errors = [];
   const routeSlugs = extractRouteSlugs(contentRoot, requiredLocales);
   const sdkRoot = join(repoRoot, PUBLIC_SDK_DIR);
+  const pythonSdkRoot = join(repoRoot, PUBLIC_PYTHON_SDK_DIR);
 
   for (const filePath of walkFiles(contentRoot)) {
     if (!filePath.endsWith(".mdx")) continue;
@@ -356,6 +358,14 @@ export function checkContentLinks(
         const sub = clean.replace(/^\/(?:docs\/)?sdk\/?/, "") || "index.html";
         if (existsSync(sdkRoot) && !existsSync(join(sdkRoot, sub))) {
           errors.push(`Broken SDK link in ${rel}: ${href}`);
+        }
+        continue;
+      }
+
+      if (clean.startsWith("/docs/python-sdk") || clean.startsWith("/python-sdk")) {
+        const sub = clean.replace(/^\/(?:docs\/)?python-sdk\/?/, "") || "index.html";
+        if (existsSync(pythonSdkRoot) && !existsSync(join(pythonSdkRoot, sub))) {
+          errors.push(`Broken Python SDK link in ${rel}: ${href}`);
         }
         continue;
       }

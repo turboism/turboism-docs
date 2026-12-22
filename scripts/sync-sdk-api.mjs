@@ -180,26 +180,20 @@ export const BLOCKED_CONTENT_RULES = [
  * "--approved-known-exceptions". Each entry names one exact blocker for one exact
  * file so wider patterns never silently absorb future findings.
  */
-export const KNOWN_EXCEPTIONS = [
-  {
-    id: "active-read-projections-not-contractual",
-    label: "internal contract published as API",
-    file: /(?:^|\/)dev\/turboism\/sdk\/cubism\/ActiveReadProjections\.html$/,
-    reason:
-      "ActiveReadProjections is compiled as a public SDK class because CubismFacade " +
-      "and CubismReadCapabilityService default methods share its helpers. The class " +
-      "Javadoc marks it as not part of the stable plugin API surface, so publishing " +
-      "its page documents existing bytecode rather than adding a contract. The type " +
-      "must stay listed as non-contractual in reference/generated-api and in the " +
-      "SDK API guide for as long as it remains public.",
-  },
-  {
-    id: "active-read-projections-not-contractual",
-    label: "type excluded from the stable plugin API",
-    file: /(?:^|\/)dev\/turboism\/sdk\/cubism\/ActiveReadProjections\.html$/,
-    reason: "Same reviewed exception as the internal-contract blocker for this one file.",
-  },
-];
+export const KNOWN_EXCEPTIONS = [];
+
+/** Builds structured SDK release metadata written to sdk-metadata.json. */
+export function buildSdkMetadata({ version, tag, commitSha, packages, typeCount }) {
+  const sortedPackages = [...packages].sort();
+  return {
+    version,
+    tag: tag ?? `v${version}`,
+    commitSha,
+    packageCount: sortedPackages.length,
+    typeCount,
+    packages: sortedPackages,
+  };
+}
 
 async function runCli(argv) {
   const parsed = parseSyncArgs(argv);
@@ -571,7 +565,26 @@ if (!outputIndex.includes(`sdk ${expectedVersion} API`)) {
   throw new Error("Synced SDK Javadoc failed its version check.");
 }
 
+let commitSha = "";
+try {
+  commitSha = execFileSync("git", ["-C", sourceRoot, "rev-parse", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
+} catch {
+  commitSha = "";
+}
+const metadata = buildSdkMetadata({
+  version: expectedVersion,
+  tag: `v${expectedVersion}`,
+  commitSha,
+  packages,
+  typeCount,
+});
+const metadataPath = join(docsRoot, "sdk-metadata.json");
+writeFileSync(metadataPath, JSON.stringify(metadata, null, 2) + "\n");
+
 console.log(`SDK Javadoc synced to ${output}`);
+console.log(`SDK metadata written to ${metadataPath}`);
 }
 
 if (
