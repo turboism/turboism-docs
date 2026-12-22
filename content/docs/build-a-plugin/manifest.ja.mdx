@@ -151,8 +151,7 @@ schema 4 では、plugin が所有および消費する public event type を宣
   {
     "id": "dev.example.event.hello",
     "contractVersion": "1.0.0",
-    "eventType": "dev.example.api.HelloEvent",
-    "abiSha256": "<sha256 of the event type bytes>"
+    "eventType": "dev.example.api.HelloEvent"
   }
 ],
 "eventImports": [
@@ -160,13 +159,12 @@ schema 4 では、plugin が所有および消費する public event type を宣
     "provider": "dev.example.plugin.base",
     "eventId": "dev.example.event.base-status",
     "contractVersion": "1.0.0",
-    "eventType": "dev.example.api.BaseStatusEvent",
-    "abiSha256": "<sha256 of the event type bytes>"
+    "eventType": "dev.example.api.BaseStatusEvent"
   }
 ]
 ```
 
-`eventImports` の entry は `"required": true` を持つこともでき、その provider contract が認定されることを要求します。Runtime はすべての entry について宣言された ABI digest を検証し、plugin 内で重複する export ID や event type を拒否し、認定された provider contract に解決しない import を拒否します。
+`eventImports` の entry は `"required": true` を持つこともでき、その provider contract が認定されることを要求します。Runtime は plugin 内で重複する export ID や event type を拒否し、認定された provider contract に解決しない import を拒否します。旧来の `abiSha256` フィールドは廃止されており、ランタイムによって無視されます。
 
 Plugin ID は、少なくとも 1 つのドットを含む reverse-domain syntax を使用します（`dev.example.plugin.hello`）。event ID は小文字の dot/dash token 形式を使用します。
 
@@ -200,7 +198,7 @@ Plugin ID は、少なくとも 1 つのドットを含む reverse-domain syntax
 repository 内の plugin module では、次を実行します。
 
 ```bash
-./gradlew :plugins:hello:test :plugins:hello:jar validatePluginMeta \
+./gradlew :plugins:demo:test :plugins:demo:jar validatePluginMeta \
   --no-daemon --console=plain
 ```
 
