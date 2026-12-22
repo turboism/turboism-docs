@@ -38,11 +38,11 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 - Java Agent bootstrap、Runtime、SDK、第一方插件、测试框架和集成测试模块。
 - 插件 SDK API 范围从 `0.67.0` 开始，在 `1.0.0` 之前结束。下界是最低框架基础版本（忽略 beta、nightly 和 SNAPSHOT 后缀），旧版 `[0.1.0,0.2.0)` 插件会被拒绝。
-- 插件元数据 schema 版本 **2**、**3**（新增必需的 `category` 和有界的 `tags`）以及 **4**（新增声明式事件导入与导出），并按版本严格校验。
+- 插件元数据 schema 版本 **2**、**3**（新增必需的 `category` 和有界的 `tags`）、**4**（新增声明式事件导入与导出）以及 **5**（新增用于内嵌公共事件契约产物的 `eventContracts`），并按版本严格校验。
 - 本地插件 JAR 发现、manifest 和 API 范围验证、依赖解析、每个插件一个 ClassLoader、生命周期执行、逆序关闭以及 scope/ClassLoader 清理。
 - 每个 JAR 支持有序的多个入口点，并支持整个 JAR 的启动回滚。
 - `PluginContext` 服务涵盖日志、路径、本地化、任务、配置、存储、用户文件、事件、操作、UI 贡献项、Cubism 访问和诊断。
-- 托管本地 JAR 安装、替换、启用、禁用和卸载。变更会写入 journal 暂存，并在 Cubism 重启后应用；内置框架 shell（`dev.turboism.shell`，在 0.67.0 中取代了独立的 core 插件）是 Runtime 自有的框架代码，不是插件，无法被禁用或卸载。
+- 托管本地 JAR 安装、替换、启用、禁用和卸载。变更会写入 journal 暂存，并在 Cubism 重启后应用；内置框架 shell（`turboism.core`，在 0.67.0 中取代了独立的 core 插件）是 Runtime 自有的框架代码，不是插件，无法被禁用或卸载。
 - 启动 preflight 会在应用前重新验证暂存载荷的身份（SHA-256、大小、描述符哈希），私有 backup/restore 保护失败的替换应用。
 - 框架消息 catalog 与第一方插件遵循相同的 locale 矩阵，因此缺失的 catalog 会使构建门禁失败，而不是静默降级为英文。
 
@@ -50,12 +50,12 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 自 0.67.0 起，每个发行版只提供两个产品下载：
 
-- Windows 原生的 NSIS 安装器 `TurboismInstaller-<version>.exe`，提供可选的托管 GraalVM 组件与安全升级；
+- Windows 原生的 NSIS 安装器 `TurboismInstaller-<version>.exe`，提供随包插件选择（`disabled-plugins.txt`）与安全升级；
 - 便携式 `turboism-<version>.zip` 归档。
 
-两者都包含全部内置第一方插件以及（自 0.70.17 Beta 起替代已退役的离线 GraalJS 引擎的）进程外 Python SDK 运行时（Python 3.10+）；可选的 GraalVM 运行时仍需单独安装。Full/Thin 四下载布局（`-full` 与 `-thin` 安装器及 ZIP）仅存在于 0.67.0 Beta 版本中，现已退役。0.44.0 及更早的版本采用旧版构件（`TurboismInstaller-<version>.exe`、Java 17 IzPack 安装器 `TurboismInstaller-<version>.jar` 以及 `turboism-<version>-full.zip` / `turboism-<version>-lite.zip`）。Java 安装器已不再发布。
+两者都包含全部内置第一方插件以及（自 0.70.17 Beta 起替代此前在 **Turboism 设置 > 性能** 中按需下载的 GraalJS 的）进程外 Python SDK 运行时（Python 3.10+）；可选的 GraalVM 运行时仍在 Cubism 内（**Turboism 设置 > 性能**）单独安装。Full/Thin 四下载布局（`-full` 与 `-thin` 安装器及 ZIP）仅存在于 0.67.0 Beta 版本中，现已退役。0.44.0 及更早的版本采用旧版构件（`TurboismInstaller-<version>.exe`、Java 17 IzPack 安装器 `TurboismInstaller-<version>.jar` 以及 `turboism-<version>-full.zip` / `turboism-<version>-lite.zip`）。Java 安装器已不再发布。
 
-安装器没有模式选择页或插件勾选页。自 0.67.4 起，Windows 安装器使用 Turboism 品牌，并隐藏提权后的配置控制台。在 Cubism Editor 中，顶部菜单更名为 **Turboism**（原为“插件”/Plugins 菜单），提供应用内**插件市场…**、**管理插件…**、**插件设置…**（专用双栏窗口）、**检查更新**，以及经签名验证的第一方插件后台自动更新。
+安装器没有 Full/Thin 模式选择页；Windows 向导包含**选择第一方插件**页面，会将未勾选的插件经由 `disabled-plugins.txt` 写入 `config.json` 的 `disabledPlugins`。自 0.67.4 起，Windows 安装器使用 Turboism 品牌，并隐藏提权后的配置控制台。在 Cubism Editor 中，顶部菜单更名为 **Turboism**（原为“插件”/Plugins 菜单），提供应用内**插件市场…**、**管理插件…**、**插件设置…**（专用双栏窗口）、**检查更新**，以及经签名验证的第一方插件后台自动更新。
 
 安装器在通过四项必需确认和完整的本地化运行时声明之后才进行安装。`config.json` 有明确的更新归属：在现有有效配置上安装时保留用户设置。Windows 配置器只列出确切受支持的 Cubism 安装，并将 Turboism 自有的快捷方式与官方 BAT 集成分开。自 0.67.0 起，安装器默认勾选官方 Cubism BAT 集成：它会备份并修改所选的 `CubismEditor5.bat` 启动器，使现有的 Cubism 快捷方式和文件关联加载 Turboism。该选项可在启动选项页取消勾选，带哈希保护且幂等，卸载时会还原，静默安装时同样生效，并且是唯一通过 UAC 提权的步骤。
 
@@ -80,8 +80,8 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 ## 更新检查
 
-- Turboism 会针对已部署的发布 API 检查稳定版更新。比较使用安装包内嵌的权威构建号。
-- 可用更新以绘图区上的原生 Cubism 提示呈现。点击提示会打开固定的官方下载页；不会自动下载或执行安装程序。
+- Turboism 会针对所选渠道的发布 API 检查框架更新（`https://api.turboism.dev/v1/releases/<channel>.json`）。用户可在 **设置 → 启动 → 更新频道** 中切换 `stable` 与 `beta`；当框架更新处于 `DOWNLOADING` 或 `APPLY_PENDING` 状态时，频道切换会被阻止。比较使用安装包内嵌的权威构建号。
+- 可用更新以绘图区上的原生 Cubism 提示呈现。点击提示——或选择 **Turboism → 检查更新**——会打开 `FrameworkUpdatesWindow`，用户可在其中发起经校验的应用内框架更新（`IDLE` → `DOWNLOADING` → `STAGED` → `APPLY_PENDING`）。独立辅助进程会在 Cubism 退出后通过 `journal.json` 备份/还原机制应用暂存更新，`FrameworkUpdateHealth` 会在下次启动时验证已签名的安装回执后再清理备份。手动 `.exe` 和 `.zip` 升级仍作为离线或回退路径受支持。
 - 更新检查不阻塞界面，最多每 24 小时运行一次，并始终提供手动检查。自动检查在「启动」设置页有独立的持久开关。
 - 插件可以通过 canvas-hint UI 能力（`turboism.ui.canvas.hint` 权限）在绘图区显示原生 Cubism 提示，按版本路由到已验证的宿主路径（可用版本请参阅[兼容性](/docs/use/compatibility)）。
 
@@ -140,9 +140,9 @@ Turboism 当前不承诺：
 
 - 安装包的签名或公证公开发布渠道；
 - 经过验证的 macOS Cubism 宿主支持；
-- 框架安装包的自动下载与静默执行（更新检查与后台插件更新已可用；自动框架安装器更新尚不可用）；
+- 未经用户确认的框架安装包静默无人值守执行（通过 `FrameworkUpdatesWindow` 发起的应用内框架更新以及后台第一方插件更新已可用）；
 - 插件目录条目的发布者签名或撤销；
-- 完整的用户面向安装、修复、回滚、恢复和清除 UI；
+- 面向用户的历史版本回滚、通用降级、修复与清除 UI（自动日志备份恢复仅用于处理失败的应用内框架更新）；
 - 对 Cubism launcher 的全局修改；
 - 在每个 Cubism 版本上具有一致的功能就绪度；
 - 仅基于伪造、静态或单版本证据的生产就绪度。

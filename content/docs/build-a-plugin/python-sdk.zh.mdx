@@ -101,7 +101,7 @@ class AngleToolsPlugin:
     def enable(self):
         def bump(_action_context):
             model = self.ctx.cubism().model().active()
-            parameter = model.parameters().find(ParameterId("ParamAngleX"))
+            parameter = model.parameters().find_by_id(ParameterId("ParamAngleX"))
             if parameter is not None:
                 parameter.set_value(parameter.get_value() + 5.0)
 
@@ -198,6 +198,7 @@ scripts/
   "entry": "main.py",
   "permissions": [
     "turboism.cubism.model.read",
+    "turboism.cubism.model.write",
     "turboism.cubism.parameter.read"
   ]
 }
@@ -212,7 +213,7 @@ args = args
 
 angle = float(args.get("angle", "15"))
 model = ctx.cubism().model().active()
-parameter = model.parameters().find(ParameterId("ParamAngleX"))
+parameter = model.parameters().find_by_id(ParameterId("ParamAngleX"))
 if parameter is not None:
     with authoring_transaction("Set angle from script"):
         parameter.set_value(angle)
@@ -231,7 +232,7 @@ if parameter is not None:
 - `@subscribe_event(event_type)` 与 `register_event_subscribers(ctx, target)` — 将 Python 回调订阅到类型化 SDK 事件；销毁时关闭返回的注册项。
 - `active_context()` — 返回绑定到当前插件或脚本执行线程的 `PluginContext`。
 - `script_args()` — 返回通过 `ScriptRunRequest` 传入的不可变参数字典。
-- `SharedArrayView` 与 `SharedShmArray` — 大块数值 API 返回的共享内存视图。
+- `SharedArrayView` — 大块数值 API 返回的共享内存视图。
 
 ## 执行边界
 

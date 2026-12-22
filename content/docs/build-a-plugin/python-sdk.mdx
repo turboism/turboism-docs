@@ -101,7 +101,7 @@ class AngleToolsPlugin:
     def enable(self):
         def bump(_action_context):
             model = self.ctx.cubism().model().active()
-            parameter = model.parameters().find(ParameterId("ParamAngleX"))
+            parameter = model.parameters().find_by_id(ParameterId("ParamAngleX"))
             if parameter is not None:
                 parameter.set_value(parameter.get_value() + 5.0)
 
@@ -198,6 +198,7 @@ The runtime admits at most 256 scripts and inspects at most 4096 directory entri
   "entry": "main.py",
   "permissions": [
     "turboism.cubism.model.read",
+    "turboism.cubism.model.write",
     "turboism.cubism.parameter.read"
   ]
 }
@@ -212,7 +213,7 @@ args = args
 
 angle = float(args.get("angle", "15"))
 model = ctx.cubism().model().active()
-parameter = model.parameters().find(ParameterId("ParamAngleX"))
+parameter = model.parameters().find_by_id(ParameterId("ParamAngleX"))
 if parameter is not None:
     with authoring_transaction("Set angle from script"):
         parameter.set_value(angle)
@@ -231,7 +232,7 @@ The `turboism._runtime` module provides:
 - `@subscribe_event(event_type)` and `register_event_subscribers(ctx, target)` — subscribe Python callbacks to typed SDK events; close the returned registrations on teardown.
 - `active_context()` — returns the `PluginContext` bound to the active plugin or script execution thread.
 - `script_args()` — returns the immutable argument dictionary passed through `ScriptRunRequest`.
-- `SharedArrayView` and `SharedShmArray` — shared-memory views returned by bulk numerical APIs.
+- `SharedArrayView` — shared-memory view returned by bulk numerical APIs.
 
 ## Execution boundary
 

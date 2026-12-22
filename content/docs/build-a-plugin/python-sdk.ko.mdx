@@ -101,7 +101,7 @@ class AngleToolsPlugin:
     def enable(self):
         def bump(_action_context):
             model = self.ctx.cubism().model().active()
-            parameter = model.parameters().find(ParameterId("ParamAngleX"))
+            parameter = model.parameters().find_by_id(ParameterId("ParamAngleX"))
             if parameter is not None:
                 parameter.set_value(parameter.get_value() + 5.0)
 
@@ -198,6 +198,7 @@ scripts/
   "entry": "main.py",
   "permissions": [
     "turboism.cubism.model.read",
+    "turboism.cubism.model.write",
     "turboism.cubism.parameter.read"
   ]
 }
@@ -212,7 +213,7 @@ args = args
 
 angle = float(args.get("angle", "15"))
 model = ctx.cubism().model().active()
-parameter = model.parameters().find(ParameterId("ParamAngleX"))
+parameter = model.parameters().find_by_id(ParameterId("ParamAngleX"))
 if parameter is not None:
     with authoring_transaction("Set angle from script"):
         parameter.set_value(angle)
@@ -231,7 +232,7 @@ if parameter is not None:
 - `@subscribe_event(event_type)` 및 `register_event_subscribers(ctx, target)` — Python 콜백을 형식화된 SDK 이벤트에 구독합니다. 반환된 등록은 해제 시 닫으세요.
 - `active_context()` — 현재 플러그인 또는 스크립트 실행 스레드에 바인딩된 `PluginContext`를 반환합니다.
 - `script_args()` — `ScriptRunRequest`로 전달된 불변 인자 사전을 반환합니다.
-- `SharedArrayView` 및 `SharedShmArray` — 대용량 수치 API가 반환하는 공유 메모리 뷰.
+- `SharedArrayView` — 대용량 수치 API가 반환하는 공유 메모리 뷰.
 
 ## 실행 경계
 
