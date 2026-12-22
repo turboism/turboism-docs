@@ -6,6 +6,7 @@ import { test } from "node:test";
 import {
   checkContentLinks,
   checkContentStructureParity,
+  checkInstallerContractDocs,
   checkKnownExceptionsDocumented,
   checkLocaleParity,
   checkRepoConfigInvariants,
@@ -35,6 +36,7 @@ test("repository passes all live documentation, runtime, exception, and config i
   assert.deepEqual(checkLocaleParity(contentRoot), []);
   assert.deepEqual(checkContentLinks(REPO_ROOT, contentRoot), []);
   assert.deepEqual(checkContentStructureParity(contentRoot), []);
+  assert.deepEqual(checkInstallerContractDocs(REPO_ROOT, contentRoot), []);
   assert.deepEqual(checkRuntimeIndependence(REPO_ROOT), []);
   assert.deepEqual(checkKnownExceptionsDocumented(REPO_ROOT, KNOWN_EXCEPTIONS), []);
   assert.deepEqual(checkRepoConfigInvariants(REPO_ROOT), []);
@@ -232,6 +234,125 @@ test("language switcher aria-label starts with visible displayName in every loca
       `${locale} language switcher aria-label must start with ${displayName}`,
     );
   }
+});
+
+test("checkInstallerContractDocs flags omitted launcher flags, GraalVM wizard claims, no-plugin-selection claims, offline GraalJS, and missing uninstall abort state", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs");
+    const manifestPath = path.join(dir, "lib", "installer-contract", "data.json");
+    const liveManifest = readFileSync(
+      path.join(REPO_ROOT, "lib", "installer-contract", "data.json"),
+      "utf8",
+    );
+    writeFixtureFile(dir, "lib/installer-contract/data.json", liveManifest);
+
+    const allFlags = [
+      "-HomePath",
+      "-CubismRoot",
+      "-CubismJava",
+      "-ProjectPath",
+      "-Variant",
+      "-ProbeOnly",
+      "-Gui",
+      "-NoGui",
+      "-ShowLauncher",
+      "-SkipAutoDiscovery",
+      "-CubismArguments",
+    ].join(" ");
+
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        contentRoot,
+        `use/installation${suffix}.mdx`,
+        `---\ntitle: Install\ndescription: Install\n---\ndisabled-plugins.txt POSIX NTFS BUILTIN\\Administrators Win32_Process 3 ${allFlags}\n`,
+      );
+      writeFixtureFile(
+        contentRoot,
+        `use/installer-modes${suffix}.mdx`,
+        `---\ntitle: Modes\ndescription: Modes\n---\ndisabled-plugins.txt SecCheckCubismClosed\n`,
+      );
+      writeFixtureFile(
+        contentRoot,
+        `use/quick-start${suffix}.mdx`,
+        `---\ntitle: Quick Start\ndescription: Quick Start\n---\nSelect First-Party Plugins\n`,
+      );
+      writeFixtureFile(
+        contentRoot,
+        `use/update-policy${suffix}.mdx`,
+        `---\ntitle: Update Policy\ndescription: Update Policy\n---\nOn-demand GraalJS download\n`,
+      );
+      writeFixtureFile(
+        contentRoot,
+        `use/uninstall${suffix}.mdx`,
+        `---\ntitle: Uninstall\ndescription: Uninstall\n---\nAborts if cubism-installations.json remains.\n`,
+      );
+      writeFixtureFile(
+        contentRoot,
+        `development-status${suffix}.mdx`,
+        `---\ntitle: Status\ndescription: Status\n---\nSelect First-Party Plugins\n`,
+      );
+    }
+
+    assert.deepEqual(checkInstallerContractDocs(dir, contentRoot, manifestPath), []);
+
+    // Omit one launcher flag in installation.mdx
+    writeFixtureFile(
+      contentRoot,
+      "use/installation.mdx",
+      `---\ntitle: Install\ndescription: Install\n---\ndisabled-plugins.txt POSIX NTFS BUILTIN\\Administrators Win32_Process 3 ${allFlags.replace("-SkipAutoDiscovery", "")}\n`,
+    );
+    // Reintroduce removed GraalVM wizard page in installer-modes.mdx
+    writeFixtureFile(
+      contentRoot,
+      "use/installer-modes.mdx",
+      "---\ntitle: Modes\ndescription: Modes\n---\n4. **GraalVM** — download now\ndisabled-plugins.txt SecCheckCubismClosed\n",
+    );
+    // Reintroduce retired "no per-plugin selection" claim in quick-start.mdx
+    writeFixtureFile(
+      contentRoot,
+      "use/quick-start.mdx",
+      "---\ntitle: Quick Start\ndescription: Quick Start\n---\nThere are no per-plugin selection pages.\n",
+    );
+    // Reintroduce retired "offline GraalJS" claim in update-policy.zh.mdx
+    writeFixtureFile(
+      contentRoot,
+      "use/update-policy.zh.mdx",
+      "---\ntitle: 更新策略\ndescription: 更新策略\n---\n包含离线 GraalJS 引擎。\n",
+    );
+    // Omit cubism-installations.json from uninstall.ja.mdx
+    writeFixtureFile(
+      contentRoot,
+      "use/uninstall.ja.mdx",
+      "---\ntitle: アンインストール\ndescription: アンインストール\n---\n競合を報告します。\n",
+    );
+
+    const errors = checkInstallerContractDocs(dir, contentRoot, manifestPath);
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes('Missing launcher CLI parameter "SkipAutoDiscovery"') && msg.includes("use/installation.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Retired GraalVM wizard/component claim") && msg.includes("use/installer-modes.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Retired claim denying plugin selection") && msg.includes("use/quick-start.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Retired offline GraalJS claim") && msg.includes("use/update-policy.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes('Missing uninstall abort state file "cubism-installations.json"') && msg.includes("use/uninstall.ja.mdx"),
+      ),
+    );
+  });
 });
 
 test("docs do not reference removed Python symbols or nonexistent Gradle commands", () => {

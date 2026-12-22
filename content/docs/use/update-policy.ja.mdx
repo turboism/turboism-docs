@@ -16,7 +16,7 @@ Turboism は 3 つのチャンネルで製品バージョンを公開し、機�
 - Cubism 内の **設定 → 起動 → 更新チャンネル** で `stable` と `beta` を切り替えられます。Turboism は選択されたチャンネルのフィード（`https://api.turboism.dev/v1/releases/<channel>.json`）を参照します。フレームワーク更新が `DOWNLOADING` または `APPLY_PENDING` の間はチャンネルの切り替えがブロックされます。切り替える前に進行中の更新を完了またはキャンセルしてください。
 - チャンネルが正当に `status: not_published` を返すことがあります。これはエラーではなく空のチャンネルを意味します。
 - nightly ビルドは開発用ビルドです。利用前にプロジェクトをバックアップしてください。
-- **0.67.0** 安定版以降、各リリースが提供する製品ダウンロードは `TurboismInstaller-<version>.exe` と `turboism-<version>.zip` の 2 つだけで、それぞれに対応する `.sha256` チェックサムが付きます。どちらにもすべての同梱ファーストパーティプラグインが含まれます（0.70.17 Beta 以前のリリースはオフライン GraalJS エンジンも同梱していましたが、現在はプロセス外 Python SDK ランタイムに置き換えられました）。開発者向け資産（`turboism-sdk-<version>.jar` と `turboism-event-processor-<version>.jar`）も併せて公開されます。
+- **0.67.0** 安定版以降、各リリースが提供する製品ダウンロードは `TurboismInstaller-<version>.exe` と `turboism-<version>.zip` の 2 つだけで、それぞれに対応する `.sha256` チェックサムが付きます。どちらにもすべての同梱ファーストパーティプラグインが含まれます（0.70.17 Beta 以前のリリースでは **Turboism の設定 > パフォーマンス** から GraalJS を任意のオンデマンドダウンロードとして導入できましたが、現在はプロセス外 Python SDK ランタイムに置き換えられました）。開発者向け資産（`turboism-sdk-<version>.jar` と `turboism-event-processor-<version>.jar`）も併せて公開されます。
 - 現在の安定版は **0.67.4** です。0.67.0 のベータ版（0.67.0-beta.3 〜 0.67.0-beta.7）は一時的に 4 つのダウンロードからなる Full/Thin 構成を使用していましたが、この構成は廃止されました。0.44.0 以前のリリースでは従来の資産（`TurboismInstaller-<version>.exe`、Java インストーラー `TurboismInstaller-<version>.jar`、`turboism-<version>-full.zip` / `turboism-<version>-lite.zip`）が使用されていました。Java インストーラーは現在公開されていません。
 
 ## 機械可読フィード
@@ -56,7 +56,7 @@ Turboism には `https://api.turboism.dev/v1/framework/` を使用する検証�
 1. `config.json` と、重要な persistent プラグインの `config/`・`data/` の内容を backup します。
 2. プラットフォームとチャンネルに合った新しいパッケージをダウンロードし、その SHA-256 チェックサムを検証します。
 3. 新しいインストーラーを実行し、同じ Turboism home ディレクトリを対象にします。または、展開済みのポータブルアーカイブのファイルを置き換えます。
-4. インストーラーにモード選択やプラグイン選択画面はありません。すべての同梱ファーストパーティプラグインを導入・更新し、廃止された公式プラグイン JAR を撤去し、既存の `disabledPlugins` を無効のまま保持します。廃止された 0.67.0 ベータ版の Thin インストーラーで導入した環境にも、同じ方法で同梱プラグインが導入されます。
+4. インストーラーに Full/Thin モード選択ページはありませんが、**公式プラグインの選択** ページで初期状態で有効にする同梱プラグインを選べます（チェックを外したプラグイン ID は `disabled-plugins.txt` 経由で記録されます）。同梱ファーストパーティプラグインを導入・更新し、廃止された公式プラグイン JAR を撤去し、既存の `disabledPlugins` を無効のまま保持します。廃止された 0.67.0 ベータ版の Thin インストーラーで導入した環境にも、同じ方法で同梱プラグインが導入されます。
 5. 更新後に startup、plugin discovery、host capability status、logs を確認します。
 
 インストーラーを再実行すると、同じ home が更新され、無関係な設定を盲目的に上書きすることはありません。更新の手段として Cubism installation file を上書きまたは書き換えないでください。

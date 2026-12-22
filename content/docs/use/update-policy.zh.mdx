@@ -16,7 +16,7 @@ Turboism 在三个渠道发布产品版本，并在机器可读的发布信息�
 - 可在 Cubism 内的 **设置 → 启动 → 更新频道** 中切换 `stable` 与 `beta`。Turboism 会查询所选渠道的信息源（`https://api.turboism.dev/v1/releases/<channel>.json`）。当框架更新处于 `DOWNLOADING` 或 `APPLY_PENDING` 状态时，频道切换会被阻止——请先完成或取消当前更新，再切换渠道。
 - 渠道可以合法地报告 `status: not_published`；这表示渠道为空，而不是错误。
 - nightly 构建是开发构建：使用前请备份项目。
-- 自 **0.67.0** 稳定版起，每个发行版只提供两种产品下载：`TurboismInstaller-<version>.exe` 和 `turboism-<version>.zip`，并附带配对的 `.sha256` 校验和。两者都包含全部随包第一方插件（0.70.17 Beta 之前的发行版还随包提供离线 GraalJS 引擎，现已由进程外 Python SDK 运行时替代）。开发者构件（`turboism-sdk-<version>.jar` 和 `turboism-event-processor-<version>.jar`）也会一同发布。
+- 自 **0.67.0** 稳定版起，每个发行版只提供两种产品下载：`TurboismInstaller-<version>.exe` 和 `turboism-<version>.zip`，并附带配对的 `.sha256` 校验和。两者都包含全部随包第一方插件（0.70.17 Beta 之前的发行版在 **Turboism 设置 > 性能** 中提供 GraalJS 作为可选按需下载，现已由进程外 Python SDK 运行时替代）。开发者构件（`turboism-sdk-<version>.jar` 和 `turboism-event-processor-<version>.jar`）也会一同发布。
 - 当前稳定版为 **0.67.4**。0.67.0 Beta 版本（0.67.0-beta.3 至 0.67.0-beta.7）曾临时采用四种下载的 Full/Thin 布局，该布局现已退役。0.44.0 及更早版本采用旧版构件（`TurboismInstaller-<version>.exe`、Java 安装器 `TurboismInstaller-<version>.jar` 以及 `turboism-<version>-full.zip` / `turboism-<version>-lite.zip`）。Java 安装器已不再发布。
 
 ## 机器可读的信息源
@@ -56,7 +56,7 @@ Turboism 内置由 `https://api.turboism.dev/v1/framework/` 支撑的经校验�
 1. 备份 `config.json` 以及任何重要的持久化插件 `config/` 和 `data/` 内容。
 2. 下载适用于你的平台和渠道的更新安装包，并验证其 SHA-256 校验和。
 3. 运行新版安装器并指向同一个 Turboism home 目录，或替换你解压出的便携归档中的文件。
-4. 安装器没有模式或插件选择页。它会安装或更新全部随包第一方插件，退役已废弃的官方插件 JAR，并保持现有 `disabledPlugins` 条目为停用状态。通过已退役的 0.67.0 Beta Thin 安装器安装的环境也会以同样方式获得随包插件。
+4. 安装器没有 Full/Thin 模式选择页；其**选择第一方插件**页面允许选择初始启用的随包插件（未勾选的插件 ID 会通过 `disabled-plugins.txt` 记录）。它会安装或更新随包第一方插件，退役已废弃的官方插件 JAR，并保持现有 `disabledPlugins` 条目为停用状态。通过已退役的 0.67.0 Beta Thin 安装器安装的环境也会以同样方式获得随包插件。
 5. 更新后验证启动、插件发现、宿主 capability 状态和日志。
 
 重新运行安装器会更新同一个 home，不会盲目覆盖无关配置。不要把覆盖或重写 Cubism 安装文件作为更新机制。
