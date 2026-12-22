@@ -15,6 +15,8 @@ import {
   CompatibilityReleaseTable,
   CompatibilityReviewedRange,
 } from "@/components/compatibility-tables";
+import { resolveDocsLinkHref, type DocChannel } from "@/lib/channels";
+import type { Language } from "@/lib/i18n";
 
 const DefaultLink = defaultMdxComponents.a;
 const HEADING_FOCUS_CLASS =
@@ -22,6 +24,12 @@ const HEADING_FOCUS_CLASS =
 
 type HeadingTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 type HeadingProps = ComponentProps<typeof defaultMdxComponents.h1>;
+
+export interface MdxLinkContext {
+  language: Language;
+  channel: DocChannel;
+  pagePath: string;
+}
 
 function createAccessibleHeading(tag: HeadingTag) {
   const DefaultHeading = defaultMdxComponents[tag];
@@ -42,7 +50,11 @@ const headingComponents = {
   h6: createAccessibleHeading("h6"),
 };
 
-export function getMDXComponents(components?: MDXComponents) {
+/** Returns MDX component overrides with channel-aware relative link resolution. */
+export function getMDXComponents(
+  components?: MDXComponents,
+  linkContext?: MdxLinkContext,
+) {
   return {
     ...defaultMdxComponents,
     ...headingComponents,
@@ -55,14 +67,20 @@ export function getMDXComponents(components?: MDXComponents) {
     CompatibilityPluginTable,
     CompatibilityCapabilityTable,
     a: (props) => {
-      const href =
-        typeof props.href === "string" && props.href.startsWith("/docs/")
+      const href = linkContext
+        ? resolveDocsLinkHref({
+            href: props.href,
+            language: linkContext.language,
+            channel: linkContext.channel,
+            pagePath: linkContext.pagePath,
+          })
+        : typeof props.href === "string" && props.href.startsWith("/docs/")
           ? props.href.slice("/docs".length)
           : props.href;
       return DefaultLink ? (
         <DefaultLink {...props} href={href} />
       ) : (
-        <a {...props} href={props.href} />
+        <a {...props} href={href} />
       );
     },
     pre: (props) => {

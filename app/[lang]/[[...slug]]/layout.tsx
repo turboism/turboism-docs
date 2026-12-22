@@ -2,7 +2,11 @@ import { notFound } from "next/navigation";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import type { ReactNode } from "react";
 import { ChannelSwitcher } from "@/components/channel-switcher";
-import { getChannelFromSlug } from "@/lib/channels";
+import {
+  CHANNEL_BETA,
+  CHANNEL_STABLE,
+  getChannelFromSlug,
+} from "@/lib/channels";
 import { getChannelSlugs, getSourceByChannel } from "@/lib/source";
 import { baseOptions } from "@/lib/layout.shared";
 import { isLanguage } from "@/lib/i18n";
@@ -12,15 +16,15 @@ export default async function Layout({
   params,
 }: {
   children: ReactNode;
-  params: Promise<{ lang: string; slug: string[] }>;
+  params: Promise<{ lang: string; slug?: string[] }>;
 }) {
   const { lang, slug } = await params;
   if (!isLanguage(lang)) notFound();
 
   const channel = getChannelFromSlug(slug);
   const activeSource = getSourceByChannel(channel);
-  const stableSlugs = getChannelSlugs("stable", lang);
-  const betaSlugs = getChannelSlugs("beta", lang);
+  const stableSlugs = getChannelSlugs(CHANNEL_STABLE, lang);
+  const betaSlugs = getChannelSlugs(CHANNEL_BETA, lang);
 
   return (
     <DocsLayout

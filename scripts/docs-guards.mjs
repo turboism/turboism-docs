@@ -525,6 +525,9 @@ export function checkContentStructureParity(
   return errors;
 }
 
+const CONCRETE_CHANNEL_VERSION_PATTERN =
+  /^\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?$/;
+
 /** Verifies docs-channels.json pins active Stable and Beta versions and retired versions. */
 export function checkChannelManifest(repoRoot) {
   const errors = [];
@@ -550,9 +553,13 @@ export function checkChannelManifest(repoRoot) {
   const beta = manifest.channels?.beta;
   if (!stable?.version || !stable?.contentDir) {
     errors.push("docs-channels.json must define channels.stable with version and contentDir");
+  } else if (!CONCRETE_CHANNEL_VERSION_PATTERN.test(stable.version)) {
+    errors.push(`docs-channels.json stable version must be a concrete release version: ${stable.version}`);
   }
   if (!beta?.version || !beta?.contentDir || beta?.noindex !== true) {
     errors.push("docs-channels.json must define channels.beta with version, contentDir, and noindex: true");
+  } else if (!CONCRETE_CHANNEL_VERSION_PATTERN.test(beta.version)) {
+    errors.push(`docs-channels.json beta version must be a concrete release version: ${beta.version}`);
   }
 
   return errors;
