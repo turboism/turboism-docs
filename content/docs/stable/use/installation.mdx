@@ -13,10 +13,10 @@ Installers are currently unsigned. Verify the downloaded file against its checks
 
 Since **0.67.0** Stable, Turboism provides exactly two product downloads:
 
-| Package | Platform | Purpose |
-| --- | --- | --- |
-| `TurboismInstaller-<version>.exe` | Windows | Guided NSIS installer. Recommended on Windows. |
-| `turboism-<version>.zip` | Windows (manual setup), macOS, Linux | Portable archive for manual setup. |
+| Package                           | Platform                             | Purpose                                        |
+| --------------------------------- | ------------------------------------ | ---------------------------------------------- |
+| `TurboismInstaller-<version>.exe` | Windows                              | Guided NSIS installer. Recommended on Windows. |
+| `turboism-<version>.zip`          | Windows (manual setup), macOS, Linux | Portable archive for manual setup.             |
 
 Both packages include the runtime and every bundled first-party plugin, with GraalJS scripting available as an optional on-demand download inside Cubism (**Turboism Settings > Performance**). Installing a GraalVM runtime remains a separate, optional step inside Cubism (**Turboism Settings > Performance**). See [Installer and Portable ZIP](./installer-modes) for a comparison and the installer options.
 
@@ -86,6 +86,7 @@ On Windows (manual setup), macOS, and Linux:
    ```
 
    The execution-policy option applies only to that PowerShell process. Select the Cubism installations and plugins you want, then save.
+
 4. Start Cubism through the generated Turboism shortcut or `launch-cubism-turboism.bat` in that folder.
 
 ZIP manual installs have no uninstaller and do not enable official-BAT integration: close Cubism and delete the Turboism directory to remove them.
@@ -112,19 +113,19 @@ Compare the result with the published value. A SHA-256 checksum proves file inte
 
 When running `launch-cubism-turboism.ps1` directly (or via `launch-cubism-turboism.bat`) on Windows, the managed launcher accepts these 11 PowerShell parameters:
 
-| Parameter | Type | Purpose |
-| --- | --- | --- |
-| `-HomePath` (alias `-Home`) | `string` | Override the Turboism home directory instead of using `TURBOISM_HOME` or the launcher directory. |
-| `-CubismRoot` | `string` | Launch a specific Cubism installation directory directly. |
-| `-CubismJava` | `string` | Override the Java executable path (for example, a local GraalVM installation). |
-| `-ProjectPath` | `string` | Pass a project or file path to open on launch. |
-| `-Variant` | `normal` \| `d3d` | Select the official launch BAT variant (`normal` by default, or `d3d` for `CubismEditor5_d3d.bat`). |
-| `-ProbeOnly` | `switch` | Validate the launch environment and configuration without starting Cubism. |
-| `-Gui` | `switch` | Enable GUI launcher dialogs and version picker in interactive sessions. |
-| `-NoGui` | `switch` | Suppress GUI dialogs and interactive elevation prompts for scripted or headless launches. |
-| `-ShowLauncher` | `switch` | Force showing the launcher selection window even when a remembered selection exists. |
-| `-SkipAutoDiscovery` | `switch` | Skip interactive auto-discovery of newly installed Cubism versions during launch. |
-| `-CubismArguments` | `string[]` | Forward any remaining passthrough arguments to Cubism's official startup BAT. |
+| Parameter                   | Type              | Purpose                                                                                             |
+| --------------------------- | ----------------- | --------------------------------------------------------------------------------------------------- |
+| `-HomePath` (alias `-Home`) | `string`          | Override the Turboism home directory instead of using `TURBOISM_HOME` or the launcher directory.    |
+| `-CubismRoot`               | `string`          | Launch a specific Cubism installation directory directly.                                           |
+| `-CubismJava`               | `string`          | Override the Java executable path (for example, a local GraalVM installation).                      |
+| `-ProjectPath`              | `string`          | Pass a project or file path to open on launch.                                                      |
+| `-Variant`                  | `normal` \| `d3d` | Select the official launch BAT variant (`normal` by default, or `d3d` for `CubismEditor5_d3d.bat`). |
+| `-ProbeOnly`                | `switch`          | Validate the launch environment and configuration without starting Cubism.                          |
+| `-Gui`                      | `switch`          | Enable GUI launcher dialogs and version picker in interactive sessions.                             |
+| `-NoGui`                    | `switch`          | Suppress GUI dialogs and interactive elevation prompts for scripted or headless launches.           |
+| `-ShowLauncher`             | `switch`          | Force showing the launcher selection window even when a remembered selection exists.                |
+| `-SkipAutoDiscovery`        | `switch`          | Skip interactive auto-discovery of newly installed Cubism versions during launch.                   |
+| `-CubismArguments`          | `string[]`        | Forward any remaining passthrough arguments to Cubism's official startup BAT.                       |
 
 ## Uninstall
 

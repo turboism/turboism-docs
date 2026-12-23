@@ -1,11 +1,7 @@
 import type { MetadataRoute } from "next";
 import { stableSource } from "@/lib/source";
 import { languages } from "@/lib/i18n";
-import {
-  DOCS_BASE_URL,
-  SDK_INDEX_URL,
-  buildSitemapLocaleAlternates,
-} from "@/lib/seo";
+import { DOCS_BASE_URL, SDK_INDEX_URL, buildSitemapLocaleAlternates } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const entries = new Map<string, MetadataRoute.Sitemap[number]>();

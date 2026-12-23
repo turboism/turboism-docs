@@ -5,7 +5,6 @@ description: 公開 SDK を使用して最小限の Java 17 Turboism プラグ�
 
 Turboism は Java と Python の両方のプラグイン向けに公式のプロジェクトテンプレートとスキャフォールディングツールを提供しています。Java ではテンプレートから独立リポジトリを作成し、自動セットアップスクリプトで対応する SDK とアノテーションプロセッサを取得できます。Python プラグインでは [`turboism/Turboism`](https://github.com/turboism/Turboism/tree/main/templates/python-plugin-template) の `templates/python-plugin-template/` スターターテンプレート（`scripts/setup.sh`、`scripts/setup.ps1`、`scripts/build.py` を収録）を使用してスタンドアロン `turboism_sdk` wheel の導入と vendor 依存のパッケージ化を行えます。詳細は [Python SDK とプラグイン](./python-sdk) と [ローカル開発とコード補完](./local-development) を参照してください。
 
-
 セットアップスクリプトは既定で stable チャネルを解決します。Stable 0.70.16 では `turboism-sdk-0.70.16.jar` と `turboism-event-processor-0.70.16.jar` を取得します。`gradle.properties`（`turboismSdkVersion`）とダウンロードしたファイル名で、コンパイルに使う SDK バージョンを確認してください。`--channel beta` や `--version <version>` は、意図的に別のリリースを対象にする場合にのみ使用します。
 
 ## 1. 公式テンプレートの使用（推奨）
@@ -144,13 +143,9 @@ public final class MyPlugin implements TurboismPlugin {
   "description": "Minimal Turboism plugin lifecycle example.",
   "category": "workflow",
   "tags": ["example"],
-  "entrypoints": [
-    "com.example.myplugin.MyPlugin"
-  ],
+  "entrypoints": ["com.example.myplugin.MyPlugin"],
   "turboismApi": "[0.67.0,)",
-  "authors": [
-    { "name": "Example Author" }
-  ],
+  "authors": [{ "name": "Example Author" }],
   "license": "MIT",
   "website": "https://example.org/my-plugin",
   "resources": [],
@@ -160,8 +155,16 @@ public final class MyPlugin implements TurboismPlugin {
   },
   "dependencies": [],
   "permissions": [
-    { "id": "turboism.event.subscribe", "scope": "application", "reason": "Subscribe to parameter observations." },
-    { "id": "turboism.cubism.model.observe", "scope": "application", "reason": "Observe parameter value changes." }
+    {
+      "id": "turboism.event.subscribe",
+      "scope": "application",
+      "reason": "Subscribe to parameter observations."
+    },
+    {
+      "id": "turboism.cubism.model.observe",
+      "scope": "application",
+      "reason": "Observe parameter value changes."
+    }
   ],
   "capabilities": [],
   "lifecycle": {

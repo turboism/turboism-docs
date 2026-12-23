@@ -3,10 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  buildCompatibilityData,
-  resolveReleaseVersion,
-} from "../scripts/sync-compatibility.mjs";
+import { buildCompatibilityData, resolveReleaseVersion } from "../scripts/sync-compatibility.mjs";
 
 const data = JSON.parse(readFileSync("lib/compatibility/data.json", "utf8"));
 const LOCALES = ["en", "zh", "ja", "ko"];
@@ -16,15 +13,8 @@ const CUBISM_VERSION_RE = /^\d+\.\d+\.\d{2}$/;
 function assertLocalizedLabel(label, context) {
   assert.equal(typeof label, "object", `${context} label must be an object`);
   for (const locale of LOCALES) {
-    assert.equal(
-      typeof label[locale],
-      "string",
-      `${context} label.${locale} must be a string`,
-    );
-    assert.ok(
-      label[locale].trim().length > 0,
-      `${context} label.${locale} must be non-empty`,
-    );
+    assert.equal(typeof label[locale], "string", `${context} label.${locale} must be a string`);
+    assert.ok(label[locale].trim().length > 0, `${context} label.${locale} must be non-empty`);
   }
 }
 
@@ -48,10 +38,7 @@ test("compatibility data satisfies schema structure and internal consistency", (
   assert.deepEqual(coveredByLines, data.reviewedVersions);
   for (const line of data.minorLines) {
     assert.equal(line.count, line.versions.length);
-    assert.equal(
-      line.range,
-      `${line.versions[0]}–${line.versions[line.versions.length - 1]}`,
-    );
+    assert.equal(line.range, `${line.versions[0]}–${line.versions[line.versions.length - 1]}`);
     assert.ok(line.totalCapabilities > 0);
     assert.ok(
       line.admittedCapabilitiesStart >= 0 &&
@@ -67,10 +54,7 @@ test("compatibility data satisfies schema structure and internal consistency", (
   assert.ok(Array.isArray(data.plugins) && data.plugins.length > 0);
   for (const plugin of data.plugins) {
     assert.ok(plugin.directory && plugin.id && plugin.name);
-    assert.ok(
-      plugin.supportedCount >= 0 &&
-        plugin.supportedCount <= data.reviewedVersions.length,
-    );
+    assert.ok(plugin.supportedCount >= 0 && plugin.supportedCount <= data.reviewedVersions.length);
     for (const feature of plugin.partialFeatures) {
       assertLocalizedLabel(feature.label, `plugin ${plugin.directory} feature ${feature.key}`);
     }
@@ -114,9 +98,7 @@ test("release table covers current Stable release and preserves 0.44.0 history",
 
 test("Japanese compatibility labels use 貢献 instead of simplified Chinese 贡献", () => {
   const syncScript = readFileSync("scripts/sync-compatibility.mjs", "utf8");
-  const jaLabelMatches = [...syncScript.matchAll(/\bja:\s*"([^"]+)"/g)].map(
-    (m) => m[1],
-  );
+  const jaLabelMatches = [...syncScript.matchAll(/\bja:\s*"([^"]+)"/g)].map((m) => m[1]);
   assert.ok(jaLabelMatches.length > 0, "sync-compatibility.mjs must define ja labels");
   for (const label of jaLabelMatches) {
     assert.ok(
@@ -156,18 +138,13 @@ test("Japanese compatibility labels use 貢献 instead of simplified Chinese 贡
 
 test("all four locales provide dynamic compatibility pages without hardcoded 0.67.4 or 5.3.04 baseline", () => {
   for (const suffix of ["", ".zh", ".ja", ".ko"]) {
-    const meta = JSON.parse(
-      readFileSync(`content/docs/stable/use/meta${suffix}.json`, "utf8"),
-    );
+    const meta = JSON.parse(readFileSync(`content/docs/stable/use/meta${suffix}.json`, "utf8"));
     assert.ok(
       meta.pages.includes("compatibility"),
       `meta${suffix}.json must include compatibility`,
     );
 
-    const page = readFileSync(
-      `content/docs/stable/use/compatibility${suffix}.mdx`,
-      "utf8",
-    );
+    const page = readFileSync(`content/docs/stable/use/compatibility${suffix}.mdx`, "utf8");
     assert.match(page, /<CompatibilityReleaseSummary\b/);
     assert.match(page, /<CompatibilityReleaseTable\b/);
     assert.match(page, /<CompatibilityCurrentVersion\b/);
@@ -259,9 +236,7 @@ test("all four locales define localized captions for all five compatibility tabl
   ];
 
   for (const locale of ["en", "zh", "ja", "ko"]) {
-    const localePattern = new RegExp(
-      `\\b${locale}:\\s*\\{([\\s\\S]*?)\\n  \\},`,
-    );
+    const localePattern = new RegExp(`\\b${locale}:\\s*\\{([\\s\\S]*?)\\n  \\},`);
     const localeMatch = tablesSource.match(localePattern);
     assert.ok(localeMatch, `UI_STRINGS must define locale "${locale}"`);
 
@@ -277,19 +252,14 @@ test("all four locales define localized captions for all five compatibility tabl
 });
 
 test("compatibility tables use focusable ScrollableTableRegion wrappers and sr-only captions", () => {
-  const helperMatch = tablesSource.match(
-    /function ScrollableTableRegion\([\s\S]*?\n\}\n/,
-  );
+  const helperMatch = tablesSource.match(/function ScrollableTableRegion\([\s\S]*?\n\}\n/);
   assert.ok(helperMatch, "ScrollableTableRegion helper must be defined");
   const helperBody = helperMatch[0];
 
   assert.match(helperBody, /role="region"/);
   assert.match(helperBody, /aria-label=\{caption\}/);
   assert.match(helperBody, /tabIndex=\{0\}/);
-  assert.match(
-    helperBody,
-    /focus-visible:outline-2 focus-visible:outline-offset-2/,
-  );
+  assert.match(helperBody, /focus-visible:outline-2 focus-visible:outline-offset-2/);
 
   const regionUsages = tablesSource.match(/<ScrollableTableRegion\b/g) ?? [];
   assert.equal(
@@ -298,8 +268,7 @@ test("compatibility tables use focusable ScrollableTableRegion wrappers and sr-o
     "All five compatibility tables must use ScrollableTableRegion",
   );
 
-  const srOnlyCaptions =
-    tablesSource.match(/<caption className="sr-only">/g) ?? [];
+  const srOnlyCaptions = tablesSource.match(/<caption className="sr-only">/g) ?? [];
   assert.equal(
     srOnlyCaptions.length,
     5,
@@ -331,9 +300,7 @@ test("compatibility tables declare scope='col' on column headers and scope='row'
 });
 
 test("renderCoverageCell hides raw status glyphs and provides sr-only text alternatives", () => {
-  const fnMatch = tablesSource.match(
-    /function renderCoverageCell\([\s\S]*?\n\}/,
-  );
+  const fnMatch = tablesSource.match(/function renderCoverageCell\([\s\S]*?\n\}/);
   assert.ok(fnMatch, "renderCoverageCell must be defined");
   const fnBody = fnMatch[0];
 
@@ -344,11 +311,7 @@ test("renderCoverageCell hides raw status glyphs and provides sr-only text alter
     );
   }
 
-  for (const labelKey of [
-    "statusFullLabel",
-    "statusNoneLabel",
-    "statusPartialLabel",
-  ]) {
+  for (const labelKey of ["statusFullLabel", "statusNoneLabel", "statusPartialLabel"]) {
     assert.ok(
       fnBody.includes(`<span className="sr-only">{s.${labelKey}}</span>`),
       `renderCoverageCell must render sr-only text using s.${labelKey}`,

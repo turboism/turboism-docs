@@ -7,11 +7,7 @@ const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const defaultOutputPath = join(docsRoot, "lib", "installer-contract", "data.json");
 
 const NSIS_REL_PATH = join("packaging", "windows-installer", "installer.nsi");
-const LAUNCHER_REL_PATH = join(
-  "packaging",
-  "windows-installer",
-  "launch-cubism-turboism.ps1",
-);
+const LAUNCHER_REL_PATH = join("packaging", "windows-installer", "launch-cubism-turboism.ps1");
 
 function resolveSourceRoot(sourceArgument) {
   const conventionalCandidates = ["/opt/dev/projects/turboism"];
@@ -53,11 +49,9 @@ function readGitCommit(sourceRoot) {
   const full = execFileSync("git", ["-C", sourceRoot, "rev-parse", "HEAD"], {
     encoding: "utf8",
   }).trim();
-  const short = execFileSync(
-    "git",
-    ["-C", sourceRoot, "rev-parse", "--short=9", "HEAD"],
-    { encoding: "utf8" },
-  ).trim();
+  const short = execFileSync("git", ["-C", sourceRoot, "rev-parse", "--short=9", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
   return { short, full };
 }
 
@@ -93,25 +87,17 @@ export function parseInstallerNsi(source) {
     }
   }
 
-  const hasPluginSelectionPage = wizardPages.some(
-    (page) => page.id === "PluginSelectionCreate",
-  );
-  const hasGraalVmWizardPage = wizardPages.some((page) =>
-    /graal/i.test(page.id),
-  );
+  const hasPluginSelectionPage = wizardPages.some((page) => page.id === "PluginSelectionCreate");
+  const hasGraalVmWizardPage = wizardPages.some((page) => /graal/i.test(page.id));
 
-  const disabledPluginsMatch = normalized.match(
-    /-DisabledPluginIdsFile\s+"[^"]*\\([^"\\]+)"/,
-  );
+  const disabledPluginsMatch = normalized.match(/-DisabledPluginIdsFile\s+"[^"]*\\([^"\\]+)"/);
   const disabledPluginsFile = disabledPluginsMatch?.[1] ?? null;
 
   const finishBodyEnMatch = normalized.match(
     /^LangString\s+FinishBodyText\s+\$\{LANG_ENGLISH\}\s+"([^"]+)"/m,
   );
   const finishBodyEn = finishBodyEnMatch?.[1] ?? "";
-  const graalGuidanceMatch = finishBodyEn.match(
-    /(Turboism Settings\s*>\s*Performance)/,
-  );
+  const graalGuidanceMatch = finishBodyEn.match(/(Turboism Settings\s*>\s*Performance)/);
   const finishGraalGuidancePath = graalGuidanceMatch?.[1] ?? null;
 
   const checkCubismSectionMatch = normalized.match(
@@ -121,12 +107,9 @@ export function parseInstallerNsi(source) {
   const cancelExitCodeMatch = checkCubismBody.match(/SetErrorLevel\s+(\d+)/);
   const processQueryMatch = checkCubismBody.match(/\b(Win32_Process)\b/);
 
-  const uninstallSectionMatch = normalized.match(
-    /Section\s+"Uninstall"([\s\S]*?)SectionEnd/,
-  );
+  const uninstallSectionMatch = normalized.match(/Section\s+"Uninstall"([\s\S]*?)SectionEnd/);
   const uninstallBody = uninstallSectionMatch?.[1] ?? "";
-  const abortsOnNonZeroCleanup =
-    /\$\{If\}\s+\$0\s*!=\s*0[\s\S]*?\bAbort\b/.test(uninstallBody);
+  const abortsOnNonZeroCleanup = /\$\{If\}\s+\$0\s*!=\s*0[\s\S]*?\bAbort\b/.test(uninstallBody);
   const stateFileAbortMatch = uninstallBody.match(
     /\$\{If\}\s+\$\{FileExists\}\s+"\$INSTDIR\\([^"]+)"[\s\S]*?\bAbort\b/,
   );
@@ -140,9 +123,7 @@ export function parseInstallerNsi(source) {
     processLock: {
       section: checkCubismSectionMatch ? "SecCheckCubismClosed" : null,
       processQuery: processQueryMatch?.[1] ?? null,
-      cancelExitCode: cancelExitCodeMatch
-        ? Number.parseInt(cancelExitCodeMatch[1], 10)
-        : null,
+      cancelExitCode: cancelExitCodeMatch ? Number.parseInt(cancelExitCodeMatch[1], 10) : null,
     },
     uninstallAbort: {
       abortsOnNonZeroCleanup,
@@ -171,17 +152,13 @@ export function parseLauncherParameters(source) {
 
     const aliasMatch = line.match(/^\[Alias\(([^)]+)\)\]$/);
     if (aliasMatch) {
-      pendingAliases.push(
-        ...[...aliasMatch[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]),
-      );
+      pendingAliases.push(...[...aliasMatch[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]));
       continue;
     }
 
     const validateSetMatch = line.match(/^\[ValidateSet\(([^)]+)\)\]$/);
     if (validateSetMatch) {
-      pendingValidateSet = [...validateSetMatch[1].matchAll(/"([^"]+)"/g)].map(
-        (m) => m[1],
-      );
+      pendingValidateSet = [...validateSetMatch[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
       continue;
     }
 
@@ -190,9 +167,7 @@ export function parseLauncherParameters(source) {
       continue;
     }
 
-    const declMatch = line.match(
-      /^\[([A-Za-z0-9_\[\]]+)\]\$([A-Za-z0-9_]+)(?:\s*=\s*([^,]+))?,?$/,
-    );
+    const declMatch = line.match(/^\[([A-Za-z0-9_\[\]]+)\]\$([A-Za-z0-9_]+)(?:\s*=\s*([^,]+))?,?$/);
     if (declMatch) {
       const [, type, name, rawDefault] = declMatch;
       const entry = {

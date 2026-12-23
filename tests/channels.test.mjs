@@ -97,7 +97,9 @@ test("deriveChannelManifest auto-appends the live Beta series to the Stable cita
 
   assert.deepEqual(manifest.channels.stable.disallowedVersionPrefixes, ["0.70.17", "0.70.18"]);
   assert.ok(
-    changes.some((change) => change.includes("disallowedVersionPrefixes") && change.includes("0.70.18")),
+    changes.some(
+      (change) => change.includes("disallowedVersionPrefixes") && change.includes("0.70.18"),
+    ),
   );
 });
 

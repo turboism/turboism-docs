@@ -85,15 +85,25 @@ test("search API route configures separate stable and beta search handlers with 
 });
 
 test("docs layout wires localized search trigger and docs page labels mobile SidebarTrigger", () => {
-  const slugLayout = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "layout.tsx"), "utf8");
-  const slugPage = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "page.tsx"), "utf8");
+  const slugLayout = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "layout.tsx"),
+    "utf8",
+  );
+  const slugPage = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "page.tsx"),
+    "utf8",
+  );
   const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
 
   assert.match(slugLayout, /<DocsLayout\b[\s\S]*baseOptions\(lang\)/);
   assert.match(slugPage, /<SidebarTrigger[\s\S]*aria-label=\{sidebarTriggerLabels\[lang\]\}/);
 
   for (const locale of LOCALES) {
-    assert.match(layoutShared, new RegExp(`${locale}:\\s*"[^"]+"`), `missing localized label for ${locale}`);
+    assert.match(
+      layoutShared,
+      new RegExp(`${locale}:\\s*"[^"]+"`),
+      `missing localized label for ${locale}`,
+    );
   }
 });
 
@@ -178,9 +188,13 @@ test("channel-scoped i18n search API isolates Stable and Beta indexes across all
 
   // Searching for Python on Stable returns zero Beta Python pages
   const stablePythonUrl = new URL("https://turboism.dev/docs/api/search?query=Python&locale=en");
-  const stablePythonResults = await (await stableSearchApi.GET(new Request(stablePythonUrl))).json();
+  const stablePythonResults = await (
+    await stableSearchApi.GET(new Request(stablePythonUrl))
+  ).json();
   assert.ok(
-    stablePythonResults.every((item) => !item.url.includes("/beta/") && !item.url.includes("python-sdk")),
+    stablePythonResults.every(
+      (item) => !item.url.includes("/beta/") && !item.url.includes("python-sdk"),
+    ),
     `Expected zero Beta Python pages on Stable, got: ${JSON.stringify(stablePythonResults.map((r) => r.url))}`,
   );
 

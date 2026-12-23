@@ -211,19 +211,9 @@ const GENERATED_MATRIX_REL = join(
   "cubism",
   "compatibility-matrix.json",
 );
-const BOUNDARIES_REL = join(
-  "compatibility",
-  "cubism",
-  "version-boundaries.json",
-);
-const MATERIALIZE_SCRIPT_REL = join(
-  "scripts",
-  "materialize_verification_records.py",
-);
-const GENERATE_MATRIX_SCRIPT_REL = join(
-  "scripts",
-  "generate_compatibility_matrix.py",
-);
+const BOUNDARIES_REL = join("compatibility", "cubism", "version-boundaries.json");
+const MATERIALIZE_SCRIPT_REL = join("scripts", "materialize_verification_records.py");
+const GENERATE_MATRIX_SCRIPT_REL = join("scripts", "generate_compatibility_matrix.py");
 const DEFAULT_PUBLICATION_TARGETS = [
   join(docsRoot, "build", "sdk-publication-target.json"),
   join(docsRoot, "public", "api", "sdk", "publication.json"),
@@ -286,9 +276,7 @@ function isPrefixBoundaryOnly(missingNature, versions) {
   const entries = Object.entries(missingNature ?? {});
   if (entries.length === 0 || !versions || versions.length === 0) return false;
   const earliest = [...versions].sort(compareVersions)[0];
-  const boundaryVersions = entries
-    .filter(([, kind]) => kind === "boundary")
-    .map(([v]) => v);
+  const boundaryVersions = entries.filter(([, kind]) => kind === "boundary").map(([v]) => v);
   if (boundaryVersions.length === 0) return false;
   return boundaryVersions.every((v) => compareVersions(v, earliest) < 0);
 }
@@ -341,10 +329,7 @@ function resolveSourceRoot(sourceArgument) {
     return resolved;
   }
 
-  const conventionalCandidates = [
-    join(docsRoot, ".sdk-source"),
-    "/opt/dev/projects/turboism",
-  ];
+  const conventionalCandidates = [join(docsRoot, ".sdk-source"), "/opt/dev/projects/turboism"];
   let current = docsRoot;
   while (true) {
     conventionalCandidates.push(
@@ -357,10 +342,7 @@ function resolveSourceRoot(sourceArgument) {
     if (parent === current) break;
     current = parent;
   }
-  const candidates = [
-    process.env.TURBOISM_SOURCE_ROOT,
-    ...conventionalCandidates,
-  ].filter(Boolean);
+  const candidates = [process.env.TURBOISM_SOURCE_ROOT, ...conventionalCandidates].filter(Boolean);
 
   for (const candidate of candidates) {
     const resolved = resolve(candidate);
@@ -381,9 +363,7 @@ function readJsonFile(filePath, description) {
   try {
     return JSON.parse(readFileSync(filePath, "utf8"));
   } catch (error) {
-    throw new Error(
-      `Malformed JSON in ${description} (${filePath}): ${error.message}`,
-    );
+    throw new Error(`Malformed JSON in ${description} (${filePath}): ${error.message}`);
   }
 }
 
@@ -405,19 +385,13 @@ export function ensureCompatibilityMatrix(sourceRoot) {
     cwd: sourceRoot,
     stdio: "inherit",
   });
-  execFileSync(
-    "python3",
-    [generateScript, "--generated-only", "--root", sourceRoot],
-    {
-      cwd: sourceRoot,
-      stdio: "inherit",
-    },
-  );
+  execFileSync("python3", [generateScript, "--generated-only", "--root", sourceRoot], {
+    cwd: sourceRoot,
+    stdio: "inherit",
+  });
 
   if (!existsSync(matrixPath)) {
-    throw new Error(
-      `Upstream matrix generator completed without producing ${matrixPath}.`,
-    );
+    throw new Error(`Upstream matrix generator completed without producing ${matrixPath}.`);
   }
   return matrixPath;
 }
@@ -445,15 +419,12 @@ export function resolveReleaseVersion({
   for (const { path: targetPath, explicit } of targetCandidates) {
     if (!existsSync(targetPath)) {
       if (explicit) {
-        throw new Error(
-          `Publication target metadata file not found: ${targetPath}`,
-        );
+        throw new Error(`Publication target metadata file not found: ${targetPath}`);
       }
       continue;
     }
     const target = readJsonFile(targetPath, "publication target metadata");
-    const version =
-      typeof target?.version === "string" ? target.version.trim() : "";
+    const version = typeof target?.version === "string" ? target.version.trim() : "";
     if (!STABLE_VERSION_RE.test(version)) {
       throw new Error(
         `Invalid or missing Stable release version in publication target metadata (${targetPath}): "${target?.version ?? ""}".`,
@@ -472,11 +443,9 @@ export function resolveReleaseVersion({
 
   if (sourceRoot) {
     try {
-      const tags = execFileSync(
-        "git",
-        ["-C", sourceRoot, "tag", "--points-at", "HEAD"],
-        { encoding: "utf8" },
-      )
+      const tags = execFileSync("git", ["-C", sourceRoot, "tag", "--points-at", "HEAD"], {
+        encoding: "utf8",
+      })
         .split(/\r?\n/)
         .map((line) => line.trim())
         .filter(Boolean);
@@ -501,24 +470,17 @@ function readGitCommit(sourceRoot) {
   const full = execFileSync("git", ["-C", sourceRoot, "rev-parse", "HEAD"], {
     encoding: "utf8",
   }).trim();
-  const short = execFileSync(
-    "git",
-    ["-C", sourceRoot, "rev-parse", "--short=9", "HEAD"],
-    { encoding: "utf8" },
-  ).trim();
+  const short = execFileSync("git", ["-C", sourceRoot, "rev-parse", "--short=9", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
   return { short, full };
 }
 
 export function buildCompatibilityData(sourceRoot, options = {}) {
   const boundariesPath = join(sourceRoot, BOUNDARIES_REL);
-  const boundariesDoc = readJsonFile(
-    boundariesPath,
-    "version boundaries file",
-  );
+  const boundariesDoc = readJsonFile(boundariesPath, "version boundaries file");
   if (boundariesDoc?.format !== "turboism.version-boundaries/v1") {
-    throw new Error(
-      `Unexpected version boundaries format: ${boundariesDoc?.format}`,
-    );
+    throw new Error(`Unexpected version boundaries format: ${boundariesDoc?.format}`);
   }
 
   const matrixPath = ensureCompatibilityMatrix(sourceRoot);
@@ -529,8 +491,14 @@ export function buildCompatibilityData(sourceRoot, options = {}) {
   if (!Array.isArray(matrix.reviewedVersions) || matrix.reviewedVersions.length === 0) {
     throw new Error("Compatibility matrix is missing a non-empty reviewedVersions array.");
   }
-  if (!Array.isArray(matrix.capabilities) || !Array.isArray(matrix.capabilityGroups) || !Array.isArray(matrix.plugins)) {
-    throw new Error("Compatibility matrix is missing required capabilities, capabilityGroups, or plugins arrays.");
+  if (
+    !Array.isArray(matrix.capabilities) ||
+    !Array.isArray(matrix.capabilityGroups) ||
+    !Array.isArray(matrix.plugins)
+  ) {
+    throw new Error(
+      "Compatibility matrix is missing required capabilities, capabilityGroups, or plugins arrays.",
+    );
   }
 
   const { short: sourceCommit, full: sourceCommitFull } = readGitCommit(sourceRoot);
@@ -544,9 +512,7 @@ export function buildCompatibilityData(sourceRoot, options = {}) {
   const reviewed = matrix.reviewedVersions;
   const reviewedRange = `${reviewed[0]}–${reviewed[reviewed.length - 1]}`;
   const capById = new Map(matrix.capabilities.map((c) => [c.id, c]));
-  const boundaryById = new Map(
-    (boundariesDoc.boundaries ?? []).map((b) => [b.id, b]),
-  );
+  const boundaryById = new Map((boundariesDoc.boundaries ?? []).map((b) => [b.id, b]));
 
   const minorPrefixes = [];
   const seenMinor = new Set();
@@ -566,9 +532,7 @@ export function buildCompatibilityData(sourceRoot, options = {}) {
       const lineVersions = reviewed.filter((v) => v.startsWith(prefix));
       const counts = lineVersions.map(
         (v) =>
-          group.capabilities.filter((capId) =>
-            capById.get(capId)?.admitted.includes(v),
-          ).length,
+          group.capabilities.filter((capId) => capById.get(capId)?.admitted.includes(v)).length,
       );
       const minAdmitted = Math.min(...counts);
       const maxAdmitted = Math.max(...counts);
@@ -635,18 +599,14 @@ export function buildCompatibilityData(sourceRoot, options = {}) {
     const supported = plugin.supportedVersions ?? [];
     const full = plugin.fullFeatureVersions ?? [];
     const allReviewed = supported.length === reviewed.length;
-    const supportedRange = allReviewed
-      ? "all"
-      : compactRanges(supported, reviewed);
+    const supportedRange = allReviewed ? "all" : compactRanges(supported, reviewed);
     const supportedBoundaryPrefix =
       !allReviewed && isPrefixBoundaryOnly(plugin.supportedGaps, supported);
 
     let fullFeatureSince = null;
     if (full.length > 0 && full.length < supported.length) {
       const earliestFull = [...full].sort(compareVersions)[0];
-      const expectedSuffix = reviewed.filter(
-        (v) => compareVersions(v, earliestFull) >= 0,
-      );
+      const expectedSuffix = reviewed.filter((v) => compareVersions(v, earliestFull) >= 0);
       if (full.length === expectedSuffix.length) {
         fullFeatureSince = earliestFull;
       }
@@ -674,12 +634,8 @@ export function buildCompatibilityData(sourceRoot, options = {}) {
         item.officialSource = {
           version: note.officialSource.version,
           url: note.officialSource.url,
-          ...(note.officialSource.nameZh
-            ? { nameZh: note.officialSource.nameZh }
-            : {}),
-          ...(note.officialSource.nameEn
-            ? { nameEn: note.officialSource.nameEn }
-            : {}),
+          ...(note.officialSource.nameZh ? { nameZh: note.officialSource.nameZh } : {}),
+          ...(note.officialSource.nameEn ? { nameEn: note.officialSource.nameEn } : {}),
         };
       }
       partialFeatures.push(item);
@@ -717,9 +673,7 @@ export function buildCompatibilityData(sourceRoot, options = {}) {
         admittedRange: compactRanges(cap.admitted, reviewed),
         missingRange: compactRanges(missing, reviewed),
         introducedIn,
-        ...(boundary?.officialSource
-          ? { officialSource: boundary.officialSource }
-          : {}),
+        ...(boundary?.officialSource ? { officialSource: boundary.officialSource } : {}),
       };
     });
 

@@ -5,11 +5,7 @@ import DefaultSearchDialog, {
   type DefaultSearchDialogProps,
 } from "fumadocs-ui/components/dialog/search-default";
 import { useLanguage } from "@/components/language-provider";
-import {
-  CHANNEL_BETA,
-  CHANNEL_STABLE,
-  getChannelFromPathname,
-} from "@/lib/channels";
+import { CHANNEL_BETA, CHANNEL_STABLE, getChannelFromPathname } from "@/lib/channels";
 import { channelUiLabels } from "@/lib/layout.shared";
 
 /** Scopes search queries to the active docs channel and exposes a channel tag selector. */

@@ -173,16 +173,16 @@ Record the Turboism version, Cubism version, and steps you used. If you could no
 
 Review `plugin.json` as a user would:
 
-| Field | Check |
-| --- | --- |
-| `id` | Reverse-domain, unique, and final. Changing it later creates a different plugin. |
-| `version` | Bump it for every release you distribute, and keep it equal to `version` in `build.gradle.kts` so the file name matches. |
-| `turboismApi` | The minimum should be the earliest framework API that supplies every SDK member you use. `[min,)` is the recommended unbounded form; `[min,max)` remains valid when you must reject a specific API line. Compiling against a newer SDK does not make its additions work on an older Runtime. |
-| `description`, `authors`, `license`, `website` | Real, current, and not the template's placeholder values. |
-| `permissions` | Each one is used and has a `reason` a reviewer would accept. Remove any you added while experimenting. |
-| `category`, `tags` | A reviewed category if one fits; tags are lowercase kebab-case, at most 12. |
-| `environment.requiresCubism` | `true` if you need a live Editor, as here. |
-| `lifecycle.hotReload` | `true` only if you meet the conditions in [Plugin Manifest and Packaging](/docs/beta/build-a-plugin/manifest#lifecycle-and-hot-reload). |
+| Field                                          | Check                                                                                                                                                                                                                                                                                        |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                                           | Reverse-domain, unique, and final. Changing it later creates a different plugin.                                                                                                                                                                                                             |
+| `version`                                      | Bump it for every release you distribute, and keep it equal to `version` in `build.gradle.kts` so the file name matches.                                                                                                                                                                     |
+| `turboismApi`                                  | The minimum should be the earliest framework API that supplies every SDK member you use. `[min,)` is the recommended unbounded form; `[min,max)` remains valid when you must reject a specific API line. Compiling against a newer SDK does not make its additions work on an older Runtime. |
+| `description`, `authors`, `license`, `website` | Real, current, and not the template's placeholder values.                                                                                                                                                                                                                                    |
+| `permissions`                                  | Each one is used and has a `reason` a reviewer would accept. Remove any you added while experimenting.                                                                                                                                                                                       |
+| `category`, `tags`                             | A reviewed category if one fits; tags are lowercase kebab-case, at most 12.                                                                                                                                                                                                                  |
+| `environment.requiresCubism`                   | `true` if you need a live Editor, as here.                                                                                                                                                                                                                                                   |
+| `lifecycle.hotReload`                          | `true` only if you meet the conditions in [Plugin Manifest and Packaging](/docs/beta/build-a-plugin/manifest#lifecycle-and-hot-reload).                                                                                                                                                      |
 
 Also check `cubism-versions.json` (only tested versions, with `fullFeatureVersions` a subset of `supportedVersions`) and that every locale listed in `i18n.locales` has its catalog file.
 

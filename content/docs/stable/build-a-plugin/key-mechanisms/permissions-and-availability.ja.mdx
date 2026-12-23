@@ -16,12 +16,12 @@ SDK の操作が動作するのは、次のすべてが成り立つときだけ�
 
 1 つのチェックを通過しても、他については何も分かりません。permission が答えるのは「このプラグインはこのリスク境界を越えてよいか」であり、「ホストが今ここでそれを実行できるか」ではありません。
 
-| 問い | 答えるもの | 失敗の現れ方 |
-| --- | --- | --- |
-| 対象とする SDK にそのメンバーはあるか | ビルドに使用した SDK のバージョンと `turboismApi` | コンパイルエラー、または検出時の `TURBOISM_API_INCOMPATIBLE` |
-| 使ってよいか | `plugin.json` の `permissions` | 呼び出しの拒否（permission エラー） |
-| Runtime はそれを提供するか | サービスディレクトリとその背後の provider | サービスの欠落、`UnsupportedOperationException`、または `unavailable()` の結果 |
-| アクティブな Cubism バージョンはそれをサポートするか | API の `@CubismEditor` と実行時チェック | `CubismEditorApiUnavailableException`、または構造化された拒否結果 |
+| 問い                                                 | 答えるもの                                        | 失敗の現れ方                                                                   |
+| ---------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 対象とする SDK にそのメンバーはあるか                | ビルドに使用した SDK のバージョンと `turboismApi` | コンパイルエラー、または検出時の `TURBOISM_API_INCOMPATIBLE`                   |
+| 使ってよいか                                         | `plugin.json` の `permissions`                    | 呼び出しの拒否（permission エラー）                                            |
+| Runtime はそれを提供するか                           | サービスディレクトリとその背後の provider         | サービスの欠落、`UnsupportedOperationException`、または `unavailable()` の結果 |
+| アクティブな Cubism バージョンはそれをサポートするか | API の `@CubismEditor` と実行時チェック           | `CubismEditorApiUnavailableException`、または構造化された拒否結果              |
 
 ## permission を宣言する
 
@@ -45,14 +45,14 @@ SDK の操作が動作するのは、次のすべてが成り立つときだけ�
 
 Parameter Peek が最終的に持つ permission と、それぞれが制御するもの:
 
-| Permission | 制御するもの |
-| --- | --- |
-| `turboism.action.register` | `context.actions().register(...)` |
-| `turboism.ui.menu.contribute` | `context.menus().contribute(...)` |
-| `turboism.ui.status.notify` | `UiHostCapabilityService.notifyStatus(...)` |
-| `turboism.cubism.model.read` | パラメータなどのモデルオブジェクトの読み取り |
-| `turboism.cubism.model.observe` | パラメータ変更イベントの受信 |
-| `turboism.event.subscribe` | あらゆるイベントの購読 |
+| Permission                               | 制御するもの                                          |
+| ---------------------------------------- | ----------------------------------------------------- |
+| `turboism.action.register`               | `context.actions().register(...)`                     |
+| `turboism.ui.menu.contribute`            | `context.menus().contribute(...)`                     |
+| `turboism.ui.status.notify`              | `UiHostCapabilityService.notifyStatus(...)`           |
+| `turboism.cubism.model.read`             | パラメータなどのモデルオブジェクトの読み取り          |
+| `turboism.cubism.model.observe`          | パラメータ変更イベントの受信                          |
+| `turboism.event.subscribe`               | あらゆるイベントの購読                                |
 | `turboism.config.plugin.read` / `.write` | 型付き configuration の読み取りと、登録または書き込み |
 
 ID の完全な一覧は [`PermissionIds`](https://turboism.dev/sdk/dev/turboism/sdk/permission/PermissionIds.html) にあります。

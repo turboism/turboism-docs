@@ -40,30 +40,29 @@ public interface TurboismPlugin {
 
 ## `PluginContext`
 
-| Entry | Purpose |
-| --- | --- |
-| `descriptor()` | 現在の JAR-level `PluginDescriptor` |
-| `logger()` | plugin-scoped logging |
-| `paths()` | configuration、data、cache、state、log namespace |
-| `localization()` | locale、text lookup、formatting |
-| `tasks()` | bounded one-shot と fixed-delay task |
-| `hostReads()` | bounded asynchronous host read |
-| `storage()` | plugin-owned DATA、STATE、CACHE storage |
-| `userFiles()` | user-granted file handle |
-| `cubism()` | snapshot、unified object access、transaction compatibility entrypoint |
-| `selectionQuery()` | selection read と change subscription |
-| `modelHierarchyQuery()` | model-tree query |
-| `cubismRead()` | aggregated read capability family |
-| `eventBus()` | typed event の publish と subscribe |
-| `actions()` と `menus()` | action registration と menu contribution |
-| `services().require(MainToolbarRegistry.class)`、`services().require(PaletteToolbarRegistry.class)`、`services().require(ContextMenuRegistry.class)` | typed UI contribution registry |
-| `services().require(UiHostCapabilityService.class)` と `uiScheduler()` | toolkit-neutral UI capability と UI-thread scheduling |
-| `config()` | typed plugin configuration |
-| `diagnostics()` | 現在の structured diagnostic |
-| `disposableScope()` | reverse-order lifecycle cleanup |
+| Entry                                                                                                                                                | Purpose                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `descriptor()`                                                                                                                                       | 現在の JAR-level `PluginDescriptor`                                   |
+| `logger()`                                                                                                                                           | plugin-scoped logging                                                 |
+| `paths()`                                                                                                                                            | configuration、data、cache、state、log namespace                      |
+| `localization()`                                                                                                                                     | locale、text lookup、formatting                                       |
+| `tasks()`                                                                                                                                            | bounded one-shot と fixed-delay task                                  |
+| `hostReads()`                                                                                                                                        | bounded asynchronous host read                                        |
+| `storage()`                                                                                                                                          | plugin-owned DATA、STATE、CACHE storage                               |
+| `userFiles()`                                                                                                                                        | user-granted file handle                                              |
+| `cubism()`                                                                                                                                           | snapshot、unified object access、transaction compatibility entrypoint |
+| `selectionQuery()`                                                                                                                                   | selection read と change subscription                                 |
+| `modelHierarchyQuery()`                                                                                                                              | model-tree query                                                      |
+| `cubismRead()`                                                                                                                                       | aggregated read capability family                                     |
+| `eventBus()`                                                                                                                                         | typed event の publish と subscribe                                   |
+| `actions()` と `menus()`                                                                                                                             | action registration と menu contribution                              |
+| `services().require(MainToolbarRegistry.class)`、`services().require(PaletteToolbarRegistry.class)`、`services().require(ContextMenuRegistry.class)` | typed UI contribution registry                                        |
+| `services().require(UiHostCapabilityService.class)` と `uiScheduler()`                                                                               | toolkit-neutral UI capability と UI-thread scheduling                 |
+| `config()`                                                                                                                                           | typed plugin configuration                                            |
+| `diagnostics()`                                                                                                                                      | 現在の structured diagnostic                                          |
+| `disposableScope()`                                                                                                                                  | reverse-order lifecycle cleanup                                       |
 
 一部の default service は `UnsupportedOperationException` を throw し、他は explicit unavailable implementation を返します。plugin は unavailable capability family を処理し、迂回してはいけません。
-
 
 ## 任意サービスの検出
 

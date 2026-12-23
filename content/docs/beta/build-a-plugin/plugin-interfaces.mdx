@@ -22,31 +22,31 @@ Use `init` for context and configuration setup, `enable` for active registration
 
 ## Context service families
 
-| Family | Current entrypoint | Typical use |
-| --- | --- | --- |
-| Metadata | `descriptor()` | Inspect the current JAR-level descriptor |
-| Logging | `logger()` | Emit plugin-scoped diagnostics |
-| Paths | `paths()` | Access plugin-owned config/data/cache/state/log namespaces |
-| Localization | `localization()` | Read localized text declared in the manifest |
-| Tasks | `tasks()` | Submit bounded cancellable work |
-| Host reads | `hostReads()` | Request bounded asynchronous host snapshots |
-| Scripts | `scripts()` | List and run installed Python scripts |
-| Service directory | `services()` | Discover optional typed services |
-| Storage | `storage()` | Read and atomically write plugin-owned data |
-| User files | `userFiles()` | Use user-granted external-file handles |
-| Cubism | `cubism()` | Read snapshots and use the unified object graph |
-| Model objects | `modelObjects()` | Authoring object access through the unified model |
-| Queries | `cubism().model().active().parameters()`, `selectionQuery()`, `modelHierarchyQuery()` | Narrow typed queries |
-| Events | `eventBus()` | Publish and subscribe to immutable typed events |
-| Actions | `actions()` | Register reusable plugin actions |
-| Menus and UI | `menus()`, toolbar/context-menu registries, `services().require(UiHostCapabilityService.class)` | Contribute toolkit-neutral UI descriptors |
-| Canvas hints | `services().require(UiHostCapabilityService.class)` | Show native Cubism hints over the drawing area (`turboism.ui.canvas.hint` permission) |
-| Modeling guides (`0.70.17 Beta`) | `services().find(ModelingGuideService.class)` | Inspect native modeling guides and apply runtime guide angles and snapping (`dev.turboism.sdk.cubism.guide.ModelingGuideService`) |
-| Auto-mesh algorithms (`0.70.17 Beta`) | `services().find(AutoMeshAlgorithmRegistry.class)` | Register custom auto-mesh placement algorithms alongside the native generator (`dev.turboism.sdk.cubism.mesh.automesh.AutoMeshAlgorithmRegistry`) |
-| Model target version (`0.70.17 Beta`) | `ModelTargetVersion` | Inspect or select the Live2D Cubism SDK compatibility target configured on a model (`dev.turboism.sdk.cubism.model.ModelTargetVersion`) |
-| Configuration | `config()` | Register typed schemas, read values, and compare-and-set writes |
-| Diagnostics | `diagnostics()` | Inspect structured Runtime diagnostics |
-| Cleanup | `disposableScope()` | Register closeable lifecycle resources |
+| Family                                | Current entrypoint                                                                              | Typical use                                                                                                                                       |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Metadata                              | `descriptor()`                                                                                  | Inspect the current JAR-level descriptor                                                                                                          |
+| Logging                               | `logger()`                                                                                      | Emit plugin-scoped diagnostics                                                                                                                    |
+| Paths                                 | `paths()`                                                                                       | Access plugin-owned config/data/cache/state/log namespaces                                                                                        |
+| Localization                          | `localization()`                                                                                | Read localized text declared in the manifest                                                                                                      |
+| Tasks                                 | `tasks()`                                                                                       | Submit bounded cancellable work                                                                                                                   |
+| Host reads                            | `hostReads()`                                                                                   | Request bounded asynchronous host snapshots                                                                                                       |
+| Scripts                               | `scripts()`                                                                                     | List and run installed Python scripts                                                                                                             |
+| Service directory                     | `services()`                                                                                    | Discover optional typed services                                                                                                                  |
+| Storage                               | `storage()`                                                                                     | Read and atomically write plugin-owned data                                                                                                       |
+| User files                            | `userFiles()`                                                                                   | Use user-granted external-file handles                                                                                                            |
+| Cubism                                | `cubism()`                                                                                      | Read snapshots and use the unified object graph                                                                                                   |
+| Model objects                         | `modelObjects()`                                                                                | Authoring object access through the unified model                                                                                                 |
+| Queries                               | `cubism().model().active().parameters()`, `selectionQuery()`, `modelHierarchyQuery()`           | Narrow typed queries                                                                                                                              |
+| Events                                | `eventBus()`                                                                                    | Publish and subscribe to immutable typed events                                                                                                   |
+| Actions                               | `actions()`                                                                                     | Register reusable plugin actions                                                                                                                  |
+| Menus and UI                          | `menus()`, toolbar/context-menu registries, `services().require(UiHostCapabilityService.class)` | Contribute toolkit-neutral UI descriptors                                                                                                         |
+| Canvas hints                          | `services().require(UiHostCapabilityService.class)`                                             | Show native Cubism hints over the drawing area (`turboism.ui.canvas.hint` permission)                                                             |
+| Modeling guides (`0.70.17 Beta`)      | `services().find(ModelingGuideService.class)`                                                   | Inspect native modeling guides and apply runtime guide angles and snapping (`dev.turboism.sdk.cubism.guide.ModelingGuideService`)                 |
+| Auto-mesh algorithms (`0.70.17 Beta`) | `services().find(AutoMeshAlgorithmRegistry.class)`                                              | Register custom auto-mesh placement algorithms alongside the native generator (`dev.turboism.sdk.cubism.mesh.automesh.AutoMeshAlgorithmRegistry`) |
+| Model target version (`0.70.17 Beta`) | `ModelTargetVersion`                                                                            | Inspect or select the Live2D Cubism SDK compatibility target configured on a model (`dev.turboism.sdk.cubism.model.ModelTargetVersion`)           |
+| Configuration                         | `config()`                                                                                      | Register typed schemas, read values, and compare-and-set writes                                                                                   |
+| Diagnostics                           | `diagnostics()`                                                                                 | Inspect structured Runtime diagnostics                                                                                                            |
+| Cleanup                               | `disposableScope()`                                                                             | Register closeable lifecycle resources                                                                                                            |
 
 A service may be unavailable on a particular Runtime/host combination. Handle explicit unavailable results or exceptions rather than bypassing Runtime.
 

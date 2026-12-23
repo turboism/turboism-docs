@@ -7,11 +7,11 @@ Turboism publishes product releases in three channels and mirrors every package 
 
 ## Release channels
 
-| Channel | Version shape | Purpose |
-| --- | --- | --- |
-| `stable` | `X.Y.Z` | Everyday use. Reviewed release notes and translations. |
-| `beta` | `X.Y.Z-beta.N`, `X.Y.Z-rc.N`, or `X.Y.Z-alpha.N` | Try upcoming changes before they are stable. |
-| `nightly` | `X.Y.Z-0.nightly.BUILD` | Daily development builds, produced only when the source changed. |
+| Channel   | Version shape                                    | Purpose                                                          |
+| --------- | ------------------------------------------------ | ---------------------------------------------------------------- |
+| `stable`  | `X.Y.Z`                                          | Everyday use. Reviewed release notes and translations.           |
+| `beta`    | `X.Y.Z-beta.N`, `X.Y.Z-rc.N`, or `X.Y.Z-alpha.N` | Try upcoming changes before they are stable.                     |
+| `nightly` | `X.Y.Z-0.nightly.BUILD`                          | Daily development builds, produced only when the source changed. |
 
 - Switch between `stable` and `beta` inside Cubism under **Settings → Startup → Update channel**. Turboism queries the selected channel feed (`https://api.turboism.dev/v1/releases/<channel>.json`). Switching channels is blocked while a framework update is `DOWNLOADING` or `APPLY_PENDING` — finish or cancel the active update before changing channels.
 - A channel can legitimately report `status: not_published`; that is an empty channel, not an error.

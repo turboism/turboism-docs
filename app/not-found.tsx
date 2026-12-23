@@ -8,7 +8,10 @@ export default function NotFound() {
       <p className="text-sm text-fd-muted-foreground">
         It may not have been published yet, or the link may be out of date.
       </p>
-      <Link href="/" className="text-sm font-medium text-fd-primary underline-offset-4 hover:underline">
+      <Link
+        href="/"
+        className="text-sm font-medium text-fd-primary underline-offset-4 hover:underline"
+      >
         Return to documentation
       </Link>
     </main>

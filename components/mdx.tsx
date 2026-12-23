@@ -1,10 +1,7 @@
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
 import type { ComponentProps, ReactElement } from "react";
-import {
-  CollapsibleCodeBlock,
-  CollapsiblePre,
-} from "@/components/collapsible-code-block";
+import { CollapsibleCodeBlock, CollapsiblePre } from "@/components/collapsible-code-block";
 import {
   CompatibilityCapabilityTable,
   CompatibilityCoverageSummary,
@@ -51,10 +48,7 @@ const headingComponents = {
 };
 
 /** Returns MDX component overrides with channel-aware relative link resolution. */
-export function getMDXComponents(
-  components?: MDXComponents,
-  linkContext?: MdxLinkContext,
-) {
+export function getMDXComponents(components?: MDXComponents, linkContext?: MdxLinkContext) {
   return {
     ...defaultMdxComponents,
     ...headingComponents,
@@ -77,11 +71,7 @@ export function getMDXComponents(
         : typeof props.href === "string" && props.href.startsWith("/docs/")
           ? props.href.slice("/docs".length)
           : props.href;
-      return DefaultLink ? (
-        <DefaultLink {...props} href={href} />
-      ) : (
-        <a {...props} href={href} />
-      );
+      return DefaultLink ? <DefaultLink {...props} href={href} /> : <a {...props} href={href} />;
     },
     pre: (props) => {
       const codeProps = props as typeof props & {
@@ -89,9 +79,7 @@ export function getMDXComponents(
         "data-code-lines"?: number | string;
       };
       const code = props.children as ReactElement<{ className?: string }>;
-      const classLanguage = code.props?.className?.match(
-        /(?:^|\s)language-([^\s]+)/,
-      )?.[1];
+      const classLanguage = code.props?.className?.match(/(?:^|\s)language-([^\s]+)/)?.[1];
       const sourceLanguage = codeProps["data-code-language"] ?? classLanguage;
       const sourceLineCount = codeProps["data-code-lines"];
 

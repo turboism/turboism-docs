@@ -55,10 +55,7 @@ test("isExactFilePattern accepts exact HTML paths and rejects widened patterns",
   for (const entry of KNOWN_EXCEPTIONS) {
     assert.equal(isExactFilePattern(entry.file), true);
   }
-  assert.equal(
-    isExactFilePattern(/^dev\/turboism\/sdk\/ExactType\.html$/),
-    true,
-  );
+  assert.equal(isExactFilePattern(/^dev\/turboism\/sdk\/ExactType\.html$/), true);
 
   const widened = [
     /(?:^|\/)dev\/turboism\/sdk\/cubism\/.*\.html$/,

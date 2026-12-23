@@ -3,10 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import {
-  checkChannelDeletions,
-  findOverlayDuplicates,
-} from "../scripts/compose-channels.mjs";
+import { checkChannelDeletions, findOverlayDuplicates } from "../scripts/compose-channels.mjs";
 import {
   checkChannelContentGuards,
   checkChannelManifest,
@@ -126,8 +123,16 @@ test("checkRuntimeIndependence allows normal links and blocks sibling or remote 
     writeFixtureFile(dir, "app/page.tsx", 'import "@/brand/shell";\n');
     assert.deepEqual(checkRuntimeIndependence(dir), []);
 
-    writeFixtureFile(dir, "components/bad.ts", 'import x from "../../www/src/shared";\nexport { x };\n');
-    writeFixtureFile(dir, "brand/remote.css", '@import url("https://cdn.example.com/theme.css");\n');
+    writeFixtureFile(
+      dir,
+      "components/bad.ts",
+      'import x from "../../www/src/shared";\nexport { x };\n',
+    );
+    writeFixtureFile(
+      dir,
+      "brand/remote.css",
+      '@import url("https://cdn.example.com/theme.css");\n',
+    );
     const errors = checkRuntimeIndependence(dir);
     assert.ok(errors.some((msg) => msg.includes("Forbidden sibling repo import")));
     assert.ok(errors.some((msg) => msg.includes("Forbidden remote runtime dependency")));
@@ -137,7 +142,11 @@ test("checkRuntimeIndependence allows normal links and blocks sibling or remote 
 test("checkKnownExceptionsDocumented rejects widened patterns and undocumented exceptions", () => {
   withTempDir((dir) => {
     for (const suffix of ["", ".zh", ".ja"]) {
-      writeFixtureFile(dir, `content/docs/reference/generated-api${suffix}.mdx`, "Mentions ExampleType");
+      writeFixtureFile(
+        dir,
+        `content/docs/reference/generated-api${suffix}.mdx`,
+        "Mentions ExampleType",
+      );
     }
     writeFixtureFile(dir, "content/docs/reference/generated-api.ko.mdx", "Missing type mention");
 
@@ -155,7 +164,9 @@ test("checkKnownExceptionsDocumented rejects widened patterns and undocumented e
         reason: "Too broad.",
       },
     ]);
-    assert.ok(errors.some((msg) => msg.includes("not documented") && msg.includes("generated-api.ko.mdx")));
+    assert.ok(
+      errors.some((msg) => msg.includes("not documented") && msg.includes("generated-api.ko.mdx")),
+    );
     assert.ok(errors.some((msg) => msg.includes("must pin one exact HTML file")));
   });
 });
@@ -239,10 +250,22 @@ test("checkContentStructureParity catches missing headings, version drift, wrong
     );
 
     const errors = checkContentStructureParity(dir);
-    assert.ok(errors.some((msg) => msg.includes("Heading count mismatch") && msg.includes("sample.ja.mdx")));
-    assert.ok(errors.some((msg) => msg.includes("Version literal mismatch") && msg.includes("sample.ja.mdx")));
-    assert.ok(errors.some((msg) => msg.includes('Mismatched lines="9"') && msg.includes("sample.ja.mdx")));
-    assert.ok(errors.some((msg) => msg.includes("Untranslated markdown code block") && msg.includes("sample.ko.mdx")));
+    assert.ok(
+      errors.some((msg) => msg.includes("Heading count mismatch") && msg.includes("sample.ja.mdx")),
+    );
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Version literal mismatch") && msg.includes("sample.ja.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some((msg) => msg.includes('Mismatched lines="9"') && msg.includes("sample.ja.mdx")),
+    );
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Untranslated markdown code block") && msg.includes("sample.ko.mdx"),
+      ),
+    );
   });
 });
 
@@ -257,7 +280,9 @@ test("language switcher aria-label starts with visible displayName in every loca
   for (const [locale, { displayName, prefix }] of Object.entries(expected)) {
     assert.match(
       layoutShared,
-      new RegExp(`"Choose a language\\(language switcher\\)\\(aria-label\\)"\\s*:\\s*"${prefix}[^"]+"`),
+      new RegExp(
+        `"Choose a language\\(language switcher\\)\\(aria-label\\)"\\s*:\\s*"${prefix}[^"]+"`,
+      ),
       `${locale} language switcher aria-label must start with ${displayName}`,
     );
   }
@@ -300,10 +325,20 @@ test("checkChannelContentGuards fails when Stable MDX cites 0.67.4, 5.3.04, 0.70
     );
 
     const errors = checkChannelContentGuards(dir);
-    assert.ok(errors.some((msg) => msg.includes('Retired version "0.67.4"') && msg.includes("stale.mdx")));
-    assert.ok(errors.some((msg) => msg.includes('Retired version "5.3.04"') && msg.includes("stale.mdx")));
-    assert.ok(errors.some((msg) => msg.includes('Disallowed version "0.70.17"') && msg.includes("beta-leak.mdx")));
-    assert.ok(errors.some((msg) => msg.includes("Unshipped Python term") && msg.includes("beta-leak.mdx")));
+    assert.ok(
+      errors.some((msg) => msg.includes('Retired version "0.67.4"') && msg.includes("stale.mdx")),
+    );
+    assert.ok(
+      errors.some((msg) => msg.includes('Retired version "5.3.04"') && msg.includes("stale.mdx")),
+    );
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes('Disallowed version "0.70.17"') && msg.includes("beta-leak.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some((msg) => msg.includes("Unshipped Python term") && msg.includes("beta-leak.mdx")),
+    );
     assert.ok(!errors.some((msg) => msg.includes("content/docs/beta/python-sdk.mdx")));
   });
 });
@@ -433,27 +468,36 @@ test("checkInstallerContractDocs flags omitted launcher flags, GraalVM wizard cl
     const errors = checkInstallerContractDocs(dir, contentRoot, manifestPath);
     assert.ok(
       errors.some(
-        (msg) => msg.includes('Missing launcher CLI parameter "SkipAutoDiscovery"') && msg.includes("use/installation.mdx"),
+        (msg) =>
+          msg.includes('Missing launcher CLI parameter "SkipAutoDiscovery"') &&
+          msg.includes("use/installation.mdx"),
       ),
     );
     assert.ok(
       errors.some(
-        (msg) => msg.includes("Retired GraalVM wizard/component claim") && msg.includes("use/installer-modes.mdx"),
+        (msg) =>
+          msg.includes("Retired GraalVM wizard/component claim") &&
+          msg.includes("use/installer-modes.mdx"),
       ),
     );
     assert.ok(
       errors.some(
-        (msg) => msg.includes("Retired claim denying plugin selection") && msg.includes("use/quick-start.mdx"),
+        (msg) =>
+          msg.includes("Retired claim denying plugin selection") &&
+          msg.includes("use/quick-start.mdx"),
       ),
     );
     assert.ok(
       errors.some(
-        (msg) => msg.includes("Retired offline GraalJS claim") && msg.includes("use/update-policy.zh.mdx"),
+        (msg) =>
+          msg.includes("Retired offline GraalJS claim") && msg.includes("use/update-policy.zh.mdx"),
       ),
     );
     assert.ok(
       errors.some(
-        (msg) => msg.includes('Missing uninstall abort state file "cubism-installations.json"') && msg.includes("use/uninstall.ja.mdx"),
+        (msg) =>
+          msg.includes('Missing uninstall abort state file "cubism-installations.json"') &&
+          msg.includes("use/uninstall.ja.mdx"),
       ),
     );
   });
@@ -504,7 +548,9 @@ test("checkChannelManifest rejects wildcard placeholder beta versions", () => {
     );
 
     const errors = checkChannelManifest(dir);
-    assert.ok(errors.some((msg) => msg.includes("beta version must be a concrete release version")));
+    assert.ok(
+      errors.some((msg) => msg.includes("beta version must be a concrete release version")),
+    );
   });
 });
 
@@ -846,18 +892,24 @@ test("all /docs links in stable and beta MDX content resolve with active locale 
   let checkedLinks = 0;
 
   for (const filePath of mdxFiles) {
-    const relPath = path.relative(path.join(REPO_ROOT, "content", "docs"), filePath).replaceAll("\\", "/");
+    const relPath = path
+      .relative(path.join(REPO_ROOT, "content", "docs"), filePath)
+      .replaceAll("\\", "/");
     const channel = relPath.startsWith("beta/") ? CHANNEL_BETA : CHANNEL_STABLE;
     const pagePath = relPath.replace(/^(stable|beta)\//, "");
     const localeMatch = filePath.match(/\.(zh|ja|ko)\.mdx$/);
     const language = localeMatch ? localeMatch[1] : "en";
     const content = readFileSync(filePath, "utf8");
 
-    for (const match of content.matchAll(/\]\((\/docs(?:[/?#][^)\s"]*)?)\)|href="(\/docs(?:[/?#][^"]*)?)"/g)) {
+    for (const match of content.matchAll(
+      /\]\((\/docs(?:[/?#][^)\s"]*)?)\)|href="(\/docs(?:[/?#][^"]*)?)"/g,
+    )) {
       const href = match[1] || match[2];
       checkedLinks += 1;
       const resolved = resolveDocsLinkHref({ href, language, channel, pagePath });
-      const isNonLocalized = /^\/(sdk|python-sdk|api|_next)(\/|$)/.test(resolved) || resolved.split(/[?#]/)[0].includes(".");
+      const isNonLocalized =
+        /^\/(sdk|python-sdk|api|_next)(\/|$)/.test(resolved) ||
+        resolved.split(/[?#]/)[0].includes(".");
       if (!isNonLocalized && !resolved.startsWith(`/${language}/`) && resolved !== `/${language}`) {
         violations.push(`${relPath}: ${href} -> ${resolved}`);
       }
@@ -870,11 +922,22 @@ test("all /docs links in stable and beta MDX content resolve with active locale 
 
 test("channel dropdown switcher exposes accessible controls on sidebar and mobile bar with concrete beta version", () => {
   const switcher = readFileSync(path.join(REPO_ROOT, "components", "channel-switcher.tsx"), "utf8");
-  const banner = readFileSync(path.join(REPO_ROOT, "components", "beta-prerelease-banner.tsx"), "utf8");
-  const slugLayout = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "layout.tsx"), "utf8");
-  const slugPage = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "page.tsx"), "utf8");
+  const banner = readFileSync(
+    path.join(REPO_ROOT, "components", "beta-prerelease-banner.tsx"),
+    "utf8",
+  );
+  const slugLayout = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "layout.tsx"),
+    "utf8",
+  );
+  const slugPage = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "page.tsx"),
+    "utf8",
+  );
   const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
-  const channelManifest = JSON.parse(readFileSync(path.join(REPO_ROOT, "docs-channels.json"), "utf8"));
+  const channelManifest = JSON.parse(
+    readFileSync(path.join(REPO_ROOT, "docs-channels.json"), "utf8"),
+  );
 
   assert.doesNotMatch(channelManifest.channels.beta.version, /beta\.x/i);
   assert.match(channelManifest.channels.beta.version, /^\d+\.\d+\.\d+-beta\.\d+$/);

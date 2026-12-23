@@ -13,10 +13,10 @@ Turboism は [GitHub Releases](https://github.com/turboism/Turboism/releases) �
 
 **0.67.0** 安定版以降、Turboism が提供する製品ダウンロードは次の 2 つだけです。
 
-| パッケージ | プラットフォーム | 目的 |
-| --- | --- | --- |
-| `TurboismInstaller-<version>.exe` | Windows | ガイド付き NSIS インストーラー。Windows で推奨。 |
-| `turboism-<version>.zip` | Windows（手動セットアップ）、macOS、Linux | 手動セットアップ用のポータブルアーカイブ。 |
+| パッケージ                        | プラットフォーム                          | 目的                                             |
+| --------------------------------- | ----------------------------------------- | ------------------------------------------------ |
+| `TurboismInstaller-<version>.exe` | Windows                                   | ガイド付き NSIS インストーラー。Windows で推奨。 |
+| `turboism-<version>.zip`          | Windows（手動セットアップ）、macOS、Linux | 手動セットアップ用のポータブルアーカイブ。       |
 
 どちらのパッケージにも、ランタイム、すべての同梱ファーストパーティプラグイン、プロセス外 Python SDK ランタイムサポートが含まれます（0.70.17 Beta 以降、廃止された GraalJS エンジンを置換）。GraalVM ランタイムのインストールは引き続き別の任意手順です。比較とインストーラーのオプションは[インストーラーとポータブル ZIP](./installer-modes)を参照してください。
 
@@ -84,6 +84,7 @@ Windows（手動セットアップ）、macOS、Linux の場合:
    ```
 
    実行ポリシーのオプションは、その PowerShell プロセスにのみ適用されます。使用する Cubism インストールとプラグインを選択して保存します。
+
 4. 作成された Turboism ショートカット、またはそのフォルダの `launch-cubism-turboism.bat` から Cubism を起動します。
 
 ZIP 手動セットアップにはアンインストーラーがなく、公式 BAT 統合も行われません。アンインストール時は Cubism を終了して Turboism フォルダを削除してください。
@@ -110,19 +111,19 @@ Get-FileHash ".\TurboismInstaller-<version>.exe" -Algorithm SHA256
 
 Windows で `launch-cubism-turboism.ps1` を直接実行する（または `launch-cubism-turboism.bat` 経由で起動する）場合、管理ランチャーは次の 11 個の PowerShell パラメーターを受け付けます。
 
-| パラメーター | 型 | 用途 |
-| --- | --- | --- |
-| `-HomePath`（別名 `-Home`） | `string` | `TURBOISM_HOME` やランチャー自身のフォルダーの代わりに Turboism ホームディレクトリを指定します。 |
-| `-CubismRoot` | `string` | 指定した Cubism インストールディレクトリを直接起動します。 |
-| `-CubismJava` | `string` | Java 実行ファイルのパスを上書きします（ローカルの GraalVM など）。 |
-| `-ProjectPath` | `string` | 起動時に開くプロジェクトまたはファイルのパスを渡します。 |
-| `-Variant` | `normal` \| `d3d` | 公式起動 BAT のバリアントを選びます（既定は `normal`、`CubismEditor5_d3d.bat` には `d3d`）。 |
-| `-ProbeOnly` | `switch` | Cubism を起動せず、起動環境と設定の検証のみを実行します。 |
-| `-Gui` | `switch` | 対話セッションで GUI ランチャーダイアログおよびバージョン選択を有効にします。 |
-| `-NoGui` | `switch` | スクリプト実行やヘッドレス起動向けに GUI ダイアログと対話的な昇格プロンプトを抑制します。 |
-| `-ShowLauncher` | `switch` | 記憶された選択がある場合でも、ランチャー選択ウィンドウを強制表示します。 |
-| `-SkipAutoDiscovery` | `switch` | 起動時に新しくインストールされた Cubism バージョンの対話的な自動検出をスキップします。 |
-| `-CubismArguments` | `string[]` | 残りの引数を Cubism の公式起動 BAT へそのままパススルーします。 |
+| パラメーター                | 型                | 用途                                                                                             |
+| --------------------------- | ----------------- | ------------------------------------------------------------------------------------------------ |
+| `-HomePath`（別名 `-Home`） | `string`          | `TURBOISM_HOME` やランチャー自身のフォルダーの代わりに Turboism ホームディレクトリを指定します。 |
+| `-CubismRoot`               | `string`          | 指定した Cubism インストールディレクトリを直接起動します。                                       |
+| `-CubismJava`               | `string`          | Java 実行ファイルのパスを上書きします（ローカルの GraalVM など）。                               |
+| `-ProjectPath`              | `string`          | 起動時に開くプロジェクトまたはファイルのパスを渡します。                                         |
+| `-Variant`                  | `normal` \| `d3d` | 公式起動 BAT のバリアントを選びます（既定は `normal`、`CubismEditor5_d3d.bat` には `d3d`）。     |
+| `-ProbeOnly`                | `switch`          | Cubism を起動せず、起動環境と設定の検証のみを実行します。                                        |
+| `-Gui`                      | `switch`          | 対話セッションで GUI ランチャーダイアログおよびバージョン選択を有効にします。                    |
+| `-NoGui`                    | `switch`          | スクリプト実行やヘッドレス起動向けに GUI ダイアログと対話的な昇格プロンプトを抑制します。        |
+| `-ShowLauncher`             | `switch`          | 記憶された選択がある場合でも、ランチャー選択ウィンドウを強制表示します。                         |
+| `-SkipAutoDiscovery`        | `switch`          | 起動時に新しくインストールされた Cubism バージョンの対話的な自動検出をスキップします。           |
+| `-CubismArguments`          | `string[]`        | 残りの引数を Cubism の公式起動 BAT へそのままパススルーします。                                  |
 
 ## アンインストール
 

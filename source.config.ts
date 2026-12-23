@@ -42,9 +42,8 @@ export default defineConfig({
         {
           name: "turboism:code-metadata",
           pre(node) {
-            node.properties["data-code-lines"] = this.source.length === 0
-              ? 0
-              : this.source.split("\n").length;
+            node.properties["data-code-lines"] =
+              this.source.length === 0 ? 0 : this.source.split("\n").length;
             node.properties["data-code-language"] = this.options.lang;
           },
         },

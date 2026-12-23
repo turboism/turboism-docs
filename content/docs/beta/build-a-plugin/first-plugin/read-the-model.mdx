@@ -97,11 +97,11 @@ Never string-compare Cubism version numbers to decide what to do. Let the SDK te
 
 `ParameterValueEvent` is a sealed family with three states:
 
-| Type | When it fires | Can you change the value? |
-| --- | --- | --- |
-| `Before` | Synchronously, before the host write. | Yes, but it needs the separate *intercept* permission. |
-| `On` | After a write that **actually changed** the value. | No, observe only. |
-| `After` | After every successful write, including unchanged ones. | No, observe only. |
+| Type     | When it fires                                           | Can you change the value?                              |
+| -------- | ------------------------------------------------------- | ------------------------------------------------------ |
+| `Before` | Synchronously, before the host write.                   | Yes, but it needs the separate _intercept_ permission. |
+| `On`     | After a write that **actually changed** the value.      | No, observe only.                                      |
+| `After`  | After every successful write, including unchanged ones. | No, observe only.                                      |
 
 Parameter Peek counts changes, so `On` is the right type. Observation never needs `Before`.
 
@@ -130,8 +130,8 @@ Open `src/main/resources/META-INF/turboism/cubism-versions.json`. The setup scri
 {
   "format": "turboism.plugin-cubism-versions/v1",
   "plugin": "com.example.parameterpeek",
-  "supportedVersions": ["5.0.00", "5.0.01", "..." , "5.3.05"],
-  "fullFeatureVersions": ["5.0.00", "5.0.01", "..." , "5.3.05"]
+  "supportedVersions": ["5.0.00", "5.0.01", "...", "5.3.05"],
+  "fullFeatureVersions": ["5.0.00", "5.0.01", "...", "5.3.05"]
 }
 ```
 

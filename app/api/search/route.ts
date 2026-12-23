@@ -12,8 +12,7 @@ const betaSearch = createFromSource(betaSource, {
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const requestedChannel =
-    url.searchParams.get("channel") ?? url.searchParams.get("tag");
+  const requestedChannel = url.searchParams.get("channel") ?? url.searchParams.get("tag");
   const isBeta = requestedChannel === "beta";
 
   url.searchParams.delete("channel");

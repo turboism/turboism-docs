@@ -40,30 +40,29 @@ One JAR may contain multiple ordered entrypoints. Construction, initialization, 
 
 ## `PluginContext`
 
-| Entry | Purpose |
-| --- | --- |
-| `descriptor()` | Current JAR-level `PluginDescriptor` |
-| `logger()` | Plugin-scoped logging |
-| `paths()` | Configuration, data, cache, state, and log namespaces |
-| `localization()` | Locale, text lookup, and formatting |
-| `tasks()` | Bounded one-shot and fixed-delay tasks |
-| `hostReads()` | Bounded asynchronous host reads |
-| `storage()` | Plugin-owned DATA, STATE, and CACHE storage |
-| `userFiles()` | User-granted file handles |
-| `cubism()` | Snapshots, unified object access, and transaction compatibility entrypoints |
-| `selectionQuery()` | Selection reads and change subscription |
-| `modelHierarchyQuery()` | Model-tree queries |
-| `cubismRead()` | Aggregated read capability families |
-| `eventBus()` | Typed event publish and subscribe |
-| `actions()` and `menus()` | Action registration and menu contribution |
-| `services().require(MainToolbarRegistry.class)`, `services().require(PaletteToolbarRegistry.class)`, `services().require(ContextMenuRegistry.class)` | Typed UI contribution registries |
-| `services().require(UiHostCapabilityService.class)` and `uiScheduler()` | Toolkit-neutral UI capabilities and UI-thread scheduling |
-| `config()` | Typed plugin configuration |
-| `diagnostics()` | Current structured diagnostics |
-| `disposableScope()` | Reverse-order lifecycle cleanup |
+| Entry                                                                                                                                                | Purpose                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `descriptor()`                                                                                                                                       | Current JAR-level `PluginDescriptor`                                        |
+| `logger()`                                                                                                                                           | Plugin-scoped logging                                                       |
+| `paths()`                                                                                                                                            | Configuration, data, cache, state, and log namespaces                       |
+| `localization()`                                                                                                                                     | Locale, text lookup, and formatting                                         |
+| `tasks()`                                                                                                                                            | Bounded one-shot and fixed-delay tasks                                      |
+| `hostReads()`                                                                                                                                        | Bounded asynchronous host reads                                             |
+| `storage()`                                                                                                                                          | Plugin-owned DATA, STATE, and CACHE storage                                 |
+| `userFiles()`                                                                                                                                        | User-granted file handles                                                   |
+| `cubism()`                                                                                                                                           | Snapshots, unified object access, and transaction compatibility entrypoints |
+| `selectionQuery()`                                                                                                                                   | Selection reads and change subscription                                     |
+| `modelHierarchyQuery()`                                                                                                                              | Model-tree queries                                                          |
+| `cubismRead()`                                                                                                                                       | Aggregated read capability families                                         |
+| `eventBus()`                                                                                                                                         | Typed event publish and subscribe                                           |
+| `actions()` and `menus()`                                                                                                                            | Action registration and menu contribution                                   |
+| `services().require(MainToolbarRegistry.class)`, `services().require(PaletteToolbarRegistry.class)`, `services().require(ContextMenuRegistry.class)` | Typed UI contribution registries                                            |
+| `services().require(UiHostCapabilityService.class)` and `uiScheduler()`                                                                              | Toolkit-neutral UI capabilities and UI-thread scheduling                    |
+| `config()`                                                                                                                                           | Typed plugin configuration                                                  |
+| `diagnostics()`                                                                                                                                      | Current structured diagnostics                                              |
+| `disposableScope()`                                                                                                                                  | Reverse-order lifecycle cleanup                                             |
 
 Some default services throw `UnsupportedOperationException`; others return an explicit unavailable implementation. Plugins must handle unavailable capability families rather than bypassing them.
-
 
 ## Optional service discovery
 

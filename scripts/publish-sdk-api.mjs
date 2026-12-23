@@ -8,9 +8,13 @@ const targetFile = join(root, "build", "sdk-publication-target.json");
 const pythonTargetFile = join(root, "build", "python-sdk-publication-target.json");
 
 const STABLE_TAG_PATTERN = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
-const PRERELEASE_TAG_PATTERN = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*$/;
+const PRERELEASE_TAG_PATTERN =
+  /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*$/;
 const NIGHTLY_TAG_PATTERN = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-0\.nightly\.\d+$/;
-const PYTHON_APPROVAL_SCOPES = new Set(["pinned-prerelease-or-stable", "latest-prerelease-or-stable"]);
+const PYTHON_APPROVAL_SCOPES = new Set([
+  "pinned-prerelease-or-stable",
+  "latest-prerelease-or-stable",
+]);
 const RELEASES_PER_PAGE = 100;
 const MAX_RELEASE_PAGES = 10;
 
@@ -18,7 +22,10 @@ function parseSemver(version) {
   if (typeof version !== "string") {
     throw new Error(`Invalid semantic version: ${String(version)}`);
   }
-  const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/.exec(version);
+  const match =
+    /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/.exec(
+      version,
+    );
   if (!match) {
     throw new Error(`Invalid semantic version: ${version}`);
   }
@@ -127,12 +134,17 @@ export function collectPublishedReleases(
 export function selectLatestPythonRelease(policy, releases) {
   const pythonPolicy = validatePythonPolicy(policy);
   if (!Array.isArray(releases)) {
-    throw new Error("Expected an array of GitHub releases when resolving the latest Python SDK release.");
+    throw new Error(
+      "Expected an array of GitHub releases when resolving the latest Python SDK release.",
+    );
   }
   let best = null;
   for (const candidate of releases) {
     if (!isEligiblePythonRelease(pythonPolicy, candidate)) continue;
-    if (best === null || compareReleaseVersions(candidate.tag_name.slice(1), best.tag_name.slice(1)) > 0) {
+    if (
+      best === null ||
+      compareReleaseVersions(candidate.tag_name.slice(1), best.tag_name.slice(1)) > 0
+    ) {
       best = candidate;
     }
   }
@@ -144,19 +156,29 @@ export function selectLatestPythonRelease(policy, releases) {
 
 /** Standing approval covers published Stable releases, never a moving branch. */
 export function publicationTarget(policy, release, sourceRevision) {
-  if (policy.repository !== "turboism/Turboism" || policy.channel !== "stable" ||
-      policy.approvalScope !== "published-stable-releases") {
+  if (
+    policy.repository !== "turboism/Turboism" ||
+    policy.channel !== "stable" ||
+    policy.approvalScope !== "published-stable-releases"
+  ) {
     throw new Error("SDK publication must use the Turboism stable release feed.");
   }
-  if (release.draft !== false || release.prerelease !== false ||
-      !/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(release.tag_name)) {
+  if (
+    release.draft !== false ||
+    release.prerelease !== false ||
+    !/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(release.tag_name)
+  ) {
     throw new Error("SDK documentation requires a published stable release.");
   }
   if (!/^[a-f0-9]{40}$/.test(sourceRevision)) {
     throw new Error("The release tag must resolve to a full source commit SHA.");
   }
   const version = release.tag_name.slice(1);
-  for (const key of ["approvedPublicSurface", "approvedPreviewSurface", "approvedKnownExceptions"]) {
+  for (const key of [
+    "approvedPublicSurface",
+    "approvedPreviewSurface",
+    "approvedKnownExceptions",
+  ]) {
     if (policy[key] !== true) throw new Error(`SDK publication requires explicit ${key} approval.`);
   }
   return { repository: policy.repository, tag: release.tag_name, version, sourceRevision };
@@ -165,16 +187,20 @@ export function publicationTarget(policy, release, sourceRevision) {
 /** Only a completed production deployment advances the observed release. */
 export function needsPublication(target, published) {
   if (published === null) return true;
-  if (published.repository !== target.repository ||
-      !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(published.version) ||
-      published.tag !== `v${published.version}` || !/^[a-f0-9]{40}$/.test(published.sourceRevision)) {
+  if (
+    published.repository !== target.repository ||
+    !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(published.version) ||
+    published.tag !== `v${published.version}` ||
+    !/^[a-f0-9]{40}$/.test(published.sourceRevision)
+  ) {
     throw new Error("Invalid production SDK publication identity.");
   }
   const current = published.version.split(".").map(BigInt);
   const wanted = target.version.split(".").map(BigInt);
   for (let index = 0; index < 3; index++) {
     if (wanted[index] > current[index]) return true;
-    if (wanted[index] < current[index]) throw new Error("Refusing to downgrade the published stable SDK reference.");
+    if (wanted[index] < current[index])
+      throw new Error("Refusing to downgrade the published stable SDK reference.");
   }
   if (target.sourceRevision !== published.sourceRevision) {
     throw new Error("Published Stable tag moved to a different source commit.");
@@ -205,7 +231,11 @@ export function latestSuccessfulDeploymentSha(deployments, getStatuses) {
     throw new Error("Expected deployments list from GitHub Deployments API.");
   }
   for (const deployment of deployments) {
-    if (!deployment || typeof deployment.id !== "number" || !/^[a-f0-9]{40}$/.test(deployment.sha ?? "")) {
+    if (
+      !deployment ||
+      typeof deployment.id !== "number" ||
+      !/^[a-f0-9]{40}$/.test(deployment.sha ?? "")
+    ) {
       continue;
     }
     const statuses = getStatuses(deployment.id);
@@ -311,7 +341,10 @@ function resolveTarget() {
   mkdirSync(dirname(targetFile), { recursive: true });
   writeFileSync(targetFile, JSON.stringify(target, null, 2) + "\n");
   if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `source_sha=${target.sourceRevision}\nversion=${target.version}\n`);
+    appendFileSync(
+      process.env.GITHUB_OUTPUT,
+      `source_sha=${target.sourceRevision}\nversion=${target.version}\n`,
+    );
   }
   console.log(JSON.stringify(target));
   return target;
@@ -364,7 +397,9 @@ async function checkRelease() {
       `Main commit ${currentSha.slice(0, 7)} is not the latest successful production deployment (${latestSuccessSha ? latestSuccessSha.slice(0, 7) : "none"}); triggering deploy.`,
     );
   } else {
-    console.log(`SDK ${target.tag} and main commit ${currentSha.slice(0, 7)} are already deployed; skipping.`);
+    console.log(
+      `SDK ${target.tag} and main commit ${currentSha.slice(0, 7)} are already deployed; skipping.`,
+    );
   }
 }
 
@@ -391,17 +426,37 @@ function syncTarget(sourceArgument) {
   const source = resolve(sourceArgument);
   const target = JSON.parse(readFileSync(targetFile, "utf8"));
   const policy = JSON.parse(readFileSync(join(root, "sdk-publication.json"), "utf8"));
-  publicationTarget(policy, { tag_name: target.tag, draft: false, prerelease: false }, target.sourceRevision);
-  const actual = execFileSync("git", ["-C", source, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-  if (actual !== target.sourceRevision) throw new Error("SDK source checkout does not match the approved release.");
-  const dirty = execFileSync("git", ["-C", source, "status", "--porcelain"], { encoding: "utf8" }).trim();
+  publicationTarget(
+    policy,
+    { tag_name: target.tag, draft: false, prerelease: false },
+    target.sourceRevision,
+  );
+  const actual = execFileSync("git", ["-C", source, "rev-parse", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
+  if (actual !== target.sourceRevision)
+    throw new Error("SDK source checkout does not match the approved release.");
+  const dirty = execFileSync("git", ["-C", source, "status", "--porcelain"], {
+    encoding: "utf8",
+  }).trim();
   if (dirty) throw new Error("SDK documentation must be generated from a clean source checkout.");
-  execFileSync(process.execPath, [
-    join(root, "scripts", "sync-sdk-api.mjs"), source, "--sync",
-    `--expected-version=${target.version}`,
-    "--approved-public-surface", "--approved-preview-surface", "--approved-known-exceptions",
-  ], { cwd: root, stdio: "inherit" });
-  writeFileSync(join(root, "public", "api", "sdk", "publication.json"), JSON.stringify(target, null, 2) + "\n");
+  execFileSync(
+    process.execPath,
+    [
+      join(root, "scripts", "sync-sdk-api.mjs"),
+      source,
+      "--sync",
+      `--expected-version=${target.version}`,
+      "--approved-public-surface",
+      "--approved-preview-surface",
+      "--approved-known-exceptions",
+    ],
+    { cwd: root, stdio: "inherit" },
+  );
+  writeFileSync(
+    join(root, "public", "api", "sdk", "publication.json"),
+    JSON.stringify(target, null, 2) + "\n",
+  );
 }
 
 function resolvePythonTarget() {
@@ -446,7 +501,8 @@ async function publishedPythonTarget() {
 async function checkPythonRelease() {
   const target = resolvePythonTarget();
   const changed = needsPythonPublication(target, await publishedPythonTarget());
-  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `python_changed=${changed}\n`);
+  if (process.env.GITHUB_OUTPUT)
+    appendFileSync(process.env.GITHUB_OUTPUT, `python_changed=${changed}\n`);
   console.log(
     changed
       ? `New Python SDK target: ${target.tag}`
@@ -465,12 +521,17 @@ function syncPythonTarget(sourceArgument) {
     { tag_name: target.tag, draft: false, prerelease: isPrerelease },
     target.sourceRevision,
   );
-  const actual = execFileSync("git", ["-C", source, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  const actual = execFileSync("git", ["-C", source, "rev-parse", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
   if (actual !== target.sourceRevision) {
     throw new Error("Python SDK source checkout does not match the approved release.");
   }
-  const dirty = execFileSync("git", ["-C", source, "status", "--porcelain"], { encoding: "utf8" }).trim();
-  if (dirty) throw new Error("Python SDK documentation must be generated from a clean source checkout.");
+  const dirty = execFileSync("git", ["-C", source, "status", "--porcelain"], {
+    encoding: "utf8",
+  }).trim();
+  if (dirty)
+    throw new Error("Python SDK documentation must be generated from a clean source checkout.");
   execFileSync(
     process.execPath,
     [

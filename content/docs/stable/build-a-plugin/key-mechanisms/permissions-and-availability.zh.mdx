@@ -16,12 +16,12 @@ description: 为什么声明了权限不等于功能可用，以及在依赖某�
 
 通过其中一项，并不说明其他几项。权限回答的是“这个插件是否可以跨越这条风险边界？”，它不回答“宿主此时此地能否做到？”。
 
-| 问题 | 由谁回答 | 失败的表现 |
-| --- | --- | --- |
-| 该成员是否存在于我所面向的 SDK 中？ | 你构建所用的 SDK 版本与 `turboismApi` | 编译错误，或发现阶段出现 `TURBOISM_API_INCOMPATIBLE` |
-| 我是否被允许使用它？ | `plugin.json` 中的 `permissions` | 调用被拒绝（权限错误） |
-| Runtime 是否提供它？ | 服务目录及其背后的 provider | 服务缺失、`UnsupportedOperationException`，或 `unavailable()` 结果 |
-| 当前 Cubism 版本是否支持它？ | API 上的 `@CubismEditor` 与运行时检查 | `CubismEditorApiUnavailableException`，或结构化的拒绝结果 |
+| 问题                                | 由谁回答                              | 失败的表现                                                         |
+| ----------------------------------- | ------------------------------------- | ------------------------------------------------------------------ |
+| 该成员是否存在于我所面向的 SDK 中？ | 你构建所用的 SDK 版本与 `turboismApi` | 编译错误，或发现阶段出现 `TURBOISM_API_INCOMPATIBLE`               |
+| 我是否被允许使用它？                | `plugin.json` 中的 `permissions`      | 调用被拒绝（权限错误）                                             |
+| Runtime 是否提供它？                | 服务目录及其背后的 provider           | 服务缺失、`UnsupportedOperationException`，或 `unavailable()` 结果 |
+| 当前 Cubism 版本是否支持它？        | API 上的 `@CubismEditor` 与运行时检查 | `CubismEditorApiUnavailableException`，或结构化的拒绝结果          |
 
 ## 声明权限
 
@@ -45,15 +45,15 @@ description: 为什么声明了权限不等于功能可用，以及在依赖某�
 
 Parameter Peek 最终的权限，以及每个权限所管控的内容：
 
-| 权限 | 管控 |
-| --- | --- |
-| `turboism.action.register` | `context.actions().register(...)` |
-| `turboism.ui.menu.contribute` | `context.menus().contribute(...)` |
-| `turboism.ui.status.notify` | `UiHostCapabilityService.notifyStatus(...)` |
-| `turboism.cubism.model.read` | 读取参数等模型对象 |
-| `turboism.cubism.model.observe` | 接收参数变化事件 |
-| `turboism.event.subscribe` | 订阅任何事件 |
-| `turboism.config.plugin.read` / `.write` | 读取，以及注册或写入类型化配置 |
+| 权限                                     | 管控                                        |
+| ---------------------------------------- | ------------------------------------------- |
+| `turboism.action.register`               | `context.actions().register(...)`           |
+| `turboism.ui.menu.contribute`            | `context.menus().contribute(...)`           |
+| `turboism.ui.status.notify`              | `UiHostCapabilityService.notifyStatus(...)` |
+| `turboism.cubism.model.read`             | 读取参数等模型对象                          |
+| `turboism.cubism.model.observe`          | 接收参数变化事件                            |
+| `turboism.event.subscribe`               | 订阅任何事件                                |
+| `turboism.config.plugin.read` / `.write` | 读取，以及注册或写入类型化配置              |
 
 完整的 ID 列表见 [`PermissionIds`](https://turboism.dev/sdk/dev/turboism/sdk/permission/PermissionIds.html)。
 

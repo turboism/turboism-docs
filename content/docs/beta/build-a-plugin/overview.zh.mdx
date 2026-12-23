@@ -15,18 +15,18 @@ description: 参与 Turboism 开发，或使用 Java、Python SDK 开发和发�
 
 Turboism 支持两种插件运行时，它们使用相同的 SDK 服务、权限和发布路径。请根据任务选择合适的运行时：
 
-| 方面 | Java 插件 | Python 插件 |
-| --- | --- | --- |
-| 运行时模型 | 进程内加载的 Java 17 JAR | 带二进制 IPC 的 Python 3.10+ 工作进程 |
-| 可用版本 | Stable 0.70.16 及更高版本 | Turboism 0.70.17 Beta 或更高版本 |
-| Manifest | `META-INF/turboism/plugin.json`，schema 版本 2–5（插件目录要求 3–5） | 根目录 `plugin.json`，schema 版本 2，且 `"language": "py"` |
-| 入口点 | 实现 `TurboismPlugin` 的公共类 | 模块、`Plugin` 类、`create_plugin()` 或 `entry: "file.py:Symbol"` |
-| 生命周期 | Java `init` / `enable` / `disable` / `shutdown` | Python `init(ctx)` / `enable()` / `disable()` / `shutdown()` |
-| 打包与安装 | 通过 **安装插件…** 安装 Gradle 构建的 `.jar` | 通过 **安装插件…** 安装 `.zip` 或插件文件夹 |
-| SDK 访问 | 进程内 Java SDK | 通过逐调用权限校验的 IPC 使用生成的 Pythonic `turboism` 包 |
-| UI 与性能 | 完整 SDK，包括原始 Swing/AWT 组件、逐帧钩子和进程内调用 | 通过网关使用 SDK 操作、菜单、设置和服务；大块数据使用共享内存数组；不适合原始宿主控件或亚微秒级逐帧任务 |
-| 热重载 | 描述符中的 `lifecycle.hotReload` | `plugin.json` 中的 `hotReload` |
-| 目录发布 | 直接上传 `.jar` 或通过 GitHub Release 导入 `.jar` | 直接上传 `.zip` |
+| 方面       | Java 插件                                                            | Python 插件                                                                                             |
+| ---------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| 运行时模型 | 进程内加载的 Java 17 JAR                                             | 带二进制 IPC 的 Python 3.10+ 工作进程                                                                   |
+| 可用版本   | Stable 0.70.16 及更高版本                                            | Turboism 0.70.17 Beta 或更高版本                                                                        |
+| Manifest   | `META-INF/turboism/plugin.json`，schema 版本 2–5（插件目录要求 3–5） | 根目录 `plugin.json`，schema 版本 2，且 `"language": "py"`                                              |
+| 入口点     | 实现 `TurboismPlugin` 的公共类                                       | 模块、`Plugin` 类、`create_plugin()` 或 `entry: "file.py:Symbol"`                                       |
+| 生命周期   | Java `init` / `enable` / `disable` / `shutdown`                      | Python `init(ctx)` / `enable()` / `disable()` / `shutdown()`                                            |
+| 打包与安装 | 通过 **安装插件…** 安装 Gradle 构建的 `.jar`                         | 通过 **安装插件…** 安装 `.zip` 或插件文件夹                                                             |
+| SDK 访问   | 进程内 Java SDK                                                      | 通过逐调用权限校验的 IPC 使用生成的 Pythonic `turboism` 包                                              |
+| UI 与性能  | 完整 SDK，包括原始 Swing/AWT 组件、逐帧钩子和进程内调用              | 通过网关使用 SDK 操作、菜单、设置和服务；大块数据使用共享内存数组；不适合原始宿主控件或亚微秒级逐帧任务 |
+| 热重载     | 描述符中的 `lifecycle.hotReload`                                     | `plugin.json` 中的 `hotReload`                                                                          |
+| 目录发布   | 直接上传 `.jar` 或通过 GitHub Release 导入 `.jar`                    | 直接上传 `.zip`                                                                                         |
 
 需要进程内集成、原生 Swing/AWT UI、逐帧钩子、高频宿主操作或兼容 Stable 0.70.16 时，请选择 Java 插件。希望在 Python 中更快迭代、编写自动化、使用 SDK 服务注册回调，或需要更容易编辑并作为源码重新分发的包时，请选择 Python 插件。Python 脚本是独立的单次自动化路径，由 `ScriptService` 显式调用，不是全生命周期插件。
 

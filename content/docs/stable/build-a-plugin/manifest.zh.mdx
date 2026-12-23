@@ -11,12 +11,12 @@ META-INF/turboism/plugin.json
 
 描述符声明 `"format": "turboism.plugin.meta"` 和 `schemaVersion`。Runtime 接受 schema 版本 **2**、**3**、**4** 和 **5**，并严格按对应契约进行校验，不会自动升级描述符。插件目录提交要求使用 schema 版本 **3**、**4** 或 **5**。
 
-| 版本 | 契约 |
-| --- | --- |
-| 2 | 基础生命周期、入口点、API 范围、依赖、权限、资源和本地化。 |
-| 3 | 新增必需的 `category` 字段和可选的 `tags`（第一方插件使用 v3）。 |
-| 4 | 新增声明的跨插件事件契约：`eventExports` 和 `eventImports`。 |
-| 5 | 新增 `eventContracts`：嵌入在 `META-INF/turboism/contracts/` 下、仅含类文件的公共事件契约 JAR，每项由 `id`、`version`、`artifact` 和 `sha256` 固定。 |
+| 版本 | 契约                                                                                                                                                 |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2    | 基础生命周期、入口点、API 范围、依赖、权限、资源和本地化。                                                                                           |
+| 3    | 新增必需的 `category` 字段和可选的 `tags`（第一方插件使用 v3）。                                                                                     |
+| 4    | 新增声明的跨插件事件契约：`eventExports` 和 `eventImports`。                                                                                         |
+| 5    | 新增 `eventContracts`：嵌入在 `META-INF/turboism/contracts/` 下、仅含类文件的公共事件契约 JAR，每项由 `id`、`version`、`artifact` 和 `sha256` 固定。 |
 
 不会加载 schema 版本 1。未知字段会被拒绝，而不是被忽略。
 
@@ -32,13 +32,9 @@ META-INF/turboism/plugin.json
   "description": "Minimal Turboism plugin lifecycle example.",
   "category": "workflow",
   "tags": ["example", "lifecycle"],
-  "entrypoints": [
-    "dev.example.plugin.HelloPlugin"
-  ],
+  "entrypoints": ["dev.example.plugin.HelloPlugin"],
   "turboismApi": "[0.67.0,)",
-  "authors": [
-    { "name": "Example Author" }
-  ],
+  "authors": [{ "name": "Example Author" }],
   "license": "MIT",
   "website": "https://example.org/hello-plugin",
   "resources": [],

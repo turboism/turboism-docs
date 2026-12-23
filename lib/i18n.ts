@@ -1,7 +1,7 @@
-import { persistLanguagePreference } from '@/brand/language-preference.mjs';
+import { persistLanguagePreference } from "@/brand/language-preference.mjs";
 import { defineI18n } from "fumadocs-core/i18n";
 
-export const languages = ['en', 'zh', 'ja', 'ko'] as const;
+export const languages = ["en", "zh", "ja", "ko"] as const;
 export type Language = (typeof languages)[number];
 
 export const LANGUAGE_COOKIE = "turboism-language";

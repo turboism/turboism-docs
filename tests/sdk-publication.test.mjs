@@ -16,39 +16,53 @@ import {
   compareReleaseVersions,
   selectLatestPythonRelease,
 } from "../scripts/publish-sdk-api.mjs";
-import {
-  isTransientGradleMavenError,
-  runGradleWithRetry,
-} from "../scripts/sync-sdk-api.mjs";
+import { isTransientGradleMavenError, runGradleWithRetry } from "../scripts/sync-sdk-api.mjs";
 
 const sha = "5e0f8b02cf644d9f35e836d9d9712af21422434e";
 const policy = {
-  repository: "turboism/Turboism", channel: "stable",
+  repository: "turboism/Turboism",
+  channel: "stable",
   approvalScope: "published-stable-releases",
-  approvedPublicSurface: true, approvedPreviewSurface: true, approvedKnownExceptions: true,
+  approvedPublicSurface: true,
+  approvedPreviewSurface: true,
+  approvedKnownExceptions: true,
 };
 const release = { tag_name: "v0.67.4", draft: false, prerelease: false };
 
 test("binds publication to the exact published stable source and version", () => {
   assert.deepEqual(publicationTarget(policy, release, sha), {
-    repository: "turboism/Turboism", tag: "v0.67.4", version: "0.67.4", sourceRevision: sha,
+    repository: "turboism/Turboism",
+    tag: "v0.67.4",
+    version: "0.67.4",
+    sourceRevision: sha,
   });
 });
 
 test("standing approval permits new published Stable releases without a per-version pin", () => {
-  assert.equal(publicationTarget(policy, { ...release, tag_name: "v0.68.0" }, "a".repeat(40)).version, "0.68.0");
+  assert.equal(
+    publicationTarget(policy, { ...release, tag_name: "v0.68.0" }, "a".repeat(40)).version,
+    "0.68.0",
+  );
 });
 
 test("rejects drafts, prereleases, moving refs and malformed tags", () => {
-  for (const candidate of [{ ...release, draft: true }, { ...release, prerelease: true },
-    { ...release, tag_name: "v0.68.1-beta.10" }, { ...release, tag_name: "main" }]) {
+  for (const candidate of [
+    { ...release, draft: true },
+    { ...release, prerelease: true },
+    { ...release, tag_name: "v0.68.1-beta.10" },
+    { ...release, tag_name: "main" },
+  ]) {
     assert.throws(() => publicationTarget(policy, candidate, sha), /published stable release/);
   }
   assert.throws(() => publicationTarget(policy, release, "main"), /full source commit/);
 });
 
 test("requires all three explicit approvals without truthy coercion", () => {
-  for (const key of ["approvedPublicSurface", "approvedPreviewSurface", "approvedKnownExceptions"]) {
+  for (const key of [
+    "approvedPublicSurface",
+    "approvedPreviewSurface",
+    "approvedKnownExceptions",
+  ]) {
     for (const value of [false, undefined, "true"]) {
       assert.throws(() => publicationTarget({ ...policy, [key]: value }, release, sha), /explicit/);
     }
@@ -56,24 +70,48 @@ test("requires all three explicit approvals without truthy coercion", () => {
 });
 
 test("rejects another repository or an unreviewed channel", () => {
-  assert.throws(() => publicationTarget({ ...policy, repository: "other/repo" }, release, sha), /stable release feed/);
-  assert.throws(() => publicationTarget({ ...policy, channel: "beta" }, release, sha), /stable release feed/);
-  assert.throws(() => publicationTarget({ ...policy, approvalScope: "all-branches" }, release, sha), /stable release feed/);
+  assert.throws(
+    () => publicationTarget({ ...policy, repository: "other/repo" }, release, sha),
+    /stable release feed/,
+  );
+  assert.throws(
+    () => publicationTarget({ ...policy, channel: "beta" }, release, sha),
+    /stable release feed/,
+  );
+  assert.throws(
+    () => publicationTarget({ ...policy, approvalScope: "all-branches" }, release, sha),
+    /stable release feed/,
+  );
 });
 
 test("skips an unchanged deployment and retries missing or older published output", () => {
   const target = publicationTarget(policy, release, sha);
   assert.equal(needsPublication(target, null), true);
   assert.equal(needsPublication(target, target), false);
-  assert.equal(needsPublication(publicationTarget(policy, { ...release, tag_name: "v0.67.5" }, "b".repeat(40)), target), true);
-  assert.equal(needsPublication(publicationTarget(policy, { ...release, tag_name: "v0.68.0" }, "b".repeat(40)), target), true);
+  assert.equal(
+    needsPublication(
+      publicationTarget(policy, { ...release, tag_name: "v0.67.5" }, "b".repeat(40)),
+      target,
+    ),
+    true,
+  );
+  assert.equal(
+    needsPublication(
+      publicationTarget(policy, { ...release, tag_name: "v0.68.0" }, "b".repeat(40)),
+      target,
+    ),
+    true,
+  );
 });
 
 test("refuses a production downgrade, a moved tag or malformed deployed identity", () => {
   const target = publicationTarget(policy, release, sha);
   const newer = publicationTarget(policy, { ...release, tag_name: "v0.68.0" }, "b".repeat(40));
   assert.throws(() => needsPublication(target, newer), /downgrade/);
-  assert.throws(() => needsPublication({ ...target, sourceRevision: "b".repeat(40) }, target), /tag moved/);
+  assert.throws(
+    () => needsPublication({ ...target, sourceRevision: "b".repeat(40) }, target),
+    /tag moved/,
+  );
   assert.throws(() => needsPublication(target, { version: "0.67.4" }), /Invalid production/);
 });
 
@@ -98,7 +136,10 @@ test("python channel accepts explicitly pinned beta prerelease without weakening
     version: "0.70.17-beta.3",
     sourceRevision: pythonSha,
   });
-  assert.throws(() => publicationTarget(dualChannelPolicy, betaRelease, pythonSha), /published stable release/);
+  assert.throws(
+    () => publicationTarget(dualChannelPolicy, betaRelease, pythonSha),
+    /published stable release/,
+  );
 });
 
 test("python channel also accepts published stable releases", () => {
@@ -118,13 +159,21 @@ test("python channel rejects drafts, unpinned prereleases, missing approvals, an
     /non-draft/,
   );
   assert.throws(
-    () => pythonPublicationTarget(dualChannelPolicy, { ...betaRelease, tag_name: "v0.70.17-beta.4" }, pythonSha),
+    () =>
+      pythonPublicationTarget(
+        dualChannelPolicy,
+        { ...betaRelease, tag_name: "v0.70.17-beta.4" },
+        pythonSha,
+      ),
     /pinned beta prerelease/,
   );
   assert.throws(
     () =>
       pythonPublicationTarget(
-        { ...dualChannelPolicy, python: { ...dualChannelPolicy.python, approvedPublicSurface: false } },
+        {
+          ...dualChannelPolicy,
+          python: { ...dualChannelPolicy.python, approvedPublicSurface: false },
+        },
         betaRelease,
         pythonSha,
       ),
@@ -150,10 +199,7 @@ test("needsPythonPublication detects missing, updated, unchanged, and moved-tag 
     () => needsPythonPublication({ ...target, sourceRevision: "d".repeat(40) }, target),
     /tag moved/,
   );
-  assert.throws(
-    () => needsPythonPublication(target, next),
-    /downgrade/,
-  );
+  assert.throws(() => needsPythonPublication(target, next), /downgrade/);
 });
 
 const latestPythonPolicy = {
@@ -182,17 +228,28 @@ test("latest-prerelease-or-stable selects highest published beta or stable while
     { tag_name: "v0.70.19-0.nightly.4", draft: false, prerelease: true },
     { tag_name: "v0.70.16", draft: false, prerelease: false },
   ];
-  assert.equal(selectLatestPythonRelease(latestPythonPolicy, releases).tag_name, "v0.70.17-beta.10");
+  assert.equal(
+    selectLatestPythonRelease(latestPythonPolicy, releases).tag_name,
+    "v0.70.17-beta.10",
+  );
 
   const withStable = [...releases, { tag_name: "v0.70.17", draft: false, prerelease: false }];
   assert.equal(selectLatestPythonRelease(latestPythonPolicy, withStable).tag_name, "v0.70.17");
 
   assert.throws(
-    () => pythonPublicationTarget(latestPythonPolicy, { tag_name: "v0.70.19-0.nightly.4", draft: false, prerelease: true }, pythonSha),
+    () =>
+      pythonPublicationTarget(
+        latestPythonPolicy,
+        { tag_name: "v0.70.19-0.nightly.4", draft: false, prerelease: true },
+        pythonSha,
+      ),
     /non-nightly beta prerelease/,
   );
   assert.throws(
-    () => selectLatestPythonRelease(latestPythonPolicy, [{ tag_name: "v0.70.19-0.nightly.4", draft: false, prerelease: true }]),
+    () =>
+      selectLatestPythonRelease(latestPythonPolicy, [
+        { tag_name: "v0.70.19-0.nightly.4", draft: false, prerelease: true },
+      ]),
     /No eligible published release/,
   );
 });
@@ -207,11 +264,20 @@ test("repository sdk-publication.json keeps Java stable-only while enabling Pyth
   assert.equal("pinnedTag" in actualPolicy.python, false);
   assert.equal(actualPolicy.python.approvedPublicSurface, true);
   assert.equal(
-    pythonPublicationTarget(actualPolicy, { tag_name: "v0.70.18-beta.1", draft: false, prerelease: true }, pythonSha).tag,
+    pythonPublicationTarget(
+      actualPolicy,
+      { tag_name: "v0.70.18-beta.1", draft: false, prerelease: true },
+      pythonSha,
+    ).tag,
     "v0.70.18-beta.1",
   );
   assert.throws(
-    () => publicationTarget(actualPolicy, { tag_name: "v0.70.18-beta.1", draft: false, prerelease: true }, pythonSha),
+    () =>
+      publicationTarget(
+        actualPolicy,
+        { tag_name: "v0.70.18-beta.1", draft: false, prerelease: true },
+        pythonSha,
+      ),
     /published stable release/,
   );
 });
@@ -270,7 +336,10 @@ test("latestSuccessfulDeploymentSha skips failed and in-progress deployments to 
     latestSuccessfulDeploymentSha([{ id: 3, sha: newerSha }], () => [{ state: "failure" }]),
     null,
   );
-  assert.equal(latestSuccessfulDeploymentSha([], () => []), null);
+  assert.equal(
+    latestSuccessfulDeploymentSha([], () => []),
+    null,
+  );
 });
 
 test("shouldTriggerScheduledDeploy triggers when main commit is undeployed even if SDK tag matches production", () => {
@@ -312,7 +381,11 @@ test("shouldTriggerScheduledDeploy triggers when main commit is undeployed even 
   );
 
   // Newer Stable SDK available even when main commit is already deployed
-  const newerTarget = publicationTarget(policy, { ...release, tag_name: "v0.68.0" }, "b".repeat(40));
+  const newerTarget = publicationTarget(
+    policy,
+    { ...release, tag_name: "v0.68.0" },
+    "b".repeat(40),
+  );
   assert.deepEqual(
     shouldTriggerScheduledDeploy({
       target: newerTarget,
@@ -333,10 +406,16 @@ test("isTransientGradleMavenError detects Maven HTTP 429 and 5xx errors and igno
     ),
     true,
   );
-  assert.equal(isTransientGradleMavenError("Received status code 503 from server: Service Unavailable"), true);
+  assert.equal(
+    isTransientGradleMavenError("Received status code 503 from server: Service Unavailable"),
+    true,
+  );
   assert.equal(isTransientGradleMavenError("HTTP 502 Bad Gateway"), true);
   assert.equal(isTransientGradleMavenError("HTTP/1.1 504 Gateway Timeout"), true);
-  assert.equal(isTransientGradleMavenError("Received status code 404 from server: Not Found"), false);
+  assert.equal(
+    isTransientGradleMavenError("Received status code 404 from server: Not Found"),
+    false,
+  );
   assert.equal(isTransientGradleMavenError("error: cannot find symbol"), false);
 });
 
@@ -349,10 +428,18 @@ test("runGradleWithRetry retries transient 429/5xx failures with bounded exponen
     async () => {
       attempts += 1;
       if (attempts === 1) {
-        return { status: 1, signal: null, output: "Received status code 429 from server: Too Many Requests" };
+        return {
+          status: 1,
+          signal: null,
+          output: "Received status code 429 from server: Too Many Requests",
+        };
       }
       if (attempts === 2) {
-        return { status: 1, signal: null, output: "Received status code 503 from server: Service Unavailable" };
+        return {
+          status: 1,
+          signal: null,
+          output: "Received status code 503 from server: Service Unavailable",
+        };
       }
       return { status: 0, signal: null, output: "BUILD SUCCESSFUL" };
     },
@@ -379,7 +466,11 @@ test("runGradleWithRetry fails immediately on non-transient errors and clearly a
       runGradleWithRetry(
         async () => {
           nonTransientAttempts += 1;
-          return { status: 1, signal: null, output: "Compilation failed; see the compiler error output." };
+          return {
+            status: 1,
+            signal: null,
+            output: "Compilation failed; see the compiler error output.",
+          };
         },
         {
           maxAttempts: 4,
@@ -400,7 +491,11 @@ test("runGradleWithRetry fails immediately on non-transient errors and clearly a
       runGradleWithRetry(
         async () => {
           transientAttempts += 1;
-          return { status: 1, signal: null, output: "Received status code 429 from server: Too Many Requests" };
+          return {
+            status: 1,
+            signal: null,
+            output: "Received status code 429 from server: Too Many Requests",
+          };
         },
         {
           maxAttempts: 3,

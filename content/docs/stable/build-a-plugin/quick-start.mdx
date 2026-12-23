@@ -5,7 +5,6 @@ description: Build a minimal Java 17 Turboism plugin against the public SDK.
 
 Turboism provides an official standalone project template and scaffolding tools. You can create a new standalone repository from the template and run an automated setup script to fetch the matching SDK and annotation processor. For editor setup and local build-install-debug workflows, see [Local Development and Code Completion](./local-development).
 
-
 The setup script resolves the stable channel by default. For Stable 0.70.16, it downloads `turboism-sdk-0.70.16.jar` and `turboism-event-processor-0.70.16.jar`. Check `gradle.properties` (`turboismSdkVersion`) and the downloaded filenames to confirm the SDK version you compile against. Use `--channel beta` or `--version <version>` only when you deliberately target another release.
 
 ## 1. Use the standalone template (Recommended)
@@ -144,13 +143,9 @@ Edit `src/main/resources/META-INF/turboism/plugin.json`:
   "description": "Minimal Turboism plugin lifecycle example.",
   "category": "workflow",
   "tags": ["example"],
-  "entrypoints": [
-    "com.example.myplugin.MyPlugin"
-  ],
+  "entrypoints": ["com.example.myplugin.MyPlugin"],
   "turboismApi": "[0.67.0,)",
-  "authors": [
-    { "name": "Example Author" }
-  ],
+  "authors": [{ "name": "Example Author" }],
   "license": "MIT",
   "website": "https://example.org/my-plugin",
   "resources": [],
@@ -160,8 +155,16 @@ Edit `src/main/resources/META-INF/turboism/plugin.json`:
   },
   "dependencies": [],
   "permissions": [
-    { "id": "turboism.event.subscribe", "scope": "application", "reason": "Subscribe to parameter observations." },
-    { "id": "turboism.cubism.model.observe", "scope": "application", "reason": "Observe parameter value changes." }
+    {
+      "id": "turboism.event.subscribe",
+      "scope": "application",
+      "reason": "Subscribe to parameter observations."
+    },
+    {
+      "id": "turboism.cubism.model.observe",
+      "scope": "application",
+      "reason": "Observe parameter value changes."
+    }
   ],
   "capabilities": [],
   "lifecycle": {

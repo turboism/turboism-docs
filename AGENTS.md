@@ -16,10 +16,16 @@ Run these checks locally before pushing so agent runs match `.github/workflows/c
   ```bash
   python3 scripts/check-workflows.py
   ```
-- Brand tests, docs tests, lint, and typecheck (`release:check` includes `test:brand`):
+- Formatting, lint, typecheck, brand tests, docs tests, and full release check (`release:check` runs docs tests, `test:brand`, `lint`, `typecheck`, and `format:check`):
   ```bash
-  npm run test:brand
+  npm run format:check
+  npm run lint
+  npm run typecheck
   npm run release:check
+  ```
+- Auto-format files with Prettier:
+  ```bash
+  npm run format
   ```
 - Production Next.js build:
   ```bash
@@ -42,7 +48,7 @@ runtime genuinely differs. A Beta overlay file that is byte-identical to the bas
 
 - Do not add AI coding agent `Co-authored-by` trailers (such as Claude, Copilot, Codex, Cursor, Devin, DeepSeek, Gemini, Aider, GLM, OpenHands, or Sisyphus) to commit messages.
 - Human `Co-authored-by` trailers and accepted workspace bots (`google-labs-stitch[bot]`, `github-actions[bot]`, `turboism-plugin-directory[bot]`, `turboism[bot]`, and `turboism-agent`) remain permitted.
-- `npm install` automatically configures `core.hooksPath` to `.githooks` via the `prepare` script in local Git checkouts. To activate the versioned `.githooks/commit-msg` hook manually, run:
+- `npm install` automatically configures `core.hooksPath` to `.githooks` via the `prepare` script in local Git checkouts. The versioned `.githooks/pre-commit` hook runs Prettier and ESLint checks, and `.githooks/commit-msg` enforces this trailer policy. To activate them manually, run:
   ```bash
   git config core.hooksPath .githooks
   ```

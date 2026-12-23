@@ -39,7 +39,8 @@ const UNSHIPPED_PYTHON_API_PATTERNS = [
 const STYLE_SDK_API_SCRIPT = "scripts/style-sdk-api.mjs";
 const STYLE_SDK_FONTS_SCRIPT = "scripts/style-sdk-fonts.mjs";
 const BASE_PATH_DECLARATION = /basePath\s*:\s*["']\/docs["']/;
-const LEGACY_LANG_REDIRECT_PATTERN = /source\s*:\s*["']\/:lang\(([^)]+)\)(?:\/docs)?(?:\/:path\*)?["']/g;
+const LEGACY_LANG_REDIRECT_PATTERN =
+  /source\s*:\s*["']\/:lang\(([^)]+)\)(?:\/docs)?(?:\/:path\*)?["']/g;
 const META_LINK_ENTRY = /^\[[^\]]*\]\(([^)]+)\)$/;
 const META_SEPARATOR_ENTRY = /^---.*---$/;
 const JS_IMPORT_SPECIFIER =
@@ -84,10 +85,7 @@ function normalizeMetaPageEntry(entry) {
 }
 
 /** Verifies every MDX page and meta file has matching required locale counterparts. */
-export function checkLocaleParity(
-  contentRoot,
-  requiredLocales = DEFAULT_REQUIRED_LOCALES,
-) {
+export function checkLocaleParity(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
   const errors = [];
   const files = walkFiles(contentRoot);
   const fileSet = new Set(files);
@@ -202,9 +200,7 @@ export function checkRuntimeIndependence(
 }
 
 function extractSimpleTypeName(pattern) {
-  const normalized = pattern.source
-    .replaceAll("\\.", ".")
-    .replaceAll("\\/", "/");
+  const normalized = pattern.source.replaceAll("\\.", ".").replaceAll("\\/", "/");
   const match = normalized.match(/([^/]+)\.html\$$/);
   return match ? match[1] : null;
 }
@@ -263,10 +259,7 @@ export function checkKnownExceptionsDocumented(
 }
 
 /** Verifies package scripts, deployment isolation, gitignore, and locale redirects. */
-export function checkRepoConfigInvariants(
-  repoRoot,
-  allLocales = ALL_LOCALES,
-) {
+export function checkRepoConfigInvariants(repoRoot, allLocales = ALL_LOCALES) {
   const errors = [];
 
   const pkgPath = join(repoRoot, "package.json");
@@ -352,7 +345,9 @@ function extractRouteSlugs(contentRoot, requiredLocales) {
   const slugs = new Set();
   for (const filePath of walkFiles(contentRoot)) {
     if (!filePath.endsWith(".mdx") || localizedPattern.test(filePath)) continue;
-    const rel = relative(contentRoot, filePath).replaceAll("\\", "/").replace(/\.mdx$/, "");
+    const rel = relative(contentRoot, filePath)
+      .replaceAll("\\", "/")
+      .replace(/\.mdx$/, "");
     slugs.add(rel === "index" ? "" : rel.replace(/\/index$/, ""));
   }
   return slugs;
@@ -404,11 +399,8 @@ export function checkContentLinks(
       }
 
       if (clean.startsWith("/docs")) {
-        const stripped = clean
-          .replace(/^\/docs(?:\/(?:en|zh|ja|ko))?\/?/, "")
-          .replace(/\/+$/, "");
-        const slug =
-          channel === "beta" ? stripped.replace(/^beta(?:\/|$)/, "") : stripped;
+        const stripped = clean.replace(/^\/docs(?:\/(?:en|zh|ja|ko))?\/?/, "").replace(/\/+$/, "");
+        const slug = channel === "beta" ? stripped.replace(/^beta(?:\/|$)/, "") : stripped;
         if (slug && !routeSlugs.has(slug)) {
           errors.push(`Broken internal docs link in ${rel}: ${href}`);
         }
@@ -525,8 +517,7 @@ export function checkContentStructureParity(
   return errors;
 }
 
-const CONCRETE_CHANNEL_VERSION_PATTERN =
-  /^\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?$/;
+const CONCRETE_CHANNEL_VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?$/;
 
 /** Verifies docs-channels.json pins active Stable and Beta versions and retired versions. */
 export function checkChannelManifest(repoRoot) {
@@ -554,12 +545,18 @@ export function checkChannelManifest(repoRoot) {
   if (!stable?.version || !stable?.contentDir) {
     errors.push("docs-channels.json must define channels.stable with version and contentDir");
   } else if (!CONCRETE_CHANNEL_VERSION_PATTERN.test(stable.version)) {
-    errors.push(`docs-channels.json stable version must be a concrete release version: ${stable.version}`);
+    errors.push(
+      `docs-channels.json stable version must be a concrete release version: ${stable.version}`,
+    );
   }
   if (!beta?.version || !beta?.contentDir || beta?.noindex !== true) {
-    errors.push("docs-channels.json must define channels.beta with version, contentDir, and noindex: true");
+    errors.push(
+      "docs-channels.json must define channels.beta with version, contentDir, and noindex: true",
+    );
   } else if (!CONCRETE_CHANNEL_VERSION_PATTERN.test(beta.version)) {
-    errors.push(`docs-channels.json beta version must be a concrete release version: ${beta.version}`);
+    errors.push(
+      `docs-channels.json beta version must be a concrete release version: ${beta.version}`,
+    );
   }
 
   return errors;
@@ -582,7 +579,9 @@ export function checkChannelContentGuards(repoRoot, manifestOverride = null) {
   for (const [channelId, channelConfig] of Object.entries(manifest.channels ?? {})) {
     const contentRoot = join(repoRoot, channelConfig.contentDir);
     if (!existsSync(contentRoot)) {
-      errors.push(`Missing content directory for channel "${channelId}": ${channelConfig.contentDir}`);
+      errors.push(
+        `Missing content directory for channel "${channelId}": ${channelConfig.contentDir}`,
+      );
       continue;
     }
 
@@ -602,7 +601,11 @@ export function checkChannelContentGuards(repoRoot, manifestOverride = null) {
           errors.push(`Retired version "${version}" found in ${channelId} doc ${rel}`);
         }
         for (const prefix of disallowedPrefixes) {
-          if (version === prefix || version.startsWith(`${prefix}-`) || version.startsWith(`${prefix}.`)) {
+          if (
+            version === prefix ||
+            version.startsWith(`${prefix}-`) ||
+            version.startsWith(`${prefix}.`)
+          ) {
             errors.push(`Disallowed version "${version}" for ${channelId} channel in ${rel}`);
           }
         }
@@ -612,9 +615,7 @@ export function checkChannelContentGuards(repoRoot, manifestOverride = null) {
         for (const pattern of UNSHIPPED_PYTHON_API_PATTERNS) {
           const match = raw.match(pattern);
           if (match) {
-            errors.push(
-              `Unshipped Python term "${match[0].trim()}" found in stable doc ${rel}`,
-            );
+            errors.push(`Unshipped Python term "${match[0].trim()}" found in stable doc ${rel}`);
             break;
           }
         }
@@ -751,7 +752,11 @@ export function checkInstallerContractDocs(
       errors.push(`Missing disabled plugins file "${manifest.disabledPluginsFile}" in ${rel}`);
     }
 
-    if (!raw.includes("POSIX") || !raw.includes("NTFS") || !raw.includes("BUILTIN\\Administrators")) {
+    if (
+      !raw.includes("POSIX") ||
+      !raw.includes("NTFS") ||
+      !raw.includes("BUILTIN\\Administrators")
+    ) {
       errors.push(`Missing private storage POSIX/NTFS/BUILTIN\\Administrators rules in ${rel}`);
     }
 

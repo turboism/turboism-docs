@@ -44,24 +44,24 @@ Turboism 소스 체크아웃에서 wheel을 직접 로컬 빌드하려면 다음
 
 `<turboism.home>/plugins/<plugin-dir>/` 아래에 플러그인 디렉터리를 두고 루트에 일반 파일 `plugin.json`을 배치하세요. 매니페스트는 최대 64 KiB의 UTF-8 JSON이어야 하며 `schemaVersion` `2`를 사용하고 아래 필드만 포함해야 합니다. 파서는 알 수 없는 필드를 거부합니다.
 
-| 필드 | 필수 | 규칙 |
-| --- | --- | --- |
-| `schemaVersion` | 예 | 정수 `2`. |
-| `id` | 예 | 안정적인 점 표기 역도메인 플러그인 식별자, 1–128자. |
-| `name` | 예 | 표시 이름, 1–256자. |
-| `version` | 예 | 버전 문자열, 1–128자. 디렉터리 릴리스에는 엄격한 `MAJOR.MINOR.PATCH`를 사용합니다. |
-| `language` | 예 | `"py"`(파서는 `"python"`도 허용). |
-| `entry` | 예 | 상대 `.py` 경로, 선택적으로 `:Symbol` 접미사. |
-| `description` | 아니요 | 짧은 설명, 최대 2048자. |
-| `turboismApi` | 아니요 | 버전 범위, 기본값 `[0.70.0,1.0.0)`. Python 런타임에는 하한을 `0.70.17` 이상으로 설정합니다. |
-| `authors` | 아니요 | 문자열 또는 `{ "name", "email" }` 객체. |
-| `license` | 아니요 | 라이선스 텍스트 또는 식별자, 기본값 `Unspecified`. |
-| `website` | 아니요 | 프로젝트 URL, 최대 1024자. |
-| `permissions` | 아니요 | 최대 64개의 표준 권한 ID 또는 `{ "id", "scope", "reason" }` 객체. 문자열 항목은 기본적으로 `application` 범위와 일반 사유를 사용합니다. |
-| `dependencies` | 아니요 | `{ "id", "versionRange", "optional" }` 객체. `versionRange` 기본값 `[0.0.0,)`, `optional` 기본값 `false`. |
-| `hotReload` | 아니요 | 불리언, 기본값 `false`. |
-| `environment` | 아니요 | `{ "requiresCubism", "ui" }`, 기본값 `{ "requiresCubism": true, "ui": "swing" }`. |
-| `python` | 아니요 | `{ "requiresPython", "vendorDir" }`. `requiresPython`은 선택적 PEP 440 지정자(예: `">=3.10"`). `vendorDir`은 플러그인 루트 내부의 상대 디렉터리(`python` 지정 시 기본값 `"vendor"`)이며 심볼릭 링크·재분석 지점·절대 경로·`..` 탐색이 없는 실제 디렉터리여야 합니다. |
+| 필드            | 필수   | 규칙                                                                                                                                                                                                                                                                 |
+| --------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schemaVersion` | 예     | 정수 `2`.                                                                                                                                                                                                                                                            |
+| `id`            | 예     | 안정적인 점 표기 역도메인 플러그인 식별자, 1–128자.                                                                                                                                                                                                                  |
+| `name`          | 예     | 표시 이름, 1–256자.                                                                                                                                                                                                                                                  |
+| `version`       | 예     | 버전 문자열, 1–128자. 디렉터리 릴리스에는 엄격한 `MAJOR.MINOR.PATCH`를 사용합니다.                                                                                                                                                                                   |
+| `language`      | 예     | `"py"`(파서는 `"python"`도 허용).                                                                                                                                                                                                                                    |
+| `entry`         | 예     | 상대 `.py` 경로, 선택적으로 `:Symbol` 접미사.                                                                                                                                                                                                                        |
+| `description`   | 아니요 | 짧은 설명, 최대 2048자.                                                                                                                                                                                                                                              |
+| `turboismApi`   | 아니요 | 버전 범위, 기본값 `[0.70.0,1.0.0)`. Python 런타임에는 하한을 `0.70.17` 이상으로 설정합니다.                                                                                                                                                                          |
+| `authors`       | 아니요 | 문자열 또는 `{ "name", "email" }` 객체.                                                                                                                                                                                                                              |
+| `license`       | 아니요 | 라이선스 텍스트 또는 식별자, 기본값 `Unspecified`.                                                                                                                                                                                                                   |
+| `website`       | 아니요 | 프로젝트 URL, 최대 1024자.                                                                                                                                                                                                                                           |
+| `permissions`   | 아니요 | 최대 64개의 표준 권한 ID 또는 `{ "id", "scope", "reason" }` 객체. 문자열 항목은 기본적으로 `application` 범위와 일반 사유를 사용합니다.                                                                                                                              |
+| `dependencies`  | 아니요 | `{ "id", "versionRange", "optional" }` 객체. `versionRange` 기본값 `[0.0.0,)`, `optional` 기본값 `false`.                                                                                                                                                            |
+| `hotReload`     | 아니요 | 불리언, 기본값 `false`.                                                                                                                                                                                                                                              |
+| `environment`   | 아니요 | `{ "requiresCubism", "ui" }`, 기본값 `{ "requiresCubism": true, "ui": "swing" }`.                                                                                                                                                                                    |
+| `python`        | 아니요 | `{ "requiresPython", "vendorDir" }`. `requiresPython`은 선택적 PEP 440 지정자(예: `">=3.10"`). `vendorDir`은 플러그인 루트 내부의 상대 디렉터리(`python` 지정 시 기본값 `"vendor"`)이며 심볼릭 링크·재분석 지점·절대 경로·`..` 탐색이 없는 실제 디렉터리여야 합니다. |
 
 ```json title="plugin.json"
 {
@@ -211,16 +211,16 @@ scripts/
 
 `script.json`은 최대 64 KiB의 UTF-8 JSON이어야 하며 `schemaVersion` `2`를 포함해야 합니다. 알 수 없는 필드는 거부됩니다.
 
-| 필드 | 필수 | 형식 및 규칙 |
-| --- | --- | --- |
-| `schemaVersion` | 예 | 정수 `2`. |
-| `id` | 예 | 안정적인 스크립트 ID, 1–128자. |
-| `name` | 예 | 표시 이름, 1–256자. |
-| `version` | 예 | 버전 문자열, 1–128자. |
-| `language` | 예 | `"py"`. |
-| `entry` | 예 | 상대 `.py` 경로. 소스 크기는 최대 384 KiB. |
-| `permissions` | 아니요 | 스크립트에 부여 가능한 하위 집합의 표준 권한 ID, 최대 64개. |
-| `sourceSha256` | 아니요 | 이전 호환 필드. 런타임은 요구하거나 사용하지 않습니다. |
+| 필드            | 필수   | 형식 및 규칙                                                |
+| --------------- | ------ | ----------------------------------------------------------- |
+| `schemaVersion` | 예     | 정수 `2`.                                                   |
+| `id`            | 예     | 안정적인 스크립트 ID, 1–128자.                              |
+| `name`          | 예     | 표시 이름, 1–256자.                                         |
+| `version`       | 예     | 버전 문자열, 1–128자.                                       |
+| `language`      | 예     | `"py"`.                                                     |
+| `entry`         | 예     | 상대 `.py` 경로. 소스 크기는 최대 384 KiB.                  |
+| `permissions`   | 아니요 | 스크립트에 부여 가능한 하위 집합의 표준 권한 ID, 최대 64개. |
+| `sourceSha256`  | 아니요 | 이전 호환 필드. 런타임은 요구하거나 사용하지 않습니다.      |
 
 런타임은 최대 256개의 스크립트를 허용하고 최대 4096개의 디렉터리 항목을 검사합니다. 스크립트 디렉터리와 진입 파일은 심볼릭 링크를 통과할 수 없습니다. 검색만으로 스크립트가 실행되지 않습니다.
 

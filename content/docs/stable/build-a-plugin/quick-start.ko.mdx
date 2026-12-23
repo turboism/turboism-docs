@@ -5,7 +5,6 @@ description: 공개 SDK를 사용하여 최소한의 Java 17 Turboism 플러그�
 
 Turboism은 공식 독립 프로젝트 템플릿과 스캐폴딩 도구를 제공합니다. 템플릿에서 독립 저장소를 생성하고 자동 설정 스크립트를 실행하여 일치하는 SDK 및 어노테이션 프로세서를 내려받아 개발할 수 있습니다. 편집기 설정과 로컬 개발 절차는 [로컬 개발 및 코드 완성](./local-development)을 참고하세요.
 
-
 설정 스크립트는 기본적으로 stable 채널을 해석합니다. Stable 0.70.16에서는 `turboism-sdk-0.70.16.jar`와 `turboism-event-processor-0.70.16.jar`를 다운로드합니다. `gradle.properties`(`turboismSdkVersion`)와 다운로드한 파일명에서 컴파일에 사용하는 SDK 버전을 확인하세요. `--channel beta` 또는 `--version <version>`은 의도적으로 다른 릴리스를 대상으로 할 때만 사용하세요.
 
 ## 1. 공식 독립 템플릿 사용 (권장)
@@ -144,13 +143,9 @@ public final class MyPlugin implements TurboismPlugin {
   "description": "Minimal Turboism plugin lifecycle example.",
   "category": "workflow",
   "tags": ["example"],
-  "entrypoints": [
-    "com.example.myplugin.MyPlugin"
-  ],
+  "entrypoints": ["com.example.myplugin.MyPlugin"],
   "turboismApi": "[0.67.0,)",
-  "authors": [
-    { "name": "Example Author" }
-  ],
+  "authors": [{ "name": "Example Author" }],
   "license": "MIT",
   "website": "https://example.org/my-plugin",
   "resources": [],
@@ -160,8 +155,16 @@ public final class MyPlugin implements TurboismPlugin {
   },
   "dependencies": [],
   "permissions": [
-    { "id": "turboism.event.subscribe", "scope": "application", "reason": "Subscribe to parameter observations." },
-    { "id": "turboism.cubism.model.observe", "scope": "application", "reason": "Observe parameter value changes." }
+    {
+      "id": "turboism.event.subscribe",
+      "scope": "application",
+      "reason": "Subscribe to parameter observations."
+    },
+    {
+      "id": "turboism.cubism.model.observe",
+      "scope": "application",
+      "reason": "Observe parameter value changes."
+    }
   ],
   "capabilities": [],
   "lifecycle": {

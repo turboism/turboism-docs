@@ -173,16 +173,16 @@ class ParameterPeekPluginTest {
 
 以用户的视角审查 `plugin.json`：
 
-| 字段 | 检查 |
-| --- | --- |
-| `id` | 反向域名、唯一且已定稿。之后更改它会创建另一个插件。 |
-| `version` | 每次分发的发布都要提高它，并与 `build.gradle.kts` 中的 `version` 保持一致，使文件名匹配。 |
-| `turboismApi` | 最小值应是提供你所用全部 SDK 成员的最早框架 API。推荐使用无界形式 `[min,)`；当必须拒绝特定 API 线时，`[min,max)` 仍然有效。针对较新的 SDK 编译，并不会让它的新增内容在较旧的 Runtime 上可用。 |
-| `description`、`authors`、`license`、`website` | 真实、最新，且不是模板的占位值。 |
-| `permissions` | 每一个都被用到，并且有审查者能接受的 `reason`。移除试验期间添加的多余权限。 |
-| `category`、`tags` | 有合适的就用经审查的分类；tags 为小写 kebab-case，最多 12 个。 |
-| `environment.requiresCubism` | 需要运行中的 Editor 就填 `true`，如本例。 |
-| `lifecycle.hotReload` | 仅当满足[插件 Manifest 与打包](/docs/beta/build-a-plugin/manifest#lifecycle-与热重载)中的条件时才填 `true`。 |
+| 字段                                           | 检查                                                                                                                                                                                          |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                                           | 反向域名、唯一且已定稿。之后更改它会创建另一个插件。                                                                                                                                          |
+| `version`                                      | 每次分发的发布都要提高它，并与 `build.gradle.kts` 中的 `version` 保持一致，使文件名匹配。                                                                                                     |
+| `turboismApi`                                  | 最小值应是提供你所用全部 SDK 成员的最早框架 API。推荐使用无界形式 `[min,)`；当必须拒绝特定 API 线时，`[min,max)` 仍然有效。针对较新的 SDK 编译，并不会让它的新增内容在较旧的 Runtime 上可用。 |
+| `description`、`authors`、`license`、`website` | 真实、最新，且不是模板的占位值。                                                                                                                                                              |
+| `permissions`                                  | 每一个都被用到，并且有审查者能接受的 `reason`。移除试验期间添加的多余权限。                                                                                                                   |
+| `category`、`tags`                             | 有合适的就用经审查的分类；tags 为小写 kebab-case，最多 12 个。                                                                                                                                |
+| `environment.requiresCubism`                   | 需要运行中的 Editor 就填 `true`，如本例。                                                                                                                                                     |
+| `lifecycle.hotReload`                          | 仅当满足[插件 Manifest 与打包](/docs/beta/build-a-plugin/manifest#lifecycle-与热重载)中的条件时才填 `true`。                                                                                  |
 
 同时检查 `cubism-versions.json`（只含测试过的版本，且 `fullFeatureVersions` 是 `supportedVersions` 的子集），并确认 `i18n.locales` 中列出的每个 locale 都有对应的目录文件。
 
