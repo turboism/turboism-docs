@@ -21,3 +21,15 @@ Run these checks locally before pushing so agent runs match `.github/workflows/c
   ```bash
   npm run build
   ```
+
+## Documentation Channels
+
+`content/docs/stable/` is the base tree and is served as-is. `content/docs/beta/` holds only the
+pages where the Beta line differs from that base, plus `content/docs/channel-deletions.json` for
+pages Beta removes. `npm run prepare:content` materializes the Beta tree into the gitignored
+`content/docs/.channels/beta/`, which is what Fumadocs builds and what `docs-channels.json`
+advertises as the Beta `contentDir`.
+
+Edit the base when a sentence is true for every channel; edit the Beta overlay only where the Beta
+runtime genuinely differs. A Beta overlay file that is byte-identical to the base fails
+`tests/docs-invariants.test.mjs`, so shared prose can never drift into two copies.
