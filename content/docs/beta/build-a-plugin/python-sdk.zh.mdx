@@ -22,13 +22,23 @@ Turboism 按以下顺序解析 CPython 3.10+ 解释器（`PythonHostConfiguratio
 
 生成的 `turboism` 包提供基于 Java SDK 的 Pythonic snake_case 包装、完整的 `.pyi` 类型提示、逐调用权限校验、延迟提交事务和共享内存数值视图。运行时已为插件与脚本工作进程内嵌该包。你可以在[托管的 Python SDK API 参考](/docs/python-sdk/index.html)中浏览生成的模块、类与签名。
 
-如需检查生成的包或配置外部编辑器，请在 Turboism 源码检出中运行生成器：
+每个 Turboism GitHub Release 都会发布独立的纯 Python wheel（`turboism_sdk-<pep440_version>-py3-none-any.whl` 及其 `.sha256` 校验文件），无需克隆 Turboism 源码仓库即可配置 IDE 代码补全。可以从 [`turboism/Turboism`](https://github.com/turboism/Turboism/tree/main/templates/python-plugin-template) 中 `templates/python-plugin-template/` 下的官方起步模板开始：
+
+```bash
+# Linux / macOS：创建 .venv、下载并校验独立 wheel 并安装
+./scripts/setup.sh --channel beta
+
+# Windows（PowerShell）
+.\scripts\setup.ps1 -Channel beta
+```
+
+如需从 Turboism 源码检出本地构建该 wheel，运行：
 
 ```bash
 ./gradlew :runtime:generatePythonSdkBindings
 ```
 
-生成的 PEP 621 分发布局位于 `build/python-sdk-dist/`，源码与存根位于 `src/turboism/`。该包支持 Python 3.10+，没有必需的第三方依赖；可选 `scientific` extra 启用零拷贝 NumPy 共享内存视图。编辑器代码补全与本地运行环境设置请参见[本地开发与代码补全](./local-development)。
+生成器会把 PEP 621 源码分发布局写入 `build/python-sdk-dist/`（存根位于 `src/turboism/`），并把纯 Python wheel 写入 `build/python-sdk-dist/dist/turboism_sdk-<pep440_version>-py3-none-any.whl`。该包支持 Python 3.10+，没有必需的第三方依赖；可选 `scientific` extra 启用零拷贝 NumPy 共享内存视图。编辑器代码补全与本地运行环境设置请参见[本地开发与代码补全](./local-development)。
 
 ## 全生命周期 Python 插件
 
@@ -51,6 +61,7 @@ Turboism 按以下顺序解析 CPython 3.10+ 解释器（`PythonHostConfiguratio
 | `dependencies` | 否 | `{ "id", "versionRange", "optional" }` 对象数组。`versionRange` 默认 `[0.0.0,)`，`optional` 默认 `false`。 |
 | `hotReload` | 否 | 布尔值，默认 `false`。 |
 | `environment` | 否 | `{ "requiresCubism", "ui" }`，默认 `{ "requiresCubism": true, "ui": "swing" }`。 |
+| `python` | 否 | `{ "requiresPython", "vendorDir" }`。`requiresPython` 为可选 PEP 440 版本要求（如 `">=3.10"`）；`vendorDir` 为插件根目录内的相对目录（存在 `python` 字段时默认为 `"vendor"`），必须是真实目录，禁止符号链接、重解析点、绝对路径或 `..` 遍历。 |
 
 ```json title="plugin.json"
 {
@@ -121,20 +132,45 @@ class AngleToolsPlugin:
 
 Python 回调在 Swing 事件调度线程之外运行。保持回调简短，使用 SDK 的 UI 与任务服务处理界面和耗时工作，并在 `disable()` 中或通过 `ctx.disposable_scope()` 关闭每个注册项。仅当重复执行 `init`/`enable`/`disable`/`shutdown` 循环都能释放全部注册项时，才设置 `hotReload: true`。运行时会记录未处理回调异常。
 
+## Vendor 依赖与工作进程隔离
+
+Turboism 在安装或加载 Python 插件时绝不调用 `pip` 或访问网络。如需随插件分发第三方包，请在构建阶段将其打包进受限的 `vendor/` 目录，并在 `plugin.json` 中声明 `"python": { "vendorDir": "vendor" }`：
+
+```json title="plugin.json (节选)"
+{
+  "python": {
+    "requiresPython": ">=3.10",
+    "vendorDir": "vendor"
+  }
+}
+```
+
+使用起步模板的 `scripts/build.py`（会根据 `requirements.txt` 执行 `pip install --target vendor` 并打包 ZIP，同时排除 `.git`、`.venv` 与 `__pycache__`）：
+
+```bash
+.venv/bin/python scripts/build.py
+```
+
+运行时，声明了 `python.vendorDir` 的插件会自动在**独立的配套 CPython worker 进程**中启动，其 `PYTHONPATH` 设置为 `<runtime-sdk><sep><plugin-vendorDir>`，从而使两个插件可以携带冲突版本的同名依赖而不互相干扰。无依赖插件（未声明 `python.vendorDir`）继续共享默认配套 worker 以降低启动开销。共享 worker 与独立 worker 均复用经过认证的 `TURBOISM_PYTHON_AUTH_TOKEN` IPC 握手，且内嵌 `turboism` SDK 始终在 `sys.path` 中优先。
+
 ## 打包并安装 Python 插件
 
-构建包含 `plugin.json`、入口文件、辅助模块和可选 README 文件的 ZIP 归档。将 `plugin.json` 放在 ZIP 根目录或单一顶层文件夹中；安装器会解开一层顶层文件夹。
+构建包含 `plugin.json`、入口文件、辅助模块、可选 `vendor/` 目录和可选 README 文件的 ZIP 归档。将 `plugin.json` 放在 ZIP 根目录或单一顶层文件夹中；安装器会解开一层顶层文件夹。
 
 ```text
 angle-tools/
 ├── plugin.json
 ├── main.py
 ├── helpers.py
+├── vendor/          # 可选，声明 python.vendorDir 时使用
 └── README.md
 ```
 
 ```bash
-# Linux or macOS
+# 推荐：起步模板打包脚本（处理 requirements.txt vendor 与 ZIP 校验）
+.venv/bin/python scripts/build.py
+
+# 或在 Linux / macOS 上手动打包
 zip -r angle-tools.zip angle-tools
 ```
 
@@ -143,7 +179,7 @@ zip -r angle-tools.zip angle-tools
 Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
 ```
 
-- ZIP 大小不得超过 16 MiB，解压后总大小不得超过 64 MiB，条目数不得超过 512。
+- ZIP 大小不得超过 32 MiB，解压后总大小不得超过 128 MiB，条目数不得超过 2,048。
 - 仅使用 UTF-8 安全的相对路径。安装器会拒绝绝对路径、盘符冒号、目录穿越片段和链接；也会拒绝根目录或单一顶层文件夹中没有 `plugin.json` 的 ZIP。
 - 排除 `.git`、`.venv`、`__pycache__`、编辑器状态和构建缓存。
 - ZIP 安装器在安装前校验 `language`、`plugin.json`、其权限 ID、`turboismApi` 和入口文件。它会替换相同 ID 的已有插件，并拒绝保留的 `dev.turboism.core` ID。

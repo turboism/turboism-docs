@@ -9,7 +9,36 @@ import { SiteFooter } from "@/components/site-footer";
 import { AnnouncementBanner } from "@/components/announcement-banner";
 import { languages, isLanguage } from "@/lib/i18n";
 import { providerOptions } from "@/lib/layout.shared";
-export const metadata: Metadata = { metadataBase: new URL("https://turboism.dev"), title: { default: "Turboism Docs", template: "%s · Turboism Docs" }, description: "The authoritative product and developer documentation for Turboism." };
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_ROBOTS,
+  DOCS_BASE_URL,
+  SITE_KEYWORDS,
+  SITE_NAME,
+  SITE_ORIGIN,
+  TITLE_TEMPLATE,
+} from "@/lib/seo";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_ORIGIN),
+  applicationName: SITE_NAME,
+  title: { default: SITE_NAME, template: TITLE_TEMPLATE },
+  description: DEFAULT_DESCRIPTION,
+  keywords: [...SITE_KEYWORDS],
+  robots: DEFAULT_ROBOTS,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description: DEFAULT_DESCRIPTION,
+    url: DOCS_BASE_URL,
+  },
+  twitter: {
+    card: "summary",
+    title: SITE_NAME,
+    description: DEFAULT_DESCRIPTION,
+  },
+};
 export function generateStaticParams() { return languages.map((lang) => ({ lang })); }
 export default async function LanguageLayout({ children, params }: Readonly<{ children: React.ReactNode; params: Promise<{ lang: string }>; }>) {
  const { lang } = await params; if (!isLanguage(lang)) notFound();

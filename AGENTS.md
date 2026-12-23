@@ -6,12 +6,16 @@
 - Product documentation belongs here; third-party plugin manuals belong with their authors.
 - Before changing Next.js routing or APIs, read the matching document in `node_modules/next/dist/docs/`.
 - When starting a local preview server, expose it via a public tunnel and share that URL.
-- The owner authorizes standing automated SDK Javadoc publication for each newly published Stable release (`sdk-publication.json`). Never weaken SDK review, approval, or exception guards for visual updates.
+- The owner authorizes standing automated Java SDK Javadoc publication for each newly published Stable release and Python SDK documentation publication for the latest published non-nightly Beta or Stable release (`sdk-publication.json`). Never weaken SDK review, approval, or exception guards for visual updates.
 
 ## Local Verification
 
 Run these checks locally before pushing so agent runs match `.github/workflows/ci.yml`:
 
+- Workflow pinning audit (checks `.github/workflows/` for `*-latest` runners, non-SHA tags, and blocked Node 20 action SHAs):
+  ```bash
+  python3 scripts/check-workflows.py
+  ```
 - Brand tests, docs tests, lint, and typecheck (`release:check` includes `test:brand`):
   ```bash
   npm run test:brand
@@ -21,3 +25,25 @@ Run these checks locally before pushing so agent runs match `.github/workflows/c
   ```bash
   npm run build
   ```
+
+## Documentation Channels
+
+`content/docs/stable/` is the base tree and is served as-is. `content/docs/beta/` holds only the
+pages where the Beta line differs from that base, plus `content/docs/channel-deletions.json` for
+pages Beta removes. `npm run prepare:content` materializes the Beta tree into the gitignored
+`content/docs/.channels/beta/`, which is what Fumadocs builds and what `docs-channels.json`
+advertises as the Beta `contentDir`.
+
+Edit the base when a sentence is true for every channel; edit the Beta overlay only where the Beta
+runtime genuinely differs. A Beta overlay file that is byte-identical to the base fails
+`tests/docs-invariants.test.mjs`, so shared prose can never drift into two copies.
+
+## Commit Attribution and Git Hooks
+
+- Do not add AI coding agent `Co-authored-by` trailers (such as Claude, Copilot, Codex, Cursor, Devin, DeepSeek, Gemini, Aider, GLM, OpenHands, or Sisyphus) to commit messages.
+- Human `Co-authored-by` trailers and accepted workspace bots (`google-labs-stitch[bot]`, `github-actions[bot]`, `turboism-plugin-directory[bot]`, `turboism[bot]`, and `turboism-agent`) remain permitted.
+- `npm install` automatically configures `core.hooksPath` to `.githooks` via the `prepare` script in local Git checkouts. To activate the versioned `.githooks/commit-msg` hook manually, run:
+  ```bash
+  git config core.hooksPath .githooks
+  ```
+- Note: setting `core.hooksPath` overrides `.git/hooks/`.

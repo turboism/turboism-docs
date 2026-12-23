@@ -6,7 +6,7 @@ export const stableDocs = defineDocs({
 });
 
 export const betaDocs = defineDocs({
-  dir: "content/docs/beta",
+  dir: "content/docs/.channels/beta",
 });
 
 export default defineConfig({

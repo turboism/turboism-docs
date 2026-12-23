@@ -32,26 +32,28 @@ Windows では、最初のコマンドに `.\scripts\setup.ps1 -Channel stable` 
 
 ## Python プラグイン: コード補完
 
-Python プラグインには Turboism 0.70.17 Beta 以降と Python 3.10+ インタープリターが必要です。Runtime は実行用に生成済み `turboism` パッケージを内蔵していますが、外部エディターは分析パス上に生成パッケージと `.pyi` スタブが必要です。
+Python プラグインには Turboism 0.70.17 Beta 以降と Python 3.10+ インタープリターが必要です。Runtime は実行用に生成済み `turboism` パッケージを内蔵しており、各 GitHub Release でもスタンドアロンの pure-Python wheel（`turboism_sdk-<pep440_version>-py3-none-any.whl` と `.sha256` チェックサム）を公開しているため、Turboism のソースリポジトリをクローンせずにエディター補完を構成できます。
 
-- Turboism のソースチェックアウトで Python SDK 配布レイアウトを生成します。生成器は `turboism` パッケージ、`.pyi` スタブ、`py.typed` マーカーを `build/python-sdk-dist/` に書き出します。
-- プラグインプロジェクト用の virtual environment を作成し、生成した配布物をローカルパスからインストールします。editable install にすると、パッケージとスタブがエディターに公開され、import が生成ファイルを指します。
-- VS Code（Python/Pylance）、PyCharm、または別の Python language server で、その virtual environment をエディターのインタープリターに選択します。`py.typed` マーカーと隣接する `.pyi` ファイルにより、`turboism`、`turboism.cubism`、record、enum、例外の補完が利用できます。
-- エディターがインストール済み環境ではなく明示的な分析パスを使う場合は、`build/python-sdk-dist/src` を追加パスに指定します。
-- 同じ環境でローカルプラグインを実行するには、`-Dturboism.python.executable=<path>` または `TURBOISM_PYTHON_EXECUTABLE` で Turboism にその virtual environment の Python を指定します。Windows では実行ファイルは `.venv\Scripts\python.exe`、Linux と macOS では `.venv/bin/python` です。コードが `numpy` などの任意依存を import する場合は、プラグインを実行するインタープリターへインストールします。
-- ツリー内の Python プラグインまたはスクリプトは、`<turboism.home>/plugins/<plugin-dir>/` または `<turboism.home>/scripts/<script-dir>/` に置きます。Python ソースファイルに Gradle sync は不要です。エディターをプラグインフォルダーと virtual environment に向けます。
+- 公式の Python プラグインスターターテンプレート（[`turboism/Turboism`](https://github.com/turboism/Turboism/tree/main/templates/python-plugin-template) の `templates/python-plugin-template/`）をコピーし、`./scripts/setup.sh --channel beta`（Windows PowerShell では `.\scripts\setup.ps1 -Channel beta`）を実行します。セットアップスクリプトは `.venv` を作成し、GitHub Releases から対応する `turboism_sdk` wheel をダウンロードして SHA-256 を検証したうえで `.venv` にインストールします。
+- VS Code（Python/Pylance）、PyCharm、または別の Python language server で、`.venv/bin/python`（Linux/macOS）または `.venv\Scripts\python.exe`（Windows）をエディターのインタープリターに選択します。`py.typed` マーカーと隣接する `.pyi` スタブにより、`turboism`、`turboism.cubism`、record、enum、例外の補完が利用できます。
+- Turboism のソースチェックアウトでローカルの SDK 変更に対して開発する場合は、`./gradlew :runtime:generatePythonSdkBindings`（`build/python-sdk-dist/` と `build/python-sdk-dist/dist/turboism_sdk-<pep440_version>-py3-none-any.whl` を生成）を実行し、`./scripts/setup.sh --wheel /path/to/turboism_sdk-*.whl` または `python -m pip install -e /path/to/Turboism/build/python-sdk-dist` で `.venv` にインストールします。
+- プラグインがサードパーティ製 Python パッケージを必要とする場合は、`requirements.txt` に記載し、ビルド時に `python scripts/build.py` で `vendor/` へ同梱したうえで、`plugin.json` に `"python": { "vendorDir": "vendor" }` を設定します。`vendorDir` を宣言したプラグインは他のプラグインから隔離された専用のコンパニオン CPython worker で実行され、Cubism 内でのプラグインインストールは 100% オフラインのまま保たれます。
+- カスタムインタープリターでローカルプラグインを実行するには、`-Dturboism.python.executable=<path>` または `TURBOISM_PYTHON_EXECUTABLE` で指定します。
+- ツリー内の Python プラグインまたはスクリプトは、`<turboism.home>/plugins/<plugin-dir>/` または `<turboism.home>/scripts/<script-dir>/` に置きます。Python ソースファイルに Gradle sync は不要です。エディターをプラグインフォルダーと `.venv` に向けます。
 
 ```bash
-# From a Turboism source checkout
-./gradlew :runtime:generatePythonSdkBindings
+# 推奨: リリース済みのスタンドアロン wheel を .venv に取得
+./scripts/setup.sh --channel beta
 
-# From your Python plugin project
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e /path/to/Turboism/build/python-sdk-dist
+# 任意: Turboism ソースチェックアウトからローカル wheel をビルドしてインストール
+./gradlew :runtime:generatePythonSdkBindings
+./scripts/setup.sh --wheel /path/to/Turboism/build/python-sdk-dist/dist/turboism_sdk-*.whl
+
+# プラグインをパッケージ化（requirements.txt があれば vendor/ に同梱）
+.venv/bin/python scripts/build.py
 ```
 
-Windows PowerShell では `.\.venv\Scripts\Activate.ps1` で環境を有効にします。
+Windows PowerShell では `.\scripts\setup.ps1 -Channel beta` と `.\.venv\Scripts\python.exe scripts\build.py` を実行します。
 
 ## Java プラグイン: ビルド、インストール、デバッグ
 

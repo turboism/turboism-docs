@@ -1,8 +1,13 @@
 import type { MetadataRoute } from "next";
+import { DOCS_BASE_PATH, ROBOTS_DISALLOW_PATHS, SITEMAP_URL } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/docs/" },
-    sitemap: "https://turboism.dev/docs/sitemap.xml",
+    rules: {
+      userAgent: "*",
+      allow: `${DOCS_BASE_PATH}/`,
+      disallow: [...ROBOTS_DISALLOW_PATHS],
+    },
+    sitemap: SITEMAP_URL,
   };
 }

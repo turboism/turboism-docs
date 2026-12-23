@@ -5,6 +5,7 @@ export type DocChannel = "stable" | "beta";
 export declare const CHANNEL_STABLE: "stable";
 export declare const CHANNEL_BETA: "beta";
 export declare const DOC_CHANNELS: readonly [typeof CHANNEL_STABLE, typeof CHANNEL_BETA];
+export declare const DOC_LANGUAGES: readonly Language[];
 
 export function stripDocsBasePath(pathname: string): string;
 export function getChannelFromSlug(slug: string[] | undefined): DocChannel;
