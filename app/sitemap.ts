@@ -1,20 +1,47 @@
 import type { MetadataRoute } from "next";
 import { stableSource } from "@/lib/source";
 import { languages } from "@/lib/i18n";
-
-const DOCS_ORIGIN = "https://turboism.dev/docs";
-const SDK_INDEX_URL = "https://turboism.dev/sdk/index.html";
+import {
+  DOCS_BASE_URL,
+  SDK_INDEX_URL,
+  buildSitemapLocaleAlternates,
+} from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const urls = new Set<string>();
+  const entries = new Map<string, MetadataRoute.Sitemap[number]>();
+  const lastModified = new Date();
+  const homeAlternates = buildSitemapLocaleAlternates();
+
   for (const lang of languages) {
-    urls.add(`${DOCS_ORIGIN}/${lang}`);
+    const homeUrl = `${DOCS_BASE_URL}/${lang}`;
+    entries.set(homeUrl, {
+      url: homeUrl,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: lang === "en" ? 1.0 : 0.9,
+      alternates: { languages: homeAlternates },
+    });
+
     for (const page of stableSource.getPages(lang)) {
-      urls.add(`${DOCS_ORIGIN}${page.url}`);
+      const pageUrl = `${DOCS_BASE_URL}${page.url}`;
+      if (!entries.has(pageUrl)) {
+        entries.set(pageUrl, {
+          url: pageUrl,
+          lastModified,
+          changeFrequency: "weekly",
+          priority: lang === "en" ? 0.8 : 0.7,
+          alternates: { languages: buildSitemapLocaleAlternates(page.slugs) },
+        });
+      }
     }
   }
-  urls.add(SDK_INDEX_URL);
 
-  const lastModified = new Date();
-  return [...urls].map((url) => ({ url, lastModified }));
+  entries.set(SDK_INDEX_URL, {
+    url: SDK_INDEX_URL,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  });
+
+  return [...entries.values()];
 }
