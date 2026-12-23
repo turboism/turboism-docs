@@ -417,6 +417,8 @@ test("toggling open preserves Actions/toolbar identity and runs 0 summary recomp
     children: makeHighlightedChildren("// Initialize plugin\nvoid init() {}", "java"),
   };
 
+  const copyButton = React.createElement("button", { type: "button" }, "Copy");
+
   const renderOnce = () => {
     hookIndex = 0;
     const prev = internals.H;
@@ -427,7 +429,7 @@ test("toggling open preserves Actions/toolbar identity and runs 0 summary recomp
       const codeBlockEl = providerEl.props.children;
       const toolbarEl = codeBlockEl.props.Actions({
         className: "fd-actions",
-        children: React.createElement("button", { type: "button" }, "Copy"),
+        children: copyButton,
       });
       return { contextValue, codeBlockEl, toolbarEl };
     } finally {
@@ -453,10 +455,29 @@ test("toggling open preserves Actions/toolbar identity and runs 0 summary recomp
     first.codeBlockEl.props.Actions,
     "Actions prop reference must stay stable across toggles",
   );
+  assert.notEqual(
+    second.contextValue,
+    first.contextValue,
+    "Toolbar context value must be rebuilt when the open state changes",
+  );
   assert.equal(
-    second.toolbarEl.type,
-    first.toolbarEl.type,
-    "Toolbar component identity must stay stable across toggles (0 remounts)",
+    second.contextValue.onToggle,
+    first.contextValue.onToggle,
+    "onToggle must keep its identity across toggles",
+  );
+  assert.ok(
+    Object.is(second.contextValue.summary, first.contextValue.summary),
+    "Summary must be the cached summary memo result across a toggle",
+  );
+  assert.equal(
+    second.contextValue.lineCount,
+    first.contextValue.lineCount,
+    "Toolbar line count must not change when the block is toggled",
+  );
+  assert.equal(
+    second.toolbarEl.props.children,
+    copyButton,
+    "Copy button element must reach the toolbar unchanged",
   );
   assert.equal(counters.describeCodeCalls, 1, "Toggling open must not recompute summary");
   assert.equal(counters.readTextCalls, 0);
@@ -468,6 +489,28 @@ test("toggling open preserves Actions/toolbar identity and runs 0 summary recomp
   assert.equal(third.codeBlockEl.props["data-state"], "open");
   assert.equal(third.contextValue.open, true);
   assert.equal(third.codeBlockEl.props.Actions, first.codeBlockEl.props.Actions);
-  assert.equal(third.toolbarEl.type, first.toolbarEl.type);
+  assert.notEqual(
+    third.contextValue,
+    second.contextValue,
+    "Toolbar context value must be rebuilt when the open state changes",
+  );
+  assert.equal(counters.describeCodeCalls, 1);
+
+  // Re-render with no state change: every memo input is identical, so the toolbar subtree
+  // must be handed the very same context and viewport objects rather than fresh ones.
+  const unchanged = renderOnce();
+  assert.equal(unchanged.codeBlockEl.props["data-state"], "open");
+  assert.equal(
+    unchanged.contextValue,
+    third.contextValue,
+    "Toolbar context value must be reused when its deps are unchanged",
+  );
+  assert.equal(
+    unchanged.codeBlockEl.props.viewportProps,
+    third.codeBlockEl.props.viewportProps,
+    "Viewport props must be reused when the open state is unchanged",
+  );
+  assert.equal(unchanged.codeBlockEl.props.Actions, first.codeBlockEl.props.Actions);
+  assert.equal(unchanged.toolbarEl.props.children, copyButton);
   assert.equal(counters.describeCodeCalls, 1);
 });
