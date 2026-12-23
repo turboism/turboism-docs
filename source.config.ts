@@ -1,5 +1,6 @@
 import { defineConfig, defineDocs } from "fumadocs-mdx/config";
 import { parseCodeBlockAttributes } from "fumadocs-core/mdx-plugins";
+import { extractLeadingCommentSummary } from "./lib/code-summary.mjs";
 
 export const stableDocs = defineDocs({
   dir: "content/docs/stable",
@@ -45,6 +46,7 @@ export default defineConfig({
             node.properties["data-code-lines"] =
               this.source.length === 0 ? 0 : this.source.split("\n").length;
             node.properties["data-code-language"] = this.options.lang;
+            node.properties["data-code-comment"] = extractLeadingCommentSummary(this.source);
           },
         },
       ],

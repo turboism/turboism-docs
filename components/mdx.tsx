@@ -77,17 +77,20 @@ export function getMDXComponents(components?: MDXComponents, linkContext?: MdxLi
       const codeProps = props as typeof props & {
         "data-code-language"?: string;
         "data-code-lines"?: number | string;
+        "data-code-comment"?: string;
       };
       const code = props.children as ReactElement<{ className?: string }>;
       const classLanguage = code.props?.className?.match(/(?:^|\s)language-([^\s]+)/)?.[1];
       const sourceLanguage = codeProps["data-code-language"] ?? classLanguage;
       const sourceLineCount = codeProps["data-code-lines"];
+      const sourceComment = codeProps["data-code-comment"];
 
       return (
         <CollapsibleCodeBlock
           {...props}
           data-code-language={sourceLanguage}
           data-code-lines={sourceLineCount}
+          data-code-comment={sourceComment}
         >
           <CollapsiblePre>{props.children}</CollapsiblePre>
         </CollapsibleCodeBlock>
