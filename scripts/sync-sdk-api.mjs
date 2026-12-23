@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -16,6 +16,90 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const EXACT_FILE_PREFIX = "(?:^|\\/)";
 const WILDCARD_PATTERN_TOKEN = /(\.\*|\.\+|\[\^|\||\?|\*|\+|\{|\})/;
+const TRANSIENT_GRADLE_MAVEN_ERROR_PATTERN =
+  /\b(?:received status code (?:429|5\d\d)\b|status code (?:429|5\d\d)\b|http(?:\/[\d.]+)?\s+(?:429|5\d\d)\b|(?:429\s+too many requests|500\s+internal server error|502\s+bad gateway|503\s+service unavailable|504\s+gateway timeout))\b/i;
+
+export const DEFAULT_GRADLE_RETRY_OPTIONS = Object.freeze({
+  maxAttempts: 4,
+  baseDelayMs: 5000,
+  maxDelayMs: 30000,
+});
+
+/** Detects transient Maven Central HTTP 429 or 5xx failures in Gradle output. */
+export function isTransientGradleMavenError(output) {
+  return typeof output === "string" && TRANSIENT_GRADLE_MAVEN_ERROR_PATTERN.test(output);
+}
+
+/** Retries transient Maven HTTP 429/5xx Gradle failures with bounded exponential backoff. */
+export async function runGradleWithRetry(
+  runAttempt,
+  {
+    maxAttempts = DEFAULT_GRADLE_RETRY_OPTIONS.maxAttempts,
+    baseDelayMs = DEFAULT_GRADLE_RETRY_OPTIONS.baseDelayMs,
+    maxDelayMs = DEFAULT_GRADLE_RETRY_OPTIONS.maxDelayMs,
+    sleep = (ms) => new Promise((resolvePromise) => setTimeout(resolvePromise, ms)),
+    logger = console,
+  } = {},
+) {
+  if (!Number.isInteger(maxAttempts) || maxAttempts < 1) {
+    throw new Error("maxAttempts must be a positive integer.");
+  }
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const { status, signal, output } = await runAttempt(attempt);
+    if (status === 0) {
+      return;
+    }
+    const exitDetail = signal ? `signal ${signal}` : `exit code ${status}`;
+    if (!isTransientGradleMavenError(output)) {
+      throw new Error(`Gradle :sdk:javadoc failed (${exitDetail}).`);
+    }
+    if (attempt === maxAttempts) {
+      throw new Error(
+        `Gradle :sdk:javadoc failed after ${maxAttempts} attempts due to transient Maven HTTP 429/5xx errors (${exitDetail}).`,
+      );
+    }
+    const delayMs = Math.min(baseDelayMs * 2 ** (attempt - 1), maxDelayMs);
+    logger.warn(
+      `Transient Maven HTTP 429/5xx error during Gradle :sdk:javadoc (attempt ${attempt}/${maxAttempts}); retrying in ${delayMs}ms...`,
+    );
+    await sleep(delayMs);
+  }
+}
+
+/** Executes Gradle :sdk:javadoc while streaming output and retrying transient Maven HTTP 429/5xx failures. */
+export async function runGradleJavadoc(gradle, sourceRoot, environment, retryOptions) {
+  const args = [
+    ":sdk:javadoc",
+    "-PturboismRelease=true",
+    "--no-daemon",
+    "--console=plain",
+  ];
+  await runGradleWithRetry(
+    () =>
+      new Promise((resolvePromise, rejectPromise) => {
+        const child = spawn(gradle, args, {
+          cwd: sourceRoot,
+          env: environment,
+          stdio: ["inherit", "pipe", "pipe"],
+        });
+        let output = "";
+        const appendOutput = (chunk, stream) => {
+          stream.write(chunk);
+          output += chunk.toString("utf8");
+          if (output.length > 262_144) {
+            output = output.slice(-262_144);
+          }
+        };
+        child.stdout.on("data", (chunk) => appendOutput(chunk, process.stdout));
+        child.stderr.on("data", (chunk) => appendOutput(chunk, process.stderr));
+        child.on("error", rejectPromise);
+        child.on("close", (status, signal) => {
+          resolvePromise({ status, signal, output });
+        });
+      }),
+    retryOptions,
+  );
+}
 
 export const SYNC_USAGE = [
   "Usage: node scripts/sync-sdk-api.mjs [source-dir] [options]",
@@ -275,20 +359,7 @@ const environment = {
   TURBOISM_WORKTREE_ID: worktreeId,
 };
 
-execFileSync(
-  gradle,
-  [
-    ":sdk:javadoc",
-    "-PturboismRelease=true",
-    "--no-daemon",
-    "--console=plain",
-  ],
-  {
-    cwd: sourceRoot,
-    env: environment,
-    stdio: "inherit",
-  },
-);
+await runGradleJavadoc(gradle, sourceRoot, environment);
 
 const generated = join(
   sourceRoot,

@@ -3,9 +3,17 @@ import { test } from "node:test";
 import {
   publicationTarget,
   needsPublication,
+  validateLocalPublication,
+  latestSuccessfulDeploymentSha,
+  needsMainDeployment,
+  shouldTriggerScheduledDeploy,
   pythonPublicationTarget,
   needsPythonPublication,
 } from "../scripts/publish-sdk-api.mjs";
+import {
+  isTransientGradleMavenError,
+  runGradleWithRetry,
+} from "../scripts/sync-sdk-api.mjs";
 
 const sha = "5e0f8b02cf644d9f35e836d9d9712af21422434e";
 const policy = {
@@ -136,4 +144,187 @@ test("needsPythonPublication detects missing, updated, unchanged, and moved-tag 
     () => needsPythonPublication({ ...target, sourceRevision: "d".repeat(40) }, target),
     /tag moved/,
   );
+});
+
+test("validateLocalPublication enforces exact match between cached publication.json and resolved target", () => {
+  const target = publicationTarget(policy, release, sha);
+  assert.doesNotThrow(() => validateLocalPublication(target, { ...target }));
+  assert.throws(() => validateLocalPublication(target, null), /Missing or invalid/);
+  assert.throws(
+    () => validateLocalPublication(target, { ...target, sourceRevision: "b".repeat(40) }),
+    /does not match resolved target/,
+  );
+  assert.throws(
+    () => validateLocalPublication(target, { ...target, tag: "v0.67.5", version: "0.67.5" }),
+    /does not match resolved target/,
+  );
+});
+
+test("latestSuccessfulDeploymentSha skips failed and in-progress deployments to find the newest success", () => {
+  const newerSha = "5b527ec0265f4a907accb82ab3ac9e9eea90d7a4";
+  const olderSha = "1111111111111111111111111111111111111111";
+  const deployments = [
+    { id: 3, sha: newerSha },
+    { id: 2, sha: newerSha },
+    { id: 1, sha: olderSha },
+  ];
+  const statusesById = {
+    3: [{ state: "failure" }],
+    2: [{ state: "in_progress" }],
+    1: [{ state: "success" }],
+  };
+  assert.equal(
+    latestSuccessfulDeploymentSha(deployments, (id) => statusesById[id]),
+    olderSha,
+  );
+  assert.equal(
+    latestSuccessfulDeploymentSha([{ id: 3, sha: newerSha }], () => [{ state: "failure" }]),
+    null,
+  );
+  assert.equal(latestSuccessfulDeploymentSha([], () => []), null);
+});
+
+test("shouldTriggerScheduledDeploy triggers when main commit is undeployed even if SDK tag matches production", () => {
+  const target = publicationTarget(policy, release, sha);
+  const currentMain = "5b527ec0265f4a907accb82ab3ac9e9eea90d7a4";
+  const previousDeployedMain = "1111111111111111111111111111111111111111";
+
+  // Same SDK, but latest successful production deployment is an older commit (e.g. latest push failed)
+  assert.deepEqual(
+    shouldTriggerScheduledDeploy({
+      target,
+      published: target,
+      currentSha: currentMain,
+      latestSuccessSha: previousDeployedMain,
+    }),
+    { changed: true, sdkChanged: false, mainUndeployed: true },
+  );
+
+  // Same SDK, no successful production deployment yet
+  assert.deepEqual(
+    shouldTriggerScheduledDeploy({
+      target,
+      published: target,
+      currentSha: currentMain,
+      latestSuccessSha: null,
+    }),
+    { changed: true, sdkChanged: false, mainUndeployed: true },
+  );
+
+  // Both SDK and main commit are already successfully deployed
+  assert.deepEqual(
+    shouldTriggerScheduledDeploy({
+      target,
+      published: target,
+      currentSha: currentMain,
+      latestSuccessSha: currentMain,
+    }),
+    { changed: false, sdkChanged: false, mainUndeployed: false },
+  );
+
+  // Newer Stable SDK available even when main commit is already deployed
+  const newerTarget = publicationTarget(policy, { ...release, tag_name: "v0.68.0" }, "b".repeat(40));
+  assert.deepEqual(
+    shouldTriggerScheduledDeploy({
+      target: newerTarget,
+      published: target,
+      currentSha: currentMain,
+      latestSuccessSha: currentMain,
+    }),
+    { changed: true, sdkChanged: true, mainUndeployed: false },
+  );
+
+  assert.throws(() => needsMainDeployment("not-a-sha", currentMain), /full 40-character SHA/);
+});
+
+test("isTransientGradleMavenError detects Maven HTTP 429 and 5xx errors and ignores non-transient failures", () => {
+  assert.equal(
+    isTransientGradleMavenError(
+      "Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.9.24/kotlin-stdlib-1.9.24.pom'. Received status code 429 from server: Too Many Requests",
+    ),
+    true,
+  );
+  assert.equal(isTransientGradleMavenError("Received status code 503 from server: Service Unavailable"), true);
+  assert.equal(isTransientGradleMavenError("HTTP 502 Bad Gateway"), true);
+  assert.equal(isTransientGradleMavenError("HTTP/1.1 504 Gateway Timeout"), true);
+  assert.equal(isTransientGradleMavenError("Received status code 404 from server: Not Found"), false);
+  assert.equal(isTransientGradleMavenError("error: cannot find symbol"), false);
+});
+
+test("runGradleWithRetry retries transient 429/5xx failures with bounded exponential backoff and succeeds", async () => {
+  const delays = [];
+  const warnings = [];
+  let attempts = 0;
+
+  await runGradleWithRetry(
+    async () => {
+      attempts += 1;
+      if (attempts === 1) {
+        return { status: 1, signal: null, output: "Received status code 429 from server: Too Many Requests" };
+      }
+      if (attempts === 2) {
+        return { status: 1, signal: null, output: "Received status code 503 from server: Service Unavailable" };
+      }
+      return { status: 0, signal: null, output: "BUILD SUCCESSFUL" };
+    },
+    {
+      maxAttempts: 4,
+      baseDelayMs: 1000,
+      maxDelayMs: 1500,
+      sleep: async (ms) => {
+        delays.push(ms);
+      },
+      logger: { warn: (message) => warnings.push(message) },
+    },
+  );
+
+  assert.equal(attempts, 3);
+  assert.deepEqual(delays, [1000, 1500]);
+  assert.equal(warnings.length, 2);
+});
+
+test("runGradleWithRetry fails immediately on non-transient errors and clearly after retries are exhausted", async () => {
+  let nonTransientAttempts = 0;
+  await assert.rejects(
+    () =>
+      runGradleWithRetry(
+        async () => {
+          nonTransientAttempts += 1;
+          return { status: 1, signal: null, output: "Compilation failed; see the compiler error output." };
+        },
+        {
+          maxAttempts: 4,
+          sleep: async () => {
+            throw new Error("sleep should not be called for non-transient errors");
+          },
+          logger: { warn: () => {} },
+        },
+      ),
+    /Gradle :sdk:javadoc failed \(exit code 1\)/,
+  );
+  assert.equal(nonTransientAttempts, 1);
+
+  const exhaustedDelays = [];
+  let transientAttempts = 0;
+  await assert.rejects(
+    () =>
+      runGradleWithRetry(
+        async () => {
+          transientAttempts += 1;
+          return { status: 1, signal: null, output: "Received status code 429 from server: Too Many Requests" };
+        },
+        {
+          maxAttempts: 3,
+          baseDelayMs: 100,
+          maxDelayMs: 150,
+          sleep: async (ms) => {
+            exhaustedDelays.push(ms);
+          },
+          logger: { warn: () => {} },
+        },
+      ),
+    /failed after 3 attempts due to transient Maven HTTP 429\/5xx errors/,
+  );
+  assert.equal(transientAttempts, 3);
+  assert.deepEqual(exhaustedDelays, [100, 150]);
 });
