@@ -253,10 +253,8 @@ export function ChannelSwitcher({
         id={triggerId}
         type="button"
         data-channel-trigger=""
-        aria-haspopup="true"
         aria-expanded={open}
-        aria-controls={panelId}
-        aria-label={`${labels.switcherLabel}: ${activeMeta.title} ${activeMeta.badge}`}
+        aria-controls={open ? panelId : undefined}
         onClick={toggleMenu}
         onKeyDown={handleTriggerKeyDown}
         className={`${TRIGGER_BASE_CLASS} ${TRIGGER_SIZE_BY_VARIANT[variant]}`}
@@ -268,12 +266,13 @@ export function ChannelSwitcher({
           />
           <span className="truncate text-xs font-semibold leading-tight text-[var(--tb-ink)]">
             {activeMeta.title}
-          </span>
+          </span>{" "}
           <span
             className={`shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none ${activeAppearance.badgeClass}`}
           >
             {activeMeta.badge}
           </span>
+          <span className="sr-only">, {labels.switcherLabel}</span>
         </span>
         <ChevronDown
           aria-hidden="true"
@@ -309,7 +308,15 @@ export function ChannelSwitcher({
                   data-channel-option={channel}
                   data-channel-fallback={target.isFallback ? "true" : "false"}
                   aria-current={isActive ? "page" : undefined}
-                  onClick={closeMenu}
+                  onClick={(event) => {
+                    if (isActive) {
+                      event.preventDefault();
+                      closeMenu();
+                      triggerRef.current?.focus();
+                      return;
+                    }
+                    closeMenu();
+                  }}
                   className={itemClass}
                 >
                   <span className="flex min-w-0 flex-col gap-0.5">
@@ -320,7 +327,7 @@ export function ChannelSwitcher({
                       />
                       <span className="text-xs font-semibold leading-tight">
                         {meta.title}
-                      </span>
+                      </span>{" "}
                       <span
                         className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none ${appearance.badgeClass}`}
                       >
