@@ -12,6 +12,10 @@
 
 Run these checks locally before pushing so agent runs match `.github/workflows/ci.yml`:
 
+- Workflow pinning audit (checks `.github/workflows/` for `*-latest` runners, non-SHA tags, and blocked Node 20 action SHAs):
+  ```bash
+  python3 scripts/check-workflows.py
+  ```
 - Brand tests, docs tests, lint, and typecheck (`release:check` includes `test:brand`):
   ```bash
   npm run test:brand
