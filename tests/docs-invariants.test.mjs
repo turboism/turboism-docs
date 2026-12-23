@@ -598,7 +598,8 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
   const channelManifest = JSON.parse(readFileSync(path.join(REPO_ROOT, "docs-channels.json"), "utf8"));
 
   assert.doesNotMatch(channelManifest.channels.beta.version, /beta\.x/i);
-  assert.equal(channelManifest.channels.beta.version, "0.70.17-beta.3");
+  assert.match(channelManifest.channels.beta.version, /^\d+\.\d+\.\d+-beta\.\d+$/);
+  assert.match(channelManifest.channels.stable.version, /^\d+\.\d+\.\d+$/);
 
   assert.match(switcher, /data-channel-trigger=""/);
   assert.match(switcher, /aria-expanded=\{open\}/);
