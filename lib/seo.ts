@@ -16,7 +16,7 @@ export const SITE_KEYWORDS = [
   "Live2D Cubism plugin development",
   "Turboism SDK",
   "Cubism Editor Java Agent",
-  "GraalJS scripts",
+  "Turboism plugin scripting",
 ] as const;
 
 export const ROBOTS_DISALLOW_PATHS = [`${DOCS_BASE_PATH}/api/search`] as const;
