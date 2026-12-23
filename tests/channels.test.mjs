@@ -154,3 +154,20 @@ test("committed docs-channels.json carries concrete release versions with matchi
     assert.match(block.cubismRange, /^\d+\.\d+\.\d+\u2013\d+\.\d+\.\d+$/);
   }
 });
+
+test("generated sync JSON files keep canonical JSON.stringify formatting", () => {
+  const files = [
+    "docs-channels.json",
+    "lib/compatibility/data.json",
+    "lib/installer-contract/data.json",
+    "sdk-metadata.json",
+  ];
+  for (const file of files) {
+    const raw = readFileSync(path.join(REPO_ROOT, file), "utf8");
+    assert.equal(
+      raw,
+      `${JSON.stringify(JSON.parse(raw), null, 2)}\n`,
+      `${file} must stay in canonical sync-script formatting`,
+    );
+  }
+});
