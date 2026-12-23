@@ -6,7 +6,7 @@
 - Product documentation belongs here; third-party plugin manuals belong with their authors.
 - Before changing Next.js routing or APIs, read the matching document in `node_modules/next/dist/docs/`.
 - When starting a local preview server, expose it via a public tunnel and share that URL.
-- The owner authorizes standing automated SDK Javadoc publication for each newly published Stable release (`sdk-publication.json`). Never weaken SDK review, approval, or exception guards for visual updates.
+- The owner authorizes standing automated Java SDK Javadoc publication for each newly published Stable release and Python SDK documentation publication for the latest published non-nightly Beta or Stable release (`sdk-publication.json`). Never weaken SDK review, approval, or exception guards for visual updates.
 
 ## Local Verification
 

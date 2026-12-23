@@ -22,13 +22,23 @@ Disable the host with `-Dturboism.python.enabled=false`. Override the worker han
 
 The generated `turboism` package exposes Pythonic snake_case wrappers over the Java SDK, full `.pyi` type hints, permission-checked SDK calls, deferred-commit transactions, and shared-memory numerical views. The runtime embeds this package for plugin and script workers. Browse the generated modules, classes, and signatures in the [hosted Python SDK API reference](/docs/python-sdk/index.html).
 
-To inspect the generated package or configure an external editor, run the generator from a Turboism source checkout:
+Each Turboism GitHub Release publishes a standalone pure-Python wheel (`turboism_sdk-<pep440_version>-py3-none-any.whl` plus a `.sha256` checksum) so you can configure IDE completion without cloning the Turboism repository. Start from the official starter template under `templates/python-plugin-template/` in [`turboism/Turboism`](https://github.com/turboism/Turboism/tree/main/templates/python-plugin-template):
+
+```bash
+# Linux / macOS: create .venv, download and verify the standalone wheel, and install it
+./scripts/setup.sh --channel beta
+
+# Windows (PowerShell)
+.\scripts\setup.ps1 -Channel beta
+```
+
+To build the wheel locally from a Turboism source checkout instead, run:
 
 ```bash
 ./gradlew :runtime:generatePythonSdkBindings
 ```
 
-The generated PEP 621 distribution layout is written under `build/python-sdk-dist/`, with source and stubs under `src/turboism/`. The package supports Python 3.10+ and has no required third-party dependencies; the optional `scientific` extra enables zero-copy NumPy shared-memory views. For editor completion and local runtime setup, see [Local Development and Code Completion](./local-development).
+The generator writes the PEP 621 source layout under `build/python-sdk-dist/` (with stubs under `src/turboism/`) and the pure-Python wheel under `build/python-sdk-dist/dist/turboism_sdk-<pep440_version>-py3-none-any.whl`. The package supports Python 3.10+ and has no required third-party dependencies; the optional `scientific` extra enables zero-copy NumPy shared-memory views. For editor completion and local runtime setup, see [Local Development and Code Completion](./local-development).
 
 ## Full-lifecycle Python plugins
 
@@ -51,6 +61,7 @@ Place a plugin directory under `<turboism.home>/plugins/<plugin-dir>/` with a re
 | `dependencies` | No | `{ "id", "versionRange", "optional" }` objects. `versionRange` defaults to `[0.0.0,)`; `optional` defaults to `false`. |
 | `hotReload` | No | Boolean. Default `false`. |
 | `environment` | No | `{ "requiresCubism", "ui" }`. Default `{ "requiresCubism": true, "ui": "swing" }`. |
+| `python` | No | `{ "requiresPython", "vendorDir" }`. `requiresPython` is an optional PEP 440 specifier (e.g. `">=3.10"`). `vendorDir` is a relative directory inside the plugin root (defaults to `"vendor"` when `python` is present); must exist as a real directory with no symlinks, reparse points, absolute paths, or `..` traversal. |
 
 ```json title="plugin.json"
 {
@@ -121,20 +132,45 @@ class AngleToolsPlugin:
 
 Python callbacks run off the Swing event dispatch thread. Keep callbacks short, use the SDK UI and task services for UI and long work, and close every registration on `disable()` or through `ctx.disposable_scope()`. Set `hotReload: true` only when repeated `init`/`enable`/`disable`/`shutdown` cycles release every registration. The runtime logs unhandled callback exceptions.
 
+## Vendored dependencies and worker isolation
+
+Turboism never invokes `pip` or accesses the network when installing or loading a Python plugin. To ship third-party packages with a plugin, bundle them inside a confined `vendor/` directory at build time and declare `"python": { "vendorDir": "vendor" }` in `plugin.json`:
+
+```json title="plugin.json (excerpt)"
+{
+  "python": {
+    "requiresPython": ">=3.10",
+    "vendorDir": "vendor"
+  }
+}
+```
+
+Use the starter template's `scripts/build.py` (which runs `pip install --target vendor` from `requirements.txt` and packages the ZIP while excluding `.git`, `.venv`, and `__pycache__`):
+
+```bash
+.venv/bin/python scripts/build.py
+```
+
+At runtime, plugins that declare `python.vendorDir` are automatically launched in a **dedicated companion CPython worker** with `PYTHONPATH` set to `<runtime-sdk><sep><plugin-vendorDir>`, so two plugins can bundle conflicting versions of the same package without colliding. Zero-dependency plugins (no `python.vendorDir`) continue sharing the default companion worker for minimal startup overhead. Both shared and dedicated workers reuse the authenticated `TURBOISM_PYTHON_AUTH_TOKEN` IPC handshake, and the embedded `turboism` SDK always takes precedence on `sys.path`.
+
 ## Package and install a Python plugin
 
-Build a ZIP archive that contains `plugin.json`, the entry file, helper modules, and optional README files. Put `plugin.json` at the ZIP root or inside one top-level folder; the installer unwraps one top-level folder.
+Build a ZIP archive that contains `plugin.json`, the entry file, helper modules, optional `vendor/` directory, and optional README files. Put `plugin.json` at the ZIP root or inside one top-level folder; the installer unwraps one top-level folder.
 
 ```text
 angle-tools/
 ├── plugin.json
 ├── main.py
 ├── helpers.py
+├── vendor/          # optional, when python.vendorDir is declared
 └── README.md
 ```
 
 ```bash
-# Linux or macOS
+# Recommended: starter template packager (handles requirements.txt vendoring + ZIP checks)
+.venv/bin/python scripts/build.py
+
+# Or package manually on Linux / macOS
 zip -r angle-tools.zip angle-tools
 ```
 
@@ -143,7 +179,7 @@ zip -r angle-tools.zip angle-tools
 Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
 ```
 
-- Keep the ZIP at or below 16 MiB, uncompressed content at or below 64 MiB, and entries at or below 512.
+- Keep the ZIP at or below 32 MiB, uncompressed content at or below 128 MiB, and entries at or below 2,048.
 - Use UTF-8 safe relative paths. The installer rejects absolute paths, drive colons, traversal segments, and links; it also rejects a ZIP without `plugin.json` at the root or in one top-level folder.
 - Exclude `.git`, `.venv`, `__pycache__`, editor state, and build caches.
 - The ZIP installer validates `language`, `plugin.json`, its permission IDs, `turboismApi`, and the entry file before install. It replaces an existing plugin with the same ID and refuses the reserved `dev.turboism.core` ID.

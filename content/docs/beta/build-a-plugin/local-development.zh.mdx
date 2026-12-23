@@ -32,26 +32,28 @@ description: 配置 Java 与 Python 插件工作区，启用编辑器代码补�
 
 ## Python 插件：代码补全
 
-Python 插件需要 Turboism 0.70.17 Beta 或更高版本，以及 Python 3.10+ 解释器。运行时内嵌生成的 `turboism` 包用于实际执行，但外部编辑器需要在分析路径中包含生成的包和 `.pyi` 存根。
+Python 插件需要 Turboism 0.70.17 Beta 或更高版本，以及 Python 3.10+ 解释器。运行时内嵌生成的 `turboism` 包用于实际执行，同时每个 GitHub Release 也会发布独立的纯 Python wheel（`turboism_sdk-<pep440_version>-py3-none-any.whl` 及其 `.sha256` 校验文件），无需克隆 Turboism 源码仓库即可配置编辑器代码补全。
 
-- 从 Turboism 源码检出中生成 Python SDK 分发布局。生成器会把 `turboism` 包、`.pyi` 存根和 `py.typed` 标记写入 `build/python-sdk-dist/`。
-- 为插件项目创建虚拟环境，并从本地路径安装生成的包。可编辑安装会把包和存根暴露给编辑器，并让导入指向生成的文件。
-- 在 VS Code（Python/Pylance）、PyCharm 或其他 Python 语言服务器中，将该虚拟环境选为编辑器解释器。`py.typed` 标记与相邻的 `.pyi` 文件会为 `turboism`、`turboism.cubism`、record、枚举和异常提供补全。
-- 如果编辑器使用显式的分析路径而不是已安装环境，请把 `build/python-sdk-dist/src` 加入其额外路径。
-- 如需使用同一环境运行本地插件，请通过 `-Dturboism.python.executable=<path>` 或 `TURBOISM_PYTHON_EXECUTABLE` 让 Turboism 使用该虚拟环境的 Python。Windows 上可执行文件为 `.venv\Scripts\python.exe`；Linux 和 macOS 上为 `.venv/bin/python`。如果代码导入 `numpy` 等可选依赖，请将其安装到实际运行插件的解释器中。
-- 对于源码树内的 Python 插件或脚本，请将其放在 `<turboism.home>/plugins/<plugin-dir>/` 或 `<turboism.home>/scripts/<script-dir>/` 下。Python 源文件不需要 Gradle 同步；请让编辑器指向插件文件夹和虚拟环境。
+- 复制官方 Python 插件起步模板（[`turboism/Turboism`](https://github.com/turboism/Turboism/tree/main/templates/python-plugin-template) 中的 `templates/python-plugin-template/`），然后运行 `./scripts/setup.sh --channel beta`（Windows PowerShell 下运行 `.\scripts\setup.ps1 -Channel beta`）。该脚本会创建 `.venv`、从 GitHub Releases 下载对应的 `turboism_sdk` wheel、校验 SHA-256 摘要并将其安装到 `.venv`。
+- 在 VS Code（Python/Pylance）、PyCharm 或其他 Python 语言服务器中，将 `.venv/bin/python`（Linux/macOS）或 `.venv\Scripts\python.exe`（Windows）选为编辑器解释器。`py.typed` 标记与相邻的 `.pyi` 存根会为 `turboism`、`turboism.cubism`、record、枚举和异常提供补全。
+- 如需基于 Turboism 源码检出的本地 SDK 修改进行开发，运行 `./gradlew :runtime:generatePythonSdkBindings`（生成 `build/python-sdk-dist/` 与 `build/python-sdk-dist/dist/turboism_sdk-<pep440_version>-py3-none-any.whl`），然后通过 `./scripts/setup.sh --wheel /path/to/turboism_sdk-*.whl` 或 `python -m pip install -e /path/to/Turboism/build/python-sdk-dist` 安装到 `.venv`。
+- 如果插件需要第三方 Python 包，请在 `requirements.txt` 中声明，构建时通过 `python scripts/build.py` 将其 vendor 到 `vendor/` 目录，并在 `plugin.json` 中设置 `"python": { "vendorDir": "vendor" }`。声明了 `vendorDir` 的插件会在独立的配套 CPython worker 进程中运行以隔离依赖，同时 Cubism 内部的插件安装保持 100% 离线。
+- 如需使用自定义解释器运行本地插件，请通过 `-Dturboism.python.executable=<path>` 或 `TURBOISM_PYTHON_EXECUTABLE` 指定路径。
+- 对于源码树内的 Python 插件或脚本，请将其放在 `<turboism.home>/plugins/<plugin-dir>/` 或 `<turboism.home>/scripts/<script-dir>/` 下。Python 源文件不需要 Gradle 同步；请让编辑器指向插件文件夹和 `.venv`。
 
 ```bash
-# From a Turboism source checkout
-./gradlew :runtime:generatePythonSdkBindings
+# 推荐：从官方 Release 拉取独立 wheel 到 .venv
+./scripts/setup.sh --channel beta
 
-# From your Python plugin project
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e /path/to/Turboism/build/python-sdk-dist
+# 可选：从 Turboism 源码检出构建并安装本地 wheel
+./gradlew :runtime:generatePythonSdkBindings
+./scripts/setup.sh --wheel /path/to/Turboism/build/python-sdk-dist/dist/turboism_sdk-*.whl
+
+# 打包插件（如有 requirements.txt，自动 vendor 到 vendor/）
+.venv/bin/python scripts/build.py
 ```
 
-在 Windows PowerShell 中，请使用 `.\.venv\Scripts\Activate.ps1` 激活环境。
+在 Windows PowerShell 中，请运行 `.\scripts\setup.ps1 -Channel beta` 和 `.\.venv\Scripts\python.exe scripts\build.py`。
 
 ## Java 插件：构建、安装与调试
 

@@ -22,13 +22,23 @@ Turboism は次の順序で CPython 3.10+ インタープリタを解決しま�
 
 生成される `turboism` パッケージは、Java SDK 上の Pythonic snake_case ラッパー、完全な `.pyi` 型ヒント、呼び出しごとの権限検証、遅延コミットトランザクション、共有メモリ数値ビューを提供します。ランタイムはプラグインとスクリプトのワーカー向けにこのパッケージを内蔵しています。生成されたモジュール、クラス、シグネチャは[ホストされている Python SDK API リファレンス](/docs/python-sdk/index.html)で参照できます。
 
-生成パッケージを確認したり外部エディタを設定したりするには、Turboism のソースチェックアウトで生成タスクを実行します：
+各 Turboism GitHub Release ではスタンドアロンの pure-Python wheel（`turboism_sdk-<pep440_version>-py3-none-any.whl` と `.sha256` チェックサム）を公開しているため、Turboism リポジトリをクローンせずに IDE 補完を構成できます。[`turboism/Turboism`](https://github.com/turboism/Turboism/tree/main/templates/python-plugin-template) の `templates/python-plugin-template/` 公式スターターテンプレートから開始してください：
+
+```bash
+# Linux / macOS: .venv を作成し、スタンドアロン wheel をダウンロード・検証してインストール
+./scripts/setup.sh --channel beta
+
+# Windows（PowerShell）
+.\scripts\setup.ps1 -Channel beta
+```
+
+Turboism ソースチェックアウトからローカルで wheel をビルドする場合は、以下を実行します：
 
 ```bash
 ./gradlew :runtime:generatePythonSdkBindings
 ```
 
-生成される PEP 621 配布レイアウトは `build/python-sdk-dist/` に書き出され、ソースとスタブは `src/turboism/` にあります。パッケージは Python 3.10+ に対応し、必須のサードパーティ依存はありません。任意の `scientific` extra がゼロコピー NumPy 共有メモリビューを有効にします。エディターのコード補完とローカル実行環境の設定は [ローカル開発とコード補完](./local-development)を参照してください。
+生成器は PEP 621 ソース配布レイアウトを `build/python-sdk-dist/`（スタブは `src/turboism/`）に書き出し、pure-Python wheel を `build/python-sdk-dist/dist/turboism_sdk-<pep440_version>-py3-none-any.whl` に生成します。パッケージは Python 3.10+ に対応し、必須のサードパーティ依存はありません。任意の `scientific` extra がゼロコピー NumPy 共有メモリビューを有効にします。エディターのコード補完とローカル実行環境の設定は [ローカル開発とコード補完](./local-development)を参照してください。
 
 ## フルライフサイクル Python プラグイン
 
@@ -51,6 +61,7 @@ Turboism は次の順序で CPython 3.10+ インタープリタを解決しま�
 | `dependencies` | いいえ | `{ "id", "versionRange", "optional" }` オブジェクト。`versionRange` の既定は `[0.0.0,)`、`optional` の既定は `false`。 |
 | `hotReload` | いいえ | 真偽値。既定は `false`。 |
 | `environment` | いいえ | `{ "requiresCubism", "ui" }`。既定は `{ "requiresCubism": true, "ui": "swing" }`。 |
+| `python` | いいえ | `{ "requiresPython", "vendorDir" }`。`requiresPython` は任意の PEP 440 指定子（例: `">=3.10"`）。`vendorDir` はプラグインルート内の相対ディレクトリ（`python` 指定時の既定は `"vendor"`）で、シンボリックリンク・リパースポイント・絶対パス・`..` 参照のない実ディレクトリである必要があります。 |
 
 ```json title="plugin.json"
 {
@@ -121,20 +132,45 @@ class AngleToolsPlugin:
 
 Python コールバックは Swing イベントディスパッチスレッド外で実行されます。コールバックは短く保ち、UI と長時間処理には SDK の UI およびタスクサービスを使用し、すべての登録を `disable()` または `ctx.disposable_scope()` で閉じます。`init`/`enable`/`disable`/`shutdown` の反復サイクルがすべての登録を解放できる場合のみ `hotReload: true` を設定してください。ランタイムは未処理のコールバック例外を記録します。
 
+## 同梱依存関係とワーカー分離
+
+Turboism は Python プラグインのインストール時や読み込み時に `pip` を呼び出したりネットワークへアクセスしたりしません。サードパーティ製パッケージを同梱するには、ビルド時にプラグイン内の `vendor/` ディレクトリへ配置し、`plugin.json` で `"python": { "vendorDir": "vendor" }` を宣言します：
+
+```json title="plugin.json（抜粋）"
+{
+  "python": {
+    "requiresPython": ">=3.10",
+    "vendorDir": "vendor"
+  }
+}
+```
+
+スターターテンプレートの `scripts/build.py` を使用すると、`requirements.txt` から `pip install --target vendor` を実行し、`.git`・`.venv`・`__pycache__` を除外して ZIP を作成できます：
+
+```bash
+.venv/bin/python scripts/build.py
+```
+
+実行時、`python.vendorDir` を宣言したプラグインは `PYTHONPATH` に `<runtime-sdk><sep><plugin-vendorDir>` を設定した**専用のコンパニオン CPython ワーカー**で自動起動されるため、異なるプラグインが同一パッケージの競合するバージョンを同梱しても衝突しません。依存のないプラグイン（`python.vendorDir` なし）は引き続き既定の共有ワーカーを使用します。共有・専用の両ワーカーは認証済みの `TURBOISM_PYTHON_AUTH_TOKEN` IPC ハンドシェイクを再利用し、内蔵の `turboism` SDK が常に `sys.path` で優先されます。
+
 ## Python プラグインをパッケージしてインストールする
 
-`plugin.json`、入口ファイル、補助モジュール、任意の README ファイルを含む ZIP アーカイブを作成します。`plugin.json` は ZIP のルートまたは単一のトップレベルフォルダーに置きます。インストーラーは 1 層のトップレベルフォルダーを展開します。
+`plugin.json`、入口ファイル、補助モジュール、任意の `vendor/` ディレクトリ、任意の README ファイルを含む ZIP アーカイブを作成します。`plugin.json` は ZIP のルートまたは単一のトップレベルフォルダーに置きます。インストーラーは 1 層のトップレベルフォルダーを展開します。
 
 ```text
 angle-tools/
 ├── plugin.json
 ├── main.py
 ├── helpers.py
+├── vendor/          # 任意（python.vendorDir 宣言時）
 └── README.md
 ```
 
 ```bash
-# Linux or macOS
+# 推奨: スターターテンプレートのパッケージャー（requirements.txt の同梱と ZIP 検証を実施）
+.venv/bin/python scripts/build.py
+
+# または Linux / macOS で手動パッケージ化
 zip -r angle-tools.zip angle-tools
 ```
 
@@ -143,7 +179,7 @@ zip -r angle-tools.zip angle-tools
 Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
 ```
 
-- ZIP は 16 MiB 以下、展開後の合計は 64 MiB 以下、エントリ数は 512 以下に保ちます。
+- ZIP は 32 MiB 以下、展開後の合計は 128 MiB 以下、エントリ数は 2,048 以下に保ちます。
 - UTF-8 で安全な相対パスを使用します。インストーラーは絶対パス、ドライブのコロン、上位パス参照、リンクを拒否します。ルートまたは単一トップレベルフォルダーに `plugin.json` がない ZIP も拒否します。
 - `.git`、`.venv`、`__pycache__`、エディター状態、ビルドキャッシュを除外します。
 - ZIP インストーラーはインストール前に `language`、`plugin.json`、その permission ID、`turboismApi`、入口ファイルを検証します。同じ ID の既存プラグインを置き換え、予約済みの `dev.turboism.core` ID を拒否します。
