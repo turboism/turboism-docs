@@ -602,7 +602,16 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
 
   assert.match(switcher, /data-channel-trigger=""/);
   assert.match(switcher, /aria-expanded=\{open\}/);
-  assert.match(switcher, /aria-controls=\{panelId\}/);
+  assert.match(switcher, /aria-controls=\{open \? panelId : undefined\}/);
+  assert.doesNotMatch(switcher, /aria-haspopup="true"/);
+  assert.doesNotMatch(switcher, /aria-label=\{`\$\{labels\.switcherLabel\}:/);
+  assert.match(switcher, /<span className="sr-only">, \{labels\.switcherLabel\}<\/span>/);
+  assert.match(switcher, /\{activeMeta\.title\}\s*<\/span>\{" "\}/);
+  assert.match(switcher, /\{meta\.title\}\s*<\/span>\{" "\}/);
+  assert.match(
+    switcher,
+    /if \(isActive\) \{[\s\S]*event\.preventDefault\(\);[\s\S]*closeMenu\(\);[\s\S]*triggerRef\.current\?\.focus\(\);/,
+  );
   assert.match(switcher, /data-channel-menu=""/);
   assert.doesNotMatch(switcher, /outline-blue-600|bg-blue-600|backdrop-blur/);
   assert.doesNotMatch(banner, /outline-blue-600/);
