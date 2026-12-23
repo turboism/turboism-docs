@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 3
     outputs:
       changed: ${{ steps.sdk.outputs.changed }}
+      channels_changed: ${{ steps.channels.outputs.changed }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -33,10 +34,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/publish-sdk-api.mjs check
+      - name: Compare the published Stable and Beta channels with the documentation manifest
+        id: channels
+        run: |
+          set -euo pipefail
+          if node scripts/sync-channels.mjs --check; then
+            printf 'changed=false\n' >> "$GITHUB_OUTPUT"
+          else
+            printf 'changed=true\n' >> "$GITHUB_OUTPUT"
+            printf '### Documentation channels\n\nThe published Stable or Beta release advanced past docs-channels.json.\n' >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   deploy:
     needs: check-sdk-release
-    if: ${{ !cancelled() && !github.event.deleted && github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || needs.check-sdk-release.outputs.changed == 'true') }}
+    if: ${{ !cancelled() && !github.event.deleted && github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || needs.check-sdk-release.outputs.changed == 'true' || needs.check-sdk-release.outputs.channels_changed == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:
@@ -85,6 +96,11 @@ jobs:
         env:
           RELEASE_VERSION: ${{ steps.sdk.outputs.version }}
         run: node scripts/sync-compatibility.mjs --source=.sdk-source --release-version="$RELEASE_VERSION"
+
+      # Keeps the channel switcher, the Beta noindex flag, and the Stable citation ban
+      # derived from the published releases instead of hand-edited version strings.
+      - name: Refresh documentation channel versions
+        run: node scripts/sync-channels.mjs
 
       - name: Validate deployment configuration
         shell: bash
