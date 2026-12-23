@@ -8,7 +8,7 @@ import { createCjkTokenizer, createSearchLocaleMap } from "../lib/search-tokeniz
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const STABLE_CONTENT_ROOT = path.join(REPO_ROOT, "content", "docs", "stable");
-const BETA_CONTENT_ROOT = path.join(REPO_ROOT, "content", "docs", "beta");
+const BETA_CONTENT_ROOT = path.join(REPO_ROOT, "content", "docs", ".channels", "beta");
 const LOCALES = ["en", "zh", "ja", "ko"];
 
 function collectMdxFiles(dir) {

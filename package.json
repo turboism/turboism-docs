@@ -3,12 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "node scripts/style-sdk-api.mjs && next dev",
-    "build": "node scripts/style-sdk-api.mjs && next build && node scripts/style-sdk-fonts.mjs",
+    "dev": "node scripts/compose-channels.mjs && node scripts/style-sdk-api.mjs && next dev",
+    "build": "node scripts/compose-channels.mjs && node scripts/style-sdk-api.mjs && next build && node scripts/style-sdk-fonts.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "release:check": "node --test tests/language-preference.test.mjs tests/local-request-forwarding.test.mjs tests/sdk-publication.test.mjs tests/sdk-sync-guards.test.mjs tests/docs-invariants.test.mjs tests/channels.test.mjs tests/compatibility.test.mjs tests/retired-help.test.mjs tests/landmarks.test.mjs tests/search.test.mjs tests/workflow-run-expressions.test.mjs && npm run test:brand && npm run lint && npm run typecheck",
+    "release:check": "node scripts/compose-channels.mjs && node --test tests/language-preference.test.mjs tests/local-request-forwarding.test.mjs tests/sdk-publication.test.mjs tests/sdk-sync-guards.test.mjs tests/docs-invariants.test.mjs tests/channels.test.mjs tests/compatibility.test.mjs tests/retired-help.test.mjs tests/landmarks.test.mjs tests/search.test.mjs tests/workflow-run-expressions.test.mjs && npm run test:brand && npm run lint && npm run typecheck",
     "release:build": "npm run release:check && vercel build",
     "verify:deployment": "vercel inspect --wait --timeout=5m",
     "verify:production": "npm run verify:deployment -- https://docs.turboism.dev",
@@ -18,7 +18,8 @@
     "sync:installer-contract": "node scripts/sync-installer-contract.mjs",
     "test:brand": "node --test brand/brand.test.mjs brand/qq-explicit.test.mjs brand/retirement.test.mjs tests/sdk-style.test.mjs tests/sdk-fonts.test.mjs",
     "sync:channels": "node scripts/sync-channels.mjs",
-    "check:channels": "node scripts/sync-channels.mjs --check"
+    "check:channels": "node scripts/sync-channels.mjs --check",
+    "prepare:content": "node scripts/compose-channels.mjs"
   },
   "dependencies": {
     "fumadocs-core": "^16.14.0",
