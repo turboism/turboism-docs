@@ -74,12 +74,12 @@ The class must be `public`, implement `TurboismPlugin` (or a subinterface), and 
 
 ### Key mechanism: the four lifecycle methods
 
-| Method | Runtime calls it | Use it to |
-| --- | --- | --- |
-| `init(context)` | Once, with your permission-scoped `PluginContext`. | Keep the context and prepare private state. |
-| `enable()` | When the plugin becomes active. | Register actions, menus, subscriptions, and other visible behavior. |
-| `disable()` | When the plugin is turned off. | Stop active behavior. |
-| `shutdown()` | After disablement settles. | Release private resources. |
+| Method          | Runtime calls it                                   | Use it to                                                           |
+| --------------- | -------------------------------------------------- | ------------------------------------------------------------------- |
+| `init(context)` | Once, with your permission-scoped `PluginContext`. | Keep the context and prepare private state.                         |
+| `enable()`      | When the plugin becomes active.                    | Register actions, menus, subscriptions, and other visible behavior. |
+| `disable()`     | When the plugin is turned off.                     | Stop active behavior.                                               |
+| `shutdown()`    | After disablement settles.                         | Release private resources.                                          |
 
 If construction, `init`, or `enable` throws, Runtime rolls back the whole JAR. A failed `init` prevents `enable` from running. This is why `enable()` is the right place for registrations: it is where Runtime expects them, and it is where failure is handled safely.
 
@@ -124,13 +124,9 @@ Open `src/main/resources/META-INF/turboism/plugin.json`. The template declares p
   "description": "Reports how many parameters the active model has and how often they change.",
   "category": "analysis",
   "tags": ["example", "parameters"],
-  "entrypoints": [
-    "com.example.parameterpeek.ParameterPeekPlugin"
-  ],
+  "entrypoints": ["com.example.parameterpeek.ParameterPeekPlugin"],
   "turboismApi": "[0.67.0,)",
-  "authors": [
-    { "name": "Your Name" }
-  ],
+  "authors": [{ "name": "Your Name" }],
   "license": "MIT",
   "website": "https://example.com/parameter-peek",
   "resources": [],
@@ -140,9 +136,21 @@ Open `src/main/resources/META-INF/turboism/plugin.json`. The template declares p
   },
   "dependencies": [],
   "permissions": [
-    { "id": "turboism.action.register", "scope": "application", "reason": "Registers the Parameter Peek report action." },
-    { "id": "turboism.ui.menu.contribute", "scope": "application", "reason": "Adds the report command to the Tools menu." },
-    { "id": "turboism.ui.status.notify", "scope": "application", "reason": "Shows the report in the status bar." }
+    {
+      "id": "turboism.action.register",
+      "scope": "application",
+      "reason": "Registers the Parameter Peek report action."
+    },
+    {
+      "id": "turboism.ui.menu.contribute",
+      "scope": "application",
+      "reason": "Adds the report command to the Tools menu."
+    },
+    {
+      "id": "turboism.ui.status.notify",
+      "scope": "application",
+      "reason": "Shows the report in the status bar."
+    }
   ],
   "capabilities": [],
   "lifecycle": {
@@ -161,11 +169,11 @@ Keep the `authors`, `license`, and `website` values truthful for your own projec
 
 Each permission names one risk boundary you want to cross, and carries a `reason` shown to people reviewing the plugin:
 
-| Permission | Why this plugin needs it |
-| --- | --- |
-| `turboism.action.register` | `context.actions().register(...)` |
+| Permission                    | Why this plugin needs it          |
+| ----------------------------- | --------------------------------- |
+| `turboism.action.register`    | `context.actions().register(...)` |
 | `turboism.ui.menu.contribute` | `context.menus().contribute(...)` |
-| `turboism.ui.status.notify` | `ui.notifyStatus(...)` |
+| `turboism.ui.status.notify`   | `ui.notifyStatus(...)`            |
 
 Undeclared access is refused at the call, not silently allowed, so a missing permission shows up as an error the first time you run the command. Declare the minimum, and do not copy permissions from a larger plugin. The catalog of permission IDs is the SDK's `PermissionIds` class, documented in the [SDK HTML API reference](https://turboism.dev/sdk/dev/turboism/sdk/permission/PermissionIds.html). Also keep the `category` a lowercase kebab-case token such as `analysis`; the reviewed first-party categories are listed in [Plugin Manifest and Packaging](/docs/build-a-plugin/manifest#category-and-tags).
 

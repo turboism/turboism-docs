@@ -97,11 +97,11 @@ Cubism 数据并非总是存在。看看 `report()` 如何处理：
 
 `ParameterValueEvent` 是一个有三种状态的密封（sealed）类型族：
 
-| 类型 | 触发时机 | 能否修改值？ |
-| --- | --- | --- |
-| `Before` | 宿主写入之前，同步触发。 | 可以，但需要另外的*拦截（intercept）*权限。 |
-| `On` | 在**确实改变了**值的写入之后。 | 不能，仅观察。 |
-| `After` | 每次成功写入之后，包括值未变化的写入。 | 不能，仅观察。 |
+| 类型     | 触发时机                               | 能否修改值？                                |
+| -------- | -------------------------------------- | ------------------------------------------- |
+| `Before` | 宿主写入之前，同步触发。               | 可以，但需要另外的*拦截（intercept）*权限。 |
+| `On`     | 在**确实改变了**值的写入之后。         | 不能，仅观察。                              |
+| `After`  | 每次成功写入之后，包括值未变化的写入。 | 不能，仅观察。                              |
 
 Parameter Peek 统计的是变化，所以 `On` 是正确的类型。观察永远不需要 `Before`。
 
@@ -130,8 +130,8 @@ context.disposableScope().register(subscription);
 {
   "format": "turboism.plugin-cubism-versions/v1",
   "plugin": "com.example.parameterpeek",
-  "supportedVersions": ["5.0.00", "5.0.01", "..." , "5.3.05"],
-  "fullFeatureVersions": ["5.0.00", "5.0.01", "..." , "5.3.05"]
+  "supportedVersions": ["5.0.00", "5.0.01", "...", "5.3.05"],
+  "fullFeatureVersions": ["5.0.00", "5.0.01", "...", "5.3.05"]
 }
 ```
 

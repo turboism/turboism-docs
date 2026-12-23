@@ -41,7 +41,9 @@ export const DEFAULT_ROBOTS: Metadata["robots"] = {
 };
 
 /** Builds relative hreflang links across all supported docs locales plus x-default. */
-export function buildLocaleAlternates(slugSegments: readonly string[] = []): Record<string, string> {
+export function buildLocaleAlternates(
+  slugSegments: readonly string[] = [],
+): Record<string, string> {
   const suffix = slugSegments.length > 0 ? `/${slugSegments.join("/")}` : "";
   const map: Record<string, string> = {};
   for (const lang of languages) {

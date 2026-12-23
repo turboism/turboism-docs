@@ -2,11 +2,7 @@ import { notFound } from "next/navigation";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import type { ReactNode } from "react";
 import { ChannelSwitcher } from "@/components/channel-switcher";
-import {
-  CHANNEL_BETA,
-  CHANNEL_STABLE,
-  getChannelFromSlug,
-} from "@/lib/channels";
+import { CHANNEL_BETA, CHANNEL_STABLE, getChannelFromSlug } from "@/lib/channels";
 import { getChannelSlugs, getSourceByChannel } from "@/lib/source";
 import { baseOptions } from "@/lib/layout.shared";
 import { isLanguage } from "@/lib/i18n";

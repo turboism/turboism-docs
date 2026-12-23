@@ -40,30 +40,29 @@ public interface TurboismPlugin {
 
 ## `PluginContext`
 
-| 항목 | 용도 |
-| --- | --- |
-| `descriptor()` | 현재 JAR 수준 `PluginDescriptor` |
-| `logger()` | 플러그인 범위 로깅 |
-| `paths()` | 구성, 데이터, 캐시, 상태 및 로그 네임스페이스 |
-| `localization()` | 로캘, 텍스트 조회 및 서식 |
-| `tasks()` | 범위가 제한된 단일 실행 및 고정 지연 작업 |
-| `hostReads()` | 범위가 제한된 비동기 호스트 읽기 |
-| `storage()` | 플러그인이 소유한 DATA, STATE 및 CACHE 저장소 |
-| `userFiles()` | 사용자가 허용한 파일 핸들 |
-| `cubism()` | 스냅샷, 통합 오브젝트 접근 및 트랜잭션 호환 진입점 |
-| `selectionQuery()` | 선택 읽기 및 변경 구독 |
-| `modelHierarchyQuery()` | 모델 트리 쿼리 |
-| `cubismRead()` | 집계된 읽기 기능 계열 |
-| `eventBus()` | 타입이 지정된 이벤트 게시 및 구독 |
-| `actions()` 및 `menus()` | 액션 등록 및 메뉴 기여 |
-| `services().require(MainToolbarRegistry.class)`, `services().require(PaletteToolbarRegistry.class)`, `services().require(ContextMenuRegistry.class)` | 타입이 지정된 UI 기여 레지스트리 |
-| `services().require(UiHostCapabilityService.class)` 및 `uiScheduler()` | 툴킷 중립적 UI 기능과 UI 스레드 스케줄링 |
-| `config()` | 타입이 지정된 플러그인 구성 |
-| `diagnostics()` | 현재 구조화된 진단 |
-| `disposableScope()` | 역순 수명 주기 정리 |
+| 항목                                                                                                                                                 | 용도                                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `descriptor()`                                                                                                                                       | 현재 JAR 수준 `PluginDescriptor`                   |
+| `logger()`                                                                                                                                           | 플러그인 범위 로깅                                 |
+| `paths()`                                                                                                                                            | 구성, 데이터, 캐시, 상태 및 로그 네임스페이스      |
+| `localization()`                                                                                                                                     | 로캘, 텍스트 조회 및 서식                          |
+| `tasks()`                                                                                                                                            | 범위가 제한된 단일 실행 및 고정 지연 작업          |
+| `hostReads()`                                                                                                                                        | 범위가 제한된 비동기 호스트 읽기                   |
+| `storage()`                                                                                                                                          | 플러그인이 소유한 DATA, STATE 및 CACHE 저장소      |
+| `userFiles()`                                                                                                                                        | 사용자가 허용한 파일 핸들                          |
+| `cubism()`                                                                                                                                           | 스냅샷, 통합 오브젝트 접근 및 트랜잭션 호환 진입점 |
+| `selectionQuery()`                                                                                                                                   | 선택 읽기 및 변경 구독                             |
+| `modelHierarchyQuery()`                                                                                                                              | 모델 트리 쿼리                                     |
+| `cubismRead()`                                                                                                                                       | 집계된 읽기 기능 계열                              |
+| `eventBus()`                                                                                                                                         | 타입이 지정된 이벤트 게시 및 구독                  |
+| `actions()` 및 `menus()`                                                                                                                             | 액션 등록 및 메뉴 기여                             |
+| `services().require(MainToolbarRegistry.class)`, `services().require(PaletteToolbarRegistry.class)`, `services().require(ContextMenuRegistry.class)` | 타입이 지정된 UI 기여 레지스트리                   |
+| `services().require(UiHostCapabilityService.class)` 및 `uiScheduler()`                                                                               | 툴킷 중립적 UI 기능과 UI 스레드 스케줄링           |
+| `config()`                                                                                                                                           | 타입이 지정된 플러그인 구성                        |
+| `diagnostics()`                                                                                                                                      | 현재 구조화된 진단                                 |
+| `disposableScope()`                                                                                                                                  | 역순 수명 주기 정리                                |
 
 일부 기본 서비스는 `UnsupportedOperationException`을 발생시키고, 다른 서비스는 명시적인 사용 불가 구현을 반환합니다. 플러그인은 사용할 수 없는 기능 계열을 우회하지 말고 처리해야 합니다.
-
 
 ## 선택 서비스 검색
 

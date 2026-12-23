@@ -8,10 +8,7 @@ interface BetaPrereleaseBannerProps {
   stableHref: string;
 }
 
-export function BetaPrereleaseBanner({
-  language,
-  stableHref,
-}: BetaPrereleaseBannerProps) {
+export function BetaPrereleaseBanner({ language, stableHref }: BetaPrereleaseBannerProps) {
   const labels = channelUiLabels[language];
 
   return (
@@ -22,17 +19,10 @@ export function BetaPrereleaseBanner({
       className="mb-4 flex flex-col gap-2 rounded-2xl border border-amber-300/90 bg-amber-50/90 p-4 text-amber-950 shadow-xs sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex items-start gap-3">
-        <AlertTriangle
-          className="mt-0.5 size-5 shrink-0 text-amber-700"
-          aria-hidden="true"
-        />
+        <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-700" aria-hidden="true" />
         <div className="space-y-0.5">
-          <p className="text-sm font-semibold text-amber-950">
-            {labels.prereleaseTitle}
-          </p>
-          <p className="text-xs leading-relaxed text-amber-900">
-            {labels.prereleaseBody}
-          </p>
+          <p className="text-sm font-semibold text-amber-950">{labels.prereleaseTitle}</p>
+          <p className="text-xs leading-relaxed text-amber-900">{labels.prereleaseBody}</p>
         </div>
       </div>
       <Link

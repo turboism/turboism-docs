@@ -40,30 +40,29 @@ public interface TurboismPlugin {
 
 ## `PluginContext`
 
-| 条目 | 用途 |
-| --- | --- |
-| `descriptor()` | 当前 JAR 级别的 `PluginDescriptor` |
-| `logger()` | 插件作用域内的日志记录 |
-| `paths()` | 配置、数据、缓存、状态和日志命名空间 |
-| `localization()` | 区域设置、文本查找和格式化 |
-| `tasks()` | 有界的一次性和固定延迟任务 |
-| `hostReads()` | 有界的异步主机读取 |
-| `storage()` | 插件拥有的 DATA、STATE 和 CACHE 存储 |
-| `userFiles()` | 用户授予的文件句柄 |
-| `cubism()` | 快照、统一对象访问和事务兼容入口点 |
-| `selectionQuery()` | 选区读取和变更订阅 |
-| `modelHierarchyQuery()` | 模型树查询 |
-| `cubismRead()` | 聚合的读取能力族 |
-| `eventBus()` | 类型化事件的发布和订阅 |
-| `actions()` 和 `menus()` | 操作注册和菜单贡献 |
-| `services().require(MainToolbarRegistry.class)`、`services().require(PaletteToolbarRegistry.class)`、`services().require(ContextMenuRegistry.class)` | 类型化 UI 贡献注册表 |
-| `services().require(UiHostCapabilityService.class)` 和 `uiScheduler()` | 工具包无关的 UI 能力和 UI 线程调度 |
-| `config()` | 类型化插件配置 |
-| `diagnostics()` | 当前结构化诊断信息 |
-| `disposableScope()` | 逆序生命周期清理 |
+| 条目                                                                                                                                                 | 用途                                 |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `descriptor()`                                                                                                                                       | 当前 JAR 级别的 `PluginDescriptor`   |
+| `logger()`                                                                                                                                           | 插件作用域内的日志记录               |
+| `paths()`                                                                                                                                            | 配置、数据、缓存、状态和日志命名空间 |
+| `localization()`                                                                                                                                     | 区域设置、文本查找和格式化           |
+| `tasks()`                                                                                                                                            | 有界的一次性和固定延迟任务           |
+| `hostReads()`                                                                                                                                        | 有界的异步主机读取                   |
+| `storage()`                                                                                                                                          | 插件拥有的 DATA、STATE 和 CACHE 存储 |
+| `userFiles()`                                                                                                                                        | 用户授予的文件句柄                   |
+| `cubism()`                                                                                                                                           | 快照、统一对象访问和事务兼容入口点   |
+| `selectionQuery()`                                                                                                                                   | 选区读取和变更订阅                   |
+| `modelHierarchyQuery()`                                                                                                                              | 模型树查询                           |
+| `cubismRead()`                                                                                                                                       | 聚合的读取能力族                     |
+| `eventBus()`                                                                                                                                         | 类型化事件的发布和订阅               |
+| `actions()` 和 `menus()`                                                                                                                             | 操作注册和菜单贡献                   |
+| `services().require(MainToolbarRegistry.class)`、`services().require(PaletteToolbarRegistry.class)`、`services().require(ContextMenuRegistry.class)` | 类型化 UI 贡献注册表                 |
+| `services().require(UiHostCapabilityService.class)` 和 `uiScheduler()`                                                                               | 工具包无关的 UI 能力和 UI 线程调度   |
+| `config()`                                                                                                                                           | 类型化插件配置                       |
+| `diagnostics()`                                                                                                                                      | 当前结构化诊断信息                   |
+| `disposableScope()`                                                                                                                                  | 逆序生命周期清理                     |
 
 部分默认服务会抛出 `UnsupportedOperationException`；另一些则返回显式的不可用实现。插件必须处理不可用的能力族，而不是绕过它们。
-
 
 ## 可选服务发现
 

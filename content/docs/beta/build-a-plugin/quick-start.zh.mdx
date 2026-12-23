@@ -5,7 +5,6 @@ description: 基于公共 SDK 构建一个最小的 Java 17 Turboism 插件。
 
 Turboism 为 Java 和 Python 插件均提供官方独立项目模板与脚手架工具。对于 Java，你可以直接从模板创建独立仓库，通过自动设置脚本拉取匹配的 SDK 与注解处理器；对于 Python 插件，请使用 [`turboism/Turboism`](https://github.com/turboism/Turboism/tree/main/templates/python-plugin-template) 中 `templates/python-plugin-template/` 下的起步模板（包含 `scripts/setup.sh`、`scripts/setup.ps1` 和 `scripts/build.py`）安装独立的 `turboism_sdk` wheel 并打包 vendor 依赖，详见 [Python SDK 与插件](./python-sdk) 和[本地开发与代码补全](./local-development)。
 
-
 设置脚本默认解析 stable 渠道。对于 Stable 0.70.16，它会下载 `turboism-sdk-0.70.16.jar` 和 `turboism-event-processor-0.70.16.jar`。请核对 `gradle.properties`（`turboismSdkVersion`）和下载的文件名，确认实际编译所用的 SDK 版本。仅在有意针对其他发行版时才使用 `--channel beta` 或 `--version <version>`。
 
 ## 1. 使用官方独立模板（推荐）
@@ -144,13 +143,9 @@ public final class MyPlugin implements TurboismPlugin {
   "description": "Minimal Turboism plugin lifecycle example.",
   "category": "workflow",
   "tags": ["example"],
-  "entrypoints": [
-    "com.example.myplugin.MyPlugin"
-  ],
+  "entrypoints": ["com.example.myplugin.MyPlugin"],
   "turboismApi": "[0.67.0,)",
-  "authors": [
-    { "name": "Example Author" }
-  ],
+  "authors": [{ "name": "Example Author" }],
   "license": "MIT",
   "website": "https://example.org/my-plugin",
   "resources": [],
@@ -160,8 +155,16 @@ public final class MyPlugin implements TurboismPlugin {
   },
   "dependencies": [],
   "permissions": [
-    { "id": "turboism.event.subscribe", "scope": "application", "reason": "Subscribe to parameter observations." },
-    { "id": "turboism.cubism.model.observe", "scope": "application", "reason": "Observe parameter value changes." }
+    {
+      "id": "turboism.event.subscribe",
+      "scope": "application",
+      "reason": "Subscribe to parameter observations."
+    },
+    {
+      "id": "turboism.cubism.model.observe",
+      "scope": "application",
+      "reason": "Observe parameter value changes."
+    }
   ],
   "capabilities": [],
   "lifecycle": {

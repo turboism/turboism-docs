@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+} from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Check, ChevronDown } from "lucide-react";
@@ -45,8 +53,7 @@ interface ChannelAppearance {
 const CHANNEL_APPEARANCE: Record<DocChannel, ChannelAppearance> = {
   [CHANNEL_STABLE]: {
     dotClass: "bg-[var(--tb-violet)]",
-    badgeClass:
-      "border-[var(--tb-border)] bg-[var(--tb-soft)] text-[var(--tb-violet)]",
+    badgeClass: "border-[var(--tb-border)] bg-[var(--tb-soft)] text-[var(--tb-violet)]",
     activeItemClass: "bg-[var(--tb-soft)] text-[var(--tb-ink)]",
     checkClass: "text-[var(--tb-violet)]",
   },
@@ -325,9 +332,7 @@ export function ChannelSwitcher({
                         aria-hidden="true"
                         className={`size-2 shrink-0 rounded-full ${appearance.dotClass}`}
                       />
-                      <span className="text-xs font-semibold leading-tight">
-                        {meta.title}
-                      </span>{" "}
+                      <span className="text-xs font-semibold leading-tight">{meta.title}</span>{" "}
                       <span
                         className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none ${appearance.badgeClass}`}
                       >

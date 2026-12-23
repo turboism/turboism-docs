@@ -135,5 +135,9 @@ test("deploy.yml validates deployment_url as a single https:// URL and avoids wo
   const deployWorkflow = readFileSync(path.join(WORKFLOWS_DIR, "deploy.yml"), "utf8");
   assert.match(deployWorkflow, /\^https:\/\/\[\^\[:space:\]\]\+\$/);
   const beforeJobs = deployWorkflow.split(/^jobs:/m)[0];
-  assert.equal(beforeJobs.includes("VERCEL_TOKEN"), false, "VERCEL_TOKEN must not be exposed at workflow level");
+  assert.equal(
+    beforeJobs.includes("VERCEL_TOKEN"),
+    false,
+    "VERCEL_TOKEN must not be exposed at workflow level",
+  );
 });

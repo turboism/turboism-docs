@@ -15,18 +15,18 @@ Turboism プラグインが初めての方は、[最初のプラグインを作�
 
 Turboism は、同じ SDK サービス、permission、公開経路を使う 2 つのプラグイン runtime をサポートします。用途に合う runtime を選んでください。
 
-| 項目 | Java プラグイン | Python プラグイン |
-| --- | --- | --- |
-| runtime モデル | プロセス内に読み込む Java 17 JAR | バイナリ IPC を使う Python 3.10+ worker プロセス |
-| 利用可能バージョン | Stable 0.70.16 以降 | Turboism 0.70.17 Beta 以降 |
-| manifest | `META-INF/turboism/plugin.json`、schema version 2〜5（Plugin Directory では 3〜5） | ルートの `plugin.json`、schema version 2、`"language": "py"` |
-| entrypoint | `TurboismPlugin` を実装する public class | module、`Plugin` class、`create_plugin()`、または `entry: "file.py:Symbol"` |
-| lifecycle | Java の `init` / `enable` / `disable` / `shutdown` | Python の `init(ctx)` / `enable()` / `disable()` / `shutdown()` |
-| package と導入 | **Install plugin…** で入れる Gradle ビルドの `.jar` | **Install plugin…** で入れる `.zip` またはプラグインフォルダー |
-| SDK アクセス | プロセス内の Java SDK | 呼び出しごとの permission 検証付き IPC 上の生成 Pythonic `turboism` パッケージ |
-| UI と性能 | 生の Swing/AWT component、フレームごとの hook、プロセス内呼び出しを含む完全な SDK | gateway 経由の SDK action、menu、設定、service。大量データは共有メモリ array。生の host widget やサブマイクロ秒のフレーム処理には不向き |
-| ホットリロード | descriptor の `lifecycle.hotReload` | `plugin.json` の `hotReload` |
-| ディレクトリ公開 | `.jar` の直接 upload、または GitHub Release からの `.jar` import | `.zip` の直接 upload |
+| 項目               | Java プラグイン                                                                    | Python プラグイン                                                                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| runtime モデル     | プロセス内に読み込む Java 17 JAR                                                   | バイナリ IPC を使う Python 3.10+ worker プロセス                                                                                        |
+| 利用可能バージョン | Stable 0.70.16 以降                                                                | Turboism 0.70.17 Beta 以降                                                                                                              |
+| manifest           | `META-INF/turboism/plugin.json`、schema version 2〜5（Plugin Directory では 3〜5） | ルートの `plugin.json`、schema version 2、`"language": "py"`                                                                            |
+| entrypoint         | `TurboismPlugin` を実装する public class                                           | module、`Plugin` class、`create_plugin()`、または `entry: "file.py:Symbol"`                                                             |
+| lifecycle          | Java の `init` / `enable` / `disable` / `shutdown`                                 | Python の `init(ctx)` / `enable()` / `disable()` / `shutdown()`                                                                         |
+| package と導入     | **Install plugin…** で入れる Gradle ビルドの `.jar`                                | **Install plugin…** で入れる `.zip` またはプラグインフォルダー                                                                          |
+| SDK アクセス       | プロセス内の Java SDK                                                              | 呼び出しごとの permission 検証付き IPC 上の生成 Pythonic `turboism` パッケージ                                                          |
+| UI と性能          | 生の Swing/AWT component、フレームごとの hook、プロセス内呼び出しを含む完全な SDK  | gateway 経由の SDK action、menu、設定、service。大量データは共有メモリ array。生の host widget やサブマイクロ秒のフレーム処理には不向き |
+| ホットリロード     | descriptor の `lifecycle.hotReload`                                                | `plugin.json` の `hotReload`                                                                                                            |
+| ディレクトリ公開   | `.jar` の直接 upload、または GitHub Release からの `.jar` import                   | `.zip` の直接 upload                                                                                                                    |
 
 プロセス内 integration、ネイティブ Swing/AWT UI、フレームごとの hook、高頻度な host operation、または Stable 0.70.16 との互換性が必要な場合は Java プラグインを選んでください。Python での素早い反復、automation、SDK service を使う callback、編集してソースとして再配布しやすい package が必要な場合は Python プラグインを選んでください。Python script は `ScriptService` で明示呼び出しする独立した単発 automation 経路であり、フルライフサイクル plugin ではありません。
 

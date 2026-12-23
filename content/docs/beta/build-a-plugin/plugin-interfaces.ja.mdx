@@ -22,31 +22,31 @@ public interface TurboismPlugin {
 
 ## Context service family
 
-| Family | Current entrypoint | Typical use |
-| --- | --- | --- |
-| Metadata | `descriptor()` | 現在の JAR-level descriptor を調べる |
-| Logging | `logger()` | plugin-scoped diagnostic を出力する |
-| Paths | `paths()` | plugin-owned config/data/cache/state/log namespace にアクセスする |
-| Localization | `localization()` | manifest で宣言された localized text を読む |
-| Tasks | `tasks()` | 上限付き cancellable work を submit する |
-| Host reads | `hostReads()` | 上限付き asynchronous host snapshot を要求する |
-| Scripts | `scripts()` | インストール済み Python script を一覧し実行する |
-| Service directory | `services()` | オプションの型付き service を検出する |
-| Storage | `storage()` | plugin-owned data を読み、atomic に書き込む |
-| User files | `userFiles()` | user-granted external-file handle を使う |
-| Cubism | `cubism()` | snapshot を読み、unified object graph を使う |
-| Model objects | `modelObjects()` | 統一 model を通じて authoring object にアクセスする |
-| Queries | `cubism().model().active().parameters()`, `selectionQuery()`, `modelHierarchyQuery()` | 狭い型付き query |
-| Events | `eventBus()` | immutable な型付き event を publish/subscribe する |
-| Actions | `actions()` | 再利用可能な plugin action を登録する |
-| Menus and UI | `menus()`, toolbar/context-menu registries, `services().require(UiHostCapabilityService.class)` | toolkit-neutral UI descriptor を提供する |
-| Canvas hints | `services().require(UiHostCapabilityService.class)` | 描画領域上にネイティブ Cubism hint を表示する（`turboism.ui.canvas.hint` 権限） |
-| Modeling guides（`0.70.17 Beta`） | `services().find(ModelingGuideService.class)` | ネイティブのモデリングガイドを参照し、ランタイム角度とスナップを適用する（`dev.turboism.sdk.cubism.guide.ModelingGuideService`） |
-| Auto-mesh algorithms（`0.70.17 Beta`） | `services().find(AutoMeshAlgorithmRegistry.class)` | ネイティブ生成器と並べてカスタム自動メッシュ配置アルゴリズムを登録する（`dev.turboism.sdk.cubism.mesh.automesh.AutoMeshAlgorithmRegistry`） |
-| Model target version（`0.70.17 Beta`） | `ModelTargetVersion` | モデルに設定された Live2D Cubism SDK 互換ターゲットバージョンを参照・選択する（`dev.turboism.sdk.cubism.model.ModelTargetVersion`） |
-| Configuration | `config()` | 型付き schema を登録し、value を読み、compare-and-set write を行う |
-| Diagnostics | `diagnostics()` | 構造化された Runtime diagnostic を調べる |
-| Cleanup | `disposableScope()` | closeable な lifecycle resource を登録する |
+| Family                                 | Current entrypoint                                                                              | Typical use                                                                                                                                 |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Metadata                               | `descriptor()`                                                                                  | 現在の JAR-level descriptor を調べる                                                                                                        |
+| Logging                                | `logger()`                                                                                      | plugin-scoped diagnostic を出力する                                                                                                         |
+| Paths                                  | `paths()`                                                                                       | plugin-owned config/data/cache/state/log namespace にアクセスする                                                                           |
+| Localization                           | `localization()`                                                                                | manifest で宣言された localized text を読む                                                                                                 |
+| Tasks                                  | `tasks()`                                                                                       | 上限付き cancellable work を submit する                                                                                                    |
+| Host reads                             | `hostReads()`                                                                                   | 上限付き asynchronous host snapshot を要求する                                                                                              |
+| Scripts                                | `scripts()`                                                                                     | インストール済み Python script を一覧し実行する                                                                                             |
+| Service directory                      | `services()`                                                                                    | オプションの型付き service を検出する                                                                                                       |
+| Storage                                | `storage()`                                                                                     | plugin-owned data を読み、atomic に書き込む                                                                                                 |
+| User files                             | `userFiles()`                                                                                   | user-granted external-file handle を使う                                                                                                    |
+| Cubism                                 | `cubism()`                                                                                      | snapshot を読み、unified object graph を使う                                                                                                |
+| Model objects                          | `modelObjects()`                                                                                | 統一 model を通じて authoring object にアクセスする                                                                                         |
+| Queries                                | `cubism().model().active().parameters()`, `selectionQuery()`, `modelHierarchyQuery()`           | 狭い型付き query                                                                                                                            |
+| Events                                 | `eventBus()`                                                                                    | immutable な型付き event を publish/subscribe する                                                                                          |
+| Actions                                | `actions()`                                                                                     | 再利用可能な plugin action を登録する                                                                                                       |
+| Menus and UI                           | `menus()`, toolbar/context-menu registries, `services().require(UiHostCapabilityService.class)` | toolkit-neutral UI descriptor を提供する                                                                                                    |
+| Canvas hints                           | `services().require(UiHostCapabilityService.class)`                                             | 描画領域上にネイティブ Cubism hint を表示する（`turboism.ui.canvas.hint` 権限）                                                             |
+| Modeling guides（`0.70.17 Beta`）      | `services().find(ModelingGuideService.class)`                                                   | ネイティブのモデリングガイドを参照し、ランタイム角度とスナップを適用する（`dev.turboism.sdk.cubism.guide.ModelingGuideService`）            |
+| Auto-mesh algorithms（`0.70.17 Beta`） | `services().find(AutoMeshAlgorithmRegistry.class)`                                              | ネイティブ生成器と並べてカスタム自動メッシュ配置アルゴリズムを登録する（`dev.turboism.sdk.cubism.mesh.automesh.AutoMeshAlgorithmRegistry`） |
+| Model target version（`0.70.17 Beta`） | `ModelTargetVersion`                                                                            | モデルに設定された Live2D Cubism SDK 互換ターゲットバージョンを参照・選択する（`dev.turboism.sdk.cubism.model.ModelTargetVersion`）         |
+| Configuration                          | `config()`                                                                                      | 型付き schema を登録し、value を読み、compare-and-set write を行う                                                                          |
+| Diagnostics                            | `diagnostics()`                                                                                 | 構造化された Runtime diagnostic を調べる                                                                                                    |
+| Cleanup                                | `disposableScope()`                                                                             | closeable な lifecycle resource を登録する                                                                                                  |
 
 特定の Runtime/host combination では service が利用できないことがあります。Runtime を迂回せず、明示的な unavailable result または exception を処理してください。
 

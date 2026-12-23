@@ -16,12 +16,7 @@ import {
   getChannelFromSlug,
   stripChannelFromSlug,
 } from "@/lib/channels";
-import {
-  betaSource,
-  getChannelSlugs,
-  getSourceByChannel,
-  stableSource,
-} from "@/lib/source";
+import { betaSource, getChannelSlugs, getSourceByChannel, stableSource } from "@/lib/source";
 import { isLanguage } from "@/lib/i18n";
 import { sidebarTriggerLabels } from "@/lib/layout.shared";
 import {
@@ -144,13 +139,12 @@ export default async function DocumentationPage({
       full={page.data.full}
       toc={page.data.toc}
       className="rounded-3xl border border-slate-200/70 bg-white/70 shadow-sm backdrop-blur-md"
-      tableOfContent={{ container: { className: "border-s border-slate-200/60 bg-white/50 backdrop-blur-md" } }}
+      tableOfContent={{
+        container: { className: "border-s border-slate-200/60 bg-white/50 backdrop-blur-md" },
+      }}
     >
       {articleJsonLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: articleJsonLd }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: articleJsonLd }} />
       )}
       <div className="flex items-center justify-between gap-3 md:hidden">
         <SidebarTrigger
@@ -170,10 +164,17 @@ export default async function DocumentationPage({
       {channel === CHANNEL_BETA && stableTarget && (
         <BetaPrereleaseBanner language={lang} stableHref={stableTarget.href} />
       )}
-      {lang === "ko" && !/\.ko\.mdx?$/.test(page.path) && <p role="note" data-language-fallback="en" lang="ko">이 문서의 한국어 번역은 아직 제공되지 않아 영어 원문을 표시합니다.</p>}
+      {lang === "ko" && !/\.ko\.mdx?$/.test(page.path) && (
+        <p role="note" data-language-fallback="en" lang="ko">
+          이 문서의 한국어 번역은 아직 제공되지 않아 영어 원문을 표시합니다.
+        </p>
+      )}
       <DocsTitle className="text-blue-600">{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
-      <DocsBody lang={lang === "ko" && !/\.ko\.mdx?$/.test(page.path) ? "en" : lang} className="[&_a]:text-blue-600">
+      <DocsBody
+        lang={lang === "ko" && !/\.ko\.mdx?$/.test(page.path) ? "en" : lang}
+        className="[&_a]:text-blue-600"
+      >
         <MDX
           components={getMDXComponents(undefined, {
             language: lang,

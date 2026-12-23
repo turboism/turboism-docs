@@ -122,9 +122,7 @@ export async function fetchChannelReleases({
     }
     const payload = await response.json();
     if (payload?.status !== "ready" || !payload?.release?.version) {
-      throw new Error(
-        `GET ${url} is not publishable (status=${payload?.status ?? "unknown"})`,
-      );
+      throw new Error(`GET ${url} is not publishable (status=${payload?.status ?? "unknown"})`);
     }
     releases[channelId] = payload.release;
   }

@@ -5,7 +5,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '7,22,37,52 * * * *' # Detect new Stable releases without cross-repository credentials.
+    - cron: "7,22,37,52 * * * *" # Detect new Stable releases without cross-repository credentials.
 
 permissions:
   contents: read
@@ -100,7 +100,7 @@ jobs:
         uses: actions/setup-java@d2bb5a81bf6132351ee9adcc0bba8261a8d34d48
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
           cache: gradle
           cache-dependency-path: |
             .sdk-source/**/*.gradle*

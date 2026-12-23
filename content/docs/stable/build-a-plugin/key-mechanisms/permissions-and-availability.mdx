@@ -16,12 +16,12 @@ An SDK operation works only when all of these hold:
 
 Passing one check says nothing about the others. A permission answers "may this plugin cross this risk boundary?". It does not answer "can the host do it here and now?".
 
-| Question | Answered by | Fails as |
-| --- | --- | --- |
-| Is the member in the SDK I target? | The SDK version you built against and `turboismApi` | Compile error, or `TURBOISM_API_INCOMPATIBLE` at discovery |
-| May I use it? | `permissions` in `plugin.json` | A refused call (permission error) |
-| Does Runtime provide it? | The service directory and the provider behind it | Absent service, `UnsupportedOperationException`, or an `unavailable()` result |
-| Does the active Cubism version support it? | `@CubismEditor` on the API and the runtime check | `CubismEditorApiUnavailableException`, or a structured rejected result |
+| Question                                   | Answered by                                         | Fails as                                                                      |
+| ------------------------------------------ | --------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Is the member in the SDK I target?         | The SDK version you built against and `turboismApi` | Compile error, or `TURBOISM_API_INCOMPATIBLE` at discovery                    |
+| May I use it?                              | `permissions` in `plugin.json`                      | A refused call (permission error)                                             |
+| Does Runtime provide it?                   | The service directory and the provider behind it    | Absent service, `UnsupportedOperationException`, or an `unavailable()` result |
+| Does the active Cubism version support it? | `@CubismEditor` on the API and the runtime check    | `CubismEditorApiUnavailableException`, or a structured rejected result        |
 
 ## Declaring permissions
 
@@ -45,14 +45,14 @@ Principles:
 
 The permissions Parameter Peek ends with, and what each one gates:
 
-| Permission | Gates |
-| --- | --- |
-| `turboism.action.register` | `context.actions().register(...)` |
-| `turboism.ui.menu.contribute` | `context.menus().contribute(...)` |
-| `turboism.ui.status.notify` | `UiHostCapabilityService.notifyStatus(...)` |
-| `turboism.cubism.model.read` | Reading model objects such as parameters |
-| `turboism.cubism.model.observe` | Receiving parameter change events |
-| `turboism.event.subscribe` | Subscribing to any event |
+| Permission                               | Gates                                                  |
+| ---------------------------------------- | ------------------------------------------------------ |
+| `turboism.action.register`               | `context.actions().register(...)`                      |
+| `turboism.ui.menu.contribute`            | `context.menus().contribute(...)`                      |
+| `turboism.ui.status.notify`              | `UiHostCapabilityService.notifyStatus(...)`            |
+| `turboism.cubism.model.read`             | Reading model objects such as parameters               |
+| `turboism.cubism.model.observe`          | Receiving parameter change events                      |
+| `turboism.event.subscribe`               | Subscribing to any event                               |
 | `turboism.config.plugin.read` / `.write` | Reading and registering or writing typed configuration |
 
 The full list of IDs is in [`PermissionIds`](https://turboism.dev/sdk/dev/turboism/sdk/permission/PermissionIds.html).

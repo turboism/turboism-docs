@@ -11,12 +11,12 @@ META-INF/turboism/plugin.json
 
 The descriptor declares `"format": "turboism.plugin.meta"` and a `schemaVersion`. Runtime accepts schema versions **2**, **3**, **4**, and **5**, validates strictly against the matching contract, and does not upgrade a descriptor automatically. Plugin Directory submissions require schema version **3**, **4**, or **5**.
 
-| Version | Contract |
-| --- | --- |
-| 2 | Base lifecycle, entrypoints, API range, dependencies, permissions, resources, and localization. |
-| 3 | Adds the required `category` field and optional `tags` (v3 is what the first-party plugins use). |
-| 4 | Adds declared cross-plugin event contracts: `eventExports` and `eventImports`. |
-| 5 | Adds `eventContracts`: embedded, class-only public event contract JARs under `META-INF/turboism/contracts/`, each pinned by `id`, `version`, `artifact`, and `sha256`. |
+| Version | Contract                                                                                                                                                               |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2       | Base lifecycle, entrypoints, API range, dependencies, permissions, resources, and localization.                                                                        |
+| 3       | Adds the required `category` field and optional `tags` (v3 is what the first-party plugins use).                                                                       |
+| 4       | Adds declared cross-plugin event contracts: `eventExports` and `eventImports`.                                                                                         |
+| 5       | Adds `eventContracts`: embedded, class-only public event contract JARs under `META-INF/turboism/contracts/`, each pinned by `id`, `version`, `artifact`, and `sha256`. |
 
 Schema version 1 is not loaded. Unknown fields are rejected rather than ignored.
 
@@ -32,13 +32,9 @@ Schema version 1 is not loaded. Unknown fields are rejected rather than ignored.
   "description": "Minimal Turboism plugin lifecycle example.",
   "category": "workflow",
   "tags": ["example", "lifecycle"],
-  "entrypoints": [
-    "dev.example.plugin.HelloPlugin"
-  ],
+  "entrypoints": ["dev.example.plugin.HelloPlugin"],
   "turboismApi": "[0.67.0,)",
-  "authors": [
-    { "name": "Example Author" }
-  ],
+  "authors": [{ "name": "Example Author" }],
   "license": "MIT",
   "website": "https://example.org/hello-plugin",
   "resources": [],

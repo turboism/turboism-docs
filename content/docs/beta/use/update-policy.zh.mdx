@@ -7,11 +7,11 @@ Turboism 在三个渠道发布产品版本，并在机器可读的发布信息�
 
 ## 发布渠道
 
-| 渠道 | 版本形态 | 用途 |
-| --- | --- | --- |
-| `stable` | `X.Y.Z` | 日常使用。已审查的发行说明和翻译。 |
-| `beta` | `X.Y.Z-beta.N`、`X.Y.Z-rc.N` 或 `X.Y.Z-alpha.N` | 在变更稳定之前提前试用。 |
-| `nightly` | `X.Y.Z-0.nightly.BUILD` | 每日开发构建，仅在源代码发生变化时产出。 |
+| 渠道      | 版本形态                                        | 用途                                     |
+| --------- | ----------------------------------------------- | ---------------------------------------- |
+| `stable`  | `X.Y.Z`                                         | 日常使用。已审查的发行说明和翻译。       |
+| `beta`    | `X.Y.Z-beta.N`、`X.Y.Z-rc.N` 或 `X.Y.Z-alpha.N` | 在变更稳定之前提前试用。                 |
+| `nightly` | `X.Y.Z-0.nightly.BUILD`                         | 每日开发构建，仅在源代码发生变化时产出。 |
 
 - 可在 Cubism 内的 **设置 → 启动 → 更新频道** 中切换 `stable` 与 `beta`。Turboism 会查询所选渠道的信息源（`https://api.turboism.dev/v1/releases/<channel>.json`）。当框架更新处于 `DOWNLOADING` 或 `APPLY_PENDING` 状态时，频道切换会被阻止——请先完成或取消当前更新，再切换渠道。
 - 渠道可以合法地报告 `status: not_published`；这表示渠道为空，而不是错误。

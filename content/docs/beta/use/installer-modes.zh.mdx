@@ -14,15 +14,15 @@ description: 在 Windows 安装器与便携 ZIP 之间做出选择，了解安�
 
 ## 安装器与便携 ZIP 对比
 
-| | Windows 安装器（`.exe`） | 便携 ZIP（`.zip`） |
-| --- | --- | --- |
-| 平台 | Windows x64 | Windows（手动安装）、macOS 与 Linux（预览 / 仅运行时） |
-| 随包第一方插件与 Python SDK 支持 | 包含 | 包含 |
-| 安装位置 | 默认 `%LOCALAPPDATA%\Turboism`，可自选 | 解压到的任意独立文件夹 |
-| Cubism 检测 | 内置于安装向导 | 需自行运行 `configure_turboism.ps1` |
-| 启动入口 | 开始菜单与桌面快捷方式（可选） | 配置向导生成的快捷方式，或 `launch-cubism-turboism.bat` |
-| Cubism 官方 BAT 集成 | 默认勾选，可取消 | 不启用 |
-| 移除方式 | `uninstall.exe` | 关闭 Cubism 后删除文件夹 |
+|                                  | Windows 安装器（`.exe`）               | 便携 ZIP（`.zip`）                                      |
+| -------------------------------- | -------------------------------------- | ------------------------------------------------------- |
+| 平台                             | Windows x64                            | Windows（手动安装）、macOS 与 Linux（预览 / 仅运行时）  |
+| 随包第一方插件与 Python SDK 支持 | 包含                                   | 包含                                                    |
+| 安装位置                         | 默认 `%LOCALAPPDATA%\Turboism`，可自选 | 解压到的任意独立文件夹                                  |
+| Cubism 检测                      | 内置于安装向导                         | 需自行运行 `configure_turboism.ps1`                     |
+| 启动入口                         | 开始菜单与桌面快捷方式（可选）         | 配置向导生成的快捷方式，或 `launch-cubism-turboism.bat` |
+| Cubism 官方 BAT 集成             | 默认勾选，可取消                       | 不启用                                                  |
+| 移除方式                         | `uninstall.exe`                        | 关闭 Cubism 后删除文件夹                                |
 
 ## 安装器选项
 
@@ -39,6 +39,7 @@ Windows 安装器按当前用户安装，依次包含以下页面：
    - **修改所选 Cubism 官方启动 BAT，使现有 Cubism 快捷方式加载 Turboism**（推荐，默认勾选）。
 
    如果三项全部取消，安装器会警告 Turboism 将无法通过任何常规启动路径激活。
+
 7. **安装**：在修改文件或配置之前，安装器会检查正在运行的 Cubism Editor 或 Turboism Java 进程（`SecCheckCubismClosed`），提示保存并关闭 Cubism（取消则以**退出码 3** 中止安装），然后校验并安装载荷。
 8. **完成**：可选择启动 Turboism 或打开安装目录。Cubism 默认使用内置 Java，向导中不包含 GraalVM 安装页；如需使用 GraalVM，请在 Cubism 中打开 **Turboism 设置 > 性能**，选择 GraalVM 并点击**下载并安装**，或指定本地 GraalVM 路径。
 

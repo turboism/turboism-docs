@@ -18,12 +18,12 @@ public interface TurboismPlugin {
 
 All four are optional defaults. Implement the ones you need.
 
-| Method | Purpose | Typical content |
-| --- | --- | --- |
-| `init` | Receive the permission-scoped `PluginContext`; build plugin-private state. | Keep the context, register configuration schemas. |
-| `enable` | Start active behavior. | Register actions, menus, UI, event subscriptions, and tasks. |
-| `disable` | Stop active behavior before Runtime closes the plugin scope. | Stop work you started yourself. |
-| `shutdown` | Release plugin-private resources that the scope does not own. | Drop references, close private files. |
+| Method     | Purpose                                                                    | Typical content                                              |
+| ---------- | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `init`     | Receive the permission-scoped `PluginContext`; build plugin-private state. | Keep the context, register configuration schemas.            |
+| `enable`   | Start active behavior.                                                     | Register actions, menus, UI, event subscriptions, and tasks. |
+| `disable`  | Stop active behavior before Runtime closes the plugin scope.               | Stop work you started yourself.                              |
+| `shutdown` | Release plugin-private resources that the scope does not own.              | Drop references, close private files.                        |
 
 Do not assume a method runs on a particular thread, or that two calls run on the same one. See [Threads and tasks](/docs/build-a-plugin/key-mechanisms/threads-and-tasks).
 
@@ -77,13 +77,13 @@ A plugin that transforms host bytecode must declare `false` so that Runtime appl
 
 ## Common mistakes
 
-| Mistake | Effect | Fix |
-| --- | --- | --- |
-| Registering an action in `init()` | It is withdrawn on disable, and re-enabling does not necessarily run `init` again. | Register in `enable()`. |
-| Forgetting `disposableScope().register(...)` | The registration lingers after disable and can pin the plugin's ClassLoader. | Enroll every handle. |
-| Swallowing an exception in `enable()` | The plugin looks enabled but half the features are missing. | Let it propagate so Runtime can roll back. |
-| Holding a `Parameter` or other model object in a field | It fails closed after a document switch. | Re-resolve from `context.cubism()` each time. |
-| Starting your own thread or timer | It is outside Runtime's control and survives disable. | Use `context.tasks()` and enroll the handle. |
+| Mistake                                                | Effect                                                                             | Fix                                           |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------- | --------------------------------------------- |
+| Registering an action in `init()`                      | It is withdrawn on disable, and re-enabling does not necessarily run `init` again. | Register in `enable()`.                       |
+| Forgetting `disposableScope().register(...)`           | The registration lingers after disable and can pin the plugin's ClassLoader.       | Enroll every handle.                          |
+| Swallowing an exception in `enable()`                  | The plugin looks enabled but half the features are missing.                        | Let it propagate so Runtime can roll back.    |
+| Holding a `Parameter` or other model object in a field | It fails closed after a document switch.                                           | Re-resolve from `context.cubism()` each time. |
+| Starting your own thread or timer                      | It is outside Runtime's control and survives disable.                              | Use `context.tasks()` and enroll the handle.  |
 
 ## See also
 

@@ -11,12 +11,12 @@ META-INF/turboism/plugin.json
 
 descriptor は `"format": "turboism.plugin.meta"` と `schemaVersion` を宣言します。Runtime が受け入れる schema version は **2**、**3**、**4**、**5** で、対応する contract に対して厳格に検証し、descriptor を自動で upgrade することはありません。Plugin Directory への提出には schema version **3**、**4**、**5** が必要です。Python プラグインは `<turboism.home>/plugins/<plugin-dir>/` の独立したルート `plugin.json` を使用します。[Python SDK とプラグイン](./python-sdk)を参照してください。
 
-| バージョン | 契約 |
-| --- | --- |
-| 2 | 基本的な lifecycle、entrypoint、API range、dependency、permission、resource、localization。 |
-| 3 | 必須の `category` フィールドと任意の `tags` を追加します（first-party plugin が使用しているのは v3 です）。 |
-| 4 | 宣言された cross-plugin event contract（`eventExports` と `eventImports`）を追加します。 |
-| 5 | `eventContracts` を追加します。`META-INF/turboism/contracts/` 配下に埋め込む class のみの public event contract JAR で、それぞれ `id`、`version`、`artifact`、`sha256` で固定されます。 |
+| バージョン | 契約                                                                                                                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2          | 基本的な lifecycle、entrypoint、API range、dependency、permission、resource、localization。                                                                                             |
+| 3          | 必須の `category` フィールドと任意の `tags` を追加します（first-party plugin が使用しているのは v3 です）。                                                                             |
+| 4          | 宣言された cross-plugin event contract（`eventExports` と `eventImports`）を追加します。                                                                                                |
+| 5          | `eventContracts` を追加します。`META-INF/turboism/contracts/` 配下に埋め込む class のみの public event contract JAR で、それぞれ `id`、`version`、`artifact`、`sha256` で固定されます。 |
 
 schema version 1 はロードされません。未知のフィールドは無視されず、拒否されます。
 
@@ -32,13 +32,9 @@ schema version 1 はロードされません。未知のフィールドは無視
   "description": "Minimal Turboism plugin lifecycle example.",
   "category": "workflow",
   "tags": ["example", "lifecycle"],
-  "entrypoints": [
-    "dev.example.plugin.HelloPlugin"
-  ],
+  "entrypoints": ["dev.example.plugin.HelloPlugin"],
   "turboismApi": "[0.67.0,)",
-  "authors": [
-    { "name": "Example Author" }
-  ],
+  "authors": [{ "name": "Example Author" }],
   "license": "MIT",
   "website": "https://example.org/hello-plugin",
   "resources": [],

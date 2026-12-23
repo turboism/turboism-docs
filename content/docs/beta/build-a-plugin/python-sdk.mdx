@@ -44,24 +44,24 @@ The generator writes the PEP 621 source layout under `build/python-sdk-dist/` (w
 
 Place a plugin directory under `<turboism.home>/plugins/<plugin-dir>/` with a regular `plugin.json` at its root. The manifest must be UTF-8 JSON of at most 64 KiB, use `schemaVersion` `2`, and contain only the fields below; the parser rejects unknown fields.
 
-| Field | Required | Rules |
-| --- | --- | --- |
-| `schemaVersion` | Yes | Integer `2`. |
-| `id` | Yes | Stable dotted reverse-domain plugin identifier, 1–128 characters. |
-| `name` | Yes | Display name, 1–256 characters. |
-| `version` | Yes | Version string, 1–128 characters. Use strict `MAJOR.MINOR.PATCH` for directory releases. |
-| `language` | Yes | `"py"` (the parser also accepts `"python"`). |
-| `entry` | Yes | Relative `.py` path, optionally suffixed with `:Symbol`. |
-| `description` | No | Short description, up to 2048 characters. |
-| `turboismApi` | No | Version range. Default `[0.70.0,1.0.0)`. Set a floor of `0.70.17` or later for the Python runtime. |
-| `authors` | No | Strings or `{ "name", "email" }` objects. |
-| `license` | No | License text or identifier. Default `Unspecified`. |
-| `website` | No | Project URL, up to 1024 characters. |
-| `permissions` | No | Up to 64 canonical permission IDs or `{ "id", "scope", "reason" }` objects. String entries default to `application` scope and a generic reason. |
-| `dependencies` | No | `{ "id", "versionRange", "optional" }` objects. `versionRange` defaults to `[0.0.0,)`; `optional` defaults to `false`. |
-| `hotReload` | No | Boolean. Default `false`. |
-| `environment` | No | `{ "requiresCubism", "ui" }`. Default `{ "requiresCubism": true, "ui": "swing" }`. |
-| `python` | No | `{ "requiresPython", "vendorDir" }`. `requiresPython` is an optional PEP 440 specifier (e.g. `">=3.10"`). `vendorDir` is a relative directory inside the plugin root (defaults to `"vendor"` when `python` is present); must exist as a real directory with no symlinks, reparse points, absolute paths, or `..` traversal. |
+| Field           | Required | Rules                                                                                                                                                                                                                                                                                                                       |
+| --------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schemaVersion` | Yes      | Integer `2`.                                                                                                                                                                                                                                                                                                                |
+| `id`            | Yes      | Stable dotted reverse-domain plugin identifier, 1–128 characters.                                                                                                                                                                                                                                                           |
+| `name`          | Yes      | Display name, 1–256 characters.                                                                                                                                                                                                                                                                                             |
+| `version`       | Yes      | Version string, 1–128 characters. Use strict `MAJOR.MINOR.PATCH` for directory releases.                                                                                                                                                                                                                                    |
+| `language`      | Yes      | `"py"` (the parser also accepts `"python"`).                                                                                                                                                                                                                                                                                |
+| `entry`         | Yes      | Relative `.py` path, optionally suffixed with `:Symbol`.                                                                                                                                                                                                                                                                    |
+| `description`   | No       | Short description, up to 2048 characters.                                                                                                                                                                                                                                                                                   |
+| `turboismApi`   | No       | Version range. Default `[0.70.0,1.0.0)`. Set a floor of `0.70.17` or later for the Python runtime.                                                                                                                                                                                                                          |
+| `authors`       | No       | Strings or `{ "name", "email" }` objects.                                                                                                                                                                                                                                                                                   |
+| `license`       | No       | License text or identifier. Default `Unspecified`.                                                                                                                                                                                                                                                                          |
+| `website`       | No       | Project URL, up to 1024 characters.                                                                                                                                                                                                                                                                                         |
+| `permissions`   | No       | Up to 64 canonical permission IDs or `{ "id", "scope", "reason" }` objects. String entries default to `application` scope and a generic reason.                                                                                                                                                                             |
+| `dependencies`  | No       | `{ "id", "versionRange", "optional" }` objects. `versionRange` defaults to `[0.0.0,)`; `optional` defaults to `false`.                                                                                                                                                                                                      |
+| `hotReload`     | No       | Boolean. Default `false`.                                                                                                                                                                                                                                                                                                   |
+| `environment`   | No       | `{ "requiresCubism", "ui" }`. Default `{ "requiresCubism": true, "ui": "swing" }`.                                                                                                                                                                                                                                          |
+| `python`        | No       | `{ "requiresPython", "vendorDir" }`. `requiresPython` is an optional PEP 440 specifier (e.g. `">=3.10"`). `vendorDir` is a relative directory inside the plugin root (defaults to `"vendor"` when `python` is present); must exist as a real directory with no symlinks, reparse points, absolute paths, or `..` traversal. |
 
 ```json title="plugin.json"
 {
@@ -211,16 +211,16 @@ scripts/
 
 `script.json` must be UTF-8 JSON of at most 64 KiB with `schemaVersion` `2`. Unknown fields are rejected.
 
-| Field | Required | Type and rules |
-| --- | --- | --- |
-| `schemaVersion` | Yes | Integer `2`. |
-| `id` | Yes | Stable script ID, 1–128 characters. |
-| `name` | Yes | Display name, 1–256 characters. |
-| `version` | Yes | Version string, 1–128 characters. |
-| `language` | Yes | `"py"`. |
-| `entry` | Yes | Relative `.py` path; source size is at most 384 KiB. |
-| `permissions` | No | Canonical permission IDs from the script-grantable subset, up to 64 entries. |
-| `sourceSha256` | No | Legacy compatibility field; the runtime does not require or use it. |
+| Field           | Required | Type and rules                                                               |
+| --------------- | -------- | ---------------------------------------------------------------------------- |
+| `schemaVersion` | Yes      | Integer `2`.                                                                 |
+| `id`            | Yes      | Stable script ID, 1–128 characters.                                          |
+| `name`          | Yes      | Display name, 1–256 characters.                                              |
+| `version`       | Yes      | Version string, 1–128 characters.                                            |
+| `language`      | Yes      | `"py"`.                                                                      |
+| `entry`         | Yes      | Relative `.py` path; source size is at most 384 KiB.                         |
+| `permissions`   | No       | Canonical permission IDs from the script-grantable subset, up to 64 entries. |
+| `sourceSha256`  | No       | Legacy compatibility field; the runtime does not require or use it.          |
 
 The runtime admits at most 256 scripts and inspects at most 4096 directory entries. Script directories and entry files must not traverse symlinks. Discovery never runs a script.
 

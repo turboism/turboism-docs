@@ -74,12 +74,12 @@ public final class ParameterPeekPlugin implements TurboismPlugin {
 
 ### 关键机制：四个生命周期方法
 
-| 方法 | Runtime 何时调用 | 用途 |
-| --- | --- | --- |
-| `init(context)` | 一次，传入受权限限定的 `PluginContext`。 | 保存 context，准备私有状态。 |
-| `enable()` | 插件变为活动状态时。 | 注册操作、菜单、订阅及其他可见行为。 |
-| `disable()` | 插件被关闭时。 | 停止活动行为。 |
-| `shutdown()` | 禁用完成之后。 | 释放私有资源。 |
+| 方法            | Runtime 何时调用                         | 用途                                 |
+| --------------- | ---------------------------------------- | ------------------------------------ |
+| `init(context)` | 一次，传入受权限限定的 `PluginContext`。 | 保存 context，准备私有状态。         |
+| `enable()`      | 插件变为活动状态时。                     | 注册操作、菜单、订阅及其他可见行为。 |
+| `disable()`     | 插件被关闭时。                           | 停止活动行为。                       |
+| `shutdown()`    | 禁用完成之后。                           | 释放私有资源。                       |
 
 如果构造、`init` 或 `enable` 抛出异常，Runtime 会回滚整个 JAR。`init` 失败会阻止 `enable` 运行。这就是为什么 `enable()` 是放置注册项的正确位置：这里是 Runtime 期望注册的地方，也是安全处理失败的地方。
 
@@ -124,13 +124,9 @@ parameterpeek.hello=Hello from Parameter Peek!
   "description": "Reports how many parameters the active model has and how often they change.",
   "category": "analysis",
   "tags": ["example", "parameters"],
-  "entrypoints": [
-    "com.example.parameterpeek.ParameterPeekPlugin"
-  ],
+  "entrypoints": ["com.example.parameterpeek.ParameterPeekPlugin"],
   "turboismApi": "[0.67.0,)",
-  "authors": [
-    { "name": "Your Name" }
-  ],
+  "authors": [{ "name": "Your Name" }],
   "license": "MIT",
   "website": "https://example.com/parameter-peek",
   "resources": [],
@@ -140,9 +136,21 @@ parameterpeek.hello=Hello from Parameter Peek!
   },
   "dependencies": [],
   "permissions": [
-    { "id": "turboism.action.register", "scope": "application", "reason": "Registers the Parameter Peek report action." },
-    { "id": "turboism.ui.menu.contribute", "scope": "application", "reason": "Adds the report command to the Tools menu." },
-    { "id": "turboism.ui.status.notify", "scope": "application", "reason": "Shows the report in the status bar." }
+    {
+      "id": "turboism.action.register",
+      "scope": "application",
+      "reason": "Registers the Parameter Peek report action."
+    },
+    {
+      "id": "turboism.ui.menu.contribute",
+      "scope": "application",
+      "reason": "Adds the report command to the Tools menu."
+    },
+    {
+      "id": "turboism.ui.status.notify",
+      "scope": "application",
+      "reason": "Shows the report in the status bar."
+    }
   ],
   "capabilities": [],
   "lifecycle": {
@@ -161,11 +169,11 @@ parameterpeek.hello=Hello from Parameter Peek!
 
 每个权限对应你想要跨越的一条风险边界，并带有一条供审查者阅读的 `reason`：
 
-| 权限 | 本插件为什么需要它 |
-| --- | --- |
-| `turboism.action.register` | `context.actions().register(...)` |
+| 权限                          | 本插件为什么需要它                |
+| ----------------------------- | --------------------------------- |
+| `turboism.action.register`    | `context.actions().register(...)` |
 | `turboism.ui.menu.contribute` | `context.menus().contribute(...)` |
-| `turboism.ui.status.notify` | `ui.notifyStatus(...)` |
+| `turboism.ui.status.notify`   | `ui.notifyStatus(...)`            |
 
 未声明的访问会在调用处被拒绝，而不是被悄悄放行，所以缺少权限会在你第一次运行命令时表现为错误。请声明最小集合，不要从更大的插件里复制权限。权限 ID 的目录是 SDK 的 `PermissionIds` 类，见 [SDK HTML API 参考](https://turboism.dev/sdk/dev/turboism/sdk/permission/PermissionIds.html)。另外，`category` 应是小写 kebab-case 的标记，例如 `analysis`；经审查的第一方分类见[插件 Manifest 与打包](/docs/beta/build-a-plugin/manifest#category-与-tags)。
 

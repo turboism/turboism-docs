@@ -1,1 +1,1 @@
-export { BrandFooter as SiteFooter } from '@/brand/shell';
+export { BrandFooter as SiteFooter } from "@/brand/shell";

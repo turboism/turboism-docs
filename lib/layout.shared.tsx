@@ -47,8 +47,7 @@ export const channelUiLabels: Record<Language, ChannelUiLabels> = {
     fallbackToStableRoot: "This page is Beta-only. Switching opens the Stable docs home.",
     fallbackToBetaRoot: "This page is Stable-only. Switching opens the Beta docs home.",
     prereleaseTitle: `Beta prerelease documentation (${BETA_VERSION})`,
-    prereleaseBody:
-      `You are reading prerelease documentation for Turboism ${BETA_VERSION}. Behavior and APIs may differ from Stable ${STABLE_VERSION}.`,
+    prereleaseBody: `You are reading prerelease documentation for Turboism ${BETA_VERSION}. Behavior and APIs may differ from Stable ${STABLE_VERSION}.`,
     prereleaseAction: `Switch to Stable ${STABLE_VERSION}`,
   },
   zh: {
@@ -62,8 +61,7 @@ export const channelUiLabels: Record<Language, ChannelUiLabels> = {
     fallbackToStableRoot: "此页面仅存在于 Beta 通道，切换后将打开稳定版文档首页。",
     fallbackToBetaRoot: "此页面仅存在于稳定版通道，切换后将打开 Beta 文档首页。",
     prereleaseTitle: `Beta 预发布文档（${BETA_VERSION}）`,
-    prereleaseBody:
-      `您正在阅读 Turboism ${BETA_VERSION} 预发布文档。部分行为与 API 可能与稳定版 ${STABLE_VERSION} 不同。`,
+    prereleaseBody: `您正在阅读 Turboism ${BETA_VERSION} 预发布文档。部分行为与 API 可能与稳定版 ${STABLE_VERSION} 不同。`,
     prereleaseAction: `切换到稳定版 ${STABLE_VERSION}`,
   },
   ja: {
@@ -74,11 +72,12 @@ export const channelUiLabels: Record<Language, ChannelUiLabels> = {
     betaTitle: "ベータ版",
     betaBadge: BETA_VERSION,
     betaSummary: "プレリリース版",
-    fallbackToStableRoot: "このページは Beta 専用です。切り替えると安定版ドキュメントのトップへ移動します。",
-    fallbackToBetaRoot: "このページは安定版専用です。切り替えると Beta ドキュメントのトップへ移動します。",
+    fallbackToStableRoot:
+      "このページは Beta 専用です。切り替えると安定版ドキュメントのトップへ移動します。",
+    fallbackToBetaRoot:
+      "このページは安定版専用です。切り替えると Beta ドキュメントのトップへ移動します。",
     prereleaseTitle: `ベータ先行公開ドキュメント（${BETA_VERSION}）`,
-    prereleaseBody:
-      `現在 Turboism ${BETA_VERSION} のプレリリースドキュメントを閲覧しています。動作や API は安定版 ${STABLE_VERSION} と異なる場合があります。`,
+    prereleaseBody: `現在 Turboism ${BETA_VERSION} のプレリリースドキュメントを閲覧しています。動作や API は安定版 ${STABLE_VERSION} と異なる場合があります。`,
     prereleaseAction: `安定版 ${STABLE_VERSION} に切り替える`,
   },
   ko: {
@@ -92,8 +91,7 @@ export const channelUiLabels: Record<Language, ChannelUiLabels> = {
     fallbackToStableRoot: "이 페이지는 Beta 전용입니다. 전환하면 안정판 문서 홈으로 이동합니다.",
     fallbackToBetaRoot: "이 페이지는 안정판 전용입니다. 전환하면 Beta 문서 홈으로 이동합니다.",
     prereleaseTitle: `베타 사전 릴리스 문서 (${BETA_VERSION})`,
-    prereleaseBody:
-      `현재 Turboism ${BETA_VERSION} 사전 릴리스 문서를 보고 있습니다. 동작과 API는 안정판 ${STABLE_VERSION}과 다를 수 있습니다.`,
+    prereleaseBody: `현재 Turboism ${BETA_VERSION} 사전 릴리스 문서를 보고 있습니다. 동작과 API는 안정판 ${STABLE_VERSION}과 다를 수 있습니다.`,
     prereleaseAction: `안정판 ${STABLE_VERSION}으로 전환`,
   },
 };
@@ -109,7 +107,19 @@ export const translations = i18n
       "Close Sidebar(sidebar)(aria-label)": "Close navigation sidebar",
       "Choose a language(language switcher)(aria-label)": "English — Choose a language",
     },
-    ko: {"displayName":"한국어","Search(search trigger)":searchTriggerLabels.ko,"Search(search dialog)":"검색","No results found(search dialog)":"검색 결과가 없습니다","On this page(table of contents)":"이 페이지의 목차","Previous Page(pagination)":"이전 페이지","Next Page(pagination)":"다음 페이지","Open Sidebar(sidebar)(aria-label)":sidebarTriggerLabels.ko,"Close Sidebar(sidebar)(aria-label)":"탐색 사이드바 닫기","Choose a language(language switcher)":"언어 선택","Choose a language(language switcher)(aria-label)":"한국어 — 언어 선택"},
+    ko: {
+      displayName: "한국어",
+      "Search(search trigger)": searchTriggerLabels.ko,
+      "Search(search dialog)": "검색",
+      "No results found(search dialog)": "검색 결과가 없습니다",
+      "On this page(table of contents)": "이 페이지의 목차",
+      "Previous Page(pagination)": "이전 페이지",
+      "Next Page(pagination)": "다음 페이지",
+      "Open Sidebar(sidebar)(aria-label)": sidebarTriggerLabels.ko,
+      "Close Sidebar(sidebar)(aria-label)": "탐색 사이드바 닫기",
+      "Choose a language(language switcher)": "언어 선택",
+      "Choose a language(language switcher)(aria-label)": "한국어 — 언어 선택",
+    },
     zh: {
       displayName: "简体中文",
       "Search(search trigger)": searchTriggerLabels.zh,
@@ -153,12 +163,7 @@ export function baseOptions(language: Language): BaseLayoutProps {
         label: "GitHub",
         external: true,
         icon: (
-          <svg
-            aria-hidden="true"
-            focusable="false"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-          >
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
           </svg>
         ),

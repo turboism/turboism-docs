@@ -64,10 +64,7 @@ export function parsePythonSyncArgs(argv) {
 const TEXT_EXTENSIONS = new Set([".css", ".html", ".js", ".json", ".txt"]);
 
 /** Scans generated Python HTML docs against BLOCKED_CONTENT_RULES. */
-export function scanPythonDocsForBlockedContent(
-  directory,
-  rules = BLOCKED_CONTENT_RULES,
-) {
+export function scanPythonDocsForBlockedContent(directory, rules = BLOCKED_CONTENT_RULES) {
   const blockedMatches = [];
   let htmlFileCount = 0;
 
@@ -112,7 +109,9 @@ function findPdocCommand() {
       // try next candidate
     }
   }
-  throw new Error("pdoc is required to generate Python SDK HTML documentation (install with `pip install pdoc`).");
+  throw new Error(
+    "pdoc is required to generate Python SDK HTML documentation (install with `pip install pdoc`).",
+  );
 }
 
 function resolvePythonSdkPackageRoot(sourceRoot, worktreeId) {
@@ -125,9 +124,7 @@ function resolvePythonSdkPackageRoot(sourceRoot, worktreeId) {
       return srcDir;
     }
   }
-  throw new Error(
-    `Generated Python SDK package not found under ${candidates.join(" or ")}.`,
-  );
+  throw new Error(`Generated Python SDK package not found under ${candidates.join(" or ")}.`);
 }
 
 async function runCli(argv) {
@@ -273,9 +270,6 @@ async function runCli(argv) {
   }
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
-) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   await runCli(process.argv.slice(2));
 }

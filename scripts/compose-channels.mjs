@@ -117,7 +117,9 @@ export function main(argv = process.argv.slice(2)) {
   const deletionErrors = checkChannelDeletions(repoRoot);
 
   if (deletionErrors.length > 0) {
-    const message = ["Invalid channel deletions:", ...deletionErrors.map((e) => `  ${e}`)].join("\n");
+    const message = ["Invalid channel deletions:", ...deletionErrors.map((e) => `  ${e}`)].join(
+      "\n",
+    );
     if (argv.includes("--check")) {
       console.error(message);
       return 1;

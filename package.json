@@ -7,9 +7,11 @@
     "dev": "node scripts/compose-channels.mjs && node scripts/style-sdk-api.mjs && next dev",
     "build": "node scripts/compose-channels.mjs && node scripts/style-sdk-api.mjs && next build && node scripts/style-sdk-fonts.mjs",
     "start": "next start",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "release:check": "node scripts/compose-channels.mjs && node --test tests/language-preference.test.mjs tests/local-request-forwarding.test.mjs tests/sdk-publication.test.mjs tests/sdk-sync-guards.test.mjs tests/docs-invariants.test.mjs tests/channels.test.mjs tests/compatibility.test.mjs tests/retired-help.test.mjs tests/landmarks.test.mjs tests/search.test.mjs tests/workflow-run-expressions.test.mjs && npm run test:brand && npm run lint && npm run typecheck",
+    "release:check": "node scripts/compose-channels.mjs && node --test tests/language-preference.test.mjs tests/local-request-forwarding.test.mjs tests/sdk-publication.test.mjs tests/sdk-sync-guards.test.mjs tests/docs-invariants.test.mjs tests/channels.test.mjs tests/compatibility.test.mjs tests/retired-help.test.mjs tests/landmarks.test.mjs tests/search.test.mjs tests/workflow-run-expressions.test.mjs && npm run test:brand && npm run lint && npm run typecheck && npm run format:check",
     "release:build": "npm run release:check && vercel build",
     "verify:deployment": "vercel inspect --wait --timeout=5m",
     "verify:production": "npm run verify:deployment -- https://docs.turboism.dev",
@@ -40,6 +42,8 @@
     "eslint": "^9.0.0",
     "eslint-config-next": "16.2.9",
     "tailwindcss": "^4.1.13",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3"
   }
 }

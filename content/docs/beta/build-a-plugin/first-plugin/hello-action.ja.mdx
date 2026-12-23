@@ -74,12 +74,12 @@ public final class ParameterPeekPlugin implements TurboismPlugin {
 
 ### 重要な仕組み: 4 つのライフサイクルメソッド
 
-| メソッド | Runtime が呼び出すタイミング | 用途 |
-| --- | --- | --- |
-| `init(context)` | 1 回だけ、permission スコープ付きの `PluginContext` とともに。 | context を保持し、プライベートな状態を準備する。 |
-| `enable()` | プラグインがアクティブになるとき。 | アクション、メニュー、購読、その他の目に見える挙動を登録する。 |
-| `disable()` | プラグインがオフにされるとき。 | アクティブな挙動を停止する。 |
-| `shutdown()` | 無効化が完了した後。 | プライベートなリソースを解放する。 |
+| メソッド        | Runtime が呼び出すタイミング                                   | 用途                                                           |
+| --------------- | -------------------------------------------------------------- | -------------------------------------------------------------- |
+| `init(context)` | 1 回だけ、permission スコープ付きの `PluginContext` とともに。 | context を保持し、プライベートな状態を準備する。               |
+| `enable()`      | プラグインがアクティブになるとき。                             | アクション、メニュー、購読、その他の目に見える挙動を登録する。 |
+| `disable()`     | プラグインがオフにされるとき。                                 | アクティブな挙動を停止する。                                   |
+| `shutdown()`    | 無効化が完了した後。                                           | プライベートなリソースを解放する。                             |
 
 構築、`init`、`enable` のいずれかが例外をスローすると、Runtime は JAR 全体をロールバックします。`init` が失敗すると `enable` は実行されません。このため、登録には `enable()` が適した場所です。Runtime が登録を想定している場所であり、失敗が安全に処理される場所でもあるからです。
 
@@ -124,13 +124,9 @@ parameterpeek.hello=Hello from Parameter Peek!
   "description": "Reports how many parameters the active model has and how often they change.",
   "category": "analysis",
   "tags": ["example", "parameters"],
-  "entrypoints": [
-    "com.example.parameterpeek.ParameterPeekPlugin"
-  ],
+  "entrypoints": ["com.example.parameterpeek.ParameterPeekPlugin"],
   "turboismApi": "[0.67.0,)",
-  "authors": [
-    { "name": "Your Name" }
-  ],
+  "authors": [{ "name": "Your Name" }],
   "license": "MIT",
   "website": "https://example.com/parameter-peek",
   "resources": [],
@@ -140,9 +136,21 @@ parameterpeek.hello=Hello from Parameter Peek!
   },
   "dependencies": [],
   "permissions": [
-    { "id": "turboism.action.register", "scope": "application", "reason": "Registers the Parameter Peek report action." },
-    { "id": "turboism.ui.menu.contribute", "scope": "application", "reason": "Adds the report command to the Tools menu." },
-    { "id": "turboism.ui.status.notify", "scope": "application", "reason": "Shows the report in the status bar." }
+    {
+      "id": "turboism.action.register",
+      "scope": "application",
+      "reason": "Registers the Parameter Peek report action."
+    },
+    {
+      "id": "turboism.ui.menu.contribute",
+      "scope": "application",
+      "reason": "Adds the report command to the Tools menu."
+    },
+    {
+      "id": "turboism.ui.status.notify",
+      "scope": "application",
+      "reason": "Shows the report in the status bar."
+    }
   ],
   "capabilities": [],
   "lifecycle": {
@@ -161,11 +169,11 @@ parameterpeek.hello=Hello from Parameter Peek!
 
 各 permission は、越えたいリスク境界を 1 つ示し、プラグインをレビューする人に表示される `reason` を伴います。
 
-| Permission | このプラグインが必要とする理由 |
-| --- | --- |
-| `turboism.action.register` | `context.actions().register(...)` |
+| Permission                    | このプラグインが必要とする理由    |
+| ----------------------------- | --------------------------------- |
+| `turboism.action.register`    | `context.actions().register(...)` |
 | `turboism.ui.menu.contribute` | `context.menus().contribute(...)` |
-| `turboism.ui.status.notify` | `ui.notifyStatus(...)` |
+| `turboism.ui.status.notify`   | `ui.notifyStatus(...)`            |
 
 宣言されていないアクセスは、黙って許可されるのではなく呼び出し時に拒否されます。そのため、permission が不足していると、コマンドを初めて実行したときにエラーとして現れます。宣言するのは最小限にとどめ、より大きなプラグインから permission をコピーしないでください。permission ID の一覧は SDK の `PermissionIds` クラスにあり、[SDK HTML API リファレンス](https://turboism.dev/sdk/dev/turboism/sdk/permission/PermissionIds.html)に記載されています。また、`category` は `analysis` のような小文字の kebab-case のトークンにしてください。レビュー済みのファーストパーティカテゴリは[プラグインマニフェストとパッケージング](/docs/beta/build-a-plugin/manifest#category-と-tags)に記載されています。
 

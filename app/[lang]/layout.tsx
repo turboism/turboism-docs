@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { brandFontVariables } from '@/brand/fonts';
+import { brandFontVariables } from "@/brand/fonts";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { LanguageProvider } from "@/components/language-provider";
 import { ChannelSearchDialog } from "@/components/channel-search-dialog";
@@ -39,8 +39,31 @@ export const metadata: Metadata = {
     description: DEFAULT_DESCRIPTION,
   },
 };
-export function generateStaticParams() { return languages.map((lang) => ({ lang })); }
-export default async function LanguageLayout({ children, params }: Readonly<{ children: React.ReactNode; params: Promise<{ lang: string }>; }>) {
- const { lang } = await params; if (!isLanguage(lang)) notFound();
- return <html lang={lang} className={brandFontVariables} suppressHydrationWarning><body className="flex min-h-screen flex-col"><LanguageProvider language={lang}><RootProvider i18n={providerOptions(lang)} search={{ SearchDialog: ChannelSearchDialog, options: { api: "/docs/api/search" } }} theme={{ enabled: false }}><SiteHeader/><AnnouncementBanner/><div className="pt-20 flex-1">{children}</div><SiteFooter/></RootProvider></LanguageProvider></body></html>;
+export function generateStaticParams() {
+  return languages.map((lang) => ({ lang }));
+}
+export default async function LanguageLayout({
+  children,
+  params,
+}: Readonly<{ children: React.ReactNode; params: Promise<{ lang: string }> }>) {
+  const { lang } = await params;
+  if (!isLanguage(lang)) notFound();
+  return (
+    <html lang={lang} className={brandFontVariables} suppressHydrationWarning>
+      <body className="flex min-h-screen flex-col">
+        <LanguageProvider language={lang}>
+          <RootProvider
+            i18n={providerOptions(lang)}
+            search={{ SearchDialog: ChannelSearchDialog, options: { api: "/docs/api/search" } }}
+            theme={{ enabled: false }}
+          >
+            <SiteHeader />
+            <AnnouncementBanner />
+            <div className="pt-20 flex-1">{children}</div>
+            <SiteFooter />
+          </RootProvider>
+        </LanguageProvider>
+      </body>
+    </html>
+  );
 }

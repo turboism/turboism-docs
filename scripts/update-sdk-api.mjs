@@ -8,11 +8,7 @@ const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const docsRoot = resolve(scriptDirectory, "..");
 const generation = spawnSync(
   process.execPath,
-  [
-    join(scriptDirectory, "sync-sdk-api.mjs"),
-    "--interactive",
-    ...process.argv.slice(2),
-  ],
+  [join(scriptDirectory, "sync-sdk-api.mjs"), "--interactive", ...process.argv.slice(2)],
   { stdio: "inherit" },
 );
 

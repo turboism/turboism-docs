@@ -9,12 +9,12 @@ Parameter Peek always shows its report in the status bar. In this step you add a
 
 Before you write code, decide where each kind of data belongs. The SDK gives you separate services, and each has its own permission and its own folder owned by your plugin:
 
-| You want to keep | Use | Notes |
-| --- | --- | --- |
-| A user preference | `context.config()` typed configuration | Versioned schema, validated, can appear in Plugin Settings. Stored under `config/<pluginId>/`. |
-| Business data or rebuildable caches | `context.storage()` | Separate DATA, STATE, and CACHE roots, with bounded asynchronous, atomic access. |
-| A file the user chose | `context.userFiles()` | User-granted handles only. |
-| Diagnostics | `context.logger()` | Not files you create. |
+| You want to keep                    | Use                                    | Notes                                                                                          |
+| ----------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| A user preference                   | `context.config()` typed configuration | Versioned schema, validated, can appear in Plugin Settings. Stored under `config/<pluginId>/`. |
+| Business data or rebuildable caches | `context.storage()`                    | Separate DATA, STATE, and CACHE roots, with bounded asynchronous, atomic access.               |
+| A file the user chose               | `context.userFiles()`                  | User-granted handles only.                                                                     |
+| Diagnostics                         | `context.logger()`                     | Not files you create.                                                                          |
 
 Never build paths under the Turboism home yourself, and never write to `user.home` or the working directory. Those paths bypass the namespaces Runtime owns, checks, and cleans up. See [Plugin Interfaces](/docs/build-a-plugin/plugin-interfaces#configuration-storage-and-tasks) for the other services.
 

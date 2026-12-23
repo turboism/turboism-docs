@@ -15,18 +15,18 @@ Turboism 플러그인이 처음이라면 [첫 플러그인 만들기](./first-pl
 
 Turboism은 동일한 SDK 서비스, 권한, 게시 경로를 사용하는 두 가지 플러그인 런타임을 지원합니다. 작업에 맞는 런타임을 선택하세요:
 
-| 항목 | Java 플러그인 | Python 플러그인 |
-| --- | --- | --- |
-| 런타임 모델 | 프로세스 내에 로드되는 Java 17 JAR | 바이너리 IPC를 사용하는 Python 3.10+ 워커 프로세스 |
-| 사용 가능 버전 | Stable 0.70.16 이상 | Turboism 0.70.17 Beta 이상 |
-| 매니페스트 | `META-INF/turboism/plugin.json`, 스키마 버전 2–5(플러그인 디렉터리는 3–5) | 루트 `plugin.json`, 스키마 버전 2, `"language": "py"` |
-| 진입점 | `TurboismPlugin`을 구현하는 공개 클래스 | 모듈, `Plugin` 클래스, `create_plugin()`, 또는 `entry: "file.py:Symbol"` |
-| 수명 주기 | Java `init` / `enable` / `disable` / `shutdown` | Python `init(ctx)` / `enable()` / `disable()` / `shutdown()` |
-| 패키징 및 설치 | **Install plugin…**으로 설치하는 Gradle 빌드 `.jar` | **Install plugin…**으로 설치하는 `.zip` 또는 플러그인 폴더 |
-| SDK 접근 | 프로세스 내 Java SDK | 호출별 권한 검사 IPC 위의 생성된 Pythonic `turboism` 패키지 |
-| UI 및 성능 | 원시 Swing/AWT 컴포넌트, 프레임별 훅, 프로세스 내 호출을 포함한 전체 SDK | 게이트웨이를 통한 SDK 액션, 메뉴, 설정, 서비스. 대량 데이터에는 공유 메모리 배열 사용. 원시 호스트 위젯이나 서브마이크로초 프레임 작업에는 부적합 |
-| 핫 리로드 | 설명자의 `lifecycle.hotReload` | `plugin.json`의 `hotReload` |
-| 디렉터리 게시 | `.jar` 직접 업로드 또는 GitHub Release에서 `.jar` 가져오기 | `.zip` 직접 업로드 |
+| 항목           | Java 플러그인                                                             | Python 플러그인                                                                                                                                   |
+| -------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 런타임 모델    | 프로세스 내에 로드되는 Java 17 JAR                                        | 바이너리 IPC를 사용하는 Python 3.10+ 워커 프로세스                                                                                                |
+| 사용 가능 버전 | Stable 0.70.16 이상                                                       | Turboism 0.70.17 Beta 이상                                                                                                                        |
+| 매니페스트     | `META-INF/turboism/plugin.json`, 스키마 버전 2–5(플러그인 디렉터리는 3–5) | 루트 `plugin.json`, 스키마 버전 2, `"language": "py"`                                                                                             |
+| 진입점         | `TurboismPlugin`을 구현하는 공개 클래스                                   | 모듈, `Plugin` 클래스, `create_plugin()`, 또는 `entry: "file.py:Symbol"`                                                                          |
+| 수명 주기      | Java `init` / `enable` / `disable` / `shutdown`                           | Python `init(ctx)` / `enable()` / `disable()` / `shutdown()`                                                                                      |
+| 패키징 및 설치 | **Install plugin…**으로 설치하는 Gradle 빌드 `.jar`                       | **Install plugin…**으로 설치하는 `.zip` 또는 플러그인 폴더                                                                                        |
+| SDK 접근       | 프로세스 내 Java SDK                                                      | 호출별 권한 검사 IPC 위의 생성된 Pythonic `turboism` 패키지                                                                                       |
+| UI 및 성능     | 원시 Swing/AWT 컴포넌트, 프레임별 훅, 프로세스 내 호출을 포함한 전체 SDK  | 게이트웨이를 통한 SDK 액션, 메뉴, 설정, 서비스. 대량 데이터에는 공유 메모리 배열 사용. 원시 호스트 위젯이나 서브마이크로초 프레임 작업에는 부적합 |
+| 핫 리로드      | 설명자의 `lifecycle.hotReload`                                            | `plugin.json`의 `hotReload`                                                                                                                       |
+| 디렉터리 게시  | `.jar` 직접 업로드 또는 GitHub Release에서 `.jar` 가져오기                | `.zip` 직접 업로드                                                                                                                                |
 
 프로세스 내 통합, 네이티브 Swing/AWT UI, 프레임별 훅, 고빈도 호스트 작업 또는 Stable 0.70.16 호환성이 필요하면 Java 플러그인을 선택하세요. Python에서 더 빠르게 반복하고, 자동화를 작성하고, SDK 서비스로 콜백을 등록하고, 소스로 편집 및 재배포하기 쉬운 패키지가 필요하면 Python 플러그인을 선택하세요. Python 스크립트는 `ScriptService`로 명시 호출하는 별도의 단발성 자동화 경로이며 전체 수명 주기 플러그인이 아닙니다.
 

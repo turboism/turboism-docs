@@ -34,12 +34,15 @@ type CodeMetadata = {
 };
 
 function readCodeMetadata(node: ReactNode): CodeMetadata {
-  if (!isValidElement<{
-    className?: string;
-    children?: ReactNode;
-    "data-code-language"?: string;
-    "data-code-lines"?: number | string;
-  }>(node)) return {};
+  if (
+    !isValidElement<{
+      className?: string;
+      children?: ReactNode;
+      "data-code-language"?: string;
+      "data-code-lines"?: number | string;
+    }>(node)
+  )
+    return {};
 
   const classLanguage = node.props.className?.match(/(?:^|\s)language-([^\s]+)/)?.[1];
   const lineCount = Number(node.props["data-code-lines"]);
@@ -100,7 +103,7 @@ export function CollapsibleCodeBlock({
   const parsedSourceLineCount = Number(sourceLineCount);
   const lineCount = Number.isFinite(parsedSourceLineCount)
     ? parsedSourceLineCount
-    : metadata.lineCount ?? (code.length === 0 ? 0 : code.split("\n").length);
+    : (metadata.lineCount ?? (code.length === 0 ? 0 : code.split("\n").length));
   const labels = {
     ko: {
       code: "코드",
@@ -201,7 +204,9 @@ export function CollapsibleCodeBlock({
             <ChevronDown aria-hidden="true" />
             <span className="code-block-summary">{summary}</span>
             <span className="code-block-meta">
-              <span>{lineCount} {lineLabel}</span>
+              <span>
+                {lineCount} {lineLabel}
+              </span>
               <span>{languageName}</span>
             </span>
           </button>
