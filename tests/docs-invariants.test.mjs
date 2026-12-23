@@ -22,6 +22,7 @@ import { KNOWN_EXCEPTIONS } from "../scripts/sync-sdk-api.mjs";
 import {
   CHANNEL_BETA,
   CHANNEL_STABLE,
+  DOC_LANGUAGES,
   buildChannelTarget,
   extractDocSlugFromPathname,
   getChannelFromPathname,
@@ -599,6 +600,272 @@ test("channel routing helpers resolve basePath-prefixed paths, relative MDX link
     }),
     { href: "/ja", isFallback: true },
   );
+});
+
+test("resolveDocsLinkHref localizes internal /docs paths while preserving non-localized and already-localized routes", () => {
+  const i18nSource = readFileSync(path.join(REPO_ROOT, "lib", "i18n.ts"), "utf8");
+  const i18nLanguagesMatch = i18nSource.match(/export const languages = \[([^\]]+)\]/);
+  assert.ok(i18nLanguagesMatch, "Expected languages export in lib/i18n.ts");
+  const i18nLanguages = [...i18nLanguagesMatch[1].matchAll(/['"]([a-z-]+)['"]/g)].map((m) => m[1]);
+  assert.deepEqual([...DOC_LANGUAGES], i18nLanguages);
+
+  for (const lang of DOC_LANGUAGES) {
+    // Stable internal doc links
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/use/plugin-management",
+        language: lang,
+        channel: CHANNEL_STABLE,
+        pagePath: `build-a-plugin/first-plugin/build-and-install.${lang}.mdx`,
+      }),
+      `/${lang}/use/plugin-management`,
+    );
+
+    // Beta internal doc links with hash fragment
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/beta/build-a-plugin/manifest#permissions",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}/beta/build-a-plugin/manifest#permissions`,
+    );
+
+    // Query strings and hash fragments (including dots inside query/hash)
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/use/overview?v=1.0#section.2",
+        language: lang,
+        channel: CHANNEL_STABLE,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}/use/overview?v=1.0#section.2`,
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/beta/use/overview?tab=install#steps",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}/beta/use/overview?tab=install#steps`,
+    );
+
+    // Bare /docs, /docs/, and /docs/beta links
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs",
+        language: lang,
+        channel: CHANNEL_STABLE,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}`,
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/",
+        language: lang,
+        channel: CHANNEL_STABLE,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}`,
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs#top",
+        language: lang,
+        channel: CHANNEL_STABLE,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}#top`,
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs?q=plugins",
+        language: lang,
+        channel: CHANNEL_STABLE,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}?q=plugins`,
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/beta",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}/beta`,
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/beta#overview",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}/beta#overview`,
+    );
+
+    // Already-localized links must not duplicate the locale segment
+    for (const targetLang of DOC_LANGUAGES) {
+      assert.equal(
+        resolveDocsLinkHref({
+          href: `/docs/${targetLang}/use/overview`,
+          language: lang,
+          channel: CHANNEL_STABLE,
+          pagePath: `index.${lang}.mdx`,
+        }),
+        `/${targetLang}/use/overview`,
+      );
+      assert.equal(
+        resolveDocsLinkHref({
+          href: `/docs/${targetLang}/beta/use/overview#top`,
+          language: lang,
+          channel: CHANNEL_BETA,
+          pagePath: `index.${lang}.mdx`,
+        }),
+        `/${targetLang}/beta/use/overview#top`,
+      );
+      assert.equal(
+        resolveDocsLinkHref({
+          href: `/docs/${targetLang}`,
+          language: lang,
+          channel: CHANNEL_STABLE,
+          pagePath: `index.${lang}.mdx`,
+        }),
+        `/${targetLang}`,
+      );
+    }
+
+    // Explicit non-localized routes (SDK, Python SDK, API, static dotted files)
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/sdk",
+        language: lang,
+        channel: CHANNEL_STABLE,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      "/sdk",
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/sdk/index.html",
+        language: lang,
+        channel: CHANNEL_STABLE,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      "/sdk/index.html",
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/python-sdk",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      "/python-sdk",
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/python-sdk/index.html",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      "/python-sdk/index.html",
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/api/search?query=plugin",
+        language: lang,
+        channel: CHANNEL_STABLE,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      "/api/search?query=plugin",
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/favicon.ico",
+        language: lang,
+        channel: CHANNEL_STABLE,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      "/favicon.ico",
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/assets/diagram.png",
+        language: lang,
+        channel: CHANNEL_STABLE,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      "/assets/diagram.png",
+    );
+  }
+
+  // Paths that merely start with /docs- are not /docs routes
+  assert.equal(
+    resolveDocsLinkHref({
+      href: "/docs-archive/legacy",
+      language: "ja",
+      channel: CHANNEL_STABLE,
+      pagePath: "index.ja.mdx",
+    }),
+    "/docs-archive/legacy",
+  );
+
+  // Invalid language falls back to stripped path without bogus locale segment
+  assert.equal(
+    resolveDocsLinkHref({
+      href: "/docs/use/overview",
+      language: "invalid",
+      channel: CHANNEL_STABLE,
+      pagePath: "index.mdx",
+    }),
+    "/use/overview",
+  );
+});
+
+test("all /docs links in stable and beta MDX content resolve with active locale or explicit non-localized routes", () => {
+  const mdxFiles = [];
+  const visit = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        visit(fullPath);
+      } else if (entry.name.endsWith(".mdx")) {
+        mdxFiles.push(fullPath);
+      }
+    }
+  };
+  visit(path.join(REPO_ROOT, "content", "docs"));
+
+  const violations = [];
+  let checkedLinks = 0;
+
+  for (const filePath of mdxFiles) {
+    const relPath = path.relative(path.join(REPO_ROOT, "content", "docs"), filePath).replaceAll("\\", "/");
+    const channel = relPath.startsWith("beta/") ? CHANNEL_BETA : CHANNEL_STABLE;
+    const pagePath = relPath.replace(/^(stable|beta)\//, "");
+    const localeMatch = filePath.match(/\.(zh|ja|ko)\.mdx$/);
+    const language = localeMatch ? localeMatch[1] : "en";
+    const content = readFileSync(filePath, "utf8");
+
+    for (const match of content.matchAll(/\]\((\/docs(?:[/?#][^)\s"]*)?)\)|href="(\/docs(?:[/?#][^"]*)?)"/g)) {
+      const href = match[1] || match[2];
+      checkedLinks += 1;
+      const resolved = resolveDocsLinkHref({ href, language, channel, pagePath });
+      const isNonLocalized = /^\/(sdk|python-sdk|api|_next)(\/|$)/.test(resolved) || resolved.split(/[?#]/)[0].includes(".");
+      if (!isNonLocalized && !resolved.startsWith(`/${language}/`) && resolved !== `/${language}`) {
+        violations.push(`${relPath}: ${href} -> ${resolved}`);
+      }
+    }
+  }
+
+  assert.ok(checkedLinks > 0, "Expected to inspect internal /docs links in MDX content");
+  assert.deepEqual(violations, []);
 });
 
 test("channel dropdown switcher exposes accessible controls on sidebar and mobile bar with concrete beta version", () => {
