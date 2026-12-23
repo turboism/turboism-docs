@@ -182,6 +182,62 @@ export function needsPublication(target, published) {
   return false;
 }
 
+/** Validates that local public/api/sdk/publication.json matches the resolved target. */
+export function validateLocalPublication(target, localPublished) {
+  if (!localPublished || typeof localPublished !== "object") {
+    throw new Error("Missing or invalid local public/api/sdk/publication.json.");
+  }
+  if (
+    localPublished.repository !== target.repository ||
+    localPublished.tag !== target.tag ||
+    localPublished.version !== target.version ||
+    localPublished.sourceRevision !== target.sourceRevision
+  ) {
+    throw new Error(
+      `Local public/api/sdk/publication.json (${localPublished.tag ?? "unknown"}@${localPublished.sourceRevision ?? "unknown"}) does not match resolved target (${target.tag}@${target.sourceRevision}).`,
+    );
+  }
+}
+
+/** Returns the commit SHA of the newest deployment whose latest status is "success". */
+export function latestSuccessfulDeploymentSha(deployments, getStatuses) {
+  if (!Array.isArray(deployments)) {
+    throw new Error("Expected deployments list from GitHub Deployments API.");
+  }
+  for (const deployment of deployments) {
+    if (!deployment || typeof deployment.id !== "number" || !/^[a-f0-9]{40}$/.test(deployment.sha ?? "")) {
+      continue;
+    }
+    const statuses = getStatuses(deployment.id);
+    if (Array.isArray(statuses) && statuses[0]?.state === "success") {
+      return deployment.sha;
+    }
+  }
+  return null;
+}
+
+/** Determines whether the current main commit SHA has not yet reached a successful production deployment. */
+export function needsMainDeployment(currentSha, latestSuccessSha) {
+  if (!/^[a-f0-9]{40}$/.test(currentSha ?? "")) {
+    throw new Error("Current main commit must be a full 40-character SHA.");
+  }
+  return latestSuccessSha !== currentSha;
+}
+
+/**
+ * Evaluates whether a scheduled deploy should run because either a new Stable SDK
+ * is available or the current main commit is not the latest successful production deployment.
+ */
+export function shouldTriggerScheduledDeploy({ target, published, currentSha, latestSuccessSha }) {
+  const sdkChanged = needsPublication(target, published);
+  const mainUndeployed = currentSha ? needsMainDeployment(currentSha, latestSuccessSha) : false;
+  return {
+    changed: sdkChanged || mainUndeployed,
+    sdkChanged,
+    mainUndeployed,
+  };
+}
+
 /**
  * Validates Python SDK publication target against an explicit Python channel policy.
  * Allows a published Stable release or an eligible Beta prerelease (either pinned or latest),
@@ -271,15 +327,62 @@ async function publishedTarget() {
   return response.json();
 }
 
+function currentMainSha() {
+  const fromEnv = process.env.GITHUB_SHA?.trim();
+  if (fromEnv && /^[a-f0-9]{40}$/.test(fromEnv)) return fromEnv;
+  return execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+}
+
+function productionLatestSuccessSha(repository) {
+  const deployments = github(`repos/${repository}/deployments?environment=production&per_page=20`);
+  return latestSuccessfulDeploymentSha(deployments, (deploymentId) =>
+    github(`repos/${repository}/deployments/${deploymentId}/statuses?per_page=1`),
+  );
+}
+
 async function checkRelease() {
   const target = resolveTarget();
-  const changed = needsPublication(target, await publishedTarget());
+  const published = await publishedTarget();
+  const currentSha = currentMainSha();
+  const repository = process.env.GITHUB_REPOSITORY?.trim() || "turboism/turboism-docs";
+  const latestSuccessSha = productionLatestSuccessSha(repository);
+  const { changed, sdkChanged, mainUndeployed } = shouldTriggerScheduledDeploy({
+    target,
+    published,
+    currentSha,
+    latestSuccessSha,
+  });
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
-  console.log(changed ? `New Stable SDK: ${target.tag}` : `SDK ${target.tag} is already deployed; skipping.`);
+  if (sdkChanged && mainUndeployed) {
+    console.log(
+      `New Stable SDK (${target.tag}) and undeployed main commit (${currentSha.slice(0, 7)}); triggering deploy.`,
+    );
+  } else if (sdkChanged) {
+    console.log(`New Stable SDK: ${target.tag}`);
+  } else if (mainUndeployed) {
+    console.log(
+      `Main commit ${currentSha.slice(0, 7)} is not the latest successful production deployment (${latestSuccessSha ? latestSuccessSha.slice(0, 7) : "none"}); triggering deploy.`,
+    );
+  } else {
+    console.log(`SDK ${target.tag} and main commit ${currentSha.slice(0, 7)} are already deployed; skipping.`);
+  }
+}
+
+function validateLocalTarget() {
+  const target = JSON.parse(readFileSync(targetFile, "utf8"));
+  const localPath = join(root, "public", "api", "sdk", "publication.json");
+  let localPublished;
+  try {
+    localPublished = JSON.parse(readFileSync(localPath, "utf8"));
+  } catch {
+    throw new Error(`Missing or unreadable local SDK publication identity: ${localPath}`);
+  }
+  validateLocalPublication(target, localPublished);
+  return target;
 }
 
 async function validatePublication() {
-  const target = JSON.parse(readFileSync(targetFile, "utf8"));
+  const target = validateLocalTarget();
   needsPublication(target, await publishedTarget());
 }
 
@@ -390,13 +493,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   if (command === "resolve" && !source) resolveTarget();
   else if (command === "check" && !source) await checkRelease();
   else if (command === "validate" && !source) await validatePublication();
+  else if (command === "validate-local" && !source) validateLocalTarget();
   else if (command === "sync" && source && extra.length === 0) syncTarget(source);
   else if (command === "resolve-python" && !source) resolvePythonTarget();
   else if (command === "check-python" && !source) await checkPythonRelease();
   else if (command === "sync-python" && source && extra.length === 0) syncPythonTarget(source);
   else {
     throw new Error(
-      "Usage: node scripts/publish-sdk-api.mjs resolve | check | validate | sync <source-directory> | resolve-python | check-python | sync-python <source-directory>",
+      "Usage: node scripts/publish-sdk-api.mjs resolve | check | validate | validate-local | sync <source-directory> | resolve-python | check-python | sync-python <source-directory>",
     );
   }
 }

@@ -27,12 +27,6 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Set up Java toolchain
-        uses: actions/setup-java@d2bb5a81bf6132351ee9adcc0bba8261a8d34d48
-        with:
-          distribution: temurin
-          java-version: '17'
-
       - name: Set up Python and pdoc
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -59,6 +53,16 @@ jobs:
           ref: ${{ steps.targets.outputs.source_sha }}
           path: .sdk-source
           persist-credentials: false
+
+      - name: Set up Java toolchain
+        uses: actions/setup-java@d2bb5a81bf6132351ee9adcc0bba8261a8d34d48
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            .sdk-source/**/*.gradle*
+            .sdk-source/gradle/wrapper/gradle-wrapper.properties
 
       - name: Check out immutable Python SDK source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

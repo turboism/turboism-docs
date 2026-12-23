@@ -19,6 +19,9 @@ jobs:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
+    permissions:
+      contents: read
+      deployments: read
     outputs:
       changed: ${{ steps.sdk.outputs.changed }}
       channels_changed: ${{ steps.channels.outputs.changed }}
@@ -29,10 +32,12 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: Compare the latest published Stable with the production SDK
+      - name: Compare the latest published Stable and production deployment state
         id: sdk
         env:
           GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
         run: node scripts/publish-sdk-api.mjs check
       - name: Compare the published Stable and Beta channels with the documentation manifest
         id: channels
@@ -81,16 +86,35 @@ jobs:
           path: .sdk-source
           persist-credentials: false
 
+      - name: Cache generated SDK Javadoc
+        id: sdk-javadoc-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            public/api/sdk
+            sdk-metadata.json
+          key: ${{ runner.os }}-sdk-javadoc-${{ steps.sdk.outputs.source_sha }}-${{ hashFiles('scripts/sync-sdk-api.mjs', 'scripts/publish-sdk-api.mjs', 'sdk-publication.json') }}
+
       - name: Set up SDK Javadoc toolchain
+        if: steps.sdk-javadoc-cache.outputs.cache-hit != 'true'
         uses: actions/setup-java@d2bb5a81bf6132351ee9adcc0bba8261a8d34d48
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            .sdk-source/**/*.gradle*
+            .sdk-source/gradle/wrapper/gradle-wrapper.properties
 
       - name: Generate and validate the approved SDK reference
+        if: steps.sdk-javadoc-cache.outputs.cache-hit != 'true'
         env:
           TURBOISM_WORKTREE_ID: docs-sdk-api
         run: node scripts/publish-sdk-api.mjs sync .sdk-source
+
+      - name: Validate cached SDK publication identity
+        if: steps.sdk-javadoc-cache.outputs.cache-hit == 'true'
+        run: node scripts/publish-sdk-api.mjs validate-local
 
       - name: Sync compatibility data from the reviewed stable source
         env:
