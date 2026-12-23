@@ -15,8 +15,11 @@ function countMatches(source, pattern) {
 
 test("LanguageLayout stays a non-landmark div so DocsLayout and NotFound do not nest main landmarks", () => {
   const layout = readRepoFile("app/[lang]/layout.tsx");
+  const seo = readRepoFile("lib/seo.ts");
   assert.equal(countMatches(layout, /<main\b/g), 0);
-  assert.match(layout, /title:\s*\{\s*default:\s*"Turboism Docs",\s*template:\s*"%s · Turboism Docs"\s*\}/);
+  assert.match(layout, /title:\s*\{\s*default:\s*SITE_NAME,\s*template:\s*TITLE_TEMPLATE\s*\}/);
+  assert.match(seo, /export const SITE_NAME = ["']Turboism Docs["'];/);
+  assert.match(seo, /export const TITLE_TEMPLATE = ["']%s · Turboism Docs["'];/);
 });
 
 test("DocsArticlePage provides a single native main landmark wrapping the article and preserving Fumadocs grid-area:main", () => {
