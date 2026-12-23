@@ -8,6 +8,7 @@ import {
   needsPublication,
   pythonPublicationTarget,
   needsPythonPublication,
+  collectPublishedReleases,
   compareReleaseVersions,
   selectLatestPythonRelease,
 } from "../scripts/publish-sdk-api.mjs";
@@ -204,5 +205,24 @@ test("repository sdk-publication.json keeps Java stable-only while enabling Pyth
   assert.throws(
     () => publicationTarget(actualPolicy, { tag_name: "v0.70.18-beta.1", draft: false, prerelease: true }, pythonSha),
     /published stable release/,
+  );
+});
+
+test("collectPublishedReleases paginates beyond the first GitHub releases page", () => {
+  const pages = {
+    1: Array.from({ length: 100 }, (_, index) => ({ tag_name: `v0.70.${index}-beta.1` })),
+    2: [{ tag_name: "v0.70.16", draft: false, prerelease: false }],
+  };
+  const requestedPages = [];
+  const releases = collectPublishedReleases((page) => {
+    requestedPages.push(page);
+    return pages[page] ?? [];
+  });
+  assert.deepEqual(requestedPages, [1, 2]);
+  assert.equal(releases.length, 101);
+  assert.equal(releases.at(-1).tag_name, "v0.70.16");
+  assert.throws(
+    () => collectPublishedReleases(() => Array.from({ length: 2 }), { perPage: 2, maxPages: 1 }),
+    /exceeded 1 pages/,
   );
 });

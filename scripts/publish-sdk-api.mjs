@@ -11,6 +11,8 @@ const STABLE_TAG_PATTERN = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const PRERELEASE_TAG_PATTERN = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*$/;
 const NIGHTLY_TAG_PATTERN = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-0\.nightly\.\d+$/;
 const PYTHON_APPROVAL_SCOPES = new Set(["pinned-prerelease-or-stable", "latest-prerelease-or-stable"]);
+const RELEASES_PER_PAGE = 100;
+const MAX_RELEASE_PAGES = 10;
 
 function parseSemver(version) {
   if (typeof version !== "string") {
@@ -99,6 +101,29 @@ function isEligiblePythonRelease(pythonPolicy, release) {
  * Selects the highest semantic-version published release eligible under the Python SDK policy.
  * Excludes drafts, nightly tags, and malformed tags.
  */
+/**
+ * Collects every page from the GitHub Releases API so eligibility never misses
+ * a stable or beta release beyond the first page.
+ */
+export function collectPublishedReleases(
+  fetchPage,
+  { perPage = RELEASES_PER_PAGE, maxPages = MAX_RELEASE_PAGES } = {},
+) {
+  if (!Number.isInteger(perPage) || perPage < 1 || !Number.isInteger(maxPages) || maxPages < 1) {
+    throw new Error("Release pagination limits must be positive integers.");
+  }
+  const releases = [];
+  for (let page = 1; page <= maxPages; page += 1) {
+    const items = fetchPage(page);
+    if (!Array.isArray(items)) {
+      throw new Error("Expected a GitHub releases page array.");
+    }
+    releases.push(...items);
+    if (items.length < perPage) return releases;
+  }
+  throw new Error(`GitHub releases pagination exceeded ${maxPages} pages.`);
+}
+
 export function selectLatestPythonRelease(policy, releases) {
   const pythonPolicy = validatePythonPolicy(policy);
   if (!Array.isArray(releases)) {
@@ -281,7 +306,9 @@ function resolvePythonTarget() {
   const pythonPolicy = validatePythonPolicy(policy);
   let release;
   if (pythonPolicy.approvalScope === "latest-prerelease-or-stable") {
-    const releases = github("repos/turboism/Turboism/releases?per_page=100");
+    const releases = collectPublishedReleases((page) =>
+      github(`repos/turboism/Turboism/releases?per_page=${RELEASES_PER_PAGE}&page=${page}`),
+    );
     release = selectLatestPythonRelease(policy, releases);
   } else {
     const endpoint =
