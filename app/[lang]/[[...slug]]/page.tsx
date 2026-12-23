@@ -24,6 +24,15 @@ import {
 } from "@/lib/source";
 import { isLanguage } from "@/lib/i18n";
 import { sidebarTriggerLabels } from "@/lib/layout.shared";
+import {
+  DEFAULT_DESCRIPTION,
+  DOCS_BASE_PATH,
+  DOCS_BASE_URL,
+  OG_LOCALE_BY_LANGUAGE,
+  SITE_NAME,
+  buildDocArticleJsonLd,
+  buildLocaleAlternates,
+} from "@/lib/seo";
 
 export function generateStaticParams() {
   const stableParams = stableSource.generateParams().map((params) => ({
@@ -53,11 +62,13 @@ export async function generateMetadata({
   const page = activeSource.getPage(docSlug, lang);
   if (!page) return {};
 
-  const suffix = slug?.length ? `/${slug.join("/")}` : "";
+  const canonicalPath = `${DOCS_BASE_PATH}${page.url}`;
+  const canonicalUrl = `${DOCS_BASE_URL}${page.url}`;
+  const description = page.data.description || DEFAULT_DESCRIPTION;
 
   return {
     title: page.data.title,
-    description: page.data.description,
+    description,
     ...(channel === CHANNEL_BETA
       ? {
           robots: {
@@ -67,13 +78,21 @@ export async function generateMetadata({
         }
       : {}),
     alternates: {
-      canonical: `/docs${page.url}`,
-      languages: {
-        en: `/docs/en${suffix}`,
-        zh: `/docs/zh${suffix}`,
-        ja: `/docs/ja${suffix}`,
-        ko: `/docs/ko${suffix}`,
-      },
+      canonical: canonicalPath,
+      languages: buildLocaleAlternates(slug ?? []),
+    },
+    openGraph: {
+      type: "article",
+      siteName: SITE_NAME,
+      locale: OG_LOCALE_BY_LANGUAGE[lang],
+      title: `${page.data.title} · ${SITE_NAME}`,
+      description,
+      url: canonicalUrl,
+    },
+    twitter: {
+      card: "summary",
+      title: `${page.data.title} · ${SITE_NAME}`,
+      description,
     },
   };
 }
@@ -108,6 +127,17 @@ export default async function DocumentationPage({
   const MDX = page.data._exports.default as ComponentType<{
     components?: MDXComponents;
   }>;
+  const articleJsonLd =
+    channel === CHANNEL_STABLE
+      ? JSON.stringify(
+          buildDocArticleJsonLd({
+            title: page.data.title,
+            description: page.data.description,
+            url: `${DOCS_BASE_URL}${page.url}`,
+            lang,
+          }),
+        )
+      : null;
 
   return (
     <DocsArticlePage
@@ -116,6 +146,12 @@ export default async function DocumentationPage({
       className="rounded-3xl border border-slate-200/70 bg-white/70 shadow-sm backdrop-blur-md"
       tableOfContent={{ container: { className: "border-s border-slate-200/60 bg-white/50 backdrop-blur-md" } }}
     >
+      {articleJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: articleJsonLd }}
+        />
+      )}
       <div className="flex items-center justify-between gap-3 md:hidden">
         <SidebarTrigger
           aria-label={sidebarTriggerLabels[lang]}
