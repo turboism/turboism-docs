@@ -4,6 +4,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import {
+  checkChannelDeletions,
+  findOverlayDuplicates,
+} from "../scripts/compose-channels.mjs";
+import {
   checkChannelContentGuards,
   checkChannelManifest,
   checkContentLinks,
@@ -41,9 +45,17 @@ function writeFixtureFile(root, relPath, content) {
   writeFileSync(fullPath, content, "utf8");
 }
 
+test("beta channel stores only its own deltas so a version bump never patches two copies", () => {
+  assert.deepEqual(findOverlayDuplicates(REPO_ROOT), []);
+  assert.deepEqual(checkChannelDeletions(REPO_ROOT), []);
+});
+
 test("repository passes all live documentation, runtime, exception, channel, installer, and config invariants", () => {
+  const channelManifest = JSON.parse(
+    readFileSync(path.join(REPO_ROOT, "docs-channels.json"), "utf8"),
+  );
   for (const channel of ["stable", "beta"]) {
-    const contentRoot = path.join(REPO_ROOT, "content", "docs", channel);
+    const contentRoot = path.join(REPO_ROOT, channelManifest.channels[channel].contentDir);
     assert.deepEqual(checkLocaleParity(contentRoot), []);
     assert.deepEqual(checkContentLinks(REPO_ROOT, contentRoot, undefined, { channel }), []);
     assert.deepEqual(checkContentStructureParity(contentRoot), []);
@@ -598,7 +610,8 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
   const channelManifest = JSON.parse(readFileSync(path.join(REPO_ROOT, "docs-channels.json"), "utf8"));
 
   assert.doesNotMatch(channelManifest.channels.beta.version, /beta\.x/i);
-  assert.equal(channelManifest.channels.beta.version, "0.70.17-beta.3");
+  assert.match(channelManifest.channels.beta.version, /^\d+\.\d+\.\d+-beta\.\d+$/);
+  assert.match(channelManifest.channels.stable.version, /^\d+\.\d+\.\d+$/);
 
   assert.match(switcher, /data-channel-trigger=""/);
   assert.match(switcher, /aria-expanded=\{open\}/);

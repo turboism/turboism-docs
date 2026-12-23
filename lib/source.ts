@@ -8,7 +8,7 @@ const stableDocs = defineDocs({
 });
 
 const betaDocs = defineDocs({
-  dir: "content/docs/beta",
+  dir: "content/docs/.channels/beta",
 });
 
 export const stableSource = loader({
