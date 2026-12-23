@@ -815,3 +815,217 @@ export function checkInstallerContractDocs(
 
   return errors;
 }
+
+const PYTHON_FENCED_BLOCK = /^(`{3,})(?:python|py)(?:[ \t][^\n]*)?\n([\s\S]*?)^\1$/gm;
+const PYTHON_FROM_PAREN_IMPORT =
+  /^[ \t]*from[ \t]+(turboism(?:\.[A-Za-z_][A-Za-z0-9_]*)*)[ \t]+import[ \t]*\(([\s\S]*?)\)/gm;
+const PYTHON_FROM_LINE_IMPORT =
+  /^[ \t]*from[ \t]+(turboism(?:\.[A-Za-z_][A-Za-z0-9_]*)*)[ \t]+import[ \t]+([^\n()]+)/gm;
+const PYTHON_BARE_IMPORT = /^[ \t]*import[ \t]+([^\n]+)/gm;
+const PDOC_TOP_LEVEL_SECTION_ID = /<section\s+id="([A-Za-z_][A-Za-z0-9_]*)"/g;
+const DISALLOWED_PYTHON_SDK_IMPORTS = new Map([
+  [
+    "turboism.action:Action",
+    'Nested Python SDK type "Action" must be imported via "from turboism.action import ActionRegistry" and referenced as "ActionRegistry.Action"',
+  ],
+]);
+
+function extractTopLevelPdocSymbols(htmlPath) {
+  const symbols = new Set();
+  if (!existsSync(htmlPath)) return symbols;
+  const html = readFileSync(htmlPath, "utf8");
+  for (const match of html.matchAll(PDOC_TOP_LEVEL_SECTION_ID)) {
+    symbols.add(match[1]);
+  }
+  return symbols;
+}
+
+function collectSubmoduleNames(dirPath) {
+  const names = new Set();
+  if (!existsSync(dirPath)) return names;
+  for (const entry of readdirSync(dirPath, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      names.add(entry.name);
+    } else if (entry.name.endsWith(".html")) {
+      names.add(entry.name.slice(0, -".html".length));
+    }
+  }
+  return names;
+}
+
+function resolvePythonSdkModuleExports(pythonSdkDir, moduleName, cache) {
+  if (cache.has(moduleName)) return cache.get(moduleName);
+
+  if (moduleName === "turboism") {
+    const exports = new Set([
+      ...extractTopLevelPdocSymbols(join(pythonSdkDir, "turboism.html")),
+      ...extractTopLevelPdocSymbols(join(pythonSdkDir, "turboism", "_runtime.html")),
+      ...collectSubmoduleNames(join(pythonSdkDir, "turboism")),
+    ]);
+    const result = exports.size > 0 ? exports : null;
+    cache.set(moduleName, result);
+    return result;
+  }
+
+  const segments = moduleName.split(".");
+  if (segments[0] !== "turboism" || segments.length < 2) {
+    cache.set(moduleName, null);
+    return null;
+  }
+
+  const subSegments = segments.slice(1);
+  const moduleHtmlPath = `${join(pythonSdkDir, "turboism", ...subSegments)}.html`;
+  if (!existsSync(moduleHtmlPath)) {
+    cache.set(moduleName, null);
+    return null;
+  }
+
+  const exports = new Set([
+    ...extractTopLevelPdocSymbols(moduleHtmlPath),
+    ...collectSubmoduleNames(join(pythonSdkDir, "turboism", ...subSegments)),
+  ]);
+  cache.set(moduleName, exports);
+  return exports;
+}
+
+function parsePythonImportTargets(rawTargets) {
+  return rawTargets
+    .split("\n")
+    .map((line) => line.replace(/#.*$/, ""))
+    .join(" ")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .map((entry) => entry.replace(/\s+as\s+[A-Za-z_][A-Za-z0-9_]*$/, "").trim())
+    .filter(Boolean);
+}
+
+/** Verifies fenced Python snippets importing turboism.* modules match generated Python SDK HTML docs. */
+export function checkPythonSdkSnippets(repoRoot, contentRoot, options = {}) {
+  const { pythonSdkDir = join(repoRoot, PUBLIC_PYTHON_SDK_DIR) } = options;
+  const errors = [];
+
+  if (!existsSync(pythonSdkDir)) {
+    return [`Missing generated Python SDK API directory: ${relative(repoRoot, pythonSdkDir)}`];
+  }
+
+  const moduleCache = new Map();
+
+  for (const filePath of walkFiles(contentRoot)) {
+    if (!filePath.endsWith(".mdx")) continue;
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    const raw = readFileSync(filePath, "utf8");
+
+    for (const fenceMatch of raw.matchAll(PYTHON_FENCED_BLOCK)) {
+      const code = fenceMatch[2];
+      const fromImports = [];
+
+      for (const match of code.matchAll(PYTHON_FROM_PAREN_IMPORT)) {
+        fromImports.push({ moduleName: match[1], symbols: parsePythonImportTargets(match[2]) });
+      }
+      const withoutParenImports = code.replace(PYTHON_FROM_PAREN_IMPORT, "");
+      for (const match of withoutParenImports.matchAll(PYTHON_FROM_LINE_IMPORT)) {
+        fromImports.push({ moduleName: match[1], symbols: parsePythonImportTargets(match[2]) });
+      }
+
+      for (const { moduleName, symbols } of fromImports) {
+        const exports = resolvePythonSdkModuleExports(pythonSdkDir, moduleName, moduleCache);
+        if (exports === null) {
+          errors.push(`Unknown Python SDK module "${moduleName}" imported in ${rel}`);
+          continue;
+        }
+        for (const symbol of symbols) {
+          if (symbol === "*") continue;
+          const disallowedReason = DISALLOWED_PYTHON_SDK_IMPORTS.get(`${moduleName}:${symbol}`);
+          if (disallowedReason) {
+            errors.push(`${disallowedReason} in ${rel}`);
+            continue;
+          }
+          if (!exports.has(symbol)) {
+            errors.push(
+              `Unknown Python SDK symbol "${symbol}" imported from "${moduleName}" in ${rel}`,
+            );
+          }
+        }
+      }
+
+      for (const match of withoutParenImports.matchAll(PYTHON_BARE_IMPORT)) {
+        for (const importedModule of parsePythonImportTargets(match[1])) {
+          if (importedModule !== "turboism" && !importedModule.startsWith("turboism.")) continue;
+          const exports = resolvePythonSdkModuleExports(pythonSdkDir, importedModule, moduleCache);
+          if (exports === null) {
+            errors.push(`Unknown Python SDK module "${importedModule}" imported in ${rel}`);
+          }
+        }
+      }
+    }
+  }
+
+  return errors;
+}
+
+const PYTHON_ZIP_SECTION_PATTERN =
+  /^##\s+[^\n]*Python[^\n]*ZIP[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/im;
+const STALE_PYTHON_ZIP_LIMIT_PATTERNS = [
+  { label: "stale 16 MiB Python ZIP limit", pattern: /\b16\s*MiB\b/i },
+  { label: "stale 64 MiB uncompressed Python ZIP limit", pattern: /\b64\s*MiB\b/i },
+  { label: "stale 512 entry Python ZIP limit", pattern: /\b512\b/ },
+];
+const STALE_PYTHON_PREFLIGHT_PATTERNS = [
+  { label: "stale requiresCubism: false claim", pattern: /requiresCubism:\s*false/i },
+  {
+    label: "stale skipped-audit claim",
+    pattern:
+      /skips\s+the\s+JVM\s+bytecode\s+audit|跳过\s*JVM\s*字节码审计|JVM\s*バイトコード監査はスキップ|JVM\s*바이트코드\s*감사는\s*건너뜁니다/i,
+  },
+];
+const STALE_GITHUB_RELEASE_JAR_ONLY_PATTERNS = [
+  /lists\s+`?\.jar`?\s+assets\s+only/i,
+  /one\s+`?\.jar`?\s+asset\s+of\s+at\s+most\s+16\s*MiB/i,
+  /不超过\s*16\s*MiB\s*的\s*`?\.jar`?\s*资产|只列出\s*`?\.jar`?\s*资产/,
+  /16\s*MiB\s*以下の\s*`?\.jar`?\s*アセット|`?\.jar`?\s*アセットのみを表示/,
+  /16\s*MiB\s*이하의\s*`?\.jar`?\s*자산|`?\.jar`?\s*자산만\s*표시/,
+];
+
+/** Verifies Beta publishing docs across all locales stay aligned on Python ZIP limits, auditing, and GitHub Release imports. */
+export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
+  const errors = [];
+
+  for (const filePath of localizedGuidePaths(
+    contentRoot,
+    join("build-a-plugin", "publish"),
+    requiredLocales,
+  )) {
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    if (!existsSync(filePath)) {
+      errors.push(`Missing Beta publishing guide: ${rel}`);
+      continue;
+    }
+    const raw = readFileSync(filePath, "utf8");
+    const sectionMatch = raw.match(PYTHON_ZIP_SECTION_PATTERN);
+    if (!sectionMatch) {
+      errors.push(`Missing Python plugin ZIP section in ${rel}`);
+    } else {
+      const pythonSection = sectionMatch[1];
+      for (const { label, pattern } of STALE_PYTHON_ZIP_LIMIT_PATTERNS) {
+        if (pattern.test(pythonSection)) {
+          errors.push(`Found ${label} in ${rel}`);
+        }
+      }
+      for (const { label, pattern } of STALE_PYTHON_PREFLIGHT_PATTERNS) {
+        if (pattern.test(pythonSection)) {
+          errors.push(`Found ${label} in ${rel}`);
+        }
+      }
+    }
+
+    for (const pattern of STALE_GITHUB_RELEASE_JAR_ONLY_PATTERNS) {
+      if (pattern.test(raw)) {
+        errors.push(`Found stale .jar-only GitHub Release Import claim in ${rel}`);
+        break;
+      }
+    }
+  }
+
+  return errors;
+}

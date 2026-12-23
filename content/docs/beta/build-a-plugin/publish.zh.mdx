@@ -30,19 +30,19 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 全生命周期 Python 插件需要 Turboism 0.70.17 Beta 或更高版本。Manifest 与生命周期契约请参阅 [Python SDK 与插件](./python-sdk)。
 
 - 将 `plugin.json`（`schemaVersion: 2`、`language: "py"`）放在 ZIP 根目录或单一顶层文件夹中，并包含入口 `.py` 文件和辅助模块。
-- ZIP 大小不得超过 16 MiB，解压后总大小不得超过 64 MiB，条目数不得超过 512。
+- 本地运行时安装允许压缩后不超过 32 MiB、解压后不超过 128 MiB、条目数不超过 2,048 的 ZIP；插件目录允许压缩后不超过 100 MiB、解压后不超过 400 MiB、条目数不超过 65,536。如需支持本地直接安装，请保持包在本地运行时限制内。
 - 仅使用安全的相对路径，不得包含绝对路径、目录穿越片段或符号链接。排除 `.git`、`.venv`、`__pycache__`、编辑器状态和构建缓存。
 - 仅使用文档列出的 Python manifest 字段；预检会拒绝未知字段。声明规范的权限 ID，并将 `turboismApi` 设置为下限至少为 `0.70.17` 的范围。
 - 在包根目录或单一顶层文件夹中包含 `README.md`，可选 `README_zh.md`、`README_ja.md` 和 `README_ko.md`。每个文件不得超过 1 MiB。
-- 插件目录规范化后会把 Python 发布记录为运行时 `python`、`requiresCubism: false`、空的 Cubism 版本列表、默认分类 `workflow`（除非你选择其他分类），并添加 `python` 标签。该流程会跳过 JVM 字节码审计。
+- 插件目录预检会结合 `cubism-versions.json` 校验 `environment.requiresCubism`（为 `true` 时），并运行 Python AST 能力扫描（`scanPythonZip`）核对检测到的敏感调用与已声明权限，而不会跳过审计。规范化后的发布会记录为运行时 `python`、默认分类 `workflow`（除非你选择其他分类）以及 `python` 标签。
 
 ## 通过插件目录向导提交
 
 1. 打开[提交页面](https://turboism.dev/plugins/submit)，使用站点提供的登录方式登录。GitHub Release 导入需要使用 GitHub 登录。
 2. 选择 **直接上传包** 或 **GitHub Release 导入**。
    - **直接上传包** 接受 Java `.jar`、Python `.zip` 或解压后的插件文件夹。向导会清理系统与 IDE 垃圾文件、解包单一顶层文件夹、从压缩文件夹中提取单个插件 JAR，并确定性地重新打包。你可以直接在向导中设置 slug、分类、标签、展示昵称、主页与支持 URL，以及本地化简介，无需重新构建插件。
-   - **GitHub Release 导入** 关联公开仓库的 Release 和一个不超过 16 MiB 的 `.jar` 资产。当前选择器只列出 `.jar` 资产，因此 Python ZIP 包请使用直接上传包。你必须是仓库所有者、发布组织成员，或列在 `.github/turboism-publishers.json` 中。
-3. 运行预检并解决所有问题。预检会校验描述符、schema、ID 与归属规则、版本递增、权限、兼容性元数据、归档限制、README 大小以及 Java 字节码审计。
+   - **GitHub Release 导入** 关联公开仓库的 Release 和一个不超过 100 MiB 的 `.jar` 或 `.zip` 资产。你必须是仓库所有者、发布组织成员，或列在 `.github/turboism-publishers.json` 中。
+3. 运行预检并解决所有问题。预检会校验描述符、schema、ID 与归属规则、版本递增、权限、兼容性元数据、归档限制、README 大小以及 Java 字节码或 Python AST 审计。
 4. 检查目录卡片和 README 预览，然后确认你拥有该包的合法发布权限。
 5. 提交。直接上传的包会作为不可变的托管 Release 暂存到插件目录仓库，然后目录机器人创建审核 Pull Request。自动校验通过后，机器人可以合并该 Pull Request 并发布新的签名目录代次。
 6. 在插件目录控制台或 Pull Request 中跟踪提交状态。
@@ -60,7 +60,7 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 - [ ] 包使用预期的分发路径。
 - [ ] 干净构建生成的 JAR 或 ZIP 不包含缓存、密钥或 SDK 类。
 - [ ] Manifest 使用要求的 schema、ID 规则，且每次发布都使用更高的版本号。
-- [ ] 权限保持最小化，具有准确的 reason，并与 Java 字节码审计一致。
+- [ ] 权限保持最小化，具有准确的 reason，并与 Java 字节码或 Python AST 审计一致。
 - [ ] 兼容性声明只覆盖实际测试过的 Cubism 版本。
 - [ ] 本地化 README 文件存在，且每个文件不超过 1 MiB。
 - [ ] 插件目录预检通过，并记录了源码修订。
