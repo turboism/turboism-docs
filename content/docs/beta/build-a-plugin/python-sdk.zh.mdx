@@ -42,11 +42,11 @@ Turboism 按以下顺序解析 CPython 3.10+ 解释器（`PythonHostConfiguratio
 
 ## 全生命周期 Python 插件
 
-在 `<turboism.home>/plugins/<plugin-dir>/` 下放置插件目录，并在根目录提供常规文件 `plugin.json`。Manifest 必须是最大 64 KiB 的 UTF-8 JSON，使用 `schemaVersion` `2`，并且只能包含下表中的字段；解析器会拒绝未知字段。
+在 `<turboism.home>/plugins/<plugin-dir>/` 下放置插件目录，并在根目录提供常规文件 `plugin.json`。Manifest 必须是最大 64 KiB 的 UTF-8 JSON，并且只能包含下表中的字段；解析器会拒绝未知字段。运行时通过 `PluginDescriptorParser` 接受 `schemaVersion` `2` 至 `5` 并规范化旧版 v2 字段，而插件目录预检目前要求 Python 提交使用 `schemaVersion` `2`。
 
 | 字段            | 必需 | 规则                                                                                                                                                                                                                                          |
 | --------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schemaVersion` | 是   | 整数 `2`。                                                                                                                                                                                                                                    |
+| `schemaVersion` | 是   | 运行时接受整数 `2`–`5`（`PluginDescriptorParser` 会规范化旧版 v2 字段）；插件目录预检目前要求 Python 提交使用 `2`。                                                                                                                           |
 | `id`            | 是   | 稳定的点分反向域名插件标识符，1–128 个字符。                                                                                                                                                                                                  |
 | `name`          | 是   | 显示名称，1–256 个字符。                                                                                                                                                                                                                      |
 | `version`       | 是   | 版本字符串，1–128 个字符。目录发布使用严格的 `MAJOR.MINOR.PATCH`。                                                                                                                                                                            |
@@ -100,7 +100,7 @@ Turboism 按以下顺序解析 CPython 3.10+ 解释器（`PythonHostConfiguratio
 - `shutdown()` — 释放插件自有资源；销毁后不要再使用 `ctx`。
 
 ```python title="main.py"
-from turboism.action import Action
+from turboism.action import ActionRegistry
 from turboism.cubism.id import ParameterId
 
 
@@ -118,7 +118,7 @@ class AngleToolsPlugin:
 
         self.registration = self.ctx.actions().register(
             "example.angle.bump",
-            Action.of("example.angle.bump", "Bump Angle X", bump),
+            ActionRegistry.Action.of("example.angle.bump", "Bump Angle X", bump),
         )
 
     def disable(self):
@@ -152,6 +152,8 @@ Turboism 在安装或加载 Python 插件时绝不调用 `pip` 或访问网络�
 ```
 
 运行时，声明了 `python.vendorDir` 的插件会自动在**独立的配套 CPython worker 进程**中启动，其 `PYTHONPATH` 设置为 `<runtime-sdk><sep><plugin-vendorDir>`，从而使两个插件可以携带冲突版本的同名依赖而不互相干扰。无依赖插件（未声明 `python.vendorDir`）继续共享默认配套 worker 以降低启动开销。共享 worker 与独立 worker 均复用经过认证的 `TURBOISM_PYTHON_AUTH_TOKEN` IPC 握手，且内嵌 `turboism` SDK 始终在 `sys.path` 中优先。
+
+工作进程运行在分层操作系统沙箱约束（`PythonWorkerSandbox`）与进程内 PEP 578 审计钩子之下：macOS 使用 `sandbox-exec`（Seatbelt），Linux 使用 `bwrap` 或结合 `PR_SET_NO_NEW_PRIVS` 的 Landlock，Windows 使用工作区 ACL 与 Windows Job Object。
 
 ## 打包并安装 Python 插件
 
@@ -196,7 +198,7 @@ Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
 
 手动回退时，请关闭 Cubism，将完整插件文件夹复制到 `<turboism.home>/plugins/<plugin-dir>/`。如果 `disabledPlugins` 中存在该插件 ID，请将其移除，然后重新启动 Cubism。不要在 `plugins/` 中放置符号链接。
 
-如需通过插件目录分发 Python 插件，请按照[发布插件](./publish)中的直接上传包模式提交 ZIP。目录会将该发布记录为运行时 `python`，并添加 `python` 标签。
+如需通过插件目录分发 Python 插件，请按照[发布插件](./publish)中的直接上传包或 GitHub Release 导入模式提交 ZIP。目录会将该发布记录为运行时 `python`，并添加 `python` 标签。
 
 ## 显式调用的 Python 脚本
 

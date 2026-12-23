@@ -5,6 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { checkChannelDeletions, findOverlayDuplicates } from "../scripts/compose-channels.mjs";
 import {
+  checkBetaPublishDocs,
   checkChannelContentGuards,
   checkChannelManifest,
   checkContentLinks,
@@ -12,6 +13,7 @@ import {
   checkInstallerContractDocs,
   checkKnownExceptionsDocumented,
   checkLocaleParity,
+  checkPythonSdkSnippets,
   checkRepoConfigInvariants,
   checkRuntimeIndependence,
 } from "../scripts/docs-guards.mjs";
@@ -58,6 +60,10 @@ test("repository passes all live documentation, runtime, exception, channel, ins
     assert.deepEqual(checkContentLinks(REPO_ROOT, contentRoot, undefined, { channel }), []);
     assert.deepEqual(checkContentStructureParity(contentRoot), []);
     assert.deepEqual(checkInstallerContractDocs(REPO_ROOT, contentRoot), []);
+    if (channel === "beta") {
+      assert.deepEqual(checkPythonSdkSnippets(REPO_ROOT, contentRoot), []);
+      assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
+    }
   }
   assert.deepEqual(checkChannelManifest(REPO_ROOT), []);
   assert.deepEqual(checkChannelContentGuards(REPO_ROOT), []);
@@ -966,4 +972,191 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
     const matches = [...layoutShared.matchAll(new RegExp(`\\b${key}:`, "g"))];
     assert.equal(matches.length, 5, `Expected interface + 4 localized entries for ${key}`);
   }
+});
+
+test("checkPythonSdkSnippets validates turboism.* imports against generated HTML and rejects broken Action imports", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs", "beta");
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism/_runtime.html",
+      '<section id="authoring_transaction"></section><section id="subscribe_event"></section>',
+    );
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism/action.html",
+      '<section id="ActionRegistry"><div id="ActionRegistry.Action"></div></section>',
+    );
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism/cubism/id.html",
+      '<section id="ParameterId"></section>',
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/python-sdk.mdx",
+      [
+        "---",
+        "title: Python SDK",
+        "description: Python SDK",
+        "---",
+        '```python title="main.py"',
+        "from turboism import authoring_transaction, subscribe_event",
+        "from turboism.action import ActionRegistry",
+        "from turboism.cubism.id import ParameterId",
+        "```",
+        "",
+      ].join("\n"),
+    );
+
+    assert.deepEqual(checkPythonSdkSnippets(dir, contentRoot), []);
+
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/broken.mdx",
+      [
+        "---",
+        "title: Broken",
+        "description: Broken",
+        "---",
+        "```python",
+        "from turboism.action import Action",
+        "from turboism.cubism.id import MissingSymbol",
+        "from turboism.nonexistent import Foo",
+        "```",
+        "",
+      ].join("\n"),
+    );
+
+    const errors = checkPythonSdkSnippets(dir, contentRoot);
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("ActionRegistry.Action") && msg.includes("build-a-plugin/broken.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Unknown Python SDK symbol "MissingSymbol"') &&
+          msg.includes("build-a-plugin/broken.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Unknown Python SDK module "turboism.nonexistent"') &&
+          msg.includes("build-a-plugin/broken.mdx"),
+      ),
+    );
+  });
+});
+
+test("checkBetaPublishDocs flags stale Python ZIP limits, skipped audits, and .jar-only GitHub Release claims across all locales", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs", "beta");
+    const validPages = {
+      "": [
+        "## Prepare a Java plugin JAR",
+        "- Keep the JAR at or below 16 MiB.",
+        "## Prepare a Python plugin ZIP",
+        "- Local runtime accepts 32 MiB / 128 MiB / 2,048 entries; Plugin Directory accepts 100 MiB / 400 MiB / 65,536 entries.",
+        "- Preflight validates environment.requiresCubism with cubism-versions.json and runs scanPythonZip.",
+        "## Submit through the Plugin Directory wizard",
+        "- **GitHub Release Import** links one `.jar` or `.zip` asset of at most 100 MiB.",
+      ].join("\n"),
+      ".zh": [
+        "## 准备 Java 插件 JAR",
+        "- JAR 大小不得超过 16 MiB。",
+        "## 准备 Python 插件 ZIP",
+        "- 本地运行时限制 32 MiB / 128 MiB / 2,048；插件目录限制 100 MiB / 400 MiB / 65,536。",
+        "- 预检结合 cubism-versions.json 校验 environment.requiresCubism 并运行 scanPythonZip。",
+        "## 通过插件目录向导提交",
+        "- **GitHub Release 导入** 关联不超过 100 MiB 的 `.jar` 或 `.zip` 资产。",
+      ].join("\n"),
+      ".ja": [
+        "## Java プラグイン JAR を準備する",
+        "- JAR は 16 MiB 以下に保ちます。",
+        "## Python プラグイン ZIP を準備する",
+        "- ローカルは 32 MiB / 128 MiB / 2,048、Plugin Directory は 100 MiB / 400 MiB / 65,536。",
+        "- プリフライトは cubism-versions.json で environment.requiresCubism を検証し scanPythonZip を実行します。",
+        "## Plugin Directory ウィザードで提出する",
+        "- **GitHub Release Import** は 100 MiB 以下の `.jar` または `.zip` アセットをリンクします。",
+      ].join("\n"),
+      ".ko": [
+        "## Java 플러그인 JAR 준비",
+        "- JAR은 16 MiB 이하여야 합니다.",
+        "## Python 플러그인 ZIP 준비",
+        "- 로컬은 32 MiB / 128 MiB / 2,048, 플러그인 디렉터리는 100 MiB / 400 MiB / 65,536.",
+        "- 사전 검사는 cubism-versions.json으로 environment.requiresCubism을 검증하고 scanPythonZip을 실행합니다.",
+        "## 플러그인 디렉터리 마법사로 제출",
+        "- **GitHub Release 가져오기**는 100 MiB 이하의 `.jar` 또는 `.zip` 자산을 연결합니다.",
+      ].join("\n"),
+    };
+
+    for (const [suffix, body] of Object.entries(validPages)) {
+      writeFixtureFile(contentRoot, `build-a-plugin/publish${suffix}.mdx`, body);
+    }
+    assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
+
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/publish.mdx",
+      [
+        "## Prepare a Python plugin ZIP",
+        "- Keep the ZIP at or below 16 MiB, uncompressed content at or below 64 MiB, and entries at or below 512.",
+        "- Records requiresCubism: false and skips the JVM bytecode audit.",
+        "## Submit through the Plugin Directory wizard",
+        "- **GitHub Release Import** links one `.jar` asset of at most 16 MiB. The current picker lists `.jar` assets only.",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/publish.zh.mdx",
+      [
+        "## 准备 Python 插件 ZIP",
+        "- 跳过 JVM 字节码审计。",
+        "## 通过插件目录向导提交",
+        "- 当前选择器只列出 `.jar` 资产。",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/publish.ja.mdx",
+      [
+        "## Python プラグイン ZIP を準備する",
+        "- JVM バイトコード監査はスキップします。",
+        "## Plugin Directory ウィザードで提出する",
+        "- 現在の選択一覧は `.jar` アセットのみを表示します。",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/publish.ko.mdx",
+      [
+        "## Python 플러그인 ZIP 준비",
+        "- JVM 바이트코드 감사는 건너뜁니다.",
+        "## 플러그인 디렉터리 마법사로 제출",
+        "- 현재 선택기는 `.jar` 자산만 표시합니다.",
+      ].join("\n"),
+    );
+
+    const errors = checkBetaPublishDocs(contentRoot);
+    assert.ok(errors.some((msg) => msg.includes("16 MiB") && msg.includes("publish.mdx")));
+    assert.ok(errors.some((msg) => msg.includes("64 MiB") && msg.includes("publish.mdx")));
+    assert.ok(errors.some((msg) => msg.includes("512") && msg.includes("publish.mdx")));
+    assert.ok(
+      errors.some((msg) => msg.includes("requiresCubism: false") && msg.includes("publish.mdx")),
+    );
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      const file = `build-a-plugin/publish${suffix}.mdx`;
+      assert.ok(
+        errors.some((msg) => msg.includes("skipped-audit") && msg.includes(file)),
+        `Expected skipped-audit violation in ${file}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes(".jar-only") && msg.includes(file)),
+        `Expected .jar-only violation in ${file}`,
+      );
+    }
+  });
 });

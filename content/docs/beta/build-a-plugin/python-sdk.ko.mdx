@@ -42,11 +42,11 @@ Turboism 소스 체크아웃에서 wheel을 직접 로컬 빌드하려면 다음
 
 ## 전체 수명 주기 Python 플러그인
 
-`<turboism.home>/plugins/<plugin-dir>/` 아래에 플러그인 디렉터리를 두고 루트에 일반 파일 `plugin.json`을 배치하세요. 매니페스트는 최대 64 KiB의 UTF-8 JSON이어야 하며 `schemaVersion` `2`를 사용하고 아래 필드만 포함해야 합니다. 파서는 알 수 없는 필드를 거부합니다.
+`<turboism.home>/plugins/<plugin-dir>/` 아래에 플러그인 디렉터리를 두고 루트에 일반 파일 `plugin.json`을 배치하세요. 매니페스트는 최대 64 KiB의 UTF-8 JSON이어야 하며 아래 필드만 포함해야 합니다. 파서는 알 수 없는 필드를 거부합니다. 런타임은 `PluginDescriptorParser`를 통해 `schemaVersion` `2`부터 `5`까지 허용하고 레거시 v2 필드를 정규화하는 반면, 플러그인 디렉터리 사전 검사는 현재 Python 제출에 `schemaVersion` `2`를 요구합니다.
 
 | 필드            | 필수   | 규칙                                                                                                                                                                                                                                                                 |
 | --------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schemaVersion` | 예     | 정수 `2`.                                                                                                                                                                                                                                                            |
+| `schemaVersion` | 예     | 런타임에서는 정수 `2`–`5`(`PluginDescriptorParser`가 레거시 v2 필드를 정규화). 플러그인 디렉터리 사전 검사는 현재 Python 제출에 `2`를 요구합니다.                                                                                                                    |
 | `id`            | 예     | 안정적인 점 표기 역도메인 플러그인 식별자, 1–128자.                                                                                                                                                                                                                  |
 | `name`          | 예     | 표시 이름, 1–256자.                                                                                                                                                                                                                                                  |
 | `version`       | 예     | 버전 문자열, 1–128자. 디렉터리 릴리스에는 엄격한 `MAJOR.MINOR.PATCH`를 사용합니다.                                                                                                                                                                                   |
@@ -100,7 +100,7 @@ Turboism 소스 체크아웃에서 wheel을 직접 로컬 빌드하려면 다음
 - `shutdown()` — 플러그인 소유 리소스를 해제합니다. 종료 후 `ctx`를 사용하지 마세요.
 
 ```python title="main.py"
-from turboism.action import Action
+from turboism.action import ActionRegistry
 from turboism.cubism.id import ParameterId
 
 
@@ -118,7 +118,7 @@ class AngleToolsPlugin:
 
         self.registration = self.ctx.actions().register(
             "example.angle.bump",
-            Action.of("example.angle.bump", "Bump Angle X", bump),
+            ActionRegistry.Action.of("example.angle.bump", "Bump Angle X", bump),
         )
 
     def disable(self):
@@ -152,6 +152,8 @@ Turboism은 Python 플러그인을 설치하거나 로드할 때 `pip`를 호출
 ```
 
 런타임에서 `python.vendorDir`을 선언한 플러그인은 `PYTHONPATH`가 `<runtime-sdk><sep><plugin-vendorDir>`로 설정된 **전용 보조 CPython 워커**에서 자동 실행되므로, 서로 다른 플러그인이 같은 패키지의 충돌하는 버전을 번들해도 충돌하지 않습니다. 의존성이 없는 플러그인(`python.vendorDir` 없음)은 최소 시작 오버헤드를 위해 기본 공유 워커를 계속 사용합니다. 공유·전용 워커 모두 인증된 `TURBOISM_PYTHON_AUTH_TOKEN` IPC 핸드셰이크를 재사용하며, 내장 `turboism` SDK가 항상 `sys.path`에서 우선합니다.
+
+워커 프로세스는 프로세스 내 PEP 578 감사 훅과 결합된 계층형 OS 샌드박스 격리(`PythonWorkerSandbox`) 아래에서 실행됩니다. macOS에서는 `sandbox-exec`(Seatbelt), Linux에서는 `bwrap` 또는 `PR_SET_NO_NEW_PRIVS`가 적용된 Landlock, Windows에서는 작업 공간 ACL과 Windows Job Object가 적용됩니다.
 
 ## Python 플러그인 패키징 및 설치
 
@@ -196,7 +198,7 @@ Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
 
 수동 대체 방법으로 Cubism을 닫고 전체 플러그인 폴더를 `<turboism.home>/plugins/<plugin-dir>/`에 복사합니다. `disabledPlugins`에 플러그인 ID가 있으면 제거한 뒤 Cubism을 다시 시작합니다. `plugins/`에 심볼릭 링크를 두지 마세요.
 
-Python 플러그인을 플러그인 디렉터리로 배포하려면 [플러그인 게시](./publish)에 설명된 직접 패키지 업로드 모드로 ZIP을 제출하세요. 디렉터리는 해당 릴리스를 런타임 `python`으로 기록하고 `python` 태그를 추가합니다.
+Python 플러그인을 플러그인 디렉터리로 배포하려면 [플러그인 게시](./publish)에 설명된 직접 패키지 업로드 또는 GitHub Release 가져오기 모드로 ZIP을 제출하세요. 디렉터리는 해당 릴리스를 런타임 `python`으로 기록하고 `python` 태그를 추가합니다.
 
 ## 명시적으로 호출하는 Python 스크립트
 

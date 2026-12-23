@@ -42,11 +42,11 @@ The generator writes the PEP 621 source layout under `build/python-sdk-dist/` (w
 
 ## Full-lifecycle Python plugins
 
-Place a plugin directory under `<turboism.home>/plugins/<plugin-dir>/` with a regular `plugin.json` at its root. The manifest must be UTF-8 JSON of at most 64 KiB, use `schemaVersion` `2`, and contain only the fields below; the parser rejects unknown fields.
+Place a plugin directory under `<turboism.home>/plugins/<plugin-dir>/` with a regular `plugin.json` at its root. The manifest must be UTF-8 JSON of at most 64 KiB and contain only the fields below; the parser rejects unknown fields. The runtime accepts `schemaVersion` `2` through `5` via `PluginDescriptorParser` and normalizes legacy v2 fields, while Plugin Directory preflight currently requires `schemaVersion` `2` for Python submissions.
 
 | Field           | Required | Rules                                                                                                                                                                                                                                                                                                                       |
 | --------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schemaVersion` | Yes      | Integer `2`.                                                                                                                                                                                                                                                                                                                |
+| `schemaVersion` | Yes      | Integer `2`–`5` in the runtime (`PluginDescriptorParser` normalizes legacy v2 fields); Plugin Directory preflight currently requires `2` for Python submissions.                                                                                                                                                            |
 | `id`            | Yes      | Stable dotted reverse-domain plugin identifier, 1–128 characters.                                                                                                                                                                                                                                                           |
 | `name`          | Yes      | Display name, 1–256 characters.                                                                                                                                                                                                                                                                                             |
 | `version`       | Yes      | Version string, 1–128 characters. Use strict `MAJOR.MINOR.PATCH` for directory releases.                                                                                                                                                                                                                                    |
@@ -100,7 +100,7 @@ With `entry: "main.py:DemoPlugin"`, the loader reads the named attribute and cal
 - `shutdown()` — releases plugin-owned resources; do not use `ctx` after shutdown.
 
 ```python title="main.py"
-from turboism.action import Action
+from turboism.action import ActionRegistry
 from turboism.cubism.id import ParameterId
 
 
@@ -118,7 +118,7 @@ class AngleToolsPlugin:
 
         self.registration = self.ctx.actions().register(
             "example.angle.bump",
-            Action.of("example.angle.bump", "Bump Angle X", bump),
+            ActionRegistry.Action.of("example.angle.bump", "Bump Angle X", bump),
         )
 
     def disable(self):
@@ -152,6 +152,8 @@ Use the starter template's `scripts/build.py` (which runs `pip install --target 
 ```
 
 At runtime, plugins that declare `python.vendorDir` are automatically launched in a **dedicated companion CPython worker** with `PYTHONPATH` set to `<runtime-sdk><sep><plugin-vendorDir>`, so two plugins can bundle conflicting versions of the same package without colliding. Zero-dependency plugins (no `python.vendorDir`) continue sharing the default companion worker for minimal startup overhead. Both shared and dedicated workers reuse the authenticated `TURBOISM_PYTHON_AUTH_TOKEN` IPC handshake, and the embedded `turboism` SDK always takes precedence on `sys.path`.
+
+Worker processes run under layered OS confinement (`PythonWorkerSandbox`) combined with in-process PEP 578 audit hooks: `sandbox-exec` (Seatbelt) on macOS, `bwrap` or Landlock with `PR_SET_NO_NEW_PRIVS` on Linux, and workspace ACLs with a Windows Job Object on Windows.
 
 ## Package and install a Python plugin
 
@@ -196,7 +198,7 @@ Install and verify the package:
 
 For a manual fallback, close Cubism and copy the complete plugin folder under `<turboism.home>/plugins/<plugin-dir>/`. Remove the plugin ID from `disabledPlugins` when present, then start Cubism again. Do not place symlinks in `plugins/`.
 
-To distribute a Python plugin through the Plugin Directory, submit the ZIP with the Direct Package Upload mode described in [Publishing Plugins](./publish). The directory records the release with runtime `python` and a `python` tag.
+To distribute a Python plugin through the Plugin Directory, submit the ZIP with Direct Package Upload or GitHub Release Import as described in [Publishing Plugins](./publish). The directory records the release with runtime `python` and a `python` tag.
 
 ## Explicitly invoked Python scripts
 

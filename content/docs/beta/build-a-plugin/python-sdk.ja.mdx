@@ -42,11 +42,11 @@ Turboism ソースチェックアウトからローカルで wheel をビルド�
 
 ## フルライフサイクル Python プラグイン
 
-`<turboism.home>/plugins/<plugin-dir>/` 配下にプラグインディレクトリを置き、ルートに通常ファイルの `plugin.json` を配置します。manifest は最大 64 KiB の UTF-8 JSON で、`schemaVersion` `2` を使用し、下記のフィールドのみを含めます。パーサーは未知のフィールドを拒否します。
+`<turboism.home>/plugins/<plugin-dir>/` 配下にプラグインディレクトリを置き、ルートに通常ファイルの `plugin.json` を配置します。manifest は最大 64 KiB の UTF-8 JSON で、下記のフィールドのみを含めます。パーサーは未知のフィールドを拒否します。ランタイムは `PluginDescriptorParser` を通じて `schemaVersion` `2`〜`5` を受け入れ、旧 v2 フィールドを正規化します。一方、Plugin Directory のプリフライトは現在 Python 提出に対して `schemaVersion` `2` を要求します。
 
 | フィールド      | 必須   | ルール                                                                                                                                                                                                                                                                                           |
 | --------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `schemaVersion` | はい   | 整数 `2`。                                                                                                                                                                                                                                                                                       |
+| `schemaVersion` | はい   | ランタイムは整数 `2`–`5` を受理（`PluginDescriptorParser` が旧 v2 フィールドを正規化）。Plugin Directory プリフライトは現在 Python 提出で `2` を要求。                                                                                                                                           |
 | `id`            | はい   | 安定したドット区切り逆ドメイン形式のプラグイン識別子、1–128 文字。                                                                                                                                                                                                                               |
 | `name`          | はい   | 表示名、1–256 文字。                                                                                                                                                                                                                                                                             |
 | `version`       | はい   | バージョン文字列、1–128 文字。ディレクトリ公開には厳密な `MAJOR.MINOR.PATCH` を使用します。                                                                                                                                                                                                      |
@@ -100,7 +100,7 @@ Turboism ソースチェックアウトからローカルで wheel をビルド�
 - `shutdown()` — プラグイン所有リソースを解放します。シャットダウン後に `ctx` を使用しないでください。
 
 ```python title="main.py"
-from turboism.action import Action
+from turboism.action import ActionRegistry
 from turboism.cubism.id import ParameterId
 
 
@@ -118,7 +118,7 @@ class AngleToolsPlugin:
 
         self.registration = self.ctx.actions().register(
             "example.angle.bump",
-            Action.of("example.angle.bump", "Bump Angle X", bump),
+            ActionRegistry.Action.of("example.angle.bump", "Bump Angle X", bump),
         )
 
     def disable(self):
@@ -152,6 +152,8 @@ Turboism は Python プラグインのインストール時や読み込み時に
 ```
 
 実行時、`python.vendorDir` を宣言したプラグインは `PYTHONPATH` に `<runtime-sdk><sep><plugin-vendorDir>` を設定した**専用のコンパニオン CPython ワーカー**で自動起動されるため、異なるプラグインが同一パッケージの競合するバージョンを同梱しても衝突しません。依存のないプラグイン（`python.vendorDir` なし）は引き続き既定の共有ワーカーを使用します。共有・専用の両ワーカーは認証済みの `TURBOISM_PYTHON_AUTH_TOKEN` IPC ハンドシェイクを再利用し、内蔵の `turboism` SDK が常に `sys.path` で優先されます。
+
+ワーカープロセスはプロセス内 PEP 578 監査フックと組み合わせた多層 OS 隔離（`PythonWorkerSandbox`）の下で実行されます。macOS では `sandbox-exec`（Seatbelt）、Linux では `bwrap` または `PR_SET_NO_NEW_PRIVS` 付き Landlock、Windows ではワークスペース ACL と Windows Job Object が適用されます。
 
 ## Python プラグインをパッケージしてインストールする
 
@@ -196,7 +198,7 @@ Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
 
 手動フォールバックとして、Cubism を閉じてプラグインフォルダー全体を `<turboism.home>/plugins/<plugin-dir>/` にコピーします。`disabledPlugins` にプラグイン ID があれば削除し、Cubism を再起動します。`plugins/` にシンボリックリンクを置かないでください。
 
-Python プラグインを Plugin Directory で配布するには、[プラグインの公開](./publish)に記載された Direct Package Upload モードで ZIP を提出します。ディレクトリはそのリリースを runtime `python` として記録し、`python` タグを付けます。
+Python プラグインを Plugin Directory で配布するには、[プラグインの公開](./publish)に記載された Direct Package Upload または GitHub Release Import で ZIP を提出します。ディレクトリはそのリリースを runtime `python` として記録し、`python` タグを付けます。
 
 ## 明示実行の Python スクリプト
 

@@ -30,19 +30,19 @@ Build the plugin from a clean tree with `./gradlew clean build`, and submit the 
 Full-lifecycle Python plugins require Turboism 0.70.17 Beta or later. See [Python SDK & Plugins](./python-sdk) for the manifest and lifecycle contract.
 
 - Put `plugin.json` (`schemaVersion: 2`, `language: "py"`) at the ZIP root or inside one top-level folder, together with the entry `.py` file and helper modules.
-- Keep the ZIP at or below 16 MiB, uncompressed content at or below 64 MiB, and entries at or below 512.
+- Local runtime installation accepts ZIP archives up to 32 MiB compressed, 128 MiB uncompressed, and 2,048 entries; Plugin Directory accepts up to 100 MiB compressed, 400 MiB uncompressed, and 65,536 entries. Keep packages within the local runtime limits when targeting direct local installation.
 - Use safe relative paths with no absolute paths, traversal segments, or symlinks. Exclude `.git`, `.venv`, `__pycache__`, editor state, and build caches.
 - Use only the documented Python manifest fields; preflight rejects unknown fields. Declare canonical permission IDs and set `turboismApi` to a range whose lower bound is at least `0.70.17`.
 - Include `README.md` at the package root or in the single top-level folder, and optional `README_zh.md`, `README_ja.md`, and `README_ko.md` files. Keep each file at or below 1 MiB.
-- Directory normalization records a Python release with runtime `python`, `requiresCubism: false`, an empty Cubism version list, the `workflow` category unless you select another category, and a `python` tag. It skips the JVM bytecode audit.
+- Directory preflight validates `environment.requiresCubism` against `cubism-versions.json` (when `true`) and runs the Python AST capability scan (`scanPythonZip`) to check detected sensitive calls against declared permissions instead of skipping auditing. Normalized releases are recorded with runtime `python`, the `workflow` category unless you select another category, and a `python` tag.
 
 ## Submit through the Plugin Directory wizard
 
 1. Open [the submission page](https://turboism.dev/plugins/submit) and sign in with an offered provider. GitHub sign-in is required for GitHub Release import.
 2. Choose **Direct Package Upload** or **GitHub Release Import**.
    - **Direct Package Upload** accepts a Java `.jar`, a Python `.zip`, or an unpacked plugin folder. The wizard strips OS and IDE junk, unwraps one top-level folder, extracts one plugin JAR from a zipped folder, and repacks the package deterministically. You can set the slug, category, tags, display nickname, homepage and support URLs, and localized summaries without rebuilding the plugin.
-   - **GitHub Release Import** links a public repository release and one `.jar` asset of at most 16 MiB. The current picker lists `.jar` assets only, so submit Python ZIP packages with Direct Package Upload. You must own the repository, belong to the publishing organization, or be listed in `.github/turboism-publishers.json`.
-3. Run preflight and resolve every finding. Preflight validates the descriptor, schema, ID and ownership rules, version increment, permissions, compatibility metadata, archive bounds, README limits, and the Java bytecode audit.
+   - **GitHub Release Import** links a public repository release and one `.jar` or `.zip` asset of at most 100 MiB. You must own the repository, belong to the publishing organization, or be listed in `.github/turboism-publishers.json`.
+3. Run preflight and resolve every finding. Preflight validates the descriptor, schema, ID and ownership rules, version increment, permissions, compatibility metadata, archive bounds, README limits, and the Java bytecode or Python AST audit.
 4. Review the directory card and README preview, then confirm that you hold lawful publishing authority for the package.
 5. Submit. Direct uploads are staged as an immutable hosted Release in the directory repository, and the directory bot opens a review pull request. After automated validation passes, the bot can merge the pull request and publish a new signed catalog generation.
 6. Track the submission on the directory dashboard or in the pull request.
@@ -60,7 +60,7 @@ Official plugins live under `plugins/<module>` in the Turboism repository and us
 - [ ] The package uses the intended distribution path.
 - [ ] A clean build produces the submitted JAR or ZIP with no caches, secrets, or SDK classes.
 - [ ] The manifest uses the required schema, ID rules, and a higher version for every release.
-- [ ] Permissions are minimal, have accurate reasons, and match the Java bytecode audit.
+- [ ] Permissions are minimal, have accurate reasons, and match the Java bytecode or Python AST audit.
 - [ ] Compatibility declarations cover only tested Cubism versions.
 - [ ] Localized README files exist and each file is at most 1 MiB.
 - [ ] Directory preflight passes and the source revision is recorded.

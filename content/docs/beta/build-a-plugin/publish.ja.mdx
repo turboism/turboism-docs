@@ -30,19 +30,19 @@ Plugin Directory はキュレーション方式です。`reviewed-third-party` �
 フルライフサイクル Python プラグインには Turboism 0.70.17 Beta 以降が必要です。manifest とライフサイクルの契約は [Python SDK とプラグイン](./python-sdk) を参照してください。
 
 - `plugin.json`（`schemaVersion: 2`、`language: "py"`）を ZIP のルートまたは単一のトップレベルフォルダーに置き、入口の `.py` ファイルと補助モジュールを含めます。
-- ZIP は 16 MiB 以下、展開後の合計は 64 MiB 以下、エントリ数は 512 以下にします。
+- ローカルランタイムのインストールでは圧縮後 32 MiB 以下・展開後 128 MiB 以下・エントリ数 2,048 以下、Plugin Directory では圧縮後 100 MiB 以下・展開後 400 MiB 以下・エントリ数 65,536 以下を受け付けます。ローカル直接インストールも対象にする場合は、ローカルランタイムの上限内に収めてください。
 - 絶対パス、上位ディレクトリ参照、シンボリックリンクを含まない安全な相対パスを使用します。`.git`、`.venv`、`__pycache__`、エディター状態、ビルドキャッシュを除外します。
 - 文書化された Python manifest フィールドのみを使用します。プリフライトは未知のフィールドを拒否します。正規の permission ID を宣言し、`turboismApi` の下限を `0.70.17` 以上に設定します。
 - パッケージのルートまたは単一のトップレベルフォルダーに `README.md` を含め、任意で `README_zh.md`、`README_ja.md`、`README_ko.md` を含めます。各ファイルは 1 MiB 以下にします。
-- ディレクトリ正規化は、Python リリースを runtime `python`、`requiresCubism: false`、空の Cubism バージョン一覧、別のカテゴリを選ばない限りカテゴリ `workflow`、タグ `python` として記録します。JVM バイトコード監査はスキップします。
+- ディレクトリのプリフライトは `environment.requiresCubism` を `cubism-versions.json` と照合して検証し（`true` の場合）、監査をスキップする代わりに Python AST 機能スキャン（`scanPythonZip`）を実行して検出された機密呼び出しと宣言済み permission を照合します。正規化されたリリースは runtime `python`、別のカテゴリを選ばない限りカテゴリ `workflow`、タグ `python` として記録されます。
 
 ## Plugin Directory ウィザードで提出する
 
 1. [提出ページ](https://turboism.dev/plugins/submit) を開き、提示されたプロバイダーでサインインします。GitHub Release Import には GitHub サインインが必要です。
 2. **Direct Package Upload** または **GitHub Release Import** を選択します。
    - **Direct Package Upload** は Java の `.jar`、Python の `.zip`、または展開済みのプラグインフォルダーを受け付けます。ウィザードは OS と IDE の不要ファイルを除去し、単一のトップレベルフォルダーを展開し、圧縮フォルダーから 1 つのプラグイン JAR を抽出し、決定的に再パッケージします。プラグインを再ビルドせずに slug、カテゴリ、タグ、表示ニックネーム、ホームページとサポート URL、ローカライズ概要を設定できます。
-   - **GitHub Release Import** は公開リポジトリの Release と 16 MiB 以下の `.jar` アセットを 1 つリンクします。現在の選択一覧は `.jar` アセットのみを表示するため、Python ZIP パッケージは Direct Package Upload で提出してください。リポジトリの所有者、公開組織のメンバー、または `.github/turboism-publishers.json` に記載されたユーザーである必要があります。
-3. プリフライトを実行し、すべての指摘を解消します。プリフライトは記述子、schema、ID と所有権ルール、バージョン増分、permission、互換性メタデータ、アーカイブ制限、README 上限、Java バイトコード監査を検証します。
+   - **GitHub Release Import** は公開リポジトリの Release と 100 MiB 以下の `.jar` または `.zip` アセットを 1 つリンクします。リポジトリの所有者、公開組織のメンバー、または `.github/turboism-publishers.json` に記載されたユーザーである必要があります。
+3. プリフライトを実行し、すべての指摘を解消します。プリフライトは記述子、schema、ID と所有権ルール、バージョン増分、permission、互換性メタデータ、アーカイブ制限、README 上限、Java バイトコードまたは Python AST 監査を検証します。
 4. ディレクトリカードと README プレビューを確認し、パッケージの正当な公開権限を持つことを確認します。
 5. 提出します。直接アップロードはディレクトリリポジトリの不変なホスト Release としてステージされ、ディレクトリボットがレビュー Pull Request を作成します。自動検証に合格すると、ボットは Pull Request をマージして新しい署名済みカタログ世代を公開できます。
 6. ディレクトリダッシュボードまたは Pull Request で提出状況を追跡します。
@@ -60,7 +60,7 @@ Plugin Directory はキュレーション方式です。`reviewed-third-party` �
 - [ ] パッケージが意図した配布経路を使用している。
 - [ ] クリーンビルドで生成した JAR または ZIP に、キャッシュ、秘密情報、SDK クラスが含まれていない。
 - [ ] manifest が要求 schema と ID ルールを使用し、各リリースでより高いバージョンを使用している。
-- [ ] permission が最小限で、正確な reason を持ち、Java バイトコード監査と一致している。
+- [ ] permission が最小限で、正確な reason を持ち、Java バイトコードまたは Python AST 監査と一致している。
 - [ ] 互換性宣言が実際にテストした Cubism バージョンのみを対象にしている。
 - [ ] ローカライズ済み README ファイルが存在し、各ファイルが 1 MiB 以下である。
 - [ ] ディレクトリのプリフライトに合格し、ソースリビジョンが記録されている。
