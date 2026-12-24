@@ -22,7 +22,7 @@ Build the plugin from a clean tree with `./gradlew clean build`, and submit the 
 - Use a strict `MAJOR.MINOR.PATCH` `version` that is higher than every published version of the plugin.
 - Declare every permission the plugin uses with an accurate `reason`. Preflight runs a bytecode audit for process execution, network access, filesystem access, native or unsafe APIs, and dynamic loading or reflection. Each detected sensitive call needs a matching declared permission.
 - When `environment.requiresCubism` is `true`, declare the tested Editor versions in `META-INF/turboism/cubism-versions.json`.
-- Keep SDK, Runtime, test-framework, and Live2D classes out of the JAR. Do not add nested JARs, agent classes, `META-INF/turboism/hooks`, or `META-INF/turboism/contracts/` to a third-party submission. Keep the JAR at or below 16 MiB.
+- Keep SDK, Runtime, test-framework, and Live2D classes out of the JAR. Do not add nested JARs, agent classes, `META-INF/turboism/hooks`, or `META-INF/turboism/contracts/` to a third-party submission. Keep catalog-distributed JARs at or below 16 MiB for the current desktop catalog verifier (see [Artifact size limits](#artifact-size-limits)).
 - Bundle README files under `META-INF/turboism/readme/`: `README.md` for English, and optional `README_zh.md`, `README_ja.md`, and `README_ko.md` files. Keep each file at or below 1 MiB. The wizard also reads outer `README*.md` files from a folder or ZIP upload as a fallback.
 
 ## Prepare a Python plugin ZIP
@@ -30,26 +30,61 @@ Build the plugin from a clean tree with `./gradlew clean build`, and submit the 
 Full-lifecycle Python plugins require Turboism 0.70.17 Beta or later. See [Python SDK & Plugins](./python-sdk) for the manifest and lifecycle contract.
 
 - Put `plugin.json` (`schemaVersion: 2`, `language: "py"`) at the ZIP root or inside one top-level folder, together with the entry `.py` file and helper modules.
-- Local runtime installation accepts ZIP archives up to 32 MiB compressed, 128 MiB uncompressed, and 2,048 entries; Plugin Directory accepts up to 100 MiB compressed, 400 MiB uncompressed, and 65,536 entries. Keep packages within the local runtime limits when targeting direct local installation.
+- Local runtime installation accepts ZIP archives up to 32 MiB compressed, 128 MiB uncompressed, and 2,048 entries; Plugin Directory accepts up to 100 MiB compressed (128 MiB raw chunked upload), 400 MiB uncompressed, and 65,536 entries. For the current desktop catalog verifier (`PluginCatalogVerifier`) cap on catalog-distributed packages, see [Artifact size limits](#artifact-size-limits).
 - Use safe relative paths with no absolute paths, traversal segments, or symlinks. Exclude `.git`, `.venv`, `__pycache__`, editor state, and build caches.
-- Use only the documented Python manifest fields; preflight rejects unknown fields. Declare canonical permission IDs and set `turboismApi` to a range whose lower bound is at least `0.70.17`.
+- Use only the documented Python manifest fields (including the optional `python` object with `requiresPython` and `vendorDir`); preflight rejects unknown fields and validates that `vendorDir` is a safe relative directory inside the archive with no traversal or symlinks.
+- Know the preflight defaults: when omitted, Python preflight defaults `environment.requiresCubism` to `false` (whereas the runtime defaults it to `true`) and defaults `turboismApi` to `[0.70.0,1.0.0)`. Declare `environment.requiresCubism` explicitly when your plugin targets Cubism, and declare canonical permission IDs plus a `turboismApi` range with a floor of at least `0.70.17` (for example `"[0.70.17,)"`) for Python runtime compatibility.
 - Include `README.md` at the package root or in the single top-level folder, and optional `README_zh.md`, `README_ja.md`, and `README_ko.md` files. Keep each file at or below 1 MiB.
-- Directory preflight validates `environment.requiresCubism` against `cubism-versions.json` (when `true`) and runs the Python AST capability scan (`scanPythonZip`) to check detected sensitive calls against declared permissions instead of skipping auditing. Normalized releases are recorded with runtime `python`, the `workflow` category unless you select another category, and a `python` tag.
+- Directory preflight validates `environment.requiresCubism` against `cubism-versions.json` (when `true`) and runs the L2 Python AST capability scan described below. Normalized releases are recorded with runtime `python`, the `workflow` category unless you select another category, and a `python` tag.
+
+## Python AST capability scan
+
+Directory preflight does not skip auditing for Python plugins: it runs the L2 Python AST capability scan (`scanPythonZip`) across the archive and verifies every detected sensitive call against your declared permissions. The scanner enforces the following hard caps:
+
+- **Per-file limit**: 2 MiB per `.py` file
+- **Total Python source**: 16 MiB across all `.py` files in the archive
+- **File count**: 512 Python files
+- **AST depth**: maximum depth 128
+
+## Artifact size limits
+
+Different stages of the upload, directory, and runtime pipeline enforce distinct size limits:
+
+| Stage                              | Limit   | Scope and notes                                                                                            |
+| ---------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------- |
+| Raw chunked upload (wizard)        | 128 MiB | Maximum total raw payload size accepted by the browser chunked uploader before normalization.              |
+| Normalized Plugin Directory asset  | 100 MiB | Maximum size of the normalized `.jar` or `.zip` artifact accepted by directory preflight and catalog v2.   |
+| Local Python ZIP install           | 32 MiB  | Maximum compressed ZIP size for direct local Python plugin installs (128 MiB uncompressed, 2,048 entries). |
+| Desktop catalog verifier (current) | 16 MiB  | Current maximum catalog artifact size accepted by the desktop client verifier (`PluginCatalogVerifier`).   |
+
+Keep all catalog-distributed artifacts at or below **16 MiB** until the desktop catalog verifier cap is raised in a future runtime release.
 
 ## Submit through the Plugin Directory wizard
 
 1. Open [the submission page](https://turboism.dev/plugins/submit) and sign in with an offered provider. GitHub sign-in is required for GitHub Release import.
 2. Choose **Direct Package Upload** or **GitHub Release Import**.
-   - **Direct Package Upload** accepts a Java `.jar`, a Python `.zip`, or an unpacked plugin folder. The wizard strips OS and IDE junk, unwraps one top-level folder, extracts one plugin JAR from a zipped folder, and repacks the package deterministically. You can set the slug, category, tags, display nickname, homepage and support URLs, and localized summaries without rebuilding the plugin.
-   - **GitHub Release Import** links a public repository release and one `.jar` or `.zip` asset of at most 100 MiB. You must own the repository, belong to the publishing organization, or be listed in `.github/turboism-publishers.json`.
+   - **Direct Package Upload** accepts a Java `.jar`, a Python `.zip`, or an unpacked plugin folder (up to 128 MiB raw chunked upload; 100 MiB after normalization). The wizard strips OS and IDE junk, unwraps one top-level folder, extracts one plugin JAR from a zipped folder, and repacks the package deterministically. You can set the slug, category, tags, display nickname, homepage and support URLs, and localized summaries without rebuilding the plugin.
+   - **GitHub Release Import** links a public repository release and one `.jar` or `.zip` asset of at most 100 MiB (keep catalog-distributed assets at or below 16 MiB for the current desktop verifier). You must own the repository, belong to the publishing organization, or be listed in `.github/turboism-publishers.json`.
 3. Run preflight and resolve every finding. Preflight validates the descriptor, schema, ID and ownership rules, version increment, permissions, compatibility metadata, archive bounds, README limits, and the Java bytecode or Python AST audit.
 4. Review the directory card and README preview, then confirm that you hold lawful publishing authority for the package.
 5. Submit. Direct uploads are staged as an immutable hosted Release in the directory repository, and the directory bot opens a review pull request. After automated validation passes, the bot can merge the pull request and publish a new signed catalog generation.
 6. Track the submission on the directory dashboard or in the pull request.
 
+## Naming, ownership, and URL rules
+
+- **Third-party slug namespacing and routes**: Catalog slugs for third-party plugins are namespaced as `<author>-<localSlug>` (derived from your verified GitHub login) so distinct authors never collide, and are served publicly at `/<ownerLogin>/<localSlug>`. Official plugins remain at `/<slug>`.
+- **Reserved route slugs**: The slugs `submit`, `dashboard`, `api`, `admin`, `auth`, `login`, `logout`, `not-found`, `sitemap.xml`, and `robots.txt` are reserved and cannot be claimed.
+- **Anti-impersonation display names**: Custom author display names must be 1–120 characters with no control or bidirectional override characters, and are checked (after NFKC normalization) against reserved official and brand terms including `Turboism`, `Live2D`, `Cubism Inc`/`Official`/`Team`/`Staff`, `Official`, `Verified`, `Administrator`, `官方`, `公式`, and `공식`.
+- **Custom HTTPS URL normalization**: Custom `homepageUrl` and `supportUrl` values must be valid public `https://` URLs up to 2,048 characters with no control or bidirectional override characters, no embedded credentials (`user:pass@`), and no `localhost`, `.localhost`, loopback/unspecified IP (`127.0.0.1`, `0.0.0.0`, `[::1]`), or dotless hostnames.
+
 ## Update a published plugin
 
 Keep the plugin `id` and directory slug stable. Bump `version` in the manifest to a strictly higher `MAJOR.MINOR.PATCH` value for each release, then run preflight and submit again. The directory rejects a version that is not higher than the latest catalog release and never overwrites a published version or asset. Review metadata, permission, and compatibility changes carefully because existing users may install the update.
+
+### Edit metadata or toggle visibility from the dashboard
+
+- **Metadata edits without a version bump**: From the Plugin Directory dashboard, verified owners can update a published plugin's display `author`, `homepageUrl`, `supportUrl`, `category`, `tags`, and localized summaries (`en`, `zh`/`zh-Hans`, `zh-Hant`, `ja`, `ko`) without bumping `version` or re-uploading the package. All edits pass the same author anti-impersonation, HTTPS URL, category, and tag validation rules and revalidate the public directory immediately.
+- **Listing visibility toggle**: Verified owners can hide or unhide a published plugin from the public directory directly in the dashboard without deleting the release or submitting a new version.
 
 ## Publish official plugins
 

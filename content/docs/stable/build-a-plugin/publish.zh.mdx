@@ -22,23 +22,47 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 - `version` 使用严格的 `MAJOR.MINOR.PATCH`，并且高于该插件所有已发布版本。
 - 为插件用到的每个权限声明准确的 `reason`。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射。每项检测到的敏感调用都需要有匹配的已声明权限。
 - 当 `environment.requiresCubism` 为 `true` 时，在 `META-INF/turboism/cubism-versions.json` 中声明已测试的 Editor 版本。
-- 不要把 SDK、Runtime、测试框架和 Live2D 类打入 JAR。第三方提交不要包含嵌套 JAR、agent 类、`META-INF/turboism/hooks` 或 `META-INF/turboism/contracts/`。JAR 大小不得超过 16 MiB。
+- 不要把 SDK、Runtime、测试框架和 Live2D 类打入 JAR。第三方提交不要包含嵌套 JAR、agent 类、`META-INF/turboism/hooks` 或 `META-INF/turboism/contracts/`。为兼容当前桌面端目录校验器，通过目录分发的 JAR 应控制在 16 MiB 以内（参见[产物大小限制](#产物大小限制)）。
 - 在 `META-INF/turboism/readme/` 下放置 README 文件：英文使用 `README.md`，可选 `README_zh.md`、`README_ja.md` 和 `README_ko.md`。每个文件不得超过 1 MiB。上传文件夹或 ZIP 时，向导也会读取外层的 `README*.md` 文件作为回退。
+
+## 产物大小限制
+
+上传、插件目录和运行时管道的不同阶段执行不同的大小上限：
+
+| 阶段                     | 上限    | 适用范围与说明                                                          |
+| ------------------------ | ------- | ----------------------------------------------------------------------- |
+| 原始分片上传（向导）     | 128 MiB | 浏览器分片上传器在规范化之前接受的原始负载总大小上限。                  |
+| 规范化插件目录产物       | 100 MiB | 插件目录预检与 Catalog v2 接受的规范化 `.jar` 产物大小上限。            |
+| 桌面端目录校验器（当前） | 16 MiB  | 当前桌面客户端校验器（`PluginCatalogVerifier`）接受的目录产物大小上限。 |
+
+在未来运行时版本提高桌面端目录校验器上限之前，请将所有通过插件目录分发的产物保持在 **16 MiB** 以内。
 
 ## 通过插件目录向导提交
 
 1. 打开[提交页面](https://turboism.dev/plugins/submit)，使用站点提供的登录方式登录。GitHub Release 导入需要使用 GitHub 登录。
 2. 选择 **直接上传包** 或 **GitHub Release 导入**。
-   - **直接上传包** 接受 Java `.jar` 或解压后的插件文件夹。向导会清理系统与 IDE 垃圾文件、解包单一顶层文件夹、从压缩文件夹中提取单个插件 JAR，并确定性地重新打包。你可以直接在向导中设置 slug、分类、标签、展示昵称、主页与支持 URL，以及本地化简介，无需重新构建插件。
-   - **GitHub Release 导入** 关联公开仓库的 Release 和一个不超过 16 MiB 的 `.jar` 资产。你必须是仓库所有者、发布组织成员，或列在 `.github/turboism-publishers.json` 中。
+   - **直接上传包** 接受 Java `.jar` 或解压后的插件文件夹（原始分片上传最大 128 MiB，规范化后最大 100 MiB）。向导会清理系统与 IDE 垃圾文件、解包单一顶层文件夹、从压缩文件夹中提取单个插件 JAR，并确定性地重新打包。你可以直接在向导中设置 slug、分类、标签、展示昵称、主页与支持 URL，以及本地化简介，无需重新构建插件。
+   - **GitHub Release 导入** 关联公开仓库的 Release 和一个不超过 100 MiB 的 `.jar` 资产（为兼容当前桌面端校验器，通过目录分发的资产请保持在 16 MiB 以内）。你必须是仓库所有者、发布组织成员，或列在 `.github/turboism-publishers.json` 中。
 3. 运行预检并解决所有问题。预检会校验描述符、schema、ID 与归属规则、版本递增、权限、兼容性元数据、归档限制、README 大小以及 Java 字节码审计。
 4. 检查目录卡片和 README 预览，然后确认你拥有该包的合法发布权限。
 5. 提交。直接上传的包会作为不可变的托管 Release 暂存到插件目录仓库，然后目录机器人创建审核 Pull Request。自动校验通过后，机器人可以合并该 Pull Request 并发布新的签名目录代次。
 6. 在插件目录控制台或 Pull Request 中跟踪提交状态。
 
+## 命名、归属与 URL 规则
+
+- **第三方 Slug 命名空间与路由**：第三方插件的目录 slug 会按已验证的 GitHub 登录名加上作者命名空间 `<author>-<localSlug>`，避免不同作者之间冲突，对外路由为 `/<ownerLogin>/<localSlug>`。官方插件保持在 `/<slug>`。
+- **保留路由 Slug**：`submit`、`dashboard`、`api`、`admin`、`auth`、`login`、`logout`、`not-found`、`sitemap.xml` 与 `robots.txt` 为系统保留路径，不可申请。
+- **反冒充展示昵称规则**：自定义作者展示名称须为 1–120 个字符，不得包含控制字符或双向覆盖字符，并在 NFKC 规范化后禁止包含官方或品牌保留词，如 `Turboism`、`Live2D`、`Cubism Inc`/`Official`/`Team`/`Staff`、`Official`、`Verified`、`Administrator`、`官方`、`公式` 和 `공식`。
+- **自定义 HTTPS URL 规范化**：自定义 `homepageUrl` 和 `supportUrl` 必须是有效的公开 `https://` 网址，长度不超过 2,048 个字符，不得包含控制字符、双向覆盖字符或内嵌凭据（`user:pass@`），且禁止指向 `localhost`、`.localhost`、回环/未指定 IP（`127.0.0.1`、`0.0.0.0`、`[::1]`）或不含点号的主机名。
+
 ## 更新已发布的插件
 
 保持插件 `id` 与目录 slug 不变。每次发布都将 manifest 中的 `version` 提升为严格更高的 `MAJOR.MINOR.PATCH`，然后重新运行预检并提交。插件目录会拒绝不高于最新目录版本的版本号，并且不会覆盖已发布的版本或资产。请仔细检查元数据、权限和兼容性变更，因为现有用户可能会安装该更新。
+
+### 在控制台编辑元数据或切换可见性
+
+- **无需提升版本即可编辑元数据**：已验证的插件所有者可以直接在插件目录控制台中修改已发布插件的展示 `author`、`homepageUrl`、`supportUrl`、`category`、`tags` 以及本地化简介（`en`、`zh`/`zh-Hans`、`zh-Hant`、`ja`、`ko`），无需提升 `version` 或重新上传插件包。所有修改都会经过相同的反冒充、HTTPS URL、分类和标签校验，并立即刷新公开目录。
+- **切换列表可见性**：已验证的所有者可以直接在控制台中隐藏或重新显示已发布的插件，无需删除发布记录或提交新版本。
 
 ## 发布官方插件
 

@@ -56,14 +56,14 @@ pip install turboism-sdk
 | `language`      | 是   | `"py"`（解析器也接受 `"python"`）。                                                                                                                                                                                                                                                                     |
 | `entry`         | 是   | 相对 `.py` 路径，可选追加 `:Symbol` 后缀。                                                                                                                                                                                                                                                              |
 | `description`   | 否   | 简短描述，最多 2048 个字符。                                                                                                                                                                                                                                                                            |
-| `turboismApi`   | 否   | 版本范围，默认 `[0.70.0,1.0.0)`。Python 运行时的下限应设为 `0.70.17` 或更高。                                                                                                                                                                                                                           |
+| `turboismApi`   | 否   | 版本范围。运行时与插件目录预检缺省时均默认 `[0.70.0,1.0.0)`；仍应显式声明 `0.70.17` 或更高下限（例如 `"[0.70.17,)"`）以确保 Python 运行时兼容。                                                                                                                                                         |
 | `authors`       | 否   | 字符串或 `{ "name", "email" }` 对象数组。                                                                                                                                                                                                                                                               |
 | `license`       | 否   | 许可证文本或标识符，默认 `Unspecified`。                                                                                                                                                                                                                                                                |
 | `website`       | 否   | 项目 URL，最多 1024 个字符。                                                                                                                                                                                                                                                                            |
 | `permissions`   | 否   | 最多 64 个规范权限 ID 或 `{ "id", "scope", "reason" }` 对象。字符串条目默认使用 `application` 作用域和通用原因。                                                                                                                                                                                        |
 | `dependencies`  | 否   | `{ "id", "versionRange", "optional" }` 对象数组。`versionRange` 默认 `[0.0.0,)`，`optional` 默认 `false`。                                                                                                                                                                                              |
 | `hotReload`     | 否   | 布尔值，默认 `false`。                                                                                                                                                                                                                                                                                  |
-| `environment`   | 否   | `{ "requiresCubism", "ui" }`，默认 `{ "requiresCubism": true, "ui": "swing" }`。                                                                                                                                                                                                                        |
+| `environment`   | 否   | `{ "requiresCubism", "ui" }`。运行时默认为 `{ "requiresCubism": true, "ui": "swing" }`，而插件目录预检缺省时会将 `requiresCubism` 默认设为 `false`。针对 Cubism 的插件请显式声明 `requiresCubism`。                                                                                                     |
 | `python`        | 否   | `{ "requiresPython", "vendorDir" }`。`requiresPython` 为可选 PEP 440 版本要求（如 `">=3.10"`）；`vendorDir` 为插件根目录内的相对目录：省略时运行时会检查 `vendor/`，若不存在则视为可选；显式指定 `vendorDir`（或默认 `vendor/` 存在）时，必须是真实目录，禁止符号链接、重解析点、绝对路径或 `..` 遍历。 |
 
 ```json title="plugin.json"
@@ -184,7 +184,7 @@ zip -r angle-tools.zip angle-tools
 Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
 ```
 
-- ZIP 大小不得超过 32 MiB，解压后总大小不得超过 128 MiB，条目数不得超过 2,048。
+- 不同分发阶段的大小上限不同：本地 Python ZIP 安装为压缩后 **32 MiB**（解压后 128 MiB、2,048 个条目），插件目录向导原始分片上传为 **128 MiB**，规范化插件目录产物为 **100 MiB**，当前桌面端目录校验器（`PluginCatalogVerifier`）为 **16 MiB**。在桌面端校验器上限提高前，通过目录分发的 ZIP 请保持在 **16 MiB** 以内。
 - 仅使用 UTF-8 安全的相对路径。安装器会拒绝绝对路径、盘符冒号、目录穿越片段和链接；也会拒绝根目录或单一顶层文件夹中没有 `plugin.json` 的 ZIP。
 - 排除 `.git`、`.venv`、`__pycache__`、编辑器状态和构建缓存。
 - ZIP 安装器在安装前校验 `language`、`plugin.json`、其权限 ID、`turboismApi` 和入口文件。它会替换相同 ID 的已有插件，并拒绝保留的 `dev.turboism.core` ID。
