@@ -44,10 +44,8 @@ Since 0.67.0, first-party plugins can be installed and kept up-to-date without r
 
 In **Turboism → Manage Plugins…**, double-click a plugin or press Enter to view its details. Since 0.67.2, the details show:
 
-- the plugin's **SDK API compatibility range**, for example `[0.67.0,1.0.0)`;
+- the plugin's **SDK API compatibility range**, for example `[0.67.0,)`;
 - the exact Cubism Editor versions the plugin declares, listed separately as versions with **available features**, versions with **full functionality**, and versions with **partial functionality**. Missing or invalid declarations are shown as **Not declared**.
-
-First-party plugin JARs carry these declarations in `META-INF/turboism/cubism-versions.json`, generated from reviewed capability requirements. See [Compatibility](./compatibility) for the per-plugin ranges.
 
 First-party plugin JARs carry the Cubism version declarations in `META-INF/turboism/cubism-versions.json`, generated from reviewed capability requirements. See [Compatibility](./compatibility) for the per-plugin ranges.
 
@@ -67,7 +65,7 @@ To install a custom or locally built plugin JAR:
 
 1. Build or obtain a plugin JAR from a source you trust.
 2. In Cubism, choose **Turboism → Manage Plugins…**.
-3. Choose **Install from JAR…**.
+3. Choose **Install plugin…**.
 4. Select the local `.jar` file.
 5. Confirm the dialog that marks the JAR as a local/unverified source.
 6. Confirm that the operation is shown as pending.
@@ -81,7 +79,7 @@ The staging journal persists the raw JAR SHA-256 and size, the descriptor hash, 
 ## Replace or update a plugin
 
 - **First-party plugins**: update automatically in the background or via the **Plugin Market…**.
-- **Local/third-party plugins**: install the newer JAR with the same plugin ID through **Manage Plugins… → Install from JAR…** to stage a replacement intent.
+- **Local/third-party plugins**: install the newer JAR with the same plugin ID through **Manage Plugins… → Install plugin…** to stage a replacement intent.
 
 Recommended procedure for local replacements:
 

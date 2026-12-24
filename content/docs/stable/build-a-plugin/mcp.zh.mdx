@@ -25,4 +25,4 @@ endpoint、令牌、可用操作和客户端兼容性都与 capability 相关，
 
 当外部客户端需要受控的本地连接时，请使用 MCP。进程内的 SDK 生命周期和服务请使用 Java 插件。仅当 Java 调用方通过 `PluginContext.scripts()` 和 `ScriptService.run` 显式运行受限脚本时，才使用[GraalJS 脚本](./graaljs-scripts)。
 
-ACP 由第一方 ACP Agent 插件提供。它直接通过原生适配器启动 `claude`、`codex` 和 `pi` CLI，同时支持 Gemini CLI、OpenCode、Devin CLI、Antigravity、DeepSeek Harness 等 ACP 兼容代理和自定义命令，并通过免凭据的本地 stdio 桥接连接 Turboism MCP。其输入栏提供项目访问开关（绿色 **Read** 会阻止经由 ACP 桥接的编辑；橙色 **Write** 允许参数绑定等编辑操作）以及可编辑的插件开发快捷命令（**Create a plugin**、**Install and enable a plugin** 和 **Submit a plugin**）。它独立于 Java 插件 API。
+ACP 由第一方 ACP Agent 插件提供。它直接通过原生适配器启动 `claude`、`codex` 和 `pi` CLI，同时支持 Gemini CLI、OpenCode、Devin CLI、Antigravity、DeepSeek Harness 等 ACP 兼容代理和自定义命令，并通过免凭据的本地 stdio 桥接连接 Turboism MCP。其输入栏提供项目访问开关（绿色 **Read** 会阻止经由 ACP 桥接的编辑；橙色 **Write** 允许参数绑定等编辑操作）以及可编辑的插件开发快捷命令（**Create a plugin**）。它独立于 Java 插件 API。

@@ -5,7 +5,7 @@ description: 現在の Turboism コードベースが実装しているもの、
 
 Turboism は、Live2D Cubism Editor 向けの Java 17 ランタイム拡張ツールおよびプラグインフレームワークです。開発は、廃止された M1–M16 移行シーケンスではなく、利用可能なフレームワークと製品機能を中心に進められています。
 
-このページは現在の Stable リリース **0.70.16**（タグ `v0.70.16`、2026-10-24 公開）をソースに基づいて切り取ったスナップショットです。リリース告知ではありません。公開されているバージョンは[リリースフィード](./use/update-policy)を参照してください。
+このページは現在の Stable リリース **0.70.16**（タグ `v0.70.16`、2026-12-19 公開）をソースに基づいて切り取ったスナップショットです。リリース告知ではありません。公開されているバージョンは[リリースフィード](./use/update-policy)を参照してください。
 
 ## 現在のアーキテクチャ
 
@@ -18,15 +18,15 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 ## 対応するホストバージョン
 
 - Windows x64 が対応する Cubism ホストプラットフォームです。
-- 現在の Stable リリース **0.70.16** は、すべての 0.67.x Stable と同様に、**5.0.00 から 5.3.05** までのレビュー済み全 20 の Cubism Editor バージョンを、バージョンごとにルーティングされる adapter と Provider を備えた正確なバージョンとしてサポートしています（[互換性](/docs/beta/use/compatibility)を参照）。以前の Stable である 0.44.0 が認定していたのは 5.2.03、5.3.02、5.3.03 のみでした。
-- バージョン対応は機能の同等性を意味しません。143 の capability のうち 129 がすべてのバージョンで認定されており、カバー率は 5.3.x で 100%、5.2.x で 97.9%、5.1.x で最大 95.1%、5.0.x で 90.2% です。すべての除外は証拠に基づくバージョン境界です。
+- 現在の Stable リリース **0.70.16** は、**5.0.00 から 5.3.05** までのレビュー済み全 21 の Cubism Editor バージョンを、バージョンごとにルーティングされる adapter と Provider を備えた正確なバージョンとしてサポートしています（[互換性](/docs/beta/use/compatibility)を参照）。以前の主要 Stable である 0.44.0 が認定していたのは 5.2.03、5.3.02、5.3.03 のみでした。
+- バージョン対応は機能の同等性を意味しません。147 の capability のうち 132 がすべてのバージョンで認定されており、カバー率は 5.3.x で 99.3%–100%、5.2.x で 97.3%、5.1.x で 93.9%–94.6%、5.0.x で 89.8% です。すべての除外は証拠に基づくバージョン境界です。
 - 一覧にない Editor バージョンは互換性があるとは主張されず、未サポートまたは未検証の capability は fail closed で失敗します。
 - macOS のパッケージングはプレビューのみで検証済みのホスト対応はありません。Linux はランタイムの挙動のみを対象とし、対応する Cubism ホストではありません。
 
 ## リリースと配布
 
 - 1 つの製品アイデンティティに 3 つのチャンネル（`stable`、`beta`、`nightly`）があります。
-- 0.67 系の Stable リリースは 0.67.0（2026-10-19）、0.67.1（2026-10-20）、0.67.2（2026-10-23）、0.70.16（2026-10-24）です。0.67.3 リリースは存在しません。以前の Stable は 0.44.0（2026-09-11）でした。
+- 現在の Stable リリースは 0.70.16（2026-12-19）です。以前の 0.67 系の Stable リリースには 0.67.0（2026-10-19）、0.67.1（2026-10-20）、0.67.2（2026-10-23）があり、0.67.3 リリースは存在しません。以前の主要 Stable は 0.44.0（2026-09-11）でした。
 - 各リリースは 2 つの製品ダウンロード `TurboismInstaller-<version>.exe` と `turboism-<version>.zip`、および開発者向け資産 `turboism-sdk-<version>.jar` と `turboism-event-processor-<version>.jar` を公開し、それぞれに `.sha256` ファイルが付属します。
 - 製品リリースは、読み取り専用の candidate build と、明示的に保護された GitHub の promotion ステップに分かれます。失敗した candidate は意図した version を再利用し、promotion だけが annotated tag を作成し、再ビルドせずに検証済みのバイトを公開します。
 - すべての build は、version、channel、build number、source revision、dirty flag というグローバルな build identity を埋め込みます（`FrameworkBuildInfo`）。
@@ -65,7 +65,7 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 - Core-backed read は、不変のコピー済みデータ、バージョン正規化、generation に束縛された stale-reference 拒否、digest-pinned resolver evidence を使用します。
 - パラメータ編集経路は、`Parameter.setValue` を Editor 操作、権限チェック、Undo、dirty-state 処理、refresh、stale-target 拒否に接続します。
 - Part display-name の書き込みには 5.2.03 と 5.3.02 で実ホストの証拠があります。Part opacity の編集書き込みには 5.3.00–5.3.05 が必要（5.3.02 で実ホスト検証済み）であり、パーツフォームの不透明度アクセサが Cubism 5.3.00 で導入されたため 5.0.00–5.2.03 では利用できません。
-- 正確なバージョン用の静的検証レコード、selector contract、profile は 5.0.00 から 5.3.05 までのレビュー済み全 20 ビルドを対象としており、プラグインごと・ケイパビリティごとのバージョン境界は[互換性](/docs/beta/use/compatibility)に掲載されています。
+- 正確なバージョン用の静的検証レコード、selector contract、profile は 5.0.00 から 5.3.05 までのレビュー済み全 21 ビルドを対象としており、プラグインごと・ケイパビリティごとのバージョン境界は[互換性](/docs/beta/use/compatibility)に掲載されています。
 - Parameter lifecycle hook は、順序付き同期 `before` 書き換え、変更時のみの `on`、正常完了時の `after`、再帰拒否、上限付き観測処理、アンロード時のクリーンアップをサポートします。
 - 履歴は不変の意味的詳細を投影するようになりました。`HistoryEntry`、`HistoryChange`、`HistoryEditContext`、`HistoryGroup`、`HistoryOrigin`、`HistoryTarget`、および target、coordinate、grouping の上限付き検証です。これらの値はホストへの書き込み権限を与えません。
 - アニメーションワークスペース SDK（ドキュメント、タイムライン、トラック、キーフレーム、シーン、再生）は Cubism 5.2.00–5.3.05 で利用できます。
@@ -73,7 +73,7 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 ## SDK 互換性ベースライン
 
-- レビュー済みのバイナリ API ベースライン **v23** が 0.70.16 の現行リリースゲートです。v2–v22 は履歴監査として保持されています（v21 は 0.67.0、v22 は 0.67.2 のベースライン）。
+- `sdk/api-contracts/current.txt` のレビュー済みバイナリ API コントラクトが 0.70.16 の現行リリースゲートです。v2–v23 は履歴監査として保持されています（v21 は 0.67.0、v22 は 0.67.2 のベースライン）。
 - v22 では `TextureAtlasPageSize`、ページ単位の `TextureAtlasLayoutPlan` constructor、`TextureAtlasLayoutPlanner.supportsCompleteAtlas()`、`Reason` を持つ `TextureAtlasPackingException`、`PsdEditFile.openInApplication(String)`、`SettingsControl.FilePath` バリアントが追加されました。`SettingsControl` に対する網羅的な switch は、再コンパイル時に case を追加する必要があります。
 - v23 では `TextureAtlasLayoutItem` の任意のソース `outline`、`TextureAtlasLayoutPlan.polygonPages`、`TextureAtlasOutline` の値の等価性、`TurboismProgressDialog` が追加されました。既存の constructor シグネチャは残りますが、コンポーネントが増えた record ではリフレクション、等価性、`hashCode`、`toString` が変わり、保持された旧 canonical constructor はパラメーター名のメタデータを公開しなくなりました。既存の public 型や呼び出し可能な JVM descriptor は削除されていません。
 - `@Incubating` は `TextureAtlasPolygonLayoutPlanner` などの実験的 API を示し、変更または削除される可能性があり、正確なベースラインから除外されます。SDK は引き続き pre-stable ポリシーの下にあるため、アノテーションのない API であることだけでは SDK が凍結されたことの保証になりません。
@@ -87,7 +87,7 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 ## ファーストパーティプラグイン
 
-レビュー済みの 0.70.16 バンドルには 29 個のプラグインが含まれます。フォルダー単位の texture-atlas レイアウトと MaxRects-BSSF、Bitmask ネスティング、Dalsoo ポリゴンの各パッキングアルゴリズム、texture-atlas 統計、3D モデル取り込み、フレームアニメーション取り込み、PSD クリップマスク取り込み、外部 PSD 編集、mesh の mirror 軸編集、BoundingBox ワープミラー、ワープデフォーマーの Alt 対称、選択ブラシ、parameter 一括転送、parameter ロック、physics 編集、履歴パネル、最近のプレビューサムネイル、コマンドパレット、パレットタブフィルター、パレットラベルのスタイル、Scene パレット拡張、UI テーマ、クリップマスクビューアー、パフォーマンス統計、protected export、WebDAV 自動バックアップ同期、loopback MCP サーバー、ACP エージェントブリッジです。組み込みの Turboism メニュー、設定、plugin management、更新ヒントは、plugin ではなく Runtime 所有の framework shell によって提供されます。[ファーストパーティプラグイン](./use/first-party-plugins)を参照してください。
+レビュー済みの 0.70.16 バンドルには 40 個のファーストパーティプラグインが含まれており、モデリング、リギング、アニメーション、texture-atlas レイアウト、ワークフローパネル、外観、バックアップ、ローカル AI／自動化連携（loopback MCP サーバーや ACP エージェントブリッジを含む）をカバーします。組み込みの Turboism メニュー、設定、plugin management、更新ヒントは、plugin ではなく Runtime 所有の framework shell によって提供されます。全一覧は[ファーストパーティプラグイン](./use/first-party-plugins)を参照してください。
 
 ## 共有プラグインサービスと UI
 
