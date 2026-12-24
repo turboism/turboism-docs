@@ -14,7 +14,7 @@ Turboism SDK 是插件唯一的公开依赖项。Turboism 发布单一的公共 
 
 ## SDK API 范围与孵化中 API
 
-插件声明 `"turboismApi": "[0.67.0,)"`。下限是插件所需的最低框架基础版本；Runtime 计算其 API 版本时忽略 beta、nightly 和 SNAPSHOT 后缀。推荐使用无界形式 `[min,)`；当插件必须拒绝已知不兼容的 API 线时，有界形式 `[min,max)` 仍然有效。旧式 `[0.1.0,0.2.0)` 插件会被拒绝。使用后续版本新增的 SDK 成员时，请有意提高下限：针对较新的 SDK 编译，并不会让这些新增内容在较旧的 Runtime 上可用。例如，官方插件 `atlas-folder-layout`、`atlas-bitmask-nesting`、`atlas-dalsoo-polygon` 和 `psd-clip-mask-import` 至少要求 `0.70.16`，`external-psd-edit` 和 `atlas-maxrects-bssf` 至少要求 `0.67.2`。Python 插件在其 `plugin.json` 中使用相同的范围语法；Python 运行时要求下限至少为 `0.70.17`。
+插件声明 `"turboismApi": "[0.67.0,)"`。下限是插件所需的最低框架基础版本；Runtime 计算其 API 版本时忽略 beta、nightly 和 SNAPSHOT 后缀。推荐使用无界形式 `[min,)`；当插件必须拒绝已知不兼容的 API 线时，有界形式 `[min,max)` 仍然有效。旧式 `[0.1.0,0.2.0)` 插件会被拒绝。使用后续版本新增的 SDK 成员时，请有意提高下限：针对较新的 SDK 编译，并不会让这些新增内容在较旧的 Runtime 上可用。例如，官方插件 `atlas-folder-layout`、`atlas-bitmask-nesting` 和 `atlas-dalsoo-polygon` 声明 `[0.67.4,)`，`psd-clip-mask-import` 声明 `[0.70.10,)`，`paste-in-place` 声明 `[0.70.16,)`，而 `external-psd-edit` 和 `atlas-maxrects-bssf` 声明 `[0.67.2,)`。Python 插件在其 `plugin.json` 中使用相同的范围语法；Python 运行时要求下限至少为 `0.70.17`。
 
 `@Incubating`（`dev.turboism.sdk.Incubating`）标记可能变更或消失的实验性 API，包括破坏性的签名变更。它不纳入精确兼容性基线；标注在类型上时覆盖其所有成员。对孵化中 API 的依赖应视为绑定于构建时所用的 SDK 版本，并在每次 SDK 更新时复查。在首个稳定 SDK 版本发布之前仍允许破坏性变更，因此未标注的 API 并不能证明首个稳定 SDK 版本已经发布。
 
@@ -273,7 +273,7 @@ UI API 使用 SDK DTO，而不是 Swing/AWT 或主机小部件。当前族包括
 
 ## 跨插件事件契约
 
-使用 schema 4 的插件描述符可以声明其导出和导入的公共事件类型，每个类型都绑定一个契约版本和事件类型的 ABI 摘要。Runtime 无需 ClassLoader 委托即可解析这些契约，拒绝重复的导出，并拒绝提供程序契约未被接纳的导入。声明事件契约不授予任何主机写入权限；它只是让插件自有的事件类型可供其他插件使用。请参阅[插件 Manifest 与打包](../build-a-plugin/manifest)。
+使用 schema 4 或 5 的插件描述符可以声明其导出和导入的公共事件类型，每个类型都绑定一个契约版本（旧版 `abiSha256` 摘要已退役，运行时会忽略它）。Runtime 无需 ClassLoader 委托即可解析这些契约，拒绝重复的导出，并拒绝提供程序契约未被接纳的导入。声明事件契约不授予任何主机写入权限；它只是让插件自有的事件类型可供其他插件使用。请参阅[插件 Manifest 与打包](../build-a-plugin/manifest)。
 
 ## 截至 0.70.16 的 SDK 新增内容
 

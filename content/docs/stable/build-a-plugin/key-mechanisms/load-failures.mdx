@@ -17,7 +17,7 @@ Do not edit plugin, config, or pending-state files while Turboism is running, an
 
 ## The JAR is rejected when you install it
 
-**Install from JAR…** inspects the file first. It can reject a JAR for:
+**Install plugin…** inspects the file first. It can reject a JAR for:
 
 - a symbolic link or non-regular source, or an archive that exceeds the raw-size, entry-size, total-expansion, entry-count, or compression-ratio limits;
 - malformed or duplicate entries, special files, or a missing or duplicate `META-INF/turboism/plugin.json`;
@@ -43,7 +43,7 @@ Check that:
 
 ## It is marked incompatible
 
-Plugin Management and the Plugin Market mark a plugin as incompatible when its `turboismApi` range does not include the running Turboism API. A legacy `[0.1.0,0.2.0)` range fails with `TURBOISM_API_INCOMPATIBLE`. Use `[0.67.0,1.0.0)` or a higher minimum if you rely on newer SDK members.
+Plugin Management and the Plugin Market mark a plugin as incompatible when its `turboismApi` range does not include the running Turboism API. A legacy `[0.1.0,0.2.0)` range fails with `TURBOISM_API_INCOMPATIBLE`. Use `[0.67.0,)` or a higher minimum if you rely on newer SDK members.
 
 ## It loads, then fails to start
 

@@ -5,7 +5,7 @@ description: What the current Turboism codebase implements, what remains version
 
 Turboism is a Java 17 runtime enhancement tool and plugin framework for Live2D Cubism Editor. Development is organized around usable framework and product capabilities rather than the retired M1–M16 migration sequence.
 
-This page is a source-backed snapshot of the current Stable release, **0.70.16** (tag `v0.70.16`, published 2026-10-24). It is not a release announcement; use the [release feeds](./use/update-policy) for published versions.
+This page is a source-backed snapshot of the current Stable release, **0.70.16** (tag `v0.70.16`, published 2026-12-19). It is not a release announcement; use the [release feeds](./use/update-policy) for published versions.
 
 ## Current architecture
 
@@ -18,15 +18,15 @@ Plugins depend on the Turboism SDK only. Runtime owns host access, lifecycle, sa
 ## Supported host versions
 
 - Windows x64 is the supported Cubism host platform.
-- The current Stable release, **0.70.16**, like every 0.67.x Stable, supports all 21 reviewed Cubism Editor versions from **5.0.00 to 5.3.05**, each with version-routed adapters and Providers (see [Compatibility](/docs/beta/use/compatibility)). The previous Stable, 0.44.0, admitted only 5.2.03, 5.3.02, and 5.3.03.
-- Version support is not feature parity: 129 of 143 capabilities are admitted on every version, and coverage is 100% on 5.3.x, 97.9% on 5.2.x, up to 95.1% on 5.1.x, and 90.2% on 5.0.x. Every exclusion is an evidence-backed version boundary.
+- The current Stable release, **0.70.16**, supports all 21 reviewed Cubism Editor versions from **5.0.00 to 5.3.05**, each with version-routed adapters and Providers (see [Compatibility](/docs/beta/use/compatibility)). The previous major Stable, 0.44.0, admitted only 5.2.03, 5.3.02, and 5.3.03.
+- Version support is not feature parity: 132 of 147 capabilities are admitted on every version, and coverage is 99.3%–100% on 5.3.x, 97.3% on 5.2.x, 93.9%–94.6% on 5.1.x, and 89.8% on 5.0.x. Every exclusion is an evidence-backed version boundary.
 - Unlisted Editor versions are not claimed compatible, and unsupported or unverified capabilities fail closed.
 - macOS packaging is preview-only with no verified host support; Linux covers runtime behavior only and is not a supported Cubism host.
 
 ## Release and delivery
 
 - One product identity with three channels: `stable`, `beta`, and `nightly`.
-- Stable releases in the 0.67 line are 0.67.0 (2026-10-19), 0.67.1 (2026-10-20), 0.67.2 (2026-10-23), and 0.70.16 (2026-10-24); there is no 0.67.3 release. The previous Stable was 0.44.0 (2026-09-11).
+- The current Stable release is 0.70.16 (2026-12-19). Earlier 0.67-line Stable releases included 0.67.0 (2026-10-19), 0.67.1 (2026-10-20), and 0.67.2 (2026-10-23); there was no 0.67.3 release. The previous major Stable was 0.44.0 (2026-09-11).
 - Each release publishes two product downloads, `TurboismInstaller-<version>.exe` and `turboism-<version>.zip`, plus the developer assets `turboism-sdk-<version>.jar` and `turboism-event-processor-<version>.jar`, each with a `.sha256` file.
 - Product releases are split into read-only candidate builds and an explicitly protected GitHub promotion step. A failed candidate reuses the intended version; only promotion creates the annotated tag and publishes the verified bytes without rebuilding.
 - Every build embeds a global build identity: version, channel, build number, source revision, and dirty flag (`FrameworkBuildInfo`).
@@ -73,7 +73,7 @@ The installer gates installation behind four required acknowledgements and a ful
 
 ## SDK compatibility baseline
 
-- The reviewed binary API baseline **v23** is the live release gate for 0.70.16; v2–v22 are kept as historical audits (v21 was the 0.67.0 baseline and v22 the 0.67.2 baseline).
+- The reviewed binary API contract in `sdk/api-contracts/current.txt` is the live release gate for 0.70.16; v2–v23 are kept as historical audits (v21 was the 0.67.0 baseline and v22 the 0.67.2 baseline).
 - v22 added `TextureAtlasPageSize`, a per-page `TextureAtlasLayoutPlan` constructor, `TextureAtlasLayoutPlanner.supportsCompleteAtlas()`, `TextureAtlasPackingException` with `Reason`, `PsdEditFile.openInApplication(String)`, and the `SettingsControl.FilePath` variant. Exhaustive switches over `SettingsControl` must add a case when recompiling.
 - v23 added an optional source `outline` on `TextureAtlasLayoutItem`, `TextureAtlasLayoutPlan.polygonPages`, value equality for `TextureAtlasOutline`, and `TurboismProgressDialog`. Existing constructor signatures remain, but records that gained components change reflection, equality, `hashCode`, and `toString`, and the retained former canonical constructors no longer expose parameter-name metadata. No existing public type or callable JVM descriptor was removed.
 - `@Incubating` marks experimental API, such as `TextureAtlasPolygonLayoutPlanner`, that may change or disappear and is excluded from the exact baselines. The SDK remains under a pre-stable policy, so an unannotated API is not by itself a frozen-SDK guarantee.
@@ -87,7 +87,7 @@ The installer gates installation behind four required acknowledgements and a ful
 
 ## First-party plugins
 
-The reviewed 0.70.16 bundle contains twenty-nine plugins: folder texture-atlas layout with the MaxRects-BSSF, Bitmask nesting, and Dalsoo polygon packing algorithms, texture-atlas statistics, 3D model import, frame animation import, PSD clip-mask import, external PSD editing, mesh mirror-axis editing, BoundingBox warp mirror, Warp Deformer Alt symmetry, selection brush, parameter batch transfer, parameter lock, physics editing, history panel, recent preview thumbnails, command palette, palette tab filters, palette label styling, scene palette enhancer, UI themes, clip-mask viewer, performance statistics, protected export, WebDAV auto-backup sync, the loopback MCP server, and the ACP agent bridge. The built-in Turboism menu, settings, plugin management, and update hints are provided by the runtime-owned framework shell, not by a plugin. See [First-Party Plugins](./use/first-party-plugins).
+The reviewed 0.70.16 bundle contains 40 first-party plugins spanning modeling, rigging, animation, texture-atlas layout, workflow panels, appearance, backup, and local AI/automation integrations (including the loopback MCP server and ACP agent bridge). The built-in Turboism menu, settings, plugin management, and update hints are provided by the runtime-owned framework shell, not by a plugin. See [First-Party Plugins](./use/first-party-plugins) for the complete list.
 
 ## Shared plugin services and UI
 
