@@ -4,6 +4,12 @@ import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  GITHUB_API_MAX_BUFFER,
+  RELEASES_PER_PAGE,
+  RELEASE_LIST_JQ,
+  buildGithubApiArgs,
+  fetchGithubApi,
+  fetchPublishedReleases,
   publicationTarget,
   needsPublication,
   validateLocalPublication,
@@ -12,9 +18,14 @@ import {
   shouldTriggerScheduledDeploy,
   pythonPublicationTarget,
   needsPythonPublication,
+  validateLocalPythonPublication,
   collectPublishedReleases,
   compareReleaseVersions,
   selectLatestPythonRelease,
+  selectLatestBetaJavaRelease,
+  betaJavaPublicationTarget,
+  needsBetaJavaPublication,
+  validateLocalBetaJavaPublication,
 } from "../scripts/publish-sdk-api.mjs";
 import { isTransientGradleMavenError, runGradleWithRetry } from "../scripts/sync-sdk-api.mjs";
 
@@ -511,4 +522,205 @@ test("runGradleWithRetry fails immediately on non-transient errors and clearly a
   );
   assert.equal(transientAttempts, 3);
   assert.deepEqual(exhaustedDelays, [100, 150]);
+});
+
+test("fetchGithubApi sets explicit maxBuffer and supports --jq field projection for large payloads", () => {
+  assert.ok(GITHUB_API_MAX_BUFFER >= 16 * 1024 * 1024);
+  assert.equal(RELEASES_PER_PAGE, 50);
+  assert.deepEqual(
+    buildGithubApiArgs("repos/turboism/Turboism/releases?per_page=50&page=1", {
+      jq: RELEASE_LIST_JQ,
+    }),
+    ["api", "repos/turboism/Turboism/releases?per_page=50&page=1", "--jq", RELEASE_LIST_JQ],
+  );
+
+  let capturedOptions = null;
+  let capturedArgs = null;
+  const largePayload = JSON.stringify(
+    Array.from({ length: 2000 }, (_, i) => ({
+      tag_name: `v0.70.${i}`,
+      draft: false,
+      prerelease: false,
+      padding: "x".repeat(600),
+    })),
+  );
+  assert.ok(Buffer.byteLength(largePayload, "utf8") > 1024 * 1024);
+
+  const parsed = fetchGithubApi("repos/turboism/Turboism/releases?per_page=50&page=1", {
+    jq: RELEASE_LIST_JQ,
+    execFile: (cmd, args, options) => {
+      assert.equal(cmd, "gh");
+      capturedArgs = args;
+      capturedOptions = options;
+      return largePayload;
+    },
+  });
+  assert.equal(parsed.length, 2000);
+  assert.equal(capturedOptions.maxBuffer, GITHUB_API_MAX_BUFFER);
+  assert.ok(capturedArgs.includes("--jq"));
+});
+
+test("fetchPublishedReleases paginates across 50-item pages with --jq projection", () => {
+  const seenEndpoints = [];
+  const makePage = (start, count) =>
+    Array.from({ length: count }, (_, idx) => ({
+      tag_name: `v0.70.${start + idx}`,
+      draft: false,
+      prerelease: false,
+    }));
+
+  const releases = fetchPublishedReleases("turboism/Turboism", {
+    fetchApi: (endpoint, options) => {
+      seenEndpoints.push(endpoint);
+      assert.equal(options?.jq, RELEASE_LIST_JQ);
+      if (endpoint.endsWith("page=1")) return makePage(1, RELEASES_PER_PAGE);
+      if (endpoint.endsWith("page=2")) return makePage(51, RELEASES_PER_PAGE);
+      if (endpoint.endsWith("page=3")) return makePage(101, 12);
+      throw new Error(`Unexpected page request: ${endpoint}`);
+    },
+  });
+
+  assert.equal(releases.length, 112);
+  assert.deepEqual(seenEndpoints, [
+    "repos/turboism/Turboism/releases?per_page=50&page=1",
+    "repos/turboism/Turboism/releases?per_page=50&page=2",
+    "repos/turboism/Turboism/releases?per_page=50&page=3",
+  ]);
+});
+
+const betaJavaPolicy = {
+  ...policy,
+  javaBeta: {
+    repository: "turboism/Turboism",
+    channel: "beta",
+    approvalScope: "latest-prerelease-or-stable",
+    outputDir: "public/api/sdk-beta",
+    metadataFile: "sdk-beta-metadata.json",
+    noindex: true,
+    approvedPublicSurface: true,
+    approvedPreviewSurface: true,
+    approvedKnownExceptions: true,
+  },
+};
+
+test("javaBeta target selects latest non-draft beta prerelease and enforces noindex + isolation", () => {
+  const releases = [
+    { tag_name: "v0.70.16", draft: false, prerelease: false },
+    { tag_name: "v0.70.18-beta.1", draft: false, prerelease: true },
+    { tag_name: "v0.70.18-beta.2", draft: true, prerelease: true },
+    { tag_name: "v0.70.19-0.nightly.1", draft: false, prerelease: true },
+  ];
+  const selected = selectLatestBetaJavaRelease(betaJavaPolicy, releases);
+  assert.equal(selected?.tag_name, "v0.70.18-beta.1");
+
+  const target = betaJavaPublicationTarget(betaJavaPolicy, selected, pythonSha);
+  assert.deepEqual(target, {
+    repository: "turboism/Turboism",
+    channel: "beta",
+    tag: "v0.70.18-beta.1",
+    version: "0.70.18-beta.1",
+    sourceRevision: pythonSha,
+    outputDir: "public/api/sdk-beta",
+    metadataFile: "sdk-beta-metadata.json",
+    noindex: true,
+  });
+
+  assert.equal(needsBetaJavaPublication(target, null), true);
+  assert.equal(needsBetaJavaPublication(target, target), false);
+  assert.throws(
+    () =>
+      betaJavaPublicationTarget(
+        { ...betaJavaPolicy, javaBeta: { ...betaJavaPolicy.javaBeta, noindex: false } },
+        selected,
+        pythonSha,
+      ),
+    /noindex: true/,
+  );
+  assert.throws(
+    () =>
+      betaJavaPublicationTarget(
+        {
+          ...betaJavaPolicy,
+          javaBeta: { ...betaJavaPolicy.javaBeta, outputDir: "public/api/sdk" },
+        },
+        selected,
+        pythonSha,
+      ),
+    /separate from public\/api\/sdk/,
+  );
+});
+
+test("validateLocalBetaJavaPublication and validateLocalPythonPublication enforce exact identity", () => {
+  const betaTarget = betaJavaPublicationTarget(
+    betaJavaPolicy,
+    { tag_name: "v0.70.18-beta.1", draft: false, prerelease: true },
+    pythonSha,
+  );
+  assert.doesNotThrow(() =>
+    validateLocalBetaJavaPublication(betaTarget, {
+      repository: "turboism/Turboism",
+      channel: "beta",
+      version: "0.70.18-beta.1",
+      tag: "v0.70.18-beta.1",
+      sourceRevision: pythonSha,
+      outputDir: "public/api/sdk-beta",
+      noindex: true,
+    }),
+  );
+  assert.throws(
+    () =>
+      validateLocalBetaJavaPublication(betaTarget, {
+        repository: "turboism/Turboism",
+        channel: "beta",
+        version: "0.70.18-beta.1",
+        tag: "v0.70.18-beta.1",
+        sourceRevision: pythonSha,
+        outputDir: "public/api/sdk-beta",
+        noindex: false,
+      }),
+    /does not match/,
+  );
+  assert.throws(
+    () =>
+      validateLocalBetaJavaPublication(betaTarget, {
+        repository: "turboism/Turboism",
+        channel: "beta",
+        version: "0.70.17-beta.3",
+        tag: "v0.70.17-beta.3",
+        sourceRevision: pythonSha,
+      }),
+    /does not match/,
+  );
+
+  const pyTarget = pythonPublicationTarget(latestPythonPolicy, betaRelease, pythonSha);
+  assert.doesNotThrow(() =>
+    validateLocalPythonPublication(pyTarget, {
+      repository: "turboism/Turboism",
+      channel: "beta",
+      version: "0.70.17-beta.3",
+      tag: "v0.70.17-beta.3",
+      sourceRevision: pythonSha,
+    }),
+  );
+  assert.throws(
+    () =>
+      validateLocalPythonPublication(pyTarget, {
+        repository: "turboism/Turboism",
+        channel: "beta",
+        version: "0.70.17-beta.1",
+        tag: "v0.70.17-beta.1",
+        sourceRevision: pythonSha,
+      }),
+    /does not match/,
+  );
+});
+
+test("committed sdk-publication.json configures isolated noindex javaBeta policy", () => {
+  const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const committed = JSON.parse(readFileSync(join(repoRoot, "sdk-publication.json"), "utf8"));
+  assert.equal(committed.javaBeta?.outputDir, "public/api/sdk-beta");
+  assert.equal(committed.javaBeta?.metadataFile, "sdk-beta-metadata.json");
+  assert.equal(committed.javaBeta?.noindex, true);
+  assert.equal(committed.javaBeta?.channel, "beta");
+  assert.equal(committed.javaBeta?.approvalScope, "latest-prerelease-or-stable");
 });

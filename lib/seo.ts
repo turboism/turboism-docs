@@ -19,7 +19,11 @@ export const SITE_KEYWORDS = [
   "Turboism plugin scripting",
 ] as const;
 
-export const ROBOTS_DISALLOW_PATHS = [`${DOCS_BASE_PATH}/api/search`] as const;
+export const ROBOTS_DISALLOW_PATHS = [
+  `${DOCS_BASE_PATH}/api/search`,
+  `${DOCS_BASE_PATH}/sdk-beta`,
+  `${DOCS_BASE_PATH}/api/sdk-beta`,
+] as const;
 
 export const OG_LOCALE_BY_LANGUAGE: Record<Language, string> = {
   en: "en_US",

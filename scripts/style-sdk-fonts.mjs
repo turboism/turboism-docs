@@ -3,12 +3,22 @@ import { readdir, readFile, writeFile, access } from "node:fs/promises";
 import path from "node:path";
 const project = path.resolve(import.meta.dirname, "..");
 const assets = path.resolve(process.argv[2] || path.join(project, ".next/static"));
-const destination = path.resolve(
-  process.argv[3] || path.join(project, "public/api/sdk/turboism-fonts.css"),
-);
-try {
-  await access(path.dirname(destination));
-} catch {
+const destinations = process.argv[3]
+  ? [path.resolve(process.argv[3])]
+  : [
+      path.join(project, "public/api/sdk/turboism-fonts.css"),
+      path.join(project, "public/api/sdk-beta/turboism-fonts.css"),
+    ];
+const existingDestinations = [];
+for (const dest of destinations) {
+  try {
+    await access(path.dirname(dest));
+    existingDestinations.push(dest);
+  } catch {
+    // Skip optional SDK directories that have not been generated yet.
+  }
+}
+if (existingDestinations.length === 0) {
   process.exit(0);
 }
 let css = "";
@@ -44,5 +54,7 @@ const declarations = variables.map((name, index) => {
 const result = faces
   .join("\n")
   .replace(/url\((['"]?)(?:\.\.\/)+media\//g, "url($1/docs/_next/static/media/");
-await writeFile(destination, `${result}\n:root{${declarations.join(";")}}\n`);
+for (const destination of existingDestinations) {
+  await writeFile(destination, `${result}\n:root{${declarations.join(";")}}\n`);
+}
 console.log(`Shared ${faces.length} self-hosted font subsets with static SDK reference.`);

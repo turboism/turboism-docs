@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import compatibilityData from "@/lib/compatibility/data.json";
+import stableCompatibilityData from "@/lib/compatibility/data.json";
+import betaCompatibilityData from "@/lib/compatibility/beta-data.json";
+import type { DocChannel } from "@/lib/channels";
 import type { Language } from "@/lib/i18n";
 
 type LocalizedText = Record<Language, string>;
@@ -82,7 +84,7 @@ type ReleaseEntry = {
   platforms: string[];
 };
 
-const data = compatibilityData as {
+type CompatibilityDataset = {
   format: string;
   sourceCommit: string;
   sourceCommitFull: string;
@@ -94,6 +96,19 @@ const data = compatibilityData as {
   capabilityGroups: CapabilityGroupEntry[];
   restrictedCapabilities: RestrictedCapabilityEntry[];
 };
+
+const stableData = stableCompatibilityData as CompatibilityDataset;
+const betaData = betaCompatibilityData as CompatibilityDataset;
+
+function getCompatibilityData(channel: DocChannel = "stable"): CompatibilityDataset {
+  return channel === "beta" ? betaData : stableData;
+}
+
+function getReleaseChannelName(channel: ReleaseEntry["channel"]): string {
+  if (channel === "beta") return "Beta";
+  if (channel === "nightly") return "Nightly";
+  return "Stable";
+}
 
 const UI_STRINGS: Record<
   Language,
@@ -116,7 +131,7 @@ const UI_STRINGS: Record<
     colSupported: string;
     colDeltas: string;
     colHostValidation: string;
-    allReviewed: string;
+    allReviewed: (range: string) => string;
     earlierLackFeature: string;
     fullFeatureSince: (min: string) => string;
     onlyOn: string;
@@ -129,7 +144,7 @@ const UI_STRINGS: Record<
     colReviewedRange: string;
     colPatchCount: string;
     colAdmittedCaps: string;
-    colGroupSummary: string;
+    colGroupSummary: (count: number) => string;
     groupSummaryFormat: (full: number, partial: number, none: number) => string;
     colCapabilityGroup: string;
     legendText: string;
@@ -168,7 +183,7 @@ const UI_STRINGS: Record<
     colSupported: "Supported versions",
     colDeltas: "Feature deltas",
     colHostValidation: "Real-host validation",
-    allReviewed: `All reviewed versions (${data.reviewedRange})`,
+    allReviewed: (range) => `All reviewed versions (${range})`,
     earlierLackFeature: "earlier Cubism versions lack the feature entirely",
     fullFeatureSince: (min) => `Full feature set requires ${min}+`,
     onlyOn: "only on",
@@ -182,7 +197,7 @@ const UI_STRINGS: Record<
     colReviewedRange: "Reviewed versions",
     colPatchCount: "Patches",
     colAdmittedCaps: "Admitted capabilities",
-    colGroupSummary: `Capability groups (${data.capabilityGroups.length})`,
+    colGroupSummary: (count) => `Capability groups (${count})`,
     groupSummaryFormat: (full, partial, none) =>
       `${full} full · ${partial} partial · ${none} absent`,
     colCapabilityGroup: "Capability group",
@@ -222,7 +237,7 @@ const UI_STRINGS: Record<
     colSupported: "支持版本",
     colDeltas: "版本差异",
     colHostValidation: "实机验证",
-    allReviewed: `全部审核版本（${data.reviewedRange}）`,
+    allReviewed: (range) => `全部审核版本（${range}）`,
     earlierLackFeature: "更早版本 Cubism 本身无此功能",
     fullFeatureSince: (min) => `完整功能需 ${min} 及以上`,
     onlyOn: "仅",
@@ -236,7 +251,7 @@ const UI_STRINGS: Record<
     colReviewedRange: "已审核版本范围",
     colPatchCount: "构建数",
     colAdmittedCaps: "准入能力数",
-    colGroupSummary: `能力组分布（共 ${data.capabilityGroups.length} 组）`,
+    colGroupSummary: (count) => `能力组分布（共 ${count} 组）`,
     groupSummaryFormat: (full, partial, none) =>
       `${full} 组完整 · ${partial} 组部分 · ${none} 组缺失`,
     colCapabilityGroup: "能力组",
@@ -276,7 +291,7 @@ const UI_STRINGS: Record<
     colSupported: "対応バージョン",
     colDeltas: "バージョン差分",
     colHostValidation: "実機検証",
-    allReviewed: `全レビュー済みバージョン（${data.reviewedRange}）`,
+    allReviewed: (range) => `全レビュー済みバージョン（${range}）`,
     earlierLackFeature: "それ以前の Cubism バージョンには機能自体がない",
     fullFeatureSince: (min) => `全機能は ${min} 以降が必要`,
     onlyOn: "のみ",
@@ -290,7 +305,7 @@ const UI_STRINGS: Record<
     colReviewedRange: "レビュー済み範囲",
     colPatchCount: "パッチ数",
     colAdmittedCaps: "許可ケイパビリティ数",
-    colGroupSummary: `ケイパビリティグループ内訳（全 ${data.capabilityGroups.length}）`,
+    colGroupSummary: (count) => `ケイパビリティグループ内訳（全 ${count}）`,
     groupSummaryFormat: (full, partial, none) => `完全 ${full} · 部分 ${partial} · 非対応 ${none}`,
     colCapabilityGroup: "ケイパビリティグループ",
     legendText:
@@ -329,7 +344,7 @@ const UI_STRINGS: Record<
     colSupported: "지원 버전",
     colDeltas: "버전별 차이",
     colHostValidation: "실기 검증",
-    allReviewed: `모든 검토 버전 (${data.reviewedRange})`,
+    allReviewed: (range) => `모든 검토 버전 (${range})`,
     earlierLackFeature: "이전 Cubism 버전에는 기능 자체가 없음",
     fullFeatureSince: (min) => `전체 기능은 ${min} 이상 필요`,
     onlyOn: "에서만",
@@ -343,7 +358,7 @@ const UI_STRINGS: Record<
     colReviewedRange: "검토 버전 범위",
     colPatchCount: "패치 수",
     colAdmittedCaps: "허용 capability 수",
-    colGroupSummary: `capability 그룹 요약 (총 ${data.capabilityGroups.length}개)`,
+    colGroupSummary: (count) => `capability 그룹 요약 (총 ${count}개)`,
     groupSummaryFormat: (full, partial, none) =>
       `전체 허용 ${full} · 부분 허용 ${partial} · 미지원 ${none}`,
     colCapabilityGroup: "capability 그룹",
@@ -411,17 +426,26 @@ function ScrollableTableRegion({ caption, children }: { caption: string; childre
   );
 }
 
-export function CompatibilityCurrentVersion() {
-  const current = data.releases[0];
+export function CompatibilityCurrentVersion({ channel = "stable" }: { channel?: DocChannel }) {
+  const activeData = getCompatibilityData(channel);
+  const current = activeData.releases[0];
   return <code>{current?.version ?? "—"}</code>;
 }
 
-export function CompatibilityReviewedRange() {
-  return <code>{data.reviewedRange}</code>;
+export function CompatibilityReviewedRange({ channel = "stable" }: { channel?: DocChannel }) {
+  const activeData = getCompatibilityData(channel);
+  return <code>{activeData.reviewedRange}</code>;
 }
 
-export function CompatibilityMinorLineRange({ line }: { line: string }) {
-  const entry = data.minorLines.find((item) => item.line === line);
+export function CompatibilityMinorLineRange({
+  line,
+  channel = "stable",
+}: {
+  line: string;
+  channel?: DocChannel;
+}) {
+  const activeData = getCompatibilityData(channel);
+  const entry = activeData.minorLines.find((item) => item.line === line);
   return <code>{entry?.range ?? line}</code>;
 }
 
@@ -456,70 +480,95 @@ function joinInlineCodeList(values: string[], locale: Language): ReactNode {
   });
 }
 
-export function CompatibilityReleaseSummary({ locale = "en" }: { locale?: Language }) {
-  const current = data.releases[0];
-  const historical = data.releases.slice(1);
-  const firstReviewed = data.reviewedVersions[0] ?? "";
-  const lastReviewed = data.reviewedVersions[data.reviewedVersions.length - 1] ?? "";
-  const reviewedCount = data.reviewedVersions.length;
-  const minorRanges = data.minorLines.map((line) => line.range);
+export function CompatibilityReleaseSummary({
+  locale = "en",
+  channel = "stable",
+}: {
+  locale?: Language;
+  channel?: DocChannel;
+}) {
+  const activeData = getCompatibilityData(channel);
+  const current = activeData.releases[0];
+  const currentChannelName = getReleaseChannelName(current.channel);
+  const otherReleases = activeData.releases.slice(1);
+  const companionCurrent = otherReleases.filter((rel) => rel.version !== "0.44.0");
+  const historical = otherReleases.filter((rel) => rel.version === "0.44.0");
+  const firstReviewed = activeData.reviewedVersions[0] ?? "";
+  const lastReviewed = activeData.reviewedVersions[activeData.reviewedVersions.length - 1] ?? "";
+  const minorRanges = activeData.minorLines.map((line) => line.range);
+
+  const renderActiveReleaseBullet = (rel: ReleaseEntry) => {
+    const channelName = getReleaseChannelName(rel.channel);
+    const relFirst = rel.cubismVersions[0] ?? firstReviewed;
+    const relLast = rel.cubismVersions[rel.cubismVersions.length - 1] ?? lastReviewed;
+    const relCount = rel.cubismVersions.length;
+
+    if (locale === "zh") {
+      return (
+        <>
+          当前{" "}
+          <strong>
+            {channelName} <code>{rel.version}</code>
+          </strong>{" "}
+          支持 Windows x64 上{" "}
+          <strong>
+            从 {relFirst} 到 {relLast} 的全部 {relCount} 个已审核 Cubism Editor 版本
+          </strong>
+          （涵盖 {joinInlineCodeList(minorRanges, locale)}）。
+        </>
+      );
+    }
+    if (locale === "ja") {
+      return (
+        <>
+          現在の{" "}
+          <strong>
+            {channelName} <code>{rel.version}</code>
+          </strong>{" "}
+          は、 Windows x64 上の{" "}
+          <strong>
+            {relFirst} から {relLast} までのレビュー済み全 {relCount} の Cubism Editor バージョン
+          </strong>
+          （{joinInlineCodeList(minorRanges, locale)}）に対応しています。
+        </>
+      );
+    }
+    if (locale === "ko") {
+      return (
+        <>
+          현재{" "}
+          <strong>
+            {channelName} <code>{rel.version}</code>
+          </strong>
+          는 Windows x64에서{" "}
+          <strong>
+            {relFirst}부터 {relLast}까지의 검토된 Cubism Editor {relCount}개 버전 전체
+          </strong>
+          ({joinInlineCodeList(minorRanges, locale)})를 지원합니다.
+        </>
+      );
+    }
+    return (
+      <>
+        The current{" "}
+        <strong>
+          {channelName} <code>{rel.version}</code>
+        </strong>{" "}
+        supports all{" "}
+        <strong>
+          {relCount} reviewed Cubism Editor versions from {relFirst} to {relLast}
+        </strong>{" "}
+        ({joinInlineCodeList(minorRanges, locale)}) on Windows x64.
+      </>
+    );
+  };
 
   return (
-    <ul>
-      <li>
-        {locale === "zh" ? (
-          <>
-            当前{" "}
-            <strong>
-              Stable <code>{current.version}</code>
-            </strong>{" "}
-            支持 Windows x64 上{" "}
-            <strong>
-              从 {firstReviewed} 到 {lastReviewed} 的全部 {reviewedCount} 个已审核 Cubism Editor
-              版本
-            </strong>
-            （涵盖 {joinInlineCodeList(minorRanges, locale)}）。
-          </>
-        ) : locale === "ja" ? (
-          <>
-            現在の{" "}
-            <strong>
-              Stable <code>{current.version}</code>
-            </strong>{" "}
-            は、 Windows x64 上の{" "}
-            <strong>
-              {firstReviewed} から {lastReviewed} までのレビュー済み全 {reviewedCount} の Cubism
-              Editor バージョン
-            </strong>
-            （{joinInlineCodeList(minorRanges, locale)}）に対応しています。
-          </>
-        ) : locale === "ko" ? (
-          <>
-            현재{" "}
-            <strong>
-              Stable <code>{current.version}</code>
-            </strong>
-            는 Windows x64에서{" "}
-            <strong>
-              {firstReviewed}부터 {lastReviewed}까지의 검토된 Cubism Editor {reviewedCount}개 버전
-              전체
-            </strong>
-            ({joinInlineCodeList(minorRanges, locale)})를 지원합니다.
-          </>
-        ) : (
-          <>
-            The current{" "}
-            <strong>
-              Stable <code>{current.version}</code>
-            </strong>{" "}
-            supports all{" "}
-            <strong>
-              {reviewedCount} reviewed Cubism Editor versions from {firstReviewed} to {lastReviewed}
-            </strong>{" "}
-            ({joinInlineCodeList(minorRanges, locale)}) on Windows x64.
-          </>
-        )}
-      </li>
+    <ul data-compatibility-channel={currentChannelName.toLowerCase()}>
+      <li>{renderActiveReleaseBullet(current)}</li>
+      {companionCurrent.map((rel) => (
+        <li key={rel.version}>{renderActiveReleaseBullet(rel)}</li>
+      ))}
       {historical.map((rel) => (
         <li key={rel.version}>
           {locale === "zh" ? (
@@ -553,16 +602,23 @@ export function CompatibilityReleaseSummary({ locale = "en" }: { locale?: Langua
   );
 }
 
-export function CompatibilityCoverageSummary({ locale = "en" }: { locale?: Language }) {
-  const totalGroups = data.capabilityGroups.length;
-  const totalCapabilities = data.minorLines[0]?.totalCapabilities ?? 0;
-  const reviewedCount = data.reviewedVersions.length;
-  const alwaysAdmittedCapabilities = totalCapabilities - data.restrictedCapabilities.length;
-  const alwaysFullGroups = data.capabilityGroups.filter((group) =>
-    data.minorLines.every((line) => group.minorCoverage[line.line]?.status === "full"),
+export function CompatibilityCoverageSummary({
+  locale = "en",
+  channel = "stable",
+}: {
+  locale?: Language;
+  channel?: DocChannel;
+}) {
+  const activeData = getCompatibilityData(channel);
+  const totalGroups = activeData.capabilityGroups.length;
+  const totalCapabilities = activeData.minorLines[0]?.totalCapabilities ?? 0;
+  const reviewedCount = activeData.reviewedVersions.length;
+  const alwaysAdmittedCapabilities = totalCapabilities - activeData.restrictedCapabilities.length;
+  const alwaysFullGroups = activeData.capabilityGroups.filter((group) =>
+    activeData.minorLines.every((line) => group.minorCoverage[line.line]?.status === "full"),
   ).length;
   const floorGatedGroups = totalGroups - alwaysFullGroups;
-  const linesNewestFirst = [...data.minorLines].reverse();
+  const linesNewestFirst = [...activeData.minorLines].reverse();
 
   const renderLineCoverage = (line: MinorLineEntry, index: number) => {
     const pct = formatCoveragePercent(line.admittedCapabilitiesEnd, line.totalCapabilities);
@@ -610,7 +666,7 @@ export function CompatibilityCoverageSummary({ locale = "en" }: { locale?: Langu
       <p>
         Turboism 将宿主能力划分为 <strong>{totalGroups} 个能力组</strong>（共{" "}
         <strong>{totalCapabilities} 项能力</strong>）。在全部 {reviewedCount} 个已审核版本（
-        <code>{data.reviewedRange}</code>）中，
+        <code>{activeData.reviewedRange}</code>）中，
         <strong>
           {totalCapabilities} 项中的 {alwaysAdmittedCapabilities} 项能力
         </strong>
@@ -631,7 +687,7 @@ export function CompatibilityCoverageSummary({ locale = "en" }: { locale?: Langu
         Turboism はホスト機能を <strong>{totalGroups} 個のケイパビリティグループ</strong>（合計{" "}
         <strong>{totalCapabilities} 個のケイパビリティ</strong>
         ）に分類しています。レビュー済み全 {reviewedCount} バージョン（
-        <code>{data.reviewedRange}</code>）のうち、
+        <code>{activeData.reviewedRange}</code>）のうち、
         <strong>
           {totalCapabilities} 個中 {alwaysAdmittedCapabilities} 個のケイパビリティ
         </strong>
@@ -652,7 +708,7 @@ export function CompatibilityCoverageSummary({ locale = "en" }: { locale?: Langu
       <p>
         Turboism은 호스트 기능을 <strong>{totalGroups}개 capability 그룹</strong>(총{" "}
         <strong>{totalCapabilities}개 capability</strong>)으로 구성합니다. 검토된 {reviewedCount}개
-        버전(<code>{data.reviewedRange}</code>) 전체에서{" "}
+        버전(<code>{activeData.reviewedRange}</code>) 전체에서{" "}
         <strong>
           {totalCapabilities}개 중 {alwaysAdmittedCapabilities}개 capability
         </strong>
@@ -671,7 +727,7 @@ export function CompatibilityCoverageSummary({ locale = "en" }: { locale?: Langu
     <p>
       Turboism organizes host capabilities into <strong>{totalGroups} capability groups</strong> (
       <strong>{totalCapabilities} capabilities</strong> total). Across the {reviewedCount} reviewed
-      versions (<code>{data.reviewedRange}</code>),{" "}
+      versions (<code>{activeData.reviewedRange}</code>),{" "}
       <strong>
         {alwaysAdmittedCapabilities} of {totalCapabilities} capabilities
       </strong>{" "}
@@ -687,7 +743,14 @@ export function CompatibilityCoverageSummary({ locale = "en" }: { locale?: Langu
   );
 }
 
-export function CompatibilityReleaseTable({ locale = "en" }: { locale?: Language }) {
+export function CompatibilityReleaseTable({
+  locale = "en",
+  channel = "stable",
+}: {
+  locale?: Language;
+  channel?: DocChannel;
+}) {
+  const activeData = getCompatibilityData(channel);
   const s = UI_STRINGS[locale] ?? UI_STRINGS.en;
 
   return (
@@ -704,8 +767,8 @@ export function CompatibilityReleaseTable({ locale = "en" }: { locale?: Language
             </tr>
           </thead>
           <tbody>
-            {data.releases.map((rel) => {
-              const isAll = rel.cubismVersions.length === data.reviewedVersions.length;
+            {activeData.releases.map((rel) => {
+              const isAll = rel.cubismVersions.length === activeData.reviewedVersions.length;
               return (
                 <tr key={rel.version}>
                   <th scope="row" className="bg-transparent font-normal">
@@ -730,13 +793,24 @@ export function CompatibilityReleaseTable({ locale = "en" }: { locale?: Language
         </table>
       </ScrollableTableRegion>
       <p className="text-slate-500 text-xs">
-        {s.sourcePinnedNote(data.sourceCommit, data.reviewedRange, data.reviewedVersions.length)}
+        {s.sourcePinnedNote(
+          activeData.sourceCommit,
+          activeData.reviewedRange,
+          activeData.reviewedVersions.length,
+        )}
       </p>
     </div>
   );
 }
 
-export function CompatibilityPluginTable({ locale = "en" }: { locale?: Language }) {
+export function CompatibilityPluginTable({
+  locale = "en",
+  channel = "stable",
+}: {
+  locale?: Language;
+  channel?: DocChannel;
+}) {
+  const activeData = getCompatibilityData(channel);
   const s = UI_STRINGS[locale] ?? UI_STRINGS.en;
 
   return (
@@ -753,7 +827,7 @@ export function CompatibilityPluginTable({ locale = "en" }: { locale?: Language 
             </tr>
           </thead>
           <tbody>
-            {data.plugins.map((plugin) => {
+            {activeData.plugins.map((plugin) => {
               const hasDeltas =
                 Boolean(plugin.fullFeatureSince) || plugin.partialFeatures.length > 0;
               const hasHost =
@@ -766,7 +840,7 @@ export function CompatibilityPluginTable({ locale = "en" }: { locale?: Language 
                   </th>
                   <td>
                     {plugin.supportedRange === "all" ? (
-                      s.allReviewed
+                      s.allReviewed(activeData.reviewedRange)
                     ) : (
                       <>
                         <code>{plugin.supportedRange}</code>
@@ -865,7 +939,14 @@ function renderCoverageCell(cell: MinorCoverageCell, locale: Language) {
   );
 }
 
-export function CompatibilityCapabilityTable({ locale = "en" }: { locale?: Language }) {
+export function CompatibilityCapabilityTable({
+  locale = "en",
+  channel = "stable",
+}: {
+  locale?: Language;
+  channel?: DocChannel;
+}) {
+  const activeData = getCompatibilityData(channel);
   const s = UI_STRINGS[locale] ?? UI_STRINGS.en;
 
   return (
@@ -879,11 +960,11 @@ export function CompatibilityCapabilityTable({ locale = "en" }: { locale?: Langu
               <th scope="col">{s.colReviewedRange}</th>
               <th scope="col">{s.colPatchCount}</th>
               <th scope="col">{s.colAdmittedCaps}</th>
-              <th scope="col">{s.colGroupSummary}</th>
+              <th scope="col">{s.colGroupSummary(activeData.capabilityGroups.length)}</th>
             </tr>
           </thead>
           <tbody>
-            {data.minorLines.map((line) => {
+            {activeData.minorLines.map((line) => {
               const capCount =
                 line.admittedCapabilitiesStart === line.admittedCapabilitiesEnd
                   ? `${line.admittedCapabilitiesEnd} / ${line.totalCapabilities}`
@@ -918,7 +999,7 @@ export function CompatibilityCapabilityTable({ locale = "en" }: { locale?: Langu
           <thead>
             <tr>
               <th scope="col">{s.colCapabilityGroup}</th>
-              {data.minorLines.map((line) => (
+              {activeData.minorLines.map((line) => (
                 <th key={line.line} scope="col">
                   <code>{line.line}</code>{" "}
                   <span className="font-normal text-[var(--tb-muted-on-soft)] text-xs">
@@ -929,12 +1010,12 @@ export function CompatibilityCapabilityTable({ locale = "en" }: { locale?: Langu
             </tr>
           </thead>
           <tbody>
-            {data.capabilityGroups.map((group) => (
+            {activeData.capabilityGroups.map((group) => (
               <tr key={group.id}>
                 <th scope="row" className="bg-transparent font-normal">
                   {group.label[locale] ?? group.label.en}
                 </th>
-                {data.minorLines.map((line) => (
+                {activeData.minorLines.map((line) => (
                   <td key={line.line}>
                     {renderCoverageCell(group.minorCoverage[line.line], locale)}
                   </td>
@@ -957,7 +1038,7 @@ export function CompatibilityCapabilityTable({ locale = "en" }: { locale?: Langu
             </tr>
           </thead>
           <tbody>
-            {data.restrictedCapabilities.map((cap) => (
+            {activeData.restrictedCapabilities.map((cap) => (
               <tr key={cap.id}>
                 <th scope="row" className="bg-transparent font-normal">
                   <code>{cap.id}</code>

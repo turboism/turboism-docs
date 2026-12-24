@@ -68,6 +68,7 @@ export function deriveChannelBlock(channelId, currentBlock, release) {
 export function deriveChannelManifest(manifest, releases) {
   const next = structuredClone(manifest);
   const changes = [];
+  const previousBetaVersion = next.channels?.beta?.version ?? "";
 
   for (const channelId of CHANNEL_IDS) {
     const release = releases[channelId];
@@ -88,6 +89,7 @@ export function deriveChannelManifest(manifest, releases) {
   }
 
   const stableVersion = next.channels.stable.version;
+  const stableSeries = releaseSeries(stableVersion);
   const betaVersion = next.channels.beta.version;
   const betaSeries = releaseSeries(betaVersion);
   const authored = next.channels.stable.disallowedVersionPrefixes ?? [];
@@ -98,6 +100,38 @@ export function deriveChannelManifest(manifest, releases) {
     next.channels.stable.disallowedVersionPrefixes = prefixes;
     changes.push(
       `channels.stable.disallowedVersionPrefixes: +${betaSeries} (${prefixes.join(", ")})`,
+    );
+  }
+
+  const authoredBeta = next.channels.beta.disallowedVersionPrefixes ?? [];
+  const supersededBetaCandidates = new Set(authoredBeta);
+  const previousBetaSeries = releaseSeries(previousBetaVersion);
+  if (previousBetaSeries && compareReleaseVersions(betaSeries, previousBetaSeries) > 0) {
+    supersededBetaCandidates.add(previousBetaSeries);
+  }
+  for (const prefix of next.channels.stable.disallowedVersionPrefixes ?? []) {
+    if (
+      compareReleaseVersions(prefix, stableSeries) > 0 &&
+      compareReleaseVersions(betaSeries, prefix) > 0
+    ) {
+      supersededBetaCandidates.add(prefix);
+    }
+  }
+  const nextBetaPrefixes = [...supersededBetaCandidates]
+    .filter(
+      (prefix) =>
+        prefix !== betaSeries &&
+        compareReleaseVersions(prefix, stableSeries) > 0 &&
+        compareReleaseVersions(betaSeries, prefix) > 0,
+    )
+    .sort((left, right) => compareReleaseVersions(left, right));
+
+  if (JSON.stringify(nextBetaPrefixes) !== JSON.stringify(authoredBeta)) {
+    const added = nextBetaPrefixes.filter((prefix) => !authoredBeta.includes(prefix));
+    next.channels.beta.disallowedVersionPrefixes = nextBetaPrefixes;
+    const summary = added.length > 0 ? `+${added.join(", +")}` : "updated";
+    changes.push(
+      `channels.beta.disallowedVersionPrefixes: ${summary} (${nextBetaPrefixes.join(", ")})`,
     );
   }
 

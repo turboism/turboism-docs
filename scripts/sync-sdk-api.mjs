@@ -100,9 +100,12 @@ export const SYNC_USAGE = [
   "Usage: node scripts/sync-sdk-api.mjs [source-dir] [options]",
   "",
   "Options:",
-  "  --sync                       Sync reviewed Javadoc into public/api/sdk/.",
+  "  --sync                       Sync reviewed Javadoc into public/api/sdk/ (or --output).",
   "  --interactive                Prompt interactively before syncing.",
   "  --expected-version=<semver>  Require exact Turboism SDK version.",
+  "  --output=<dir>               Override destination directory (default: public/api/sdk).",
+  "  --metadata-output=<file>     Override metadata output path (default: sdk-metadata.json).",
+  '  --noindex                    Inject <meta name="robots" content="noindex, nofollow"> into synced HTML.',
   "  --approved-public-surface    Approve publishing the reviewed public API.",
   "  --approved-preview-surface   Approve publishing files with Preview API text.",
   "  --approved-known-exceptions  Release exact blockers listed in KNOWN_EXCEPTIONS.",
@@ -119,6 +122,9 @@ export function parseSyncArgs(argv) {
     approvedPreviewSurface: false,
     approvedKnownExceptions: false,
     expectedVersion: undefined,
+    outputDir: undefined,
+    metadataOutput: undefined,
+    noindex: false,
     help: false,
   };
 
@@ -130,6 +136,8 @@ export function parseSyncArgs(argv) {
     } else if (argument === "--interactive") {
       options.interactive = true;
       options.sync = true;
+    } else if (argument === "--noindex") {
+      options.noindex = true;
     } else if (argument === "--approved-public-surface") {
       options.approvedPublicSurface = true;
     } else if (argument === "--approved-preview-surface") {
@@ -142,6 +150,18 @@ export function parseSyncArgs(argv) {
         throw new Error("--expected-version requires a non-empty value.");
       }
       options.expectedVersion = value;
+    } else if (argument.startsWith("--output=")) {
+      const value = argument.slice("--output=".length).trim();
+      if (!value) {
+        throw new Error("--output requires a non-empty value.");
+      }
+      options.outputDir = value;
+    } else if (argument.startsWith("--metadata-output=")) {
+      const value = argument.slice("--metadata-output=".length).trim();
+      if (!value) {
+        throw new Error("--metadata-output requires a non-empty value.");
+      }
+      options.metadataOutput = value;
     } else if (argument.startsWith("--")) {
       throw new Error(`Unknown option: ${argument}`);
     } else if (options.sourceArgument === undefined) {
@@ -280,6 +300,9 @@ async function runCli(argv) {
     approvedPreviewSurface,
     approvedKnownExceptions,
     expectedVersion,
+    outputDir,
+    metadataOutput,
+    noindex,
   } = parsed;
 
   const conventionalSourceCandidates = [];
@@ -326,12 +349,16 @@ async function runCli(argv) {
   }
 
   const sourceVersion = versionMatch[1];
-  if (expectedVersion && expectedVersion !== sourceVersion) {
-    throw new Error(
-      `Expected version ${expectedVersion} does not match source version ${sourceVersion}.`,
-    );
+  if (expectedVersion) {
+    const expectedBase = expectedVersion.split("-", 1)[0];
+    if (expectedVersion !== sourceVersion && expectedBase !== sourceVersion) {
+      throw new Error(
+        `Expected version ${expectedVersion} does not match source version ${sourceVersion}.`,
+      );
+    }
   }
   expectedVersion ??= sourceVersion;
+  const javadocVersion = expectedVersion === sourceVersion ? expectedVersion : sourceVersion;
 
   if (sync && !interactive && !approvedPublicSurface) {
     throw new Error(
@@ -358,7 +385,10 @@ async function runCli(argv) {
   if (!index.includes("dev.turboism.sdk")) {
     throw new Error("Generated SDK Javadoc index does not contain the SDK package name");
   }
-  if (!index.includes(`sdk ${expectedVersion} API`)) {
+  if (
+    !index.includes(`sdk ${javadocVersion} API`) &&
+    !index.includes(`sdk ${expectedVersion} API`)
+  ) {
     throw new Error(
       `Generated SDK Javadoc does not identify itself as sdk ${expectedVersion} API.`,
     );
@@ -588,13 +618,38 @@ async function runCli(argv) {
     throw new Error("The generated Preview API surface has not been approved.");
   }
 
-  const output = join(docsRoot, "public", "api", "sdk");
+  const output = outputDir ? resolve(docsRoot, outputDir) : join(docsRoot, "public", "api", "sdk");
   rmSync(output, { recursive: true, force: true });
   mkdirSync(dirname(output), { recursive: true });
   cpSync(generated, output, { recursive: true });
 
+  if (noindex) {
+    const injectNoindex = (directory) => {
+      for (const name of readdirSync(directory)) {
+        const filePath = join(directory, name);
+        if (statSync(filePath).isDirectory()) {
+          injectNoindex(filePath);
+          continue;
+        }
+        if (extname(name) !== ".html") continue;
+        const html = readFileSync(filePath, "utf8");
+        if (!/<meta\s+name="robots"\s+content="noindex/i.test(html) && /<\/head>/i.test(html)) {
+          writeFileSync(
+            filePath,
+            html.replace(/<\/head>/i, '<meta name="robots" content="noindex, nofollow">\n</head>'),
+            "utf8",
+          );
+        }
+      }
+    };
+    injectNoindex(output);
+  }
+
   const outputIndex = readFileSync(join(output, "index.html"), "utf8");
-  if (!outputIndex.includes(`sdk ${expectedVersion} API`)) {
+  if (
+    !outputIndex.includes(`sdk ${javadocVersion} API`) &&
+    !outputIndex.includes(`sdk ${expectedVersion} API`)
+  ) {
     throw new Error("Synced SDK Javadoc failed its version check.");
   }
 
@@ -613,7 +668,9 @@ async function runCli(argv) {
     packages,
     typeCount,
   });
-  const metadataPath = join(docsRoot, "sdk-metadata.json");
+  const metadataPath = metadataOutput
+    ? resolve(docsRoot, metadataOutput)
+    : join(docsRoot, "sdk-metadata.json");
   writeFileSync(metadataPath, JSON.stringify(metadata, null, 2) + "\n");
 
   console.log(`SDK Javadoc synced to ${output}`);

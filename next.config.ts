@@ -12,8 +12,38 @@ const nextConfig: NextConfig = {
         destination: "/api/sdk/:path*",
       },
       {
+        source: "/sdk-beta/:path*",
+        destination: "/api/sdk-beta/:path*",
+      },
+      {
         source: "/python-sdk/:path*",
         destination: "/api/python-sdk/:path*",
+      },
+    ];
+  },
+  async headers() {
+    const noindexHeaders = [
+      {
+        key: "X-Robots-Tag",
+        value: "noindex, nofollow",
+      },
+    ];
+    return [
+      {
+        source: "/sdk-beta/:path*",
+        headers: noindexHeaders,
+      },
+      {
+        source: "/api/sdk-beta/:path*",
+        headers: noindexHeaders,
+      },
+      {
+        source: "/python-sdk/:path*",
+        headers: noindexHeaders,
+      },
+      {
+        source: "/api/python-sdk/:path*",
+        headers: noindexHeaders,
       },
     ];
   },
@@ -41,6 +71,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/sdk-beta",
+        destination: "/sdk-beta/index.html",
+        permanent: true,
+      },
+      {
         source: "/python-sdk",
         destination: "/python-sdk/index.html",
         permanent: true,
@@ -48,6 +83,11 @@ const nextConfig: NextConfig = {
       {
         source: "/api/python-sdk/:path*",
         destination: "/python-sdk/:path*",
+        permanent: true,
+      },
+      {
+        source: "/api/sdk-beta/:path*",
+        destination: "/sdk-beta/:path*",
         permanent: true,
       },
       {

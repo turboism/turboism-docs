@@ -24,6 +24,8 @@ jobs:
       deployments: read
     outputs:
       changed: ${{ steps.sdk.outputs.changed }}
+      python_changed: ${{ steps.python_sdk.outputs.changed }}
+      beta_changed: ${{ steps.beta_sdk.outputs.changed }}
       channels_changed: ${{ steps.channels.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,6 +41,16 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_SHA: ${{ github.sha }}
         run: node scripts/publish-sdk-api.mjs check
+      - name: Compare the latest published Python SDK release with local docs state
+        id: python_sdk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/publish-sdk-api.mjs check-python
+      - name: Compare the latest published Beta Java SDK release with local docs state
+        id: beta_sdk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/publish-sdk-api.mjs check-beta
       - name: Compare the published Stable and Beta channels with the documentation manifest
         id: channels
         run: |
@@ -52,9 +64,9 @@ jobs:
 
   deploy:
     needs: check-sdk-release
-    if: ${{ !cancelled() && !github.event.deleted && github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || needs.check-sdk-release.outputs.changed == 'true' || needs.check-sdk-release.outputs.channels_changed == 'true') }}
+    if: ${{ !cancelled() && !github.event.deleted && github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || needs.check-sdk-release.outputs.changed == 'true' || needs.check-sdk-release.outputs.python_changed == 'true' || needs.check-sdk-release.outputs.beta_changed == 'true' || needs.check-sdk-release.outputs.channels_changed == 'true') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     environment:
       name: production
       url: https://docs.turboism.dev
@@ -70,15 +82,18 @@ jobs:
           cache: npm
 
       - name: Test SDK publication identity and approval gates
-        run: node --test tests/sdk-publication.test.mjs
+        run: node --test tests/sdk-publication.test.mjs tests/sdk-sync-guards.test.mjs
 
-      - name: Resolve the reviewed stable SDK source
+      - name: Resolve reviewed Stable Java, Python, and optional Beta Java SDK targets
         id: sdk
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/publish-sdk-api.mjs resolve
+        run: |
+          node scripts/publish-sdk-api.mjs resolve
+          node scripts/publish-sdk-api.mjs resolve-python
+          node scripts/publish-sdk-api.mjs resolve-beta
 
-      - name: Check out immutable SDK source
+      - name: Check out immutable Stable SDK source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: turboism/Turboism
@@ -86,7 +101,24 @@ jobs:
           path: .sdk-source
           persist-credentials: false
 
-      - name: Cache generated SDK Javadoc
+      - name: Check out immutable Python SDK source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: turboism/Turboism
+          ref: ${{ steps.sdk.outputs.python_source_sha }}
+          path: .python-sdk-source
+          persist-credentials: false
+
+      - name: Check out immutable Beta SDK source
+        if: steps.sdk.outputs.beta_enabled == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: turboism/Turboism
+          ref: ${{ steps.sdk.outputs.beta_source_sha }}
+          path: .beta-sdk-source
+          persist-credentials: false
+
+      - name: Cache generated Stable SDK Javadoc
         id: sdk-javadoc-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -95,8 +127,25 @@ jobs:
             sdk-metadata.json
           key: ${{ runner.os }}-sdk-javadoc-${{ steps.sdk.outputs.source_sha }}-${{ hashFiles('scripts/sync-sdk-api.mjs', 'scripts/publish-sdk-api.mjs', 'sdk-publication.json') }}
 
-      - name: Set up SDK Javadoc toolchain
-        if: steps.sdk-javadoc-cache.outputs.cache-hit != 'true'
+      - name: Cache generated Python SDK docs
+        id: python-sdk-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: public/api/python-sdk
+          key: ${{ runner.os }}-python-sdk-${{ steps.sdk.outputs.python_source_sha }}-${{ hashFiles('scripts/sync-python-sdk-api.mjs', 'scripts/publish-sdk-api.mjs', 'sdk-publication.json') }}
+
+      - name: Cache generated Beta SDK Javadoc
+        id: beta-sdk-javadoc-cache
+        if: steps.sdk.outputs.beta_enabled == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            public/api/sdk-beta
+            sdk-beta-metadata.json
+          key: ${{ runner.os }}-beta-sdk-javadoc-${{ steps.sdk.outputs.beta_source_sha }}-${{ hashFiles('scripts/sync-sdk-api.mjs', 'scripts/publish-sdk-api.mjs', 'sdk-publication.json') }}
+
+      - name: Set up SDK Java toolchain
+        if: steps.sdk-javadoc-cache.outputs.cache-hit != 'true' || steps.python-sdk-cache.outputs.cache-hit != 'true' || (steps.sdk.outputs.beta_enabled == 'true' && steps.beta-sdk-javadoc-cache.outputs.cache-hit != 'true')
         uses: actions/setup-java@d2bb5a81bf6132351ee9adcc0bba8261a8d34d48
         with:
           distribution: temurin
@@ -106,20 +155,60 @@ jobs:
             .sdk-source/**/*.gradle*
             .sdk-source/gradle/wrapper/gradle-wrapper.properties
 
-      - name: Generate and validate the approved SDK reference
+      - name: Set up Python toolchain for Python SDK docs
+        if: steps.python-sdk-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install pdoc for Python SDK docs
+        if: steps.python-sdk-cache.outputs.cache-hit != 'true'
+        run: python -m pip install --upgrade pip pdoc
+
+      - name: Generate and validate the approved Stable SDK reference
         if: steps.sdk-javadoc-cache.outputs.cache-hit != 'true'
         env:
           TURBOISM_WORKTREE_ID: docs-sdk-api
         run: node scripts/publish-sdk-api.mjs sync .sdk-source
 
-      - name: Validate cached SDK publication identity
+      - name: Validate cached Stable SDK publication identity
         if: steps.sdk-javadoc-cache.outputs.cache-hit == 'true'
         run: node scripts/publish-sdk-api.mjs validate-local
+
+      - name: Generate and validate the approved Python SDK reference
+        if: steps.python-sdk-cache.outputs.cache-hit != 'true'
+        env:
+          TURBOISM_WORKTREE_ID: docs-python-sdk-api
+        run: node scripts/publish-sdk-api.mjs sync-python .python-sdk-source
+
+      - name: Validate cached Python SDK publication identity
+        if: steps.python-sdk-cache.outputs.cache-hit == 'true'
+        run: node scripts/publish-sdk-api.mjs validate-local-python
+
+      - name: Generate and validate the approved Beta SDK reference
+        if: steps.sdk.outputs.beta_enabled == 'true' && steps.beta-sdk-javadoc-cache.outputs.cache-hit != 'true'
+        env:
+          TURBOISM_WORKTREE_ID: docs-beta-sdk-api
+        run: node scripts/publish-sdk-api.mjs sync-beta .beta-sdk-source
+
+      - name: Validate cached Beta SDK publication identity
+        if: steps.sdk.outputs.beta_enabled == 'true' && steps.beta-sdk-javadoc-cache.outputs.cache-hit == 'true'
+        run: node scripts/publish-sdk-api.mjs validate-local-beta
 
       - name: Sync compatibility data from the reviewed stable source
         env:
           RELEASE_VERSION: ${{ steps.sdk.outputs.version }}
         run: node scripts/sync-compatibility.mjs --source=.sdk-source --release-version="$RELEASE_VERSION"
+
+      - name: Sync Beta compatibility data from the reviewed Beta source
+        if: steps.sdk.outputs.beta_enabled == 'true'
+        env:
+          RELEASE_VERSION: ${{ steps.sdk.outputs.version }}
+          BETA_VERSION: ${{ steps.sdk.outputs.beta_version }}
+        run: node scripts/sync-compatibility.mjs --channel=beta --source=.beta-sdk-source --release-version="$BETA_VERSION" --stable-version="$RELEASE_VERSION"
+
+      - name: Verify installer contract freshness
+        run: node scripts/sync-installer-contract.mjs --source=.sdk-source --check
 
       # Keeps the channel switcher, the Beta noindex flag, and the Stable citation ban
       # derived from the published releases instead of hand-edited version strings.
@@ -175,7 +264,15 @@ jobs:
       # per-file uploads exhaust Vercel's daily upload limit (api-upload-free).
       - name: Recheck production identity before promotion
         if: github.ref == 'refs/heads/main'
-        run: node scripts/publish-sdk-api.mjs validate
+        env:
+          BETA_ENABLED: ${{ steps.sdk.outputs.beta_enabled }}
+        run: |
+          set -euo pipefail
+          node scripts/publish-sdk-api.mjs validate
+          node scripts/publish-sdk-api.mjs validate-local-python
+          if [ "$BETA_ENABLED" = "true" ]; then
+            node scripts/publish-sdk-api.mjs validate-local-beta
+          fi
 
       - name: Deploy release
         id: deploy

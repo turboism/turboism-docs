@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const defaultOutputPath = join(docsRoot, "lib", "compatibility", "data.json");
+const defaultBetaOutputPath = join(docsRoot, "lib", "compatibility", "beta-data.json");
 
 const FEATURE_LABELS = {
   "dev.turboism.sdk.cubism.textureatlas.TextureAtlasPolygonLayoutService": {
@@ -204,6 +205,10 @@ const FEATURE_LABELS = {
 const BOUNDARY_TRIAGE = new Set(["CAPABILITY_BOUNDARY", "ADMISSION_STATIC"]);
 const STABLE_VERSION_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const STABLE_TAG_RE = /^v((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))$/;
+const BETA_VERSION_RE =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?!0\.nightly\.)[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
+const BETA_TAG_RE =
+  /^v((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?!0\.nightly\.)[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)$/;
 const GENERATED_MATRIX_REL = join(
   "build",
   "generated",
@@ -217,6 +222,12 @@ const GENERATE_MATRIX_SCRIPT_REL = join("scripts", "generate_compatibility_matri
 const DEFAULT_PUBLICATION_TARGETS = [
   join(docsRoot, "build", "sdk-publication-target.json"),
   join(docsRoot, "public", "api", "sdk", "publication.json"),
+];
+const DEFAULT_BETA_PUBLICATION_TARGETS = [
+  join(docsRoot, "build", "beta-sdk-publication-target.json"),
+  join(docsRoot, "build", "python-sdk-publication-target.json"),
+  join(docsRoot, "public", "api", "sdk-beta", "publication.json"),
+  join(docsRoot, "public", "api", "python-sdk", "publication.json"),
 ];
 
 function versionKey(version) {
@@ -396,25 +407,61 @@ export function ensureCompatibilityMatrix(sourceRoot) {
   return matrixPath;
 }
 
+function compareSemver(a, b) {
+  const [aCore, aPre] = a.split("-", 2);
+  const [bCore, bPre] = b.split("-", 2);
+  const coreCmp = compareVersions(aCore, bCore);
+  if (coreCmp !== 0) return coreCmp;
+  if (!aPre && !bPre) return 0;
+  if (!aPre) return 1;
+  if (!bPre) return -1;
+  const aParts = aPre.split(".");
+  const bParts = bPre.split(".");
+  for (let i = 0; i < Math.max(aParts.length, bParts.length); i += 1) {
+    if (i >= aParts.length) return -1;
+    if (i >= bParts.length) return 1;
+    const ap = aParts[i];
+    const bp = bParts[i];
+    if (ap === bp) continue;
+    const aNum = /^\d+$/.test(ap);
+    const bNum = /^\d+$/.test(bp);
+    if (aNum && bNum) return Number.parseInt(ap, 10) - Number.parseInt(bp, 10);
+    if (aNum !== bNum) return aNum ? -1 : 1;
+    return ap > bp ? 1 : -1;
+  }
+  return 0;
+}
+
 export function resolveReleaseVersion({
   releaseVersion,
   publicationTargetPath,
   sourceRoot,
   sourceCommitFull,
+  channel = "stable",
 } = {}) {
+  if (channel !== "stable" && channel !== "beta") {
+    throw new Error(`Invalid compatibility channel "${channel}". Expected "stable" or "beta".`);
+  }
+  const versionRe = channel === "beta" ? BETA_VERSION_RE : STABLE_VERSION_RE;
+  const tagRe = channel === "beta" ? BETA_TAG_RE : STABLE_TAG_RE;
+  const channelTitle = channel === "beta" ? "Beta" : "Stable";
+  const expectedFormat = channel === "beta" ? "X.Y.Z or X.Y.Z-beta.N" : "X.Y.Z";
+
   if (releaseVersion !== undefined) {
     const trimmed = String(releaseVersion).trim();
-    if (!STABLE_VERSION_RE.test(trimmed)) {
+    if (!versionRe.test(trimmed)) {
       throw new Error(
-        `Invalid Stable release version "${releaseVersion}". Expected semantic version X.Y.Z.`,
+        `Invalid ${channelTitle} release version "${releaseVersion}". Expected semantic version ${expectedFormat}.`,
       );
     }
     return trimmed;
   }
 
+  const defaultTargets =
+    channel === "beta" ? DEFAULT_BETA_PUBLICATION_TARGETS : DEFAULT_PUBLICATION_TARGETS;
   const targetCandidates = publicationTargetPath
     ? [{ path: resolve(publicationTargetPath), explicit: true }]
-    : DEFAULT_PUBLICATION_TARGETS.map((path) => ({ path, explicit: false }));
+    : defaultTargets.map((path) => ({ path, explicit: false }));
 
   for (const { path: targetPath, explicit } of targetCandidates) {
     if (!existsSync(targetPath)) {
@@ -425,9 +472,9 @@ export function resolveReleaseVersion({
     }
     const target = readJsonFile(targetPath, "publication target metadata");
     const version = typeof target?.version === "string" ? target.version.trim() : "";
-    if (!STABLE_VERSION_RE.test(version)) {
+    if (!versionRe.test(version)) {
       throw new Error(
-        `Invalid or missing Stable release version in publication target metadata (${targetPath}): "${target?.version ?? ""}".`,
+        `Invalid or missing ${channelTitle} release version in publication target metadata (${targetPath}): "${target?.version ?? ""}".`,
       );
     }
     if (
@@ -449,12 +496,12 @@ export function resolveReleaseVersion({
         .split(/\r?\n/)
         .map((line) => line.trim())
         .filter(Boolean);
-      const stableVersions = tags
-        .map((tag) => tag.match(STABLE_TAG_RE)?.[1] ?? null)
+      const matchedVersions = tags
+        .map((tag) => tag.match(tagRe)?.[1] ?? null)
         .filter(Boolean)
-        .sort(compareVersions);
-      if (stableVersions.length > 0) {
-        return stableVersions[stableVersions.length - 1];
+        .sort(compareSemver);
+      if (matchedVersions.length > 0) {
+        return matchedVersions[matchedVersions.length - 1];
       }
     } catch {
       // Fall through to fail-closed error below.
@@ -462,7 +509,7 @@ export function resolveReleaseVersion({
   }
 
   throw new Error(
-    "Missing Stable release version. Pass --release-version=<X.Y.Z>, provide --publication-target=<path>, or check out a Stable release tag (vX.Y.Z).",
+    `Missing ${channelTitle} release version. Pass --release-version=<${expectedFormat}>, provide --publication-target=<path>, or check out a ${channelTitle} release tag.`,
   );
 }
 
@@ -501,12 +548,14 @@ export function buildCompatibilityData(sourceRoot, options = {}) {
     );
   }
 
+  const channel = options.channel ?? "stable";
   const { short: sourceCommit, full: sourceCommitFull } = readGitCommit(sourceRoot);
-  const stableReleaseVersion = resolveReleaseVersion({
+  const resolvedReleaseVersion = resolveReleaseVersion({
     releaseVersion: options.releaseVersion,
     publicationTargetPath: options.publicationTargetPath,
     sourceRoot,
     sourceCommitFull,
+    channel,
   });
 
   const reviewed = matrix.reviewedVersions;
@@ -677,22 +726,50 @@ export function buildCompatibilityData(sourceRoot, options = {}) {
       };
     });
 
+  const isPrerelease = resolvedReleaseVersion.includes("-");
   const releases = [
     {
-      version: stableReleaseVersion,
-      channel: "stable",
+      version: resolvedReleaseVersion,
+      channel: channel === "beta" && isPrerelease ? "beta" : "stable",
       cubismVersions: reviewed,
       cubismRange: reviewedRange,
       platforms: ["windows-x64"],
     },
-    {
-      version: "0.44.0",
-      channel: "stable",
-      cubismVersions: ["5.2.03", "5.3.02", "5.3.03"],
-      cubismRange: "5.2.03, 5.3.02, 5.3.03",
-      platforms: ["windows-x64"],
-    },
   ];
+  if (channel === "beta") {
+    let stableEntry = null;
+    if (options.stableVersion && STABLE_VERSION_RE.test(options.stableVersion)) {
+      stableEntry = {
+        version: options.stableVersion,
+        channel: "stable",
+        cubismVersions: reviewed,
+        cubismRange: reviewedRange,
+        platforms: ["windows-x64"],
+      };
+    } else if (existsSync(defaultOutputPath)) {
+      try {
+        const stableDoc = JSON.parse(readFileSync(defaultOutputPath, "utf8"));
+        const existingStable = stableDoc?.releases?.find(
+          (entry) => entry?.channel === "stable" && entry?.version !== "0.44.0",
+        );
+        if (existingStable && existingStable.version !== resolvedReleaseVersion) {
+          stableEntry = existingStable;
+        }
+      } catch {
+        // Ignore unreadable stable data when building standalone fixtures.
+      }
+    }
+    if (stableEntry && stableEntry.version !== resolvedReleaseVersion) {
+      releases.push(stableEntry);
+    }
+  }
+  releases.push({
+    version: "0.44.0",
+    channel: "stable",
+    cubismVersions: ["5.2.03", "5.3.02", "5.3.03"],
+    cubismRange: "5.2.03, 5.3.02, 5.3.03",
+    platforms: ["windows-x64"],
+  });
 
   return {
     format: "turboism-docs.compatibility/v1",
@@ -714,19 +791,25 @@ function main() {
   const args = process.argv.slice(2);
   let sourceArgument;
   let releaseVersion;
+  let stableVersion;
   let publicationTargetPath;
+  let channel = "stable";
   let check = false;
-  let outputPath = defaultOutputPath;
+  let outputPath;
 
   for (const arg of args) {
     if (arg === "--check") {
       check = true;
+    } else if (arg.startsWith("--channel=")) {
+      channel = arg.slice("--channel=".length).trim();
     } else if (arg.startsWith("--source=")) {
       sourceArgument = arg.slice("--source=".length).trim();
     } else if (arg.startsWith("--release-version=")) {
       releaseVersion = arg.slice("--release-version=".length).trim();
     } else if (arg.startsWith("--version=")) {
       releaseVersion = arg.slice("--version=".length).trim();
+    } else if (arg.startsWith("--stable-version=")) {
+      stableVersion = arg.slice("--stable-version=".length).trim();
     } else if (arg.startsWith("--publication-target=")) {
       publicationTargetPath = arg.slice("--publication-target=".length).trim();
     } else if (arg.startsWith("--output=")) {
@@ -740,10 +823,14 @@ function main() {
     }
   }
 
+  outputPath ??= channel === "beta" ? defaultBetaOutputPath : defaultOutputPath;
+
   const sourceRoot = resolveSourceRoot(sourceArgument);
   const data = buildCompatibilityData(sourceRoot, {
     releaseVersion,
+    stableVersion,
     publicationTargetPath,
+    channel,
   });
   const serialized = `${JSON.stringify(data, null, 2)}\n`;
 

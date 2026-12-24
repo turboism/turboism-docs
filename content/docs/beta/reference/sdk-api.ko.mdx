@@ -12,6 +12,8 @@ Turboism SDK는 플러그인의 유일한 공개 종속성입니다. Turboism은
 
 생성된 타입 및 메서드 인덱스는 [SDK HTML API 레퍼런스](https://turboism.dev/sdk/index.html)를 여세요.
 
+<SdkApiChannelNotice locale="ko" />
+
 ## SDK API 범위와 인큐베이팅 API
 
 플러그인은 `"turboismApi": "[0.67.0,)"`을 선언합니다. 하한은 플러그인에 필요한 최소 프레임워크 기본 버전이며, 런타임이 API 버전을 계산할 때 beta, nightly, SNAPSHOT 접미사는 무시됩니다. 무계 형식 `[min,)`을 권장하며, 알려진 비호환 API 계열을 거부해야 할 때는 유계 형식 `[min,max)`도 유효합니다. 레거시 `[0.1.0,0.2.0)` 플러그인은 거부됩니다. 이후 릴리스에서 추가된 SDK 멤버를 사용할 때는 하한을 의도적으로 올리세요. 더 새로운 SDK로 컴파일한다고 해서 추가된 내용이 더 오래된 런타임에서 동작하지는 않습니다. 예를 들어 공식 플러그인 `atlas-folder-layout`, `atlas-bitmask-nesting`, `atlas-dalsoo-polygon`, `psd-clip-mask-import`는 최소 `0.70.16`를, `external-psd-edit`와 `atlas-maxrects-bssf`는 최소 `0.67.2`를 요구합니다. Python 플러그인은 `plugin.json`에서 동일한 범위 문법을 사용하며, Python 런타임은 최소 `0.70.17` 하한을 요구합니다.

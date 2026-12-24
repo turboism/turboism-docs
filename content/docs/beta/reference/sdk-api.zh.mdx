@@ -12,6 +12,8 @@ Turboism SDK 是插件唯一的公开依赖项。Turboism 发布单一的公共 
 
 如需查看生成的类型和方法索引，请打开 [SDK HTML API 文档](https://turboism.dev/sdk/index.html)。
 
+<SdkApiChannelNotice locale="zh" />
+
 ## SDK API 范围与孵化中 API
 
 插件声明 `"turboismApi": "[0.67.0,)"`。下限是插件所需的最低框架基础版本；Runtime 计算其 API 版本时忽略 beta、nightly 和 SNAPSHOT 后缀。推荐使用无界形式 `[min,)`；当插件必须拒绝已知不兼容的 API 线时，有界形式 `[min,max)` 仍然有效。旧式 `[0.1.0,0.2.0)` 插件会被拒绝。使用后续版本新增的 SDK 成员时，请有意提高下限：针对较新的 SDK 编译，并不会让这些新增内容在较旧的 Runtime 上可用。例如，官方插件 `atlas-folder-layout`、`atlas-bitmask-nesting`、`atlas-dalsoo-polygon` 和 `psd-clip-mask-import` 至少要求 `0.70.16`，`external-psd-edit` 和 `atlas-maxrects-bssf` 至少要求 `0.67.2`。Python 插件在其 `plugin.json` 中使用相同的范围语法；Python 运行时要求下限至少为 `0.70.17`。

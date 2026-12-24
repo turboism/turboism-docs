@@ -39,7 +39,23 @@ test("parseSyncArgs handles valid flags, prerelease versions, and help", () => {
 test("parseSyncArgs rejects unknown flags, empty version, and duplicate positional args", () => {
   assert.throws(() => parseSyncArgs(["--unknown"]), /Unknown option/);
   assert.throws(() => parseSyncArgs(["--expected-version="]), /non-empty value/);
+  assert.throws(() => parseSyncArgs(["--output="]), /non-empty value/);
+  assert.throws(() => parseSyncArgs(["--metadata-output="]), /non-empty value/);
   assert.throws(() => parseSyncArgs(["../a", "../b"]), /Unexpected argument/);
+});
+
+test("parseSyncArgs supports Beta output path, metadata path, and noindex flag", () => {
+  const parsed = parseSyncArgs([
+    "../turboism",
+    "--sync",
+    "--expected-version=0.70.18-beta.1",
+    "--output=public/api/sdk-beta",
+    "--metadata-output=sdk-beta-metadata.json",
+    "--noindex",
+  ]);
+  assert.equal(parsed.outputDir, "public/api/sdk-beta");
+  assert.equal(parsed.metadataOutput, "sdk-beta-metadata.json");
+  assert.equal(parsed.noindex, true);
 });
 
 test("CLI --help prints usage without requiring a Turboism checkout", () => {
