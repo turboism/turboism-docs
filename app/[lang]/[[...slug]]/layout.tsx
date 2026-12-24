@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import type { ReactNode } from "react";
 import { ChannelSwitcher } from "@/components/channel-switcher";
-import { CHANNEL_BETA, CHANNEL_STABLE, getChannelFromSlug } from "@/lib/channels";
-import { getChannelSlugs, getSourceByChannel } from "@/lib/source";
+import { getChannelFromSlug, stripChannelFromSlug } from "@/lib/channels";
+import { getSourceByChannel, resolveChannelTargets } from "@/lib/source";
 import { baseOptions } from "@/lib/layout.shared";
 import { isLanguage } from "@/lib/i18n";
 
@@ -18,9 +18,9 @@ export default async function Layout({
   if (!isLanguage(lang)) notFound();
 
   const channel = getChannelFromSlug(slug);
+  const docSlug = stripChannelFromSlug(slug);
   const activeSource = getSourceByChannel(channel);
-  const stableSlugs = getChannelSlugs(CHANNEL_STABLE, lang);
-  const betaSlugs = getChannelSlugs(CHANNEL_BETA, lang);
+  const channelTargets = resolveChannelTargets(lang, docSlug);
 
   return (
     <DocsLayout
@@ -29,12 +29,7 @@ export default async function Layout({
       sidebar={{
         className: "bg-white/60 backdrop-blur-md",
         banner: (
-          <ChannelSwitcher
-            language={lang}
-            initialChannel={channel}
-            stableSlugs={stableSlugs}
-            betaSlugs={betaSlugs}
-          />
+          <ChannelSwitcher language={lang} initialChannel={channel} targets={channelTargets} />
         ),
       }}
       containerProps={{ className: "bg-transparent" }}

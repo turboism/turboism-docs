@@ -974,6 +974,45 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
   }
 });
 
+test("docs layout and page precompute channel switcher targets without serializing full slug arrays", () => {
+  const slugLayout = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "layout.tsx"),
+    "utf8",
+  );
+  const slugPage = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "page.tsx"),
+    "utf8",
+  );
+  const switcher = readFileSync(path.join(REPO_ROOT, "components", "channel-switcher.tsx"), "utf8");
+
+  for (const [label, source] of [
+    ["app/[lang]/[[...slug]]/layout.tsx", slugLayout],
+    ["app/[lang]/[[...slug]]/page.tsx", slugPage],
+  ]) {
+    assert.doesNotMatch(
+      source,
+      /\b(stableSlugs|betaSlugs)\b/,
+      `${label} must not pass stableSlugs or betaSlugs to ChannelSwitcher`,
+    );
+    assert.doesNotMatch(
+      source,
+      /\bgetChannelSlugs\b/,
+      `${label} must not enumerate channel slugs during render`,
+    );
+    assert.match(
+      source,
+      /<ChannelSwitcher\b[\s\S]*\btargets=\{/,
+      `${label} must pass precomputed targets to ChannelSwitcher`,
+    );
+  }
+
+  assert.doesNotMatch(
+    switcher,
+    /\b(stableSlugs|betaSlugs|buildChannelTarget)\b/,
+    "components/channel-switcher.tsx must consume precomputed targets without calling buildChannelTarget",
+  );
+});
+
 test("checkPythonSdkSnippets validates turboism.* imports against generated HTML and rejects broken Action imports", () => {
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "beta");
