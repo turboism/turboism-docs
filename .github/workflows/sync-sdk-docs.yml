@@ -104,17 +104,26 @@ jobs:
           fi
 
           branch="automation/sync-sdk-docs-${JAVA_VERSION}"
+          pr_title="docs(sdk): sync Java ${JAVA_VERSION} and Python ${PYTHON_TAG} API reference"
+          pr_body="Automated sync of Java SDK Javadoc (\`v${JAVA_VERSION}\`), Python SDK HTML reference (\`${PYTHON_TAG}\`), and \`sdk-metadata.json\`. Passed \`npm run release:check\`."
+          remote_sha="$(git ls-remote --heads origin "refs/heads/${branch}" | awk 'NR == 1 { print $1 }')"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
           git add public/api/sdk public/api/python-sdk sdk-metadata.json
-          git commit -m "docs(sdk): sync Java ${JAVA_VERSION} and Python ${PYTHON_TAG} API reference"
-          git push --force-with-lease origin "$branch"
+          git commit -m "$pr_title"
+          git push --force-with-lease="refs/heads/${branch}:${remote_sha}" origin "$branch"
 
-          if gh pr list --head "$branch" --state open --json number --jq 'length' | grep -q '^0$'; then
+          pr_number="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$pr_number" ]; then
             gh pr create \
               --base main \
               --head "$branch" \
-              --title "docs(sdk): sync Java ${JAVA_VERSION} and Python ${PYTHON_TAG} API reference" \
-              --body "Automated sync of Java SDK Javadoc (\`v${JAVA_VERSION}\`), Python SDK HTML reference (\`${PYTHON_TAG}\`), and \`sdk-metadata.json\`. Passed \`npm run release:check\`."
+              --title "$pr_title" \
+              --body "$pr_body"
+          else
+            gh pr edit "$pr_number" \
+              --title "$pr_title" \
+              --body "$pr_body"
           fi

@@ -17,6 +17,8 @@ const PYTHON_APPROVAL_SCOPES = new Set([
 ]);
 const RELEASES_PER_PAGE = 100;
 const MAX_RELEASE_PAGES = 10;
+export const GITHUB_API_MAX_BUFFER = 16 * 1024 * 1024;
+export const PYTHON_RELEASES_JQ_FILTER = "[.[] | {tag_name, draft, prerelease}]";
 
 function parseSemver(version) {
   if (typeof version !== "string") {
@@ -325,8 +327,22 @@ export function needsPythonPublication(target, published) {
   return true;
 }
 
-function github(endpoint) {
-  return JSON.parse(execFileSync("gh", ["api", endpoint], { encoding: "utf8" }));
+export function github(endpoint, { jq, exec = execFileSync } = {}) {
+  const args = ["api", endpoint];
+  if (jq) {
+    args.push("--jq", jq);
+  }
+  return JSON.parse(exec("gh", args, { encoding: "utf8", maxBuffer: GITHUB_API_MAX_BUFFER }));
+}
+
+export function fetchPublishedReleasesPage(
+  page,
+  { perPage = RELEASES_PER_PAGE, exec = execFileSync } = {},
+) {
+  return github(`repos/turboism/Turboism/releases?per_page=${perPage}&page=${page}`, {
+    jq: PYTHON_RELEASES_JQ_FILTER,
+    exec,
+  });
 }
 
 function resolveTarget() {
@@ -464,9 +480,7 @@ function resolvePythonTarget() {
   const pythonPolicy = validatePythonPolicy(policy);
   let release;
   if (pythonPolicy.approvalScope === "latest-prerelease-or-stable") {
-    const releases = collectPublishedReleases((page) =>
-      github(`repos/turboism/Turboism/releases?per_page=${RELEASES_PER_PAGE}&page=${page}`),
-    );
+    const releases = collectPublishedReleases((page) => fetchPublishedReleasesPage(page));
     release = selectLatestPythonRelease(policy, releases);
   } else {
     const endpoint =
