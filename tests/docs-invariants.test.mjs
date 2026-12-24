@@ -50,6 +50,45 @@ test("beta channel stores only its own deltas so a version bump never patches tw
   assert.deepEqual(checkChannelDeletions(REPO_ROOT), []);
 });
 
+test("findOverlayDuplicates flags byte-identical and link-only /docs/beta overlay duplicates while keeping genuine deltas", () => {
+  withTempDir((dir) => {
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/identical.mdx",
+      "---\ntitle: Same\ndescription: Same\n---\nBody\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/identical.mdx",
+      "---\ntitle: Same\ndescription: Same\n---\nBody\n",
+    );
+
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/link-only.mdx",
+      "---\ntitle: Links\ndescription: Links\n---\nSee [Overview](/docs/use/overview) and [Home](/docs) and [Top](/docs#top).\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/link-only.mdx",
+      "---\ntitle: Links\ndescription: Links\n---\nSee [Overview](/docs/beta/use/overview) and [Home](/docs/beta) and [Top](/docs/beta#top).\n",
+    );
+
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/delta.mdx",
+      "---\ntitle: Delta\ndescription: Delta\n---\nStable wording with [Overview](/docs/use/overview).\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/delta.mdx",
+      "---\ntitle: Delta\ndescription: Delta\n---\nBeta wording with [Overview](/docs/beta/use/overview).\n",
+    );
+
+    assert.deepEqual(findOverlayDuplicates(dir), ["identical.mdx", "link-only.mdx"]);
+  });
+});
+
 test("repository passes all live documentation, runtime, exception, channel, installer, and config invariants", () => {
   const channelManifest = JSON.parse(
     readFileSync(path.join(REPO_ROOT, "docs-channels.json"), "utf8"),
@@ -254,6 +293,125 @@ test("checkContentLinks rejects deleted templates/python-plugin-template path an
       errors.some(
         (msg) =>
           msg.includes("templates/python-plugin-template") && msg.includes("stale-template.mdx"),
+      ),
+    );
+  });
+});
+
+test("checkContentLinks enforces composed Beta routes, channel deletions, and channel link rules", () => {
+  withTempDir((dir) => {
+    const stableRoot = path.join(dir, "content", "docs", "stable");
+    const betaRoot = path.join(dir, "content", "docs", ".channels", "beta");
+
+    writeFixtureFile(
+      stableRoot,
+      "build-a-plugin/graaljs-scripts.mdx",
+      "---\ntitle: GraalJS\ndescription: GraalJS\n---\nStable only.\n",
+    );
+    writeFixtureFile(
+      stableRoot,
+      "use/overview.mdx",
+      "---\ntitle: Overview\ndescription: Overview\n---\nOverview.\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/channel-deletions.json",
+      JSON.stringify({
+        format: "turboism-docs.channel-deletions/v1",
+        channels: {
+          beta: ["build-a-plugin/graaljs-scripts.mdx"],
+        },
+      }),
+    );
+
+    writeFixtureFile(
+      betaRoot,
+      "use/overview.mdx",
+      "---\ntitle: Overview\ndescription: Overview\n---\n[Self](/docs/use/overview) [Prefixed](/docs/beta/use/overview) [Root](/docs) [BetaRoot](/docs/beta) [StableOptOut](/docs/stable/build-a-plugin/graaljs-scripts)\n",
+    );
+    assert.deepEqual(checkContentLinks(dir, betaRoot, undefined, { channel: "beta" }), []);
+
+    writeFixtureFile(
+      betaRoot,
+      "bad-links.mdx",
+      [
+        "---",
+        "title: Bad",
+        "description: Bad",
+        "---",
+        "[DeletedUnprefixed](/docs/build-a-plugin/graaljs-scripts)",
+        "[DeletedPrefixed](/docs/beta/build-a-plugin/graaljs-scripts)",
+        "[Missing](/docs/use/missing-page)",
+        "[DoubleBeta](/docs/beta/beta/use/overview)",
+        "[LeakingLocale](/docs/en/use/overview)",
+        "[RedundantLocale](/docs/en/beta/use/overview)",
+        "[BrokenStableOptOut](/docs/stable/does-not-exist)",
+      ].join("\n"),
+    );
+
+    const betaErrors = checkContentLinks(dir, betaRoot, undefined, { channel: "beta" });
+    assert.ok(
+      betaErrors.some(
+        (msg) =>
+          msg.includes("Broken internal docs link") &&
+          msg.includes("/docs/build-a-plugin/graaljs-scripts"),
+      ),
+    );
+    assert.ok(
+      betaErrors.some(
+        (msg) =>
+          msg.includes("Broken internal docs link") &&
+          msg.includes("/docs/beta/build-a-plugin/graaljs-scripts"),
+      ),
+    );
+    assert.ok(
+      betaErrors.some(
+        (msg) =>
+          msg.includes("Broken internal docs link") && msg.includes("/docs/use/missing-page"),
+      ),
+    );
+    assert.ok(
+      betaErrors.some(
+        (msg) =>
+          msg.includes("Redundant beta prefix") && msg.includes("/docs/beta/beta/use/overview"),
+      ),
+    );
+    assert.ok(
+      betaErrors.some(
+        (msg) =>
+          msg.includes("Channel-leaking localized docs link") &&
+          msg.includes("/docs/en/use/overview"),
+      ),
+    );
+    assert.ok(
+      betaErrors.some(
+        (msg) =>
+          msg.includes("Redundant locale prefix") && msg.includes("/docs/en/beta/use/overview"),
+      ),
+    );
+    assert.ok(
+      betaErrors.some(
+        (msg) =>
+          msg.includes("Broken stable docs link") && msg.includes("/docs/stable/does-not-exist"),
+      ),
+    );
+
+    writeFixtureFile(
+      stableRoot,
+      "bad-stable.mdx",
+      "---\ntitle: BadStable\ndescription: BadStable\n---\n[RedundantStable](/docs/stable/use/overview) [BetaLeak](/docs/beta/use/overview)\n",
+    );
+    const stableErrors = checkContentLinks(dir, stableRoot, undefined, { channel: "stable" });
+    assert.ok(
+      stableErrors.some(
+        (msg) =>
+          msg.includes("Redundant stable prefix") && msg.includes("/docs/stable/use/overview"),
+      ),
+    );
+    assert.ok(
+      stableErrors.some(
+        (msg) =>
+          msg.includes("Broken internal docs link") && msg.includes("/docs/beta/use/overview"),
       ),
     );
   });
@@ -698,7 +856,34 @@ test("resolveDocsLinkHref localizes internal /docs paths while preserving non-lo
       `/${lang}/use/plugin-management`,
     );
 
-    // Beta internal doc links with hash fragment
+    // Beta internal doc links (both unprefixed /docs/... and explicit /docs/beta/...)
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/use/overview",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `introduction.${lang}.mdx`,
+      }),
+      `/${lang}/beta/use/overview`,
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/beta/use/overview",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `introduction.${lang}.mdx`,
+      }),
+      `/${lang}/beta/use/overview`,
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/beta-notes",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}/beta/beta-notes`,
+    );
     assert.equal(
       resolveDocsLinkHref({
         href: "/docs/beta/build-a-plugin/manifest#permissions",
@@ -718,6 +903,15 @@ test("resolveDocsLinkHref localizes internal /docs paths while preserving non-lo
         pagePath: `index.${lang}.mdx`,
       }),
       `/${lang}/use/overview?v=1.0#section.2`,
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/use/overview?v=1.0#section.2",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}/beta/use/overview?v=1.0#section.2`,
     );
     assert.equal(
       resolveDocsLinkHref({
@@ -768,6 +962,42 @@ test("resolveDocsLinkHref localizes internal /docs paths while preserving non-lo
     );
     assert.equal(
       resolveDocsLinkHref({
+        href: "/docs",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}/beta`,
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}/beta`,
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs#top",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}/beta#top`,
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs?q=plugins",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}/beta?q=plugins`,
+    );
+    assert.equal(
+      resolveDocsLinkHref({
         href: "/docs/beta",
         language: lang,
         channel: CHANNEL_BETA,
@@ -785,13 +1015,42 @@ test("resolveDocsLinkHref localizes internal /docs paths while preserving non-lo
       `/${lang}/beta#overview`,
     );
 
-    // Already-localized links must not duplicate the locale segment
+    // Explicit opt-out from Beta to Stable via /docs/stable/...
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/stable",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}`,
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/stable/use/overview?v=1.0#top",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      `/${lang}/use/overview?v=1.0#top`,
+    );
+
+    // Already-localized links must not duplicate the locale segment or inject /beta
     for (const targetLang of DOC_LANGUAGES) {
       assert.equal(
         resolveDocsLinkHref({
           href: `/docs/${targetLang}/use/overview`,
           language: lang,
           channel: CHANNEL_STABLE,
+          pagePath: `index.${lang}.mdx`,
+        }),
+        `/${targetLang}/use/overview`,
+      );
+      assert.equal(
+        resolveDocsLinkHref({
+          href: `/docs/${targetLang}/use/overview`,
+          language: lang,
+          channel: CHANNEL_BETA,
           pagePath: `index.${lang}.mdx`,
         }),
         `/${targetLang}/use/overview`,
@@ -837,6 +1096,15 @@ test("resolveDocsLinkHref localizes internal /docs paths while preserving non-lo
     );
     assert.equal(
       resolveDocsLinkHref({
+        href: "/docs/sdk/index.html",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      "/sdk/index.html",
+    );
+    assert.equal(
+      resolveDocsLinkHref({
         href: "/docs/python-sdk",
         language: lang,
         channel: CHANNEL_BETA,
@@ -864,6 +1132,24 @@ test("resolveDocsLinkHref localizes internal /docs paths while preserving non-lo
     );
     assert.equal(
       resolveDocsLinkHref({
+        href: "/docs/api/search?query=plugin",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      "/api/search?query=plugin",
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/_next/static/chunk.js",
+        language: lang,
+        channel: CHANNEL_BETA,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      "/_next/static/chunk.js",
+    );
+    assert.equal(
+      resolveDocsLinkHref({
         href: "/docs/favicon.ico",
         language: lang,
         channel: CHANNEL_STABLE,
@@ -876,6 +1162,15 @@ test("resolveDocsLinkHref localizes internal /docs paths while preserving non-lo
         href: "/docs/assets/diagram.png",
         language: lang,
         channel: CHANNEL_STABLE,
+        pagePath: `index.${lang}.mdx`,
+      }),
+      "/assets/diagram.png",
+    );
+    assert.equal(
+      resolveDocsLinkHref({
+        href: "/docs/assets/diagram.png",
+        language: lang,
+        channel: CHANNEL_BETA,
         pagePath: `index.${lang}.mdx`,
       }),
       "/assets/diagram.png",
@@ -926,8 +1221,11 @@ test("all /docs links in stable and beta MDX content resolve with active locale 
     const relPath = path
       .relative(path.join(REPO_ROOT, "content", "docs"), filePath)
       .replaceAll("\\", "/");
-    const channel = relPath.startsWith("beta/") ? CHANNEL_BETA : CHANNEL_STABLE;
-    const pagePath = relPath.replace(/^(stable|beta)\//, "");
+    const channel =
+      relPath.startsWith("beta/") || relPath.startsWith(".channels/beta/")
+        ? CHANNEL_BETA
+        : CHANNEL_STABLE;
+    const pagePath = relPath.replace(/^(?:stable|beta|\.channels\/beta)\//, "");
     const localeMatch = filePath.match(/\.(zh|ja|ko)\.mdx$/);
     const language = localeMatch ? localeMatch[1] : "en";
     const content = readFileSync(filePath, "utf8");
@@ -941,7 +1239,15 @@ test("all /docs links in stable and beta MDX content resolve with active locale 
       const isNonLocalized =
         /^\/(sdk|python-sdk|api|_next)(\/|$)/.test(resolved) ||
         resolved.split(/[?#]/)[0].includes(".");
-      if (!isNonLocalized && !resolved.startsWith(`/${language}/`) && resolved !== `/${language}`) {
+      const expectedPrefix =
+        channel === CHANNEL_BETA ? `/${language}/${CHANNEL_BETA}` : `/${language}`;
+      if (
+        !isNonLocalized &&
+        !resolved.startsWith(`${expectedPrefix}/`) &&
+        resolved !== expectedPrefix &&
+        !resolved.startsWith(`${expectedPrefix}?`) &&
+        !resolved.startsWith(`${expectedPrefix}#`)
+      ) {
         violations.push(`${relPath}: ${href} -> ${resolved}`);
       }
     }

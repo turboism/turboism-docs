@@ -9,6 +9,7 @@ const BETA_OVERLAY_DIR = join("content", "docs", "beta");
 const COMPOSED_ROOT = join("content", "docs", ".channels");
 const DELETIONS_FILE = join("content", "docs", "channel-deletions.json");
 const CHANNEL_ID = "beta";
+const BETA_DOCS_LINK_PREFIX = /\/docs\/beta(?=\/|\?|#|\)|"|'|\s|$)/g;
 
 function walkFiles(rootDir) {
   if (!existsSync(rootDir)) return [];
@@ -25,9 +26,10 @@ function walkFiles(rootDir) {
 }
 
 /**
- * Returns beta overlay files that are byte-identical to the stable base.
- * Identical pages belong in the base only, so a version bump never has to patch
- * two copies of the same sentence.
+ * Returns beta overlay files that duplicate the stable base either byte-for-byte
+ * or after normalizing `/docs/beta` link prefixes to `/docs`.
+ * Identical and link-only duplicate pages belong in the base only, so a version bump
+ * never has to patch two copies of the same sentence.
  */
 export function findOverlayDuplicates(repoRoot = DEFAULT_REPO_ROOT) {
   const baseRoot = join(repoRoot, STABLE_DIR);
@@ -38,8 +40,17 @@ export function findOverlayDuplicates(repoRoot = DEFAULT_REPO_ROOT) {
     const relPath = relative(overlayRoot, overlayPath);
     const basePath = join(baseRoot, relPath);
     if (!existsSync(basePath) || !statSync(basePath).isFile()) continue;
-    if (readFileSync(basePath).equals(readFileSync(overlayPath))) {
+    const baseBuf = readFileSync(basePath);
+    const overlayBuf = readFileSync(overlayPath);
+    if (baseBuf.equals(overlayBuf)) {
       duplicates.push(relPath.split("\\").join("/"));
+      continue;
+    }
+    if (overlayPath.endsWith(".mdx")) {
+      const normalizedOverlay = overlayBuf.toString("utf8").replace(BETA_DOCS_LINK_PREFIX, "/docs");
+      if (normalizedOverlay === baseBuf.toString("utf8")) {
+        duplicates.push(relPath.split("\\").join("/"));
+      }
     }
   }
 
@@ -129,7 +140,7 @@ export function main(argv = process.argv.slice(2)) {
 
   if (duplicates.length > 0) {
     const message = [
-      `${duplicates.length} beta overlay file(s) duplicate the stable base byte-for-byte:`,
+      `${duplicates.length} beta overlay file(s) duplicate the stable base (byte-for-byte or differing only by /docs/beta link prefixes):`,
       ...duplicates.map((file) => `  content/docs/beta/${file}`),
       "Delete them from content/docs/beta; identical pages belong in content/docs/stable.",
     ].join("\n");

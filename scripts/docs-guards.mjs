@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative } from "node:path";
+import { readChannelDeletions } from "./compose-channels.mjs";
 import { isExactFilePattern } from "./sync-sdk-api.mjs";
 
 export const DEFAULT_REQUIRED_LOCALES = ["zh", "ja", "ko"];
@@ -364,6 +365,27 @@ export function checkContentLinks(
   const { channel = "stable" } = options;
   const errors = [];
   const routeSlugs = extractRouteSlugs(contentRoot, requiredLocales);
+  const localeAlternation = requiredLocales.join("|");
+  const localizedPattern = new RegExp(`\\.(${localeAlternation})\\.mdx$`);
+
+  if (channel === "beta") {
+    for (const relPath of readChannelDeletions(repoRoot, channel)) {
+      if (!relPath.endsWith(".mdx") || localizedPattern.test(relPath)) continue;
+      const deletedSlug = relPath.replace(/\.mdx$/, "").replace(/\/index$/, "");
+      routeSlugs.delete(deletedSlug === "index" ? "" : deletedSlug);
+    }
+  }
+
+  let stableRouteSlugs = null;
+  const getStableRouteSlugs = () => {
+    if (stableRouteSlugs !== null) return stableRouteSlugs;
+    const stableRoot = join(repoRoot, "content", "docs", "stable");
+    stableRouteSlugs = existsSync(stableRoot)
+      ? extractRouteSlugs(stableRoot, requiredLocales)
+      : null;
+    return stableRouteSlugs;
+  };
+
   const sdkRoot = join(repoRoot, PUBLIC_SDK_DIR);
   const pythonSdkRoot = join(repoRoot, PUBLIC_PYTHON_SDK_DIR);
 
@@ -404,8 +426,40 @@ export function checkContentLinks(
       }
 
       if (clean.startsWith("/docs")) {
-        const stripped = clean.replace(/^\/docs(?:\/(?:en|zh|ja|ko))?\/?/, "").replace(/\/+$/, "");
-        const slug = channel === "beta" ? stripped.replace(/^beta(?:\/|$)/, "") : stripped;
+        const afterDocs = clean.replace(/^\/docs\/?/, "").replace(/\/+$/, "");
+
+        if (/^(?:api|_next)(?:\/|$)/.test(afterDocs) || afterDocs.includes(".")) {
+          continue;
+        }
+
+        if (/^(?:en|zh|ja|ko)(?:\/|$)/.test(afterDocs)) {
+          if (channel === "beta" && !/^(?:en|zh|ja|ko)\/beta(?:\/|$)/.test(afterDocs)) {
+            errors.push(`Channel-leaking localized docs link in ${rel}: ${href}`);
+          } else {
+            errors.push(`Redundant locale prefix in docs link in ${rel}: ${href}`);
+          }
+          continue;
+        }
+
+        if (/^stable(?:\/|$)/.test(afterDocs)) {
+          if (channel !== "beta") {
+            errors.push(`Redundant stable prefix in docs link in ${rel}: ${href}`);
+            continue;
+          }
+          const stableSlug = afterDocs.replace(/^stable(?:\/|$)/, "");
+          const validStableSlugs = getStableRouteSlugs();
+          if (stableSlug && validStableSlugs && !validStableSlugs.has(stableSlug)) {
+            errors.push(`Broken stable docs link in ${rel}: ${href}`);
+          }
+          continue;
+        }
+
+        if (/^beta\/beta(?:\/|$)/.test(afterDocs)) {
+          errors.push(`Redundant beta prefix in docs link in ${rel}: ${href}`);
+          continue;
+        }
+
+        const slug = channel === "beta" ? afterDocs.replace(/^beta(?:\/|$)/, "") : afterDocs;
         if (slug && !routeSlugs.has(slug)) {
           errors.push(`Broken internal docs link in ${rel}: ${href}`);
         }
