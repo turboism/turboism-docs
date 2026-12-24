@@ -62,3 +62,12 @@ npm run build
 
 代替手段を提案する前に現在のビルド設定でコマンドの有無を確認し、変更を人間のレビューへ提出してください。
 ````
+
+## MCP と ACP でコンテキストを提供する
+
+上の Markdown は静的なスナップショットです。手で貼り直す代わりに、LLM クライアントから Turboism へ直接コンテキストを取りに行かせたい場合は、次の接続経路を使用してください。設定手順は[MCP](./mcp)にあります。
+
+- **MCP** — 同梱のファーストパーティ **Turboism MCP Server** プラグインは `127.0.0.1` のみで listen します（既定の endpoint は `http://127.0.0.1:43123/mcp`）。同梱の `TurboismMcpBridge` 経由の stdio 接続を推奨します。ブリッジが stdio フレームを中継し、bearer token を自動付与します。
+- **ACP** — ファーストパーティの ACP Agent プラグインが `claude`、`codex`、`pi` の各 CLI をネイティブアダプターで直接起動できるほか、他の ACP 対応エージェントも利用できます。認証情報不要のローカル stdio ブリッジ経由で Turboism MCP に接続します。コンポーザーの **Read** / **Write** によるプロジェクトアクセス切替スイッチが、エージェントによるプロジェクト編集の可否を決めます。
+
+どちらの経路も同一 machine 上の信頼できる client にのみ渡してください。`mcp.token` と connection metadata は機密性のある local state であり、コピー、記録、同期をしないでください。

@@ -62,3 +62,12 @@ npm run build
 
 提出替代命令前先核对当前构建配置中的任务定义，最后提交改动供人工审查。
 ````
+
+## 通过 MCP 与 ACP 提供上下文
+
+上面的 Markdown 是静态快照。若希望 LLM 客户端直接从 Turboism 取得上下文，而不是反复手工粘贴，可以改走下面两条接入路径；配置步骤见[MCP](./mcp)。
+
+- **MCP**——随包提供的第一方 **Turboism MCP Server** 插件仅监听 `127.0.0.1`（默认地址 `http://127.0.0.1:43123/mcp`）；推荐用内置的 `TurboismMcpBridge` 以 stdio 连接，由桥接自动附加 bearer 令牌。
+- **ACP**——第一方 ACP Agent 插件直接通过原生适配器启动 `claude`、`codex` 和 `pi` CLI，也可接入其他 ACP 兼容代理，并经免凭据的本地 stdio 桥接连接到 Turboism MCP。其输入栏的 **Read** / **Write** 项目访问开关决定代理能否编辑项目。
+
+两条路径都只应交给同一台机器上可信的客户端：`mcp.token` 和连接元数据属于敏感的本地状态，不要复制、记录或同步。
