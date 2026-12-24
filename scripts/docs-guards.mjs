@@ -62,6 +62,7 @@ const DELETED_PYTHON_TEMPLATE_PATH = /templates\/python-plugin-template\b/i;
 const VERSION_LITERAL = /\b(?:0\.\d+\.\d+(?:-[a-z0-9.]+)?|5\.\d+\.\d+)\b/gi;
 const FENCE_LINES_ATTR = /^(`{3,}).*\blines="(\d+)"/;
 const PUBLIC_SDK_DIR = join("public", "api", "sdk");
+const PUBLIC_BETA_SDK_DIR = join("public", "api", "sdk-beta");
 const PUBLIC_PYTHON_SDK_DIR = join("public", "api", "python-sdk");
 
 function walkFiles(rootDir) {
@@ -387,6 +388,7 @@ export function checkContentLinks(
   };
 
   const sdkRoot = join(repoRoot, PUBLIC_SDK_DIR);
+  const betaSdkRoot = join(repoRoot, PUBLIC_BETA_SDK_DIR);
   const pythonSdkRoot = join(repoRoot, PUBLIC_PYTHON_SDK_DIR);
 
   for (const filePath of walkFiles(contentRoot)) {
@@ -408,6 +410,14 @@ export function checkContentLinks(
       if (EXTERNAL_OR_FRAGMENT_LINK.test(href)) continue;
       const clean = href.split("#")[0].split("?")[0];
       if (!clean) continue;
+
+      if (clean.startsWith("/docs/sdk-beta") || clean.startsWith("/sdk-beta")) {
+        const sub = clean.replace(/^\/(?:docs\/)?sdk-beta\/?/, "") || "index.html";
+        if (existsSync(betaSdkRoot) && !existsSync(join(betaSdkRoot, sub))) {
+          errors.push(`Broken Beta SDK link in ${rel}: ${href}`);
+        }
+        continue;
+      }
 
       if (clean.startsWith("/docs/sdk") || clean.startsWith("/sdk")) {
         const sub = clean.replace(/^\/(?:docs\/)?sdk\/?/, "") || "index.html";
@@ -652,11 +662,12 @@ export function checkChannelContentGuards(repoRoot, manifestOverride = null) {
       const raw = readFileSync(filePath, "utf8");
       const versions = extractVersionSet(raw);
       const nonRangeVersions = new Set(
-        extractVersionSet(raw.replace(/\[\d+\.\d+\.\d+,[^)]*\)/g, "")),
+        extractVersionSet(raw.replace(/\[\d+\.\d+\.\d+(?:-[a-z0-9.]+)?,[^)\]]*[)\]]/gi, "")),
       );
 
       for (const version of versions) {
-        if (retiredVersions.has(version) && nonRangeVersions.has(version)) {
+        if (!nonRangeVersions.has(version)) continue;
+        if (retiredVersions.has(version)) {
           errors.push(`Retired version "${version}" found in ${channelId} doc ${rel}`);
         }
         for (const prefix of disallowedPrefixes) {

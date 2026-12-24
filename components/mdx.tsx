@@ -12,6 +12,7 @@ import {
   CompatibilityReleaseTable,
   CompatibilityReviewedRange,
 } from "@/components/compatibility-tables";
+import { SdkApiChannelNotice } from "@/components/sdk-api-channel-notice";
 import { resolveDocsLinkHref, type DocChannel } from "@/lib/channels";
 import type { Language } from "@/lib/i18n";
 
@@ -49,17 +50,37 @@ const headingComponents = {
 
 /** Returns MDX component overrides with channel-aware relative link resolution. */
 export function getMDXComponents(components?: MDXComponents, linkContext?: MdxLinkContext) {
+  const activeChannel: DocChannel = linkContext?.channel ?? "stable";
   return {
     ...defaultMdxComponents,
     ...headingComponents,
-    CompatibilityReleaseTable,
-    CompatibilityReleaseSummary,
-    CompatibilityCurrentVersion,
-    CompatibilityReviewedRange,
-    CompatibilityMinorLineRange,
-    CompatibilityCoverageSummary,
-    CompatibilityPluginTable,
-    CompatibilityCapabilityTable,
+    CompatibilityReleaseTable: (props: ComponentProps<typeof CompatibilityReleaseTable>) => (
+      <CompatibilityReleaseTable channel={activeChannel} {...props} />
+    ),
+    CompatibilityReleaseSummary: (props: ComponentProps<typeof CompatibilityReleaseSummary>) => (
+      <CompatibilityReleaseSummary channel={activeChannel} {...props} />
+    ),
+    CompatibilityCurrentVersion: (props: ComponentProps<typeof CompatibilityCurrentVersion>) => (
+      <CompatibilityCurrentVersion channel={activeChannel} {...props} />
+    ),
+    CompatibilityReviewedRange: (props: ComponentProps<typeof CompatibilityReviewedRange>) => (
+      <CompatibilityReviewedRange channel={activeChannel} {...props} />
+    ),
+    CompatibilityMinorLineRange: (props: ComponentProps<typeof CompatibilityMinorLineRange>) => (
+      <CompatibilityMinorLineRange channel={activeChannel} {...props} />
+    ),
+    CompatibilityCoverageSummary: (props: ComponentProps<typeof CompatibilityCoverageSummary>) => (
+      <CompatibilityCoverageSummary channel={activeChannel} {...props} />
+    ),
+    CompatibilityPluginTable: (props: ComponentProps<typeof CompatibilityPluginTable>) => (
+      <CompatibilityPluginTable channel={activeChannel} {...props} />
+    ),
+    CompatibilityCapabilityTable: (props: ComponentProps<typeof CompatibilityCapabilityTable>) => (
+      <CompatibilityCapabilityTable channel={activeChannel} {...props} />
+    ),
+    SdkApiChannelNotice: (props: ComponentProps<typeof SdkApiChannelNotice>) => (
+      <SdkApiChannelNotice channel={activeChannel} {...props} />
+    ),
     a: (props) => {
       const href = linkContext
         ? resolveDocsLinkHref({

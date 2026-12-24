@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { checkChannelContentGuards } from "../scripts/docs-guards.mjs";
 import {
   compareReleaseVersions,
   cubismRangeFrom,
@@ -119,6 +121,69 @@ test("deriveChannelManifest does not ban a Beta series that is not ahead of Stab
   const { manifest } = deriveChannelManifest(manifestFixture(), releases);
 
   assert.deepEqual(manifest.channels.stable.disallowedVersionPrefixes, ["0.70.17"]);
+  assert.deepEqual(manifest.channels.beta.disallowedVersionPrefixes, []);
+});
+
+test("deriveChannelManifest records superseded Beta prefixes without banning active Beta series", () => {
+  const previous = manifestFixture();
+  const { manifest: advanced } = deriveChannelManifest(previous, {
+    stable: releaseFixture("0.70.16", ["5.1.02", "5.3.05"]),
+    beta: releaseFixture("0.70.18-beta.1", ["5.1.02", "5.3.05"]),
+  });
+
+  assert.deepEqual(advanced.channels.beta.disallowedVersionPrefixes, ["0.70.17"]);
+
+  const { manifest: idempotent } = deriveChannelManifest(advanced, {
+    stable: releaseFixture("0.70.16", ["5.1.02", "5.3.05"]),
+    beta: releaseFixture("0.70.18-beta.2", ["5.1.02", "5.3.05"]),
+  });
+  assert.deepEqual(idempotent.channels.beta.disallowedVersionPrefixes, ["0.70.17"]);
+});
+
+test("checkChannelContentGuards enforces Beta disallowedVersionPrefixes while exempting bracketed ranges", () => {
+  const tempRoot = mkdtempSync(path.join(tmpdir(), "turboism-channel-guard-"));
+  try {
+    mkdirSync(path.join(tempRoot, "content", "docs", "stable"), { recursive: true });
+    mkdirSync(path.join(tempRoot, "content", "docs", "beta"), { recursive: true });
+    writeFileSync(
+      path.join(tempRoot, "content", "docs", "beta", "guide.mdx"),
+      "---\ntitle: Guide\n---\n\nInstall 0.70.17-beta.3 or 0.70.17 to test.\n",
+      "utf8",
+    );
+    writeFileSync(
+      path.join(tempRoot, "content", "docs", "beta", "range-ok.mdx"),
+      '---\ntitle: Range\n---\n\nLegacy plugins declared `"turboismApi": "[0.70.16,0.70.17)"` and current Beta is 0.70.18-beta.1.\n',
+      "utf8",
+    );
+
+    const manifest = {
+      retiredVersions: ["0.70.15"],
+      channels: {
+        stable: {
+          id: "stable",
+          version: "0.70.16",
+          contentDir: "content/docs/stable",
+          disallowedVersionPrefixes: ["0.70.17", "0.70.18"],
+          disallowedTerms: ["python"],
+        },
+        beta: {
+          id: "beta",
+          version: "0.70.18-beta.1",
+          contentDir: "content/docs/beta",
+          disallowedVersionPrefixes: ["0.70.17"],
+          disallowedTerms: [],
+        },
+      },
+    };
+
+    const issues = checkChannelContentGuards(tempRoot, manifest);
+    assert.equal(issues.length, 2);
+    assert.ok(issues.every((msg) => msg.includes("guide.mdx") && !msg.includes("range-ok.mdx")));
+    assert.ok(issues.some((msg) => msg.includes("0.70.17-beta.3")));
+    assert.ok(issues.some((msg) => msg.includes("0.70.17")));
+  } finally {
+    rmSync(tempRoot, { recursive: true, force: true });
+  }
 });
 
 test("fetchChannelReleases rejects non-ready or malformed channel metadata", async () => {
@@ -159,6 +224,7 @@ test("generated sync JSON files keep canonical JSON.stringify formatting", () =>
   const files = [
     "docs-channels.json",
     "lib/compatibility/data.json",
+    "lib/compatibility/beta-data.json",
     "lib/installer-contract/data.json",
     "sdk-metadata.json",
   ];

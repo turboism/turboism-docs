@@ -38,12 +38,13 @@ jobs:
       - name: Test SDK publication identity and approval gates
         run: node --test tests/sdk-publication.test.mjs tests/sdk-sync-guards.test.mjs
 
-      - name: Resolve approved Java Stable and Python SDK targets
+      - name: Resolve approved Java Stable, Java Beta, and Python SDK targets
         id: targets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/publish-sdk-api.mjs resolve
+          node scripts/publish-sdk-api.mjs resolve-beta
           node scripts/publish-sdk-api.mjs resolve-python
 
       - name: Check out immutable Java Stable SDK source
@@ -52,6 +53,15 @@ jobs:
           repository: turboism/Turboism
           ref: ${{ steps.targets.outputs.source_sha }}
           path: .sdk-source
+          persist-credentials: false
+
+      - name: Check out immutable Java Beta SDK source
+        if: steps.targets.outputs.beta_enabled == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: turboism/Turboism
+          ref: ${{ steps.targets.outputs.beta_source_sha }}
+          path: .beta-sdk-source
           persist-credentials: false
 
       - name: Set up Java toolchain
@@ -72,19 +82,40 @@ jobs:
           path: .python-sdk-source
           persist-credentials: false
 
-      - name: Sync Java SDK Javadoc and sdk-metadata.json
+      - name: Sync Java Stable SDK Javadoc and sdk-metadata.json
         env:
           TURBOISM_WORKTREE_ID: docs-sdk-api
         run: node scripts/publish-sdk-api.mjs sync .sdk-source
+
+      - name: Sync Java Beta SDK Javadoc and sdk-beta-metadata.json
+        if: steps.targets.outputs.beta_enabled == 'true'
+        env:
+          TURBOISM_WORKTREE_ID: docs-beta-sdk-api
+        run: node scripts/publish-sdk-api.mjs sync-beta .beta-sdk-source
 
       - name: Sync Python SDK HTML docs
         env:
           TURBOISM_WORKTREE_ID: docs-python-sdk-api
         run: node scripts/publish-sdk-api.mjs sync-python .python-sdk-source
 
+      - name: Sync Stable compatibility data
+        env:
+          JAVA_VERSION: ${{ steps.targets.outputs.version }}
+        run: node scripts/sync-compatibility.mjs --source=.sdk-source --release-version="$JAVA_VERSION"
+
+      - name: Sync Beta compatibility data
+        if: steps.targets.outputs.beta_enabled == 'true'
+        env:
+          JAVA_VERSION: ${{ steps.targets.outputs.version }}
+          BETA_VERSION: ${{ steps.targets.outputs.beta_version }}
+        run: node scripts/sync-compatibility.mjs --channel=beta --source=.beta-sdk-source --release-version="$BETA_VERSION" --stable-version="$JAVA_VERSION"
+
+      - name: Sync installer contract data
+        run: node scripts/sync-installer-contract.mjs --source=.sdk-source
+
       - name: Clean temporary source checkouts
         if: always()
-        run: rm -rf .sdk-source .python-sdk-source
+        run: rm -rf .sdk-source .beta-sdk-source .python-sdk-source
 
       - name: Install dependencies and verify release checks
         run: |
@@ -95,23 +126,45 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           JAVA_VERSION: ${{ steps.targets.outputs.version }}
+          BETA_ENABLED: ${{ steps.targets.outputs.beta_enabled }}
+          BETA_VERSION: ${{ steps.targets.outputs.beta_version }}
           PYTHON_TAG: ${{ steps.targets.outputs.python_tag }}
         run: |
           set -euo pipefail
-          if [ -z "$(git status --porcelain public/api/sdk public/api/python-sdk sdk-metadata.json)" ]; then
+          paths=(
+            public/api/sdk
+            public/api/python-sdk
+            sdk-metadata.json
+            lib/compatibility/data.json
+            lib/compatibility/beta-data.json
+            lib/installer-contract/data.json
+          )
+          if [ -e public/api/sdk-beta ] || git ls-files --error-unmatch public/api/sdk-beta >/dev/null 2>&1; then
+            paths+=(public/api/sdk-beta)
+          fi
+          if [ -e sdk-beta-metadata.json ] || git ls-files --error-unmatch sdk-beta-metadata.json >/dev/null 2>&1; then
+            paths+=(sdk-beta-metadata.json)
+          fi
+
+          if [ -z "$(git status --porcelain -- "${paths[@]}")" ]; then
             echo "SDK documentation artifacts are already up to date."
             exit 0
           fi
 
           branch="automation/sync-sdk-docs-${JAVA_VERSION}"
-          pr_title="docs(sdk): sync Java ${JAVA_VERSION} and Python ${PYTHON_TAG} API reference"
-          pr_body="Automated sync of Java SDK Javadoc (\`v${JAVA_VERSION}\`), Python SDK HTML reference (\`${PYTHON_TAG}\`), and \`sdk-metadata.json\`. Passed \`npm run release:check\`."
+          if [ "$BETA_ENABLED" = "true" ] && [ -n "$BETA_VERSION" ]; then
+            pr_title="docs(sdk): sync Java ${JAVA_VERSION}, Beta ${BETA_VERSION}, and Python ${PYTHON_TAG} API reference"
+            pr_body="Automated sync of Java Stable SDK Javadoc (\`v${JAVA_VERSION}\`), Java Beta SDK Javadoc (\`v${BETA_VERSION}\`, \`noindex\`), Python SDK HTML reference (\`${PYTHON_TAG}\`), compatibility data, installer contract, and SDK metadata. Passed \`npm run release:check\`."
+          else
+            pr_title="docs(sdk): sync Java ${JAVA_VERSION} and Python ${PYTHON_TAG} API reference"
+            pr_body="Automated sync of Java SDK Javadoc (\`v${JAVA_VERSION}\`), Python SDK HTML reference (\`${PYTHON_TAG}\`), compatibility data, installer contract, and \`sdk-metadata.json\`. Passed \`npm run release:check\`."
+          fi
           remote_sha="$(git ls-remote --heads origin "refs/heads/${branch}" | awk 'NR == 1 { print $1 }')"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
-          git add public/api/sdk public/api/python-sdk sdk-metadata.json
+          git add -- "${paths[@]}"
           git commit -m "$pr_title"
           git push --force-with-lease="refs/heads/${branch}:${remote_sha}" origin "$branch"
 

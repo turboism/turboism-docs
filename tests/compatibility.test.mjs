@@ -461,8 +461,37 @@ test("renderCoverageCell hides raw status glyphs and provides sr-only text alter
   }
 });
 
+test("resolveReleaseVersion supports Beta prerelease versions when channel is beta", () => {
+  assert.equal(
+    resolveReleaseVersion({ channel: "beta", releaseVersion: "0.70.18-beta.1" }),
+    "0.70.18-beta.1",
+  );
+  assert.throws(
+    () => resolveReleaseVersion({ channel: "beta", releaseVersion: "not-a-version" }),
+    /Invalid Beta release version/,
+  );
+});
+
+test("beta compatibility data covers Beta prerelease alongside current Stable and 0.44.0", () => {
+  const betaData = JSON.parse(readFileSync("lib/compatibility/beta-data.json", "utf8"));
+  assert.equal(betaData.format, "turboism-docs.compatibility/v1");
+  assert.ok(Array.isArray(betaData.releases) && betaData.releases.length >= 3);
+  assert.equal(betaData.releases[0].channel, "beta");
+  assert.match(betaData.releases[0].version, /^\d+\.\d+\.\d+-beta\.\d+$/);
+  assert.equal(betaData.releases[1].channel, "stable");
+  assert.match(betaData.releases[1].version, STABLE_SEMVER_RE);
+  assert.ok(betaData.releases.some((r) => r.version === "0.44.0" && r.channel === "stable"));
+  assert.equal(
+    betaData.plugins.filter((p) => p.bundled).length,
+    40,
+    "expected 40 bundled first-party plugins in beta compatibility data",
+  );
+  assert.match(tablesSource, /getCompatibilityData\(channel\)/);
+  assert.match(tablesSource, /getReleaseChannelName/);
+});
+
 test("CompatibilityPluginTable uses human-readable names, filters bundled plugins, and omits internal CI jargon", () => {
-  assert.match(tablesSource, /data\.plugins\.filter\(\(plugin\) => plugin\.bundled\)/);
+  assert.match(tablesSource, /activeData\.plugins\.filter\(\(plugin\) => plugin\.bundled\)/);
   assert.match(tablesSource, /\{plugin\.name\}/);
   assert.doesNotMatch(tablesSource, /<code>\{plugin\.directory\}<\/code>/);
 

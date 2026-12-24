@@ -12,6 +12,8 @@ The Turboism SDK is the only public dependency for plugins. Turboism publishes o
 
 For the generated type and method index, open the [SDK HTML API reference](https://turboism.dev/sdk/index.html).
 
+<SdkApiChannelNotice locale="en" />
+
 ## SDK API range and incubating APIs
 
 Plugins declare `"turboismApi": "[0.67.0,)"`. The lower bound is the minimum framework base version the plugin needs; beta, nightly, and SNAPSHOT suffixes are ignored when Runtime computes its API version. Unbounded `[min,)` is recommended; bounded `[min,max)` remains valid when a plugin must reject a known-incompatible API line. Legacy `[0.1.0,0.2.0)` plugins are rejected. Raise the lower bound deliberately when you use SDK members added later: compiling against a newer SDK does not make its additions work on an older Runtime. For example, the official `atlas-folder-layout`, `atlas-bitmask-nesting`, and `atlas-dalsoo-polygon` plugins declare `[0.67.4,)`, `psd-clip-mask-import` declares `[0.70.10,)`, `paste-in-place` declares `[0.70.16,)`, and `external-psd-edit` and `atlas-maxrects-bssf` declare `[0.67.2,)`. Python plugins use the same range grammar in their `plugin.json`; the Python runtime requires a floor of at least `0.70.17`.
