@@ -16,7 +16,7 @@ Turboism publishes product releases in three channels and mirrors every package 
 - Switch between `stable` and `beta` inside Cubism under **Settings → Startup → Update channel**. Turboism queries the selected channel feed (`https://api.turboism.dev/v1/releases/<channel>.json`). Switching channels is blocked while a framework update is `DOWNLOADING` or `APPLY_PENDING` — finish or cancel the active update before changing channels.
 - A channel can legitimately report `status: not_published`; that is an empty channel, not an error.
 - Nightly builds are development builds: back up projects before use.
-- Since **0.67.0** Stable, each release provides exactly two product downloads: `TurboismInstaller-<version>.exe` and `turboism-<version>.zip`, with matching `.sha256` checksums. Both include every bundled first-party plugin (releases prior to 0.70.17 Beta offered GraalJS as an optional on-demand download under **Turboism Settings > Performance**, now replaced by the out-of-process Python SDK runtime). Developer assets (`turboism-sdk-<version>.jar` and `turboism-event-processor-<version>.jar`) are published alongside them.
+- Since **0.67.0** Stable, each release provides exactly two product downloads: `TurboismInstaller-<version>.exe` and `turboism-<version>.zip`, with matching `.sha256` checksums. Both include every bundled first-party plugin (releases prior to 0.70.17 Beta offered GraalJS as an optional on-demand download under **Turboism Settings > Performance**, now replaced by the out-of-process Python SDK runtime). Developer assets (`turboism-sdk-<version>.jar`, `turboism-event-processor-<version>.jar`, and the Python SDK wheel `turboism_sdk-<pep440>-py3-none-any.whl`) are published alongside them.
 - The current Stable release is **0.70.16**. The 0.67.0 Beta releases (0.67.0-beta.3 to 0.67.0-beta.7) temporarily used a four-download Full/Thin layout, which is retired. Releases 0.44.0 and earlier used legacy assets (`TurboismInstaller-<version>.exe`, the Java installer `TurboismInstaller-<version>.jar`, and `turboism-<version>-full.zip` / `turboism-<version>-lite.zip`). The Java installer is no longer published.
 
 ## Machine-readable feeds
@@ -72,7 +72,7 @@ Since 0.67.0, first-party plugins auto-update in the background:
 - Plugins marked **hot-reload** apply immediately to the running session without restarting Cubism.
 - Other plugin updates apply the next time Cubism restarts.
 - Users can disable automatic first-party plugin updates anytime in framework settings (**Automatically update official plugins**, `settings.plugins.automatic-updates`).
-- An update is installed only if its declared Turboism API range includes the running framework. Several official plugins require API `0.67.2` or `0.70.16` (see [First-Party Plugins](./first-party-plugins)); update the framework to receive them.
+- An update is installed only if its declared Turboism API range includes the running framework. Several official plugins require newer API floors such as `0.67.2`, `0.70.17`, or `0.70.18` (see [First-Party Plugins](./first-party-plugins)); update the framework to receive them.
 - You can also manually browse, install, or update plugins via **Turboism → Plugin Market…** or [turboism.dev/plugins](https://turboism.dev/plugins).
 
 ### Custom and third-party plugins

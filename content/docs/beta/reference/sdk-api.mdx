@@ -292,20 +292,29 @@ Through Stable `0.70.16` (70 public packages, 1,183 searchable public types), th
 - **Toolkit-neutral UI host capabilities (`UiHostCapabilityService`)**: `openProgressDialog(ProgressDialogRequest)` and `openCardWindow(CardWindowRequest)` (both requiring `turboism.ui.dialog.contribute`), plus `themeTokens()` and `themeTokens(UiHostColorMode)` for semantic host color tokens.
 - **`ActiveReadProjections`**: `dev.turboism.sdk.cubism.ActiveReadProjections` is included in the reviewed SDK surface as shared projection helpers for `CubismFacade` and `CubismReadCapabilityService`.
 
+## SDK additions in 0.70.18-beta.1
+
+In Beta `0.70.18-beta.1` (including `0.70.17` and `0.70.18` SDK additions), the Java SDK adds:
+
+- **Settings controls** (`dev.turboism.sdk.ui.settings`): `SettingsControl.Password` for masked secret fields and `SettingsControl.Action` for interactive action buttons inside plugin settings pages.
+- **Modeling guides** (`dev.turboism.sdk.cubism.guide`): `ModelingGuideService`, `ModelingGuide`, `GuideId`, `GuideOrientation`, and `PluginService.MODELING_GUIDES` for inspecting and managing native modeling guides.
+- **Runtime animation export & timeline authoring** (`dev.turboism.sdk.cubism.export`, `dev.turboism.sdk.cubism.model`): `RuntimeAnimationExporter`, `RuntimeAnimationExportSettings` (`ExpressionParameter`, `PosePart`, `UserDataEntry`), `RuntimeAnimationAsset`, `RuntimeAnimationAssetKind`, and `AnimationAttribute` Bézier handle setters (`setBezierHandles`, `setInHandle`, `setOutHandle`).
+- **Rotation deformer morph & evaluation, deform paths, physics, and auto-mesh**: `RotationMorphSnapshot`, `RotationEvaluationSnapshot`, and `RotationDeformer` morph/evaluation APIs (`createMorphKeyform`, `createOpacityMorphKeyform`, `morphSnapshot`, `evaluationSnapshot`); `CubismOperation` constants (`CREATE_ROTATION_MORPH_KEYFORM`, `CREATE_ROTATION_OPACITY_MORPH_KEYFORM`, `UPDATE_PHYSICS_SETTINGS`); `DeformPathService.updatePoints` (`UpdatePointsRequest`, `UpdatedCurve`); `AlgorithmParameterDescriptor` structured nested parameters (`ArrayParameter`, `MapParameter`, `ObjectParameter`, `AutoMeshNestedValues`); `ModelTargetVersion` on `CubismModel`; and `ScriptLanguage.PYTHON`.
+
 ## Version and readiness notes
 
 - **21-Version Coverage**: The reviewed Cubism Editor version matrix covers all 21 versions from **5.0.00 to 5.3.05**.
 - **Version constraints**: `@CubismEditor` supports exact `value` lists or inclusive `from`/`to` ranges, plus `exclude`. Empty declarations add no version floor; permission, provider, capability and generation checks still apply. Consult the matrix for each version; coverage is not a promise that every operation works on every host.
-- **Core Capability Families in 0.70.16**:
+- **Core Capability Families in 0.70.18-beta.1**:
   - **Unified Model Object Graph** (`CubismModel`, `Drawables`, `Deformers`, `Parts`, `Parameters`);
   - **Mesh Modeling, Auto-Mesh & Geometry** (`MeshEditService`, `MeshEditParticipation`, `MeshMirrorAxisService`, `AutoMeshAlgorithmRegistry`, `ConstrainedDelaunay`, `MeshRefiner`);
-  - **Deform Paths, Skinning & Temporary Deform** (`DeformPathService`, `SkinningService`, `TemporaryDeformToolRegistry`, `TemporaryDeformSession`);
-  - **Preview, Templates & Project Work Time** (`PreviewFrameService`, `ModelTemplateService`, `ProjectWorkTimeService`);
+  - **Deform Paths, Skinning, Guides & Temporary Deform** (`DeformPathService`, `SkinningService`, `ModelingGuideService`, `TemporaryDeformToolRegistry`, `TemporaryDeformSession`);
+  - **Timeline, Animation Export, Preview, Templates & Project Work Time** (`RuntimeAnimationExporter`, `AnimationAttribute`, `PreviewFrameService`, `ModelTemplateService`, `ProjectWorkTimeService`);
   - **Texture Atlas Layout & Stats** (`TextureAtlasLayoutService`, `TextureAtlasEditorSession`, `TextureAtlasSummary`, `TextureAtlasLayoutPlanner`, `TextureAtlasPageSize`, `TextureAtlasPackingException`, `TextureAtlasOutline`; `TextureAtlasPolygonLayoutPlanner` is `@Incubating`);
   - **PSD & Clipmask Operations** (`PsdClipMaskDocumentSnapshot`, `PsdEditFile`, including `openInApplication`);
-  - **Parameter Batch Transfer & Morph Operations** (`ParameterBindingBatchOperations`, `ParameterBindingTransferPlan`);
+  - **Parameter Batch Transfer & Morph Operations** (`ParameterBindingBatchOperations`, `ParameterBindingTransferPlan`, `RotationMorphSnapshot`, `RotationEvaluationSnapshot`);
   - **3D Model Import Hooks** (`ModelObjectCreateRequest`, etc.);
-  - **Dedicated Plugin Settings & Parts-Tree Contributions** (`SettingsRegistry`, `SettingsContribution`, `SettingsControl` variants `Choice`, `Toggle`, `Text`, `FilePath`, and `Note`; `PartsTreeCustomObjectRegistry`);
+  - **Dedicated Plugin Settings & Parts-Tree Contributions** (`SettingsRegistry`, `SettingsContribution`, `SettingsControl` variants `Choice`, `Toggle`, `Text`, `Password`, `Action`, `FilePath`, and `Note`; `PartsTreeCustomObjectRegistry`);
   - **Progress Window, Card Windows, Theme Tokens & Canvas Hint Notifications** (`UiHostCapabilityService`: `openProgressDialog` and `openCardWindow` requiring `turboism.ui.dialog.contribute`, plus `themeTokens`; `TurboismProgressDialog`, `CanvasHintNotification`, `turboism.ui.canvas.hint`).
 - For exact capability and SDK surface details across all versions, see [Compatibility](../use/compatibility).
 - History DTOs (`HistoryEntry`, `HistoryChange`, `HistoryEditContext`, `HistoryGroup`, `HistoryOrigin`, `HistoryTarget`) are bounded immutable semantic projections. They never grant host write authority.

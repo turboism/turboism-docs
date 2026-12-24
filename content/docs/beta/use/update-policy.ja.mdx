@@ -16,7 +16,7 @@ Turboism は 3 つのチャンネルで製品バージョンを公開し、機�
 - Cubism 内の **設定 → 起動 → 更新チャンネル** で `stable` と `beta` を切り替えられます。Turboism は選択されたチャンネルのフィード（`https://api.turboism.dev/v1/releases/<channel>.json`）を参照します。フレームワーク更新が `DOWNLOADING` または `APPLY_PENDING` の間はチャンネルの切り替えがブロックされます。切り替える前に進行中の更新を完了またはキャンセルしてください。
 - チャンネルが正当に `status: not_published` を返すことがあります。これはエラーではなく空のチャンネルを意味します。
 - nightly ビルドは開発用ビルドです。利用前にプロジェクトをバックアップしてください。
-- **0.67.0** 安定版以降、各リリースが提供する製品ダウンロードは `TurboismInstaller-<version>.exe` と `turboism-<version>.zip` の 2 つだけで、それぞれに対応する `.sha256` チェックサムが付きます。どちらにもすべての同梱ファーストパーティプラグインが含まれます（0.70.17 Beta 以前のリリースでは **Turboism の設定 > パフォーマンス** から GraalJS を任意のオンデマンドダウンロードとして導入できましたが、現在はプロセス外 Python SDK ランタイムに置き換えられました）。開発者向け資産（`turboism-sdk-<version>.jar` と `turboism-event-processor-<version>.jar`）も併せて公開されます。
+- **0.67.0** 安定版以降、各リリースが提供する製品ダウンロードは `TurboismInstaller-<version>.exe` と `turboism-<version>.zip` の 2 つだけで、それぞれに対応する `.sha256` チェックサムが付きます。どちらにもすべての同梱ファーストパーティプラグインが含まれます（0.70.17 Beta 以前のリリースでは **Turboism の設定 > パフォーマンス** から GraalJS を任意のオンデマンドダウンロードとして導入できましたが、現在はプロセス外 Python SDK ランタイムに置き換えられました）。開発者向け資産（`turboism-sdk-<version>.jar`、`turboism-event-processor-<version>.jar`、および Python SDK wheel `turboism_sdk-<pep440>-py3-none-any.whl`）も併せて公開されます。
 - 現在の安定版は **0.70.16** です。0.67.0 のベータ版（0.67.0-beta.3 〜 0.67.0-beta.7）は一時的に 4 つのダウンロードからなる Full/Thin 構成を使用していましたが、この構成は廃止されました。0.44.0 以前のリリースでは従来の資産（`TurboismInstaller-<version>.exe`、Java インストーラー `TurboismInstaller-<version>.jar`、`turboism-<version>-full.zip` / `turboism-<version>-lite.zip`）が使用されていました。Java インストーラーは現在公開されていません。
 
 ## 機械可読フィード
@@ -72,7 +72,7 @@ Turboism には `https://api.turboism.dev/v1/framework/` を使用する検証�
 - **ホットリロード**（hot-reload）対応プラグインは、Cubism を再起動することなく現在のセッションに即座に適用されます。
 - その他のプラグイン更新は次回の Cubism 再起動時に適用されます。
 - ユーザーはフレームワーク設定（**公式プラグインを自動的に更新する**、`settings.plugins.automatic-updates`）で公式プラグインの自動更新をいつでも無効化できます。
-- 更新がインストールされるのは、その更新が宣言する Turboism API 範囲に実行中のフレームワークが含まれる場合のみです。一部の公式プラグインは API `0.67.2` または `0.70.16` を必要とします（[ファーストパーティプラグイン](./first-party-plugins)を参照）。これらを受け取るにはフレームワークを更新してください。
+- 更新がインストールされるのは、その更新が宣言する Turboism API 範囲に実行中のフレームワークが含まれる場合のみです。一部の公式プラグインは `0.67.2`、`0.70.17`、または `0.70.18` などのより新しい API 下限を必要とします（[ファーストパーティプラグイン](./first-party-plugins)を参照）。これらを受け取るにはフレームワークを更新してください。
 - **Turboism → プラグインマーケット…** または [turboism.dev/plugins](https://turboism.dev/plugins) から手動で更新・確認することも可能です。
 
 ### カスタムおよびサードパーティプラグイン

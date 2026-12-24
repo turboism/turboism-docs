@@ -20,7 +20,7 @@ Turboism 按以下顺序解析 CPython 3.10+ 解释器（`PythonHostConfiguratio
 
 ## Python SDK 包
 
-生成的 `turboism` 包提供基于 Java SDK 的 Pythonic snake_case 包装、完整的 `.pyi` 类型提示、逐调用权限校验、延迟提交事务和共享内存数值视图。运行时已为插件与脚本工作进程内嵌该包。你可以在[托管的 Python SDK API 参考](/docs/python-sdk/index.html)中浏览生成的模块、类与签名。
+生成的 `turboism` 包提供基于 Java SDK 的 Pythonic snake_case 包装，保留 Java 类与接口继承层级并生成 `static final` 常量，同时提供完整的 `.pyi` 类型提示、逐调用权限校验、支持穿透读取的延迟提交事务、`SdkFuture` 异步结果以及共享内存数值视图。运行时已为插件与脚本工作进程内嵌该包。你可以在[托管的 Python SDK API 参考](/docs/python-sdk/index.html)中浏览生成的模块、类与签名。
 
 每个非 nightly 的 Turboism 发行版都会将独立的纯 Python wheel（`turboism_sdk-<pep440_version>-py3-none-any.whl`）发布到 PyPI（`pip install turboism-sdk`）和 GitHub Releases（附带 `.sha256` 校验文件），无需克隆 Turboism 源码仓库即可配置 IDE 代码补全。可以从独立起步模板仓库 [`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template) 开始：
 
@@ -102,6 +102,8 @@ pip install turboism-sdk
 - `disable()` — 在销毁前关闭注册并停止活动工作。
 - `shutdown()` — 释放插件自有资源；销毁后不要再使用 `ctx`。
 
+Python 插件入口点还可以实现 `CubismPlugin` 操作生命周期钩子（`before*`、`on*` 和 `after*` 回调），并执行与 Java 插件相同的观察与拦截权限校验。
+
 ```python title="main.py"
 from turboism.action import ActionRegistry
 from turboism.cubism.id import ParameterId
@@ -154,7 +156,7 @@ Turboism 在安装或加载 Python 插件时绝不调用 `pip` 或访问网络�
 .venv/bin/python scripts/build.py
 ```
 
-运行时，声明了 `python.vendorDir` 的插件会自动在**独立的配套 CPython worker 进程**中启动，其 `PYTHONPATH` 设置为 `<runtime-sdk><sep><plugin-vendorDir>`，从而使两个插件可以携带冲突版本的同名依赖而不互相干扰。无依赖插件（未声明 `python.vendorDir`）继续共享默认配套 worker 以降低启动开销。共享 worker 与独立 worker 均复用经过认证的 `TURBOISM_PYTHON_AUTH_TOKEN` IPC 握手，且内嵌 `turboism` SDK 始终在 `sys.path` 中优先。
+运行时，**每个全生命周期 Python 插件**都会在各自**独立的配套 CPython worker 进程**中启动（`PythonHostManager.initPlugin`），并绑定到该插件的可释放生命周期作用域。当插件声明了 `python.vendorDir` 时，其独立 worker 启动时会将 `PYTHONPATH` 设置为 `<runtime-sdk><sep><plugin-vendorDir>`，从而使两个插件可以携带冲突版本的同名依赖而不互相干扰。每个独立 worker 均使用经过认证的 `TURBOISM_PYTHON_AUTH_TOKEN` IPC 握手，且内嵌 `turboism` SDK 始终在 `sys.path` 中优先。
 
 工作进程运行在分层操作系统沙箱约束（`PythonWorkerSandbox`）与进程内 PEP 578 审计钩子之下：macOS 使用 `sandbox-exec`（Seatbelt），Linux 使用 `bwrap` 或结合 `PR_SET_NO_NEW_PRIVS` 的 Landlock，Windows 使用工作区 ACL 与 Windows Job Object。
 
@@ -201,7 +203,7 @@ Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
 
 手动回退时，请关闭 Cubism，将完整插件文件夹复制到 `<turboism.home>/plugins/<plugin-dir>/`。如果 `disabledPlugins` 中存在该插件 ID，请将其移除，然后重新启动 Cubism。不要在 `plugins/` 中放置符号链接。
 
-如需通过插件目录分发 Python 插件，请按照[发布插件](./publish)中的直接上传包或 GitHub Release 导入模式提交 ZIP。目录会将该发布记录为运行时 `python`，并添加 `python` 标签。
+如需通过插件目录分发 Python 插件，请按照[发布插件](./publish)中的直接上传包或 GitHub Release 导入模式提交 ZIP。目录会将该发布记录为运行时 `python`，并添加 `python` 标签。用户可以直接在 Cubism 内置的 **插件市场…** 中安装和更新已发布的 Python `.zip` 插件，享受原子化 ZIP 暂存与自动更新对等能力（当插件声明 `hotReload: true` 且协调器处于活动状态时立即生效，否则在下次重启后生效）。
 
 ## 显式调用的 Python 脚本
 
@@ -265,11 +267,12 @@ if parameter is not None:
 
 ## 运行时 IPC 与辅助 API
 
-工作进程通过全双工 MessagePack 二进制 IPC（POSIX 为 `AF_UNIX` 套接字，Windows 为经过认证的 loopback TCP）与宿主 JVM 通信，并使用加密握手和按所有者隔离的对象句柄。共享内存数值缓冲区包装提供 `as_numpy()`、`to_list()` 和 `to_bytes()` 以减少复制开销。
+工作进程通过全双工 MessagePack 二进制 IPC（POSIX 为 `AF_UNIX` 套接字，Windows 为经过认证的 loopback TCP）与宿主 JVM 通信，并使用加密握手、按所有者隔离的对象句柄以及完整的重载与类型化映射对等支持。共享内存数值缓冲区包装提供 `as_numpy()`、`to_list()` 和 `to_bytes()` 以减少复制开销。
 
 `turboism._runtime` 模块提供：
 
-- `authoring_transaction(label)` — 延迟提交原子编辑批次的上下文管理器；嵌套块会被拒绝。
+- `authoring_transaction(label)` — 支持穿透读取与延迟提交的原子编辑批次上下文管理器（允许在排队写入的同时执行读取）；嵌套块会被拒绝。
+- `SdkFuture` — 异步 SDK 方法返回的 Future 包装，支持 `done()`、`cancelled()`、`result(timeout)`、`exception(timeout)`、`cancel()`、`add_done_callback(...)` 以及 `await`。
 - `@subscribe_event(event_type)` 与 `register_event_subscribers(ctx, target)` — 将 Python 回调订阅到类型化 SDK 事件；销毁时关闭返回的注册项。
 - `active_context()` — 返回绑定到当前插件或脚本执行线程的 `PluginContext`。
 - `script_args()` — 返回通过 `ScriptRunRequest` 传入的不可变参数字典。

@@ -1,0 +1,111 @@
+---
+title: 第一方插件
+description: 每个安装器和 ZIP 安装包中都包含的已审查插件捆绑包。
+---
+
+每个 Turboism 安装包（`TurboismInstaller-<version>.exe` 和 `turboism-<version>.zip`）都随附一个已审查的第一方插件捆绑包。它们使用与第三方插件相同的公共 SDK 边界。也可以通过 Cubism 内的插件市场（**Turboism** 菜单 → **插件市场…**）或 [turboism.dev/plugins](https://turboism.dev/plugins) 安装或重新安装插件。
+
+单个功能的可用性仍取决于 Cubism Editor 版本以及该版本公开的能力 Provider。随包提供某个插件并不代表每个功能在每个受支持的版本上都可用；各插件的支持版本范围与版本差异请参阅[兼容性](/docs/use/compatibility)。
+
+## 建模
+
+| 插件                            | 功能                                                                                                                                           |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3D Model Import                 | 从 GLB、glTF、OBJ 或 ZIP 文件导入 3D 网格、材质和几何数据至 Cubism。                                                                           |
+| ArtMesh Mirror                  | 在普通建模模式下提供可自由移动和旋转对称轴的独立 ArtMesh 镜像编辑。                                                                            |
+| Batch Rename Deformers          | 根据子物体名称与绑定参数，预览并批量重命名弯曲和旋转变形器。                                                                                   |
+| Bitmask Nesting                 | 使用保守位掩码的凹形纹理集嵌套排布；在不提供多边形服务的版本上使用矩形排布。                                                                   |
+| Bounding Box Warp Mirror        | 包围盒操作期间对齐与镜像 Warp 变形器。                                                                                                         |
+| DalSoo Polygon Layout Algorithm | 针对复杂与不规则多边形的紧凑纹理集排版算法。                                                                                                   |
+| Folder Atlas Layout             | 按部件文件夹层级一键排布纹理集，使用已注册的排布算法（包括 Bitmask 与 Dalsoo 多边形排布）并支持跨文件夹复用页面；新导入 PSD 时自动创建纹理集。 |
+| Frame Animation Import          | 从精灵图或图像列表导入序列帧动画，并通过关键帧可见性绑定到参数。                                                                               |
+| Geometric Mesh Layout           | 在网格编辑模式下围绕画布锚点生成圆形或正多边形顶点和边。                                                                                       |
+| MaxRects-BSSF Layout Algorithm  | 注册带并行搜索的 MaxRects-BSSF 纹理集排布算法。                                                                                                |
+| Mesh Edit Mirror Axis Enhance   | 为网格编辑添加对称轴旋转和与宿主完全一致的对称工具。                                                                                           |
+| Mirror Relation                 | 仿照原生胶水体验，为 ArtMesh、弯曲变形器与旋转变形器提供双向实时镜像关系、拓扑校验、参数映射配置及部件树自定义节点。                           |
+| Parameter Batch Transfer        | 批量将一个 ArtMesh 或 Deformer 的参数绑定转移至其他参数，支持可选的反转。                                                                      |
+| Parameter Sync                  | 通过归一化范围映射，实时同步已勾选参数的参数值。                                                                                               |
+| Physics Settings Enhancer       | 为物理设置添加全选组、重新打开时保留选中状态以及预览 GIF 录制。                                                                                |
+| Selection Brush                 | 网格编辑与建模视图中的笔刷式顶点/对象选区工具。                                                                                                |
+| Turbo Mesh                      | 自定义 ArtMesh 布点：曲率自适应边界重采样、区域自治细分与约束 Delaunay 三角化，以单次可撤销编辑写回。                                          |
+| Warp Deformer Alt Symmetry      | 按住 Alt 键拖动时提供 Warp 变形器的对称控制点联动。                                                                                            |
+| Warp Row/Column Deform          | 添加自定义临时变形工具，通过外侧边缘手柄或直接点击网格整行或整列移动弯曲变形器控制点。                                                         |
+
+## 工作流
+
+| 插件                    | 功能                                                                                                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Command Palette         | 类似 IDE 的全局命令面板（快捷键 Ctrl+K），支持即时搜索与触发 Cubism 及 Turboism 命令。                                                                                      |
+| Cubism Tab Filter       | 为 Parameter、Deformer、Scene 和 Log 面板选项卡添加关键字过滤框。                                                                                                           |
+| External PSD Edit       | 联动外部图像编辑器（Photoshop 等）进行原生 PSD 导出、编辑与重新载入。                                                                                                       |
+| PSD Clip Mask Import    | 将有序的 PSD 剪贴关系导入为 ArtMesh 剪贴蒙版分配，具备明确的覆盖策略。                                                                                                      |
+| History Panel           | 将当前活动文档的内部 Undo 历史投射到 Photoshop 风格的面板中，支持基于快照的撤销/重做导航。                                                                                  |
+| Main View IME Lock      | 在操作 Cubism 主视图时自动暂停输入法组合，避免单字母快捷键误触，同时在文本输入框及其他窗口保持输入法可用。                                                                  |
+| Paste in Place          | 原位复制选中的部件、变形器与 ArtMesh，使每个副本（含嵌套子树）保留在原父节点下和原有面板位置。                                                                              |
+| Project Work Time       | 在 Cubism 底部状态栏显示本次会话用时与当前工程的累计工作时间。                                                                                                              |
+| Recent Preview          | 在“最近使用的文件”悬停弹出窗口中为近期项目文件生成有界预览缩略图。                                                                                                          |
+| Recent Project Board    | 在空白 Cubism 视口中显示最近工程缩略图，双击即可打开工程。                                                                                                                  |
+| Sidebar Panels          | 为原生 Cubism 面板和自定义 Turboism 标签页提供 Photoshop 风格的竖向工具条浮窗切换，共用一个实时同步内容的复用浮窗。                                                         |
+| WebDAV Auto-Backup Sync | 使用 JDK HTTP client 将 Cubism 自动备份产物上传到 WebDAV endpoint。插件 ID：`dev.turboism.plugin.webdav`。                                                                  |
+| Protected Export        | 可选的受保护运行时模型导出：在任务专有副本上工作，展平变形器，混淆 ArtMesh 标识，验证完整的暂存输出，并以原子方式发布。仅在已审核的 Cubism 版本和符合条件的模型上允许使用。 |
+
+## 分析与性能
+
+| 插件                     | 功能                                                                    |
+| ------------------------ | ----------------------------------------------------------------------- |
+| Clip Mask Viewer         | 只读剪贴蒙版重复检查器与可视化工具，提供图/表检查器以及编辑器选择高亮。 |
+| Texture Atlas Statistics | 在原生纹理集编辑器窗口中显示模型图像的总数和当前纹理图像数。            |
+| Performance Statistics   | 实时 CPU、FPS 和 JVM 内存图表，提供嵌入式面板与独立窗口两种形式。       |
+
+## 外观
+
+| 插件                   | 功能                                                                               |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| UI Theme               | 兼容旧版的主题包、内置主题、主题管理器工作流，以及针对精确版本的 Cubism 外观应用。 |
+| Palette Label Style    | 为 Deformer、Part 和 Parameter 面板条目提供标签文本与背景颜色。                    |
+| Scene Palette Enhancer | 排序并手动重新排列 Cubism 场景面板中的条目。                                       |
+
+## 集成与系统
+
+| 插件                | 功能                                                                                                                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ACP Agent Client    | 接入 Agent Client Protocol，为 AI 辅助建模与自然语言指令执行提供上下文和桥接。                                                                           |
+| Turboism MCP Server | 提供类型化 Cubism 检查、编辑、历史和 Editor 命令工作流的 loopback Model Context Protocol server。需要 bearer 认证；请参阅 [MCP](../build-a-plugin/mcp)。 |
+
+## 最低 Turboism API
+
+每个插件都使用开放区间 `[min,)` 声明其所需的 Turboism API 下限。在 Turboism `0.70.18-beta.1` 中，全部 40 个随包插件声明的 `turboismApi` 下限如下：
+
+| Turboism API 范围 | 插件                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[0.70.18,)`      | Turboism MCP Server（`mcp`）                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `[0.70.17,)`      | ACP Agent Client（`acp`）、Turbo Mesh（`turbo-mesh`）                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `[0.70.16,)`      | Paste in Place（`paste-in-place`）                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `[0.70.14,)`      | Frame Animation Import（`frame-animation-import`）                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `[0.70.11,)`      | Sidebar Panels（`palette-flyout`）                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `[0.70.10,)`      | PSD Clip Mask Import（`psd-clip-mask-import`）、UI Theme（`ui-theme`）                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `[0.70.7,)`       | Mirror Relation（`mirror-relation`）、Recent Project Board（`recent-project-board`）                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `[0.70.4,)`       | History Panel（`history-panel`）、Recent Preview（`recent-preview`）、Texture Atlas Statistics（`texture-atlas-stats`）、Warp Row/Column Deform（`warp-row-column-deform`）、WebDAV Auto-Backup Sync（`webdav-backup`）                                                                                                                                                                                                                                                                             |
+| `[0.70.0,)`       | 3D Model Import（`model-import-3d`）、ArtMesh Mirror（`artmesh-mirror`）、Batch Rename Deformers（`deformer-batch-rename`）、Bounding Box Warp Mirror（`boundingbox-warp-mirror`）、Geometric Mesh Layout（`geometric-mesh-layout`）、Mesh Edit Mirror Axis Enhance（`mesh-edit-mirror-axis-enhance`）、Physics Settings Enhancer（`physics-editor`）、Project Work Time（`project-work-time`）、Protected Export（`protected-export`）、Warp Deformer Alt Symmetry（`warp-deformer-alt-symmetry`） |
+| `[0.68.1,)`       | Clip Mask Viewer（`clipmask-viewer`）、Command Palette（`command-palette`）、Main View IME Lock（`main-view-ime-lock`）、Performance Statistics（`perf-stats`）                                                                                                                                                                                                                                                                                                                                     |
+| `[0.68.0,)`       | Parameter Batch Transfer（`parameter-batch-transfer`）                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `[0.67.4,)`       | Bitmask Nesting（`atlas-bitmask-nesting`）、DalSoo Polygon Layout Algorithm（`atlas-dalsoo-polygon`）、Folder Atlas Layout（`atlas-folder-layout`）                                                                                                                                                                                                                                                                                                                                                 |
+| `[0.67.2,)`       | External PSD Edit（`external-psd-edit`）、MaxRects-BSSF Layout Algorithm（`atlas-maxrects-bssf`）                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `[0.67.0,)`       | Cubism Tab Filter（`cubism-tab-filter`）、Palette Label Style（`palette-label-style`）、Parameter Sync（`parameter-sync`）、Scene Palette Enhancer（`scene-palette-enhancer`）、Selection Brush（`selection-brush`）                                                                                                                                                                                                                                                                                |
+
+**Turboism → 管理插件…** 中的插件详情会显示每个插件的 API 范围及其声明的 Cubism Editor 版本。
+
+## 内置框架 shell
+
+内置的 Turboism 菜单、设置、日志、关于、插件管理和更新提示不是插件。它们由 Runtime 自有的框架 shell（`dev.turboism.shell`）以保留的 `turboism.core` 身份提供；插件管理将其列为内置、不可移除的行，无法禁用或卸载。在 Cubism Editor 中，顶部菜单更名为 **Turboism**（原为“插件”/Plugins 菜单），包含以下菜单项：**插件市场…**、**管理插件…**、**插件设置…**（专用双栏窗口）、**检查更新**、**Turboism 设置…**、**快捷键…**、**日志…**、各插件操作以及**关于**。
+
+## 如何管理它们
+
+- 不存在 Full/Thin 模式选择页；Windows `.exe` 安装器提供**选择第一方插件**页面（未勾选的插件 ID 会经由 `disabled-plugins.txt` 写入 `config.json` 的 `disabledPlugins`），而便携 ZIP 则无需选择向导即包含全部随包第一方插件。
+- 如需添加更多插件或重新安装已移除的插件，请打开 **Turboism → 插件市场…** 或访问 [turboism.dev/plugins](https://turboism.dev/plugins)。
+- 从 **Turboism → 管理插件…** 中启用或停用已安装的插件；更改会在 Cubism 重启后生效。
+- 通过 **Turboism → 插件设置…** 专用的双栏窗口集中配置各插件选项。
+- 第一方插件在通过签名验证后会在后台自动更新。标记为热更新（hot-reload）的插件立即生效；其他插件在重启 Cubism 后生效。用户可在设置中关闭官方插件自动更新。
+- 重新运行较新的安装器会安装或更新全部随包第一方插件，同时保持现有已停用的插件为停用状态。
+- [插件管理](./plugin-management)涵盖安装、替换、启用/禁用、卸载，以及每个插件保留的数据。
+- [更新策略](./update-policy)涵盖框架与插件更新如何到达现有安装。

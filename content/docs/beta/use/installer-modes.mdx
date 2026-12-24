@@ -10,7 +10,7 @@ Since **0.67.0** Stable, every Turboism release provides exactly two product dow
 
 Both packages contain the same payload: the runtime framework, the configurator (`configure_turboism.ps1`), every bundled [first-party plugin](./first-party-plugins), and out-of-process Python SDK runtime support (replacing GraalJS starting in 0.70.17 Beta). Installing a GraalVM runtime remains a separate, optional step inside Cubism (**Turboism Settings > Performance**). There is no plugin-free package and no Full/Thin mode page; the Windows `.exe` wizard provides a **Select First-Party Plugins** page (writing unchecked plugin IDs via `disabled-plugins.txt` to `disabledPlugins` in `config.json`), and plugins can also be enabled or disabled later in Cubism via **Turboism → Manage Plugins…**.
 
-Neither package alters Cubism JARs, DLLs, or licensing state. Only the optional official BAT integration described below modifies Cubism startup BAT files, using hash-guarded backups.
+Neither package alters Cubism JARs, DLLs, or licensing state. Only the optional official BAT integration described below modifies Cubism startup BAT files, adding a guarded managed block with verified backups.
 
 ## Installer vs portable ZIP
 
@@ -48,8 +48,9 @@ The Windows installer runs per-user and walks through these pages:
 Since 0.67.0, the installer pre-selects official Cubism BAT integration. It backs up and modifies the selected `CubismEditor5.bat` launchers so existing Cubism shortcuts, file associations, and other entry points load Turboism without going through the managed launcher.
 
 - You can uncheck it on the launch-options page; Start-menu shortcuts work independently of it.
-- It is hash-guarded and idempotent: a BAT file edited after installation is reported as a conflict and never overwritten.
-- It is restored on uninstall from the verified backups.
+- The managed block includes existence guards for `launch-cubism-turboism.ps1` and `turboism-agent.jar`, so Cubism still launches normally if Turboism is moved or deleted without running the uninstaller, and managed launches preserve inherited `JAVA_TOOL_OPTIONS` (stripping only stale Turboism options) without freezing JVM preferences in the BAT.
+- Integration is idempotent and never silently overwrites custom edits: when a BAT file needs a user decision, `configure_turboism.ps1` exits with **exit code 6** as an attention hint while the installation itself succeeds.
+- Uninstall is block-scoped: if a BAT was edited after integration, only the Turboism managed block is removed while preserving every user or third-party edit (and keeping backups whenever original ownership cannot be proven).
 - Silent installs apply it as well.
 - Only the integration step elevates through UAC; the rest of the installation runs without administrator rights.
 
