@@ -10,6 +10,8 @@ import {
   resolveDocsLinkHref,
   stripChannelFromSlug,
   stripDocsBasePath,
+  type ChannelTarget,
+  type ChannelTargets,
   type DocChannel,
 } from "@/lib/channel-routing.mjs";
 
@@ -25,7 +27,7 @@ export {
   stripChannelFromSlug,
   stripDocsBasePath,
 };
-export type { DocChannel };
+export type { ChannelTarget, ChannelTargets, DocChannel };
 
 export const CHANNEL_MANIFEST = channelManifest;
 
