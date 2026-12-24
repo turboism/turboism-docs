@@ -56,8 +56,12 @@ const MARKDOWN_CODE_BLOCK = /^(`{3,})markdown[^\n]*\n([\s\S]*?)^\1$/gm;
 const HEADING_LINE = /^#{2,4}\s/gm;
 const CJK_OR_HANGUL = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 const MARKDOWN_LINK = /\[[^\]]*\]\(([^)]+)\)/g;
-const EXTERNAL_OR_FRAGMENT_LINK = /^(?:https?:|mailto:|#)/i;
-const LEGACY_OR_RETIRED_HOST = /https?:\/\/(?:docs|chat)\.turboism\.dev\b/i;
+const EXTERNAL_LINK = /^(?:https?:|mailto:)/i;
+const LEGACY_OR_RETIRED_HOST =
+  /https?:\/\/(?:(?:docs|chat)\.turboism\.dev\b|turboism\.dev\/learn(?![a-z0-9_-]))/i;
+const ATX_HEADING = /^(#{1,6})[ \t]+(.+?)(?:[ \t]+#+[ \t]*)?$/;
+const CUSTOM_HEADING_ID = /\s*\[#([^\]]+)\]\s*$/;
+const GITHUB_SLUGGER_STRIP = /[^\p{L}\p{N}\p{M} _-]/gu;
 const DELETED_PYTHON_TEMPLATE_PATH = /templates\/python-plugin-template\b/i;
 const VERSION_LITERAL = /\b(?:0\.\d+\.\d+(?:-[a-z0-9.]+)?|5\.\d+\.\d+)\b/gi;
 const FENCE_LINES_ATTR = /^(`{3,}).*\blines="(\d+)"/;
@@ -342,6 +346,92 @@ function stripFencedCodeBlocks(source) {
   return source.replace(FENCED_CODE_BLOCK, "");
 }
 
+function stripInlineMarkdown(text) {
+  return text
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/(`+)([\s\S]*?)\1/g, "$2")
+    .replace(/<\/?[A-Za-z][^>]*>/g, "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/~~([^~]+)~~/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/(?<!\w)__([^_]+)__(?!\w)/g, "$1")
+    .replace(/(?<!\w)_([^_]+)_(?!\w)/g, "$1")
+    .replace(/\\([\\`*_{}[\]()#+\-.!~|<>])/g, "$1")
+    .trim();
+}
+
+/** Converts a heading text string into a github-slugger v2 compatible anchor slug. */
+export function slugifyHeading(text) {
+  return stripInlineMarkdown(text)
+    .toLowerCase()
+    .replace(GITHUB_SLUGGER_STRIP, "")
+    .replace(/ /g, "-");
+}
+
+/** Extracts the set of rendered heading anchor slugs from an MDX document. */
+export function extractHeadingSlugs(source) {
+  const normalized = source.replace(/\r\n/g, "\n");
+  const body = stripFencedCodeBlocks(normalized.replace(FRONTMATTER_BLOCK, ""));
+  const slugs = new Set();
+  const occurrences = new Map();
+
+  for (const line of body.split("\n")) {
+    const match = line.match(ATX_HEADING);
+    if (!match) continue;
+    let rawHeading = match[2].trim();
+    const customMatch = rawHeading.match(CUSTOM_HEADING_ID);
+    if (customMatch) {
+      const customId = customMatch[1].trim();
+      if (customId) {
+        slugs.add(customId);
+        if (!occurrences.has(customId)) occurrences.set(customId, 0);
+      }
+      continue;
+    }
+
+    const base = slugifyHeading(rawHeading);
+    if (!base) continue;
+    let candidate = base;
+    let count = occurrences.get(base) ?? 0;
+    while (occurrences.has(candidate)) {
+      count += 1;
+      candidate = `${base}-${count}`;
+    }
+    occurrences.set(base, count);
+    occurrences.set(candidate, 0);
+    slugs.add(candidate);
+  }
+
+  return slugs;
+}
+
+function decodeFragment(rawFragment) {
+  try {
+    return decodeURIComponent(rawFragment);
+  } catch {
+    return rawFragment;
+  }
+}
+
+function resolveDocFile(rootDir, slug, localeSuffix) {
+  const candidates = slug
+    ? [join(rootDir, `${slug}${localeSuffix}.mdx`), join(rootDir, slug, `index${localeSuffix}.mdx`)]
+    : [join(rootDir, `index${localeSuffix}.mdx`)];
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return candidate;
+  }
+  if (localeSuffix) {
+    const fallbackCandidates = slug
+      ? [join(rootDir, `${slug}.mdx`), join(rootDir, slug, "index.mdx")]
+      : [join(rootDir, "index.mdx")];
+    for (const candidate of fallbackCandidates) {
+      if (existsSync(candidate)) return candidate;
+    }
+  }
+  return null;
+}
+
 function extractRouteSlugs(contentRoot, requiredLocales) {
   const localeAlternation = requiredLocales.join("|");
   const localizedPattern = new RegExp(`\\.(${localeAlternation})\\.mdx$`);
@@ -377,14 +467,30 @@ export function checkContentLinks(
     }
   }
 
+  const stableRoot = join(repoRoot, "content", "docs", "stable");
   let stableRouteSlugs = null;
   const getStableRouteSlugs = () => {
     if (stableRouteSlugs !== null) return stableRouteSlugs;
-    const stableRoot = join(repoRoot, "content", "docs", "stable");
     stableRouteSlugs = existsSync(stableRoot)
       ? extractRouteSlugs(stableRoot, requiredLocales)
       : null;
     return stableRouteSlugs;
+  };
+
+  const headingSlugCache = new Map();
+  const getHeadingSlugs = (targetPath) => {
+    let slugs = headingSlugCache.get(targetPath);
+    if (!slugs) {
+      slugs = extractHeadingSlugs(readFileSync(targetPath, "utf8"));
+      headingSlugCache.set(targetPath, slugs);
+    }
+    return slugs;
+  };
+  const hasAnchor = (targetPath, rawFragment) => {
+    if (!targetPath) return false;
+    const decoded = decodeFragment(rawFragment);
+    const slugs = getHeadingSlugs(targetPath);
+    return slugs.has(decoded) || slugs.has(rawFragment);
   };
 
   const sdkRoot = join(repoRoot, PUBLIC_SDK_DIR);
@@ -394,6 +500,8 @@ export function checkContentLinks(
   for (const filePath of walkFiles(contentRoot)) {
     if (!filePath.endsWith(".mdx")) continue;
     const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    const localeMatch = rel.match(localizedPattern);
+    const localeSuffix = localeMatch ? `.${localeMatch[1]}` : "";
     const raw = readFileSync(filePath, "utf8");
     const body = stripFencedCodeBlocks(raw);
 
@@ -407,9 +515,17 @@ export function checkContentLinks(
 
     for (const match of body.matchAll(MARKDOWN_LINK)) {
       const href = match[1].trim();
-      if (EXTERNAL_OR_FRAGMENT_LINK.test(href)) continue;
-      const clean = href.split("#")[0].split("?")[0];
-      if (!clean) continue;
+      if (EXTERNAL_LINK.test(href)) continue;
+      const hashIndex = href.indexOf("#");
+      const rawFragment = hashIndex >= 0 ? href.slice(hashIndex + 1) : "";
+      const clean = (hashIndex >= 0 ? href.slice(0, hashIndex) : href).split("?")[0];
+
+      if (!clean) {
+        if (rawFragment && !hasAnchor(filePath, rawFragment)) {
+          errors.push(`Broken in-page anchor in ${rel}: ${href}`);
+        }
+        continue;
+      }
 
       if (clean.startsWith("/docs/sdk-beta") || clean.startsWith("/sdk-beta")) {
         const sub = clean.replace(/^\/(?:docs\/)?sdk-beta\/?/, "") || "index.html";
@@ -460,6 +576,11 @@ export function checkContentLinks(
           const validStableSlugs = getStableRouteSlugs();
           if (stableSlug && validStableSlugs && !validStableSlugs.has(stableSlug)) {
             errors.push(`Broken stable docs link in ${rel}: ${href}`);
+          } else if (rawFragment && existsSync(stableRoot)) {
+            const targetFile = resolveDocFile(stableRoot, stableSlug, localeSuffix);
+            if (!hasAnchor(targetFile, rawFragment)) {
+              errors.push(`Broken stable docs anchor in ${rel}: ${href}`);
+            }
           }
           continue;
         }
@@ -472,6 +593,11 @@ export function checkContentLinks(
         const slug = channel === "beta" ? afterDocs.replace(/^beta(?:\/|$)/, "") : afterDocs;
         if (slug && !routeSlugs.has(slug)) {
           errors.push(`Broken internal docs link in ${rel}: ${href}`);
+        } else if (rawFragment) {
+          const targetFile = resolveDocFile(contentRoot, slug, localeSuffix);
+          if (!hasAnchor(targetFile, rawFragment)) {
+            errors.push(`Broken internal docs anchor in ${rel}: ${href}`);
+          }
         }
         continue;
       }
@@ -484,6 +610,11 @@ export function checkContentLinks(
         .replace(/\/index$/, "");
       if (!routeSlugs.has(resolved)) {
         errors.push(`Broken relative docs link in ${rel}: ${href}`);
+      } else if (rawFragment) {
+        const targetFile = resolveDocFile(contentRoot, resolved, localeSuffix);
+        if (!hasAnchor(targetFile, rawFragment)) {
+          errors.push(`Broken relative docs anchor in ${rel}: ${href}`);
+        }
       }
     }
   }

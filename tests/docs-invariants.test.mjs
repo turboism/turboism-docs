@@ -16,6 +16,7 @@ import {
   checkPythonSdkSnippets,
   checkRepoConfigInvariants,
   checkRuntimeIndependence,
+  extractHeadingSlugs,
 } from "../scripts/docs-guards.mjs";
 import { KNOWN_EXCEPTIONS } from "../scripts/sync-sdk-api.mjs";
 import {
@@ -1528,5 +1529,229 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, skipped audits, and .j
         `Expected .jar-only violation in ${file}`,
       );
     }
+  });
+});
+
+test("checkContentLinks blocks retired turboism.dev/learn URLs including subpaths and http variants", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs");
+    writeFixtureFile(
+      contentRoot,
+      "learn-root.mdx",
+      "---\ntitle: Learn\ndescription: Learn\n---\n[Learn](https://turboism.dev/learn)\n",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "learn-subpath.mdx",
+      "---\ntitle: Sub\ndescription: Sub\n---\n[Guide](http://turboism.dev/learn/getting-started#intro)\n",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "ok.mdx",
+      "---\ntitle: OK\ndescription: OK\n---\n[Home](https://turboism.dev)\n",
+    );
+
+    const errors = checkContentLinks(dir, contentRoot);
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Legacy or retired host URL") && msg.includes("learn-root.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Legacy or retired host URL") && msg.includes("learn-subpath.mdx"),
+      ),
+    );
+    assert.ok(!errors.some((msg) => msg.includes("ok.mdx")));
+  });
+});
+
+test("checkContentLinks validates same-page, relative, internal, CJK, duplicate, custom, and cross-channel anchors", () => {
+  withTempDir((dir) => {
+    const stableRoot = path.join(dir, "content", "docs", "stable");
+    const betaRoot = path.join(dir, "content", "docs", ".channels", "beta");
+
+    writeFixtureFile(dir, "public/api/sdk/index.html", "<html></html>");
+    writeFixtureFile(dir, "public/api/python-sdk/index.html", "<html></html>");
+
+    writeFixtureFile(
+      stableRoot,
+      "reference/compat.mdx",
+      [
+        "---",
+        "title: Compat",
+        "description: Compat",
+        "---",
+        "### Querying availability at runtime",
+        "## Repeated",
+        "## Repeated",
+        "## Repeated",
+        "## Custom Heading [#my-custom-id]",
+        "```md",
+        "## Heading Inside Fence",
+        "```",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      stableRoot,
+      "reference/compat.zh.mdx",
+      "---\ntitle: 兼容\ndescription: 兼容\n---\n### 运行时能力查询\n",
+    );
+    writeFixtureFile(
+      stableRoot,
+      "reference/compat.ja.mdx",
+      "---\ntitle: 互換性\ndescription: 互換性\n---\n### 実行時のケイパビリティ照会\n",
+    );
+    writeFixtureFile(
+      stableRoot,
+      "reference/compat.ko.mdx",
+      "---\ntitle: 호환성\ndescription: 호환성\n---\n### 런타임 capability 조회\n",
+    );
+
+    const extracted = extractHeadingSlugs(
+      readFileSync(path.join(stableRoot, "reference/compat.mdx"), "utf8"),
+    );
+    assert.ok(extracted.has("querying-availability-at-runtime"));
+    assert.ok(extracted.has("repeated"));
+    assert.ok(extracted.has("repeated-1"));
+    assert.ok(extracted.has("repeated-2"));
+    assert.ok(extracted.has("my-custom-id"));
+    assert.ok(!extracted.has("heading-inside-fence"));
+
+    writeFixtureFile(
+      betaRoot,
+      "overview.zh.mdx",
+      "---\ntitle: 概览\ndescription: 概览\n---\n## 比较 Java 与 Python 插件\n",
+    );
+    writeFixtureFile(
+      betaRoot,
+      "overview.ja.mdx",
+      "---\ntitle: 概要\ndescription: 概要\n---\n## Java プラグインと Python プラグインを比較する\n",
+    );
+    writeFixtureFile(
+      betaRoot,
+      "overview.ko.mdx",
+      "---\ntitle: 개요\ndescription: 개요\n---\n## Java와 Python 플러그인 비교\n",
+    );
+    writeFixtureFile(
+      betaRoot,
+      "overview.mdx",
+      "---\ntitle: Overview\ndescription: Overview\n---\n## Compare `Java` and **Python** plugins\n",
+    );
+
+    writeFixtureFile(
+      betaRoot,
+      "valid.mdx",
+      [
+        "---",
+        "title: Valid",
+        "description: Valid",
+        "---",
+        "## Local Section",
+        "[Same](#local-section)",
+        "[Rel](./overview#compare-java-and-python-plugins)",
+        "[Stable](/docs/stable/reference/compat#querying-availability-at-runtime)",
+        "[StableDup](/docs/stable/reference/compat#repeated-2)",
+        "[StableCustom](/docs/stable/reference/compat#my-custom-id)",
+        "[SdkAnchor](/docs/sdk/index.html#some-java-method)",
+        "[PySdkAnchor](/docs/python-sdk/index.html#some-py-symbol)",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      betaRoot,
+      "valid.zh.mdx",
+      [
+        "---",
+        "title: 有效",
+        "description: 有效",
+        "---",
+        "## 本地章节",
+        "[同页](#本地章节)",
+        "[相对](./overview#比较-java-与-python-插件)",
+        "[编码](./overview#%E6%AF%94%E8%BE%83-java-%E4%B8%8E-python-%E6%8F%92%E4%BB%B6)",
+        "[跨渠道](/docs/stable/reference/compat#运行时能力查询)",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      betaRoot,
+      "valid.ja.mdx",
+      [
+        "---",
+        "title: 有効",
+        "description: 有効",
+        "---",
+        "[相対](./overview#java-プラグインと-python-プラグインを比較する)",
+        "[クロス](/docs/stable/reference/compat#実行時のケイパビリティ照会)",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      betaRoot,
+      "valid.ko.mdx",
+      [
+        "---",
+        "title: 유효",
+        "description: 유효",
+        "---",
+        "[상대](./overview#java와-python-플러그인-비교)",
+        "[크로스](/docs/stable/reference/compat#런타임-capability-조회)",
+      ].join("\n"),
+    );
+
+    assert.deepEqual(checkContentLinks(dir, betaRoot, undefined, { channel: "beta" }), []);
+
+    writeFixtureFile(
+      betaRoot,
+      "broken-anchors.mdx",
+      [
+        "---",
+        "title: Broken",
+        "description: Broken",
+        "---",
+        "## Existing",
+        "[BadSame](#does-not-exist)",
+        "[BadRel](./overview#missing-section)",
+        "[BadInternal](/docs/overview#also-missing)",
+        "[BadStable](/docs/stable/reference/compat#missing-stable-anchor)",
+        "[BadFence](/docs/stable/reference/compat#heading-inside-fence)",
+        "[BadPercent](#%E0%A4%A)",
+      ].join("\n"),
+    );
+
+    const errors = checkContentLinks(dir, betaRoot, undefined, { channel: "beta" });
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Broken in-page anchor") && msg.includes("#does-not-exist"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Broken relative docs anchor") && msg.includes("./overview#missing-section"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Broken internal docs anchor") &&
+          msg.includes("/docs/overview#also-missing"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Broken stable docs anchor") &&
+          msg.includes("/docs/stable/reference/compat#missing-stable-anchor"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Broken stable docs anchor") &&
+          msg.includes("/docs/stable/reference/compat#heading-inside-fence"),
+      ),
+    );
+    assert.ok(
+      errors.some((msg) => msg.includes("Broken in-page anchor") && msg.includes("#%E0%A4%A")),
+    );
   });
 });
