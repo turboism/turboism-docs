@@ -62,3 +62,12 @@ npm run build
 
 Verify command availability in the current build configuration before proposing alternatives, then present changes for human review.
 ````
+
+## Provide context through MCP and ACP
+
+The Markdown above is a static snapshot. To let an LLM client pull context straight from Turboism instead of re-pasting it by hand, use one of the connection paths below; [MCP](./mcp) has the setup steps.
+
+- **MCP** — the shipped first-party **Turboism MCP Server** plugin listens only on `127.0.0.1` (default endpoint `http://127.0.0.1:43123/mcp`); the recommended client path is the built-in `TurboismMcpBridge`, which relays stdio and attaches the bearer token for you.
+- **ACP** — the first-party ACP Agent plugin launches native `claude`, `codex`, and `pi` CLI adapters directly, alongside other ACP-compatible agents, and connects them to Turboism MCP over a credential-free stdio bridge. Its **Read** / **Write** project-access toggle decides whether the agent may edit the project.
+
+Both paths are for trusted clients on the same machine only: `mcp.token` and the connection metadata are sensitive local state—do not copy, log, or synchronize them.
