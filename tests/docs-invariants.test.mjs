@@ -23,6 +23,7 @@ import {
   CHANNEL_STABLE,
   DOC_LANGUAGES,
   buildChannelTarget,
+  buildChannelTargetsFromMissingSlugs,
   extractDocSlugFromPathname,
   getChannelFromPathname,
   resolveDocsLinkHref,
@@ -835,6 +836,55 @@ test("channel routing helpers resolve basePath-prefixed paths, relative MDX link
     }),
     { href: "/ja", isFallback: true },
   );
+
+  assert.deepEqual(
+    buildChannelTargetsFromMissingSlugs({
+      language: "en",
+      activeChannel: CHANNEL_STABLE,
+      currentDocSlug: "",
+      missingTargetSlugs: ["build-a-plugin/graaljs-scripts"],
+    }),
+    {
+      [CHANNEL_STABLE]: { href: "/en", isFallback: false },
+      [CHANNEL_BETA]: { href: "/en/beta", isFallback: false },
+    },
+  );
+  assert.deepEqual(
+    buildChannelTargetsFromMissingSlugs({
+      language: "en",
+      activeChannel: CHANNEL_STABLE,
+      currentDocSlug: "use/overview",
+      missingTargetSlugs: ["build-a-plugin/graaljs-scripts"],
+    }),
+    {
+      [CHANNEL_STABLE]: { href: "/en/use/overview", isFallback: false },
+      [CHANNEL_BETA]: { href: "/en/beta/use/overview", isFallback: false },
+    },
+  );
+  assert.deepEqual(
+    buildChannelTargetsFromMissingSlugs({
+      language: "en",
+      activeChannel: CHANNEL_STABLE,
+      currentDocSlug: "build-a-plugin/graaljs-scripts",
+      missingTargetSlugs: ["build-a-plugin/graaljs-scripts"],
+    }),
+    {
+      [CHANNEL_STABLE]: { href: "/en/build-a-plugin/graaljs-scripts", isFallback: false },
+      [CHANNEL_BETA]: { href: "/en/beta", isFallback: true },
+    },
+  );
+  assert.deepEqual(
+    buildChannelTargetsFromMissingSlugs({
+      language: "ja",
+      activeChannel: CHANNEL_BETA,
+      currentDocSlug: "build-a-plugin/python-sdk",
+      missingTargetSlugs: ["build-a-plugin/python-sdk"],
+    }),
+    {
+      [CHANNEL_STABLE]: { href: "/ja", isFallback: true },
+      [CHANNEL_BETA]: { href: "/ja/beta/build-a-plugin/python-sdk", isFallback: false },
+    },
+  );
 });
 
 test("resolveDocsLinkHref localizes internal /docs paths while preserving non-localized and already-localized routes", () => {
@@ -1263,14 +1313,11 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
     path.join(REPO_ROOT, "components", "beta-prerelease-banner.tsx"),
     "utf8",
   );
-  const slugLayout = readFileSync(
-    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "layout.tsx"),
+  const channelLayout = readFileSync(
+    path.join(REPO_ROOT, "components", "docs-channel-layout.tsx"),
     "utf8",
   );
-  const slugPage = readFileSync(
-    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "page.tsx"),
-    "utf8",
-  );
+  const docsPage = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
   const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
   const channelManifest = JSON.parse(
     readFileSync(path.join(REPO_ROOT, "docs-channels.json"), "utf8"),
@@ -1296,8 +1343,8 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
   assert.doesNotMatch(switcher, /outline-blue-600|bg-blue-600|backdrop-blur/);
   assert.doesNotMatch(banner, /outline-blue-600/);
 
-  assert.match(slugLayout, /<ChannelSwitcher\b/);
-  assert.match(slugPage, /<ChannelSwitcher\b[\s\S]*variant="compact"/);
+  assert.match(channelLayout, /<ChannelSwitcher\b/);
+  assert.match(docsPage, /<ChannelSwitcher\b[\s\S]*variant="compact"/);
 
   for (const key of ["stableSummary", "betaSummary"]) {
     const matches = [...layoutShared.matchAll(new RegExp(`\\b${key}:`, "g"))];
@@ -1305,42 +1352,66 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
   }
 });
 
-test("docs layout and page precompute channel switcher targets without serializing full slug arrays", () => {
-  const slugLayout = readFileSync(
-    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "layout.tsx"),
+test("channel layouts hoist DocsLayout above catch-all slugs and pass compact missing-slug diffs instead of full slug arrays", () => {
+  const stableLayout = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "(stable)", "layout.tsx"),
     "utf8",
   );
-  const slugPage = readFileSync(
-    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "page.tsx"),
+  const betaLayout = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "beta", "layout.tsx"),
     "utf8",
   );
+  const channelLayout = readFileSync(
+    path.join(REPO_ROOT, "components", "docs-channel-layout.tsx"),
+    "utf8",
+  );
+  const docsPage = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
   const switcher = readFileSync(path.join(REPO_ROOT, "components", "channel-switcher.tsx"), "utf8");
+  const sourceModule = readFileSync(path.join(REPO_ROOT, "lib", "source.ts"), "utf8");
 
   for (const [label, source] of [
-    ["app/[lang]/[[...slug]]/layout.tsx", slugLayout],
-    ["app/[lang]/[[...slug]]/page.tsx", slugPage],
+    ["app/[lang]/(stable)/layout.tsx", stableLayout],
+    ["app/[lang]/beta/layout.tsx", betaLayout],
+    ["components/docs-channel-layout.tsx", channelLayout],
   ]) {
     assert.doesNotMatch(
       source,
-      /\b(stableSlugs|betaSlugs)\b/,
-      `${label} must not pass stableSlugs or betaSlugs to ChannelSwitcher`,
+      /\bslug\b/,
+      `${label} must not depend on dynamic slug params so DocsLayout stays hoisted across intra-channel navigation`,
     );
     assert.doesNotMatch(
       source,
-      /\bgetChannelSlugs\b/,
-      `${label} must not enumerate channel slugs during render`,
-    );
-    assert.match(
-      source,
-      /<ChannelSwitcher\b[\s\S]*\btargets=\{/,
-      `${label} must pass precomputed targets to ChannelSwitcher`,
+      /\b(stableSlugs|betaSlugs)\b/,
+      `${label} must not serialize full stableSlugs or betaSlugs arrays`,
     );
   }
 
+  assert.match(channelLayout, /\bgetMissingChannelSlugs\b/);
+  assert.match(channelLayout, /<ChannelSwitcherProvider\b[\s\S]*missingTargetSlugs=\{/);
   assert.doesNotMatch(
+    docsPage,
+    /\b(stableSlugs|betaSlugs|getChannelSlugs|getMissingChannelSlugs)\b/,
+    "lib/docs-page.tsx must not serialize slug arrays per page",
+  );
+  assert.match(
+    docsPage,
+    /channel === CHANNEL_BETA \? resolveChannelTargets\(lang, docSlug\)/,
+    "lib/docs-page.tsx should only call resolveChannelTargets for BetaPrereleaseBanner on Beta pages",
+  );
+  assert.match(
     switcher,
-    /\b(stableSlugs|betaSlugs|buildChannelTarget)\b/,
-    "components/channel-switcher.tsx must consume precomputed targets without calling buildChannelTarget",
+    /\bbuildChannelTargetsFromMissingSlugs\b/,
+    "components/channel-switcher.tsx must derive targets client-side from pathname and missingTargetSlugs",
+  );
+  assert.match(
+    switcher,
+    /\bextractDocSlugFromPathname\b/,
+    "components/channel-switcher.tsx must extract the current doc slug from usePathname()",
+  );
+  assert.match(
+    sourceModule,
+    /\bcache\(/,
+    "lib/source.ts must memoize channel target lookups with React cache()",
   );
 });
 

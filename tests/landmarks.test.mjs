@@ -33,15 +33,25 @@ test("DocsArticlePage provides a single native main landmark wrapping the articl
   assert.match(wrapper, /container:\s*DocsMainContainer/);
 });
 
-test("optional catch-all documentation route handles locale roots and articles with DocsArticlePage and DocsTitle", () => {
+test("split channel optional catch-all documentation routes handle locale roots and articles with DocsArticlePage and DocsTitle", () => {
   assert.equal(existsSync(path.join(REPO_ROOT, "app/[lang]/(home)")), false);
+  assert.equal(existsSync(path.join(REPO_ROOT, "app/[lang]/[[...slug]]")), false);
 
-  const page = readRepoFile("app/[lang]/[[...slug]]/page.tsx");
+  for (const routeFile of [
+    "app/[lang]/(stable)/[[...slug]]/page.tsx",
+    "app/[lang]/beta/[[...slug]]/page.tsx",
+  ]) {
+    const route = readRepoFile(routeFile);
+    assert.match(route, /export function generateStaticParams/);
+    assert.match(route, /export async function generateMetadata/);
+    assert.match(route, /<DocsChannelPage\b/);
+  }
+
+  const page = readRepoFile("lib/docs-page.tsx");
   assert.match(page, /<DocsArticlePage\b/);
   assert.doesNotMatch(page, /<DocsPage\b/);
   assert.equal(countMatches(page, /<main\b/g), 0);
   assert.match(page, /<DocsTitle\b/);
-  assert.match(page, /export async function generateMetadata/);
   assert.match(page, /title:\s*page\.data\.title/);
 });
 
