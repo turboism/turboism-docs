@@ -20,7 +20,7 @@ Turboism は次の順序で CPython 3.10+ インタープリタを解決しま�
 
 ## Python SDK パッケージ
 
-生成される `turboism` パッケージは、Java SDK 上の Pythonic snake_case ラッパー、完全な `.pyi` 型ヒント、呼び出しごとの権限検証、遅延コミットトランザクション、共有メモリ数値ビューを提供します。ランタイムはプラグインとスクリプトのワーカー向けにこのパッケージを内蔵しています。生成されたモジュール、クラス、シグネチャは[ホストされている Python SDK API リファレンス](/docs/python-sdk/index.html)で参照できます。
+生成される `turboism` パッケージは、Java SDK 上の Pythonic snake_case ラッパーを提供し、Java クラス・インターフェースの継承階層を保持して `static final` 定数を出力します。あわせて完全な `.pyi` 型ヒント、呼び出しごとの権限検証、リードスルー対応の遅延コミットトランザクション、`SdkFuture` 非同期結果、共有メモリ数値ビューを提供します。ランタイムはプラグインとスクリプトのワーカー向けにこのパッケージを内蔵しています。生成されたモジュール、クラス、シグネチャは[ホストされている Python SDK API リファレンス](/docs/python-sdk/index.html)で参照できます。
 
 nightly 以外の各 Turboism リリースでは、スタンドアロンの pure-Python wheel（`turboism_sdk-<pep440_version>-py3-none-any.whl`）を PyPI（`pip install turboism-sdk`）および GitHub Releases（`.sha256` チェックサム付き）に公開しているため、Turboism リポジトリをクローンせずに IDE 補完を構成できます。独立スターターテンプレートリポジトリ [`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template) から開始してください：
 
@@ -102,6 +102,8 @@ Turboism ソースチェックアウトからローカルで wheel をビルド�
 - `disable()` — 破棄前に登録を閉じ、実行中の処理を停止します。
 - `shutdown()` — プラグイン所有リソースを解放します。シャットダウン後に `ctx` を使用しないでください。
 
+Python プラグインの入口点は、Java プラグインと同じ observe／intercept 権限検証の下で `CubismPlugin` 操作ライフサイクルフック（`before*`、`on*`、`after*` コールバック）も実装できます。
+
 ```python title="main.py"
 from turboism.action import ActionRegistry
 from turboism.cubism.id import ParameterId
@@ -154,7 +156,7 @@ Turboism は Python プラグインのインストール時や読み込み時に
 .venv/bin/python scripts/build.py
 ```
 
-実行時、`python.vendorDir` を宣言したプラグインは `PYTHONPATH` に `<runtime-sdk><sep><plugin-vendorDir>` を設定した**専用のコンパニオン CPython ワーカー**で自動起動されるため、異なるプラグインが同一パッケージの競合するバージョンを同梱しても衝突しません。依存のないプラグイン（`python.vendorDir` なし）は引き続き既定の共有ワーカーを使用します。共有・専用の両ワーカーは認証済みの `TURBOISM_PYTHON_AUTH_TOKEN` IPC ハンドシェイクを再利用し、内蔵の `turboism` SDK が常に `sys.path` で優先されます。
+実行時、**すべてのフルライフサイクル Python プラグイン**は、プラグインの破棄可能ライフサイクルスコープに紐づいた**専用のコンパニオン CPython ワーカー**（`PythonHostManager.initPlugin`）で起動されます。プラグインが `python.vendorDir` を宣言している場合、その専用ワーカーは `PYTHONPATH` に `<runtime-sdk><sep><plugin-vendorDir>` を設定して起動するため、異なるプラグインが同一パッケージの競合するバージョンを同梱しても衝突しません。すべての専用ワーカーは認証済みの `TURBOISM_PYTHON_AUTH_TOKEN` IPC ハンドシェイクを使用し、内蔵の `turboism` SDK が常に `sys.path` で優先されます。
 
 ワーカープロセスはプロセス内 PEP 578 監査フックと組み合わせた多層 OS 隔離（`PythonWorkerSandbox`）の下で実行されます。macOS では `sandbox-exec`（Seatbelt）、Linux では `bwrap` または `PR_SET_NO_NEW_PRIVS` 付き Landlock、Windows ではワークスペース ACL と Windows Job Object が適用されます。
 
@@ -201,7 +203,7 @@ Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
 
 手動フォールバックとして、Cubism を閉じてプラグインフォルダー全体を `<turboism.home>/plugins/<plugin-dir>/` にコピーします。`disabledPlugins` にプラグイン ID があれば削除し、Cubism を再起動します。`plugins/` にシンボリックリンクを置かないでください。
 
-Python プラグインを Plugin Directory で配布するには、[プラグインの公開](./publish)に記載された Direct Package Upload または GitHub Release Import で ZIP を提出します。ディレクトリはそのリリースを runtime `python` として記録し、`python` タグを付けます。
+Python プラグインを Plugin Directory で配布するには、[プラグインの公開](./publish)に記載された Direct Package Upload または GitHub Release Import で ZIP を提出します。ディレクトリはそのリリースを runtime `python` として記録し、`python` タグを付けます。ユーザーは Cubism 内の **Plugin Market…** から公開済み Python `.zip` プラグインを直接インストール・更新でき、アトミックな ZIP ステージングと自動更新パリティが利用できます（`hotReload: true` かつコーディネーター有効時は即時適用、それ以外は次回再起動時に適用）。
 
 ## 明示実行の Python スクリプト
 
@@ -265,11 +267,12 @@ if parameter is not None:
 
 ## ランタイム IPC と補助 API
 
-ワーカーは全二重 MessagePack バイナリ IPC（POSIX の `AF_UNIX` ソケット、Windows の認証付き loopback TCP）でホスト JVM と通信し、暗号化ハンドシェイクと owner 単位のオブジェクトハンドル分離を使用します。共有メモリ数値バッファラッパーは `as_numpy()`、`to_list()`、`to_bytes()` を提供してコピー負荷を下げます。
+ワーカーは全二重 MessagePack バイナリ IPC（POSIX の `AF_UNIX` ソケット、Windows の認証付き loopback TCP）でホスト JVM と通信し、暗号化ハンドシェイク、owner 単位のオブジェクトハンドル分離、および完全なオーバーロード・型付きマップ互換性を使用します。共有メモリ数値バッファラッパーは `as_numpy()`、`to_list()`、`to_bytes()` を提供してコピー負荷を下げます。
 
 `turboism._runtime` モジュールは次を提供します：
 
-- `authoring_transaction(label)` — 遅延コミットのアトミック編集バッチ用コンテキストマネージャ。ネストしたブロックは拒否されます。
+- `authoring_transaction(label)` — リードスルー対応・遅延コミットのアトミック編集バッチ用コンテキストマネージャ（キュー済み書き込みと並行して読み取りをサポート）。ネストしたブロックは拒否されます。
+- `SdkFuture` — 非同期 SDK メソッドが返す Future ラッパー。`done()`、`cancelled()`、`result(timeout)`、`exception(timeout)`、`cancel()`、`add_done_callback(...)`、および `await` をサポートします。
 - `@subscribe_event(event_type)` と `register_event_subscribers(ctx, target)` — Python コールバックを型付き SDK イベントへ購読します。返された登録は破棄時に閉じます。
 - `active_context()` — 現在のプラグインまたはスクリプト実行スレッドにバインドされた `PluginContext` を返します。
 - `script_args()` — `ScriptRunRequest` で渡された不変の引数辞書を返します。

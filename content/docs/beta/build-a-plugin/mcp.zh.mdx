@@ -7,7 +7,7 @@ MCP 由随包提供的第一方 Turboism MCP Server 插件提供。它是供可�
 
 ## 连接要求
 
-该插件仅监听 `127.0.0.1`（默认地址为 `http://127.0.0.1:43123/mcp`），并使用 `2025-11-25` 协议提供 MCP Streamable HTTP（支持与更早的受支持协议版本协商兼容）。默认情况下，只读 HTTP 方法无需凭据；修改类工具调用和会话关闭需要携带 `Authorization: Bearer <token>`，其中 `<token>` 为插件状态目录中 `mcp.token` 的内容（设置 `turboism.mcp.requireAuthForRead=true` 可将 bearer 令牌要求扩展到只读类 `tools/call` 请求）。
+该插件仅监听 `127.0.0.1`（默认地址为 `http://127.0.0.1:43123/mcp`），并使用 `2025-11-25` 协议提供 MCP Streamable HTTP（支持与更早的受支持协议版本协商兼容）。默认情况下，只读 HTTP 方法无需凭据；修改类工具调用和会话关闭需要携带 `Authorization: Bearer <token>`，其中 `<token>` 为插件状态目录中 `mcp.token` 的内容（设置 `turboism.mcp.requireAuthForRead=true` 可将 bearer 令牌要求扩展到只读类 `tools/call` 请求，以及 `resources/read`、`resources/list`、`resources/templates/list`、`tools/list`、`prompts/list` 和 `prompts/get`）。
 
 对于本地客户端，推荐使用内置的 `TurboismMcpBridge`（位于插件状态目录中 `mcp.token` 旁的 `TurboismMcpBridge.java`），它会将 stdio 帧转发到 loopback endpoint 并自动附加 bearer 令牌，客户端无需直接接触令牌。生成的连接元数据只能交给同一台机器上你信任的客户端：任何获得令牌的人都可能通过可用的 MCP capability 执行操作。请把 `mcp.token` 和 `mcp-connection.json` 视为敏感的本地状态——不要复制、记录、分享、同步或发布其中的内容。
 

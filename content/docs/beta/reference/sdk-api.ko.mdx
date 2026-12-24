@@ -294,20 +294,29 @@ Stable `0.70.16`(70개 공개 패키지, 1,183개 검색 가능한 공개 타입
 - **툴킷 중립 UI 호스트 기능(`UiHostCapabilityService`)**: `openProgressDialog(ProgressDialogRequest)` 및 `openCardWindow(CardWindowRequest)`(둘 다 `turboism.ui.dialog.contribute` 권한 필요)와 호스트 시맨틱 테마 토큰을 반환하는 `themeTokens()` / `themeTokens(UiHostColorMode)`.
 - **`ActiveReadProjections`**: `dev.turboism.sdk.cubism.ActiveReadProjections`는 `CubismFacade`와 `CubismReadCapabilityService`의 공유 프로젝션 도우미로서 검토된 SDK 표면에 포함됩니다.
 
+## 0.70.18-beta.1의 SDK 추가 사항
+
+Beta `0.70.18-beta.1`(`0.70.17` 및 `0.70.18` SDK 추가 항목 포함)에서는 Java SDK에 다음 기능이 추가되었습니다.
+
+- **설정 컨트롤**(`dev.turboism.sdk.ui.settings`): 마스킹된 비밀 입력 필드를 위한 `SettingsControl.Password`와 플러그인 설정 페이지 내부의 대화형 액션 버튼용 `SettingsControl.Action`.
+- **모델링 가이드**(`dev.turboism.sdk.cubism.guide`): 네이티브 모델링 가이드를 조회하고 관리하는 `ModelingGuideService`, `ModelingGuide`, `GuideId`, `GuideOrientation`, `PluginService.MODELING_GUIDES`.
+- **런타임 애니메이션 내보내기 및 타임라인 작성**(`dev.turboism.sdk.cubism.export`, `dev.turboism.sdk.cubism.model`): `RuntimeAnimationExporter`, `RuntimeAnimationExportSettings`(`ExpressionParameter`, `PosePart`, `UserDataEntry`), `RuntimeAnimationAsset`, `RuntimeAnimationAssetKind`, 그리고 `AnimationAttribute`의 베지어 핸들 설정자(`setBezierHandles`, `setInHandle`, `setOutHandle`).
+- **회전 디포머 모프 및 평가, 변형 경로, 물리 및 자동 메시**: `RotationMorphSnapshot`, `RotationEvaluationSnapshot` 및 `RotationDeformer` 모프/평가 API(`createMorphKeyform`, `createOpacityMorphKeyform`, `morphSnapshot`, `evaluationSnapshot`); `CubismOperation` 상수(`CREATE_ROTATION_MORPH_KEYFORM`, `CREATE_ROTATION_OPACITY_MORPH_KEYFORM`, `UPDATE_PHYSICS_SETTINGS`); `DeformPathService.updatePoints`(`UpdatePointsRequest`, `UpdatedCurve`); `AlgorithmParameterDescriptor` 구조화 중첩 파라미터(`ArrayParameter`, `MapParameter`, `ObjectParameter`, `AutoMeshNestedValues`); `CubismModel`의 `ModelTargetVersion`; 그리고 `ScriptLanguage.PYTHON`.
+
 ## 버전 및 준비 상태 참고
 
 - **21개 버전 커버리지**: 검토된 Cubism Editor 버전 매트릭스는 **5.0.00부터 5.3.05까지** 전체 21개 버전을 포괄합니다.
 - **버전 제약**: `@CubismEditor`는 정확한 `value` 목록 또는 양 끝을 포함하는 `from`/`to` 범위와 `exclude`를 지원합니다. 빈 선언은 버전 하한을 추가하지 않습니다. 권한, 제공자, 기능, 객체 세대 검사는 계속 적용됩니다. 버전별 매트릭스를 확인하세요. 모든 호스트에서 모든 작업이 가능하다는 뜻은 아닙니다.
-- **0.70.16 핵심 기능 계열**:
+- **0.70.18-beta.1 핵심 기능 계열**:
   - **통합 모델 오브젝트 그래프**(`CubismModel`, `Drawables`, `Deformers`, `Parts`, `Parameters`);
   - **메시 모델링, 자동 메시 및 기하**(`MeshEditService`, `MeshEditParticipation`, `MeshMirrorAxisService`, `AutoMeshAlgorithmRegistry`, `ConstrainedDelaunay`, `MeshRefiner`);
-  - **변형 경로, 스키닝 및 임시 변형**(`DeformPathService`, `SkinningService`, `TemporaryDeformToolRegistry`, `TemporaryDeformSession`);
-  - **미리보기, 템플릿 및 작업 시간**(`PreviewFrameService`, `ModelTemplateService`, `ProjectWorkTimeService`);
+  - **변형 경로, 스키닝, 가이드 및 임시 변형**(`DeformPathService`, `SkinningService`, `ModelingGuideService`, `TemporaryDeformToolRegistry`, `TemporaryDeformSession`);
+  - **타임라인, 애니메이션 내보내기, 미리보기, 템플릿 및 작업 시간**(`RuntimeAnimationExporter`, `AnimationAttribute`, `PreviewFrameService`, `ModelTemplateService`, `ProjectWorkTimeService`);
   - **텍스처 아틀라스 배치 및 통계**(`TextureAtlasLayoutService`, `TextureAtlasEditorSession`, `TextureAtlasSummary`, `TextureAtlasLayoutPlanner`, `TextureAtlasPageSize`, `TextureAtlasPackingException`, `TextureAtlasOutline`; `TextureAtlasPolygonLayoutPlanner`는 `@Incubating`);
   - **PSD 및 클립 마스크 작업**(`PsdClipMaskDocumentSnapshot`, `openInApplication`을 포함한 `PsdEditFile`);
-  - **파라미터 일괄 이전 및 모프 작업**(`ParameterBindingBatchOperations`, `ParameterBindingTransferPlan`);
+  - **파라미터 일괄 이전 및 모프 작업**(`ParameterBindingBatchOperations`, `ParameterBindingTransferPlan`, `RotationMorphSnapshot`, `RotationEvaluationSnapshot`);
   - **3D 모델 가져오기 연동**(`ModelObjectCreateRequest` 등);
-  - **전용 플러그인 설정 및 파츠 트리 기여**(`SettingsRegistry`, `SettingsContribution`, `SettingsControl` 변형 `Choice`, `Toggle`, `Text`, `FilePath`, `Note`, `PartsTreeCustomObjectRegistry`);
+  - **전용 플러그인 설정 및 파츠 트리 기여**(`SettingsRegistry`, `SettingsContribution`, `SettingsControl` 변형 `Choice`, `Toggle`, `Text`, `Password`, `Action`, `FilePath`, `Note`, `PartsTreeCustomObjectRegistry`);
   - **진행 창, 카드 창, 테마 토큰 및 캔버스 네이티브 힌트 알림**(`UiHostCapabilityService`: `turboism.ui.dialog.contribute` 권한이 필요한 `openProgressDialog` 및 `openCardWindow`, 그리고 `themeTokens`; `TurboismProgressDialog`, `CanvasHintNotification`, `turboism.ui.canvas.hint`).
 - 모든 버전의 구체적인 기능 경계와 차이점은 [호환성 문서](../use/compatibility)를 참고하십시오.
 - 히스토리 DTO(`HistoryEntry`, `HistoryChange`, `HistoryEditContext`, `HistoryGroup`, `HistoryOrigin`, `HistoryTarget`)는 범위가 제한된 변경 불가능한 의미 투영입니다. 호스트 쓰기 권한을 부여하지 않습니다.

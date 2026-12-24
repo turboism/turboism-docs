@@ -1,0 +1,111 @@
+---
+title: ファーストパーティプラグイン
+description: すべてのインストーラーおよび ZIP パッケージに含まれるレビュー済みプラグインバンドル。
+---
+
+すべての Turboism パッケージ（`TurboismInstaller-<version>.exe` と `turboism-<version>.zip`）には、レビュー済みのファーストパーティプラグインバンドルが同梱されています。これらはサードパーティプラグインと同じパブリック SDK 境界を使用します。プラグインは Cubism 内のプラグインマーケット（**Turboism** メニュー → **プラグインマーケット…**）または [turboism.dev/plugins](https://turboism.dev/plugins) からインストールまたは再インストールすることもできます。
+
+個々の機能の利用可否は、Cubism Editor のバージョンと、そのバージョンが公開している capability Provider に依存します。同梱プラグインであっても、すべての対応バージョンで全機能が動作することを保証するものではありません。各プラグインの対応バージョン範囲と機能差分については [互換性](/docs/use/compatibility) を参照してください。
+
+## モデリング
+
+| プラグイン                      | 機能                                                                                                                                                                                                                        |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3D Model Import                 | GLB、glTF、OBJ、ZIP から 3D メッシュ、テクスチャ、ジオメトリを Cubism へ直接インポート。                                                                                                                                    |
+| ArtMesh Mirror                  | 自由に移動・回転できる対称軸で ArtMesh 頂点を独立して対称編集。                                                                                                                                                             |
+| Batch Rename Deformers          | 子孫名とバインド済みパラメータに基づき、ワープおよび回転デフォーマをプレビュー付きで一括リネーム。                                                                                                                          |
+| Bitmask Nesting                 | 保守的なビットマスクを使った凹形状のテクスチャアトラスネスティング。ポリゴンサービスがないバージョンでは矩形配置を使用。                                                                                                    |
+| Bounding Box Warp Mirror        | バウンディングボックス操作中にワープデフォーマを整列および反転。                                                                                                                                                            |
+| DalSoo Polygon Layout Algorithm | 複雑・不規則なポリゴンに最適化されたコンパクトなテクスチャアトラス配置アルゴリズム。                                                                                                                                        |
+| Folder Atlas Layout             | パーツフォルダー階層に基づくワンクリックのテクスチャアトラス配置。登録済みの配置アルゴリズム（Bitmask や Dalsoo ポリゴン配置を含む）を使い、フォルダー間でページを再利用。新しくインポートした PSD ではアトラスを自動作成。 |
+| Frame Animation Import          | スプライトシートや画像リストから連番フレームアニメーションをインポートし、キーフレームの表示切り替えでパラメータにバインド。                                                                                                |
+| Geometric Mesh Layout           | メッシュ編集モードでキャンバス上のアンカーを中心に円形または正多角形の頂点・エッジを生成。                                                                                                                                  |
+| MaxRects-BSSF Layout Algorithm  | 並列探索を備えた MaxRects-BSSF テクスチャアトラス配置アルゴリズムを登録。                                                                                                                                                   |
+| Mesh Edit Mirror Axis Enhance   | メッシュ編集に対称軸回転とホスト完全互換の対称ツールを追加。                                                                                                                                                                |
+| Mirror Relation                 | グルーに着想を得た双方向リアルタイムミラー関係を ArtMesh・ワープデフォーマ・回転デフォーマに提供（トポロジー検証、パラメータマッピング設定、パーツツリーカスタムノード付き）。                                              |
+| Parameter Batch Transfer        | ArtMesh または Deformer のパラメータバインドを他のパラメータへ一括転送（反転オプションあり）。                                                                                                                              |
+| Parameter Sync                  | チェックしたパラメータ同士の値を正規化範囲マッピングでリアルタイム同期。                                                                                                                                                    |
+| Physics Settings Enhancer       | 物理演算設定の一括選択、再オープン時の選択保持、およびプレビュー GIF 録画を追加。                                                                                                                                           |
+| Selection Brush                 | メッシュ編集およびモデリングビューでのブラシ型頂点・オブジェクト選択ツール。                                                                                                                                                |
+| Turbo Mesh                      | 曲率適応の境界再サンプリング、領域自律分割、拘束 Delaunay 三角形分割によるカスタム ArtMesh 布点を 1 回の Undo 可能な編集として確定。                                                                                        |
+| Warp Deformer Alt Symmetry      | Alt キーを押しながらドラッグした際にワープデフォーマの対称制御点連動を提供。                                                                                                                                                |
+| Warp Row/Column Deform          | 外側エッジハンドルやグリッド直接選択でワープデフォーマの行全体・列全体の制御点を一括移動するカスタム一時変形ツールを追加。                                                                                                  |
+
+## ワークフロー
+
+| プラグイン              | 機能                                                                                                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Command Palette         | Cubism と Turboism のアクションを即時検索・実行できる IDE スタイルのグローバルコマンドパレット（Ctrl+K）。                                                                                                               |
+| Cubism Tab Filter       | パラメータ、デフォーマ、シーン、ログの各パレットタブにキーワード絞り込みボックスを追加。                                                                                                                                 |
+| External PSD Edit       | 外部画像エディタ（Photoshop 等）と連携し、ネイティブ PSD のエクスポート、編集、再読み込みを実行。                                                                                                                        |
+| PSD Clip Mask Import    | 順序付き PSD クリッピング関係を ArtMesh クリップマスク割り当てとしてインポート（明示的な上書きポリシー付き）。                                                                                                           |
+| History Panel           | アクティブドキュメントのネイティブ Undo 履歴を Photoshop スタイルのペインに投影し、スナップショット連携の Undo/Redo ナビゲーションを提供。                                                                               |
+| Main View IME Lock      | Cubism メインビュー操作中の IME 変換を無効化して単一キーショートカットの誤作動を防ぎ、テキスト入力欄や他ウィンドウでは IME を維持。                                                                                      |
+| Paste in Place          | 選択したパーツ・デフォーマ・ArtMesh を入れ子のサブツリーを含め元の親とパレット位置のままその場で複製。                                                                                                                   |
+| Project Work Time       | Cubism のステータスバーに今回のセッション時間と現在のプロジェクトの累計作業時間を表示。                                                                                                                                  |
+| Recent Preview          | 「最近使ったファイル」のホバーポップアップ内に、最近のプロジェクトファイルのプレビューサムネイルを生成。                                                                                                                 |
+| Recent Project Board    | 空の Cubism ビューポート上に最近のプロジェクトのサムネイルを表示し、ダブルクリックで開く。                                                                                                                               |
+| Sidebar Panels          | ネイティブ Cubism パレットやカスタム Turboism タブ向けに Photoshop 風の縦型フライアウトトグルを追加し、1 つの再利用フライアウトウィンドウでリアルタイム同期表示。                                                        |
+| WebDAV Auto-Backup Sync | JDK HTTP クライアントを使用して Cubism 自動バックアップファイルを WebDAV エンドポイントにアップロード。プラグイン ID: `dev.turboism.plugin.webdav`。                                                                     |
+| Protected Export        | 任意の保護付きランタイムモデルエクスポート: 専用コピー上で動作し、デフォーマを平坦化、ArtMesh 識別子を難読化、ステージング出力を検証してアトミックに公開。レビュー済み Cubism バージョンおよび対象モデルでのみ利用可能。 |
+
+## 分析とパフォーマンス
+
+| プラグイン               | 機能                                                                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Clip Mask Viewer         | グラフ/テーブルインスペクターとエディタ選択ハイライトを備えた、読み取り専用のクリップマスク重複チェッカー兼ビジュアライザー。 |
+| Texture Atlas Statistics | ネイティブのテクスチャアトラス編集ウィンドウで、モデル画像全体の数と現在のテクスチャ画像数を表示。                            |
+| Performance Statistics   | リアルタイム CPU、FPS、JVM メモリグラフを埋め込みパネルおよび単独ウィンドウとして提供。                                       |
+
+## 外観
+
+| プラグイン             | 機能                                                                                                             |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| UI Theme               | 過去互換のテーマパッケージ、組み込みテーマ、テーママネージャーワークフロー、特定バージョン向け Cubism 外観適用。 |
+| Palette Label Style    | デフォーマ、パーツ、パラメータパレット項目のラベルテキストと背景色を設定。                                       |
+| Scene Palette Enhancer | Cubism シーンパレット内の項目をソートおよび手動並べ替え。                                                        |
+
+## 連携とシステム
+
+| プラグイン          | 機能                                                                                                                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ACP Agent Client    | Agent Client Protocol に接続し、AI 支援モデリングと自然言語コマンド実行のためのコンテキストとブリッジを提供。                                                                                |
+| Turboism MCP Server | 型付きの Cubism 検査、編集、履歴、Editor コマンドのワークフローを公開する loopback Model Context Protocol サーバー。bearer 認証が必要です。[MCP](../build-a-plugin/mcp) を参照してください。 |
+
+## 最小 Turboism API
+
+各プラグインは必要な Turboism API 範囲を上限なしの `[min,)` 下限で宣言します。Turboism `0.70.18-beta.1` の同梱プラグイン 40 個が宣言する `turboismApi` 下限は次のとおりです。
+
+| Turboism API 範囲 | プラグイン                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[0.70.18,)`      | Turboism MCP Server（`mcp`）                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `[0.70.17,)`      | ACP Agent Client（`acp`）、Turbo Mesh（`turbo-mesh`）                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `[0.70.16,)`      | Paste in Place（`paste-in-place`）                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `[0.70.14,)`      | Frame Animation Import（`frame-animation-import`）                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `[0.70.11,)`      | Sidebar Panels（`palette-flyout`）                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `[0.70.10,)`      | PSD Clip Mask Import（`psd-clip-mask-import`）、UI Theme（`ui-theme`）                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `[0.70.7,)`       | Mirror Relation（`mirror-relation`）、Recent Project Board（`recent-project-board`）                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `[0.70.4,)`       | History Panel（`history-panel`）、Recent Preview（`recent-preview`）、Texture Atlas Statistics（`texture-atlas-stats`）、Warp Row/Column Deform（`warp-row-column-deform`）、WebDAV Auto-Backup Sync（`webdav-backup`）                                                                                                                                                                                                                                                                             |
+| `[0.70.0,)`       | 3D Model Import（`model-import-3d`）、ArtMesh Mirror（`artmesh-mirror`）、Batch Rename Deformers（`deformer-batch-rename`）、Bounding Box Warp Mirror（`boundingbox-warp-mirror`）、Geometric Mesh Layout（`geometric-mesh-layout`）、Mesh Edit Mirror Axis Enhance（`mesh-edit-mirror-axis-enhance`）、Physics Settings Enhancer（`physics-editor`）、Project Work Time（`project-work-time`）、Protected Export（`protected-export`）、Warp Deformer Alt Symmetry（`warp-deformer-alt-symmetry`） |
+| `[0.68.1,)`       | Clip Mask Viewer（`clipmask-viewer`）、Command Palette（`command-palette`）、Main View IME Lock（`main-view-ime-lock`）、Performance Statistics（`perf-stats`）                                                                                                                                                                                                                                                                                                                                     |
+| `[0.68.0,)`       | Parameter Batch Transfer（`parameter-batch-transfer`）                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `[0.67.4,)`       | Bitmask Nesting（`atlas-bitmask-nesting`）、DalSoo Polygon Layout Algorithm（`atlas-dalsoo-polygon`）、Folder Atlas Layout（`atlas-folder-layout`）                                                                                                                                                                                                                                                                                                                                                 |
+| `[0.67.2,)`       | External PSD Edit（`external-psd-edit`）、MaxRects-BSSF Layout Algorithm（`atlas-maxrects-bssf`）                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `[0.67.0,)`       | Cubism Tab Filter（`cubism-tab-filter`）、Palette Label Style（`palette-label-style`）、Parameter Sync（`parameter-sync`）、Scene Palette Enhancer（`scene-palette-enhancer`）、Selection Brush（`selection-brush`）                                                                                                                                                                                                                                                                                |
+
+**Turboism → プラグイン管理…** のプラグイン詳細には、各プラグインの API 範囲と宣言された Cubism Editor バージョンが表示されます。
+
+## 組み込みフレームワークシェル
+
+組み込みの Turboism メニュー、設定、ログ、バージョン情報、プラグイン管理、更新ヒントはプラグインではありません。これらは予約された `turboism.core` 識別子を持つランタイム所有のフレームワークシェル（`dev.turboism.shell`）によって提供されます。プラグイン管理には組み込みの削除不可能な行として表示され、無効化やアンインストールはできません。Cubism Editor 内では、トップメニュー名が **Turboism**（以前は「プラグイン」/「插件」）になり、**プラグインマーケット…**、**プラグイン管理…**、**プラグイン設定…**（専用の 2 ペインウィンドウ）、**更新を確認**、**Turboism 設定…**、**キーバインド…**、**ログ…**、プラグインアクション、**バージョン情報** が含まれます。
+
+## 管理方法
+
+- Full/Thin モード選択ページはありません。Windows `.exe` インストーラーには **公式プラグインの選択** ページがあり（チェックを外したプラグイン ID は `disabled-plugins.txt` 経由で `config.json` の `disabledPlugins` に書き込まれます）、ポータブル ZIP には選択ウィザードなしですべての同梱ファーストパーティプラグインが含まれます。
+- プラグインを追加したり、削除したプラグインを再インストールしたりするには、**Turboism → プラグインマーケット…** を開くか [turboism.dev/plugins](https://turboism.dev/plugins) にアクセスします。
+- インストール済みプラグインは **Turboism → プラグイン管理…** で有効化・無効化できます。変更は Cubism 再起動後に適用されます。
+- プラグインの各種設定は、専用の 2 ペインウィンドウ **Turboism → プラグイン設定…** から行えます。
+- ファーストパーティプラグインは署名検証を経てバックグラウンドで自動更新されます。ホットリロード（hot-reload）対応プラグインは即座に反映され、その他の更新は Cubism 再起動後に反映されます。設定で公式プラグインの自動更新を無効化できます。
+- 新しいインストーラーを再実行すると、すべての同梱ファーストパーティプラグインが導入または更新され、無効化済みのプラグインは無効のまま保持されます。
+- [プラグイン管理](./plugin-management)は、インストール、置換、有効化/無効化、アンインストール、および各プラグインが保持するデータを扱います。
+- [更新ポリシー](./update-policy)は、新しいフレームワークやプラグインが既存の環境に届く方法を扱います。

@@ -7,7 +7,7 @@ MCP は、バンドルされた first-party の Turboism MCP Server plugin に�
 
 ## 接続要件
 
-plugin は `127.0.0.1` のみで listen し（既定の endpoint は `http://127.0.0.1:43123/mcp`）、プロトコル `2025-11-25` の MCP Streamable HTTP を提供します（以前の対応バージョンとの互換ネゴシエーションにも対応）。既定では読み取り専用の HTTP メソッドは認証情報なしで動作し、変更を伴うツール呼び出しとセッション終了に `Authorization: Bearer <token>`（plugin の state ディレクトリ内にある `mcp.token` の内容）が必要です（`turboism.mcp.requireAuthForRead=true` を設定すると、読み取り系の `tools/call` にも bearer token が必須になります）。
+plugin は `127.0.0.1` のみで listen し（既定の endpoint は `http://127.0.0.1:43123/mcp`）、プロトコル `2025-11-25` の MCP Streamable HTTP を提供します（以前の対応バージョンとの互換ネゴシエーションにも対応）。既定では読み取り専用の HTTP メソッドは認証情報なしで動作し、変更を伴うツール呼び出しとセッション終了に `Authorization: Bearer <token>`（plugin の state ディレクトリ内にある `mcp.token` の内容）が必要です（`turboism.mcp.requireAuthForRead=true` を設定すると、読み取り系の `tools/call` に加えて `resources/read`、`resources/list`、`resources/templates/list`、`tools/list`、`prompts/list`、`prompts/get` にも bearer token が必須になります）。
 
 ローカル client には、同梱の `TurboismMcpBridge`（state ディレクトリ内で `mcp.token` と同じ場所に配置される `TurboismMcpBridge.java`）経由の stdio 接続を推奨します。ブリッジが stdio フレームを loopback endpoint に中継し、bearer token を自動付与するため、client 側でトークンを扱う必要がありません。生成された connection metadata は、同じ machine 上で信頼できる client にのみ渡してください。トークンを入手した人は、利用可能な MCP capability を通じて操作できる可能性があります。`mcp.token` と `mcp-connection.json` は機密性のある local state として扱い、その内容をコピー、記録、共有、同期、公開しないでください。
 
