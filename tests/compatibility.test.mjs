@@ -3,7 +3,13 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildCompatibilityData, resolveReleaseVersion } from "../scripts/sync-compatibility.mjs";
+import {
+  buildCompatibilityData,
+  localizeOfficialSourceUrl,
+  normalizeOfficialSource,
+  readBundledPlugins,
+  resolveReleaseVersion,
+} from "../scripts/sync-compatibility.mjs";
 
 const data = JSON.parse(readFileSync("lib/compatibility/data.json", "utf8"));
 const LOCALES = ["en", "zh", "ja", "ko"];
@@ -54,11 +60,24 @@ test("compatibility data satisfies schema structure and internal consistency", (
   assert.ok(Array.isArray(data.plugins) && data.plugins.length > 0);
   for (const plugin of data.plugins) {
     assert.ok(plugin.directory && plugin.id && plugin.name);
+    assert.equal(
+      typeof plugin.bundled,
+      "boolean",
+      `plugin ${plugin.directory} must declare boolean bundled`,
+    );
     assert.ok(plugin.supportedCount >= 0 && plugin.supportedCount <= data.reviewedVersions.length);
     for (const feature of plugin.partialFeatures) {
       assertLocalizedLabel(feature.label, `plugin ${plugin.directory} feature ${feature.key}`);
     }
   }
+  const demoPlugin = data.plugins.find((p) => p.directory === "demo");
+  assert.ok(demoPlugin, "demo plugin must remain present in compatibility data");
+  assert.equal(demoPlugin.bundled, false, "development-only demo plugin must not be bundled");
+  assert.equal(
+    data.plugins.filter((p) => p.bundled).length,
+    40,
+    "expected 40 bundled first-party plugins",
+  );
 
   assert.ok(Array.isArray(data.capabilityGroups) && data.capabilityGroups.length > 0);
   for (const group of data.capabilityGroups) {
@@ -136,35 +155,146 @@ test("Japanese compatibility labels use 貢献 instead of simplified Chinese 贡
   );
 });
 
-test("all four locales provide dynamic compatibility pages without hardcoded 0.67.4 or 5.3.04 baseline", () => {
+test("all officialSource entries localize Live2D manual URLs and feature names across en/zh/ja/ko", () => {
+  const entries = [];
+  for (const plugin of data.plugins) {
+    for (const feature of plugin.partialFeatures) {
+      if (feature.officialSource) {
+        entries.push({
+          context: `plugin ${plugin.directory} feature ${feature.key}`,
+          source: feature.officialSource,
+          expectNames: true,
+        });
+      }
+    }
+  }
+  for (const cap of data.restrictedCapabilities) {
+    if (cap.officialSource) {
+      entries.push({
+        context: `restricted capability ${cap.id}`,
+        source: cap.officialSource,
+        expectNames: false,
+      });
+    }
+  }
+
+  assert.equal(entries.length, 11, "expected 11 officialSource entries in compatibility data");
+  for (const { context, source, expectNames } of entries) {
+    assert.equal(source.url, undefined, `${context} must use localized urls instead of bare url`);
+    assert.equal(typeof source.urls, "object", `${context} must define urls object`);
+    assert.match(source.urls.en, /^https:\/\/docs\.live2d\.com\/en\/cubism-editor-manual\//);
+    assert.match(source.urls.zh, /^https:\/\/docs\.live2d\.com\/zh-CHS\/cubism-editor-manual\//);
+    assert.match(source.urls.ja, /^https:\/\/docs\.live2d\.com\/cubism-editor-manual\//);
+    assert.match(source.urls.ko, /^https:\/\/docs\.live2d\.com\/ko\/cubism-editor-manual\//);
+    assert.ok(!source.urls.en.includes("/zh-CHS/"));
+    assert.ok(!source.urls.ja.includes("/zh-CHS/"));
+    assert.ok(!source.urls.ko.includes("/zh-CHS/"));
+
+    if (expectNames) {
+      for (const key of ["nameEn", "nameZh", "nameJa", "nameKo"]) {
+        assert.equal(typeof source[key], "string", `${context} must define ${key}`);
+        assert.ok(source[key].trim().length > 0, `${context}.${key} must be non-empty`);
+      }
+    }
+  }
+
+  const mapped = localizeOfficialSourceUrl(
+    "https://docs.live2d.com/zh-CHS/cubism-editor-manual/updates-history5-1/",
+  );
+  assert.deepEqual(mapped, {
+    en: "https://docs.live2d.com/en/cubism-editor-manual/updates-history5-1/",
+    zh: "https://docs.live2d.com/zh-CHS/cubism-editor-manual/updates-history5-1/",
+    ja: "https://docs.live2d.com/cubism-editor-manual/updates-history5-1/",
+    ko: "https://docs.live2d.com/ko/cubism-editor-manual/updates-history5-1/",
+  });
+
+  const normalized = normalizeOfficialSource({
+    version: "5.3.00",
+    url: "https://docs.live2d.com/zh-CHS/cubism-editor-manual/updates-history/",
+    nameZh: "部件离屏绘制（可设部件不透明度与剪贴蒙版）",
+    nameEn: "Part offscreen drawing (part opacity and clipping masks)",
+  });
+  assert.ok(normalized.nameJa && normalized.nameJa !== normalized.nameEn);
+  assert.ok(normalized.nameKo && normalized.nameKo !== normalized.nameEn);
+  assert.equal(normalized.urls.ja, "https://docs.live2d.com/cubism-editor-manual/updates-history/");
+  assert.equal(
+    normalized.urls.ko,
+    "https://docs.live2d.com/ko/cubism-editor-manual/updates-history/",
+  );
+});
+
+test("all four locales split artist compatibility guide from SDK reference compatibility matrix", () => {
   for (const suffix of ["", ".zh", ".ja", ".ko"]) {
-    const meta = JSON.parse(readFileSync(`content/docs/stable/use/meta${suffix}.json`, "utf8"));
+    const useMeta = JSON.parse(readFileSync(`content/docs/stable/use/meta${suffix}.json`, "utf8"));
     assert.ok(
-      meta.pages.includes("compatibility"),
-      `meta${suffix}.json must include compatibility`,
+      useMeta.pages.includes("compatibility"),
+      `use/meta${suffix}.json must include compatibility`,
     );
 
-    const page = readFileSync(`content/docs/stable/use/compatibility${suffix}.mdx`, "utf8");
-    assert.match(page, /<CompatibilityReleaseSummary\b/);
-    assert.match(page, /<CompatibilityReleaseTable\b/);
-    assert.match(page, /<CompatibilityCurrentVersion\b/);
-    assert.match(page, /<CompatibilityPluginTable\b/);
-    assert.match(page, /<CompatibilityCoverageSummary\b/);
-    assert.match(page, /<CompatibilityCapabilityTable\b/);
-    assert.match(page, /<CompatibilityReviewedRange\b/);
-    assert.match(page, /<CompatibilityMinorLineRange\b/);
+    const refMeta = JSON.parse(
+      readFileSync(`content/docs/stable/reference/meta${suffix}.json`, "utf8"),
+    );
+    assert.ok(
+      refMeta.pages.includes("compatibility-matrix"),
+      `reference/meta${suffix}.json must include compatibility-matrix`,
+    );
+
+    const usePage = readFileSync(`content/docs/stable/use/compatibility${suffix}.mdx`, "utf8");
+    assert.match(usePage, /<CompatibilityReleaseSummary\b/);
+    assert.match(usePage, /<CompatibilityReleaseTable\b/);
+    assert.match(usePage, /<CompatibilityCurrentVersion\b/);
+    assert.match(usePage, /<CompatibilityPluginTable\b/);
     assert.doesNotMatch(
-      page,
+      usePage,
+      /<CompatibilityCoverageSummary\b/,
+      `use/compatibility${suffix}.mdx must not embed CompatibilityCoverageSummary`,
+    );
+    assert.doesNotMatch(
+      usePage,
+      /<CompatibilityCapabilityTable\b/,
+      `use/compatibility${suffix}.mdx must not embed CompatibilityCapabilityTable`,
+    );
+    assert.match(
+      usePage,
+      /\(\.\.\/reference\/compatibility-matrix\)/,
+      `use/compatibility${suffix}.mdx must link to ../reference/compatibility-matrix`,
+    );
+    assert.doesNotMatch(
+      usePage,
       /\b0\.67\.4\b/,
-      `compatibility${suffix}.mdx must not hardcode 0.67.4`,
+      `use/compatibility${suffix}.mdx must not hardcode 0.67.4`,
     );
     assert.doesNotMatch(
-      page,
+      usePage,
       /\b5\.3\.04\b/,
-      `compatibility${suffix}.mdx must not hardcode 5.3.04`,
+      `use/compatibility${suffix}.mdx must not hardcode 5.3.04`,
     );
-    assert.match(page, /5\.1\.02/);
-    assert.match(page, /5\.2\.00/);
+
+    const refPage = readFileSync(
+      `content/docs/stable/reference/compatibility-matrix${suffix}.mdx`,
+      "utf8",
+    );
+    assert.match(refPage, /<CompatibilityCoverageSummary\b/);
+    assert.match(refPage, /<CompatibilityCapabilityTable\b/);
+    assert.match(refPage, /<CompatibilityReviewedRange\b/);
+    assert.match(refPage, /<CompatibilityMinorLineRange\b/);
+    assert.match(
+      refPage,
+      /\(\.\.\/use\/compatibility\)/,
+      `reference/compatibility-matrix${suffix}.mdx must link back to ../use/compatibility`,
+    );
+    assert.doesNotMatch(
+      refPage,
+      /\b0\.67\.4\b/,
+      `reference/compatibility-matrix${suffix}.mdx must not hardcode 0.67.4`,
+    );
+    assert.doesNotMatch(
+      refPage,
+      /\b5\.3\.04\b/,
+      `reference/compatibility-matrix${suffix}.mdx must not hardcode 5.3.04`,
+    );
+    assert.match(refPage, /5\.1\.02/);
+    assert.match(refPage, /5\.2\.00/);
   }
 });
 
@@ -201,6 +331,18 @@ test("sync-compatibility fails closed on missing or malformed inputs", () => {
       () => buildCompatibilityData(dir, { releaseVersion: "0.70.16" }),
       /Malformed JSON in compatibility matrix file/,
     );
+
+    assert.throws(() => readBundledPlugins(dir), /Missing required release plugins manifest/);
+    const packagingDir = join(dir, "packaging");
+    mkdirSync(packagingDir, { recursive: true });
+    writeFileSync(join(packagingDir, "release-plugins.txt"), "# empty\n", "utf8");
+    assert.throws(() => readBundledPlugins(dir), /Release plugins manifest is empty/);
+    writeFileSync(
+      join(packagingDir, "release-plugins.txt"),
+      ":plugins:acp\n:plugins:mcp\n",
+      "utf8",
+    );
+    assert.deepEqual([...readBundledPlugins(dir)], ["acp", "mcp"]);
 
     assert.throws(
       () => resolveReleaseVersion({ releaseVersion: "0.70.16-beta.1" }),
@@ -287,8 +429,8 @@ test("compatibility tables declare scope='col' on column headers and scope='row'
   const colHeaders = tablesSource.match(/<th\b[^>]*\bscope="col"/g) ?? [];
   assert.equal(
     colHeaders.length,
-    19,
-    "All 19 <thead> <th> templates across the five tables must declare scope='col'",
+    18,
+    "All 18 <thead> <th> templates across the five tables must declare scope='col'",
   );
 
   const rowHeaders = tablesSource.match(/<th\b[^>]*\bscope="row"/g) ?? [];
@@ -339,6 +481,45 @@ test("beta compatibility data covers Beta prerelease alongside current Stable an
   assert.equal(betaData.releases[1].channel, "stable");
   assert.match(betaData.releases[1].version, STABLE_SEMVER_RE);
   assert.ok(betaData.releases.some((r) => r.version === "0.44.0" && r.channel === "stable"));
+  assert.equal(
+    betaData.plugins.filter((p) => p.bundled).length,
+    40,
+    "expected 40 bundled first-party plugins in beta compatibility data",
+  );
   assert.match(tablesSource, /getCompatibilityData\(channel\)/);
   assert.match(tablesSource, /getReleaseChannelName/);
+});
+
+test("CompatibilityPluginTable uses human-readable names, filters bundled plugins, and omits internal CI jargon", () => {
+  assert.match(tablesSource, /activeData\.plugins\.filter\(\(plugin\) => plugin\.bundled\)/);
+  assert.match(tablesSource, /\{plugin\.name\}/);
+  assert.doesNotMatch(tablesSource, /<code>\{plugin\.directory\}<\/code>/);
+
+  assert.match(tablesSource, /locale === "ja"\s*\?\s*off\.nameJa/);
+  assert.match(tablesSource, /locale === "ko"\s*\?\s*off\.nameKo/);
+  assert.match(tablesSource, /off\.urls\?\.\[locale\]/);
+
+  const forbiddenTerms = [
+    "validation/cubism-version-matrix/campaign-jobs.json",
+    "FINAL campaign result",
+    "FINAL 结果",
+    "FINAL 結果",
+    "FINAL 결과",
+    "triage",
+    "probe drift",
+    "探针漂移",
+    "プローブドリフト",
+    "프로브 드리프트",
+    "narrowing selector contract",
+    "class-pin gate",
+    "选择器契约",
+    "セレクタコントラクト",
+    "선택자 계약",
+  ];
+  for (const term of forbiddenTerms) {
+    assert.ok(
+      !tablesSource.includes(term),
+      `components/compatibility-tables.tsx must not expose internal CI or compiler term "${term}"`,
+    );
+  }
 });

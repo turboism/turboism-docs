@@ -57,6 +57,7 @@ const CJK_OR_HANGUL = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 const MARKDOWN_LINK = /\[[^\]]*\]\(([^)]+)\)/g;
 const EXTERNAL_OR_FRAGMENT_LINK = /^(?:https?:|mailto:|#)/i;
 const LEGACY_OR_RETIRED_HOST = /https?:\/\/(?:docs|chat)\.turboism\.dev\b/i;
+const DELETED_PYTHON_TEMPLATE_PATH = /templates\/python-plugin-template\b/i;
 const VERSION_LITERAL = /\b(?:0\.\d+\.\d+(?:-[a-z0-9.]+)?|5\.\d+\.\d+)\b/gi;
 const FENCE_LINES_ATTR = /^(`{3,}).*\blines="(\d+)"/;
 const PUBLIC_SDK_DIR = join("public", "api", "sdk");
@@ -376,6 +377,10 @@ export function checkContentLinks(
 
     if (LEGACY_OR_RETIRED_HOST.test(raw)) {
       errors.push(`Legacy or retired host URL found in ${rel}`);
+    }
+
+    if (DELETED_PYTHON_TEMPLATE_PATH.test(raw)) {
+      errors.push(`Deleted templates/python-plugin-template path found in ${rel}`);
     }
 
     for (const match of body.matchAll(MARKDOWN_LINK)) {

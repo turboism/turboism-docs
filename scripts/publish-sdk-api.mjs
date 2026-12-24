@@ -24,6 +24,7 @@ export const RELEASES_PER_PAGE = 50;
 export const MAX_RELEASE_PAGES = 20;
 export const GITHUB_API_MAX_BUFFER = 32 * 1024 * 1024;
 export const RELEASE_LIST_JQ = "[.[] | {tag_name, draft, prerelease}]";
+export const PYTHON_RELEASES_JQ_FILTER = RELEASE_LIST_JQ;
 const STABLE_SDK_OUTPUT_DIR = "public/api/sdk";
 
 function parseSemver(version) {
@@ -520,8 +521,22 @@ export function fetchGithubApi(
   return JSON.parse(execFile("gh", args, { encoding: "utf8", maxBuffer }));
 }
 
-function github(endpoint, options) {
-  return fetchGithubApi(endpoint, options);
+export function github(endpoint, { jq, maxBuffer = GITHUB_API_MAX_BUFFER, exec, execFile } = {}) {
+  return fetchGithubApi(endpoint, {
+    jq,
+    maxBuffer,
+    execFile: execFile ?? exec ?? execFileSync,
+  });
+}
+
+export function fetchPublishedReleasesPage(
+  page,
+  { repository = "turboism/Turboism", perPage = RELEASES_PER_PAGE, exec = execFileSync } = {},
+) {
+  return github(`repos/${repository}/releases?per_page=${perPage}&page=${page}`, {
+    jq: PYTHON_RELEASES_JQ_FILTER,
+    exec,
+  });
 }
 
 /** Fetches all published releases using smaller pages and field projection to avoid large bodies. */

@@ -12,11 +12,10 @@ import { getMDXComponents } from "@/components/mdx";
 import {
   CHANNEL_BETA,
   CHANNEL_STABLE,
-  buildChannelTarget,
   getChannelFromSlug,
   stripChannelFromSlug,
 } from "@/lib/channels";
-import { betaSource, getChannelSlugs, getSourceByChannel, stableSource } from "@/lib/source";
+import { betaSource, getSourceByChannel, resolveChannelTargets, stableSource } from "@/lib/source";
 import { isLanguage } from "@/lib/i18n";
 import { sidebarTriggerLabels } from "@/lib/layout.shared";
 import {
@@ -106,18 +105,7 @@ export default async function DocumentationPage({
   const page = activeSource.getPage(docSlug, lang);
   if (!page) notFound();
 
-  const stableSlugs = getChannelSlugs(CHANNEL_STABLE, lang);
-  const betaSlugs = getChannelSlugs(CHANNEL_BETA, lang);
-
-  const stableTarget =
-    channel === CHANNEL_BETA
-      ? buildChannelTarget({
-          language: lang,
-          targetChannel: CHANNEL_STABLE,
-          currentDocSlug: docSlug.join("/"),
-          targetChannelSlugs: stableSlugs,
-        })
-      : null;
+  const channelTargets = resolveChannelTargets(lang, docSlug);
 
   const MDX = page.data._exports.default as ComponentType<{
     components?: MDXComponents;
@@ -157,12 +145,11 @@ export default async function DocumentationPage({
           variant="compact"
           language={lang}
           initialChannel={channel}
-          stableSlugs={stableSlugs}
-          betaSlugs={betaSlugs}
+          targets={channelTargets}
         />
       </div>
-      {channel === CHANNEL_BETA && stableTarget && (
-        <BetaPrereleaseBanner language={lang} stableHref={stableTarget.href} />
+      {channel === CHANNEL_BETA && (
+        <BetaPrereleaseBanner language={lang} stableHref={channelTargets[CHANNEL_STABLE].href} />
       )}
       {lang === "ko" && !/\.ko\.mdx?$/.test(page.path) && (
         <p role="note" data-language-fallback="en" lang="ko">

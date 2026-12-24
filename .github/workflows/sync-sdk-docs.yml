@@ -152,26 +152,31 @@ jobs:
           fi
 
           branch="automation/sync-sdk-docs-${JAVA_VERSION}"
+          if [ "$BETA_ENABLED" = "true" ] && [ -n "$BETA_VERSION" ]; then
+            pr_title="docs(sdk): sync Java ${JAVA_VERSION}, Beta ${BETA_VERSION}, and Python ${PYTHON_TAG} API reference"
+            pr_body="Automated sync of Java Stable SDK Javadoc (\`v${JAVA_VERSION}\`), Java Beta SDK Javadoc (\`v${BETA_VERSION}\`, \`noindex\`), Python SDK HTML reference (\`${PYTHON_TAG}\`), compatibility data, installer contract, and SDK metadata. Passed \`npm run release:check\`."
+          else
+            pr_title="docs(sdk): sync Java ${JAVA_VERSION} and Python ${PYTHON_TAG} API reference"
+            pr_body="Automated sync of Java SDK Javadoc (\`v${JAVA_VERSION}\`), Python SDK HTML reference (\`${PYTHON_TAG}\`), compatibility data, installer contract, and \`sdk-metadata.json\`. Passed \`npm run release:check\`."
+          fi
+          remote_sha="$(git ls-remote --heads origin "refs/heads/${branch}" | awk 'NR == 1 { print $1 }')"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
           git add -- "${paths[@]}"
+          git commit -m "$pr_title"
+          git push --force-with-lease="refs/heads/${branch}:${remote_sha}" origin "$branch"
 
-          if [ "$BETA_ENABLED" = "true" ] && [ -n "$BETA_VERSION" ]; then
-            commit_title="docs(sdk): sync Java ${JAVA_VERSION}, Beta ${BETA_VERSION}, and Python ${PYTHON_TAG} API reference"
-            pr_body="Automated sync of Java Stable SDK Javadoc (\`v${JAVA_VERSION}\`), Java Beta SDK Javadoc (\`v${BETA_VERSION}\`, \`noindex\`), Python SDK HTML reference (\`${PYTHON_TAG}\`), compatibility data, installer contract, and SDK metadata. Passed \`npm run release:check\`."
-          else
-            commit_title="docs(sdk): sync Java ${JAVA_VERSION} and Python ${PYTHON_TAG} API reference"
-            pr_body="Automated sync of Java SDK Javadoc (\`v${JAVA_VERSION}\`), Python SDK HTML reference (\`${PYTHON_TAG}\`), compatibility data, installer contract, and \`sdk-metadata.json\`. Passed \`npm run release:check\`."
-          fi
-
-          git commit -m "$commit_title"
-          git push --force-with-lease origin "$branch"
-
-          if gh pr list --head "$branch" --state open --json number --jq 'length' | grep -q '^0$'; then
+          pr_number="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$pr_number" ]; then
             gh pr create \
               --base main \
               --head "$branch" \
-              --title "$commit_title" \
+              --title "$pr_title" \
+              --body "$pr_body"
+          else
+            gh pr edit "$pr_number" \
+              --title "$pr_title" \
               --body "$pr_body"
           fi

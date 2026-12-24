@@ -16,8 +16,8 @@ import {
   CHANNEL_BETA,
   CHANNEL_STABLE,
   DOC_CHANNELS,
-  buildChannelTarget,
-  extractDocSlugFromPathname,
+  getChannelFromPathname,
+  type ChannelTargets,
   type DocChannel,
 } from "@/lib/channels";
 import type { Language } from "@/lib/i18n";
@@ -39,8 +39,7 @@ export interface ChannelSwitcherProps {
   variant?: SwitcherVariant;
   language: Language;
   initialChannel: DocChannel;
-  stableSlugs: string[];
-  betaSlugs: string[];
+  targets: ChannelTargets;
 }
 
 interface ChannelAppearance {
@@ -90,8 +89,7 @@ const OPTION_BASE_CLASS =
 export function ChannelSwitcher({
   language,
   initialChannel,
-  stableSlugs,
-  betaSlugs,
+  targets,
   variant = VARIANT_SIDEBAR,
 }: ChannelSwitcherProps) {
   const pathname = usePathname() ?? "";
@@ -190,32 +188,14 @@ export function ChannelSwitcher({
     [closeMenu, focusOptionAt],
   );
 
-  const parsedRoute = pathname
-    ? extractDocSlugFromPathname(pathname)
-    : { channel: initialChannel, docSlug: "" };
-  const activeChannel = parsedRoute.channel;
-
-  const navigationTargets = {
-    [CHANNEL_STABLE]: buildChannelTarget({
-      language,
-      targetChannel: CHANNEL_STABLE,
-      currentDocSlug: parsedRoute.docSlug,
-      targetChannelSlugs: stableSlugs,
-    }),
-    [CHANNEL_BETA]: buildChannelTarget({
-      language,
-      targetChannel: CHANNEL_BETA,
-      currentDocSlug: parsedRoute.docSlug,
-      targetChannelSlugs: betaSlugs,
-    }),
-  };
+  const activeChannel = pathname ? getChannelFromPathname(pathname) : initialChannel;
 
   const inactiveFallbackNote =
     activeChannel === CHANNEL_STABLE
-      ? navigationTargets[CHANNEL_BETA].isFallback
+      ? targets[CHANNEL_BETA].isFallback
         ? labels.fallbackToBetaRoot
         : null
-      : navigationTargets[CHANNEL_STABLE].isFallback
+      : targets[CHANNEL_STABLE].isFallback
         ? labels.fallbackToStableRoot
         : null;
 
@@ -301,7 +281,7 @@ export function ChannelSwitcher({
               const meta = channelMeta[channel];
               const appearance = CHANNEL_APPEARANCE[channel];
               const isActive = channel === activeChannel;
-              const target = navigationTargets[channel];
+              const target = targets[channel];
               const itemClass = `${OPTION_BASE_CLASS} ${
                 isActive
                   ? appearance.activeItemClass

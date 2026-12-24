@@ -1,0 +1,37 @@
+---
+title: Compatibility Matrix
+description: Capability group admission matrix by Cubism Editor minor line, restricted capability IDs, evidence-based version boundaries, and runtime availability checks.
+---
+
+This reference documents the capability-level compatibility matrix for Turboism <CompatibilityCurrentVersion /> across all reviewed Cubism Editor versions (<CompatibilityReviewedRange />). For release ranges and bundled first-party plugin compatibility, see the user-facing [Compatibility](../use/compatibility) guide.
+
+## Capability coverage by minor line
+
+<CompatibilityCoverageSummary locale="en" />
+
+<CompatibilityCapabilityTable locale="en" />
+
+## Evidence-based boundaries
+
+Turboism does not guess whether a feature works on a given Cubism Editor build. Runtime admission combines three layers of evidence:
+
+1. **Hash-pinned static verification records (`VERIFIED_STATIC`)** — every admitted version has reviewed bytecode selector records bound to the exact `Live2D_Cubism.jar` and `Live2DCubismCore.jar` artifact digests.
+2. **Selector contracts and class-pin gates** — runtime contracts narrow capabilities when a specific adapter or pin table is only wired for a subset of versions.
+3. **Proven host boundaries (`version-boundaries.json`)** — when a feature is absent from a Cubism Editor build, Turboism verifies the absence against both the official Live2D Cubism update history and the reviewed JAR bytecode before labeling it a host boundary. Unconfirmed gaps are never mislabeled as missing Editor features.
+
+Key version boundaries across the <CompatibilityReviewedRange /> range include:
+
+- **`5.0.x` (`5.0.00–5.0.06`) has no auto-backup or protected export** — `CModelingDocument::getDocumentUID()` (the document-UID identity chain required by `cubism.autobackup.backup`, `cubism.autobackup.settings`, and `EditorAutoBackupService`) is absent on every `5.0.x` JAR (`5.0.x` exposes only `getFileContentInstanceGuid()`). Protected export (`cubism.protected-export.orchestration` and `ExportSettingsContributionService`) is also unavailable on `5.0.x` because the staged multi-argument export driver callback and motion-sync settings source were introduced in **5.1.00**. Top-menu external-app integration (`cubism.editor-ui.top-menu`), `EditorCommandService`, and Auto Sway (`cubism.editor-model.auto-yure.read`) likewise start at **5.1.00**.
+- **The edit protocol (`CubismFacade#edit()`, `cubism.integration.edit-api-bridge.dispatch`) requires `5.1.02` or later** — on `5.0.x`, the `com/live2d/cubism/doc/webSocket` package does not exist; on `5.1.00` and `5.1.01`, the session-lookup method is private and the external-app authentication manager uses a single-argument call shape rather than the `5.1.02+` contract.
+- **The animation timeline writes and the normal-view selection brush require `5.2.00` or later** — timeline curve-type writes (`cubism.editor-model.animation-timeline.write`) and evaluated-parameter bake (`cubism.editor-model.animation-eval`) depend on track and curve methods introduced in **5.2.00**. The normal-view modeling selection brush (`cubism.modeling-tool.selection-brush`, `ModelingBrush`, `ModelingToolRegistry`) requires the view-context listener API introduced in **5.2.00** (with additional brush shapes and expand/shrink controls added in **5.3.00**). Core deformer/glue geometry read (`cubism.geometry.read`), polygon-aware texture-atlas packing (`TextureAtlasPolygonLayoutService`), and native PSD raw-image export/replacement (`ModelTextures#exportRawImagePsd()`, `replaceRawImagePsd()`) also require **5.2.00** or later.
+- **Part opacity/inspector writes, alpha composition, and official MOC 5.3 export require `5.3.00` or later** — part-form opacity accessors (`cubism.editor-model.part-opacity.write`), extended part-inspector mask and blend-mode writes (`cubism.editor-model.part-inspector.write`), `AlphaComposition`, and `cubism.editor-model.moc-export.read` exist only on <CompatibilityMinorLineRange line="5.3.x" />.
+
+### Querying availability at runtime
+
+Plugins should never branch on raw Cubism Editor version strings. Query capability readiness instead:
+
+- every `CubismFacade` accessor returns a sentinel whose `isAvailable()` method reports whether the active host admits the capability;
+- `EditorCommand#supports(String)` and `supportedVersions()` expose per-command version sets at runtime; and
+- `@CubismEditor`-annotated SDK surfaces fail closed with `CubismEditorApiUnavailableException` when called on a host that does not admit them.
+
+See [SDK API Guide](./sdk-api) and [Mapping Layer](../concepts/mapping-layer) for details on how Turboism isolates version-specific host access.

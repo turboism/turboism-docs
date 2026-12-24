@@ -7,6 +7,7 @@ import {
   GITHUB_API_MAX_BUFFER,
   RELEASES_PER_PAGE,
   RELEASE_LIST_JQ,
+  PYTHON_RELEASES_JQ_FILTER,
   buildGithubApiArgs,
   fetchGithubApi,
   fetchPublishedReleases,
@@ -21,6 +22,8 @@ import {
   validateLocalPythonPublication,
   collectPublishedReleases,
   compareReleaseVersions,
+  fetchPublishedReleasesPage,
+  github,
   selectLatestPythonRelease,
   selectLatestBetaJavaRelease,
   betaJavaPublicationTarget,
@@ -310,6 +313,85 @@ test("collectPublishedReleases paginates beyond the first GitHub releases page",
     () => collectPublishedReleases(() => Array.from({ length: 2 }), { perPage: 2, maxPages: 1 }),
     /exceeded 1 pages/,
   );
+});
+
+test("github passes explicit maxBuffer and optional --jq filter to gh api", () => {
+  const calls = [];
+  const fakeExec = (file, args, options) => {
+    calls.push({ file, args, options });
+    return JSON.stringify({ tag_name: "v0.70.16", draft: false, prerelease: false });
+  };
+
+  assert.ok(GITHUB_API_MAX_BUFFER >= 16 * 1024 * 1024);
+
+  const plain = github("repos/turboism/Turboism/releases/latest", { exec: fakeExec });
+  assert.equal(plain.tag_name, "v0.70.16");
+  assert.deepEqual(calls[0], {
+    file: "gh",
+    args: ["api", "repos/turboism/Turboism/releases/latest"],
+    options: { encoding: "utf8", maxBuffer: GITHUB_API_MAX_BUFFER },
+  });
+
+  github("repos/turboism/Turboism/releases?per_page=100&page=1", {
+    jq: PYTHON_RELEASES_JQ_FILTER,
+    exec: fakeExec,
+  });
+  assert.deepEqual(calls[1], {
+    file: "gh",
+    args: [
+      "api",
+      "repos/turboism/Turboism/releases?per_page=100&page=1",
+      "--jq",
+      PYTHON_RELEASES_JQ_FILTER,
+    ],
+    options: { encoding: "utf8", maxBuffer: GITHUB_API_MAX_BUFFER },
+  });
+});
+
+test("fetchPublishedReleasesPage projects only tag_name, draft, and prerelease with maxBuffer", () => {
+  const calls = [];
+  const pages = {
+    1: Array.from({ length: 100 }, (_, index) => ({
+      tag_name: `v0.70.${index}-beta.1`,
+      draft: false,
+      prerelease: true,
+    })),
+    2: [{ tag_name: "v0.70.16", draft: false, prerelease: false }],
+  };
+  const fakeExec = (file, args, options) => {
+    calls.push({ file, args, options });
+    const pageMatch = /[?&]page=(\d+)/.exec(args[1]);
+    const page = Number(pageMatch?.[1] ?? 1);
+    return JSON.stringify(pages[page] ?? []);
+  };
+
+  assert.equal(PYTHON_RELEASES_JQ_FILTER, "[.[] | {tag_name, draft, prerelease}]");
+
+  const releases = collectPublishedReleases((page) =>
+    fetchPublishedReleasesPage(page, { exec: fakeExec }),
+  );
+  assert.equal(releases.length, 101);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0], {
+    file: "gh",
+    args: [
+      "api",
+      `repos/turboism/Turboism/releases?per_page=${RELEASES_PER_PAGE}&page=1`,
+      "--jq",
+      "[.[] | {tag_name, draft, prerelease}]",
+    ],
+    options: { encoding: "utf8", maxBuffer: GITHUB_API_MAX_BUFFER },
+  });
+  assert.deepEqual(calls[1], {
+    file: "gh",
+    args: [
+      "api",
+      `repos/turboism/Turboism/releases?per_page=${RELEASES_PER_PAGE}&page=2`,
+      "--jq",
+      "[.[] | {tag_name, draft, prerelease}]",
+    ],
+    options: { encoding: "utf8", maxBuffer: GITHUB_API_MAX_BUFFER },
+  });
 });
 
 test("validateLocalPublication enforces exact match between cached publication.json and resolved target", () => {

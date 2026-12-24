@@ -77,7 +77,7 @@ Since 0.67.0, first-party plugins auto-update in the background:
 
 ### Custom and third-party plugins
 
-Installing a newer plugin JAR with the same plugin ID through **Turboism → Manage Plugins… → Install from JAR…** stages a replacement intent that applies after Cubism restarts.
+Installing a newer plugin JAR with the same plugin ID through **Turboism → Manage Plugins… → Install plugin…** stages a replacement intent that applies after Cubism restarts.
 
 1. Back up the current plugin JAR and the plugin's persistent `config/<pluginId>/` and `data/<pluginId>/` content.
 2. Install the newer JAR through plugin management.
@@ -91,7 +91,7 @@ A failed apply restores the previous plugin files from a private backup.
 - Turboism publishes one public SDK tier. The reviewed binary API baseline in the source repository is the compatibility gate.
 - API presence does not guarantee every Cubism version has a Provider.
 - Host-sensitive operations can remain unavailable on unsupported or unverified versions.
-- Plugin API ranges start at the minimum Turboism framework version a plugin needs and end before `1.0.0` (for example `[0.67.0,1.0.0)`); legacy `[0.1.0,0.2.0)` plugins are rejected.
+- Plugin API ranges start at the minimum Turboism framework version a plugin needs. Unbounded ranges such as `[0.67.0,)` are recommended; bounded ranges such as `[0.67.0,1.0.0)` remain valid when a plugin must reject a specific API line. Legacy `[0.1.0,0.2.0)` plugins are rejected.
 - Plugin authors should use the declared Turboism API range and test unavailable behavior.
 - Plugin management shows each plugin's API range and its declared exact Cubism Editor versions (since 0.67.2).
 - The current Stable release 0.70.16 supports all 21 reviewed Cubism Editor versions from 5.0.00 to 5.3.05 (see [Compatibility](/docs/use/compatibility)), with Windows x64 as the supported host platform.

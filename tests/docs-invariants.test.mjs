@@ -234,6 +234,31 @@ test("checkContentLinks accepts valid routes/SDK links and flags broken or retir
   });
 });
 
+test("checkContentLinks rejects deleted templates/python-plugin-template path and allows standalone repo", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs");
+    writeFixtureFile(
+      contentRoot,
+      "valid.mdx",
+      "---\ntitle: Valid\ndescription: Valid\n---\nUse [`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template).\n",
+    );
+    assert.deepEqual(checkContentLinks(dir, contentRoot), []);
+
+    writeFixtureFile(
+      contentRoot,
+      "stale-template.mdx",
+      "---\ntitle: Stale\ndescription: Stale\n---\nUse [`turboism/Turboism`](https://github.com/turboism/Turboism/tree/main/templates/python-plugin-template).\n",
+    );
+    const errors = checkContentLinks(dir, contentRoot);
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("templates/python-plugin-template") && msg.includes("stale-template.mdx"),
+      ),
+    );
+  });
+});
+
 test("checkContentStructureParity catches missing headings, version drift, wrong lines attr, and untranslated markdown", () => {
   withTempDir((dir) => {
     const base =
@@ -972,6 +997,45 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
     const matches = [...layoutShared.matchAll(new RegExp(`\\b${key}:`, "g"))];
     assert.equal(matches.length, 5, `Expected interface + 4 localized entries for ${key}`);
   }
+});
+
+test("docs layout and page precompute channel switcher targets without serializing full slug arrays", () => {
+  const slugLayout = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "layout.tsx"),
+    "utf8",
+  );
+  const slugPage = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "page.tsx"),
+    "utf8",
+  );
+  const switcher = readFileSync(path.join(REPO_ROOT, "components", "channel-switcher.tsx"), "utf8");
+
+  for (const [label, source] of [
+    ["app/[lang]/[[...slug]]/layout.tsx", slugLayout],
+    ["app/[lang]/[[...slug]]/page.tsx", slugPage],
+  ]) {
+    assert.doesNotMatch(
+      source,
+      /\b(stableSlugs|betaSlugs)\b/,
+      `${label} must not pass stableSlugs or betaSlugs to ChannelSwitcher`,
+    );
+    assert.doesNotMatch(
+      source,
+      /\bgetChannelSlugs\b/,
+      `${label} must not enumerate channel slugs during render`,
+    );
+    assert.match(
+      source,
+      /<ChannelSwitcher\b[\s\S]*\btargets=\{/,
+      `${label} must pass precomputed targets to ChannelSwitcher`,
+    );
+  }
+
+  assert.doesNotMatch(
+    switcher,
+    /\b(stableSlugs|betaSlugs|buildChannelTarget)\b/,
+    "components/channel-switcher.tsx must consume precomputed targets without calling buildChannelTarget",
+  );
 });
 
 test("checkPythonSdkSnippets validates turboism.* imports against generated HTML and rejects broken Action imports", () => {

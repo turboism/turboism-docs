@@ -32,9 +32,9 @@ On Windows, run `.\scripts\setup.ps1 -Channel stable` for the first command.
 
 ## Python plugins: code completion
 
-Python plugins require Turboism 0.70.17 Beta or later and a Python 3.10+ interpreter. The runtime embeds the generated `turboism` package for execution, and each GitHub Release also publishes a standalone pure-Python wheel (`turboism_sdk-<pep440_version>-py3-none-any.whl` with a `.sha256` checksum) so you can enable editor completion without cloning the Turboism source repository.
+Python plugins require Turboism 0.70.17 Beta or later and a Python 3.10+ interpreter. The runtime embeds the generated `turboism` package for execution, and each non-nightly release also publishes the standalone pure-Python wheel (`turboism_sdk-<pep440_version>-py3-none-any.whl`) to PyPI (`pip install turboism-sdk`) and GitHub Releases (with a `.sha256` checksum) so you can enable editor completion without cloning the Turboism source repository.
 
-- Copy the official Python plugin starter template (`templates/python-plugin-template/` in [`turboism/Turboism`](https://github.com/turboism/Turboism/tree/main/templates/python-plugin-template)) and run `./scripts/setup.sh --channel beta` (or `.\scripts\setup.ps1 -Channel beta` on Windows PowerShell). The setup script creates `.venv`, downloads the matching `turboism_sdk` wheel from GitHub Releases, verifies its SHA-256 digest, and installs it into `.venv`.
+- Create a repository from or clone the standalone Python plugin starter template [`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template) and run `./scripts/setup.sh --channel beta` (or `.\scripts\setup.ps1 -Channel beta` on Windows PowerShell). The setup script creates `.venv`, downloads the matching `turboism_sdk` wheel from GitHub Releases, verifies its SHA-256 digest, and installs it into `.venv`. Alternatively, install the published wheel directly from PyPI into your virtual environment with `pip install turboism-sdk`.
 - Select `.venv/bin/python` (Linux/macOS) or `.venv\Scripts\python.exe` (Windows) as the editor interpreter in VS Code (Python/Pylance), PyCharm, or another Python language server. The `py.typed` marker and adjacent `.pyi` stubs provide completion for `turboism`, `turboism.cubism`, records, enums, and exceptions.
 - To develop against local SDK changes from a Turboism source checkout, run `./gradlew :runtime:generatePythonSdkBindings` (which writes `build/python-sdk-dist/` and `build/python-sdk-dist/dist/turboism_sdk-<pep440_version>-py3-none-any.whl`) and install it into `.venv` with `./scripts/setup.sh --wheel /path/to/turboism_sdk-*.whl` or `python -m pip install -e /path/to/Turboism/build/python-sdk-dist`.
 - If your plugin needs third-party Python packages, declare them in `requirements.txt`, vendor them into `vendor/` at build time (`python scripts/build.py`), and set `"python": { "vendorDir": "vendor" }` in `plugin.json`. Plugins with `vendorDir` run in a dedicated companion CPython worker isolated from other plugins, while plugin installation inside Cubism remains 100% offline.
@@ -44,6 +44,9 @@ Python plugins require Turboism 0.70.17 Beta or later and a Python 3.10+ interpr
 ```bash
 # Recommended: fetch the released standalone wheel into .venv
 ./scripts/setup.sh --channel beta
+
+# Or install the published wheel directly from PyPI
+pip install turboism-sdk
 
 # Optional: build and install a local wheel from a Turboism source checkout
 ./gradlew :runtime:generatePythonSdkBindings

@@ -16,7 +16,7 @@ For the generated type and method index, open the [SDK HTML API reference](https
 
 ## SDK API range and incubating APIs
 
-Plugins declare `"turboismApi": "[0.67.0,)"`. The lower bound is the minimum framework base version the plugin needs; beta, nightly, and SNAPSHOT suffixes are ignored when Runtime computes its API version. Unbounded `[min,)` is recommended; bounded `[min,max)` remains valid when a plugin must reject a known-incompatible API line. Legacy `[0.1.0,0.2.0)` plugins are rejected. Raise the lower bound deliberately when you use SDK members added later: compiling against a newer SDK does not make its additions work on an older Runtime. For example, the official `atlas-folder-layout`, `atlas-bitmask-nesting`, `atlas-dalsoo-polygon`, and `psd-clip-mask-import` plugins require at least `0.70.16`, while `external-psd-edit` and `atlas-maxrects-bssf` require at least `0.67.2`. Python plugins use the same range grammar in their `plugin.json`; the Python runtime requires a floor of at least `0.70.17`.
+Plugins declare `"turboismApi": "[0.67.0,)"`. The lower bound is the minimum framework base version the plugin needs; beta, nightly, and SNAPSHOT suffixes are ignored when Runtime computes its API version. Unbounded `[min,)` is recommended; bounded `[min,max)` remains valid when a plugin must reject a known-incompatible API line. Legacy `[0.1.0,0.2.0)` plugins are rejected. Raise the lower bound deliberately when you use SDK members added later: compiling against a newer SDK does not make its additions work on an older Runtime. For example, the official `atlas-folder-layout`, `atlas-bitmask-nesting`, and `atlas-dalsoo-polygon` plugins declare `[0.67.4,)`, `psd-clip-mask-import` declares `[0.70.10,)`, `paste-in-place` declares `[0.70.16,)`, and `external-psd-edit` and `atlas-maxrects-bssf` declare `[0.67.2,)`. Python plugins use the same range grammar in their `plugin.json`; the Python runtime requires a floor of at least `0.70.17`.
 
 `@Incubating` (`dev.turboism.sdk.Incubating`) marks experimental API that may change or disappear, including breaking signature changes. It is excluded from the exact compatibility baselines, and an annotation on a type covers its members. Treat any dependency on incubating API as pinned to the SDK version you built against and review it on every SDK update. Before the first stable SDK release, breaking changes are still allowed, so an unannotated API is not proof that the first stable SDK release has happened.
 
@@ -275,7 +275,7 @@ A permission does not bypass operation validation and does not create a missing 
 
 ## Cross-plugin event contracts
 
-Plugin descriptors using schema 4 can declare the public event types they export and import, each bound to a contract version and an ABI digest of the event type. Runtime resolves those contracts without ClassLoader delegation, rejects duplicate exports, and refuses imports whose provider contract is not admitted. Declaring an event contract grants no host write authority; it only makes a plugin-owned event type consumable by another plugin. See [Plugin Manifest and Packaging](../build-a-plugin/manifest).
+Plugin descriptors using schema 4 or 5 can declare the public event types they export and import, each bound to a contract version (the legacy `abiSha256` digest is retired and ignored by the runtime). Runtime resolves those contracts without ClassLoader delegation, rejects duplicate exports, and refuses imports whose provider contract is not admitted. Declaring an event contract grants no host write authority; it only makes a plugin-owned event type consumable by another plugin. See [Plugin Manifest and Packaging](../build-a-plugin/manifest).
 
 ## SDK additions through 0.70.16
 
@@ -291,6 +291,7 @@ Through Stable `0.70.16` (70 public packages, 1,183 searchable public types), th
 - **Computational geometry** (`dev.turboism.sdk.geometry`): `ConstrainedDelaunay` and `MeshRefiner` for triangulation and mesh refinement utilities.
 - **Parts-tree custom objects** (`dev.turboism.sdk.ui.partstree`): `PartsTreeCustomObjectRegistry`, `PartsTreeCustomObject`, and `PartsTreeCustomObjectHandler` for contributing custom entries in the Parts tree.
 - **Earlier 0.67.x additions**: per-page `TextureAtlasPageSize`, `TextureAtlasPackingException`, `TextureAtlasPolygonLayoutPlanner` (`@Incubating`), `PsdEditFile.openInApplication(String)`, `SettingsControl.FilePath`, and `TurboismProgressDialog` remain part of the Stable surface.
+- **Toolkit-neutral UI host capabilities (`UiHostCapabilityService`)**: `openProgressDialog(ProgressDialogRequest)` and `openCardWindow(CardWindowRequest)` (both requiring `turboism.ui.dialog.contribute`), plus `themeTokens()` and `themeTokens(UiHostColorMode)` for semantic host color tokens.
 - **`ActiveReadProjections`**: `dev.turboism.sdk.cubism.ActiveReadProjections` is included in the reviewed SDK surface as shared projection helpers for `CubismFacade` and `CubismReadCapabilityService`.
 
 ## Version and readiness notes
@@ -307,7 +308,7 @@ Through Stable `0.70.16` (70 public packages, 1,183 searchable public types), th
   - **Parameter Batch Transfer & Morph Operations** (`ParameterBindingBatchOperations`, `ParameterBindingTransferPlan`);
   - **3D Model Import Hooks** (`ModelObjectCreateRequest`, etc.);
   - **Dedicated Plugin Settings & Parts-Tree Contributions** (`SettingsRegistry`, `SettingsContribution`, `SettingsControl` variants `Choice`, `Toggle`, `Text`, `FilePath`, and `Note`; `PartsTreeCustomObjectRegistry`);
-  - **Progress Window & Canvas Hint Notifications** (`TurboismProgressDialog`, `CanvasHintNotification`, `turboism.ui.canvas.hint`).
+  - **Progress Window, Card Windows, Theme Tokens & Canvas Hint Notifications** (`UiHostCapabilityService`: `openProgressDialog` and `openCardWindow` requiring `turboism.ui.dialog.contribute`, plus `themeTokens`; `TurboismProgressDialog`, `CanvasHintNotification`, `turboism.ui.canvas.hint`).
 - For exact capability and SDK surface details across all versions, see [Compatibility](../use/compatibility).
 - History DTOs (`HistoryEntry`, `HistoryChange`, `HistoryEditContext`, `HistoryGroup`, `HistoryOrigin`, `HistoryTarget`) are bounded immutable semantic projections. They never grant host write authority.
 - Fake and static tests prove their named layer only.

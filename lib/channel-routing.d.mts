@@ -2,6 +2,13 @@ import type { Language } from "@/lib/i18n";
 
 export type DocChannel = "stable" | "beta";
 
+export interface ChannelTarget {
+  href: string;
+  isFallback: boolean;
+}
+
+export type ChannelTargets = Record<DocChannel, ChannelTarget>;
+
 export declare const CHANNEL_STABLE: "stable";
 export declare const CHANNEL_BETA: "beta";
 export declare const DOC_CHANNELS: readonly [typeof CHANNEL_STABLE, typeof CHANNEL_BETA];

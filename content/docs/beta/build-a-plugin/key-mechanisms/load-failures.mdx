@@ -33,10 +33,10 @@ Rebuild from source with `./gradlew clean build` and install the JAR that Gradle
 
 **Install plugin…** also accepts a Python plugin `.zip`. The runtime rejects the archive when it:
 
-- is not a regular file, is a symbolic link, exceeds 16 MiB, expands beyond 64 MiB, or contains more than 512 entries;
+- is not a regular file, is a symbolic link, exceeds 32 MiB, expands beyond 128 MiB, or contains more than 2,048 entries;
 - contains an absolute path, drive colon, `..` segment, or an entry that escapes the plugin directory;
 - lacks `plugin.json` at the ZIP root or inside one top-level folder;
-- has an invalid manifest: `schemaVersion` is not `2`, a field is unknown, `language` is unsupported, `entry` is missing, a permission ID is unknown, or `turboismApi` excludes the running API;
+- has an invalid manifest: `schemaVersion` is outside `2`–`5`, a field is unknown, `language` is unsupported, `entry` is missing, a permission ID is unknown, or `turboismApi` excludes the running API;
 - uses the reserved `dev.turboism.core` plugin ID.
 
 Rebuild the ZIP from the plugin folder and remove caches, virtual environments, and OS metadata. See [Python SDK & Plugins](/docs/beta/build-a-plugin/python-sdk) for the manifest fields and limits.
