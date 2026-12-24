@@ -201,6 +201,23 @@ const FEATURE_LABELS = {
   },
 };
 
+const OFFICIAL_SOURCE_TRANSLATIONS = {
+  "Part offscreen drawing (part opacity and clipping masks)": {
+    ja: "パーツのオフスクリーン描画（パーツの不透明度・クリッピングマスク設定）",
+    ko: "파트 오프스크린 그리기(파트 불투명도 및 클리핑 마스크 설정)",
+  },
+  "Deformation brush expand/shrink and circle/square/line brush shapes": {
+    ja: "変形ブラシの拡大・縮小および円・四角・線ブラシ形状",
+    ko: "변형 브러시 확대/축소 및 원/사각형/선 브러시 모양",
+  },
+  "Blend modes (independent RGB & Alpha composition)": {
+    ja: "ブレンドモード（RGB と Alpha の独立合成）",
+    ko: "블렌드 모드(RGB 및 Alpha 독립 합성)",
+  },
+};
+
+const LIVE2D_DOCS_URL_RE = /^https:\/\/docs\.live2d\.com\/(?:(?:zh-CHS|en|ko)\/)?(.*)$/;
+const RELEASE_PLUGINS_REL = join("packaging", "release-plugins.txt");
 const BOUNDARY_TRIAGE = new Set(["CAPABILITY_BOUNDARY", "ADMISSION_STATIC"]);
 const STABLE_VERSION_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const STABLE_TAG_RE = /^v((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))$/;
@@ -270,6 +287,70 @@ function resolveFeatureLabel(key) {
   const normalized = key.replace(/\(\)$/, "");
   const label = FEATURE_LABELS[key] ?? FEATURE_LABELS[normalized] ?? null;
   return label ? normalizeLocalizedLabel(label) : null;
+}
+
+export function localizeOfficialSourceUrl(url) {
+  if (typeof url !== "string" || !url.trim()) {
+    throw new Error(`Invalid officialSource URL: ${String(url)}`);
+  }
+  const trimmed = url.trim();
+  const match = trimmed.match(LIVE2D_DOCS_URL_RE);
+  if (!match) {
+    return {
+      en: trimmed,
+      zh: trimmed,
+      ja: trimmed,
+      ko: trimmed,
+    };
+  }
+  const pathSuffix = match[1];
+  return {
+    en: `https://docs.live2d.com/en/${pathSuffix}`,
+    zh: `https://docs.live2d.com/zh-CHS/${pathSuffix}`,
+    ja: `https://docs.live2d.com/${pathSuffix}`,
+    ko: `https://docs.live2d.com/ko/${pathSuffix}`,
+  };
+}
+
+export function normalizeOfficialSource(source) {
+  if (!source) return null;
+  const rawUrl = source.url ?? source.urls?.zh ?? source.urls?.en;
+  const urls = localizeOfficialSourceUrl(rawUrl);
+  const translation = source.nameEn ? OFFICIAL_SOURCE_TRANSLATIONS[source.nameEn] : null;
+  const nameZh = source.nameZh ?? null;
+  const nameEn = source.nameEn ?? null;
+  const nameJa = source.nameJa ?? translation?.ja ?? null;
+  const nameKo = source.nameKo ?? translation?.ko ?? null;
+
+  return {
+    version: source.version,
+    urls,
+    ...(nameZh ? { nameZh } : {}),
+    ...(nameEn ? { nameEn } : {}),
+    ...(nameJa ? { nameJa } : {}),
+    ...(nameKo ? { nameKo } : {}),
+  };
+}
+
+export function readBundledPlugins(sourceRoot) {
+  const releasePluginsPath = join(sourceRoot, RELEASE_PLUGINS_REL);
+  if (!existsSync(releasePluginsPath)) {
+    throw new Error(`Missing required release plugins manifest: ${releasePluginsPath}`);
+  }
+  const content = readFileSync(releasePluginsPath, "utf8");
+  const bundled = new Set();
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const dir = line.startsWith(":plugins:") ? line.slice(":plugins:".length) : line;
+    if (dir) {
+      bundled.add(dir);
+    }
+  }
+  if (bundled.size === 0) {
+    throw new Error(`Release plugins manifest is empty: ${releasePluginsPath}`);
+  }
+  return bundled;
 }
 
 function isPrefixBoundaryOnly(missingNature, versions) {
@@ -501,6 +582,7 @@ export function buildCompatibilityData(sourceRoot, options = {}) {
     );
   }
 
+  const bundledPlugins = readBundledPlugins(sourceRoot);
   const { short: sourceCommit, full: sourceCommitFull } = readGitCommit(sourceRoot);
   const stableReleaseVersion = resolveReleaseVersion({
     releaseVersion: options.releaseVersion,
@@ -631,12 +713,7 @@ export function buildCompatibilityData(sourceRoot, options = {}) {
         label,
       };
       if (note.officialSource) {
-        item.officialSource = {
-          version: note.officialSource.version,
-          url: note.officialSource.url,
-          ...(note.officialSource.nameZh ? { nameZh: note.officialSource.nameZh } : {}),
-          ...(note.officialSource.nameEn ? { nameEn: note.officialSource.nameEn } : {}),
-        };
+        item.officialSource = normalizeOfficialSource(note.officialSource);
       }
       partialFeatures.push(item);
     }
@@ -645,6 +722,7 @@ export function buildCompatibilityData(sourceRoot, options = {}) {
       directory: plugin.directory,
       id: plugin.id,
       name: plugin.name,
+      bundled: bundledPlugins.has(plugin.directory),
       requiresCubism: Boolean(plugin.requiresCubism),
       supportedRange,
       supportedCount: supported.length,
@@ -673,7 +751,9 @@ export function buildCompatibilityData(sourceRoot, options = {}) {
         admittedRange: compactRanges(cap.admitted, reviewed),
         missingRange: compactRanges(missing, reviewed),
         introducedIn,
-        ...(boundary?.officialSource ? { officialSource: boundary.officialSource } : {}),
+        ...(boundary?.officialSource
+          ? { officialSource: normalizeOfficialSource(boundary.officialSource) }
+          : {}),
       };
     });
 

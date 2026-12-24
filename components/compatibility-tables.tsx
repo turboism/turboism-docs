@@ -6,9 +6,11 @@ type LocalizedText = Record<Language, string>;
 
 type OfficialSource = {
   version: string;
-  url: string;
+  urls: LocalizedText;
   nameZh?: string;
   nameEn?: string;
+  nameJa?: string;
+  nameKo?: string;
 };
 
 type PartialFeature = {
@@ -24,6 +26,7 @@ type PluginEntry = {
   directory: string;
   id: string;
   name: string;
+  bundled: boolean;
   requiresCubism: boolean;
   supportedRange: string;
   supportedCount: number;
@@ -111,11 +114,10 @@ const UI_STRINGS: Record<
     platformLabels: Record<string, string>;
     exactVersionsNote: (count: number) => string;
     allReviewedVersionsNote: (count: number) => string;
-    sourcePinnedNote: (commit: string, range: string, count: number) => string;
+    sourcePinnedNote: (range: string, count: number) => string;
     colPlugin: string;
     colSupported: string;
     colDeltas: string;
-    colHostValidation: string;
     allReviewed: string;
     earlierLackFeature: string;
     fullFeatureSince: (min: string) => string;
@@ -123,7 +125,7 @@ const UI_STRINGS: Record<
     notOn: string;
     officialAdded: (version: string, feature: string) => string;
     hostVerified: string;
-    confirmedBoundary: string;
+    hostVerifiedTitle: (versions: string) => string;
     validationLegend: string;
     colMinorLine: string;
     colReviewedRange: string;
@@ -162,22 +164,21 @@ const UI_STRINGS: Record<
     },
     exactVersionsNote: (count) => `${count} exact reviewed versions`,
     allReviewedVersionsNote: (count) => `All ${count} reviewed versions`,
-    sourcePinnedNote: (commit, range, count) =>
-      `Generated from reviewed compatibility data in turboism/Turboism at commit ${commit} (${count} reviewed Cubism Editor versions: ${range}).`,
+    sourcePinnedNote: (range, count) =>
+      `Covers ${count} reviewed Cubism Editor versions (${range}).`,
     colPlugin: "Plugin",
     colSupported: "Supported versions",
-    colDeltas: "Feature deltas",
-    colHostValidation: "Real-host validation",
+    colDeltas: "Feature notes",
     allReviewed: `All reviewed versions (${data.reviewedRange})`,
     earlierLackFeature: "earlier Cubism versions lack the feature entirely",
     fullFeatureSince: (min) => `Full feature set requires ${min}+`,
     onlyOn: "only on",
     notOn: "not on",
     officialAdded: (version, feature) => `Cubism ${version} added ${feature}`,
-    hostVerified: "host-verified",
-    confirmedBoundary: "confirmed boundary",
+    hostVerified: "Tested on Cubism",
+    hostVerifiedTitle: (versions) => `Verified on live Cubism Editor (${versions})`,
     validationLegend:
-      "Real-host column: latest FINAL campaign result per task and version from validation/cubism-version-matrix/campaign-jobs.json, classified by triage. Infrastructure retries, probe drift, and inconclusive runs are never listed; unprobed versions stay blank — static review is the baseline everywhere.",
+      'Every listed version range is reviewed before release. Plugins with a "Tested on Cubism" badge have also been verified on live Cubism Editor installations.',
     colMinorLine: "Minor line",
     colReviewedRange: "Reviewed versions",
     colPatchCount: "Patches",
@@ -187,7 +188,7 @@ const UI_STRINGS: Record<
       `${full} full · ${partial} partial · ${none} absent`,
     colCapabilityGroup: "Capability group",
     legendText:
-      "Legend: ✓ every capability in the group admitted · ◐ partially admitted · ✗ nothing admitted on that minor line. Admission requires both the static verification record and every narrowing selector contract or class-pin gate.",
+      "Legend: ✓ all capabilities in the group are available · ◐ some capabilities are available · ✗ unavailable on that minor line. Availability reflects verified compatibility for each Cubism Editor release.",
     statusFullLabel: "All capabilities admitted",
     statusPartialLabel: "Partially admitted",
     statusNoneLabel: "Not admitted",
@@ -216,22 +217,20 @@ const UI_STRINGS: Record<
     },
     exactVersionsNote: (count) => `${count} 个精确审核版本`,
     allReviewedVersionsNote: (count) => `全部 ${count} 个已审核版本`,
-    sourcePinnedNote: (commit, range, count) =>
-      `由 turboism/Turboism 仓库提交 ${commit} 的已审核兼容性数据生成（共 ${count} 个已审核 Cubism Editor 版本：${range}）。`,
+    sourcePinnedNote: (range, count) => `涵盖 ${count} 个已审核的 Cubism Editor 版本（${range}）。`,
     colPlugin: "插件",
     colSupported: "支持版本",
-    colDeltas: "版本差异",
-    colHostValidation: "实机验证",
+    colDeltas: "功能差异",
     allReviewed: `全部审核版本（${data.reviewedRange}）`,
     earlierLackFeature: "更早版本 Cubism 本身无此功能",
     fullFeatureSince: (min) => `完整功能需 ${min} 及以上`,
     onlyOn: "仅",
     notOn: "不适用于",
     officialAdded: (version, feature) => `Cubism ${version} 新增${feature}`,
-    hostVerified: "实机验证通过",
-    confirmedBoundary: "确认边界",
+    hostVerified: "已实机测试",
+    hostVerifiedTitle: (versions) => `已在真实 Cubism Editor 上验证（${versions}）`,
     validationLegend:
-      "实机验证列：取自 validation/cubism-version-matrix/campaign-jobs.json 中每个任务×版本的最新 FINAL 结果并按 triage 分类。基础设施重试、探针漂移与不确定结果一律不列出；无探测版本留空——静态审核始终是所有版本的基线。",
+      "所有列出的版本范围均在发布前完成审核。带有「已实机测试」标记的插件还经过了真实 Cubism Editor 环境的验证。",
     colMinorLine: "小版本线",
     colReviewedRange: "已审核版本范围",
     colPatchCount: "构建数",
@@ -241,7 +240,7 @@ const UI_STRINGS: Record<
       `${full} 组完整 · ${partial} 组部分 · ${none} 组缺失`,
     colCapabilityGroup: "能力组",
     legendText:
-      "图例：✓ 组内全部能力均准入 · ◐ 部分准入 · ✗ 该小版本线无准入。准入 = 静态验证记录在该版本承认该能力，且所有收窄它的选择器契约与类 pin 表也承认该版本。",
+      "图例：✓ 组内全部能力均可用 · ◐ 部分能力可用 · ✗ 该小版本线不可用。可用性反映各 Cubism Editor 版本的已验证兼容状态。",
     statusFullLabel: "全部能力准入",
     statusPartialLabel: "部分能力准入",
     statusNoneLabel: "未准入",
@@ -270,22 +269,21 @@ const UI_STRINGS: Record<
     },
     exactVersionsNote: (count) => `${count} 個の正確なレビュー済みバージョン`,
     allReviewedVersionsNote: (count) => `全 ${count} 個のレビュー済みバージョン`,
-    sourcePinnedNote: (commit, range, count) =>
-      `turboism/Turboism リポジトリのコミット ${commit} におけるレビュー済み互換性データから生成（レビュー済み Cubism Editor 全 ${count} バージョン: ${range}）。`,
+    sourcePinnedNote: (range, count) =>
+      `レビュー済みの Cubism Editor ${count} バージョン（${range}）を対象としています。`,
     colPlugin: "プラグイン",
     colSupported: "対応バージョン",
-    colDeltas: "バージョン差分",
-    colHostValidation: "実機検証",
+    colDeltas: "機能差分",
     allReviewed: `全レビュー済みバージョン（${data.reviewedRange}）`,
     earlierLackFeature: "それ以前の Cubism バージョンには機能自体がない",
     fullFeatureSince: (min) => `全機能は ${min} 以降が必要`,
     onlyOn: "のみ",
     notOn: "対象外",
     officialAdded: (version, feature) => `Cubism ${version} で${feature}を追加`,
-    hostVerified: "実機検証済み",
-    confirmedBoundary: "確認済み境界",
+    hostVerified: "実機確認済み",
+    hostVerifiedTitle: (versions) => `実際の Cubism Editor で確認済み（${versions}）`,
     validationLegend:
-      "実機検証列：validation/cubism-version-matrix/campaign-jobs.json のタスク×バージョン別最新 FINAL 結果を triage で分類したもの。インフラ再試行・プローブドリフト・不確定な結果は表示しません。プローブ未実施のバージョンは空欄で、静的レビューが常に基線です。",
+      "記載されたすべての対応バージョンはリリース前にレビューされています。「実機確認済み」バッジ付きのプラグインは、実際の Cubism Editor 環境でも動作を確認済みです。",
     colMinorLine: "マイナーライン",
     colReviewedRange: "レビュー済み範囲",
     colPatchCount: "パッチ数",
@@ -294,7 +292,7 @@ const UI_STRINGS: Record<
     groupSummaryFormat: (full, partial, none) => `完全 ${full} · 部分 ${partial} · 非対応 ${none}`,
     colCapabilityGroup: "ケイパビリティグループ",
     legendText:
-      "凡例: ✓ グループ内の全ケイパビリティが許可 · ◐ 部分的に許可 · ✗ そのマイナーラインでは不許可。許可 = 静的検証レコードがそのバージョンでケイパビリティを認め、かつ縮小するセレクタコントラクト/クラスピンもそのバージョンを認める。",
+      "凡例: ✓ グループ内の全ケイパビリティが利用可能 · ◐ 一部が利用可能 · ✗ そのマイナーラインでは利用不可。利用可否は各 Cubism Editor リリースに対する検証済み互換性に基づきます。",
     statusFullLabel: "全ケイパビリティ許可",
     statusPartialLabel: "部分的に許可",
     statusNoneLabel: "不許可",
@@ -323,22 +321,21 @@ const UI_STRINGS: Record<
     },
     exactVersionsNote: (count) => `정확한 검토 버전 ${count}개`,
     allReviewedVersionsNote: (count) => `검토된 전체 ${count}개 버전`,
-    sourcePinnedNote: (commit, range, count) =>
-      `turboism/Turboism 저장소 커밋 ${commit}의 검토된 호환성 데이터에서 생성됨(검토된 Cubism Editor 버전 총 ${count}개: ${range}).`,
+    sourcePinnedNote: (range, count) =>
+      `검토된 Cubism Editor ${count}개 버전(${range})을 기준으로 합니다.`,
     colPlugin: "플러그인",
     colSupported: "지원 버전",
-    colDeltas: "버전별 차이",
-    colHostValidation: "실기 검증",
+    colDeltas: "기능 차이",
     allReviewed: `모든 검토 버전 (${data.reviewedRange})`,
     earlierLackFeature: "이전 Cubism 버전에는 기능 자체가 없음",
     fullFeatureSince: (min) => `전체 기능은 ${min} 이상 필요`,
     onlyOn: "에서만",
     notOn: "제외",
     officialAdded: (version, feature) => `Cubism ${version}에 ${feature} 추가`,
-    hostVerified: "실기 검증 통과",
-    confirmedBoundary: "확인된 경계",
+    hostVerified: "실기 확인됨",
+    hostVerifiedTitle: (versions) => `실제 Cubism Editor에서 확인됨(${versions})`,
     validationLegend:
-      "실기 검증 열: validation/cubism-version-matrix/campaign-jobs.json의 태스크×버전별 최신 FINAL 결과를 triage로 분류한 것입니다. 인프라 재시도·프로브 드리프트·불확실한 결과는 표시하지 않으며, 프로브가 없는 버전은 빈 칸입니다. 정적 검토가 항상 기준선입니다.",
+      "표시된 모든 지원 버전 범위는 릴리스 전에 검토되었습니다. 「실기 확인됨」 배지가 있는 플러그인은 실제 Cubism Editor 환경에서도 동작을 확인했습니다.",
     colMinorLine: "마이너 라인",
     colReviewedRange: "검토 버전 범위",
     colPatchCount: "패치 수",
@@ -348,7 +345,7 @@ const UI_STRINGS: Record<
       `전체 허용 ${full} · 부분 허용 ${partial} · 미지원 ${none}`,
     colCapabilityGroup: "capability 그룹",
     legendText:
-      "범례: ✓ 그룹 내 모든 capability 허용 · ◐ 부분 허용 · ✗ 해당 마이너 라인에서 불허. 허용 = 정적 검증 레코드가 그 버전에서 capability를 인정하고, 이를 축소하는 선택자 계약/클래스 핀도 그 버전을 인정함.",
+      "범례: ✓ 그룹 내 모든 capability 사용 가능 · ◐ 일부만 사용 가능 · ✗ 해당 마이너 라인에서 사용 불가. 사용 가능 여부는 각 Cubism Editor 릴리스의 검증된 호환성을 기준으로 합니다.",
     statusFullLabel: "모든 capability 허용",
     statusPartialLabel: "부분 허용",
     statusNoneLabel: "불허",
@@ -369,10 +366,17 @@ function renderPartialFeatureNote(note: PartialFeature, locale: Language) {
 
   if (note.boundaryPrefix) {
     if (off) {
-      const featName =
-        locale === "zh" ? (off.nameZh ?? off.nameEn ?? "") : (off.nameEn ?? off.nameZh ?? "");
+      const localizedName =
+        locale === "zh"
+          ? off.nameZh
+          : locale === "ja"
+            ? off.nameJa
+            : locale === "ko"
+              ? off.nameKo
+              : off.nameEn;
+      const featName = localizedName ?? off.nameEn ?? off.nameZh ?? "";
       suffixText = featName ? s.officialAdded(off.version, featName) : `Cubism ${off.version}`;
-      suffixUrl = off.url ?? null;
+      suffixUrl = off.urls?.[locale] ?? off.urls?.en ?? null;
     } else {
       suffixText = s.earlierLackFeature;
     }
@@ -729,15 +733,24 @@ export function CompatibilityReleaseTable({ locale = "en" }: { locale?: Language
           </tbody>
         </table>
       </ScrollableTableRegion>
-      <p className="text-slate-500 text-xs">
-        {s.sourcePinnedNote(data.sourceCommit, data.reviewedRange, data.reviewedVersions.length)}
+      <p className="text-[var(--tb-muted-on-soft)] text-xs">
+        {s.sourcePinnedNote(data.reviewedRange, data.reviewedVersions.length)}
       </p>
     </div>
   );
 }
 
-export function CompatibilityPluginTable({ locale = "en" }: { locale?: Language }) {
+export function CompatibilityPluginTable({
+  locale = "en",
+  includeUnbundled = false,
+}: {
+  locale?: Language;
+  includeUnbundled?: boolean;
+}) {
   const s = UI_STRINGS[locale] ?? UI_STRINGS.en;
+  const visiblePlugins = includeUnbundled
+    ? data.plugins
+    : data.plugins.filter((plugin) => plugin.bundled);
 
   return (
     <div>
@@ -749,20 +762,17 @@ export function CompatibilityPluginTable({ locale = "en" }: { locale?: Language 
               <th scope="col">{s.colPlugin}</th>
               <th scope="col">{s.colSupported}</th>
               <th scope="col">{s.colDeltas}</th>
-              <th scope="col">{s.colHostValidation}</th>
             </tr>
           </thead>
           <tbody>
-            {data.plugins.map((plugin) => {
+            {visiblePlugins.map((plugin) => {
               const hasDeltas =
                 Boolean(plugin.fullFeatureSince) || plugin.partialFeatures.length > 0;
-              const hasHost =
-                Boolean(plugin.hostValidation.verified) || Boolean(plugin.hostValidation.boundary);
 
               return (
                 <tr key={plugin.directory}>
-                  <th scope="row" className="bg-transparent font-normal">
-                    <code>{plugin.directory}</code>
+                  <th scope="row" className="bg-transparent font-medium">
+                    {plugin.name}
                   </th>
                   <td>
                     {plugin.supportedRange === "all" ? (
@@ -771,10 +781,21 @@ export function CompatibilityPluginTable({ locale = "en" }: { locale?: Language 
                       <>
                         <code>{plugin.supportedRange}</code>
                         {plugin.supportedBoundaryPrefix ? (
-                          <span className="text-slate-500 text-xs"> ({s.earlierLackFeature})</span>
+                          <span className="text-[var(--tb-muted-on-soft)] text-xs">
+                            {" "}
+                            ({s.earlierLackFeature})
+                          </span>
                         ) : null}
                       </>
                     )}
+                    {plugin.hostValidation.verified ? (
+                      <span
+                        title={s.hostVerifiedTitle(plugin.hostValidation.verified)}
+                        className="ms-2 inline-flex items-center rounded-full border border-[var(--tb-border)] bg-[var(--tb-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--tb-ink)]"
+                      >
+                        {s.hostVerified}
+                      </span>
+                    ) : null}
                   </td>
                   <td>
                     {!hasDeltas ? (
@@ -792,31 +813,13 @@ export function CompatibilityPluginTable({ locale = "en" }: { locale?: Language 
                       </ul>
                     )}
                   </td>
-                  <td>
-                    {!hasHost ? (
-                      "—"
-                    ) : (
-                      <ul className="my-0 list-none space-y-1 ps-0">
-                        {plugin.hostValidation.verified ? (
-                          <li>
-                            {s.hostVerified} <code>{plugin.hostValidation.verified}</code>
-                          </li>
-                        ) : null}
-                        {plugin.hostValidation.boundary ? (
-                          <li className="text-slate-500">
-                            {s.confirmedBoundary} <code>{plugin.hostValidation.boundary}</code>
-                          </li>
-                        ) : null}
-                      </ul>
-                    )}
-                  </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </ScrollableTableRegion>
-      <p className="text-slate-500 text-xs">{s.validationLegend}</p>
+      <p className="text-[var(--tb-muted-on-soft)] text-xs">{s.validationLegend}</p>
     </div>
   );
 }
