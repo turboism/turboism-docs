@@ -45,11 +45,11 @@ pip install turboism-sdk
 
 ## 全生命周期 Python 插件
 
-在 `<turboism.home>/plugins/<plugin-dir>/` 下放置插件目录，并在根目录提供常规文件 `plugin.json`。Manifest 必须是最大 64 KiB 的 UTF-8 JSON，并且只能包含下表中的字段；解析器会拒绝未知字段。运行时通过 `PluginDescriptorParser` 接受 `schemaVersion` `2` 至 `5` 并规范化旧版 v2 字段，而插件目录预检目前要求 Python 提交使用 `schemaVersion` `2`。
+在 `<turboism.home>/plugins/<plugin-dir>/` 下放置插件目录，并在根目录提供常规文件 `plugin.json`。Manifest 必须是最大 64 KiB 的 UTF-8 JSON，并且只能包含下表中的字段；解析器会拒绝未知字段。运行时（`PluginDescriptorParser`）与插件目录预检均接受 `schemaVersion` `2` 至 `5` 并规范化旧版 v2 字段。
 
 | 字段            | 必需 | 规则                                                                                                                                                                                                                                                                                                    |
 | --------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schemaVersion` | 是   | 运行时接受整数 `2`–`5`（`PluginDescriptorParser` 会规范化旧版 v2 字段）；插件目录预检目前要求 Python 提交使用 `2`。                                                                                                                                                                                     |
+| `schemaVersion` | 是   | 运行时（`PluginDescriptorParser` 会规范化旧版 v2 字段）与插件目录预检均接受整数 `2`–`5`。                                                                                                                                                                                                               |
 | `id`            | 是   | 稳定的点分反向域名插件标识符，1–128 个字符。                                                                                                                                                                                                                                                            |
 | `name`          | 是   | 显示名称，1–256 个字符。                                                                                                                                                                                                                                                                                |
 | `version`       | 是   | 版本字符串，1–128 个字符。目录发布使用严格的 `MAJOR.MINOR.PATCH`。                                                                                                                                                                                                                                      |
@@ -186,7 +186,7 @@ zip -r angle-tools.zip angle-tools
 Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
 ```
 
-- 不同分发阶段的大小上限不同：本地 Python ZIP 安装为压缩后 **32 MiB**（解压后 128 MiB、2,048 个条目），插件目录向导原始分片上传为 **128 MiB**，规范化插件目录产物为 **100 MiB**，当前桌面端目录校验器（`PluginCatalogVerifier`）为 **16 MiB**。在桌面端校验器上限提高前，通过目录分发的 ZIP 请保持在 **16 MiB** 以内。
+- 不同分发阶段的大小上限不同：本地 Python ZIP 安装与插件目录对 Python `.zip` 均执行压缩后 **32 MiB**（解压后 128 MiB、2,048 个条目、`plugin.json` 最大 64 KiB）上限，插件目录向导原始分片上传（规范化前）为 **128 MiB**，当前桌面端目录校验器（`PluginCatalogVerifier`）为 **16 MiB**。在桌面端校验器上限提高前，通过目录分发的 ZIP 请保持在 **16 MiB** 以内。
 - 仅使用 UTF-8 安全的相对路径。安装器会拒绝绝对路径、盘符冒号、目录穿越片段和链接；也会拒绝根目录或单一顶层文件夹中没有 `plugin.json` 的 ZIP。
 - 排除 `.git`、`.venv`、`__pycache__`、编辑器状态和构建缓存。
 - ZIP 安装器在安装前校验 `language`、`plugin.json`、其权限 ID、`turboismApi` 和入口文件。它会替换相同 ID 的已有插件，并拒绝保留的 `dev.turboism.core` ID。
