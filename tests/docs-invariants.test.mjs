@@ -89,6 +89,161 @@ test("findOverlayDuplicates flags byte-identical and link-only /docs/beta overla
   });
 });
 
+test("findOverlayDuplicates catches table-padding-only diffs while preserving real table and fenced-code deltas", () => {
+  withTempDir((dir) => {
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/table-padding.mdx",
+      [
+        "---",
+        "title: Table",
+        "description: Table",
+        "---",
+        "| File | Role |",
+        "| ---- | :--- |",
+        "| `a` | See [Manifest](/docs/build-a-plugin/manifest). |",
+        "| `b` | Plain text. |",
+        "",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/table-padding.mdx",
+      [
+        "---",
+        "title: Table",
+        "description: Table",
+        "---",
+        "| File | Role                                                  |",
+        "| ---- | :---------------------------------------------------- |",
+        "| `a`  | See [Manifest](/docs/beta/build-a-plugin/manifest).   |",
+        "| `b`  | Plain text.                                           |",
+        "",
+      ].join("\n"),
+    );
+
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/table-delta.mdx",
+      [
+        "---",
+        "title: Table Delta",
+        "description: Table Delta",
+        "---",
+        "| File | Role |",
+        "| ---- | ---- |",
+        "| `a` | Stable wording. |",
+        "",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/table-delta.mdx",
+      [
+        "---",
+        "title: Table Delta",
+        "description: Table Delta",
+        "---",
+        "| File | Role |",
+        "| ---- | ---- |",
+        "| `a`  | Beta wording. |",
+        "",
+      ].join("\n"),
+    );
+
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/fenced-pipes.mdx",
+      [
+        "---",
+        "title: Fenced",
+        "description: Fenced",
+        "---",
+        "```text",
+        "| col1 | col2 |",
+        "| ---- | ---- |",
+        "```",
+        "",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/fenced-pipes.mdx",
+      [
+        "---",
+        "title: Fenced",
+        "description: Fenced",
+        "---",
+        "```text",
+        "| col1    | col2    |",
+        "| ------- | ------- |",
+        "```",
+        "",
+      ].join("\n"),
+    );
+
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/tilde-fenced-pipes.mdx",
+      [
+        "---",
+        "title: Tilde Fenced",
+        "description: Tilde Fenced",
+        "---",
+        "~~~text",
+        "| col1 | col2 |",
+        "~~~",
+        "",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/tilde-fenced-pipes.mdx",
+      [
+        "---",
+        "title: Tilde Fenced",
+        "description: Tilde Fenced",
+        "---",
+        "~~~text",
+        "| col1   | col2   |",
+        "~~~",
+        "",
+      ].join("\n"),
+    );
+
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/alignment-delta.mdx",
+      [
+        "---",
+        "title: Align",
+        "description: Align",
+        "---",
+        "| Col |",
+        "| --- |",
+        "| Val |",
+        "",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/alignment-delta.mdx",
+      [
+        "---",
+        "title: Align",
+        "description: Align",
+        "---",
+        "| Col |",
+        "| --: |",
+        "| Val |",
+        "",
+      ].join("\n"),
+    );
+
+    assert.deepEqual(findOverlayDuplicates(dir), ["table-padding.mdx"]);
+  });
+});
+
 test("repository passes all live documentation, runtime, exception, channel, installer, and config invariants", () => {
   const channelManifest = JSON.parse(
     readFileSync(path.join(REPO_ROOT, "docs-channels.json"), "utf8"),

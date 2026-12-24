@@ -25,10 +25,104 @@ function walkFiles(rootDir) {
   return results.sort();
 }
 
+const FENCE_OPEN_PATTERN = /^(\s*)(`{3,}|~{3,})/;
+const TABLE_SEPARATOR_CELL = /^:?-{1,}:?$/;
+
+function splitTableCells(trimmedLine) {
+  const inner = trimmedLine.slice(1, -1);
+  const cells = [];
+  let current = "";
+  for (let i = 0; i < inner.length; i++) {
+    const ch = inner[i];
+    if (ch === "\\" && i + 1 < inner.length && inner[i + 1] === "|") {
+      current += "\\|";
+      i++;
+      continue;
+    }
+    if (ch === "|") {
+      cells.push(current.trim());
+      current = "";
+      continue;
+    }
+    current += ch;
+  }
+  cells.push(current.trim());
+  return cells;
+}
+
+function normalizeTableLine(line) {
+  const trimmed = line.trim();
+  if (!trimmed.startsWith("|") || !trimmed.endsWith("|") || trimmed.length < 2) {
+    return line;
+  }
+  const leadingIndent = line.slice(0, line.length - line.trimStart().length);
+  const cells = splitTableCells(trimmed);
+  const isSeparatorRow = cells.length > 0 && cells.every((cell) => TABLE_SEPARATOR_CELL.test(cell));
+  const normalizedCells = isSeparatorRow
+    ? cells.map((cell) => {
+        const leadingColon = cell.startsWith(":") ? ":" : "";
+        const trailingColon = cell.endsWith(":") ? ":" : "";
+        return `${leadingColon}---${trailingColon}`;
+      })
+    : cells;
+  return `${leadingIndent}| ${normalizedCells.join(" | ")} |`;
+}
+
+function normalizeMdxForOverlayComparison(content, { stripBetaPrefix = false } = {}) {
+  const text = stripBetaPrefix ? content.replace(BETA_DOCS_LINK_PREFIX, "/docs") : content;
+  const lines = text.split("\n");
+  const normalized = [];
+  let inFrontmatter = false;
+  let fenceChar = null;
+  let fenceLength = 0;
+
+  for (let i = 0; i < lines.length; i++) {
+    const rawLine = lines[i];
+    const hasCR = rawLine.endsWith("\r");
+    const line = hasCR ? rawLine.slice(0, -1) : rawLine;
+    const eol = hasCR ? "\r" : "";
+
+    if (i === 0 && line === "---") {
+      inFrontmatter = true;
+      normalized.push(rawLine);
+      continue;
+    }
+    if (inFrontmatter) {
+      if (line === "---") {
+        inFrontmatter = false;
+      }
+      normalized.push(rawLine);
+      continue;
+    }
+
+    if (fenceChar !== null) {
+      const closeMatch = line.match(/^\s*(`{3,}|~{3,})\s*$/);
+      if (closeMatch && closeMatch[1][0] === fenceChar && closeMatch[1].length >= fenceLength) {
+        fenceChar = null;
+        fenceLength = 0;
+      }
+      normalized.push(rawLine);
+      continue;
+    }
+
+    const openMatch = line.match(FENCE_OPEN_PATTERN);
+    if (openMatch) {
+      fenceChar = openMatch[2][0];
+      fenceLength = openMatch[2].length;
+      normalized.push(rawLine);
+      continue;
+    }
+
+    normalized.push(`${normalizeTableLine(line)}${eol}`);
+  }
+
+  return normalized.join("\n");
+}
+
 /**
  * Returns beta overlay files that duplicate the stable base either byte-for-byte
- * or after normalizing `/docs/beta` link prefixes to `/docs`.
- * Identical and link-only duplicate pages belong in the base only, so a version bump
+ * or after normalizing `/docs/beta` link prefixes to `/docs` and Markdown table padding.
+ * Identical and link/table-padding-only duplicate pages belong in the base only, so a version bump
  * never has to patch two copies of the same sentence.
  */
 export function findOverlayDuplicates(repoRoot = DEFAULT_REPO_ROOT) {
@@ -47,8 +141,11 @@ export function findOverlayDuplicates(repoRoot = DEFAULT_REPO_ROOT) {
       continue;
     }
     if (overlayPath.endsWith(".mdx")) {
-      const normalizedOverlay = overlayBuf.toString("utf8").replace(BETA_DOCS_LINK_PREFIX, "/docs");
-      if (normalizedOverlay === baseBuf.toString("utf8")) {
+      const normalizedOverlay = normalizeMdxForOverlayComparison(overlayBuf.toString("utf8"), {
+        stripBetaPrefix: true,
+      });
+      const normalizedBase = normalizeMdxForOverlayComparison(baseBuf.toString("utf8"));
+      if (normalizedOverlay === normalizedBase) {
         duplicates.push(relPath.split("\\").join("/"));
       }
     }
@@ -140,7 +237,7 @@ export function main(argv = process.argv.slice(2)) {
 
   if (duplicates.length > 0) {
     const message = [
-      `${duplicates.length} beta overlay file(s) duplicate the stable base (byte-for-byte or differing only by /docs/beta link prefixes):`,
+      `${duplicates.length} beta overlay file(s) duplicate the stable base (byte-for-byte or differing only by /docs/beta link prefixes and Markdown table padding):`,
       ...duplicates.map((file) => `  content/docs/beta/${file}`),
       "Delete them from content/docs/beta; identical pages belong in content/docs/stable.",
     ].join("\n");
