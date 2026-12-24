@@ -87,7 +87,11 @@ async function fetchEndpointStarCount(url, fetcher, timeoutMs) {
       headers: { Accept: "application/json" },
       signal: controller?.signal,
     });
-    if (!response || !response.ok) return null;
+    if (!response || !response.ok) {
+      // Release an unused body; otherwise the request stays open until the page is closed.
+      void response?.body?.cancel?.()?.catch?.(() => {});
+      return null;
+    }
     return extractStarCount(await response.json());
   } catch {
     return null;
@@ -162,8 +166,9 @@ export function applyGitHubStarsToLink(link, count) {
   const exact = count.toLocaleString("en-US");
   const badge = link.querySelector?.("[data-tb-github-stars]");
   if (badge) badge.textContent = formatted;
+  const suffix = link.querySelector?.("[data-tb-github-stars-suffix]");
+  if (suffix) suffix.textContent = ` ${count === 1 ? "star" : "stars"}`;
   link.setAttribute?.("data-stars-loaded", "true");
-  link.setAttribute?.("aria-label", `Turboism GitHub (${exact} stars)`);
   link.setAttribute?.("title", `GitHub (${exact} stars)`);
 }
 
