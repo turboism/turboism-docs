@@ -289,6 +289,7 @@ Stable `0.70.16`（70 公開パッケージ、1,183 検索可能な公開型）�
 - **計算幾何**（`dev.turboism.sdk.geometry`）：三角形分割とメッシュ細分化ユーティリティの `ConstrainedDelaunay`、`MeshRefiner`。
 - **パーツツリーカスタムオブジェクト**（`dev.turboism.sdk.ui.partstree`）：パーツツリーにカスタム項目を追加する `PartsTreeCustomObjectRegistry`、`PartsTreeCustomObject`、`PartsTreeCustomObjectHandler`。
 - **従来の 0.67.x 追加機能**：ページ別 `TextureAtlasPageSize`、`TextureAtlasPackingException`、`TextureAtlasPolygonLayoutPlanner`（`@Incubating`）、`PsdEditFile.openInApplication(String)`、`SettingsControl.FilePath`、`TurboismProgressDialog` も引き続き Stable サーフェスに含まれます。
+- **ツールキット非依存の UI ホスト機能（`UiHostCapabilityService`）**：`openProgressDialog(ProgressDialogRequest)` と `openCardWindow(CardWindowRequest)`（いずれも `turboism.ui.dialog.contribute` 権限が必要）、およびホストのセマンティックテーマトークンを返す `themeTokens()` / `themeTokens(UiHostColorMode)`。
 - **`ActiveReadProjections`**：`dev.turboism.sdk.cubism.ActiveReadProjections` は `CubismFacade` と `CubismReadCapabilityService` の共有プロジェクションヘルパーとして、レビュー済み SDK サーフェスに含まれています。
 
 ## バージョンと準備状況に関する注意
@@ -305,7 +306,7 @@ Stable `0.70.16`（70 公開パッケージ、1,183 検索可能な公開型）�
   - **パラメータ一括転送・変形操作**（`ParameterBindingBatchOperations`、`ParameterBindingTransferPlan`）
   - **3D モデルインポート連携**（`ModelObjectCreateRequest` 等）
   - **専用プラグイン設定およびパーツツリー拡張**（`SettingsRegistry`、`SettingsContribution`、`SettingsControl` のバリアント `Choice`、`Toggle`、`Text`、`FilePath`、`Note`、`PartsTreeCustomObjectRegistry`）
-  - **進捗ウィンドウと描画領域ネイティブヒント通知**（`TurboismProgressDialog`、`CanvasHintNotification`、`turboism.ui.canvas.hint`）
+  - **進捗ウィンドウ、カードウィンドウ、テーマトークンおよび描画領域ネイティブヒント通知**（`UiHostCapabilityService`：`openProgressDialog` と `openCardWindow` は `turboism.ui.dialog.contribute` が必要、および `themeTokens`；`TurboismProgressDialog`、`CanvasHintNotification`、`turboism.ui.canvas.hint`）
 - 各バージョンの詳細な機能境界と差分は [互換性ドキュメント](../use/compatibility) を参照してください。
 - History DTO（`HistoryEntry`、`HistoryChange`、`HistoryEditContext`、`HistoryGroup`、`HistoryOrigin`、`HistoryTarget`）は、範囲が限定された immutable な semantic projection です。host への write 権限を与えることはありません。
 - Fake と static test が証明するのは、それぞれが名指しした layer だけです。

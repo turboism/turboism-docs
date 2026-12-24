@@ -33,10 +33,10 @@ Turboism の実行中は、プラグイン、config、pending 状態のファイ
 
 **プラグインをインストール…** は Python プラグインの `.zip` も受け付けます。Runtime は次の場合にアーカイブを拒否します。
 
-- 通常ファイルでない、シンボリックリンクである、16 MiB を超える、展開後に 64 MiB を超える、または 512 を超えるエントリを含む。
+- 通常ファイルでない、シンボリックリンクである、32 MiB を超える、展開後に 128 MiB を超える、または 2,048 を超えるエントリを含む。
 - 絶対パス、ドライブのコロン、`..` セグメント、またはプラグインディレクトリを抜けるエントリを含む。
 - ZIP のルートまたは単一のトップレベルフォルダーに `plugin.json` がない。
-- manifest が無効である：`schemaVersion` が `2` でない、未知のフィールドがある、`language` が未対応、`entry` が欠落している、permission ID が未知、または `turboismApi` が実行中の API を含まない。
+- manifest が無効である：`schemaVersion` が `2`–`5` の範囲外である、未知のフィールドがある、`language` が未対応、`entry` が欠落している、permission ID が未知、または `turboismApi` が実行中の API を含まない。
 - 予約済みの `dev.turboism.core` プラグイン ID を使用している。
 
 プラグインフォルダーから ZIP を再作成し、キャッシュ、仮想環境、OS メタデータを除去してください。manifest フィールドと制限は [Python SDK とプラグイン](/docs/beta/build-a-plugin/python-sdk)を参照してください。

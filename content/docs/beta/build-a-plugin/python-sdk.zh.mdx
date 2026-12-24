@@ -22,7 +22,7 @@ Turboism 按以下顺序解析 CPython 3.10+ 解释器（`PythonHostConfiguratio
 
 生成的 `turboism` 包提供基于 Java SDK 的 Pythonic snake_case 包装、完整的 `.pyi` 类型提示、逐调用权限校验、延迟提交事务和共享内存数值视图。运行时已为插件与脚本工作进程内嵌该包。你可以在[托管的 Python SDK API 参考](/docs/python-sdk/index.html)中浏览生成的模块、类与签名。
 
-每个 Turboism GitHub Release 都会发布独立的纯 Python wheel（`turboism_sdk-<pep440_version>-py3-none-any.whl` 及其 `.sha256` 校验文件），无需克隆 Turboism 源码仓库即可配置 IDE 代码补全。可以从 [`turboism/Turboism`](https://github.com/turboism/Turboism/tree/main/templates/python-plugin-template) 中 `templates/python-plugin-template/` 下的官方起步模板开始：
+每个非 nightly 的 Turboism 发行版都会将独立的纯 Python wheel（`turboism_sdk-<pep440_version>-py3-none-any.whl`）发布到 PyPI（`pip install turboism-sdk`）和 GitHub Releases（附带 `.sha256` 校验文件），无需克隆 Turboism 源码仓库即可配置 IDE 代码补全。可以从独立起步模板仓库 [`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template) 开始：
 
 ```bash
 # Linux / macOS：创建 .venv、下载并校验独立 wheel 并安装
@@ -30,6 +30,9 @@ Turboism 按以下顺序解析 CPython 3.10+ 解释器（`PythonHostConfiguratio
 
 # Windows（PowerShell）
 .\scripts\setup.ps1 -Channel beta
+
+# 或直接从 PyPI 安装到虚拟环境
+pip install turboism-sdk
 ```
 
 如需从 Turboism 源码检出本地构建该 wheel，运行：
@@ -44,24 +47,24 @@ Turboism 按以下顺序解析 CPython 3.10+ 解释器（`PythonHostConfiguratio
 
 在 `<turboism.home>/plugins/<plugin-dir>/` 下放置插件目录，并在根目录提供常规文件 `plugin.json`。Manifest 必须是最大 64 KiB 的 UTF-8 JSON，并且只能包含下表中的字段；解析器会拒绝未知字段。运行时通过 `PluginDescriptorParser` 接受 `schemaVersion` `2` 至 `5` 并规范化旧版 v2 字段，而插件目录预检目前要求 Python 提交使用 `schemaVersion` `2`。
 
-| 字段            | 必需 | 规则                                                                                                                                                                                                                                          |
-| --------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schemaVersion` | 是   | 运行时接受整数 `2`–`5`（`PluginDescriptorParser` 会规范化旧版 v2 字段）；插件目录预检目前要求 Python 提交使用 `2`。                                                                                                                           |
-| `id`            | 是   | 稳定的点分反向域名插件标识符，1–128 个字符。                                                                                                                                                                                                  |
-| `name`          | 是   | 显示名称，1–256 个字符。                                                                                                                                                                                                                      |
-| `version`       | 是   | 版本字符串，1–128 个字符。目录发布使用严格的 `MAJOR.MINOR.PATCH`。                                                                                                                                                                            |
-| `language`      | 是   | `"py"`（解析器也接受 `"python"`）。                                                                                                                                                                                                           |
-| `entry`         | 是   | 相对 `.py` 路径，可选追加 `:Symbol` 后缀。                                                                                                                                                                                                    |
-| `description`   | 否   | 简短描述，最多 2048 个字符。                                                                                                                                                                                                                  |
-| `turboismApi`   | 否   | 版本范围，默认 `[0.70.0,1.0.0)`。Python 运行时的下限应设为 `0.70.17` 或更高。                                                                                                                                                                 |
-| `authors`       | 否   | 字符串或 `{ "name", "email" }` 对象数组。                                                                                                                                                                                                     |
-| `license`       | 否   | 许可证文本或标识符，默认 `Unspecified`。                                                                                                                                                                                                      |
-| `website`       | 否   | 项目 URL，最多 1024 个字符。                                                                                                                                                                                                                  |
-| `permissions`   | 否   | 最多 64 个规范权限 ID 或 `{ "id", "scope", "reason" }` 对象。字符串条目默认使用 `application` 作用域和通用原因。                                                                                                                              |
-| `dependencies`  | 否   | `{ "id", "versionRange", "optional" }` 对象数组。`versionRange` 默认 `[0.0.0,)`，`optional` 默认 `false`。                                                                                                                                    |
-| `hotReload`     | 否   | 布尔值，默认 `false`。                                                                                                                                                                                                                        |
-| `environment`   | 否   | `{ "requiresCubism", "ui" }`，默认 `{ "requiresCubism": true, "ui": "swing" }`。                                                                                                                                                              |
-| `python`        | 否   | `{ "requiresPython", "vendorDir" }`。`requiresPython` 为可选 PEP 440 版本要求（如 `">=3.10"`）；`vendorDir` 为插件根目录内的相对目录（存在 `python` 字段时默认为 `"vendor"`），必须是真实目录，禁止符号链接、重解析点、绝对路径或 `..` 遍历。 |
+| 字段            | 必需 | 规则                                                                                                                                                                                                                                                                                                    |
+| --------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schemaVersion` | 是   | 运行时接受整数 `2`–`5`（`PluginDescriptorParser` 会规范化旧版 v2 字段）；插件目录预检目前要求 Python 提交使用 `2`。                                                                                                                                                                                     |
+| `id`            | 是   | 稳定的点分反向域名插件标识符，1–128 个字符。                                                                                                                                                                                                                                                            |
+| `name`          | 是   | 显示名称，1–256 个字符。                                                                                                                                                                                                                                                                                |
+| `version`       | 是   | 版本字符串，1–128 个字符。目录发布使用严格的 `MAJOR.MINOR.PATCH`。                                                                                                                                                                                                                                      |
+| `language`      | 是   | `"py"`（解析器也接受 `"python"`）。                                                                                                                                                                                                                                                                     |
+| `entry`         | 是   | 相对 `.py` 路径，可选追加 `:Symbol` 后缀。                                                                                                                                                                                                                                                              |
+| `description`   | 否   | 简短描述，最多 2048 个字符。                                                                                                                                                                                                                                                                            |
+| `turboismApi`   | 否   | 版本范围，默认 `[0.70.0,1.0.0)`。Python 运行时的下限应设为 `0.70.17` 或更高。                                                                                                                                                                                                                           |
+| `authors`       | 否   | 字符串或 `{ "name", "email" }` 对象数组。                                                                                                                                                                                                                                                               |
+| `license`       | 否   | 许可证文本或标识符，默认 `Unspecified`。                                                                                                                                                                                                                                                                |
+| `website`       | 否   | 项目 URL，最多 1024 个字符。                                                                                                                                                                                                                                                                            |
+| `permissions`   | 否   | 最多 64 个规范权限 ID 或 `{ "id", "scope", "reason" }` 对象。字符串条目默认使用 `application` 作用域和通用原因。                                                                                                                                                                                        |
+| `dependencies`  | 否   | `{ "id", "versionRange", "optional" }` 对象数组。`versionRange` 默认 `[0.0.0,)`，`optional` 默认 `false`。                                                                                                                                                                                              |
+| `hotReload`     | 否   | 布尔值，默认 `false`。                                                                                                                                                                                                                                                                                  |
+| `environment`   | 否   | `{ "requiresCubism", "ui" }`，默认 `{ "requiresCubism": true, "ui": "swing" }`。                                                                                                                                                                                                                        |
+| `python`        | 否   | `{ "requiresPython", "vendorDir" }`。`requiresPython` 为可选 PEP 440 版本要求（如 `">=3.10"`）；`vendorDir` 为插件根目录内的相对目录：省略时运行时会检查 `vendor/`，若不存在则视为可选；显式指定 `vendorDir`（或默认 `vendor/` 存在）时，必须是真实目录，禁止符号链接、重解析点、绝对路径或 `..` 遍历。 |
 
 ```json title="plugin.json"
 {
