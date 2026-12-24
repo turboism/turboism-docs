@@ -289,6 +289,7 @@ Through Stable `0.70.16` (70 public packages, 1,183 searchable public types), th
 - **Computational geometry** (`dev.turboism.sdk.geometry`): `ConstrainedDelaunay` and `MeshRefiner` for triangulation and mesh refinement utilities.
 - **Parts-tree custom objects** (`dev.turboism.sdk.ui.partstree`): `PartsTreeCustomObjectRegistry`, `PartsTreeCustomObject`, and `PartsTreeCustomObjectHandler` for contributing custom entries in the Parts tree.
 - **Earlier 0.67.x additions**: per-page `TextureAtlasPageSize`, `TextureAtlasPackingException`, `TextureAtlasPolygonLayoutPlanner` (`@Incubating`), `PsdEditFile.openInApplication(String)`, `SettingsControl.FilePath`, and `TurboismProgressDialog` remain part of the Stable surface.
+- **Toolkit-neutral UI host capabilities (`UiHostCapabilityService`)**: `openProgressDialog(ProgressDialogRequest)` and `openCardWindow(CardWindowRequest)` (both requiring `turboism.ui.dialog.contribute`), plus `themeTokens()` and `themeTokens(UiHostColorMode)` for semantic host color tokens.
 - **`ActiveReadProjections`**: `dev.turboism.sdk.cubism.ActiveReadProjections` is included in the reviewed SDK surface as shared projection helpers for `CubismFacade` and `CubismReadCapabilityService`.
 
 ## Version and readiness notes
@@ -305,7 +306,7 @@ Through Stable `0.70.16` (70 public packages, 1,183 searchable public types), th
   - **Parameter Batch Transfer & Morph Operations** (`ParameterBindingBatchOperations`, `ParameterBindingTransferPlan`);
   - **3D Model Import Hooks** (`ModelObjectCreateRequest`, etc.);
   - **Dedicated Plugin Settings & Parts-Tree Contributions** (`SettingsRegistry`, `SettingsContribution`, `SettingsControl` variants `Choice`, `Toggle`, `Text`, `FilePath`, and `Note`; `PartsTreeCustomObjectRegistry`);
-  - **Progress Window & Canvas Hint Notifications** (`TurboismProgressDialog`, `CanvasHintNotification`, `turboism.ui.canvas.hint`).
+  - **Progress Window, Card Windows, Theme Tokens & Canvas Hint Notifications** (`UiHostCapabilityService`: `openProgressDialog` and `openCardWindow` requiring `turboism.ui.dialog.contribute`, plus `themeTokens`; `TurboismProgressDialog`, `CanvasHintNotification`, `turboism.ui.canvas.hint`).
 - For exact capability and SDK surface details across all versions, see [Compatibility](../use/compatibility).
 - History DTOs (`HistoryEntry`, `HistoryChange`, `HistoryEditContext`, `HistoryGroup`, `HistoryOrigin`, `HistoryTarget`) are bounded immutable semantic projections. They never grant host write authority.
 - Fake and static tests prove their named layer only.

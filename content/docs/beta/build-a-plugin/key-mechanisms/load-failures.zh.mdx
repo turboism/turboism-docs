@@ -33,10 +33,10 @@ description: 以症状为线索的指南，用于诊断插件 JAR 为何被拒�
 
 **安装插件…** 也接受 Python 插件 `.zip`。在以下情况下运行时会拒绝该归档：
 
-- 不是常规文件、是符号链接、超过 16 MiB、解压后超过 64 MiB，或包含超过 512 个条目；
+- 不是常规文件、是符号链接、超过 32 MiB、解压后超过 128 MiB，或包含超过 2,048 个条目；
 - 包含绝对路径、盘符冒号、`..` 片段，或试图逃出插件目录的条目；
 - ZIP 根目录或单一顶层文件夹中没有 `plugin.json`；
-- Manifest 无效：`schemaVersion` 不是 `2`、存在未知字段、`language` 不受支持、缺少 `entry`、权限 ID 未知，或 `turboismApi` 不包含当前运行的 API；
+- Manifest 无效：`schemaVersion` 不在 `2`–`5` 范围内、存在未知字段、`language` 不受支持、缺少 `entry`、权限 ID 未知，或 `turboismApi` 不包含当前运行的 API；
 - 使用保留的 `dev.turboism.core` 插件 ID。
 
 请从插件文件夹重新构建 ZIP，并移除缓存、虚拟环境和系统元数据。Manifest 字段与限制请参见 [Python SDK 与插件](/docs/beta/build-a-plugin/python-sdk)。

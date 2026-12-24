@@ -289,6 +289,7 @@ Stable `0.70.16`(70개 공개 패키지, 1,183개 검색 가능한 공개 타입
 - **계산 기하**(`dev.turboism.sdk.geometry`): 삼각 분할 및 메시 세분화 유틸리티인 `ConstrainedDelaunay`, `MeshRefiner`.
 - **파츠 트리 사용자 정의 오브젝트**(`dev.turboism.sdk.ui.partstree`): 파츠 트리에 사용자 정의 항목을 추가하는 `PartsTreeCustomObjectRegistry`, `PartsTreeCustomObject`, `PartsTreeCustomObjectHandler`.
 - **이전 0.67.x 추가 사항**: 페이지별 `TextureAtlasPageSize`, `TextureAtlasPackingException`, `TextureAtlasPolygonLayoutPlanner`(`@Incubating`), `PsdEditFile.openInApplication(String)`, `SettingsControl.FilePath`, `TurboismProgressDialog`도 계속 Stable 표면에 포함됩니다.
+- **툴킷 중립 UI 호스트 기능(`UiHostCapabilityService`)**: `openProgressDialog(ProgressDialogRequest)` 및 `openCardWindow(CardWindowRequest)`(둘 다 `turboism.ui.dialog.contribute` 권한 필요)와 호스트 시맨틱 테마 토큰을 반환하는 `themeTokens()` / `themeTokens(UiHostColorMode)`.
 - **`ActiveReadProjections`**: `dev.turboism.sdk.cubism.ActiveReadProjections`는 `CubismFacade`와 `CubismReadCapabilityService`의 공유 프로젝션 도우미로서 검토된 SDK 표면에 포함됩니다.
 
 ## 버전 및 준비 상태 참고
@@ -305,7 +306,7 @@ Stable `0.70.16`(70개 공개 패키지, 1,183개 검색 가능한 공개 타입
   - **파라미터 일괄 이전 및 모프 작업**(`ParameterBindingBatchOperations`, `ParameterBindingTransferPlan`);
   - **3D 모델 가져오기 연동**(`ModelObjectCreateRequest` 등);
   - **전용 플러그인 설정 및 파츠 트리 기여**(`SettingsRegistry`, `SettingsContribution`, `SettingsControl` 변형 `Choice`, `Toggle`, `Text`, `FilePath`, `Note`, `PartsTreeCustomObjectRegistry`);
-  - **진행 창 및 캔버스 네이티브 힌트 알림**(`TurboismProgressDialog`, `CanvasHintNotification`, `turboism.ui.canvas.hint`).
+  - **진행 창, 카드 창, 테마 토큰 및 캔버스 네이티브 힌트 알림**(`UiHostCapabilityService`: `turboism.ui.dialog.contribute` 권한이 필요한 `openProgressDialog` 및 `openCardWindow`, 그리고 `themeTokens`; `TurboismProgressDialog`, `CanvasHintNotification`, `turboism.ui.canvas.hint`).
 - 모든 버전의 구체적인 기능 경계와 차이점은 [호환성 문서](../use/compatibility)를 참고하십시오.
 - 히스토리 DTO(`HistoryEntry`, `HistoryChange`, `HistoryEditContext`, `HistoryGroup`, `HistoryOrigin`, `HistoryTarget`)는 범위가 제한된 변경 불가능한 의미 투영입니다. 호스트 쓰기 권한을 부여하지 않습니다.
 - 가짜 및 정적 테스트는 그 이름이 붙은 계층만 증명합니다.

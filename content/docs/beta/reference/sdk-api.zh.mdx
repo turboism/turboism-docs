@@ -289,6 +289,7 @@ UI API 使用 SDK DTO，而不是 Swing/AWT 或主机小部件。当前族包括
 - **计算几何**（`dev.turboism.sdk.geometry`）：`ConstrainedDelaunay` 和 `MeshRefiner`，用于三角剖分和网格细化工具。
 - **部件树自定义对象**（`dev.turboism.sdk.ui.partstree`）：`PartsTreeCustomObjectRegistry`、`PartsTreeCustomObject` 和 `PartsTreeCustomObjectHandler`，用于在部件树中贡献自定义条目。
 - **早期 0.67.x 新增项**：逐页 `TextureAtlasPageSize`、`TextureAtlasPackingException`、`TextureAtlasPolygonLayoutPlanner`（`@Incubating`）、`PsdEditFile.openInApplication(String)`、`SettingsControl.FilePath` 和 `TurboismProgressDialog` 均继续保留在 Stable 表面中。
+- **工具包无关的 UI 宿主能力（`UiHostCapabilityService`）**：`openProgressDialog(ProgressDialogRequest)` 和 `openCardWindow(CardWindowRequest)`（两者均需要 `turboism.ui.dialog.contribute` 权限），以及用于获取语义化宿主主题配色令牌的 `themeTokens()` 和 `themeTokens(UiHostColorMode)`。
 - **`ActiveReadProjections`**：`dev.turboism.sdk.cubism.ActiveReadProjections` 现已纳入已审查的 SDK 表面，作为 `CubismFacade` 和 `CubismReadCapabilityService` 的共享投影辅助类。
 
 ## 版本与就绪状态说明
@@ -305,7 +306,7 @@ UI API 使用 SDK DTO，而不是 Swing/AWT 或主机小部件。当前族包括
   - **参数批量操作**（`ParameterBindingBatchOperations`、`ParameterBindingTransferPlan`）；
   - **3D 模型导入挂钩**（`ModelObjectCreateRequest` 等）；
   - **独立插件设置与部件树贡献**（`SettingsRegistry`、`SettingsContribution`，`SettingsControl` 变体 `Choice`、`Toggle`、`Text`、`FilePath` 和 `Note`；`PartsTreeCustomObjectRegistry`）；
-  - **进度窗口与绘图区原生提示**（`TurboismProgressDialog`、`CanvasHintNotification`、`turboism.ui.canvas.hint`）。
+  - **进度窗口、卡片窗口、主题令牌与绘图区原生提示**（`UiHostCapabilityService`：`openProgressDialog` 和 `openCardWindow` 均需 `turboism.ui.dialog.contribute` 权限，另含 `themeTokens`；`TurboismProgressDialog`、`CanvasHintNotification`、`turboism.ui.canvas.hint`）。
 - 确切的版本边界与能力差异已在[兼容性文档](../use/compatibility)中完整列出。
 - History DTO（`HistoryEntry`、`HistoryChange`、`HistoryEditContext`、`HistoryGroup`、`HistoryOrigin`、`HistoryTarget`）是有界的不可变语义投影。它们绝不授予主机写入权限。
 - Fake 和静态测试仅证明其所命名的层。

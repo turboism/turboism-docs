@@ -32,9 +32,9 @@ Windows では、最初のコマンドに `.\scripts\setup.ps1 -Channel stable` 
 
 ## Python プラグイン: コード補完
 
-Python プラグインには Turboism 0.70.17 Beta 以降と Python 3.10+ インタープリターが必要です。Runtime は実行用に生成済み `turboism` パッケージを内蔵しており、各 GitHub Release でもスタンドアロンの pure-Python wheel（`turboism_sdk-<pep440_version>-py3-none-any.whl` と `.sha256` チェックサム）を公開しているため、Turboism のソースリポジトリをクローンせずにエディター補完を構成できます。
+Python プラグインには Turboism 0.70.17 Beta 以降と Python 3.10+ インタープリターが必要です。Runtime は実行用に生成済み `turboism` パッケージを内蔵しており、nightly 以外の各リリースではスタンドアロンの pure-Python wheel（`turboism_sdk-<pep440_version>-py3-none-any.whl`）を PyPI（`pip install turboism-sdk`）と GitHub Releases（`.sha256` チェックサム付き）に公開しているため、Turboism のソースリポジトリをクローンせずにエディター補完を構成できます。
 
-- 公式の Python プラグインスターターテンプレート（[`turboism/Turboism`](https://github.com/turboism/Turboism/tree/main/templates/python-plugin-template) の `templates/python-plugin-template/`）をコピーし、`./scripts/setup.sh --channel beta`（Windows PowerShell では `.\scripts\setup.ps1 -Channel beta`）を実行します。セットアップスクリプトは `.venv` を作成し、GitHub Releases から対応する `turboism_sdk` wheel をダウンロードして SHA-256 を検証したうえで `.venv` にインストールします。
+- 独立した公式 Python プラグインスターターテンプレートリポジトリ [`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template) からリポジトリを作成またはクローンし、`./scripts/setup.sh --channel beta`（Windows PowerShell では `.\scripts\setup.ps1 -Channel beta`）を実行します。セットアップスクリプトは `.venv` を作成し、GitHub Releases から対応する `turboism_sdk` wheel をダウンロードして SHA-256 を検証したうえで `.venv` にインストールします。あるいは、仮想環境へ `pip install turboism-sdk` で PyPI から直接インストールすることもできます。
 - VS Code（Python/Pylance）、PyCharm、または別の Python language server で、`.venv/bin/python`（Linux/macOS）または `.venv\Scripts\python.exe`（Windows）をエディターのインタープリターに選択します。`py.typed` マーカーと隣接する `.pyi` スタブにより、`turboism`、`turboism.cubism`、record、enum、例外の補完が利用できます。
 - Turboism のソースチェックアウトでローカルの SDK 変更に対して開発する場合は、`./gradlew :runtime:generatePythonSdkBindings`（`build/python-sdk-dist/` と `build/python-sdk-dist/dist/turboism_sdk-<pep440_version>-py3-none-any.whl` を生成）を実行し、`./scripts/setup.sh --wheel /path/to/turboism_sdk-*.whl` または `python -m pip install -e /path/to/Turboism/build/python-sdk-dist` で `.venv` にインストールします。
 - プラグインがサードパーティ製 Python パッケージを必要とする場合は、`requirements.txt` に記載し、ビルド時に `python scripts/build.py` で `vendor/` へ同梱したうえで、`plugin.json` に `"python": { "vendorDir": "vendor" }` を設定します。`vendorDir` を宣言したプラグインは他のプラグインから隔離された専用のコンパニオン CPython worker で実行され、Cubism 内でのプラグインインストールは 100% オフラインのまま保たれます。
@@ -44,6 +44,9 @@ Python プラグインには Turboism 0.70.17 Beta 以降と Python 3.10+ イン
 ```bash
 # 推奨: リリース済みのスタンドアロン wheel を .venv に取得
 ./scripts/setup.sh --channel beta
+
+# または PyPI から公開済み wheel を直接インストール
+pip install turboism-sdk
 
 # 任意: Turboism ソースチェックアウトからローカル wheel をビルドしてインストール
 ./gradlew :runtime:generatePythonSdkBindings
