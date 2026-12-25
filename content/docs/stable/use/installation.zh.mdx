@@ -5,7 +5,7 @@ description: 在不会修改 Cubism 安装的情况下，从已发布的发行�
 
 Turboism 通过 [GitHub Releases](https://github.com/turboism/Turboism/releases) 和官方下载镜像 [turboism.dev/download](https://turboism.dev/download) 分发。每个安装包都附有配对的 `.sha256` 校验和文件。从源代码构建 Turboism 属于开发者和维护者工作，普通使用无需这样做。
 
-任何安装包都不会修改 Cubism JAR、DLL、许可状态或现有项目。Cubism 官方启动 BAT 文件只会通过 Windows 安装器的官方 BAT 集成选项被修改；该选项默认勾选、经过哈希校验，并会在卸载时恢复。
+任何安装包都不会修改 Cubism JAR、DLL、许可状态或现有项目。Cubism 官方启动 BAT 文件只会通过 Windows 安装器的官方 BAT 集成选项被修改；该选项默认勾选，会添加带存在性保护的托管区块与经校验的备份，并在卸载时执行区块级清理。
 
 安装器目前未签名。运行下载的文件之前，请先对照其校验和进行验证。
 
@@ -66,7 +66,7 @@ Turboism 通过 [GitHub Releases](https://github.com/turboism/Turboism/releases)
 - 默认安装到 `%LOCALAPPDATA%\Turboism`；你可以选择其他目录。
 - 提供**选择第一方插件**页面，可查看各随包插件的元数据与 README，并取消勾选不需要启用的插件（通过 `disabled-plugins.txt` 写入 `config.json` 的 `disabledPlugins`）。
 - 扫描已安装的 Cubism Editor，并允许导入其他安装文件夹；即使未找到，Turboism 仍可安装并在之后配置。
-- 可选择开始菜单快捷方式、桌面快捷方式以及 Cubism 官方 BAT 集成。BAT 集成默认勾选且可以取消；它经过哈希校验、幂等，并会在卸载时恢复。
+- 可选择开始菜单快捷方式、桌面快捷方式以及 Cubism 官方 BAT 集成。BAT 集成默认勾选且可以取消；它会添加带存在性保护的托管区块、支持幂等集成（当 BAT 需要用户决策时，`configure_turboism.ps1` 以**退出码 6** 退出作为注意提示而安装本身仍成功），并在卸载时采用区块级清理以保留用户修改。
 - Cubism 默认使用内置 Java 启动（向导中不包含 GraalVM 下载步骤）。如需使用 GraalVM，可在 Cubism 中打开 **Turboism 设置 > 性能**，选择 GraalVM 并点击**下载并安装**，或指定本地自定义 GraalVM 路径。
 - 在当前用户的“程序和功能”中注册卸载。
 - 可升级现有安装：重新运行新版安装器会安装当前的第一方插件，并保留现有的 `disabledPlugins` 停用设置。
@@ -104,7 +104,7 @@ Get-FileHash ".\TurboismInstaller-<version>.exe" -Algorithm SHA256
 ## 安装之后
 
 1. 在 Windows 上，使用 Turboism home 中的 `configure_turboism.ps1`（或开始菜单中的 **Turboism_Configurator**）添加或更改 Cubism 安装。它会为每个选中的根目录创建一个托管启动入口。保存 0 项安装会留下一个有效的仅框架安装。
-2. 除非你取消勾选，Windows 安装器会应用 Cubism 官方 BAT 集成。它会记录一份带哈希保护的备份；之后用户对这些文件的编辑会变成冲突，并保留状态以便重试。ZIP 手动安装不会启用该集成。
+2. 除非你取消勾选，Windows 安装器会应用 Cubism 官方 BAT 集成。它会添加带存在性保护的托管区块并保留经校验的备份，绝不会静默覆盖自定义编辑（当 BAT 需要用户决策时，`configure_turboism.ps1` 会以**退出码 6** 退出作为注意提示，安装本身仍成功）。ZIP 手动安装不会启用该集成。
 3. 通过 Turboism 快捷方式、已应用 BAT 集成时的现有 Cubism 快捷方式，或所选 Cubism 根目录的托管启动器（Windows 上为 `launch-cubism-turboism.bat`）启动 Cubism。
 4. 确认 Turboism 正常启动，并在 Turboism home 中写入诊断日志。
 5. 在 Cubism 界面中，通过顶部 **Turboism** 菜单访问**插件市场…**、**管理插件…**、**插件设置…**、**检查更新**（打开 `FrameworkUpdatesWindow` 以执行经校验的应用内框架更新）等功能。
@@ -129,7 +129,7 @@ Get-FileHash ".\TurboismInstaller-<version>.exe" -Algorithm SHA256
 
 ## 卸载
 
-- **通过 `.exe` 安装器创建的 Windows 安装**：运行 Turboism home 目录中的 `uninstall.exe`。它会先执行快捷方式与 BAT 清理；若清理失败或 `cubism-installations.json` 仍存在，卸载程序会在删除注册表项或运行时载荷之前中止整个卸载。清理成功后，它只移除 Turboism 记录的托管快捷方式/状态与自有文件。卸载确认页包含“保留 config.json（用户配置）”复选框（默认勾选）。它仅删除安装器部署的第一方插件 JAR，未知文件和第三方插件 JAR 会被保留。已应用的官方 BAT 集成会依据带哈希保护的备份恢复。
+- **通过 `.exe` 安装器创建的 Windows 安装**：运行 Turboism home 目录中的 `uninstall.exe`。它会先执行快捷方式与 BAT 清理；若清理失败或 `cubism-installations.json` 仍存在，卸载程序会在删除注册表项或运行时载荷之前中止整个卸载。清理成功后，它只移除 Turboism 记录的托管快捷方式/状态与自有文件。卸载确认页包含“保留 config.json（用户配置）”复选框（默认勾选）。它仅删除安装器部署的第一方插件 JAR，未知文件和第三方插件 JAR 会被保留。官方 BAT 卸载采用区块级清理：未修改的托管 BAT 会依据经校验的备份恢复，而被编辑过的 BAT 只会移除 Turboism 托管区块并保留所有用户或第三方修改。
 - **ZIP 手动安装**：关闭 Cubism 并直接删除 Turboism 文件夹。
 - **历史安装（0.44.0 及更早版本）**：通过已退役的 Java 安装器创建的安装，Windows/Linux 上运行 `java -jar <home>\Uninstaller\uninstaller.jar`，macOS 上运行 `uninstall.command`。
 
