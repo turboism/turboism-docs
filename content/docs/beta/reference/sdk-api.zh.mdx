@@ -113,6 +113,30 @@ context.eventBus().publish(new MyEvent("changed"));
 
 事件应为不可变的、由插件或 SDK 拥有的值。请勿在事件中放入原始主机对象、Swing 小部件、原生句柄或主机 ClassLoader。
 
+若需在不共享 JVM 字节码的情况下跨 Java 与 Python 插件通信，使用 schema 4–5 的插件可在 `eventExports` 和 `eventImports` 中声明逻辑 `(provider_id, event_id)` 主题并通过 `PluginCustomEvent` 信封交换消息。载荷必须为纯数据并遵守运行时上限（最大深度 `16`、最多 `256` 项、最大 `256 KiB`）：
+
+```python
+from turboism import register_event_subscribers, subscribe_event
+from turboism.event import PluginCustomEvent
+
+
+class AngleEventConsumer:
+    def init(self, ctx):
+        self.ctx = ctx
+
+    @subscribe_event(
+        PluginCustomEvent,
+        provider_id="dev.example.angle-tools",
+        event_id="dev.example.angle-updated",
+    )
+    def on_angle_updated(self, event):
+        self.ctx.logger().info(f"angle={event.payload().get('angle')}")
+
+    def enable(self):
+        for reg in register_event_subscribers(self.ctx, self):
+            self.ctx.disposable_scope().register(reg)
+```
+
 ## 快照与查询 API
 
 `CubismFacade` 仍提供不可变的运行时快照：
@@ -231,6 +255,8 @@ context.storage().readUtf8(path, 256 * 1024);
 
 路径必须是规范化的相对路径。用户选择的外部文件使用 `UserFileAccessService` 和有作用域的 `UserFileHandle` 对象；用户文件并非不受限制的文件系统能力。
 
+在进程外 Python 插件（`PythonHostManager` + `PythonWorkerSandbox`）中，仅四个具象化的 `PluginPaths` 根目录（`configDir`、`dataDir`、`cacheDir`、`stateDir`）可写；插件安装目录、`vendorDir` 与内嵌 SDK 即使在声明了 `turboism.file.write` 时也保持只读保护。宿主 `java.io.InputStream` 句柄在 Python 侧以 `SdkInputStream` 暴露（支持 `with stream:`、`read(size)`、`read_all_bytes()`、`close()`）。
+
 ## 任务与异步读取
 
 应使用 `PluginTaskScheduler`，而不是持有不受管理的线程、执行器或计时器。
@@ -249,6 +275,8 @@ TaskSubmission submission = context.tasks().submit(
 任务公开类型化的提交、取消、完成、超时、拒绝、背压和断路器打开结果。
 
 `AsyncHostReadService` 的意图集经过刻意收窄。仅使用当前 SDK 中存在的意图；不要假定未来会提供 parameter、mesh 或 PSD 意图。
+
+Python 插件回调在独立 CPython worker 中脱离 Swing EDT 运行，IPC 会在需要时将宿主 SDK 调用封送至 EDT。对于无对话框烘焙操作，优先使用 `CubismModel.bakePhysicsAsync`（`bake_physics_async`）和 `CubismModel.bakeMotionSyncAsync`（`bake_motion_sync_async`），它们在 Python 侧返回 `SdkFuture`，在非 EDT 线程完成模拟并以单个原生 Undo 步骤提交；在 EDT 上调用同步 `bakePhysics`/`bakeMotionSync` 会抛出 `IllegalStateException`。
 
 ## 用户界面 API
 
@@ -294,10 +322,15 @@ UI API 使用 SDK DTO，而不是 Swing/AWT 或主机小部件。当前族包括
 - **工具包无关的 UI 宿主能力（`UiHostCapabilityService`）**：`openProgressDialog(ProgressDialogRequest)` 和 `openCardWindow(CardWindowRequest)`（两者均需要 `turboism.ui.dialog.contribute` 权限），以及用于获取语义化宿主主题配色令牌的 `themeTokens()` 和 `themeTokens(UiHostColorMode)`。
 - **`ActiveReadProjections`**：`dev.turboism.sdk.cubism.ActiveReadProjections` 现已纳入已审查的 SDK 表面，作为 `CubismFacade` 和 `CubismReadCapabilityService` 的共享投影辅助类。
 
-## 0.70.18-beta.1 的 SDK 新增内容
+## 0.70.19-beta.1 的 SDK 新增内容
 
-在 Beta `0.70.18-beta.1`（包含 `0.70.17` 和 `0.70.18` SDK 新增项）中，Java SDK 新增了以下能力：
+在 Beta `0.70.19-beta.1`（延续自 Stable `0.70.16` 以来的 Beta 新增能力，并扩展了 2 个公共包以及 Wave 1–3 编辑、命令、UI 面板与跨插件事件能力）中，SDK 新增了以下内容：
 
+- **原生表情与姿态**（`dev.turboism.sdk.cubism.expressionpose`）：用于原生表情与姿态编辑工作流的 `NativeExpressionPoseService`。
+- **宿主面板与表格表面**（`dev.turboism.sdk.ui.surface`、`dev.turboism.sdk.ui.table`）：`HostPanelSurfaceService`、`HostPanelSurface`、`HostPanelSection`、`HostPanelItem`、`HostPanelSurfaceEvent`、`PhysicsSimulatorParameterState`、`SectionTone`、`SlotPosition`、`HostTableSurfaceService`、`HostTableSurface`、`PluginService.HOST_PANEL_SURFACES` 和 `PluginService.HOST_TABLE_SURFACES`。
+- **类型化编辑器命令与导出/重新导入选项**（`dev.turboism.sdk.cubism.command`）：包括 `EditorAutoBlend4CornerRequest`、`EditorAutoCreateDeformersRequest`、`EditorBlendShapeRequest`、`EditorGenerateMeshInModelingModeRequest`、`EditorTextureAtlasRequest`、`EditorMotionExportOptions`、`EditorVideoExportOptions` 和 `EditorPsdReimportOptions` 等类型化请求与选项记录。
+- **ArtPath、部件、别名、形状动画与物理**（`dev.turboism.sdk.cubism.model`、`dev.turboism.sdk.cubism.id`、`dev.turboism.sdk.cubism.edit`、`dev.turboism.sdk.cubism.physics`）：`ArtPath`、`ArtPaths`、`ArtPathId`、`EditArtPathData`、`ArtPathBrushSpec`、`ArtPathBrushPreset`、`PartAuthoringSnapshot`、`PartKeyform`、`Alias`、`Aliases`、`AliasId`、`AliasAuthoringSnapshot`、`AnimationFormAnimation`、`AnimationFormObjectTrack`、`AnimationFormKeyframe`、`ParameterControllers`、`AutoFace`、`Rotate3D`、`DeformerContainmentValidator`、`MotionSyncSettings`、`PhysicsSimulatorService` 场景组混合（`SceneGroupBlendMode`、`SceneGroupItemEntry`），以及 `CubismModel.bakePhysicsAsync` / `bakeMotionSyncAsync`。
+- **跨插件事件与诊断**（`dev.turboism.sdk.event`、`dev.turboism.sdk.cubism.history`、`dev.turboism.sdk.cubism.preview`、`dev.turboism.sdk.cubism.worktime`）：`PluginCustomEvent`、`HistoryVocabulary`、`HistoryVocabularyParser`、`PreviewFocusEvent`、`ProjectWorkTimeChangedEvent` 和 `EditorClipboardLifecycleEvent`。
 - **设置控件**（`dev.turboism.sdk.ui.settings`）：用于掩码密钥输入的 `SettingsControl.Password`，以及用于在插件设置页内触发交互操作的 `SettingsControl.Action`。
 - **建模参考线**（`dev.turboism.sdk.cubism.guide`）：`ModelingGuideService`、`ModelingGuide`、`GuideId`、`GuideOrientation` 和 `PluginService.MODELING_GUIDES`，用于读取和管理原生建模参考线。
 - **运行时动画导出与时间轴编辑**（`dev.turboism.sdk.cubism.export`、`dev.turboism.sdk.cubism.model`）：`RuntimeAnimationExporter`、`RuntimeAnimationExportSettings`（`ExpressionParameter`、`PosePart`、`UserDataEntry`）、`RuntimeAnimationAsset`、`RuntimeAnimationAssetKind`，以及 `AnimationAttribute` 的贝塞尔手柄设置方法（`setBezierHandles`、`setInHandle`、`setOutHandle`）。
@@ -307,7 +340,7 @@ UI API 使用 SDK DTO，而不是 Swing/AWT 或主机小部件。当前族包括
 
 - **21 版本覆盖**：当前已审查的 Cubism Editor 版本矩阵覆盖 **5.0.00 至 5.3.05** 全部 21 个版本。
 - **版本约束**：`@CubismEditor` 支持精确 `value` 列表或闭区间 `from`/`to`，并可用 `exclude` 排除版本。空注解不增加版本下限；权限、提供程序、能力和对象代际检查仍然生效。请逐版本查看矩阵；覆盖范围不代表所有操作在所有宿主上均可用。
-- **0.70.18-beta.1 的核心能力族**：
+- **0.70.19 的核心能力族**：
   - **统一模型对象图**（`CubismModel`、`Drawables`、`Deformers`、`Parts`、`Parameters`）；
   - **网格建模、自动网格与几何**（`MeshEditService`、`MeshEditParticipation`、`MeshMirrorAxisService`、`AutoMeshAlgorithmRegistry`、`ConstrainedDelaunay`、`MeshRefiner`）；
   - **变形路径、蒙皮、参考线与临时变形**（`DeformPathService`、`SkinningService`、`ModelingGuideService`、`TemporaryDeformToolRegistry`、`TemporaryDeformSession`）；

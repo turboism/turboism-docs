@@ -45,28 +45,50 @@ pip install turboism-sdk
 
 ## 全生命周期 Python 插件
 
-在 `<turboism.home>/plugins/<plugin-dir>/` 下放置插件目录，并在根目录提供常规文件 `plugin.json`。Manifest 必须是最大 64 KiB 的 UTF-8 JSON，并且只能包含下表中的字段；解析器会拒绝未知字段。运行时（`PluginDescriptorParser`）与插件目录预检均接受 `schemaVersion` `2` 至 `5` 并规范化旧版 v2 字段。
+在 `<turboism.home>/plugins/<plugin-dir>/` 下放置插件目录，并在根目录提供常规文件 `plugin.json`。Manifest 必须是最大 64 KiB 的 UTF-8 JSON；`PluginDescriptorParser` 会按声明的 `schemaVersion` 层级严格校验，并拒绝未知字段。运行时（`PluginDescriptorParser`）与插件目录预检均接受 `schemaVersion` `2` 至 `5`，并在 `schemaVersion` 为 `2` 时规范化遗留 v2 字段。
 
-| 字段            | 必需 | 规则                                                                                                                                                                                                                                                                                                    |
-| --------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schemaVersion` | 是   | 运行时（`PluginDescriptorParser` 会规范化旧版 v2 字段）与插件目录预检均接受整数 `2`–`5`。                                                                                                                                                                                                               |
-| `id`            | 是   | 稳定的点分反向域名插件标识符，1–128 个字符。                                                                                                                                                                                                                                                            |
-| `name`          | 是   | 显示名称，1–256 个字符。                                                                                                                                                                                                                                                                                |
-| `version`       | 是   | 版本字符串，1–128 个字符。目录发布使用严格的 `MAJOR.MINOR.PATCH`。                                                                                                                                                                                                                                      |
-| `language`      | 是   | `"py"`（解析器也接受 `"python"`）。                                                                                                                                                                                                                                                                     |
-| `entry`         | 是   | 相对 `.py` 路径，可选追加 `:Symbol` 后缀。                                                                                                                                                                                                                                                              |
-| `description`   | 否   | 简短描述，最多 2048 个字符。                                                                                                                                                                                                                                                                            |
-| `turboismApi`   | 否   | 版本范围。运行时与插件目录预检缺省时均默认 `[0.70.0,1.0.0)`；仍应显式声明 `0.70.17` 或更高下限（例如 `"[0.70.17,)"`）以确保 Python 运行时兼容。                                                                                                                                                         |
-| `authors`       | 否   | 字符串或 `{ "name", "email" }` 对象数组。                                                                                                                                                                                                                                                               |
-| `license`       | 否   | 许可证文本或标识符，默认 `Unspecified`。                                                                                                                                                                                                                                                                |
-| `website`       | 否   | 项目 URL，最多 1024 个字符。                                                                                                                                                                                                                                                                            |
-| `permissions`   | 否   | 最多 64 个规范权限 ID 或 `{ "id", "scope", "reason" }` 对象。字符串条目默认使用 `application` 作用域和通用原因。                                                                                                                                                                                        |
-| `dependencies`  | 否   | `{ "id", "versionRange", "optional" }` 对象数组。`versionRange` 默认 `[0.0.0,)`，`optional` 默认 `false`。                                                                                                                                                                                              |
-| `hotReload`     | 否   | 布尔值，默认 `false`。                                                                                                                                                                                                                                                                                  |
-| `environment`   | 否   | `{ "requiresCubism", "ui" }`。运行时默认为 `{ "requiresCubism": true, "ui": "swing" }`，而插件目录预检缺省时会将 `requiresCubism` 默认设为 `false`。针对 Cubism 的插件请显式声明 `requiresCubism`。                                                                                                     |
-| `python`        | 否   | `{ "requiresPython", "vendorDir" }`。`requiresPython` 为可选 PEP 440 版本要求（如 `">=3.10"`）；`vendorDir` 为插件根目录内的相对目录：省略时运行时会检查 `vendor/`，若不存在则视为可选；显式指定 `vendorDir`（或默认 `vendor/` 存在）时，必须是真实目录，禁止符号链接、重解析点、绝对路径或 `..` 遍历。 |
+| 字段             | 层级 | 必需（Python） | 规则                                                                                                                                                                                                                                                                                                    |
+| ---------------- | ---- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`         | 2–5  | 否             | 规范 Manifest 格式 `"turboism.plugin.meta"`；省略时默认 `"turboism.plugin.meta"`。                                                                                                                                                                                                                      |
+| `schemaVersion`  | 2–5  | 是             | 运行时（`PythonPluginManifestReader` **仅**在 `schemaVersion == 2` 时规范化遗留 v2 简写）与插件目录预检均接受整数 `2`–`5`。                                                                                                                                                                             |
+| `id`             | 2–5  | 是             | 稳定的点分反向域名插件标识符，1–128 个字符。                                                                                                                                                                                                                                                            |
+| `name`           | 2–5  | 是             | 显示名称，1–256 个字符。                                                                                                                                                                                                                                                                                |
+| `version`        | 2–5  | 是             | 版本字符串，1–128 个字符。目录发布使用严格的 `MAJOR.MINOR.PATCH`。                                                                                                                                                                                                                                      |
+| `language`       | 2–5  | 是             | `"py"`（解析器也接受 `"python"`）。                                                                                                                                                                                                                                                                     |
+| `entry`          | 2–5  | 是             | 相对 `.py` 路径，可选追加 `:Symbol` 后缀。Python Manifest 中声明 `entrypoints` 会被拒绝。                                                                                                                                                                                                               |
+| `description`    | 2–5  | 否             | 简短描述，最多 2048 个字符。                                                                                                                                                                                                                                                                            |
+| `turboismApi`    | 2–5  | 否             | 版本范围。运行时与插件目录预检缺省时均默认 `[0.70.0,1.0.0)`；为确保 Python 运行时兼容请显式声明 `0.70.17` 或更高下限（例如 `"[0.70.17,)"`），使用 `0.70.19` 新增能力时声明 `"[0.70.19,)"`。                                                                                                             |
+| `authors`        | 2–5  | 否             | schema 2–5 中的规范形式为 `{ "name", "email" }` 对象数组。纯字符串条目**仅**在 schema 2 下接受。                                                                                                                                                                                                        |
+| `license`        | 2–5  | 否             | 许可证文本或标识符，默认 `Unspecified`。                                                                                                                                                                                                                                                                |
+| `website`        | 2–5  | 否             | 绝对 HTTP(S) 项目 URL，最多 1024 个字符。                                                                                                                                                                                                                                                               |
+| `resources`      | 2–5  | 否             | 以 `/` 结尾的规范化相对资源根前缀数组，默认 `[]`。                                                                                                                                                                                                                                                      |
+| `i18n`           | 2–5  | 否             | 可选的 `{ "baseName", "locales" }` 本地化资源包描述符。                                                                                                                                                                                                                                                 |
+| `dependencies`   | 2–5  | 否             | schema 2–5 中的规范形式为 `{ "id", "version", "type", "ordering", "reason" }` 对象数组。遗留 `{ "id", "versionRange", "optional" }` 简写（`versionRange` 默认 `[0.0.0,)`，`optional` 默认 `false`）**仅**在 schema 2 下接受。                                                                           |
+| `permissions`    | 2–5  | 否             | schema 2–5 中最多 64 个规范 `{ "id", "scope", "reason" }` 对象。纯字符串权限 ID（默认 `application` 作用域和通用原因）**仅**在 schema 2 下接受。                                                                                                                                                        |
+| `capabilities`   | 2–5  | 否             | 可选的声明能力标识符数组。                                                                                                                                                                                                                                                                              |
+| `environment`    | 2–5  | 否             | `{ "requiresCubism", "ui" }`。运行时默认为 `{ "requiresCubism": true, "ui": "swing" }`，而插件目录预检缺省时会将 `requiresCubism` 默认设为 `false`。针对 Cubism 的插件请显式声明 `requiresCubism`。                                                                                                     |
+| `lifecycle`      | 2–5  | 否             | `{ "hotReload": boolean }`（默认 `false`）。在 schema 3–5 中是声明热重载的唯一规范写法；顶层 `hotReload` **仅**在 schema 2 下接受，且不能与 `lifecycle` 同时出现。                                                                                                                                      |
+| `python`         | 2–5  | 否             | `{ "requiresPython", "vendorDir" }`。`requiresPython` 为可选 PEP 440 版本要求（如 `">=3.10"`）；`vendorDir` 为插件根目录内的相对目录：省略时运行时会检查 `vendor/`，若不存在则视为可选；显式指定 `vendorDir`（或默认 `vendor/` 存在）时，必须是真实目录，禁止符号链接、重解析点、绝对路径或 `..` 遍历。 |
+| `category`       | 3–5  | 是（v3+）      | 2–32 个字符的小写 kebab-case 标识（如 `"modeling"`、`"workflow"`、`"integration"`、`"development"`）。`schemaVersion` 为 3、4 或 5 时必填。                                                                                                                                                             |
+| `tags`           | 3–5  | 否             | 最多 12 个 2–32 字符的小写 kebab-case 标签。省略时默认 `["python"]`。                                                                                                                                                                                                                                   |
+| `eventExports`   | 4–5  | 否             | 公开的跨插件事件导出声明 `{ "id", "contractVersion", "eventType" }`。使用 `PluginCustomEvent` 信封时，将 `"eventType"` 设为 `"dev.turboism.sdk.event.PluginCustomEvent"`。                                                                                                                              |
+| `eventImports`   | 4–5  | 否             | 消费的跨插件事件导入声明 `{ "provider", "eventId", "contractVersion", "eventType", "required" }`。                                                                                                                                                                                                      |
+| `eventContracts` | 5    | 否             | 内嵌公开事件契约产物 `{ "id", "version", "artifact", "sha256" }`。                                                                                                                                                                                                                                      |
 
-```json title="plugin.json"
+### Schema v2 遗留简写与 schema v3–v5 规范字段对比
+
+`PythonPluginManifestReader.normalizeLegacyV2()` **仅**在 `schemaVersion` 为 `2` 时运行。如果在 `schemaVersion` 3、4 或 5 中沿用任意 v2 简写，`PluginDescriptorParser` 会在加载期直接拒绝该插件：
+
+| 遗留 v2 简写（**仅** `schemaVersion` `2` 接受）                              | 规范 v3–v5 写法（`schemaVersion` 3–5 必须使用）                                                  |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `"hotReload": true`                                                          | `"lifecycle": { "hotReload": true }`                                                             |
+| `"authors": ["Your Name"]`                                                   | `"authors": [{ "name": "Your Name" }]`                                                           |
+| `"permissions": ["turboism.action.register"]`                                | `"permissions": [{ "id": "turboism.action.register", "scope": "application", "reason": "..." }]` |
+| `"dependencies": [{ "id": "...", "versionRange": "...", "optional": true }]` | `"dependencies": [{ "id": "...", "version": "...", "type": "optional", "ordering": "after" }]`   |
+
+本地运行时与插件目录预检均接受 `schemaVersion` `2`–`5`。仅在需要遗留 v2 简写时使用 `schemaVersion` `2`；如需声明 `category`、`tags`、`eventExports`、`eventImports` 或 `eventContracts`，请使用 `schemaVersion` `3`–`5`：
+
+```json title="plugin.json（schema v2 — 遗留简写）"
 {
   "schemaVersion": 2,
   "id": "dev.example.angle-tools",
@@ -87,7 +109,56 @@ pip install turboism-sdk
 }
 ```
 
-### 入口点与生命周期钩子
+```json title="plugin.json（schema v4 — 本地运行时规范写法）"
+{
+  "format": "turboism.plugin.meta",
+  "schemaVersion": 4,
+  "id": "dev.example.angle-tools",
+  "name": "Angle Tools",
+  "version": "1.0.0",
+  "description": "Bump the active model angle and exchange custom events.",
+  "category": "workflow",
+  "tags": ["python", "parameters"],
+  "language": "py",
+  "entry": "main.py:AngleToolsPlugin",
+  "turboismApi": "[0.70.19,)",
+  "authors": [{ "name": "Your Name" }],
+  "license": "MIT",
+  "lifecycle": { "hotReload": true },
+  "environment": { "requiresCubism": true, "ui": "swing" },
+  "permissions": [
+    {
+      "id": "turboism.cubism.model.read",
+      "scope": "application",
+      "reason": "Reads active model parameters."
+    },
+    {
+      "id": "turboism.cubism.model.write",
+      "scope": "application",
+      "reason": "Updates ParamAngleX."
+    },
+    {
+      "id": "turboism.cubism.parameter.read",
+      "scope": "application",
+      "reason": "Finds ParamAngleX by ID."
+    },
+    {
+      "id": "turboism.action.register",
+      "scope": "application",
+      "reason": "Registers the Bump Angle X action."
+    }
+  ],
+  "eventExports": [
+    {
+      "id": "dev.example.angle-updated",
+      "contractVersion": "1.0.0",
+      "eventType": "dev.turboism.sdk.event.PluginCustomEvent"
+    }
+  ]
+}
+```
+
+### 入口点、生命周期钩子与 EDT 规则
 
 没有 `:Symbol` 后缀时，加载器接受以下模块形式之一：
 
@@ -135,9 +206,37 @@ class AngleToolsPlugin:
         self.ctx = None
 ```
 
-Python 回调在 Swing 事件调度线程之外运行。保持回调简短，使用 SDK 的 UI 与任务服务处理界面和耗时工作，并在 `disable()` 中或通过 `ctx.disposable_scope()` 关闭每个注册项。仅当重复执行 `init`/`enable`/`disable`/`shutdown` 循环都能释放全部注册项时，才设置 `hotReload: true`。运行时会记录未处理回调异常。
+Python 回调在独立 CPython 工作进程内运行，位于 Swing 事件调度线程（EDT）之外，而网关会在需要时将宿主 SDK 调用自动切回 Swing EDT。请保持回调简短，使用 SDK 的 UI 与任务服务处理界面和耗时工作，并在 `disable()` 中或通过 `ctx.disposable_scope()` 关闭每个注册项。对于耗时的非对话框烘焙操作，应优先调用异步方法 `bake_physics_async`（`CubismModel.bakePhysicsAsync`）与 `bake_motion_sync_async`（`CubismModel.bakeMotionSyncAsync`），它们返回 `SdkFuture`，在非 EDT 线程完成仿真后再于单个原生撤销步中提交关键帧；在 Swing EDT 上同步调用 `bake_physics` 或 `bake_motion_sync` 会抛出 `IllegalStateException`。仅当重复执行 `init`/`enable`/`disable`/`shutdown` 循环都能释放全部注册项时，才启用热重载（schema 3–5 使用 `lifecycle.hotReload: true`，schema 2 使用遗留 `hotReload: true`）。运行时会记录未处理回调异常。
 
-## Vendor 依赖与工作进程隔离
+### 使用 `PluginCustomEvent` 进行跨插件事件通信
+
+使用 `schemaVersion` 4 或 5 的插件可以通过按逻辑 `(provider_id, event_id)` 主题路由的 `PluginCustomEvent` 信封在 Java 与 Python 插件之间交换纯数据消息，无需共享 JVM 字节码。在发布方声明 `eventExports`，在订阅方声明 `eventImports`，使用 `@subscribe_event(PluginCustomEvent, provider_id=..., event_id=...)`（传入 `provider_id` 和 `event_id` 时也可省略首个位置参数）装饰处理器，并通过 `register_event_subscribers(ctx, self)` 完成注册：
+
+```python title="custom_event_example.py"
+from turboism import register_event_subscribers, subscribe_event
+from turboism.event import PluginCustomEvent
+
+
+class SyncListenerPlugin:
+    def init(self, ctx):
+        self.ctx = ctx
+
+    @subscribe_event(
+        PluginCustomEvent,
+        provider_id="dev.example.angle-tools",
+        event_id="dev.example.angle-updated",
+    )
+    def on_angle_updated(self, event):
+        self.ctx.logger().info(f"Received angle update: {event.payload()}")
+
+    def enable(self):
+        for reg in register_event_subscribers(self.ctx, self):
+            self.ctx.disposable_scope().register(reg)
+```
+
+`PluginCustomEvent(provider_id, event_id, contract_version, payload)` 的载荷只能包含纯数据（`None`、布尔值、数值、字符串、`bytes`、列表以及字符串键字典），并受严格运行时边界约束（最大嵌套深度 `16`、最多 `256` 个总条目、估算字节大小不超过 `256 KiB`）。
+
+## Vendor 依赖、工作进程隔离与沙箱边界
 
 Turboism 在安装或加载 Python 插件时绝不调用 `pip` 或访问网络。如需随插件分发第三方包，请在构建阶段将其打包进受限的 `vendor/` 目录，并在 `plugin.json` 中声明 `"python": { "vendorDir": "vendor" }`：
 
@@ -159,6 +258,11 @@ Turboism 在安装或加载 Python 插件时绝不调用 `pip` 或访问网络�
 运行时，**每个全生命周期 Python 插件**都会在各自**独立的配套 CPython worker 进程**中启动（`PythonHostManager.initPlugin`），并绑定到该插件的可释放生命周期作用域。当插件声明了 `python.vendorDir` 时，其独立 worker 启动时会将 `PYTHONPATH` 设置为 `<runtime-sdk><sep><plugin-vendorDir>`，从而使两个插件可以携带冲突版本的同名依赖而不互相干扰。每个独立 worker 均使用经过认证的 `TURBOISM_PYTHON_AUTH_TOKEN` IPC 握手，且内嵌 `turboism` SDK 始终在 `sys.path` 中优先。
 
 工作进程运行在分层操作系统沙箱约束（`PythonWorkerSandbox`）与进程内 PEP 578 审计钩子之下：macOS 使用 `sandbox-exec`（Seatbelt），Linux 使用 `bwrap` 或结合 `PR_SET_NO_NEW_PRIVS` 的 Landlock，Windows 使用工作区 ACL 与 Windows Job Object。
+
+`PythonHostManager` 为每个插件工作进程强制限定明确的文件系统可写与只读边界：
+
+- **可写根目录（`PluginPaths`）**：仅将插件物化后的四个 `PluginPaths` 目录加入可写白名单：`configDir`、`dataDir`、`cacheDir` 与 `stateDir`（可通过 `ctx.paths()` 获取，或通过 `ctx.storage()` 的 `DATA`、`STATE`、`CACHE` 原子读写 API 操作）。
+- **只读保护根目录**：插件安装目录、`vendorDir`（存在时）以及内嵌 `turboism` SDK 会被显式设为只读保护，即使插件声明了 `turboism.file.write` 也无法改写。切勿在 `main.py` 同级或 `vendor/` 内写入状态、缓存或临时文件，请始终写入 `ctx.paths()` 或 `ctx.storage()`。
 
 ## 打包并安装 Python 插件
 
@@ -196,14 +300,14 @@ Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
 
 1. 在 Cubism Editor 中打开 **Turboism → 管理插件…**。
 2. 选择 **安装插件…**，然后选择 `.jar` 或 `.zip` 文件。
-3. 确认本地/未验证来源提示。Java JAR 会暂存到下次重启。Python ZIP 会直接解压到插件目录；当它声明 `hotReload: true` 且热重载协调器处于活动状态时，Runtime 会立即应用。
+3. 确认本地/未验证来源提示。Java JAR 会暂存到下次重启。Python ZIP 会直接解压到插件目录；当它声明 `lifecycle.hotReload: true`（schema 3–5）或遗留 `hotReload: true`（schema 2）且热重载协调器处于活动状态时，Runtime 会立即应用。
 4. 如果更改处于待处理状态，请通过同一个 Turboism home 重启 Cubism。
 5. 打开 **管理插件…**，检查运行时类型（`Python` 或 `Java`）、版本、有效状态和 Runtime 日志。
 6. 使用 **启用** 或 **禁用** 更改期望状态。运行时会将被禁用的 ID 保存在 `config.json` 的 `disabledPlugins` 中。热重载插件在协调器活动时会立即应用启用和禁用；否则更改会在下次启动时生效。
 
 手动回退时，请关闭 Cubism，将完整插件文件夹复制到 `<turboism.home>/plugins/<plugin-dir>/`。如果 `disabledPlugins` 中存在该插件 ID，请将其移除，然后重新启动 Cubism。不要在 `plugins/` 中放置符号链接。
 
-如需通过插件目录分发 Python 插件，请按照[发布插件](./publish)中的直接上传包或 GitHub Release 导入模式提交 ZIP。目录会将该发布记录为运行时 `python`，并添加 `python` 标签。用户可以直接在 Cubism 内置的 **插件市场…** 中安装和更新已发布的 Python `.zip` 插件，享受原子化 ZIP 暂存与自动更新对等能力（当插件声明 `hotReload: true` 且协调器处于活动状态时立即生效，否则在下次重启后生效）。
+如需通过插件目录分发 Python 插件，请按照[发布插件](./publish)中的直接上传包或 GitHub Release 导入模式提交 ZIP。目录会将该发布记录为运行时 `python`，并添加 `python` 标签。用户可以直接在 Cubism 内置的 **插件市场…** 中安装和更新已发布的 Python `.zip` 插件，享受原子化 ZIP 暂存与自动更新对等能力（当插件声明 `lifecycle.hotReload: true`（schema 3–5）或遗留 `hotReload: true`（schema 2）且协调器处于活动状态时立即生效，否则在下次重启后生效）。
 
 ## 显式调用的 Python 脚本
 
@@ -273,10 +377,26 @@ if parameter is not None:
 
 - `authoring_transaction(label)` — 支持穿透读取与延迟提交的原子编辑批次上下文管理器（允许在排队写入的同时执行读取）；嵌套块会被拒绝。
 - `SdkFuture` — 异步 SDK 方法返回的 Future 包装，支持 `done()`、`cancelled()`、`result(timeout)`、`exception(timeout)`、`cancel()`、`add_done_callback(...)` 以及 `await`。
-- `@subscribe_event(event_type)` 与 `register_event_subscribers(ctx, target)` — 将 Python 回调订阅到类型化 SDK 事件；销毁时关闭返回的注册项。
+- `SdkInputStream` — 宿主 `java.io.InputStream` 句柄的分块、带生命周期管理的流式代理，支持上下文管理器清理（`with stream:`）、`read(size)`、`read_all_bytes()`、`close()` 与 `closed`。
+- `@subscribe_event(event_type, priority=..., *, provider_id=..., event_id=...)` 与 `register_event_subscribers(ctx, target)` — 将 Python 回调订阅到类型化 SDK 事件或逻辑 `(provider_id, event_id)` `PluginCustomEvent` 主题；销毁时关闭返回的注册项。
 - `active_context()` — 返回绑定到当前插件或脚本执行线程的 `PluginContext`。
 - `script_args()` — 返回通过 `ScriptRunRequest` 传入的不可变参数字典。
 - `SharedArrayView` — 大块数值 API 返回的共享内存视图。
+
+```python title="stream_helper.py"
+from turboism._runtime import SdkInputStream
+
+
+def read_host_stream(stream: SdkInputStream, chunk_size: int = 64 * 1024) -> bytes:
+    chunks: list[bytes] = []
+    with stream:
+        while True:
+            chunk = stream.read(chunk_size)
+            if not chunk:
+                break
+            chunks.append(chunk)
+    return b"".join(chunks)
+```
 
 ## 执行边界
 

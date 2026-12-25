@@ -80,8 +80,8 @@ my-python-plugin/
 └── helpers.py
 ```
 
-1. 使用 `plugin.json`，其中 `schemaVersion: 2`、`"language": "py"`，并使用相对 `entry`，例如 `"main.py"` 或 `"main.py:MyPlugin"`。所有字段与生命周期钩子请参见 [Python SDK 与插件](./python-sdk)。
-2. 从 ZIP 安装时，打开 **Turboism → 管理插件… → 安装插件…**，选择 `plugin.json` 位于 ZIP 根目录或单一顶层文件夹中的 `.zip`，并确认本地/未验证来源提示。声明 `hotReload: true` 的插件在热重载协调器活动时可以立即应用；否则请重启 Cubism。
+1. 编写 `plugin.json`，声明 `"language": "py"`、相对 `entry`（例如 `"main.py"` 或 `"main.py:MyPlugin"`），以及本地运行时与插件目录预检均支持的 `schemaVersion` `2`–`5`（schema 3–5 必须使用 `lifecycle.hotReload` 与结构化 `authors`/`permissions` 对象）。v2 与 v3–v5 字段契约及生命周期钩子请参见 [Python SDK 与插件](./python-sdk)。
+2. 从 ZIP 安装时，打开 **Turboism → 管理插件… → 安装插件…**，选择 `plugin.json` 位于 ZIP 根目录或单一顶层文件夹中的 `.zip`，并确认本地/未验证来源提示。声明 `lifecycle.hotReload: true`（schema 3–5）或遗留 `hotReload: true`（schema 2）的插件在热重载协调器活动时可以立即应用；否则请重启 Cubism。
 3. 手动本地回退时，停止 Cubism，将完整插件文件夹复制到 `<turboism.home>/plugins/<plugin-dir>/`。确保 `plugin.json` 位于该文件夹根目录，插件 ID 不在 `disabledPlugins` 中，然后通过同一个 Turboism home 启动 Cubism。不要使用符号链接或嵌套插件文件夹。
 4. 在 **管理插件…** 和 **Turboism → 日志…** 中检查插件运行时类型（`Python`）、版本、有效状态和 Runtime 日志。运行时会记录未处理的回调异常。
 5. Python 脚本使用不同路径。请将 `script.json` 和入口文件放在 `<turboism.home>/scripts/<script-dir>/` 下。脚本没有启用状态，发现时不会执行，只有在宿主插件调用 `ScriptService.run` 时才会运行。

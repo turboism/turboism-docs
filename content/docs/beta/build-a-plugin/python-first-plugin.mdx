@@ -1,0 +1,216 @@
+---
+title: Your First Python Plugin
+description: Build, package, install, and verify a full-lifecycle Python plugin with schema v4 manifests, PluginPaths storage, PluginCustomEvent, SdkInputStream, and async baking.
+---
+
+This walkthrough builds a complete out-of-process Python plugin from the official starter template, configures a canonical `schemaVersion: 4` manifest, writes state safely inside `PluginPaths`, exchanges `PluginCustomEvent` messages, reads host streams with `SdkInputStream`, and packages a `.zip` ready to install in Cubism Editor.
+
+Full-lifecycle Python plugins require Turboism 0.70.17 Beta or later; `PluginCustomEvent` and asynchronous baking helpers require `0.70.19` or later.
+
+## 1. Initialize from the starter template
+
+Clone [`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template) and run its setup script so your editor resolves `.pyi` stubs from `turboism-sdk`:
+
+```bash
+git clone https://github.com/turboism/turboism-python-plugin-template.git angle-buddy
+cd angle-buddy
+
+# macOS / Linux: create .venv and install the Beta turboism-sdk wheel
+./scripts/setup.sh --channel beta
+
+# Windows (PowerShell):
+# .\scripts\setup.ps1 -Channel beta
+
+# Or install directly from PyPI inside your virtual environment:
+# pip install turboism-sdk
+```
+
+## 2. Author a canonical schema v4 manifest
+
+Replace `plugin.json` at the repository root with a canonical `schemaVersion: 4` manifest. In schema `3`–`5`, `PluginDescriptorParser` requires canonical object forms (`lifecycle.hotReload`, `{ "name" }` objects in `authors`, and `{ "id", "scope", "reason" }` objects in `permissions`) and rejects legacy schema `2` shorthands:
+
+```json title="plugin.json"
+{
+  "format": "turboism.plugin.meta",
+  "schemaVersion": 4,
+  "id": "dev.example.angle-buddy",
+  "name": "Angle Buddy",
+  "version": "1.0.0",
+  "description": "Nudge ParamAngleX, persist last state, and broadcast PluginCustomEvent updates.",
+  "category": "workflow",
+  "tags": ["python", "parameters"],
+  "language": "py",
+  "entry": "main.py:AngleBuddyPlugin",
+  "turboismApi": "[0.70.19,)",
+  "authors": [{ "name": "Your Name" }],
+  "license": "MIT",
+  "lifecycle": { "hotReload": true },
+  "environment": { "requiresCubism": true, "ui": "swing" },
+  "python": {
+    "requiresPython": ">=3.10",
+    "vendorDir": "vendor"
+  },
+  "permissions": [
+    {
+      "id": "turboism.cubism.model.read",
+      "scope": "application",
+      "reason": "Reads active model parameters."
+    },
+    {
+      "id": "turboism.cubism.model.write",
+      "scope": "application",
+      "reason": "Updates ParamAngleX inside an authoring transaction."
+    },
+    {
+      "id": "turboism.cubism.parameter.read",
+      "scope": "application",
+      "reason": "Looks up ParamAngleX by ID."
+    },
+    {
+      "id": "turboism.action.register",
+      "scope": "application",
+      "reason": "Registers the Nudge Angle X action."
+    }
+  ],
+  "eventExports": [
+    {
+      "id": "dev.example.angle-updated",
+      "contractVersion": "1.0.0",
+      "eventType": "dev.turboism.sdk.event.PluginCustomEvent"
+    }
+  ],
+  "eventImports": [
+    {
+      "provider": "dev.example.angle-buddy",
+      "eventId": "dev.example.angle-updated",
+      "contractVersion": "1.0.0",
+      "eventType": "dev.turboism.sdk.event.PluginCustomEvent",
+      "required": false
+    }
+  ]
+}
+```
+
+Both the local runtime and Plugin Directory preflight accept `schemaVersion` `2`–`5` (see [Python SDK & Plugins](./python-sdk) for the v2 legacy shorthand vs. v3–v5 canonical field rules).
+
+## 3. Implement lifecycle, storage boundaries, and custom events
+
+Write `main.py` with the four lifecycle hooks (`init`, `enable`, `disable`, `shutdown`), a read-through deferred-commit `authoring_transaction`, atomic state persistence via `ctx.storage()`, and a `@subscribe_event` handler for `PluginCustomEvent`:
+
+```python title="main.py"
+from turboism import authoring_transaction, register_event_subscribers, subscribe_event
+from turboism.action import ActionRegistry
+from turboism.cubism.id import ParameterId
+from turboism.event import PluginCustomEvent
+from turboism.storage import StoragePath, StorageRoot
+
+
+class AngleBuddyPlugin:
+    def init(self, ctx):
+        self.ctx = ctx
+
+    @subscribe_event(
+        PluginCustomEvent,
+        provider_id="dev.example.angle-buddy",
+        event_id="dev.example.angle-updated",
+    )
+    def on_angle_updated(self, event):
+        self.ctx.logger().info(f"Observed angle event: {event.payload()}")
+
+    def enable(self):
+        scope = self.ctx.disposable_scope()
+
+        for reg in register_event_subscribers(self.ctx, self):
+            scope.register(reg)
+
+        def nudge(_action_context):
+            model = self.ctx.cubism().model().active()
+            parameter = model.parameters().find_by_id(ParameterId("ParamAngleX"))
+            if parameter is None:
+                return
+
+            next_value = parameter.get_value() + 5.0
+            with authoring_transaction("Nudge ParamAngleX"):
+                parameter.set_value(next_value)
+
+            # Persist only under PluginPaths / PluginStorage (never next to main.py or vendor/)
+            state_path = StoragePath(StorageRoot.STATE, "last-angle.txt")
+            self.ctx.storage().write_utf8_atomic(state_path, f"{next_value:.2f}\n")
+
+            self.ctx.event_bus().publish(
+                PluginCustomEvent(
+                    "dev.example.angle-buddy",
+                    "dev.example.angle-updated",
+                    "1.0.0",
+                    {"angle": next_value},
+                )
+            )
+
+        action_reg = self.ctx.actions().register(
+            "example.angle-buddy.nudge",
+            ActionRegistry.Action.of("example.angle-buddy.nudge", "Nudge Angle X", nudge),
+        )
+        scope.register(action_reg)
+
+    def disable(self):
+        # DisposableScope closes registrations in reverse order on disable.
+        pass
+
+    def shutdown(self):
+        self.ctx = None
+```
+
+Keep filesystem writes confined to `ctx.storage()` or the four materialized `PluginPaths` roots (`configDir`, `dataDir`, `cacheDir`, `stateDir`). `PythonHostManager` and `PythonWorkerSandbox` protect the plugin installation directory, `vendorDir`, and the embedded SDK as read-only even when `turboism.file.write` is declared.
+
+## 4. Stream host data and run async baking off the EDT
+
+Python callbacks execute off the Swing EDT inside the plugin's dedicated CPython worker while IPC marshals host SDK calls onto the EDT when needed. Always close host `SdkInputStream` handles with `with stream:` and prefer asynchronous baking methods (`bake_physics_async` / `bake_motion_sync_async`, which return an `SdkFuture` and avoid throwing `IllegalStateException` on the EDT):
+
+```python title="async_and_streams.py"
+from turboism._runtime import SdkInputStream
+
+
+def read_stream_chunks(stream: SdkInputStream, chunk_size: int = 64 * 1024) -> bytes:
+    parts: list[bytes] = []
+    with stream:
+        while True:
+            chunk = stream.read(chunk_size)
+            if not chunk:
+                break
+            parts.append(chunk)
+    return b"".join(parts)
+
+
+def trigger_async_physics_bake(ctx, options):
+    model = ctx.cubism().model().active()
+    future = model.bake_physics_async(options)
+    future.add_done_callback(
+        lambda done: ctx.logger().info(f"Physics bake finished: cancelled={done.cancelled()}")
+    )
+    return future
+```
+
+## 5. Package, install, and verify in Cubism Editor
+
+Build the distributable `.zip` with the starter template packager (which bundles any packages listed in `requirements.txt` into `vendor/` and excludes `.git`, `.venv`, and `__pycache__`):
+
+```bash
+.venv/bin/python scripts/build.py
+```
+
+Install and verify the archive:
+
+1. In Cubism Editor, open **Turboism → Manage Plugins…** and choose **Install plugin…**.
+2. Select the generated `.zip` and confirm the local-source prompt. Because `lifecycle.hotReload` is `true`, Runtime applies the plugin immediately when the hot-reload coordinator is active (otherwise restart Cubism through the same Turboism home).
+3. Run **Nudge Angle X**, then inspect **Manage Plugins…** and Runtime logs to confirm the plugin state and event delivery:
+
+```text
+Plugin: dev.example.angle-buddy (1.0.0) [Python] — ENABLED
+INFO Observed angle event: {'angle': 5.0}
+```
+
+## Next steps
+
+- Review all 25 manifest fields and schema `2` vs. `3`–`5` rules in [Python SDK & Plugins](./python-sdk).
+- Configure editor autocompletion and wheel verification in [Local Development and Code Completion](./local-development).
+- Explore the `0.70.19` SDK surface in [SDK API Guide](../reference/sdk-api) or prepare a release in [Publishing Plugins](./publish).

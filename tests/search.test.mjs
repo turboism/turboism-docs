@@ -161,7 +161,7 @@ test("channel-scoped i18n search API isolates Stable and Beta indexes across all
   const stableFiles = collectMdxFiles(STABLE_CONTENT_ROOT);
   const betaFiles = collectMdxFiles(BETA_CONTENT_ROOT);
   assert.equal(stableFiles.length, 188, "Expected all 188 Stable MDX files to be indexed");
-  assert.equal(betaFiles.length, 188, "Expected all 188 Beta MDX files to be indexed");
+  assert.equal(betaFiles.length, 192, "Expected all 192 Beta MDX files to be indexed");
 
   const i18n = defineI18n({
     defaultLanguage: "en",

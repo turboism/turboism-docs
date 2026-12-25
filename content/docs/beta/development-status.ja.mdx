@@ -5,7 +5,7 @@ description: 現在の Turboism コードベースが実装しているもの、
 
 Turboism は、Live2D Cubism Editor 向けの Java 17 ランタイム拡張ツールおよびプラグインフレームワークです。開発は、廃止された M1–M16 移行シーケンスではなく、利用可能なフレームワークと製品機能を中心に進められています。
 
-このページは現在の Beta リリース **0.70.18-beta.1**（タグ `v0.70.18-beta.1`）をソースに基づいて切り取ったスナップショットであり、Stable **0.70.16** ベースライン（2026-12-19 公開）にプロセス外 Python SDK ランタイム、Beta API の追加、更新された同梱プラグイン下限を加えた状況を反映しています。リリース告知ではありません。公開されているバージョンは[リリースフィード](./use/update-policy)を参照してください。
+このページは現在の Beta リリース **0.70.19-beta.1**（タグ `v0.70.19-beta.1`）をソースに基づいて切り取ったスナップショットであり、Stable **0.70.16** ベースライン（2026-12-19 公開）にプロセス外 Python SDK ランタイム、Beta API の追加、更新された同梱プラグイン下限を加えた状況を反映しています。リリース告知ではありません。公開されているバージョンは[リリースフィード](./use/update-policy)を参照してください。
 
 ## 現在のアーキテクチャ
 
@@ -18,7 +18,7 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 ## 対応するホストバージョン
 
 - Windows x64 が対応する Cubism ホストプラットフォームです。
-- 現在の Beta リリース **0.70.18-beta.1** は、**5.0.00 から 5.3.05** までのレビュー済み全 21 の Cubism Editor バージョンを、バージョンごとにルーティングされる adapter と Provider を備えた正確なバージョンとしてサポートしています（[互換性](/docs/beta/use/compatibility)を参照）。以前の主要 Stable である 0.44.0 が認定していたのは 5.2.03、5.3.02、5.3.03 のみでした。
+- 現在の Beta リリース **0.70.19-beta.1** は、**5.0.00 から 5.3.05** までのレビュー済み全 21 の Cubism Editor バージョンを、バージョンごとにルーティングされる adapter と Provider を備えた正確なバージョンとしてサポートしています（[互換性](/docs/beta/use/compatibility)を参照）。以前の主要 Stable である 0.44.0 が認定していたのは 5.2.03、5.3.02、5.3.03 のみでした。
 - バージョン対応は機能の同等性を意味しません。147 の capability のうち 132 がすべてのバージョンで認定されており、カバー率は 5.3.x で 99.3%–100%、5.2.x で 97.3%、5.1.x で 93.9%–94.6%、5.0.x で 89.8% です。すべての除外は証拠に基づくバージョン境界です。
 - 一覧にない Editor バージョンは互換性があるとは主張されず、未サポートまたは未検証の capability は fail closed で失敗します。
 - macOS のパッケージングはプレビューのみで検証済みのホスト対応はありません。Linux はランタイムの挙動のみを対象とし、対応する Cubism ホストではありません。
@@ -26,7 +26,7 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 ## リリースと配布
 
 - 1 つの製品アイデンティティに 3 つのチャンネル（`stable`、`beta`、`nightly`）があります。
-- 現在の Beta リリースは 0.70.18-beta.1 で、現在の Stable リリース 0.70.16（2026-12-19）より先行しています。以前の 0.67 系の Stable リリースには 0.67.0（2026-10-19）、0.67.1（2026-10-20）、0.67.2（2026-10-23）があり、0.67.3 リリースは存在しません。以前の主要 Stable は 0.44.0（2026-09-11）でした。
+- 現在の Beta リリースは 0.70.19-beta.1 で、現在の Stable リリース 0.70.16（2026-12-19）より先行しています。以前の 0.67 系の Stable リリースには 0.67.0（2026-10-19）、0.67.1（2026-10-20）、0.67.2（2026-10-23）があり、0.67.3 リリースは存在しません。以前の主要 Stable は 0.44.0（2026-09-11）でした。
 - 各リリースは 2 つの製品ダウンロード `TurboismInstaller-<version>.exe` と `turboism-<version>.zip`、および開発者向け資産 `turboism-sdk-<version>.jar` と `turboism-event-processor-<version>.jar` を公開し、それぞれに `.sha256` ファイルが付属します。
 - 製品リリースは、読み取り専用の candidate build と、明示的に保護された GitHub の promotion ステップに分かれます。失敗した candidate は意図した version を再利用し、promotion だけが annotated tag を作成し、再ビルドせずに検証済みのバイトを公開します。
 - すべての build は、version、channel、build number、source revision、dirty flag というグローバルな build identity を埋め込みます（`FrameworkBuildInfo`）。
@@ -87,7 +87,7 @@ Plugin -> SDK -> Runtime policy -> versioned Adapter/Provider -> Cubism/Editor
 
 ## ファーストパーティプラグイン
 
-Beta 0.70.18-beta.1 バンドルには 40 個のファーストパーティプラグインが含まれており、モデリング、リギング、アニメーション、texture-atlas レイアウト、ワークフローパネル、外観、バックアップ、ローカル AI／自動化連携（`[0.70.18,)` を要求する loopback MCP サーバーや、`[0.70.17,)` を要求する ACP エージェントブリッジおよび Turbo Mesh を含む）をカバーします。組み込みの Turboism メニュー、設定、plugin management、更新ヒントは、plugin ではなく Runtime 所有の framework shell によって提供されます。全一覧は[ファーストパーティプラグイン](./use/first-party-plugins)を参照してください。
+Beta 0.70.19-beta.1 バンドルには 40 個のファーストパーティプラグインが含まれており、モデリング、リギング、アニメーション、texture-atlas レイアウト、ワークフローパネル、外観、バックアップ、ローカル AI／自動化連携（`[0.70.18,)` を要求する loopback MCP サーバーや、`[0.70.17,)` を要求する ACP エージェントブリッジおよび Turbo Mesh を含む）をカバーします。組み込みの Turboism メニュー、設定、plugin management、更新ヒントは、plugin ではなく Runtime 所有の framework shell によって提供されます。全一覧は[ファーストパーティプラグイン](./use/first-party-plugins)を参照してください。
 
 ## 共有プラグインサービスと UI
 
