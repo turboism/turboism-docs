@@ -31,21 +31,6 @@
             <h2>API Documentation</h2>
                 <ul class="memberlist">
             <li>
-                    <a class="class" href="#CancellableEvent">CancellableEvent</a>
-                            <ul class="memberlist">
-                        <li>
-                                <a class="function" href="#CancellableEvent.cancel">cancel</a>
-                        </li>
-                        <li>
-                                <a class="function" href="#CancellableEvent.cancellation_reason">cancellation_reason</a>
-                        </li>
-                        <li>
-                                <a class="function" href="#CancellableEvent.is_cancelled">is_cancelled</a>
-                        </li>
-                </ul>
-
-            </li>
-            <li>
                     <a class="class" href="#EventBus">EventBus</a>
                             <ul class="memberlist">
                         <li>
@@ -120,10 +105,25 @@
                 </ul>
 
             </li>
+            <li>
+                    <a class="class" href="#CancellableEvent">CancellableEvent</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#CancellableEvent.cancel">cancel</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#CancellableEvent.cancellation_reason">cancellation_reason</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#CancellableEvent.is_cancelled">is_cancelled</a>
+                        </li>
+                </ul>
+
+            </li>
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -144,70 +144,6 @@
                 
                 
             </section>
-                <section id="CancellableEvent">
-                    <div class="attr class">
-            
-    <span class="def">class</span>
-    <span class="name">CancellableEvent</span><wbr>(<span class="base"><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></span>):
-
-        
-    </div>
-    <a class="headerlink" href="#CancellableEvent"></a>
-    
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
-</div>
-
-
-                            <div id="CancellableEvent.cancel" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">cancel</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#CancellableEvent.cancel"></a>
-    
-    
-
-                            </div>
-                            <div id="CancellableEvent.cancellation_reason" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">cancellation_reason</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#CancellableEvent.cancellation_reason"></a>
-    
-    
-
-                            </div>
-                            <div id="CancellableEvent.is_cancelled" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_cancelled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#CancellableEvent.is_cancelled"></a>
-    
-    
-
-                            </div>
-                            <div class="inherited">
-                                <h5>Inherited Members</h5>
-                                <dl>
-                                    <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
-                                <dd id="CancellableEvent.__init__" class="function"><a href="_runtime.html#SdkObject.__init__">SdkObject</a></dd>
-                <dd id="CancellableEvent.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
-
-            </div>
-                                </dl>
-                            </div>
-                </section>
                 <section id="EventBus">
                     <div class="attr class">
             
@@ -226,7 +162,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">publish</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">publish</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#EventBus.TurboismEvent">EventBus.TurboismEvent</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
@@ -239,7 +175,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">subscribe</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">subscribe</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
 
         
     </div>
@@ -377,7 +313,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">handle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">handle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#EventBus.TurboismEvent">EventBus.TurboismEvent</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
@@ -415,7 +351,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">register</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">arg_2</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">arg_3</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_4</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">register</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="n"><a href="#EventPriority">EventPriority</a></span>,</span><span class="param">	<span class="n">arg_2</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">arg_3</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_4</span><span class="p">:</span> <span class="n"><a href="#EventSubscriberHandler">EventSubscriberHandler</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
@@ -466,7 +402,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">register</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">register</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n"><a href="#EventSubscriberRegistrar">EventSubscriberRegistrar</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
@@ -490,7 +426,7 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">TurboismEvent</span><wbr>(<span class="base"><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></span>):
+    <span class="name">TurboismEvent</span><wbr>(<span class="base"><a href="#EventBus.TurboismEvent">EventBus.TurboismEvent</a></span>):
 
         
     </div>
@@ -506,6 +442,70 @@
                                     <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
                                 <dd id="TurboismEvent.__init__" class="function"><a href="_runtime.html#SdkObject.__init__">SdkObject</a></dd>
                 <dd id="TurboismEvent.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="CancellableEvent">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">CancellableEvent</span><wbr>(<span class="base"><a href="#TurboismEvent">TurboismEvent</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#CancellableEvent"></a>
+    
+            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+</div>
+
+
+                            <div id="CancellableEvent.cancel" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">cancel</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#CancellableEvent.cancel"></a>
+    
+    
+
+                            </div>
+                            <div id="CancellableEvent.cancellation_reason" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">cancellation_reason</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#CancellableEvent.cancellation_reason"></a>
+    
+    
+
+                            </div>
+                            <div id="CancellableEvent.is_cancelled" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_cancelled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#CancellableEvent.is_cancelled"></a>
+    
+    
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="CancellableEvent.__init__" class="function"><a href="_runtime.html#SdkObject.__init__">SdkObject</a></dd>
+                <dd id="CancellableEvent.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
 
             </div>
                                 </dl>

@@ -689,6 +689,55 @@ test("checkChannelContentGuards fails when Stable MDX cites 0.67.4, 5.3.04, 0.70
   });
 });
 
+test("checkChannelContentGuards allows Beta historical 0.70.17 context while rejecting 0.70.17-beta.3 and non-historical 0.70.17", () => {
+  withTempDir((dir) => {
+    const manifest = {
+      format: "turboism-docs.channels/v1",
+      retiredVersions: ["0.67.4", "5.3.04"],
+      channels: {
+        stable: {
+          version: "0.70.16",
+          contentDir: "content/docs/stable",
+          disallowedVersionPrefixes: ["0.70.17", "0.70.18"],
+        },
+        beta: {
+          version: "0.70.18-beta.1",
+          contentDir: "content/docs/beta",
+          noindex: true,
+          disallowedVersionPrefixes: ["0.70.17"],
+        },
+      },
+    };
+    writeFixtureFile(dir, "docs-channels.json", JSON.stringify(manifest));
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/ok.mdx",
+      "---\ntitle: Stable\ndescription: Stable\n---\nSupports 0.70.16.\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/ok.mdx",
+      "---\ntitle: Beta OK\ndescription: Beta OK\n---\nIntroduced in 0.70.17 Beta (`[0.70.17,)`) and current Beta is 0.70.18-beta.1.\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/bad.mdx",
+      "---\ntitle: Beta Bad\ndescription: Beta Bad\n---\nBuilt from `0.70.17-beta.3` or install `0.70.17`.\n",
+    );
+
+    const errors = checkChannelContentGuards(dir);
+    assert.ok(!errors.some((msg) => msg.includes("content/docs/beta/ok.mdx")));
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes('Disallowed version "0.70.17-beta.3"') && msg.includes("bad.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some((msg) => msg.includes('Disallowed version "0.70.17"') && msg.includes("bad.mdx")),
+    );
+  });
+});
+
 test("checkRepoConfigInvariants rejects duplicate redirect entries in next.config.ts", () => {
   withTempDir((dir) => {
     writeFixtureFile(

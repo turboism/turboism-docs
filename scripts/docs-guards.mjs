@@ -762,6 +762,102 @@ export function checkChannelManifest(repoRoot) {
   return errors;
 }
 
+const BRACKETED_VERSION_RANGE_PATTERN = /\[\d+\.\d+\.\d+(?:-[a-z0-9.]+)?,[^)\]]*[)\]]/gi;
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Returns true when a bare superseded Beta series mention (e.g. `0.70.17`) appears in an
+ * explicit historical introduction, API floor, or cumulative SDK additions context across
+ * en/zh/ja/ko documentation. Prerelease literals (e.g. `0.70.17-beta.3`) are never exempted.
+ */
+function isBetaHistoricalVersionContext(line, start, end) {
+  const before = line.slice(Math.max(0, start - 60), start);
+  const after = line.slice(end, Math.min(line.length, end + 60));
+
+  // Parenthetical feature introduction tag: (`0.70.17 Beta`) / （`0.70.17 Beta`）
+  if (/[（(]\s*`?$/.test(before) && /^\s+Beta`?\s*[)）]/i.test(after)) {
+    return true;
+  }
+
+  // Explicit Beta historical/minimum-version phrases after the version
+  if (
+    /^\s+Beta\s*(?:or\s+later\b|或更高版本|之前|起|开始|以降|以前|から|부터|이상|이전)/i.test(after)
+  ) {
+    return true;
+  }
+
+  // Explicit historical introducer immediately before the version
+  if (
+    /(?:starting\s+(?:in|with)|starts\s+with|since|prior\s+to|introduced\s+in)\s+(?:Turboism\s+)?`?$/i.test(
+      before,
+    )
+  ) {
+    return true;
+  }
+  if (
+    /(?:自|从)\s*(?:Turboism\s+)?`?$/.test(before) &&
+    /^`?\s*(?:Beta\s*)?(?:起|开始)/i.test(after)
+  ) {
+    return true;
+  }
+
+  // API floor / minimum version lower-bound phrasing (en/zh/ja/ko) within the same clause
+  if (/\b(?:api\s+)?floors?\b(?:(?!\.\s)[^;])*$/i.test(before)) {
+    return true;
+  }
+  if (/下限[^。；;]*$/.test(before) || /^[^。；;]{0,40}下限/.test(after)) {
+    return true;
+  }
+  if (/하한(?:(?!\.\s)[^;])*$/.test(before) || /^(?:(?!\.\s)[^;]){0,40}하한/.test(after)) {
+    return true;
+  }
+
+  // Cumulative Beta SDK additions summary (en/zh/ja/ko)
+  if (
+    /\(\s*including\s+`?$/i.test(before) &&
+    /^`?\s+and\s+`?\d+\.\d+\.\d+`?\s+SDK\s+additions\b/i.test(after)
+  ) {
+    return true;
+  }
+  if (/（\s*包含\s*`?$/.test(before) && /^`?\s*和\s*`?\d+\.\d+\.\d+`?\s*SDK\s*新增项/.test(after)) {
+    return true;
+  }
+  if (
+    /（\s*`?$/.test(before) &&
+    /^`?\s*および\s*`?\d+\.\d+\.\d+`?\s*の\s*SDK\s*追加項目を含む/.test(after)
+  ) {
+    return true;
+  }
+  if (
+    /\(\s*`?$/.test(before) &&
+    /^`?\s*및\s*`?\d+\.\d+\.\d+`?\s*SDK\s*추가\s*항목\s*포함/.test(after)
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+function hasNonHistoricalBareVersion(text, bareVersion) {
+  const pattern = new RegExp(
+    `(?<![0-9A-Za-z.])${escapeRegExp(bareVersion)}(?![0-9A-Za-z-]|\\.\\d)`,
+    "g",
+  );
+  for (const line of text.split(/\r?\n/)) {
+    for (const match of line.matchAll(pattern)) {
+      const start = match.index ?? 0;
+      const end = start + match[0].length;
+      if (!isBetaHistoricalVersionContext(line, start, end)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 /** Enforces channel version allowlists, retired version bans, and unshipped Python bans in Stable docs. */
 export function checkChannelContentGuards(repoRoot, manifestOverride = null) {
   const errors = [];
@@ -791,10 +887,9 @@ export function checkChannelContentGuards(repoRoot, manifestOverride = null) {
       if (!filePath.endsWith(".mdx")) continue;
       const rel = relative(repoRoot, filePath).replaceAll("\\", "/");
       const raw = readFileSync(filePath, "utf8");
+      const rawWithoutRanges = raw.replace(BRACKETED_VERSION_RANGE_PATTERN, "");
       const versions = extractVersionSet(raw);
-      const nonRangeVersions = new Set(
-        extractVersionSet(raw.replace(/\[\d+\.\d+\.\d+(?:-[a-z0-9.]+)?,[^)\]]*[)\]]/gi, "")),
-      );
+      const nonRangeVersions = new Set(extractVersionSet(rawWithoutRanges));
 
       for (const version of versions) {
         if (!nonRangeVersions.has(version)) continue;
@@ -802,13 +897,18 @@ export function checkChannelContentGuards(repoRoot, manifestOverride = null) {
           errors.push(`Retired version "${version}" found in ${channelId} doc ${rel}`);
         }
         for (const prefix of disallowedPrefixes) {
+          const isExactPrefix = version === prefix;
+          const isPrefixedChild =
+            version.startsWith(`${prefix}-`) || version.startsWith(`${prefix}.`);
+          if (!isExactPrefix && !isPrefixedChild) continue;
           if (
-            version === prefix ||
-            version.startsWith(`${prefix}-`) ||
-            version.startsWith(`${prefix}.`)
+            channelId === "beta" &&
+            isExactPrefix &&
+            !hasNonHistoricalBareVersion(rawWithoutRanges, version)
           ) {
-            errors.push(`Disallowed version "${version}" for ${channelId} channel in ${rel}`);
+            continue;
           }
+          errors.push(`Disallowed version "${version}" for ${channelId} channel in ${rel}`);
         }
       }
 
