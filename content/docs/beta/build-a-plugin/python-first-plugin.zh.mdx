@@ -5,7 +5,7 @@ description: 使用 schema v4 manifest、PluginPaths 存储、PluginCustomEvent�
 
 本教程将从官方启动模板出发，构建一个完整的进程外 Python 插件：配置规范的 `schemaVersion: 4` manifest、在 `PluginPaths` 边界内安全持久化状态、收发 `PluginCustomEvent` 消息、使用 `SdkInputStream` 读取宿主数据流，并打包为可在 Cubism Editor 中直接安装的 `.zip`。
 
-完整生命周期 Python 插件需要 Turboism `0.70.17` Beta 或更高版本；`PluginCustomEvent` 与异步烘焙辅助方法需要 `0.70.19` 或更高版本。
+完整生命周期 Python 插件需要 Turboism 0.70.17 Beta 或更高版本；`PluginCustomEvent` 与异步烘焙辅助方法需要 `0.70.19` 或更高版本。
 
 ## 1. 从启动模板初始化
 
@@ -91,7 +91,7 @@ cd angle-buddy
 }
 ```
 
-若当前需要提交到插件目录，请切换为 `schemaVersion: 2`（见 [Python SDK 与插件](./python-sdk)），因为目录预检目前对 Python 发布要求 schema `2`。
+本地运行时与插件目录预检均接受 `schemaVersion` `2`–`5`（v2 遗留简写与 v3–v5 规范字段规则见 [Python SDK 与插件](./python-sdk)）。
 
 ## 3. 实现生命周期、存储边界与自定义事件
 
@@ -170,7 +170,7 @@ Python 回调在插件专属 CPython worker 中脱离 Swing EDT 执行，IPC 会
 from turboism._runtime import SdkInputStream
 
 
-def read_stream_chunks(stream: SdkInputStream, chunk_size: int = 65536) -> bytes:
+def read_stream_chunks(stream: SdkInputStream, chunk_size: int = 64 * 1024) -> bytes:
     parts: list[bytes] = []
     with stream:
         while True:

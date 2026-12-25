@@ -122,9 +122,20 @@ jobs:
           npm ci
           npm run release:check
 
+      - name: Mint GitHub App token for SDK sync PRs
+        id: app_token
+        if: ${{ secrets.SDK_SYNC_APP_ID != '' && secrets.SDK_SYNC_APP_PRIVATE_KEY != '' }}
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ secrets.SDK_SYNC_APP_ID }}
+          private-key: ${{ secrets.SDK_SYNC_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Open or update SDK sync pull request
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app_token.outputs.token || github.token }}
+          USING_APP_TOKEN: ${{ steps.app_token.outputs.token != '' }}
           JAVA_VERSION: ${{ steps.targets.outputs.version }}
           BETA_ENABLED: ${{ steps.targets.outputs.beta_enabled }}
           BETA_VERSION: ${{ steps.targets.outputs.beta_version }}
@@ -149,6 +160,14 @@ jobs:
           if [ -z "$(git status --porcelain -- "${paths[@]}")" ]; then
             echo "SDK documentation artifacts are already up to date."
             exit 0
+          fi
+
+          if [ "$USING_APP_TOKEN" = "true" ]; then
+            auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+            git config --local --unset-all http.https://github.com/.extraheader || true
+            git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ${auth_header}"
+          else
+            echo "::notice::SDK_SYNC_APP_ID / SDK_SYNC_APP_PRIVATE_KEY not configured; falling back to github.token. If PR creation fails with a permission error, configure the GitHub App secrets or enable 'Allow GitHub Actions to create and approve pull requests' in repository Settings -> Actions -> General."
           fi
 
           branch="automation/sync-sdk-docs-${JAVA_VERSION}"

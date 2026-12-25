@@ -45,19 +45,19 @@ Turboism ソースチェックアウトからローカルで wheel をビルド�
 
 ## フルライフサイクル Python プラグイン
 
-`<turboism.home>/plugins/<plugin-dir>/` 配下にプラグインディレクトリを置き、ルートに通常ファイルの `plugin.json` を配置します。manifest は最大 64 KiB の UTF-8 JSON とし、`PluginDescriptorParser` が宣言された `schemaVersion` 階層に従って厳密に検証し、未知のフィールドを拒否します。ローカルランタイムは `schemaVersion` `2`〜`5` を受け入れますが、Plugin Directory のプリフライトは現在 Python 提出に対して `schemaVersion` `2` を要求します。
+`<turboism.home>/plugins/<plugin-dir>/` 配下にプラグインディレクトリを置き、ルートに通常ファイルの `plugin.json` を配置します。manifest は最大 64 KiB の UTF-8 JSON とし、`PluginDescriptorParser` が宣言された `schemaVersion` 階層に従って厳密に検証し、未知のフィールドを拒否します。ランタイム（`PluginDescriptorParser`）と Plugin Directory プリフライトはどちらも `schemaVersion` `2`〜`5` を受け入れ、`schemaVersion` が `2` のときに旧 v2 フィールドを正規化します。
 
 | フィールド       | 階層 | 必須（Python） | ルール                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ---------------- | ---- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `format`         | 2–5  | いいえ         | 正規のマニフェスト形式 `"turboism.plugin.meta"`。省略時は `"turboism.plugin.meta"` が既定になります。                                                                                                                                                                                                                                                                                                                  |
-| `schemaVersion`  | 2–5  | はい           | ローカルランタイムは整数 `2`–`5` を受理（`PythonPluginManifestReader` が旧 v2 省略記法を正規化するのは `schemaVersion == 2` の**み**）。Plugin Directory プリフライトは現在 Python 提出で `2` を要求。                                                                                                                                                                                                                 |
+| `schemaVersion`  | 2–5  | はい           | ランタイム（`PythonPluginManifestReader` が旧 v2 省略記法を正規化するのは `schemaVersion == 2` の**み**）と Plugin Directory プリフライトの双方で整数 `2`–`5` を受理。                                                                                                                                                                                                                                                 |
 | `id`             | 2–5  | はい           | 安定したドット区切り逆ドメイン形式のプラグイン識別子、1–128 文字。                                                                                                                                                                                                                                                                                                                                                     |
 | `name`           | 2–5  | はい           | 表示名、1–256 文字。                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `version`        | 2–5  | はい           | バージョン文字列、1–128 文字。ディレクトリ公開には厳密な `MAJOR.MINOR.PATCH` を使用します。                                                                                                                                                                                                                                                                                                                            |
 | `language`       | 2–5  | はい           | `"py"`（パーサーは `"python"` も受け付けます）。                                                                                                                                                                                                                                                                                                                                                                       |
 | `entry`          | 2–5  | はい           | 相対 `.py` パス。任意で `:Symbol` を付けます。Python マニフェストでの `entrypoints` 宣言は拒否されます。                                                                                                                                                                                                                                                                                                               |
 | `description`    | 2–5  | いいえ         | 短い説明、最大 2048 文字。                                                                                                                                                                                                                                                                                                                                                                                             |
-| `turboismApi`    | 2–5  | いいえ         | バージョン範囲。省略時は `[0.70.0,1.0.0)` が既定になります。Python ランタイム互換のため下限 `0.70.17` 以上（例: `"[0.70.17,)"`）、`0.70.19` の追加機能に依存する場合は `"[0.70.19,)"` を宣言してください。                                                                                                                                                                                                             |
+| `turboismApi`    | 2–5  | いいえ         | バージョン範囲。省略時はランタイム・ディレクトリプリフライトともに既定で `[0.70.0,1.0.0)` になります。Python ランタイム互換のため下限 `0.70.17` 以上（例: `"[0.70.17,)"`）、`0.70.19` の追加機能に依存する場合は `"[0.70.19,)"` を宣言してください。                                                                                                                                                                   |
 | `authors`        | 2–5  | いいえ         | schema 2–5 では正規の `{ "name", "email" }` オブジェクト。文字列要素は schema 2 で**のみ**受け付けられます。                                                                                                                                                                                                                                                                                                           |
 | `license`        | 2–5  | いいえ         | ライセンステキストまたは識別子。既定は `Unspecified`。                                                                                                                                                                                                                                                                                                                                                                 |
 | `website`        | 2–5  | いいえ         | 絶対 HTTP(S) プロジェクト URL、最大 1024 文字。                                                                                                                                                                                                                                                                                                                                                                        |
@@ -79,16 +79,16 @@ Turboism ソースチェックアウトからローカルで wheel をビルド�
 
 `PythonPluginManifestReader.normalizeLegacyV2()` は `schemaVersion` が `2` のときに**のみ**実行されます。`schemaVersion` を `3`、`4`、または `5` に設定したまま v2 の省略記法を残すと、`PluginDescriptorParser` が読み込み時にマニフェストを拒否します：
 
-| 旧 v2 省略記法（`schemaVersion: 2` で**のみ**受理）                          | 正規の v3–v5 形式（`schemaVersion` 3–5 で必須）                                                  |
+| 旧 v2 省略記法（`schemaVersion` `2` で**のみ**受理）                         | 正規の v3–v5 形式（`schemaVersion` 3–5 で必須）                                                  |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `"hotReload": true`                                                          | `"lifecycle": { "hotReload": true }`                                                             |
 | `"authors": ["Your Name"]`                                                   | `"authors": [{ "name": "Your Name" }]`                                                           |
 | `"permissions": ["turboism.action.register"]`                                | `"permissions": [{ "id": "turboism.action.register", "scope": "application", "reason": "..." }]` |
 | `"dependencies": [{ "id": "...", "versionRange": "...", "optional": true }]` | `"dependencies": [{ "id": "...", "version": "...", "type": "optional", "ordering": "after" }]`   |
 
-現在 Plugin Directory へ Python プラグインを提出する場合は `schemaVersion: 2` を使用し、ローカルランタイムで `category`、`tags`、`eventExports`、`eventImports`、`eventContracts` が必要な場合は `schemaVersion` `3`–`5` を使用します：
+ローカルランタイムと Plugin Directory プリフライトはどちらも `schemaVersion` `2`–`5` を受け入れます。旧 v2 省略記法が必要な場合のみ `schemaVersion` `2` を使用し、`category`、`tags`、`eventExports`、`eventImports`、`eventContracts` が必要な場合は `schemaVersion` `3`–`5` を使用します：
 
-```json title="plugin.json（schema v2 — Plugin Directory 互換）"
+```json title="plugin.json（schema v2 — 旧省略記法）"
 {
   "schemaVersion": 2,
   "id": "dev.example.angle-tools",
@@ -290,7 +290,7 @@ zip -r angle-tools.zip angle-tools
 Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
 ```
 
-- サイズ上限は配布段階ごとに異なります。ローカル Python ZIP インストールは圧縮後 **32 MiB**（展開後 128 MiB、エントリ数 2,048）、Plugin Directory ウィザードの生の分割アップロードは **128 MiB**、正規化済み Plugin Directory 成果物は **100 MiB**、現行デスクトップカタログ検証器（`PluginCatalogVerifier`）は **16 MiB** です。デスクトップ検証器の上限が引き上げられるまで、カタログ配布する ZIP は **16 MiB** 以下に保ってください。
+- サイズ上限は配布段階ごとに異なります。ローカル Python ZIP インストールと Plugin Directory はどちらも Python `.zip` に圧縮後 **32 MiB**（展開後 128 MiB、エントリ数 2,048、`plugin.json` 最大 64 KiB）の上限を適用します。Plugin Directory ウィザードの生の分割アップロード（正規化前）は **128 MiB**、現行デスクトップカタログ検証器（`PluginCatalogVerifier`）は **16 MiB** です。デスクトップ検証器の上限が引き上げられるまで、カタログ配布する ZIP は **16 MiB** 以下に保ってください。
 - UTF-8 で安全な相対パスを使用します。インストーラーは絶対パス、ドライブのコロン、上位パス参照、リンクを拒否します。ルートまたは単一トップレベルフォルダーに `plugin.json` がない ZIP も拒否します。
 - `.git`、`.venv`、`__pycache__`、エディター状態、ビルドキャッシュを除外します。
 - ZIP インストーラーはインストール前に `language`、`plugin.json`、その permission ID、`turboismApi`、入口ファイルを検証します。同じ ID の既存プラグインを置き換え、予約済みの `dev.turboism.core` ID を拒否します。
@@ -387,7 +387,7 @@ if parameter is not None:
 from turboism._runtime import SdkInputStream
 
 
-def read_host_stream(stream: SdkInputStream, chunk_size: int = 65536) -> bytes:
+def read_host_stream(stream: SdkInputStream, chunk_size: int = 64 * 1024) -> bytes:
     chunks: list[bytes] = []
     with stream:
         while True:

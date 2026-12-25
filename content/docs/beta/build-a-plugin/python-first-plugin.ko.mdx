@@ -5,7 +5,7 @@ description: 스키마 v4 매니페스트, PluginPaths 저장소, PluginCustomEv
 
 이 안내서는 공식 스타터 템플릿으로 프로세스 외부 Python 플러그인을 만들고, 표준 `schemaVersion: 4` 매니페스트를 구성하고, `PluginPaths` 경계 안에 상태를 안전하게 저장하고, `PluginCustomEvent` 메시지를 주고받으며, `SdkInputStream`으로 호스트 스트림을 읽고 Cubism Editor에 설치할 `.zip`을 패키징하는 전체 과정을 다룹니다.
 
-전체 수명 주기 Python 플러그인에는 Turboism `0.70.17` Beta 이상이 필요하며, `PluginCustomEvent` 및 비동기 베이크 도우미에는 `0.70.19` 이상이 필요합니다.
+전체 수명 주기 Python 플러그인에는 Turboism 0.70.17 Beta 이상이 필요하며, `PluginCustomEvent` 및 비동기 베이크 도우미에는 `0.70.19` 이상이 필요합니다.
 
 ## 1. 스타터 템플릿에서 초기화
 
@@ -91,7 +91,7 @@ cd angle-buddy
 }
 ```
 
-현재 플러그인 디렉터리에 제출할 때는 디렉터리 사전 검사가 Python 릴리스에 스키마 `2`를 요구하므로 `schemaVersion: 2`로 전환하세요([Python SDK 및 플러그인](./python-sdk) 참고).
+로컬 런타임과 플러그인 디렉터리 사전 검사 모두 `schemaVersion` `2`–`5`를 허용합니다(v2 레거시 축약 형식과 v3–v5 표준 필드 규칙은 [Python SDK 및 플러그인](./python-sdk) 참고).
 
 ## 3. 수명 주기, 저장소 경계 및 사용자 정의 이벤트 구현
 
@@ -170,7 +170,7 @@ Python 콜백은 전용 CPython 워커 내부의 Swing EDT 밖에서 실행되�
 from turboism._runtime import SdkInputStream
 
 
-def read_stream_chunks(stream: SdkInputStream, chunk_size: int = 65536) -> bytes:
+def read_stream_chunks(stream: SdkInputStream, chunk_size: int = 64 * 1024) -> bytes:
     parts: list[bytes] = []
     with stream:
         while True:

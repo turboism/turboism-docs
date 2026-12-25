@@ -283,6 +283,18 @@
                                 <a class="variable" href="#EditorAutoBackupSettings.backup_dir_display">backup_dir_display</a>
                         </li>
                         <li>
+                                <a class="variable" href="#EditorAutoBackupSettings.MIN_INTERVAL_MINUTES">MIN_INTERVAL_MINUTES</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#EditorAutoBackupSettings.MAX_INTERVAL_MINUTES">MAX_INTERVAL_MINUTES</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#EditorAutoBackupSettings.MIN_MAX_MB">MIN_MAX_MB</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#EditorAutoBackupSettings.MAX_MAX_MB">MAX_MAX_MB</a>
+                        </li>
+                        <li>
                                 <a class="function" href="#EditorAutoBackupSettings.defaults">defaults</a>
                         </li>
                 </ul>
@@ -324,7 +336,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -361,7 +373,7 @@
                             <div id="BackupArtifact.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">BackupArtifact</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">file_name</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">size_bytes</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">temporary</span><span class="p">:</span> <span class="nb">bool</span></span>)</span>
+        <span class="name">BackupArtifact</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">file_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">size_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">temporary</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -425,7 +437,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">artifact</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">artifact</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#BackupArtifact">BackupArtifact</a></span>:</span></span>
 
         
     </div>
@@ -477,7 +489,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">open_stream</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">open_stream</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bytes</span> <span class="o">|</span> <span class="nb">bytearray</span> <span class="o">|</span> <span class="nb">memoryview</span>:</span></span>
 
         
     </div>
@@ -539,7 +551,7 @@
                             <div id="BackupCompletedEvent.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">BackupCompletedEvent</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">completed_at_millis</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">artifacts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>,</span><span class="param">	<span class="n">statuses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span>)</span>
+        <span class="name">BackupCompletedEvent</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">completed_at_millis</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">artifacts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">statuses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -601,7 +613,7 @@
                             <div id="BackupDocumentStatus.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">BackupDocumentStatus</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">document_name</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">last_auto_backup_time_millis</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">last_saved_time_millis</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">modified_after_saving</span><span class="p">:</span> <span class="nb">bool</span></span>)</span>
+        <span class="name">BackupDocumentStatus</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">document_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">last_auto_backup_time_millis</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">last_saved_time_millis</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">modified_after_saving</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -663,7 +675,7 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">BackupLifecycleEvent</span><wbr>(<span class="base"><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></span>):
+    <span class="name">BackupLifecycleEvent</span><wbr>(<span class="base"><a href="../event.html#TurboismEvent">turboism.event.TurboismEvent</a></span>):
 
         
     </div>
@@ -700,7 +712,7 @@
                             <div id="BackupLifecycleEvent.After.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">BackupLifecycleEvent.After</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">completion</span><span class="p">:</span> <span class="n">Any</span></span>)</span>
+        <span class="name">BackupLifecycleEvent.After</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">completion</span><span class="p">:</span> <span class="n"><a href="#BackupCompletedEvent">BackupCompletedEvent</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -711,7 +723,7 @@
                             </div>
                             <div id="BackupLifecycleEvent.After.completion" class="classattr">
                                 <div class="attr variable">
-            <span class="name">completion</span><span class="annotation">: Any</span>        =
+            <span class="name">completion</span><span class="annotation">: <a href="#BackupCompletedEvent">BackupCompletedEvent</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -738,7 +750,7 @@
                             <div id="BackupLifecycleEvent.Before.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">BackupLifecycleEvent.Before</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">trigger</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">BackupLifecycleEvent.Before</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">trigger</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -776,7 +788,7 @@
                             <div id="BackupLifecycleEvent.On.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">BackupLifecycleEvent.On</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">discovered_artifacts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span>)</span>
+        <span class="name">BackupLifecycleEvent.On</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">discovered_artifacts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -814,7 +826,7 @@
                             <div id="BackupRunResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">BackupRunResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">completed_at_millis</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">artifacts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>,</span><span class="param">	<span class="n">statuses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span>)</span>
+        <span class="name">BackupRunResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">completed_at_millis</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">artifacts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">statuses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -879,7 +891,7 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">noop</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">noop</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#BackupSyncTarget">BackupSyncTarget</a></span>:</span></span>
 
         
     </div>
@@ -983,7 +995,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">backup_after_save</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">backup_after_save</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectContentSnapshot">turboism.cubism.ProjectContentSnapshot</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span>:</span></span>
 
         
     </div>
@@ -996,7 +1008,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">backup_now</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">backup_now</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="../_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span>:</span></span>
 
         
     </div>
@@ -1022,7 +1034,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">register_sync_target</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">register_sync_target</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#BackupSyncTarget">BackupSyncTarget</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
 
         
     </div>
@@ -1035,7 +1047,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">settings</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">settings</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#EditorAutoBackupSettings">EditorAutoBackupSettings</a></span>:</span></span>
 
         
     </div>
@@ -1062,7 +1074,7 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#EditorAutoBackupService">EditorAutoBackupService</a></span>:</span></span>
 
         
     </div>
@@ -1075,7 +1087,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">update_settings</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">update_settings</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#EditorAutoBackupSettings">EditorAutoBackupSettings</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#EditorAutoBackupSettings">EditorAutoBackupSettings</a></span>:</span></span>
 
         
     </div>
@@ -1111,7 +1123,7 @@
 
                             <div id="EditorAutoBackupService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: <a href="#EditorAutoBackupService.Unavailable">EditorAutoBackupService.Unavailable</a></span>        =
 <span class="default_value">EditorAutoBackupService$Unavailable.INSTANCE</span>
 
         
@@ -1138,7 +1150,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">backup_after_save</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">backup_after_save</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectContentSnapshot">turboism.cubism.ProjectContentSnapshot</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span>:</span></span>
 
         
     </div>
@@ -1151,7 +1163,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">backup_now</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">backup_now</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="../_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span>:</span></span>
 
         
     </div>
@@ -1177,7 +1189,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">register_sync_target</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">register_sync_target</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#BackupSyncTarget">BackupSyncTarget</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
 
         
     </div>
@@ -1190,7 +1202,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">settings</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">settings</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#EditorAutoBackupSettings">EditorAutoBackupSettings</a></span>:</span></span>
 
         
     </div>
@@ -1216,7 +1228,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">update_settings</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">update_settings</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#EditorAutoBackupSettings">EditorAutoBackupSettings</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#EditorAutoBackupSettings">EditorAutoBackupSettings</a></span>:</span></span>
 
         
     </div>
@@ -1242,7 +1254,7 @@
                             <div id="EditorAutoBackupSettings.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">EditorAutoBackupSettings</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">enabled</span><span class="p">:</span> <span class="nb">bool</span>,</span><span class="param">	<span class="n">interval_minutes</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">max_mb</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">backup_dir_display</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">EditorAutoBackupSettings</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">enabled</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">interval_minutes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">max_mb</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">backup_dir_display</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -1299,12 +1311,60 @@
     
 
                             </div>
+                            <div id="EditorAutoBackupSettings.MIN_INTERVAL_MINUTES" class="classattr">
+                                <div class="attr variable">
+            <span class="name">MIN_INTERVAL_MINUTES</span><span class="annotation">: ClassVar[int]</span>        =
+<span class="default_value">1</span>
+
+        
+    </div>
+    <a class="headerlink" href="#EditorAutoBackupSettings.MIN_INTERVAL_MINUTES"></a>
+    
+    
+
+                            </div>
+                            <div id="EditorAutoBackupSettings.MAX_INTERVAL_MINUTES" class="classattr">
+                                <div class="attr variable">
+            <span class="name">MAX_INTERVAL_MINUTES</span><span class="annotation">: ClassVar[int]</span>        =
+<span class="default_value">1440</span>
+
+        
+    </div>
+    <a class="headerlink" href="#EditorAutoBackupSettings.MAX_INTERVAL_MINUTES"></a>
+    
+    
+
+                            </div>
+                            <div id="EditorAutoBackupSettings.MIN_MAX_MB" class="classattr">
+                                <div class="attr variable">
+            <span class="name">MIN_MAX_MB</span><span class="annotation">: ClassVar[int]</span>        =
+<span class="default_value">1</span>
+
+        
+    </div>
+    <a class="headerlink" href="#EditorAutoBackupSettings.MIN_MAX_MB"></a>
+    
+    
+
+                            </div>
+                            <div id="EditorAutoBackupSettings.MAX_MAX_MB" class="classattr">
+                                <div class="attr variable">
+            <span class="name">MAX_MAX_MB</span><span class="annotation">: ClassVar[int]</span>        =
+<span class="default_value">1048576</span>
+
+        
+    </div>
+    <a class="headerlink" href="#EditorAutoBackupSettings.MAX_MAX_MB"></a>
+    
+    
+
+                            </div>
                             <div id="EditorAutoBackupSettings.defaults" class="classattr">
                                 <div class="attr function">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">defaults</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">defaults</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#EditorAutoBackupSettings">EditorAutoBackupSettings</a></span>:</span></span>
 
         
     </div>
@@ -1330,7 +1390,7 @@
                             <div id="EditorAutoBackupStatus.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">EditorAutoBackupStatus</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">document_name</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">last_auto_backup_time_millis</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">last_saved_time_millis</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">modified_after_saving</span><span class="p">:</span> <span class="nb">bool</span></span>)</span>
+        <span class="name">EditorAutoBackupStatus</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">document_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">last_auto_backup_time_millis</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">last_saved_time_millis</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">modified_after_saving</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>

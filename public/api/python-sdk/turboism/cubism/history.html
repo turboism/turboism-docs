@@ -300,6 +300,9 @@
                         <li>
                                 <a class="variable" href="#HistoryEntryId.value">value</a>
                         </li>
+                        <li>
+                                <a class="variable" href="#HistoryEntryId.MAX_LENGTH">MAX_LENGTH</a>
+                        </li>
                 </ul>
 
             </li>
@@ -657,7 +660,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -696,7 +699,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_current_binding</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_current_binding</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#HistorySnapshot">HistorySnapshot</a></span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
 
         
     </div>
@@ -709,20 +712,22 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">move_to</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">move_to</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span>, </span><span class="param"><span class="o">**</span><span class="n">kwds</span></span><span class="return-annotation">):</span></span>
 
         
     </div>
     <a class="headerlink" href="#CubismHistory.move_to"></a>
     
-    
+            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+</div>
+
 
                             </div>
                             <div id="CubismHistory.redo" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">redo</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">redo</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n"><a href="#HistoryMoveResult">HistoryMoveResult</a></span>:</span></span>
 
         
     </div>
@@ -735,7 +740,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">snapshot</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">snapshot</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#HistorySnapshot">HistorySnapshot</a></span>:</span></span>
 
         
     </div>
@@ -749,7 +754,7 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#CubismHistory">CubismHistory</a></span>:</span></span>
 
         
     </div>
@@ -762,7 +767,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">undo</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">undo</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n"><a href="#HistoryMoveResult">HistoryMoveResult</a></span>:</span></span>
 
         
     </div>
@@ -798,7 +803,7 @@
 
                             <div id="CubismHistory.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: <a href="#CubismHistory.Unavailable">CubismHistory.Unavailable</a></span>        =
 <span class="default_value">CubismHistory$Unavailable.INSTANCE</span>
 
         
@@ -812,7 +817,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">move_to</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">move_to</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">arg_2</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n"><a href="#HistoryMoveResult">HistoryMoveResult</a></span>:</span></span>
 
         
     </div>
@@ -825,7 +830,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">snapshot</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">snapshot</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#HistorySnapshot">HistorySnapshot</a></span>:</span></span>
 
         
     </div>
@@ -851,7 +856,7 @@
                             <div id="HistoryAction.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HistoryAction</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">target_type</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">target_id</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="nb">property</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">before</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">after</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">detail_level</span><span class="p">:</span> <span class="n">Any</span></span>)</span>
+        <span class="name">HistoryAction</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n"><a href="#HistoryAction.Kind">HistoryAction.Kind</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">target_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">target_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="nb">property</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">before</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">after</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">detail_level</span><span class="p">:</span> <span class="n"><a href="#DetailLevel">DetailLevel</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -862,7 +867,7 @@
                             </div>
                             <div id="HistoryAction.kind" class="classattr">
                                 <div class="attr variable">
-            <span class="name">kind</span><span class="annotation">: Any</span>        =
+            <span class="name">kind</span><span class="annotation">: <a href="#HistoryAction.Kind">HistoryAction.Kind</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -934,7 +939,7 @@
                             </div>
                             <div id="HistoryAction.detail_level" class="classattr">
                                 <div class="attr variable">
-            <span class="name">detail_level</span><span class="annotation">: Any</span>        =
+            <span class="name">detail_level</span><span class="annotation">: <a href="#DetailLevel">DetailLevel</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -1012,7 +1017,7 @@
 
                             <div id="HistoryAction.Kind.SET_PARAMETER_VALUE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SET_PARAMETER_VALUE</span><span class="annotation">: &#39;Kind&#39;</span>        =
+            <span class="name">SET_PARAMETER_VALUE</span><span class="annotation">: <a href="#HistoryAction.Kind">HistoryAction.Kind</a></span>        =
 <span class="default_value">HistoryAction$Kind.SET_PARAMETER_VALUE</span>
 
         
@@ -1024,7 +1029,7 @@
                             </div>
                             <div id="HistoryAction.Kind.UNKNOWN" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNKNOWN</span><span class="annotation">: &#39;Kind&#39;</span>        =
+            <span class="name">UNKNOWN</span><span class="annotation">: <a href="#HistoryAction.Kind">HistoryAction.Kind</a></span>        =
 <span class="default_value">HistoryAction$Kind.UNKNOWN</span>
 
         
@@ -1051,7 +1056,7 @@
                             <div id="HistoryChange.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HistoryChange</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">operation</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">target_index</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="nb">property</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">before</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">after</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">context</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">relation</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">HistoryChange</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">operation</span><span class="p">:</span> <span class="n"><a href="#Operation">Operation</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">target_index</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="nb">property</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">before</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">after</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">context</span><span class="p">:</span> <span class="n"><a href="#HistoryEditContext">HistoryEditContext</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">relation</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -1062,7 +1067,7 @@
                             </div>
                             <div id="HistoryChange.operation" class="classattr">
                                 <div class="attr variable">
-            <span class="name">operation</span><span class="annotation">: Any</span>        =
+            <span class="name">operation</span><span class="annotation">: <a href="#Operation">Operation</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -1122,7 +1127,7 @@
                             </div>
                             <div id="HistoryChange.context" class="classattr">
                                 <div class="attr variable">
-            <span class="name">context</span><span class="annotation">: Any</span>        =
+            <span class="name">context</span><span class="annotation">: <a href="#HistoryEditContext">HistoryEditContext</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -1149,7 +1154,7 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">set</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_3</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">set</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_2</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_3</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#HistoryChange">HistoryChange</a></span>:</span></span>
 
         
     </div>
@@ -1250,7 +1255,7 @@
                             <div id="HistoryEditContext.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HistoryEditContext</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">kind</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">form_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>, </span><span class="param"><span class="n">coordinates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span>)</span>
+        <span class="name">HistoryEditContext</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n"><a href="#HistoryEditContext.Kind">HistoryEditContext.Kind</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">form_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">coordinates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -1261,7 +1266,7 @@
                             </div>
                             <div id="HistoryEditContext.kind" class="classattr">
                                 <div class="attr variable">
-            <span class="name">kind</span><span class="annotation">: Any</span>        =
+            <span class="name">kind</span><span class="annotation">: <a href="#HistoryEditContext.Kind">HistoryEditContext.Kind</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -1312,7 +1317,7 @@
 
                             <div id="HistoryEditContext.Kind.OBJECT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">OBJECT</span><span class="annotation">: &#39;Kind&#39;</span>        =
+            <span class="name">OBJECT</span><span class="annotation">: <a href="#HistoryEditContext.Kind">HistoryEditContext.Kind</a></span>        =
 <span class="default_value">HistoryEditContext$Kind.OBJECT</span>
 
         
@@ -1324,7 +1329,7 @@
                             </div>
                             <div id="HistoryEditContext.Kind.DEFAULT_FORM" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DEFAULT_FORM</span><span class="annotation">: &#39;Kind&#39;</span>        =
+            <span class="name">DEFAULT_FORM</span><span class="annotation">: <a href="#HistoryEditContext.Kind">HistoryEditContext.Kind</a></span>        =
 <span class="default_value">HistoryEditContext$Kind.DEFAULT_FORM</span>
 
         
@@ -1336,7 +1341,7 @@
                             </div>
                             <div id="HistoryEditContext.Kind.KEYFORM" class="classattr">
                                 <div class="attr variable">
-            <span class="name">KEYFORM</span><span class="annotation">: &#39;Kind&#39;</span>        =
+            <span class="name">KEYFORM</span><span class="annotation">: <a href="#HistoryEditContext.Kind">HistoryEditContext.Kind</a></span>        =
 <span class="default_value">HistoryEditContext$Kind.KEYFORM</span>
 
         
@@ -1348,7 +1353,7 @@
                             </div>
                             <div id="HistoryEditContext.Kind.DOCUMENT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DOCUMENT</span><span class="annotation">: &#39;Kind&#39;</span>        =
+            <span class="name">DOCUMENT</span><span class="annotation">: <a href="#HistoryEditContext.Kind">HistoryEditContext.Kind</a></span>        =
 <span class="default_value">HistoryEditContext$Kind.DOCUMENT</span>
 
         
@@ -1360,7 +1365,7 @@
                             </div>
                             <div id="HistoryEditContext.Kind.UNKNOWN" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNKNOWN</span><span class="annotation">: &#39;Kind&#39;</span>        =
+            <span class="name">UNKNOWN</span><span class="annotation">: <a href="#HistoryEditContext.Kind">HistoryEditContext.Kind</a></span>        =
 <span class="default_value">HistoryEditContext$Kind.UNKNOWN</span>
 
         
@@ -1387,7 +1392,7 @@
                             <div id="HistoryEntry.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HistoryEntry</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">index</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">significant</span><span class="p">:</span> <span class="nb">bool</span>,</span><span class="param">	<span class="n">action</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">entry_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">transaction_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">detail</span><span class="p">:</span> <span class="n">Any</span></span>)</span>
+        <span class="name">HistoryEntry</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">significant</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">action</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">entry_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">transaction_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">detail</span><span class="p">:</span> <span class="n"><a href="#HistoryEntryDetail">HistoryEntryDetail</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -1470,7 +1475,7 @@
                             </div>
                             <div id="HistoryEntry.detail" class="classattr">
                                 <div class="attr variable">
-            <span class="name">detail</span><span class="annotation">: Any</span>        =
+            <span class="name">detail</span><span class="annotation">: <a href="#HistoryEntryDetail">HistoryEntryDetail</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -1484,7 +1489,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">detail_level</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">detail_level</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#DetailLevel">DetailLevel</a></span>:</span></span>
 
         
     </div>
@@ -1510,7 +1515,7 @@
                             <div id="HistoryEntryDetail.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HistoryEntryDetail</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">summary</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">detail_level</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">origin</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">targets</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>,</span><span class="param">	<span class="n">changes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>,</span><span class="param">	<span class="n">group</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">degradation_code</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">HistoryEntryDetail</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">summary</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">detail_level</span><span class="p">:</span> <span class="n"><a href="#DetailLevel">DetailLevel</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">origin</span><span class="p">:</span> <span class="n"><a href="#HistoryOrigin">HistoryOrigin</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">targets</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">changes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">group</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">degradation_code</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -1533,7 +1538,7 @@
                             </div>
                             <div id="HistoryEntryDetail.detail_level" class="classattr">
                                 <div class="attr variable">
-            <span class="name">detail_level</span><span class="annotation">: Any</span>        =
+            <span class="name">detail_level</span><span class="annotation">: <a href="#DetailLevel">DetailLevel</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -1545,7 +1550,7 @@
                             </div>
                             <div id="HistoryEntryDetail.origin" class="classattr">
                                 <div class="attr variable">
-            <span class="name">origin</span><span class="annotation">: Any</span>        =
+            <span class="name">origin</span><span class="annotation">: <a href="#HistoryOrigin">HistoryOrigin</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -1608,7 +1613,7 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">from_action</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">from_action</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="n"><a href="#HistoryAction">HistoryAction</a></span>,</span><span class="param">	<span class="n">arg_2</span><span class="p">:</span> <span class="n"><a href="#HistoryOrigin">HistoryOrigin</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#HistoryEntryDetail">HistoryEntryDetail</a></span>:</span></span>
 
         
     </div>
@@ -1621,7 +1626,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_compatible_with</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_compatible_with</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#HistoryAction">HistoryAction</a></span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
 
         
     </div>
@@ -1635,13 +1640,15 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">label_only</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">label_only</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span>, </span><span class="param"><span class="o">**</span><span class="n">kwds</span></span><span class="return-annotation">):</span></span>
 
         
     </div>
     <a class="headerlink" href="#HistoryEntryDetail.label_only"></a>
     
-    
+            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+</div>
+
 
                             </div>
                 </section>
@@ -1661,7 +1668,7 @@
                             <div id="HistoryEntryId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HistoryEntryId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">HistoryEntryId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -1678,6 +1685,18 @@
         
     </div>
     <a class="headerlink" href="#HistoryEntryId.value"></a>
+    
+    
+
+                            </div>
+                            <div id="HistoryEntryId.MAX_LENGTH" class="classattr">
+                                <div class="attr variable">
+            <span class="name">MAX_LENGTH</span><span class="annotation">: ClassVar[int]</span>        =
+<span class="default_value">128</span>
+
+        
+    </div>
+    <a class="headerlink" href="#HistoryEntryId.MAX_LENGTH"></a>
     
     
 
@@ -1699,7 +1718,7 @@
                             <div id="HistoryGroup.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HistoryGroup</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">group_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">observed_child_count</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">children</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>,</span><span class="param">	<span class="n">truncated</span><span class="p">:</span> <span class="nb">bool</span></span>)</span>
+        <span class="name">HistoryGroup</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">group_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">observed_child_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">children</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">truncated</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -1773,7 +1792,7 @@
                             <div id="HistoryMoveResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HistoryMoveResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">outcome</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">snapshot</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">diagnostic_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">HistoryMoveResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">outcome</span><span class="p">:</span> <span class="n"><a href="#Outcome">Outcome</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">snapshot</span><span class="p">:</span> <span class="n"><a href="#HistorySnapshot">HistorySnapshot</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">diagnostic_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -1784,7 +1803,7 @@
                             </div>
                             <div id="HistoryMoveResult.outcome" class="classattr">
                                 <div class="attr variable">
-            <span class="name">outcome</span><span class="annotation">: Any</span>        =
+            <span class="name">outcome</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -1796,7 +1815,7 @@
                             </div>
                             <div id="HistoryMoveResult.snapshot" class="classattr">
                                 <div class="attr variable">
-            <span class="name">snapshot</span><span class="annotation">: Any</span>        =
+            <span class="name">snapshot</span><span class="annotation">: <a href="#HistorySnapshot">HistorySnapshot</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -1934,7 +1953,7 @@
                             <div id="HistoryOrigin.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HistoryOrigin</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">producer_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">operation_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">HistoryOrigin</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n"><a href="#HistoryOrigin.Kind">HistoryOrigin.Kind</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">producer_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">operation_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -1945,7 +1964,7 @@
                             </div>
                             <div id="HistoryOrigin.kind" class="classattr">
                                 <div class="attr variable">
-            <span class="name">kind</span><span class="annotation">: Any</span>        =
+            <span class="name">kind</span><span class="annotation">: <a href="#HistoryOrigin.Kind">HistoryOrigin.Kind</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -1984,7 +2003,7 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">host_unattributed</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">host_unattributed</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#HistoryOrigin">HistoryOrigin</a></span>:</span></span>
 
         
     </div>
@@ -1998,7 +2017,7 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">turboism</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">turboism</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#HistoryOrigin">HistoryOrigin</a></span>:</span></span>
 
         
     </div>
@@ -2024,7 +2043,7 @@
 
                             <div id="HistoryOrigin.Kind.TURBOISM" class="classattr">
                                 <div class="attr variable">
-            <span class="name">TURBOISM</span><span class="annotation">: &#39;Kind&#39;</span>        =
+            <span class="name">TURBOISM</span><span class="annotation">: <a href="#HistoryOrigin.Kind">HistoryOrigin.Kind</a></span>        =
 <span class="default_value">HistoryOrigin$Kind.TURBOISM</span>
 
         
@@ -2036,7 +2055,7 @@
                             </div>
                             <div id="HistoryOrigin.Kind.HOST_UNATTRIBUTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">HOST_UNATTRIBUTED</span><span class="annotation">: &#39;Kind&#39;</span>        =
+            <span class="name">HOST_UNATTRIBUTED</span><span class="annotation">: <a href="#HistoryOrigin.Kind">HistoryOrigin.Kind</a></span>        =
 <span class="default_value">HistoryOrigin$Kind.HOST_UNATTRIBUTED</span>
 
         
@@ -2063,7 +2082,7 @@
                             <div id="HistoryParameterCoordinate.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HistoryParameterCoordinate</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">parameter</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">HistoryParameterCoordinate</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">parameter</span><span class="p">:</span> <span class="n"><a href="#HistoryTarget">HistoryTarget</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -2074,7 +2093,7 @@
                             </div>
                             <div id="HistoryParameterCoordinate.parameter" class="classattr">
                                 <div class="attr variable">
-            <span class="name">parameter</span><span class="annotation">: Any</span>        =
+            <span class="name">parameter</span><span class="annotation">: <a href="#HistoryTarget">HistoryTarget</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -2113,7 +2132,7 @@
                             <div id="HistoryRelationChange.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HistoryRelationChange</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">kind</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">before</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">after</span><span class="p">:</span> <span class="n">Any</span></span>)</span>
+        <span class="name">HistoryRelationChange</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n"><a href="#HistoryRelationChange.Kind">HistoryRelationChange.Kind</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">before</span><span class="p">:</span> <span class="n"><a href="#Endpoint">Endpoint</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">after</span><span class="p">:</span> <span class="n"><a href="#Endpoint">Endpoint</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -2124,7 +2143,7 @@
                             </div>
                             <div id="HistoryRelationChange.kind" class="classattr">
                                 <div class="attr variable">
-            <span class="name">kind</span><span class="annotation">: Any</span>        =
+            <span class="name">kind</span><span class="annotation">: <a href="#HistoryRelationChange.Kind">HistoryRelationChange.Kind</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -2136,7 +2155,7 @@
                             </div>
                             <div id="HistoryRelationChange.before" class="classattr">
                                 <div class="attr variable">
-            <span class="name">before</span><span class="annotation">: Any</span>        =
+            <span class="name">before</span><span class="annotation">: <a href="#Endpoint">Endpoint</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -2148,7 +2167,7 @@
                             </div>
                             <div id="HistoryRelationChange.after" class="classattr">
                                 <div class="attr variable">
-            <span class="name">after</span><span class="annotation">: Any</span>        =
+            <span class="name">after</span><span class="annotation">: <a href="#Endpoint">Endpoint</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -2175,7 +2194,7 @@
                             <div id="HistoryRelationChange.Endpoint.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HistoryRelationChange.Endpoint</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">state</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">target</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">HistoryRelationChange.Endpoint</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">state</span><span class="p">:</span> <span class="n"><a href="#State">State</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">target</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -2186,7 +2205,7 @@
                             </div>
                             <div id="HistoryRelationChange.Endpoint.state" class="classattr">
                                 <div class="attr variable">
-            <span class="name">state</span><span class="annotation">: Any</span>        =
+            <span class="name">state</span><span class="annotation">: <a href="#State">State</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -2225,7 +2244,7 @@
 
                             <div id="HistoryRelationChange.Kind.PART_MEMBERSHIP" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PART_MEMBERSHIP</span><span class="annotation">: &#39;Kind&#39;</span>        =
+            <span class="name">PART_MEMBERSHIP</span><span class="annotation">: <a href="#HistoryRelationChange.Kind">HistoryRelationChange.Kind</a></span>        =
 <span class="default_value">HistoryRelationChange$Kind.PART_MEMBERSHIP</span>
 
         
@@ -2237,7 +2256,7 @@
                             </div>
                             <div id="HistoryRelationChange.Kind.DEFORMER_PARENT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DEFORMER_PARENT</span><span class="annotation">: &#39;Kind&#39;</span>        =
+            <span class="name">DEFORMER_PARENT</span><span class="annotation">: <a href="#HistoryRelationChange.Kind">HistoryRelationChange.Kind</a></span>        =
 <span class="default_value">HistoryRelationChange$Kind.DEFORMER_PARENT</span>
 
         
@@ -2315,7 +2334,7 @@
                             <div id="HistorySnapshot.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HistorySnapshot</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">availability</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">generation</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">revision</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">position</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">entries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>,</span><span class="param">	<span class="n">can_undo</span><span class="p">:</span> <span class="nb">bool</span>,</span><span class="param">	<span class="n">can_redo</span><span class="p">:</span> <span class="nb">bool</span>,</span><span class="param">	<span class="n">document_binding_id</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">manager_binding_id</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">HistorySnapshot</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">availability</span><span class="p">:</span> <span class="n"><a href="#Availability">Availability</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">generation</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">revision</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">position</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">entries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">can_undo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">can_redo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">document_binding_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">manager_binding_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -2326,7 +2345,7 @@
                             </div>
                             <div id="HistorySnapshot.availability" class="classattr">
                                 <div class="attr variable">
-            <span class="name">availability</span><span class="annotation">: Any</span>        =
+            <span class="name">availability</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -2437,7 +2456,7 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#HistorySnapshot">HistorySnapshot</a></span>:</span></span>
 
         
     </div>
@@ -2502,7 +2521,7 @@
                             <div id="HistoryTarget.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HistoryTarget</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">type</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>, </span><span class="param"><span class="n">display_name</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">HistoryTarget</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">display_name</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -2654,7 +2673,7 @@
                             <div id="Endpoint.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">Endpoint</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">state</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">target</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">Endpoint</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">state</span><span class="p">:</span> <span class="n"><a href="#State">State</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">target</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -2665,7 +2684,7 @@
                             </div>
                             <div id="Endpoint.state" class="classattr">
                                 <div class="attr variable">
-            <span class="name">state</span><span class="annotation">: Any</span>        =
+            <span class="name">state</span><span class="annotation">: <a href="#State">State</a></span>        =
 <span class="default_value">None</span>
 
         

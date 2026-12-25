@@ -17,6 +17,7 @@ import {
   checkPythonSdkSnippets,
   checkRepoConfigInvariants,
   checkRuntimeIndependence,
+  extractHeadingSlugs,
 } from "../scripts/docs-guards.mjs";
 import { KNOWN_EXCEPTIONS } from "../scripts/sync-sdk-api.mjs";
 import {
@@ -24,6 +25,7 @@ import {
   CHANNEL_STABLE,
   DOC_LANGUAGES,
   buildChannelTarget,
+  buildChannelTargetsFromMissingSlugs,
   extractDocSlugFromPathname,
   getChannelFromPathname,
   resolveDocsLinkHref,
@@ -87,6 +89,161 @@ test("findOverlayDuplicates flags byte-identical and link-only /docs/beta overla
     );
 
     assert.deepEqual(findOverlayDuplicates(dir), ["identical.mdx", "link-only.mdx"]);
+  });
+});
+
+test("findOverlayDuplicates catches table-padding-only diffs while preserving real table and fenced-code deltas", () => {
+  withTempDir((dir) => {
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/table-padding.mdx",
+      [
+        "---",
+        "title: Table",
+        "description: Table",
+        "---",
+        "| File | Role |",
+        "| ---- | :--- |",
+        "| `a` | See [Manifest](/docs/build-a-plugin/manifest). |",
+        "| `b` | Plain text. |",
+        "",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/table-padding.mdx",
+      [
+        "---",
+        "title: Table",
+        "description: Table",
+        "---",
+        "| File | Role                                                  |",
+        "| ---- | :---------------------------------------------------- |",
+        "| `a`  | See [Manifest](/docs/beta/build-a-plugin/manifest).   |",
+        "| `b`  | Plain text.                                           |",
+        "",
+      ].join("\n"),
+    );
+
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/table-delta.mdx",
+      [
+        "---",
+        "title: Table Delta",
+        "description: Table Delta",
+        "---",
+        "| File | Role |",
+        "| ---- | ---- |",
+        "| `a` | Stable wording. |",
+        "",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/table-delta.mdx",
+      [
+        "---",
+        "title: Table Delta",
+        "description: Table Delta",
+        "---",
+        "| File | Role |",
+        "| ---- | ---- |",
+        "| `a`  | Beta wording. |",
+        "",
+      ].join("\n"),
+    );
+
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/fenced-pipes.mdx",
+      [
+        "---",
+        "title: Fenced",
+        "description: Fenced",
+        "---",
+        "```text",
+        "| col1 | col2 |",
+        "| ---- | ---- |",
+        "```",
+        "",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/fenced-pipes.mdx",
+      [
+        "---",
+        "title: Fenced",
+        "description: Fenced",
+        "---",
+        "```text",
+        "| col1    | col2    |",
+        "| ------- | ------- |",
+        "```",
+        "",
+      ].join("\n"),
+    );
+
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/tilde-fenced-pipes.mdx",
+      [
+        "---",
+        "title: Tilde Fenced",
+        "description: Tilde Fenced",
+        "---",
+        "~~~text",
+        "| col1 | col2 |",
+        "~~~",
+        "",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/tilde-fenced-pipes.mdx",
+      [
+        "---",
+        "title: Tilde Fenced",
+        "description: Tilde Fenced",
+        "---",
+        "~~~text",
+        "| col1   | col2   |",
+        "~~~",
+        "",
+      ].join("\n"),
+    );
+
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/alignment-delta.mdx",
+      [
+        "---",
+        "title: Align",
+        "description: Align",
+        "---",
+        "| Col |",
+        "| --- |",
+        "| Val |",
+        "",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/alignment-delta.mdx",
+      [
+        "---",
+        "title: Align",
+        "description: Align",
+        "---",
+        "| Col |",
+        "| --: |",
+        "| Val |",
+        "",
+      ].join("\n"),
+    );
+
+    assert.deepEqual(findOverlayDuplicates(dir), ["table-padding.mdx"]);
   });
 });
 
@@ -534,6 +691,55 @@ test("checkChannelContentGuards fails when Stable MDX cites 0.67.4, 5.3.04, 0.70
   });
 });
 
+test("checkChannelContentGuards allows Beta historical 0.70.17 context while rejecting 0.70.17-beta.3 and non-historical 0.70.17", () => {
+  withTempDir((dir) => {
+    const manifest = {
+      format: "turboism-docs.channels/v1",
+      retiredVersions: ["0.67.4", "5.3.04"],
+      channels: {
+        stable: {
+          version: "0.70.16",
+          contentDir: "content/docs/stable",
+          disallowedVersionPrefixes: ["0.70.17", "0.70.18"],
+        },
+        beta: {
+          version: "0.70.18-beta.1",
+          contentDir: "content/docs/beta",
+          noindex: true,
+          disallowedVersionPrefixes: ["0.70.17"],
+        },
+      },
+    };
+    writeFixtureFile(dir, "docs-channels.json", JSON.stringify(manifest));
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/ok.mdx",
+      "---\ntitle: Stable\ndescription: Stable\n---\nSupports 0.70.16.\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/ok.mdx",
+      "---\ntitle: Beta OK\ndescription: Beta OK\n---\nIntroduced in 0.70.17 Beta (`[0.70.17,)`) and current Beta is 0.70.18-beta.1.\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/bad.mdx",
+      "---\ntitle: Beta Bad\ndescription: Beta Bad\n---\nBuilt from `0.70.17-beta.3` or install `0.70.17`.\n",
+    );
+
+    const errors = checkChannelContentGuards(dir);
+    assert.ok(!errors.some((msg) => msg.includes("content/docs/beta/ok.mdx")));
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes('Disallowed version "0.70.17-beta.3"') && msg.includes("bad.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some((msg) => msg.includes('Disallowed version "0.70.17"') && msg.includes("bad.mdx")),
+    );
+  });
+});
+
 test("checkRepoConfigInvariants rejects duplicate redirect entries in next.config.ts", () => {
   withTempDir((dir) => {
     writeFixtureFile(
@@ -836,6 +1042,55 @@ test("channel routing helpers resolve basePath-prefixed paths, relative MDX link
       targetChannelSlugs: ["use/overview", "build-a-plugin/graaljs-scripts"],
     }),
     { href: "/ja", isFallback: true },
+  );
+
+  assert.deepEqual(
+    buildChannelTargetsFromMissingSlugs({
+      language: "en",
+      activeChannel: CHANNEL_STABLE,
+      currentDocSlug: "",
+      missingTargetSlugs: ["build-a-plugin/graaljs-scripts"],
+    }),
+    {
+      [CHANNEL_STABLE]: { href: "/en", isFallback: false },
+      [CHANNEL_BETA]: { href: "/en/beta", isFallback: false },
+    },
+  );
+  assert.deepEqual(
+    buildChannelTargetsFromMissingSlugs({
+      language: "en",
+      activeChannel: CHANNEL_STABLE,
+      currentDocSlug: "use/overview",
+      missingTargetSlugs: ["build-a-plugin/graaljs-scripts"],
+    }),
+    {
+      [CHANNEL_STABLE]: { href: "/en/use/overview", isFallback: false },
+      [CHANNEL_BETA]: { href: "/en/beta/use/overview", isFallback: false },
+    },
+  );
+  assert.deepEqual(
+    buildChannelTargetsFromMissingSlugs({
+      language: "en",
+      activeChannel: CHANNEL_STABLE,
+      currentDocSlug: "build-a-plugin/graaljs-scripts",
+      missingTargetSlugs: ["build-a-plugin/graaljs-scripts"],
+    }),
+    {
+      [CHANNEL_STABLE]: { href: "/en/build-a-plugin/graaljs-scripts", isFallback: false },
+      [CHANNEL_BETA]: { href: "/en/beta", isFallback: true },
+    },
+  );
+  assert.deepEqual(
+    buildChannelTargetsFromMissingSlugs({
+      language: "ja",
+      activeChannel: CHANNEL_BETA,
+      currentDocSlug: "build-a-plugin/python-sdk",
+      missingTargetSlugs: ["build-a-plugin/python-sdk"],
+    }),
+    {
+      [CHANNEL_STABLE]: { href: "/ja", isFallback: true },
+      [CHANNEL_BETA]: { href: "/ja/beta/build-a-plugin/python-sdk", isFallback: false },
+    },
   );
 });
 
@@ -1265,14 +1520,11 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
     path.join(REPO_ROOT, "components", "beta-prerelease-banner.tsx"),
     "utf8",
   );
-  const slugLayout = readFileSync(
-    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "layout.tsx"),
+  const channelLayout = readFileSync(
+    path.join(REPO_ROOT, "components", "docs-channel-layout.tsx"),
     "utf8",
   );
-  const slugPage = readFileSync(
-    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "page.tsx"),
-    "utf8",
-  );
+  const docsPage = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
   const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
   const channelManifest = JSON.parse(
     readFileSync(path.join(REPO_ROOT, "docs-channels.json"), "utf8"),
@@ -1298,8 +1550,8 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
   assert.doesNotMatch(switcher, /outline-blue-600|bg-blue-600|backdrop-blur/);
   assert.doesNotMatch(banner, /outline-blue-600/);
 
-  assert.match(slugLayout, /<ChannelSwitcher\b/);
-  assert.match(slugPage, /<ChannelSwitcher\b[\s\S]*variant="compact"/);
+  assert.match(channelLayout, /<ChannelSwitcher\b/);
+  assert.match(docsPage, /<ChannelSwitcher\b[\s\S]*variant="compact"/);
 
   for (const key of ["stableSummary", "betaSummary"]) {
     const matches = [...layoutShared.matchAll(new RegExp(`\\b${key}:`, "g"))];
@@ -1307,42 +1559,66 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
   }
 });
 
-test("docs layout and page precompute channel switcher targets without serializing full slug arrays", () => {
-  const slugLayout = readFileSync(
-    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "layout.tsx"),
+test("channel layouts hoist DocsLayout above catch-all slugs and pass compact missing-slug diffs instead of full slug arrays", () => {
+  const stableLayout = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "(stable)", "layout.tsx"),
     "utf8",
   );
-  const slugPage = readFileSync(
-    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "page.tsx"),
+  const betaLayout = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "beta", "layout.tsx"),
     "utf8",
   );
+  const channelLayout = readFileSync(
+    path.join(REPO_ROOT, "components", "docs-channel-layout.tsx"),
+    "utf8",
+  );
+  const docsPage = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
   const switcher = readFileSync(path.join(REPO_ROOT, "components", "channel-switcher.tsx"), "utf8");
+  const sourceModule = readFileSync(path.join(REPO_ROOT, "lib", "source.ts"), "utf8");
 
   for (const [label, source] of [
-    ["app/[lang]/[[...slug]]/layout.tsx", slugLayout],
-    ["app/[lang]/[[...slug]]/page.tsx", slugPage],
+    ["app/[lang]/(stable)/layout.tsx", stableLayout],
+    ["app/[lang]/beta/layout.tsx", betaLayout],
+    ["components/docs-channel-layout.tsx", channelLayout],
   ]) {
     assert.doesNotMatch(
       source,
-      /\b(stableSlugs|betaSlugs)\b/,
-      `${label} must not pass stableSlugs or betaSlugs to ChannelSwitcher`,
+      /\bslug\b/,
+      `${label} must not depend on dynamic slug params so DocsLayout stays hoisted across intra-channel navigation`,
     );
     assert.doesNotMatch(
       source,
-      /\bgetChannelSlugs\b/,
-      `${label} must not enumerate channel slugs during render`,
-    );
-    assert.match(
-      source,
-      /<ChannelSwitcher\b[\s\S]*\btargets=\{/,
-      `${label} must pass precomputed targets to ChannelSwitcher`,
+      /\b(stableSlugs|betaSlugs)\b/,
+      `${label} must not serialize full stableSlugs or betaSlugs arrays`,
     );
   }
 
+  assert.match(channelLayout, /\bgetMissingChannelSlugs\b/);
+  assert.match(channelLayout, /<ChannelSwitcherProvider\b[\s\S]*missingTargetSlugs=\{/);
   assert.doesNotMatch(
+    docsPage,
+    /\b(stableSlugs|betaSlugs|getChannelSlugs|getMissingChannelSlugs)\b/,
+    "lib/docs-page.tsx must not serialize slug arrays per page",
+  );
+  assert.match(
+    docsPage,
+    /channel === CHANNEL_BETA \? resolveChannelTargets\(lang, docSlug\)/,
+    "lib/docs-page.tsx should only call resolveChannelTargets for BetaPrereleaseBanner on Beta pages",
+  );
+  assert.match(
     switcher,
-    /\b(stableSlugs|betaSlugs|buildChannelTarget)\b/,
-    "components/channel-switcher.tsx must consume precomputed targets without calling buildChannelTarget",
+    /\bbuildChannelTargetsFromMissingSlugs\b/,
+    "components/channel-switcher.tsx must derive targets client-side from pathname and missingTargetSlugs",
+  );
+  assert.match(
+    switcher,
+    /\bextractDocSlugFromPathname\b/,
+    "components/channel-switcher.tsx must extract the current doc slug from usePathname()",
+  );
+  assert.match(
+    sourceModule,
+    /\bcache\(/,
+    "lib/source.ts must memoize channel target lookups with React cache()",
   );
 });
 
@@ -1423,50 +1699,66 @@ test("checkPythonSdkSnippets validates turboism.* imports against generated HTML
   });
 });
 
-test("checkBetaPublishDocs flags stale Python ZIP limits, skipped audits, and .jar-only GitHub Release claims across all locales", () => {
+test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only claims, skipped audits, and .jar-only GitHub Release claims across all locales", () => {
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "beta");
-    const validPages = {
+    const validPublishPages = {
       "": [
         "## Prepare a Java plugin JAR",
         "- Keep the JAR at or below 16 MiB.",
         "## Prepare a Python plugin ZIP",
-        "- Local runtime accepts 32 MiB / 128 MiB / 2,048 entries; Plugin Directory accepts 100 MiB / 400 MiB / 65,536 entries.",
+        '- Put `plugin.json` (`schemaVersion` `2`–`5`, `language: "py"` or `"python"`, at most 64 KiB) at root.',
+        "- Both local runtime and Plugin Directory enforce 32 MiB / 128 MiB / 2,048 entries.",
         "- Preflight validates environment.requiresCubism with cubism-versions.json and runs scanPythonZip.",
         "## Submit through the Plugin Directory wizard",
-        "- **GitHub Release Import** links one `.jar` or `.zip` asset of at most 100 MiB.",
+        "- **GitHub Release Import** links one Java `.jar` (100 MiB) or Python `.zip` (32 MiB) asset.",
       ].join("\n"),
       ".zh": [
         "## 准备 Java 插件 JAR",
         "- JAR 大小不得超过 16 MiB。",
         "## 准备 Python 插件 ZIP",
-        "- 本地运行时限制 32 MiB / 128 MiB / 2,048；插件目录限制 100 MiB / 400 MiB / 65,536。",
+        "- 将 `plugin.json`（`schemaVersion` `2`–`5`）放在根目录。",
+        "- 本地运行时与插件目录均限制 32 MiB / 128 MiB / 2,048。",
         "- 预检结合 cubism-versions.json 校验 environment.requiresCubism 并运行 scanPythonZip。",
         "## 通过插件目录向导提交",
-        "- **GitHub Release 导入** 关联不超过 100 MiB 的 `.jar` 或 `.zip` 资产。",
+        "- **GitHub Release 导入** 关联 Java `.jar`（100 MiB）或 Python `.zip`（32 MiB）资产。",
       ].join("\n"),
       ".ja": [
         "## Java プラグイン JAR を準備する",
         "- JAR は 16 MiB 以下に保ちます。",
         "## Python プラグイン ZIP を準備する",
-        "- ローカルは 32 MiB / 128 MiB / 2,048、Plugin Directory は 100 MiB / 400 MiB / 65,536。",
+        "- `plugin.json`（`schemaVersion` `2`–`5`）をルートに置きます。",
+        "- ローカルと Plugin Directory はどちらも 32 MiB / 128 MiB / 2,048。",
         "- プリフライトは cubism-versions.json で environment.requiresCubism を検証し scanPythonZip を実行します。",
         "## Plugin Directory ウィザードで提出する",
-        "- **GitHub Release Import** は 100 MiB 以下の `.jar` または `.zip` アセットをリンクします。",
+        "- **GitHub Release Import** は Java `.jar`（100 MiB）または Python `.zip`（32 MiB）アセットをリンクします。",
       ].join("\n"),
       ".ko": [
         "## Java 플러그인 JAR 준비",
         "- JAR은 16 MiB 이하여야 합니다.",
         "## Python 플러그인 ZIP 준비",
-        "- 로컬은 32 MiB / 128 MiB / 2,048, 플러그인 디렉터리는 100 MiB / 400 MiB / 65,536.",
+        "- `plugin.json`(`schemaVersion` `2`–`5`)을 루트에 둡니다.",
+        "- 로컬과 플러그인 디렉터리 모두 32 MiB / 128 MiB / 2,048.",
         "- 사전 검사는 cubism-versions.json으로 environment.requiresCubism을 검증하고 scanPythonZip을 실행합니다.",
         "## 플러그인 디렉터리 마법사로 제출",
-        "- **GitHub Release 가져오기**는 100 MiB 이하의 `.jar` 또는 `.zip` 자산을 연결합니다.",
+        "- **GitHub Release 가져오기**는 Java `.jar`(100 MiB) 또는 Python `.zip`(32 MiB) 자산을 연결합니다.",
       ].join("\n"),
     };
+    const validPythonSdkPages = {
+      "": "Both runtime and Plugin Directory preflight accept `schemaVersion` `2` through `5`, and enforce **32 MiB** compressed (128 MiB uncompressed, 2,048 entries).",
+      ".zh":
+        "运行时与插件目录预检均接受 `schemaVersion` `2` 至 `5`，并执行 **32 MiB** 压缩（128 MiB 解压、2,048 个条目）上限。",
+      ".ja":
+        "ランタイムと Plugin Directory プリフライトはどちらも `schemaVersion` `2`〜`5` を受理し、**32 MiB**（展開後 128 MiB、2,048 エントリ）を適用します。",
+      ".ko":
+        "런타임과 플러그인 디렉터리 사전 검사 모두 `schemaVersion` `2`–`5`를 허용하며 **32 MiB**(압축 해제 128 MiB, 항목 2,048개)를 적용합니다.",
+    };
 
-    for (const [suffix, body] of Object.entries(validPages)) {
+    for (const [suffix, body] of Object.entries(validPublishPages)) {
       writeFixtureFile(contentRoot, `build-a-plugin/publish${suffix}.mdx`, body);
+    }
+    for (const [suffix, body] of Object.entries(validPythonSdkPages)) {
+      writeFixtureFile(contentRoot, `build-a-plugin/python-sdk${suffix}.mdx`, body);
     }
     assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
 
@@ -1475,7 +1767,9 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, skipped audits, and .j
       "build-a-plugin/publish.mdx",
       [
         "## Prepare a Python plugin ZIP",
+        '- Put `plugin.json` (`schemaVersion: 2`, `language: "py"`) at root.',
         "- Keep the ZIP at or below 16 MiB, uncompressed content at or below 64 MiB, and entries at or below 512.",
+        "- Plugin Directory accepts up to 100 MiB compressed, 400 MiB uncompressed, and 65,536 entries.",
         "- Records requiresCubism: false and skips the JVM bytecode audit.",
         "## Submit through the Plugin Directory wizard",
         "- **GitHub Release Import** links one `.jar` asset of at most 16 MiB. The current picker lists `.jar` assets only.",
@@ -1486,6 +1780,7 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, skipped audits, and .j
       "build-a-plugin/publish.zh.mdx",
       [
         "## 准备 Python 插件 ZIP",
+        "- 将 `plugin.json`（`schemaVersion: 2`）放在根目录；插件目录允许 100 MiB / 400 MiB / 65,536。",
         "- 跳过 JVM 字节码审计。",
         "## 通过插件目录向导提交",
         "- 当前选择器只列出 `.jar` 资产。",
@@ -1496,6 +1791,7 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, skipped audits, and .j
       "build-a-plugin/publish.ja.mdx",
       [
         "## Python プラグイン ZIP を準備する",
+        "- `plugin.json`（`schemaVersion: 2`）、Plugin Directory では 100 MiB / 400 MiB / 65,536。",
         "- JVM バイトコード監査はスキップします。",
         "## Plugin Directory ウィザードで提出する",
         "- 現在の選択一覧は `.jar` アセットのみを表示します。",
@@ -1506,10 +1802,31 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, skipped audits, and .j
       "build-a-plugin/publish.ko.mdx",
       [
         "## Python 플러그인 ZIP 준비",
+        "- `plugin.json`(`schemaVersion: 2`), 플러그인 디렉터리는 100 MiB / 400 MiB / 65,536.",
         "- JVM 바이트코드 감사는 건너뜁니다.",
         "## 플러그인 디렉터리 마법사로 제출",
         "- 현재 선택기는 `.jar` 자산만 표시합니다.",
       ].join("\n"),
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/python-sdk.mdx",
+      "Plugin Directory preflight currently requires `schemaVersion` `2` and **100 MiB** for normalized Plugin Directory artifacts.",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/python-sdk.zh.mdx",
+      "插件目录预检目前要求 Python 提交使用 `schemaVersion` `2`，规范化插件目录产物为 **100 MiB**。",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/python-sdk.ja.mdx",
+      "Plugin Directory のプリフライトは現在 Python 提出に対して `schemaVersion` `2` を要求します。正規化済み Plugin Directory 成果物は **100 MiB**。",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/python-sdk.ko.mdx",
+      "플러그인 디렉터리 사전 검사는 현재 Python 제출에 `schemaVersion` `2`를 요구합니다. 정규화된 플러그인 디렉터리 아티팩트는 **100 MiB**.",
     );
 
     const errors = checkBetaPublishDocs(contentRoot);
@@ -1520,14 +1837,39 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, skipped audits, and .j
       errors.some((msg) => msg.includes("requiresCubism: false") && msg.includes("publish.mdx")),
     );
     for (const suffix of ["", ".zh", ".ja", ".ko"]) {
-      const file = `build-a-plugin/publish${suffix}.mdx`;
+      const pubFile = `build-a-plugin/publish${suffix}.mdx`;
+      const sdkFile = `build-a-plugin/python-sdk${suffix}.mdx`;
       assert.ok(
-        errors.some((msg) => msg.includes("skipped-audit") && msg.includes(file)),
-        `Expected skipped-audit violation in ${file}`,
+        errors.some((msg) => msg.includes("100 MiB") && msg.includes(pubFile)),
+        `Expected stale 100 MiB violation in ${pubFile}`,
       );
       assert.ok(
-        errors.some((msg) => msg.includes(".jar-only") && msg.includes(file)),
-        `Expected .jar-only violation in ${file}`,
+        errors.some((msg) => msg.includes("400 MiB") && msg.includes(pubFile)),
+        `Expected stale 400 MiB violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("65,536") && msg.includes(pubFile)),
+        `Expected stale 65,536 violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("schemaVersion: 2") && msg.includes(pubFile)),
+        `Expected stale schemaVersion: 2 violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("skipped-audit") && msg.includes(pubFile)),
+        `Expected skipped-audit violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes(".jar-only") && msg.includes(pubFile)),
+        `Expected .jar-only violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("100 MiB") && msg.includes(sdkFile)),
+        `Expected stale 100 MiB violation in ${sdkFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("schemaVersion 2 only") && msg.includes(sdkFile)),
+        `Expected stale schemaVersion 2 only violation in ${sdkFile}`,
       );
     }
   });
@@ -1642,6 +1984,230 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
           msg.includes("Missing Beta Python parity guide") &&
           msg.includes("build-a-plugin/python-first-plugin.zh.mdx"),
       ),
+    );
+  });
+});
+
+test("checkContentLinks blocks retired turboism.dev/learn URLs including subpaths and http variants", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs");
+    writeFixtureFile(
+      contentRoot,
+      "learn-root.mdx",
+      "---\ntitle: Learn\ndescription: Learn\n---\n[Learn](https://turboism.dev/learn)\n",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "learn-subpath.mdx",
+      "---\ntitle: Sub\ndescription: Sub\n---\n[Guide](http://turboism.dev/learn/getting-started#intro)\n",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "ok.mdx",
+      "---\ntitle: OK\ndescription: OK\n---\n[Home](https://turboism.dev)\n",
+    );
+
+    const errors = checkContentLinks(dir, contentRoot);
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Legacy or retired host URL") && msg.includes("learn-root.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Legacy or retired host URL") && msg.includes("learn-subpath.mdx"),
+      ),
+    );
+    assert.ok(!errors.some((msg) => msg.includes("ok.mdx")));
+  });
+});
+
+test("checkContentLinks validates same-page, relative, internal, CJK, duplicate, custom, and cross-channel anchors", () => {
+  withTempDir((dir) => {
+    const stableRoot = path.join(dir, "content", "docs", "stable");
+    const betaRoot = path.join(dir, "content", "docs", ".channels", "beta");
+
+    writeFixtureFile(dir, "public/api/sdk/index.html", "<html></html>");
+    writeFixtureFile(dir, "public/api/python-sdk/index.html", "<html></html>");
+
+    writeFixtureFile(
+      stableRoot,
+      "reference/compat.mdx",
+      [
+        "---",
+        "title: Compat",
+        "description: Compat",
+        "---",
+        "### Querying availability at runtime",
+        "## Repeated",
+        "## Repeated",
+        "## Repeated",
+        "## Custom Heading [#my-custom-id]",
+        "```md",
+        "## Heading Inside Fence",
+        "```",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      stableRoot,
+      "reference/compat.zh.mdx",
+      "---\ntitle: 兼容\ndescription: 兼容\n---\n### 运行时能力查询\n",
+    );
+    writeFixtureFile(
+      stableRoot,
+      "reference/compat.ja.mdx",
+      "---\ntitle: 互換性\ndescription: 互換性\n---\n### 実行時のケイパビリティ照会\n",
+    );
+    writeFixtureFile(
+      stableRoot,
+      "reference/compat.ko.mdx",
+      "---\ntitle: 호환성\ndescription: 호환성\n---\n### 런타임 capability 조회\n",
+    );
+
+    const extracted = extractHeadingSlugs(
+      readFileSync(path.join(stableRoot, "reference/compat.mdx"), "utf8"),
+    );
+    assert.ok(extracted.has("querying-availability-at-runtime"));
+    assert.ok(extracted.has("repeated"));
+    assert.ok(extracted.has("repeated-1"));
+    assert.ok(extracted.has("repeated-2"));
+    assert.ok(extracted.has("my-custom-id"));
+    assert.ok(!extracted.has("heading-inside-fence"));
+
+    writeFixtureFile(
+      betaRoot,
+      "overview.zh.mdx",
+      "---\ntitle: 概览\ndescription: 概览\n---\n## 比较 Java 与 Python 插件\n",
+    );
+    writeFixtureFile(
+      betaRoot,
+      "overview.ja.mdx",
+      "---\ntitle: 概要\ndescription: 概要\n---\n## Java プラグインと Python プラグインを比較する\n",
+    );
+    writeFixtureFile(
+      betaRoot,
+      "overview.ko.mdx",
+      "---\ntitle: 개요\ndescription: 개요\n---\n## Java와 Python 플러그인 비교\n",
+    );
+    writeFixtureFile(
+      betaRoot,
+      "overview.mdx",
+      "---\ntitle: Overview\ndescription: Overview\n---\n## Compare `Java` and **Python** plugins\n",
+    );
+
+    writeFixtureFile(
+      betaRoot,
+      "valid.mdx",
+      [
+        "---",
+        "title: Valid",
+        "description: Valid",
+        "---",
+        "## Local Section",
+        "[Same](#local-section)",
+        "[Rel](./overview#compare-java-and-python-plugins)",
+        "[Stable](/docs/stable/reference/compat#querying-availability-at-runtime)",
+        "[StableDup](/docs/stable/reference/compat#repeated-2)",
+        "[StableCustom](/docs/stable/reference/compat#my-custom-id)",
+        "[SdkAnchor](/docs/sdk/index.html#some-java-method)",
+        "[PySdkAnchor](/docs/python-sdk/index.html#some-py-symbol)",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      betaRoot,
+      "valid.zh.mdx",
+      [
+        "---",
+        "title: 有效",
+        "description: 有效",
+        "---",
+        "## 本地章节",
+        "[同页](#本地章节)",
+        "[相对](./overview#比较-java-与-python-插件)",
+        "[编码](./overview#%E6%AF%94%E8%BE%83-java-%E4%B8%8E-python-%E6%8F%92%E4%BB%B6)",
+        "[跨渠道](/docs/stable/reference/compat#运行时能力查询)",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      betaRoot,
+      "valid.ja.mdx",
+      [
+        "---",
+        "title: 有効",
+        "description: 有効",
+        "---",
+        "[相対](./overview#java-プラグインと-python-プラグインを比較する)",
+        "[クロス](/docs/stable/reference/compat#実行時のケイパビリティ照会)",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      betaRoot,
+      "valid.ko.mdx",
+      [
+        "---",
+        "title: 유효",
+        "description: 유효",
+        "---",
+        "[상대](./overview#java와-python-플러그인-비교)",
+        "[크로스](/docs/stable/reference/compat#런타임-capability-조회)",
+      ].join("\n"),
+    );
+
+    assert.deepEqual(checkContentLinks(dir, betaRoot, undefined, { channel: "beta" }), []);
+
+    writeFixtureFile(
+      betaRoot,
+      "broken-anchors.mdx",
+      [
+        "---",
+        "title: Broken",
+        "description: Broken",
+        "---",
+        "## Existing",
+        "[BadSame](#does-not-exist)",
+        "[BadRel](./overview#missing-section)",
+        "[BadInternal](/docs/overview#also-missing)",
+        "[BadStable](/docs/stable/reference/compat#missing-stable-anchor)",
+        "[BadFence](/docs/stable/reference/compat#heading-inside-fence)",
+        "[BadPercent](#%E0%A4%A)",
+      ].join("\n"),
+    );
+
+    const errors = checkContentLinks(dir, betaRoot, undefined, { channel: "beta" });
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Broken in-page anchor") && msg.includes("#does-not-exist"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Broken relative docs anchor") && msg.includes("./overview#missing-section"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Broken internal docs anchor") &&
+          msg.includes("/docs/overview#also-missing"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Broken stable docs anchor") &&
+          msg.includes("/docs/stable/reference/compat#missing-stable-anchor"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Broken stable docs anchor") &&
+          msg.includes("/docs/stable/reference/compat#heading-inside-fence"),
+      ),
+    );
+    assert.ok(
+      errors.some((msg) => msg.includes("Broken in-page anchor") && msg.includes("#%E0%A4%A")),
     );
   });
 });

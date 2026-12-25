@@ -5,7 +5,7 @@ description: Build, package, install, and verify a full-lifecycle Python plugin 
 
 This walkthrough builds a complete out-of-process Python plugin from the official starter template, configures a canonical `schemaVersion: 4` manifest, writes state safely inside `PluginPaths`, exchanges `PluginCustomEvent` messages, reads host streams with `SdkInputStream`, and packages a `.zip` ready to install in Cubism Editor.
 
-Full-lifecycle Python plugins require Turboism `0.70.17` Beta or later; `PluginCustomEvent` and asynchronous baking helpers require `0.70.19` or later.
+Full-lifecycle Python plugins require Turboism 0.70.17 Beta or later; `PluginCustomEvent` and asynchronous baking helpers require `0.70.19` or later.
 
 ## 1. Initialize from the starter template
 
@@ -91,7 +91,7 @@ Replace `plugin.json` at the repository root with a canonical `schemaVersion: 4`
 }
 ```
 
-When submitting to the Plugin Directory today, switch to `schemaVersion: 2` (see [Python SDK & Plugins](./python-sdk)) because directory preflight currently requires schema `2` for Python releases.
+Both the local runtime and Plugin Directory preflight accept `schemaVersion` `2`–`5` (see [Python SDK & Plugins](./python-sdk) for the v2 legacy shorthand vs. v3–v5 canonical field rules).
 
 ## 3. Implement lifecycle, storage boundaries, and custom events
 
@@ -170,7 +170,7 @@ Python callbacks execute off the Swing EDT inside the plugin's dedicated CPython
 from turboism._runtime import SdkInputStream
 
 
-def read_stream_chunks(stream: SdkInputStream, chunk_size: int = 65536) -> bytes:
+def read_stream_chunks(stream: SdkInputStream, chunk_size: int = 64 * 1024) -> bytes:
     parts: list[bytes] = []
     with stream:
         while True:

@@ -45,19 +45,19 @@ Turboism 소스 체크아웃에서 wheel을 직접 로컬 빌드하려면 다음
 
 ## 전체 수명 주기 Python 플러그인
 
-`<turboism.home>/plugins/<plugin-dir>/` 아래에 플러그인 디렉터리를 두고 루트에 일반 파일 `plugin.json`을 배치하세요. 매니페스트는 최대 64 KiB의 UTF-8 JSON이어야 하며, `PluginDescriptorParser`가 선언된 `schemaVersion` 계층에 따라 엄격히 검증하고 알 수 없는 필드를 거부합니다. 로컬 런타임은 `schemaVersion` `2`부터 `5`까지 허용하는 반면, 플러그인 디렉터리 사전 검사는 현재 Python 제출에 `schemaVersion` `2`를 요구합니다.
+`<turboism.home>/plugins/<plugin-dir>/` 아래에 플러그인 디렉터리를 두고 루트에 일반 파일 `plugin.json`을 배치하세요. 매니페스트는 최대 64 KiB의 UTF-8 JSON이어야 하며, `PluginDescriptorParser`가 선언된 `schemaVersion` 계층에 따라 엄격히 검증하고 알 수 없는 필드를 거부합니다. 런타임(`PluginDescriptorParser`)과 플러그인 디렉터리 사전 검사 모두 `schemaVersion` `2`부터 `5`까지 허용하며 `schemaVersion`이 `2`일 때 레거시 v2 필드를 정규화합니다.
 
 | 필드             | 계층 | 필수(Python) | 규칙                                                                                                                                                                                                                                                                                                                                                                                              |
 | ---------------- | ---- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `format`         | 2–5  | 아니요       | 표준 매니페스트 형식 `"turboism.plugin.meta"`; 생략 시 `"turboism.plugin.meta"`가 기본값입니다.                                                                                                                                                                                                                                                                                                   |
-| `schemaVersion`  | 2–5  | 예           | 로컬 런타임에서는 정수 `2`–`5`(`PythonPluginManifestReader`는 `schemaVersion == 2`일 때**만** 레거시 v2 축약 형식을 정규화). 플러그인 디렉터리 사전 검사는 현재 Python 제출에 `2`를 요구합니다.                                                                                                                                                                                                   |
+| `schemaVersion`  | 2–5  | 예           | 런타임(`PythonPluginManifestReader`는 `schemaVersion == 2`일 때**만** 레거시 v2 축약 형식을 정규화)과 플러그인 디렉터리 사전 검사 모두에서 정수 `2`–`5` 허용.                                                                                                                                                                                                                                     |
 | `id`             | 2–5  | 예           | 안정적인 점 표기 역도메인 플러그인 식별자, 1–128자.                                                                                                                                                                                                                                                                                                                                               |
 | `name`           | 2–5  | 예           | 표시 이름, 1–256자.                                                                                                                                                                                                                                                                                                                                                                               |
 | `version`        | 2–5  | 예           | 버전 문자열, 1–128자. 디렉터리 릴리스에는 엄격한 `MAJOR.MINOR.PATCH`를 사용합니다.                                                                                                                                                                                                                                                                                                                |
 | `language`       | 2–5  | 예           | `"py"`(파서는 `"python"`도 허용).                                                                                                                                                                                                                                                                                                                                                                 |
 | `entry`          | 2–5  | 예           | 상대 `.py` 경로, 선택적으로 `:Symbol` 접미사. Python 매니페스트에서 `entrypoints` 선언은 거부됩니다.                                                                                                                                                                                                                                                                                              |
 | `description`    | 2–5  | 아니요       | 짧은 설명, 최대 2048자.                                                                                                                                                                                                                                                                                                                                                                           |
-| `turboismApi`    | 2–5  | 아니요       | 버전 범위. 생략 시 기본값 `[0.70.0,1.0.0)`을 사용합니다. Python 런타임 호환을 위해 `0.70.17` 이상 하한(예: `"[0.70.17,)"`), `0.70.19` 추가 기능에 의존하면 `"[0.70.19,)"`을 선언하세요.                                                                                                                                                                                                           |
+| `turboismApi`    | 2–5  | 아니요       | 버전 범위. 생략 시 런타임과 디렉터리 사전 검사 모두 기본값 `[0.70.0,1.0.0)`을 사용합니다. Python 런타임 호환을 위해 `0.70.17` 이상 하한(예: `"[0.70.17,)"`), `0.70.19` 추가 기능에 의존하면 `"[0.70.19,)"`을 선언하세요.                                                                                                                                                                          |
 | `authors`        | 2–5  | 아니요       | 스키마 2–5에서는 표준 `{ "name", "email" }` 객체. 단순 문자열 항목은 스키마 2에서**만** 허용됩니다.                                                                                                                                                                                                                                                                                               |
 | `license`        | 2–5  | 아니요       | 라이선스 텍스트 또는 식별자, 기본값 `Unspecified`.                                                                                                                                                                                                                                                                                                                                                |
 | `website`        | 2–5  | 아니요       | 절대 HTTP(S) 프로젝트 URL, 최대 1024자.                                                                                                                                                                                                                                                                                                                                                           |
@@ -79,16 +79,16 @@ Turboism 소스 체크아웃에서 wheel을 직접 로컬 빌드하려면 다음
 
 `PythonPluginManifestReader.normalizeLegacyV2()`는 `schemaVersion`이 `2`일 때**만** 실행됩니다. `schemaVersion`을 `3`, `4`, 또는 `5`로 설정한 채 v2 축약 형식을 유지하면 `PluginDescriptorParser`가 로드 시점에 매니페스트를 거부합니다:
 
-| 레거시 v2 축약 형식(`schemaVersion: 2`에서**만** 허용)                       | 표준 v3–v5 형식(`schemaVersion` 3–5에서 필수)                                                    |
+| 레거시 v2 축약 형식(`schemaVersion` `2`에서**만** 허용)                      | 표준 v3–v5 형식(`schemaVersion` 3–5에서 필수)                                                    |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `"hotReload": true`                                                          | `"lifecycle": { "hotReload": true }`                                                             |
 | `"authors": ["Your Name"]`                                                   | `"authors": [{ "name": "Your Name" }]`                                                           |
 | `"permissions": ["turboism.action.register"]`                                | `"permissions": [{ "id": "turboism.action.register", "scope": "application", "reason": "..." }]` |
 | `"dependencies": [{ "id": "...", "versionRange": "...", "optional": true }]` | `"dependencies": [{ "id": "...", "version": "...", "type": "optional", "ordering": "after" }]`   |
 
-현재 플러그인 디렉터리에 Python 플러그인을 제출할 때는 `schemaVersion: 2`를 사용하고, 로컬 런타임에서 `category`, `tags`, `eventExports`, `eventImports`, `eventContracts`가 필요하면 `schemaVersion` `3`–`5`를 사용하세요:
+로컬 런타임과 플러그인 디렉터리 사전 검사 모두 `schemaVersion` `2`–`5`를 허용합니다. 레거시 v2 축약 형식이 필요한 경우에만 `schemaVersion` `2`를 사용하고, `category`, `tags`, `eventExports`, `eventImports`, `eventContracts`가 필요하면 `schemaVersion` `3`–`5`를 사용하세요:
 
-```json title="plugin.json (스키마 v2 — 플러그인 디렉터리 호환)"
+```json title="plugin.json (스키마 v2 — 레거시 축약 형식)"
 {
   "schemaVersion": 2,
   "id": "dev.example.angle-tools",
@@ -290,7 +290,7 @@ zip -r angle-tools.zip angle-tools
 Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
 ```
 
-- 배포 단계별 크기 상한은 서로 다릅니다: 로컬 Python ZIP 설치는 압축 **32 MiB**(압축 해제 128 MiB, 항목 2,048개), 플러그인 디렉터리 마법사의 원본 분할 업로드는 **128 MiB**, 정규화된 플러그인 디렉터리 아티팩트는 **100 MiB**, 현재 데스크톱 카탈로그 검증기(`PluginCatalogVerifier`)는 **16 MiB**입니다. 데스크톱 검증기 상한이 올라갈 때까지 카탈로그로 배포하는 ZIP은 **16 MiB** 이하로 유지하세요.
+- 배포 단계별 크기 상한은 서로 다릅니다: 로컬 Python ZIP 설치와 플러그인 디렉터리 모두 Python `.zip`에 대해 압축 **32 MiB**(압축 해제 128 MiB, 항목 2,048개, `plugin.json` 최대 64 KiB) 상한을 적용하며, 플러그인 디렉터리 마법사의 원본 분할 업로드(정규화 전)는 **128 MiB**, 현재 데스크톱 카탈로그 검증기(`PluginCatalogVerifier`)는 **16 MiB**입니다. 데스크톱 검증기 상한이 올라갈 때까지 카탈로그로 배포하는 ZIP은 **16 MiB** 이하로 유지하세요.
 - UTF-8 안전 상대 경로를 사용합니다. 설치 프로그램은 절대 경로, 드라이브 콜론, 상위 경로 탐색, 링크를 거부합니다. 루트나 단일 최상위 폴더에 `plugin.json`이 없는 ZIP도 거부합니다.
 - `.git`, `.venv`, `__pycache__`, 편집기 상태, 빌드 캐시를 제외합니다.
 - ZIP 설치 프로그램은 설치 전에 `language`, `plugin.json`, 권한 ID, `turboismApi`, 진입 파일을 검증합니다. 같은 ID의 기존 플러그인을 교체하고 예약된 `dev.turboism.core` ID를 거부합니다.
@@ -387,7 +387,7 @@ if parameter is not None:
 from turboism._runtime import SdkInputStream
 
 
-def read_host_stream(stream: SdkInputStream, chunk_size: int = 65536) -> bytes:
+def read_host_stream(stream: SdkInputStream, chunk_size: int = 64 * 1024) -> bytes:
     chunks: list[bytes] = []
     with stream:
         while True:

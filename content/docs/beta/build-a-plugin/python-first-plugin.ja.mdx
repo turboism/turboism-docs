@@ -5,7 +5,7 @@ description: schema v4 マニフェスト、PluginPaths ストレージ、Plugin
 
 このウォークスルーでは、公式スターターテンプレートからプロセス外 Python プラグインを構築し、正規の `schemaVersion: 4` マニフェストを設定し、`PluginPaths` 内で安全に状態を保存し、`PluginCustomEvent` を送受信し、`SdkInputStream` でホストストリームを読み取り、Cubism Editor へそのままインストールできる `.zip` を作成します。
 
-フルライフサイクル Python プラグインには Turboism `0.70.17` Beta 以降、`PluginCustomEvent` および非同期ベイクヘルパーには `0.70.19` 以降が必要です。
+フルライフサイクル Python プラグインには Turboism 0.70.17 Beta 以降、`PluginCustomEvent` および非同期ベイクヘルパーには `0.70.19` 以降が必要です。
 
 ## 1. スターターテンプレートから初期化する
 
@@ -91,7 +91,7 @@ cd angle-buddy
 }
 ```
 
-現在 Plugin Directory へ提出する場合は、ディレクトリプリフライトが Python リリースに schema `2` を要求するため `schemaVersion: 2` に切り替えてください（[Python SDK とプラグイン](./python-sdk)を参照）。
+ローカルランタイムと Plugin Directory プリフライトはどちらも `schemaVersion` `2`–`5` を受け入れます（v2 の旧省略記法と v3–v5 の正規フィールド規約は [Python SDK とプラグイン](./python-sdk)を参照してください）。
 
 ## 3. ライフサイクル、ストレージ境界、カスタムイベントを実装する
 
@@ -170,7 +170,7 @@ Python コールバックは専用 CPython ワーカー内の Swing EDT 外で�
 from turboism._runtime import SdkInputStream
 
 
-def read_stream_chunks(stream: SdkInputStream, chunk_size: int = 65536) -> bytes:
+def read_stream_chunks(stream: SdkInputStream, chunk_size: int = 64 * 1024) -> bytes:
     parts: list[bytes] = []
     with stream:
         while True:
