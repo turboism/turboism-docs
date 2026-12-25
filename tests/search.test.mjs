@@ -2,13 +2,20 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { createI18nSearchAPI } from "fumadocs-core/search/server";
+import { createI18nSearchAPI, createSearchAPI } from "fumadocs-core/search/server";
 import { defineI18n } from "fumadocs-core/i18n";
-import { createCjkTokenizer, createSearchLocaleMap } from "../lib/search-tokenizer.mjs";
 import {
+  DEFAULT_NORMALIZATION_CACHE_MAX_SIZE,
+  createCjkTokenizer,
+  createSearchLocaleMap,
+  createSearchLocaleOptions,
+} from "../lib/search-tokenizer.mjs";
+import {
+  DEFAULT_SEARCH_LOCALE,
   SEARCH_CACHE_CONTROL,
   SEARCH_ERROR_CACHE_CONTROL,
   createChannelSearchHandler,
+  normalizeSearchLocale,
 } from "../lib/search-route.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
@@ -64,28 +71,99 @@ function parseMdxRecord(contentRoot, basePrefix) {
   };
 }
 
-test("RootProvider configures /docs/api/search matching basePath with ChannelSearchDialog", () => {
+function collectSourceFiles(dir) {
+  const files = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectSourceFiles(fullPath));
+    } else if (entry.isFile() && /\.(?:[cm]?[jt]sx?)$/.test(entry.name)) {
+      files.push(fullPath);
+    }
+  }
+  return files;
+}
+
+test("RootProvider configures /docs/api/search matching basePath with lazy ChannelSearchDialog and preload: false", () => {
   const nextConfig = readFileSync(path.join(REPO_ROOT, "next.config.ts"), "utf8");
   const langLayout = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "layout.tsx"), "utf8");
+  const lazyWrapper = readFileSync(
+    path.join(REPO_ROOT, "components", "lazy-channel-search-dialog.tsx"),
+    "utf8",
+  );
 
   assert.match(nextConfig, /basePath:\s*["']\/docs["']/);
+  assert.doesNotMatch(
+    langLayout,
+    /^import\s+\{[^}]*ChannelSearchDialog[^}]*\}\s+from\s+["']@\/components\/channel-search-dialog["']/m,
+    "app/[lang]/layout.tsx must not statically import ChannelSearchDialog",
+  );
   assert.match(
     langLayout,
-    /<RootProvider[^>]*search=\{\{[\s\S]*SearchDialog:\s*ChannelSearchDialog[\s\S]*options:\s*\{\s*api:\s*["']\/docs\/api\/search["']\s*\}[\s\S]*\}\}/,
-    "RootProvider must wire ChannelSearchDialog and set search.options.api to /docs/api/search",
+    /<RootProvider[^>]*search=\{\{[\s\S]*SearchDialog:\s*LazyChannelSearchDialog[\s\S]*preload:\s*false[\s\S]*options:\s*\{[\s\S]*api:\s*["']\/docs\/api\/search["'][\s\S]*tags:\s*searchTags[\s\S]*\}[\s\S]*\}\}/,
+    "RootProvider must wire LazyChannelSearchDialog, set preload: false, and pass search.options.api=/docs/api/search with localized tags",
+  );
+  assert.match(
+    lazyWrapper,
+    /^\s*["']use client["'];/m,
+    "components/lazy-channel-search-dialog.tsx must be a Client Component",
+  );
+  assert.match(
+    lazyWrapper,
+    /import\(["']@\/components\/channel-search-dialog["']\)/,
+    "components/lazy-channel-search-dialog.tsx must dynamically import ChannelSearchDialog",
+  );
+  assert.match(
+    lazyWrapper,
+    /ssr:\s*false|React\.lazy|\blazy\(/,
+    "components/lazy-channel-search-dialog.tsx must disable SSR or use React.lazy",
   );
 });
 
-test("search API route configures separate stable and beta search handlers with localeMap", () => {
+test("client components never import server-only @/lib/layout.shared", () => {
+  const dirsToCheck = ["app", "components", "lib"].map((dir) => path.join(REPO_ROOT, dir));
+  const offenders = [];
+
+  for (const dir of dirsToCheck) {
+    for (const filePath of collectSourceFiles(dir)) {
+      const source = readFileSync(filePath, "utf8");
+      if (!/^\s*["']use client["'];?/m.test(source)) continue;
+      if (
+        /from\s+["'](?:@\/lib\/layout\.shared|(?:\.\.?\/)+lib\/layout\.shared)["']/.test(source)
+      ) {
+        offenders.push(path.relative(REPO_ROOT, filePath));
+      }
+    }
+  }
+
+  assert.deepEqual(
+    offenders,
+    [],
+    `Client components must not import @/lib/layout.shared: ${offenders.join(", ")}`,
+  );
+});
+
+test("search API route configures per-channel dynamic source imports and per-locale tokenizer options", () => {
   const route = readFileSync(path.join(REPO_ROOT, "app", "api", "search", "route.ts"), "utf8");
-  assert.match(route, /createFromSource\s*\(\s*stableSource\s*,\s*\{[\s\S]*localeMap/);
-  assert.match(route, /createFromSource\s*\(\s*betaSource\s*,\s*\{[\s\S]*localeMap/);
+  assert.doesNotMatch(
+    route,
+    /^import\s+\{[^}]*(?:stableSource|betaSource)[^}]*\}\s+from\s+["']@\/lib\/source["']/m,
+  );
+  assert.match(route, /import\(["']@\/lib\/source-stable["']\)/);
+  assert.match(route, /import\(["']@\/lib\/source-beta["']\)/);
+  assert.match(route, /source\.getPages\(locale\)/);
+  assert.match(route, /createSearchLocaleOptions\(locale\)/);
 
   const localeMap = createSearchLocaleMap();
   assert.deepEqual(Object.keys(localeMap).sort(), [...LOCALES].sort());
   assert.equal(localeMap.en.language, "english");
+  assert.equal(createSearchLocaleOptions("en").language, "english");
   for (const locale of ["zh", "ja", "ko"]) {
+    assert.equal(localeMap[locale].language, "");
     assert.equal(typeof localeMap[locale].tokenizer?.tokenize, "function");
+    const singleOpts = createSearchLocaleOptions(locale);
+    assert.equal(singleOpts.language, "");
+    assert.equal(typeof singleOpts.tokenizer?.tokenize, "function");
   }
 });
 
@@ -143,7 +221,7 @@ test("channel-scoped i18n search API isolates Stable and Beta indexes across all
   const stableFiles = collectMdxFiles(STABLE_CONTENT_ROOT);
   const betaFiles = collectMdxFiles(BETA_CONTENT_ROOT);
   assert.equal(stableFiles.length, 188, "Expected all 188 Stable MDX files to be indexed");
-  assert.equal(betaFiles.length, 188, "Expected all 188 Beta MDX files to be indexed");
+  assert.equal(betaFiles.length, 192, "Expected all 192 Beta MDX files to be indexed");
 
   const i18n = defineI18n({
     defaultLanguage: "en",
@@ -232,11 +310,11 @@ test("channel-scoped i18n search API isolates Stable and Beta indexes across all
   );
 });
 
-test("search API route defers channel creation instead of eagerly calling createFromSource at module load", () => {
+test("search API route defers channel and locale creation instead of eagerly calling createFromSource at module load", () => {
   const route = readFileSync(path.join(REPO_ROOT, "app", "api", "search", "route.ts"), "utf8");
   assert.match(route, /createChannelSearchHandler\s*\(/);
-  assert.match(route, /createStableHandler:\s*\(\)\s*=>/);
-  assert.match(route, /createBetaHandler:\s*\(\)\s*=>/);
+  assert.match(route, /createStableHandler:\s*\(locale\)\s*=>/);
+  assert.match(route, /createBetaHandler:\s*\(locale\)\s*=>/);
   assert.doesNotMatch(route, /^(?:export\s+)?const\s+\w+\s*=\s*createFromSource\s*\(/m);
 });
 
@@ -380,4 +458,187 @@ test("createChannelSearchHandler marks non-200 and thrown error responses as no-
   );
   assert.equal(thrownRes.status, 500);
   assert.equal(thrownRes.headers.get("cache-control"), SEARCH_ERROR_CACHE_CONTROL);
+});
+
+test("createChannelSearchHandler cold-start initializes only the requested (channel, locale) shard", async () => {
+  const stableRecords = collectMdxFiles(STABLE_CONTENT_ROOT).map(
+    parseMdxRecord(STABLE_CONTENT_ROOT, ""),
+  );
+  const betaRecords = collectMdxFiles(BETA_CONTENT_ROOT).map(
+    parseMdxRecord(BETA_CONTENT_ROOT, "/beta"),
+  );
+
+  /** @type {string[]} */
+  const initializedSlots = [];
+
+  const GET = createChannelSearchHandler({
+    createStableHandler: (locale) => {
+      initializedSlots.push(`stable:${locale}`);
+      return createSearchAPI("advanced", {
+        indexes: stableRecords.filter((record) => record.locale === locale),
+        ...createSearchLocaleOptions(locale),
+      });
+    },
+    createBetaHandler: (locale) => {
+      initializedSlots.push(`beta:${locale}`);
+      return createSearchAPI("advanced", {
+        indexes: betaRecords.filter((record) => record.locale === locale),
+        ...createSearchLocaleOptions(locale),
+      });
+    },
+  });
+
+  // Cold-start zh Stable request must only build stable:zh, never en/ja/ko or beta.
+  const zhRes = await GET(
+    new Request(
+      "https://turboism.dev/docs/api/search?locale=zh&tag=stable&query=%E6%8F%92%E4%BB%B6",
+    ),
+  );
+  assert.equal(zhRes.status, 200);
+  assert.equal(zhRes.headers.get("cache-control"), SEARCH_CACHE_CONTROL);
+  assert.deepEqual(initializedSlots, ["stable:zh"]);
+
+  const zhResults = await zhRes.json();
+  assert.ok(Array.isArray(zhResults) && zhResults.length > 0);
+  assert.ok(zhResults.every((item) => item.url.startsWith("/zh/") && !item.url.includes("/beta/")));
+
+  // Repeat zh Stable request reuses the cached stable:zh slot.
+  const zhRes2 = await GET(
+    new Request(
+      "https://turboism.dev/docs/api/search?locale=zh&tag=stable&query=%E5%AE%89%E8%A3%85",
+    ),
+  );
+  assert.equal(zhRes2.status, 200);
+  assert.deepEqual(initializedSlots, ["stable:zh"]);
+});
+
+test("createChannelSearchHandler normalizes unknown locales to default en without creating unbounded cache keys", async () => {
+  assert.equal(normalizeSearchLocale("fr"), DEFAULT_SEARCH_LOCALE);
+  assert.equal(normalizeSearchLocale(""), DEFAULT_SEARCH_LOCALE);
+  assert.equal(normalizeSearchLocale(null), DEFAULT_SEARCH_LOCALE);
+  assert.equal(normalizeSearchLocale("ZH"), "zh");
+
+  /** @type {string[]} */
+  const initializedSlots = [];
+  /** @type {string[]} */
+  const receivedLocales = [];
+
+  const GET = createChannelSearchHandler({
+    createStableHandler: (locale) => {
+      initializedSlots.push(`stable:${locale}`);
+      return {
+        GET: async (request) => {
+          const url = new URL(request.url);
+          receivedLocales.push(url.searchParams.get("locale") ?? "");
+          return Response.json([{ id: `stable:${locale}`, url: `/${locale}/intro` }]);
+        },
+      };
+    },
+    createBetaHandler: (locale) => {
+      initializedSlots.push(`beta:${locale}`);
+      return {
+        GET: async () => Response.json([{ id: `beta:${locale}`, url: `/${locale}/beta/intro` }]),
+      };
+    },
+  });
+
+  const unknownRes = await GET(
+    new Request("https://turboism.dev/docs/api/search?locale=fr&tag=stable&query=plugin"),
+  );
+  assert.equal(unknownRes.status, 200);
+  assert.deepEqual(initializedSlots, ["stable:en"]);
+
+  const missingRes = await GET(
+    new Request("https://turboism.dev/docs/api/search?tag=stable&query=plugin"),
+  );
+  assert.equal(missingRes.status, 200);
+  assert.deepEqual(initializedSlots, ["stable:en"]);
+
+  const maliciousRes = await GET(
+    new Request(
+      "https://turboism.dev/docs/api/search?locale=arbitrary-untrusted-value&tag=stable&query=plugin",
+    ),
+  );
+  assert.equal(maliciousRes.status, 200);
+  assert.deepEqual(initializedSlots, ["stable:en"]);
+  assert.deepEqual(receivedLocales, ["en", "en", "en"]);
+});
+
+test("createCjkTokenizer skips Intl.Segmenter on pure CJK input and preserves Latin, version, and mixed recall", async () => {
+  const OriginalSegmenter = Intl.Segmenter;
+  let segmentCalls = 0;
+  /** @type {string[]} */
+  const segmentedInputs = [];
+
+  Intl.Segmenter = class SpySegmenter extends OriginalSegmenter {
+    segment(input) {
+      segmentCalls++;
+      segmentedInputs.push(input);
+      return super.segment(input);
+    }
+  };
+
+  try {
+    const freshTokenizerModule = await import(
+      `../lib/search-tokenizer.mjs?single-pass=${Date.now()}`
+    );
+    const zhTokenizer = freshTokenizerModule.createCjkTokenizer("zh");
+
+    // Pure CJK (with CJK punctuation) must not call Intl.Segmenter at all.
+    const pureCjkTokens = zhTokenizer.tokenize("安装和使用，管理插件。");
+    assert.equal(segmentCalls, 0, "Pure CJK input should not invoke Intl.Segmenter");
+    assert.deepEqual(pureCjkTokens, [
+      "安装",
+      "装和",
+      "和使",
+      "使用",
+      "用",
+      "管理",
+      "理插",
+      "插件",
+      "件",
+    ]);
+
+    // Pure Latin with version number and camelCase identifier.
+    const latinTokens = zhTokenizer.tokenize("createCjkTokenizer 5.3.05");
+    assert.equal(segmentCalls, 1);
+    assert.ok(latinTokens.includes("createcjktokenizer"));
+    assert.ok(latinTokens.includes("5.3.05"));
+
+    // Mixed CJK + Latin + version + identifier strips CJK before calling Intl.Segmenter.
+    const mixedTokens = zhTokenizer.tokenize("版本号5.3.05调用createCjkTokenizer管理插件");
+    assert.equal(segmentCalls, 2);
+    assert.doesNotMatch(
+      segmentedInputs[1],
+      /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u30FC]/u,
+      "CJK characters should be stripped before Intl.Segmenter runs",
+    );
+    assert.ok(mixedTokens.includes("版本"));
+    assert.ok(mixedTokens.includes("插件"));
+    assert.ok(mixedTokens.includes("5.3.05"));
+    assert.ok(mixedTokens.includes("createcjktokenizer"));
+  } finally {
+    Intl.Segmenter = OriginalSegmenter;
+  }
+});
+
+test("createCjkTokenizer bounds normalizationCache size to prevent unbounded memory growth", () => {
+  const tokenizer = createCjkTokenizer("zh");
+  assert.ok(tokenizer.normalizationCache instanceof Map);
+
+  const totalWrites = DEFAULT_NORMALIZATION_CACHE_MAX_SIZE + 500;
+  for (let i = 0; i < totalWrites; i++) {
+    tokenizer.normalizationCache.set(`key-${i}`, `val-${i}`);
+  }
+
+  assert.equal(
+    tokenizer.normalizationCache.size,
+    DEFAULT_NORMALIZATION_CACHE_MAX_SIZE,
+    `Expected normalizationCache size to stay capped at ${DEFAULT_NORMALIZATION_CACHE_MAX_SIZE}`,
+  );
+  assert.equal(tokenizer.normalizationCache.has("key-0"), false);
+  assert.equal(
+    tokenizer.normalizationCache.get(`key-${totalWrites - 1}`),
+    `val-${totalWrites - 1}`,
+  );
 });

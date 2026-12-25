@@ -216,7 +216,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -230,7 +230,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.permission    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Plugin capability permission identifiers, annotations, and permission-denied exceptions.</p>
 </div>
 
                 
@@ -247,7 +247,7 @@
     </div>
     <a class="headerlink" href="#CubismPermissionException"></a>
     
-            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+            <div class="docstring"><p>Thrown when a plugin invokes a Cubism-facing operation it has not been granted permission for. Unchecked, so it propagates out of SDK calls without appearing in their signatures; the guarded operation never runs.</p>
 </div>
 
 
@@ -256,8 +256,8 @@
                                 <dl>
                                     <div><dt><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
                                 <dd id="CubismPermissionException.__init__" class="function"><a href="_runtime.html#SdkException.__init__">SdkException</a></dd>
-                <dd id="CubismPermissionException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
                 <dd id="CubismPermissionException.java_type" class="variable"><a href="_runtime.html#SdkException.java_type">java_type</a></dd>
+                <dd id="CubismPermissionException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
 
             </div>
                                 </dl>
@@ -273,7 +273,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>The canonical string identifiers for every permission the runtime recognises.</p>
+
+<p>Plugins declare these ids in their manifests and the runtime matches grants against them by exact string equality, so referencing these constants rather than literals keeps declaration and enforcement in step. The constants are a typed view of <code>Vocabulary</code>, the resource the buildSrc plugin permission audit reads too, and <code>PermissionIdsContractTest</code> fails when the two disagree. Not instantiable.</p>
 </div>
 
 
@@ -286,7 +288,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_ACTION_REGISTER"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism action register.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_ACTION_INVOKE" class="classattr">
@@ -298,7 +302,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_ACTION_INVOKE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism action invoke.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_MENU_CONTRIBUTE" class="classattr">
@@ -310,7 +316,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_MENU_CONTRIBUTE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI menu contribute.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_TOOLBAR_CONTRIBUTE" class="classattr">
@@ -322,7 +330,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_TOOLBAR_CONTRIBUTE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI toolbar contribute.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_TOOLBAR_MAIN_CONTRIBUTE" class="classattr">
@@ -334,7 +344,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_TOOLBAR_MAIN_CONTRIBUTE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI toolbar main contribute.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_TOOLBAR_PALETTE_CONTRIBUTE" class="classattr">
@@ -346,7 +358,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_TOOLBAR_PALETTE_CONTRIBUTE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI toolbar palette contribute.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_TOOLBAR_MESH_CONTRIBUTE" class="classattr">
@@ -358,7 +372,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_TOOLBAR_MESH_CONTRIBUTE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI toolbar mesh contribute.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_CONTEXT_MENU_CONTRIBUTE" class="classattr">
@@ -370,7 +386,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_CONTEXT_MENU_CONTRIBUTE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI context menu contribute.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_CONTEXT_SOURCE_READ" class="classattr">
@@ -382,7 +400,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_CONTEXT_SOURCE_READ"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI context source read.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_OVERLAY_CONTRIBUTE" class="classattr">
@@ -394,7 +414,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_OVERLAY_CONTRIBUTE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI overlay contribute.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_VIEWPORT_READ" class="classattr">
@@ -406,7 +428,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_VIEWPORT_READ"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI viewport read.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_DIALOG_CONTRIBUTE" class="classattr">
@@ -418,7 +442,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_DIALOG_CONTRIBUTE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI dialog contribute.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_DIALOG_AUTOMATE" class="classattr">
@@ -430,7 +456,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_DIALOG_AUTOMATE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI dialog automate.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_PANEL_CONTRIBUTE" class="classattr">
@@ -442,7 +470,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_PANEL_CONTRIBUTE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI panel contribute.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_SETTINGS_CONTRIBUTE" class="classattr">
@@ -454,7 +484,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_SETTINGS_CONTRIBUTE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI settings contribute.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_FILE_CHOOSER_REQUEST" class="classattr">
@@ -466,7 +498,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_FILE_CHOOSER_REQUEST"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI file chooser request.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_STATUS_NOTIFY" class="classattr">
@@ -478,7 +512,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_STATUS_NOTIFY"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI status notify.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_CANVAS_HINT" class="classattr">
@@ -490,7 +526,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_CANVAS_HINT"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI canvas hint.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_APPEARANCE_MODIFY" class="classattr">
@@ -502,7 +540,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_APPEARANCE_MODIFY"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI appearance modify.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_APPEARANCE_OBSERVE" class="classattr">
@@ -514,7 +554,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_APPEARANCE_OBSERVE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI appearance observe.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_CONFIG_PLUGIN_READ" class="classattr">
@@ -526,7 +568,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_CONFIG_PLUGIN_READ"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism config plugin read.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_CONFIG_PLUGIN_WRITE" class="classattr">
@@ -538,7 +582,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_CONFIG_PLUGIN_WRITE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism config plugin write.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_CUBISM_PROJECT_READ" class="classattr">
@@ -550,7 +596,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_CUBISM_PROJECT_READ"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism cubism project read.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_CUBISM_MODEL_READ" class="classattr">
@@ -562,7 +610,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_CUBISM_MODEL_READ"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism cubism model read.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_CUBISM_MODEL_WRITE" class="classattr">
@@ -574,7 +624,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_CUBISM_MODEL_WRITE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism cubism model write.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_CUBISM_EDIT" class="classattr">
@@ -586,7 +638,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_CUBISM_EDIT"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism cubism edit.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_CUBISM_PARAMETER_READ" class="classattr">
@@ -598,7 +652,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_CUBISM_PARAMETER_READ"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism cubism parameter read.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_CUBISM_MESH_READ" class="classattr">
@@ -610,7 +666,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_CUBISM_MESH_READ"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism cubism mesh read.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_CUBISM_MESH_AUTOMESH_CONTRIBUTE" class="classattr">
@@ -622,7 +680,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_CUBISM_MESH_AUTOMESH_CONTRIBUTE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism cubism mesh automesh contribute.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_CUBISM_MODEL_OBSERVE" class="classattr">
@@ -634,7 +694,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_CUBISM_MODEL_OBSERVE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism cubism model observe.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_CUBISM_MODEL_INTERCEPT" class="classattr">
@@ -646,7 +708,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_CUBISM_MODEL_INTERCEPT"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism cubism model intercept.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_CUBISM_BACKUP_OBSERVE" class="classattr">
@@ -658,7 +722,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_CUBISM_BACKUP_OBSERVE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism cubism backup observe.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_CUBISM_SELECTION_OBSERVE" class="classattr">
@@ -670,7 +736,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_CUBISM_SELECTION_OBSERVE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism cubism selection observe.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_SCENE_TABLE_OBSERVE" class="classattr">
@@ -682,7 +750,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_SCENE_TABLE_OBSERVE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI scene table observe.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_CUBISM_LOG_OBSERVE" class="classattr">
@@ -694,7 +764,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_CUBISM_LOG_OBSERVE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism cubism log observe.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_PERFORMANCE_SAMPLE_OBSERVE" class="classattr">
@@ -706,7 +778,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_PERFORMANCE_SAMPLE_OBSERVE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism performance sample observe.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_ACTION_INVOCATION_OBSERVE" class="classattr">
@@ -718,7 +792,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_ACTION_INVOCATION_OBSERVE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism action invocation observe.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_PLUGIN_LIFECYCLE_OBSERVE" class="classattr">
@@ -730,7 +806,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_PLUGIN_LIFECYCLE_OBSERVE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism plugin lifecycle observe.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_CUBISM_RECENT_FILE_READ" class="classattr">
@@ -742,7 +820,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_CUBISM_RECENT_FILE_READ"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism cubism recent file read.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_RECENT_PREVIEW_CONTRIBUTE" class="classattr">
@@ -754,7 +834,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_RECENT_PREVIEW_CONTRIBUTE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI recent preview contribute.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_UI_RECENT_PREVIEW_MANAGE" class="classattr">
@@ -766,7 +848,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_UI_RECENT_PREVIEW_MANAGE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism UI recent preview manage.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_EVENT_PUBLISH" class="classattr">
@@ -778,7 +862,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_EVENT_PUBLISH"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism event publish.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_EVENT_SUBSCRIBE" class="classattr">
@@ -790,7 +876,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_EVENT_SUBSCRIBE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism event subscribe.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_FILE_READ" class="classattr">
@@ -802,7 +890,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_FILE_READ"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism file read.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_FILE_WRITE" class="classattr">
@@ -814,7 +904,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_FILE_WRITE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism file write.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_PERFORMANCE_STATS_READ" class="classattr">
@@ -826,7 +918,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_PERFORMANCE_STATS_READ"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism performance stats read.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_HOST_UNSAFE" class="classattr">
@@ -838,7 +932,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_HOST_UNSAFE"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism host unsafe.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_NETWORK" class="classattr">
@@ -850,7 +946,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_NETWORK"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism network.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_PROCESS" class="classattr">
@@ -862,7 +960,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_PROCESS"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism process.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_MCP_CONNECTION_READ" class="classattr">
@@ -874,7 +974,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_MCP_CONNECTION_READ"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism MCP connection read.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.TURBOISM_MCP_CONNECTION_PUBLISH" class="classattr">
@@ -886,7 +988,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.TURBOISM_MCP_CONNECTION_PUBLISH"></a>
     
-    
+            <div class="docstring"><p>Constant for turboism MCP connection publish.</p>
+</div>
+
 
                             </div>
                             <div id="PermissionIds.KNOWN_IDS" class="classattr">
@@ -899,7 +1003,9 @@
     </div>
     <a class="headerlink" href="#PermissionIds.KNOWN_IDS"></a>
     
-            <div class="docstring"><p>Class-level descriptor that reads a runtime-initialized public static final SDK field.</p>
+            <div class="docstring"><p>Every permission id the runtime recognises, read from <code>Vocabulary</code>.</p>
+
+<p>The resource rejects a duplicated entry at class initialization, so a repeated id fails closed instead of drifting.</p>
 </div>
 
 
@@ -925,7 +1031,7 @@
     </div>
     <a class="headerlink" href="#PluginPermission"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Declared permission as read from plugin meta.</p>
 </div>
 
 
@@ -939,7 +1045,12 @@
     </div>
     <a class="headerlink" href="#PluginPermission.id"></a>
     
-    
+            <div class="docstring"><p>Returns the permission's stable identifier.</p>
+
+<p>Returns:
+    the ID</p>
+</div>
+
 
                             </div>
                             <div id="PluginPermission.reason" class="classattr">
@@ -952,7 +1063,12 @@
     </div>
     <a class="headerlink" href="#PluginPermission.reason"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin-declared justification for the permission.</p>
+
+<p>Returns:
+    the reason</p>
+</div>
+
 
                             </div>
                             <div id="PluginPermission.scope" class="classattr">
@@ -965,7 +1081,12 @@
     </div>
     <a class="headerlink" href="#PluginPermission.scope"></a>
     
-    
+            <div class="docstring"><p>Returns the declared scope the permission applies to.</p>
+
+<p>Returns:
+    the scope</p>
+</div>
+
 
                             </div>
                             <div class="inherited">

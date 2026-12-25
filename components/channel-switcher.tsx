@@ -25,7 +25,6 @@ import {
   type DocChannel,
 } from "@/lib/channels";
 import type { Language } from "@/lib/i18n";
-import { channelUiLabels } from "@/lib/layout.shared";
 
 const VARIANT_SIDEBAR = "sidebar";
 const VARIANT_COMPACT = "compact";
@@ -39,20 +38,37 @@ const KEY_END = "End";
 
 type SwitcherVariant = typeof VARIANT_SIDEBAR | typeof VARIANT_COMPACT;
 
+export interface ChannelSwitcherLabels {
+  switcherLabel: string;
+  stableTitle: string;
+  stableBadge: string;
+  stableSummary: string;
+  betaTitle: string;
+  betaBadge: string;
+  betaSummary: string;
+  fallbackToStableRoot: string;
+  fallbackToBetaRoot: string;
+}
+
 const EMPTY_MISSING_SLUGS: readonly string[] = [];
 
 const ChannelMissingSlugsContext = createContext<readonly string[]>(EMPTY_MISSING_SLUGS);
+const ChannelSwitcherLabelsContext = createContext<ChannelSwitcherLabels | null>(null);
 
 export function ChannelSwitcherProvider({
   missingTargetSlugs,
+  labels,
   children,
 }: {
   missingTargetSlugs: readonly string[];
+  labels: ChannelSwitcherLabels;
   children: ReactNode;
 }) {
   return (
     <ChannelMissingSlugsContext.Provider value={missingTargetSlugs}>
-      {children}
+      <ChannelSwitcherLabelsContext.Provider value={labels}>
+        {children}
+      </ChannelSwitcherLabelsContext.Provider>
     </ChannelMissingSlugsContext.Provider>
   );
 }
@@ -62,6 +78,7 @@ export interface ChannelSwitcherProps {
   language: Language;
   initialChannel: DocChannel;
   missingTargetSlugs?: readonly string[];
+  labels?: ChannelSwitcherLabels;
 }
 
 interface ChannelAppearance {
@@ -112,13 +129,20 @@ export function ChannelSwitcher({
   language,
   initialChannel,
   missingTargetSlugs,
+  labels: labelsProp,
   variant = VARIANT_SIDEBAR,
 }: ChannelSwitcherProps) {
   const pathname = usePathname() ?? "";
   const contextMissingSlugs = useContext(ChannelMissingSlugsContext);
+  const contextLabels = useContext(ChannelSwitcherLabelsContext);
   const resolvedMissingSlugs = missingTargetSlugs ?? contextMissingSlugs;
   const missingSlugSet = useMemo(() => new Set(resolvedMissingSlugs), [resolvedMissingSlugs]);
-  const labels = channelUiLabels[language];
+  const labels = labelsProp ?? contextLabels;
+  if (!labels) {
+    throw new Error(
+      "ChannelSwitcher must be rendered within a ChannelSwitcherProvider or receive a labels prop.",
+    );
+  }
   const triggerId = useId();
   const panelId = useId();
   const containerRef = useRef<HTMLDivElement>(null);

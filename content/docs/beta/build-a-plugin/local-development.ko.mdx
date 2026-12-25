@@ -80,8 +80,8 @@ my-python-plugin/
 └── helpers.py
 ```
 
-1. `plugin.json`에 `schemaVersion: 2`, `"language": "py"`, `"main.py"` 또는 `"main.py:MyPlugin"` 같은 상대 `entry`를 사용합니다. 모든 필드와 수명 주기 훅은 [Python SDK 및 플러그인](./python-sdk)을 참고하세요.
-2. ZIP에서 설치하려면 **Turboism → 플러그인 관리… → 플러그인 설치…**를 열고 `plugin.json`이 ZIP 루트 또는 하나의 최상위 폴더에 있는 `.zip`을 선택합니다. 로컬/미검증 소스 확인 대화상자를 승인합니다. `hotReload: true` 플러그인은 핫 리로드 코디네이터가 활성화된 경우 즉시 적용되고, 그렇지 않으면 Cubism을 재시작합니다.
+1. `plugin.json`에 `"language": "py"`, `"main.py"` 또는 `"main.py:MyPlugin"` 같은 상대 `entry`, 그리고 로컬 런타임과 플러그인 디렉터리 사전 검사가 모두 지원하는 `schemaVersion` `2`–`5`를 작성합니다(스키마 3–5에서는 `lifecycle.hotReload`와 구조화된 `authors`/`permissions` 객체가 필요합니다). v2와 v3–v5 필드 규약 및 수명 주기 훅은 [Python SDK 및 플러그인](./python-sdk)을 참고하세요.
+2. ZIP에서 설치하려면 **Turboism → 플러그인 관리… → 플러그인 설치…**를 열고 `plugin.json`이 ZIP 루트 또는 하나의 최상위 폴더에 있는 `.zip`을 선택합니다. 로컬/미검증 소스 확인 대화상자를 승인합니다. `lifecycle.hotReload: true`(스키마 3–5) 또는 레거시 `hotReload: true`(스키마 2)를 선언한 플러그인은 핫 리로드 코디네이터가 활성화된 경우 즉시 적용되고, 그렇지 않으면 Cubism을 재시작합니다.
 3. 수동 로컬 대체 방법에서는 Cubism을 중지하고 전체 플러그인 폴더를 `<turboism.home>/plugins/<plugin-dir>/`에 복사합니다. 해당 폴더 루트에 `plugin.json`을 유지하고 플러그인 ID가 `disabledPlugins`에 없는지 확인한 뒤 같은 Turboism home으로 Cubism을 시작합니다. 심볼릭 링크나 중첩 플러그인 폴더를 사용하지 마세요.
 4. **플러그인 관리…**와 **Turboism → 로그…**에서 런타임 종류(`Python`), 버전, 유효 상태, Runtime 로그를 확인합니다. Runtime은 처리되지 않은 콜백 예외를 기록합니다.
 5. Python 스크립트는 다른 경로를 사용합니다. `script.json`과 진입 파일을 `<turboism.home>/scripts/<script-dir>/`에 두세요. 스크립트에는 활성 상태가 없고 검색만으로 실행되지 않으며 호스트 플러그인이 `ScriptService.run`을 호출할 때만 실행됩니다.

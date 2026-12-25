@@ -55,24 +55,6 @@
 
                         </li>
                         <li>
-                                <a class="class" href="#ViewContextMenuRegistry.Unavailable">ViewContextMenuRegistry.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#ViewContextMenuRegistry.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ViewContextMenuRegistry.Unavailable.contribute_state_buttons">contribute_state_buttons</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ViewContextMenuRegistry.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ViewContextMenuRegistry.Unavailable.update_button_state">update_button_state</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#ViewContextMenuRegistry.contribute_state_buttons">contribute_state_buttons</a>
                         </li>
                         <li>
@@ -83,6 +65,24 @@
                         </li>
                         <li>
                                 <a class="function" href="#ViewContextMenuRegistry.update_button_state">update_button_state</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#ViewContextMenuRegistry.Unavailable">ViewContextMenuRegistry.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#ViewContextMenuRegistry.Unavailable.contribute_state_buttons">contribute_state_buttons</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ViewContextMenuRegistry.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ViewContextMenuRegistry.Unavailable.update_button_state">update_button_state</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ViewContextMenuRegistry.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -111,7 +111,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -125,7 +125,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../ui.html">ui</a><wbr>.viewcontext    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>View-canvas context menu registration contracts.</p>
 </div>
 
                 
@@ -142,7 +142,7 @@
     </div>
     <a class="headerlink" href="#ViewContextMenuRegistry"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Contributes a state button into the modeling view's canvas-top GL control strip (the bar hosting the "Lock Drawable Object" toggle and the display-visibility buttons). Contributed buttons mount into the strip's own button group and inherit its per-frame layout, mode visibility and scene-graph hit testing. Their relative order is fixed by the registration's explicit order and then by contribution id, so it does not depend on plugin load order.</p>
 </div>
 
 
@@ -150,13 +150,28 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">contribute_state_buttons</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span>, </span><span class="param"><span class="o">**</span><span class="n">kwds</span></span><span class="return-annotation">):</span></span>
+        <span class="name">contribute_state_buttons</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ViewContextMenuRegistry.contribute_state_buttons"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Adds a single icon toggle button to the strip whose icon cycles through the provided state images on click. The host invokes the click consumer on every click. The button is placed by contribution order, with ties broken by contribution id, rather than by registration time.</p>
+
+<p>Args:
+    contribution: descriptor of the state button</p>
+
+<p>Returns:
+    the contribute state buttons</p>
+
+<p>Registers a button at a deterministic relative strip position. Lower orders appear first; ties are resolved by contribution id. Implementations that do not support ordering fail closed for nonzero orders rather than silently changing button placement.</p>
+
+<p>Args:
+    contribution: descriptor of the state button
+    order: relative strip position (default <code>0</code>)</p>
+
+<p>Returns:
+    registration whose close removes the button</p>
 </div>
 
 
@@ -165,13 +180,18 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ViewContextMenuRegistry.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#ViewContextMenuRegistry.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="ViewContextMenuRegistry.unavailable" class="classattr">
@@ -179,26 +199,37 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#ViewContextMenuRegistry">ViewContextMenuRegistry</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ViewContextMenuRegistry.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#ViewContextMenuRegistry.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div id="ViewContextMenuRegistry.update_button_state" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">update_button_state</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">update_button_state</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">contribution_id</span>, </span><span class="param"><span class="n">axis</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ViewContextMenuRegistry.update_button_state"></a>
     
-    
+            <div class="docstring"><p>Updates the button's visual state to match the armed axis. <code>axis == 0</code> (off) shows the DISABLED visual (slash icon); <code>axis == 1</code> (vertical) shows NORMAL with the vertical icon; <code>axis == 2</code> (horizontal) shows SELECTED with the horizontal icon.</p>
+
+<p>Args:
+    contribution_id: plugin-scoped identity used at contribute time
+    axis: the armed axis (0=off, 1=vertical, 2=horizontal)</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -223,12 +254,20 @@
     </div>
     <a class="headerlink" href="#ViewContextMenuRegistry.StateButtonContribution"></a>
     
-    
+            <div class="docstring"><p>A state-cycling icon button owned by a plugin.</p>
+
+<p>Attributes:
+    contribution_id: the contribution ID
+    state_icons: the state icons
+    initial_state: the initial state
+    on_click: the on click</p>
+</div>
+
 
                             <div id="ViewContextMenuRegistry.StateButtonContribution.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ViewContextMenuRegistry.StateButtonContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">state_icons</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">initial_state</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">on_click</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ViewContextMenuRegistry.StateButtonContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">state_icons</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">initial_state</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">on_click</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -239,7 +278,7 @@
                             </div>
                             <div id="ViewContextMenuRegistry.StateButtonContribution.contribution_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">contribution_id</span><span class="annotation">: str</span>        =
+            <span class="name">contribution_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -251,7 +290,7 @@
                             </div>
                             <div id="ViewContextMenuRegistry.StateButtonContribution.state_icons" class="classattr">
                                 <div class="attr variable">
-            <span class="name">state_icons</span><span class="annotation">: dict[typing.Any, typing.Any]</span>        =
+            <span class="name">state_icons</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -263,7 +302,7 @@
                             </div>
                             <div id="ViewContextMenuRegistry.StateButtonContribution.initial_state" class="classattr">
                                 <div class="attr variable">
-            <span class="name">initial_state</span><span class="annotation">: int</span>        =
+            <span class="name">initial_state</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -275,7 +314,7 @@
                             </div>
                             <div id="ViewContextMenuRegistry.StateButtonContribution.on_click" class="classattr">
                                 <div class="attr variable">
-            <span class="name">on_click</span><span class="annotation">: Callable[[Any], NoneType]</span>        =
+            <span class="name">on_click</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -290,19 +329,77 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">ViewContextMenuRegistry.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">ViewContextMenuRegistry.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#ViewContextMenuRegistry">ViewContextMenuRegistry</a></span>):
 
         
     </div>
     <a class="headerlink" href="#ViewContextMenuRegistry.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#ViewContextMenuRegistry.Unavailable.unavailable">unavailable()</a></code>: unsupported calls throw a stable <code>UnsupportedOperationException</code>.</p>
 </div>
 
 
+                            <div id="ViewContextMenuRegistry.Unavailable.contribute_state_buttons" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">contribute_state_buttons</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">contribution</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ViewContextMenuRegistry.Unavailable.contribute_state_buttons"></a>
+    
+            <div class="docstring"><p>Adds a single icon toggle button to the strip whose icon cycles through the provided state images on click. The host invokes the click consumer on every click. The button is placed by contribution order, with ties broken by contribution id, rather than by registration time.</p>
+
+<p>Args:
+    contribution: descriptor of the state button</p>
+
+<p>Returns:
+    the contribute state buttons</p>
+</div>
+
+
+                            </div>
+                            <div id="ViewContextMenuRegistry.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ViewContextMenuRegistry.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#ViewContextMenuRegistry.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="ViewContextMenuRegistry.Unavailable.update_button_state" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">update_button_state</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">contribution_id</span>, </span><span class="param"><span class="n">axis</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ViewContextMenuRegistry.Unavailable.update_button_state"></a>
+    
+            <div class="docstring"><p>Updates the button's visual state to match the armed axis. <code>axis == 0</code> (off) shows the DISABLED visual (slash icon); <code>axis == 1</code> (vertical) shows NORMAL with the vertical icon; <code>axis == 2</code> (horizontal) shows SELECTED with the horizontal icon.</p>
+
+<p>Args:
+    contribution_id: plugin-scoped identity used at contribute time
+    axis: the armed axis (0=off, 1=vertical, 2=horizontal)</p>
+</div>
+
+
+                            </div>
                             <div id="ViewContextMenuRegistry.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#ViewContextMenuRegistry.Unavailable">ViewContextMenuRegistry.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">ViewContextMenuRegistry$Unavailable.INSTANCE</span>
 
         
@@ -312,44 +409,26 @@
     
 
                             </div>
-                            <div id="ViewContextMenuRegistry.Unavailable.contribute_state_buttons" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">contribute_state_buttons</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#StateButtonContribution">StateButtonContribution</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ViewContextMenuRegistry.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ViewContextMenuRegistry.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ViewContextMenuRegistry.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#ViewContextMenuRegistry.Unavailable.contribute_state_buttons"></a>
-    
-    
+            </div>
+            <div><dt><a href="#ViewContextMenuRegistry">ViewContextMenuRegistry</a></dt>
+                                <dd id="ViewContextMenuRegistry.Unavailable.StateButtonContribution" class="class"><a href="#ViewContextMenuRegistry.StateButtonContribution">StateButtonContribution</a></dd>
+                <dd id="ViewContextMenuRegistry.Unavailable.unavailable" class="function"><a href="#ViewContextMenuRegistry.unavailable">unavailable</a></dd>
+                <dd id="ViewContextMenuRegistry.Unavailable.Unavailable" class="class"><a href="#ViewContextMenuRegistry.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="ViewContextMenuRegistry.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="ViewContextMenuRegistry.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#ViewContextMenuRegistry.Unavailable.is_available"></a>
-    
-    
-
-                            </div>
-                            <div id="ViewContextMenuRegistry.Unavailable.update_button_state" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">update_button_state</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#ViewContextMenuRegistry.Unavailable.update_button_state"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="StateButtonContribution">
@@ -363,12 +442,20 @@
     </div>
     <a class="headerlink" href="#StateButtonContribution"></a>
     
-    
+            <div class="docstring"><p>A state-cycling icon button owned by a plugin.</p>
+
+<p>Attributes:
+    contribution_id: the contribution ID
+    state_icons: the state icons
+    initial_state: the initial state
+    on_click: the on click</p>
+</div>
+
 
                             <div id="StateButtonContribution.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">StateButtonContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">state_icons</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">initial_state</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">on_click</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">StateButtonContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">state_icons</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">initial_state</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">on_click</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -379,7 +466,7 @@
                             </div>
                             <div id="StateButtonContribution.contribution_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">contribution_id</span><span class="annotation">: str</span>        =
+            <span class="name">contribution_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -391,7 +478,7 @@
                             </div>
                             <div id="StateButtonContribution.state_icons" class="classattr">
                                 <div class="attr variable">
-            <span class="name">state_icons</span><span class="annotation">: dict[typing.Any, typing.Any]</span>        =
+            <span class="name">state_icons</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -403,7 +490,7 @@
                             </div>
                             <div id="StateButtonContribution.initial_state" class="classattr">
                                 <div class="attr variable">
-            <span class="name">initial_state</span><span class="annotation">: int</span>        =
+            <span class="name">initial_state</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -415,7 +502,7 @@
                             </div>
                             <div id="StateButtonContribution.on_click" class="classattr">
                                 <div class="attr variable">
-            <span class="name">on_click</span><span class="annotation">: Callable[[Any], NoneType]</span>        =
+            <span class="name">on_click</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         

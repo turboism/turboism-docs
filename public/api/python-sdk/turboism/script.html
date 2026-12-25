@@ -196,27 +196,6 @@
                     <a class="class" href="#ScriptService">ScriptService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#ScriptService.Unavailable">ScriptService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#ScriptService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ScriptService.Unavailable.find">find</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ScriptService.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ScriptService.Unavailable.list">list</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ScriptService.Unavailable.run">run</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#ScriptService.find">find</a>
                         </li>
                         <li>
@@ -231,13 +210,34 @@
                         <li>
                                 <a class="function" href="#ScriptService.unavailable">unavailable</a>
                         </li>
+                        <li>
+                                <a class="class" href="#ScriptService.Unavailable">ScriptService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#ScriptService.Unavailable.find">find</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ScriptService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ScriptService.Unavailable.list">list</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ScriptService.Unavailable.run">run</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ScriptService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
+                        </li>
                 </ul>
 
             </li>
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -251,7 +251,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.script    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Embedded script execution descriptors, handles, requests, and failure reporting contracts.</p>
 </div>
 
                 
@@ -269,12 +269,22 @@
     </div>
     <a class="headerlink" href="#ScriptDescriptor"></a>
     
-    
+            <div class="docstring"><p>Immutable public metadata for one installed script.</p>
+
+<p>Attributes:
+    id: the ID
+    name: the name
+    version: the version
+    language: the language
+    entry: the entry
+    permissions: the permissions</p>
+</div>
+
 
                             <div id="ScriptDescriptor.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ScriptDescriptor</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n"><a href="#ScriptId">ScriptId</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">version</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">language</span><span class="p">:</span> <span class="n"><a href="#ScriptLanguage">ScriptLanguage</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">entry</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">permissions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ScriptDescriptor</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">name</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">version</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">language</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">entry</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">permissions</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -285,7 +295,7 @@
                             </div>
                             <div id="ScriptDescriptor.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: <a href="#ScriptId">ScriptId</a></span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -297,7 +307,7 @@
                             </div>
                             <div id="ScriptDescriptor.name" class="classattr">
                                 <div class="attr variable">
-            <span class="name">name</span><span class="annotation">: str</span>        =
+            <span class="name">name</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -309,7 +319,7 @@
                             </div>
                             <div id="ScriptDescriptor.version" class="classattr">
                                 <div class="attr variable">
-            <span class="name">version</span><span class="annotation">: str</span>        =
+            <span class="name">version</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -321,7 +331,7 @@
                             </div>
                             <div id="ScriptDescriptor.language" class="classattr">
                                 <div class="attr variable">
-            <span class="name">language</span><span class="annotation">: <a href="#ScriptLanguage">ScriptLanguage</a></span>        =
+            <span class="name">language</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -333,7 +343,7 @@
                             </div>
                             <div id="ScriptDescriptor.entry" class="classattr">
                                 <div class="attr variable">
-            <span class="name">entry</span><span class="annotation">: str</span>        =
+            <span class="name">entry</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -345,7 +355,7 @@
                             </div>
                             <div id="ScriptDescriptor.permissions" class="classattr">
                                 <div class="attr variable">
-            <span class="name">permissions</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">permissions</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -367,12 +377,17 @@
     </div>
     <a class="headerlink" href="#ScriptExecutionId"></a>
     
-    
+            <div class="docstring"><p>Runtime identity of one script execution.</p>
+
+<p>Attributes:
+    value: the value</p>
+</div>
+
 
                             <div id="ScriptExecutionId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ScriptExecutionId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ScriptExecutionId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -383,7 +398,7 @@
                             </div>
                             <div id="ScriptExecutionId.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: str</span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -405,12 +420,18 @@
     </div>
     <a class="headerlink" href="#ScriptFailure"></a>
     
-    
+            <div class="docstring"><p>Sanitized failure returned from a script execution.</p>
+
+<p>Attributes:
+    code: the code
+    message: the detail message</p>
+</div>
+
 
                             <div id="ScriptFailure.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ScriptFailure</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>, </span><span class="param"><span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ScriptFailure</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">code</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">message</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -421,7 +442,7 @@
                             </div>
                             <div id="ScriptFailure.code" class="classattr">
                                 <div class="attr variable">
-            <span class="name">code</span><span class="annotation">: str</span>        =
+            <span class="name">code</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -433,7 +454,7 @@
                             </div>
                             <div id="ScriptFailure.message" class="classattr">
                                 <div class="attr variable">
-            <span class="name">message</span><span class="annotation">: str</span>        =
+            <span class="name">message</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -455,12 +476,17 @@
     </div>
     <a class="headerlink" href="#ScriptId"></a>
     
-    
+            <div class="docstring"><p>Stable identifier of one installed Turboism script.</p>
+
+<p>Attributes:
+    value: the value</p>
+</div>
+
 
                             <div id="ScriptId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ScriptId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ScriptId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -471,7 +497,7 @@
                             </div>
                             <div id="ScriptId.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: str</span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -492,20 +518,22 @@
     </div>
     <a class="headerlink" href="#ScriptLanguage"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Script languages currently supported by Turboism.</p>
 </div>
 
 
                             <div id="ScriptLanguage.PYTHON" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PYTHON</span><span class="annotation">: <a href="#ScriptLanguage">ScriptLanguage</a></span>        =
+            <span class="name">PYTHON</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ScriptLanguage.PYTHON">ScriptLanguage.PYTHON</a></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptLanguage.PYTHON"></a>
     
-    
+            <div class="docstring"><p>Python option.</p>
+</div>
+
 
                             </div>
                             <div id="ScriptLanguage.from_id" class="classattr">
@@ -513,27 +541,52 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">from_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#ScriptLanguage">ScriptLanguage</a></span>:</span></span>
+        <span class="name">from_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptLanguage.from_id"></a>
     
-    
+            <div class="docstring"><p>Resolves a language from its case-insensitive wire identifier.</p>
+
+<p>Args:
+    id: wire identifier</p>
+
+<p>Returns:
+    the matching language</p>
+
+<p>Raises:
+    IllegalArgumentException: when the identifier is unsupported</p>
+</div>
+
 
                             </div>
                             <div id="ScriptLanguage.id" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptLanguage.id"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the stable wire identifier for this language</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ScriptLanguage.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ScriptLanguage.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ScriptLanguage.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ScriptRunHandle">
@@ -546,7 +599,7 @@
     </div>
     <a class="headerlink" href="#ScriptRunHandle"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Handle for a running or queued script execution.</p>
 </div>
 
 
@@ -554,20 +607,25 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">cancel</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">cancel</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptRunHandle.cancel"></a>
     
-    
+            <div class="docstring"><p>Requests cancellation. Returns false when execution was already terminal.</p>
+
+<p>Returns:
+    <code>true</code> if cancel, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                             <div id="ScriptRunHandle.close" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
@@ -582,26 +640,36 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">completion</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span>:</span></span>
+        <span class="name">completion</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptRunHandle.completion"></a>
     
-    
+            <div class="docstring"><p>Returns the stage that completes with the run's final result.</p>
+
+<p>Returns:
+    the completion</p>
+</div>
+
 
                             </div>
                             <div id="ScriptRunHandle.id" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#ScriptExecutionId">ScriptExecutionId</a></span>:</span></span>
+        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptRunHandle.id"></a>
     
-    
+            <div class="docstring"><p>Returns the run's stable execution identifier.</p>
+
+<p>Returns:
+    the ID</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -625,12 +693,18 @@
     </div>
     <a class="headerlink" href="#ScriptRunRequest"></a>
     
-    
+            <div class="docstring"><p>Request to execute one installed script.</p>
+
+<p>Attributes:
+    script_id: the script ID
+    arguments: the arguments</p>
+</div>
+
 
                             <div id="ScriptRunRequest.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ScriptRunRequest</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">script_id</span><span class="p">:</span> <span class="n"><a href="#ScriptId">ScriptId</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">arguments</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ScriptRunRequest</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">script_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">arguments</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -641,7 +715,7 @@
                             </div>
                             <div id="ScriptRunRequest.script_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">script_id</span><span class="annotation">: <a href="#ScriptId">ScriptId</a></span>        =
+            <span class="name">script_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -653,7 +727,7 @@
                             </div>
                             <div id="ScriptRunRequest.arguments" class="classattr">
                                 <div class="attr variable">
-            <span class="name">arguments</span><span class="annotation">: dict[typing.Any, typing.Any]</span>        =
+            <span class="name">arguments</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -675,12 +749,20 @@
     </div>
     <a class="headerlink" href="#ScriptRunResult"></a>
     
-    
+            <div class="docstring"><p>Terminal result of one script execution.</p>
+
+<p>Attributes:
+    execution_id: the execution ID
+    status: the status
+    output: the output
+    failure: the failure</p>
+</div>
+
 
                             <div id="ScriptRunResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ScriptRunResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">execution_id</span><span class="p">:</span> <span class="n"><a href="#ScriptExecutionId">ScriptExecutionId</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n"><a href="#ScriptRunStatus">ScriptRunStatus</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">output</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">failure</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ScriptRunResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">execution_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">output</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">failure</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -691,7 +773,7 @@
                             </div>
                             <div id="ScriptRunResult.execution_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">execution_id</span><span class="annotation">: <a href="#ScriptExecutionId">ScriptExecutionId</a></span>        =
+            <span class="name">execution_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -703,7 +785,7 @@
                             </div>
                             <div id="ScriptRunResult.status" class="classattr">
                                 <div class="attr variable">
-            <span class="name">status</span><span class="annotation">: <a href="#ScriptRunStatus">ScriptRunStatus</a></span>        =
+            <span class="name">status</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -715,7 +797,7 @@
                             </div>
                             <div id="ScriptRunResult.output" class="classattr">
                                 <div class="attr variable">
-            <span class="name">output</span><span class="annotation">: str</span>        =
+            <span class="name">output</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -727,7 +809,7 @@
                             </div>
                             <div id="ScriptRunResult.failure" class="classattr">
                                 <div class="attr variable">
-            <span class="name">failure</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">failure</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -742,13 +824,25 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">failure_factory</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#ScriptExecutionId">ScriptExecutionId</a></span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="n"><a href="#ScriptRunStatus">ScriptRunStatus</a></span>,</span><span class="param">	<span class="n">arg_2</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_3</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_4</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#ScriptRunResult">ScriptRunResult</a></span>:</span></span>
+        <span class="name">failure_factory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span>, </span><span class="param"><span class="n">status</span>, </span><span class="param"><span class="n">code</span>, </span><span class="param"><span class="n">message</span>, </span><span class="param"><span class="n">output</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptRunResult.failure_factory"></a>
     
-    
+            <div class="docstring"><p>Creates a non-success terminal result with structured failure details.</p>
+
+<p>Args:
+    id: execution identity
+    status: non-success status
+    code: bounded failure code
+    message: bounded failure message
+    output: bounded script output produced before termination</p>
+
+<p>Returns:
+    a failed, rejected, cancelled, or timed-out result</p>
+</div>
+
 
                             </div>
                             <div id="ScriptRunResult.success" class="classattr">
@@ -756,13 +850,22 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">success</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#ScriptExecutionId">ScriptExecutionId</a></span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#ScriptRunResult">ScriptRunResult</a></span>:</span></span>
+        <span class="name">success</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span>, </span><span class="param"><span class="n">output</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptRunResult.success"></a>
     
-    
+            <div class="docstring"><p>Creates a successful terminal result.</p>
+
+<p>Args:
+    id: execution identity
+    output: bounded script output</p>
+
+<p>Returns:
+    a successful result</p>
+</div>
+
 
                             </div>
                 </section>
@@ -776,69 +879,90 @@
     </div>
     <a class="headerlink" href="#ScriptRunStatus"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Terminal state of a submitted script execution.</p>
 </div>
 
 
                             <div id="ScriptRunStatus.SUCCEEDED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SUCCEEDED</span><span class="annotation">: <a href="#ScriptRunStatus">ScriptRunStatus</a></span>        =
+            <span class="name">SUCCEEDED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ScriptRunStatus.SUCCEEDED">ScriptRunStatus.SUCCEEDED</a></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptRunStatus.SUCCEEDED"></a>
     
-    
+            <div class="docstring"><p>Succeeded option.</p>
+</div>
+
 
                             </div>
                             <div id="ScriptRunStatus.FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FAILED</span><span class="annotation">: <a href="#ScriptRunStatus">ScriptRunStatus</a></span>        =
+            <span class="name">FAILED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ScriptRunStatus.FAILED">ScriptRunStatus.FAILED</a></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptRunStatus.FAILED"></a>
     
-    
+            <div class="docstring"><p>Failed option.</p>
+</div>
+
 
                             </div>
                             <div id="ScriptRunStatus.CANCELLED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CANCELLED</span><span class="annotation">: <a href="#ScriptRunStatus">ScriptRunStatus</a></span>        =
+            <span class="name">CANCELLED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ScriptRunStatus.CANCELLED">ScriptRunStatus.CANCELLED</a></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptRunStatus.CANCELLED"></a>
     
-    
+            <div class="docstring"><p>Cancelled option.</p>
+</div>
+
 
                             </div>
                             <div id="ScriptRunStatus.REJECTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">REJECTED</span><span class="annotation">: <a href="#ScriptRunStatus">ScriptRunStatus</a></span>        =
+            <span class="name">REJECTED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ScriptRunStatus.REJECTED">ScriptRunStatus.REJECTED</a></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptRunStatus.REJECTED"></a>
     
-    
+            <div class="docstring"><p>Rejected option.</p>
+</div>
+
 
                             </div>
                             <div id="ScriptRunStatus.TIMED_OUT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">TIMED_OUT</span><span class="annotation">: <a href="#ScriptRunStatus">ScriptRunStatus</a></span>        =
+            <span class="name">TIMED_OUT</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ScriptRunStatus.TIMED_OUT">ScriptRunStatus.TIMED_OUT</a></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptRunStatus.TIMED_OUT"></a>
     
-    
+            <div class="docstring"><p>Timed out option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ScriptRunStatus.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ScriptRunStatus.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ScriptRunStatus.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ScriptService">
@@ -851,7 +975,9 @@
     </div>
     <a class="headerlink" href="#ScriptService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Runtime-managed, out-of-process Python script discovery and execution.</p>
+
+<p>Scripts run inside a managed companion CPython worker process and interact with the host through a permission-checked, EDT-marshaled binary IPC gateway and the generated Pythonic <code><a href="../turboism.html">turboism</a></code> SDK. Prefer immutable snapshots, shared-memory numerical buffers, and atomic authoring transactions; use a Java plugin when code requires install-time bytecode hooks, raw JDK Swing/AWT/OpenGL components, or sub-microsecond per-frame in-JVM execution.</p>
 </div>
 
 
@@ -859,52 +985,78 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">find</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#ScriptId">ScriptId</a></span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">find</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptService.find"></a>
     
-    
+            <div class="docstring"><p>Returns the descriptor for <code>id</code>, or empty when no such script exists.</p>
+
+<p>Args:
+    id: the ID</p>
+
+<p>Returns:
+    an optional find</p>
+</div>
+
 
                             </div>
                             <div id="ScriptService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#ScriptService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="ScriptService.list" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">list</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="s1">'list[Any]'</span>:</span></span>
+        <span class="name">list</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptService.list"></a>
     
-    
+            <div class="docstring"><p>Returns every discovered script.</p>
+
+<p>Returns:
+    the list</p>
+</div>
+
 
                             </div>
                             <div id="ScriptService.run" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">run</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#ScriptRunRequest">ScriptRunRequest</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#ScriptRunHandle">ScriptRunHandle</a></span>:</span></span>
+        <span class="name">run</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">request</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptService.run"></a>
     
-    
+            <div class="docstring"><p>Starts <code>request</code> as an out-of-process execution and returns its handle.</p>
+
+<p>Args:
+    request: the script and arguments to run</p>
+
+<p>Returns:
+    the run</p>
+</div>
+
 
                             </div>
                             <div id="ScriptService.unavailable" class="classattr">
@@ -912,13 +1064,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#ScriptService">ScriptService</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ScriptService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns a fail-closed service: no scripts are listed and runs are rejected.</p>
+
+<p>Returns:
+    the unavailable</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -936,19 +1093,97 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">ScriptService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">ScriptService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#ScriptService">ScriptService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#ScriptService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Fail-closed implementation returned by <code><a href="#ScriptService.Unavailable.unavailable">unavailable()</a></code>.</p>
 </div>
 
 
+                            <div id="ScriptService.Unavailable.find" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">find</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ScriptService.Unavailable.find"></a>
+    
+            <div class="docstring"><p>Returns the descriptor for <code>id</code>, or empty when no such script exists.</p>
+
+<p>Args:
+    id: the ID</p>
+
+<p>Returns:
+    an optional find</p>
+</div>
+
+
+                            </div>
+                            <div id="ScriptService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ScriptService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#ScriptService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="ScriptService.Unavailable.list" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">list</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ScriptService.Unavailable.list"></a>
+    
+            <div class="docstring"><p>Returns every discovered script.</p>
+
+<p>Returns:
+    the list</p>
+</div>
+
+
+                            </div>
+                            <div id="ScriptService.Unavailable.run" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">run</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">request</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ScriptService.Unavailable.run"></a>
+    
+            <div class="docstring"><p>Starts <code>request</code> as an out-of-process execution and returns its handle.</p>
+
+<p>Args:
+    request: the script and arguments to run</p>
+
+<p>Returns:
+    the run</p>
+</div>
+
+
+                            </div>
                             <div id="ScriptService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#ScriptService.Unavailable">ScriptService.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">ScriptService$Unavailable.INSTANCE</span>
 
         
@@ -958,57 +1193,25 @@
     
 
                             </div>
-                            <div id="ScriptService.Unavailable.find" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">find</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#ScriptId">ScriptId</a></span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ScriptService.Unavailable.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ScriptService.Unavailable.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ScriptService.Unavailable.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#ScriptService.Unavailable.find"></a>
-    
-    
+            </div>
+            <div><dt><a href="#ScriptService">ScriptService</a></dt>
+                                <dd id="ScriptService.Unavailable.unavailable" class="function"><a href="#ScriptService.unavailable">unavailable</a></dd>
+                <dd id="ScriptService.Unavailable.Unavailable" class="class"><a href="#ScriptService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="ScriptService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="ScriptService.Unavailable.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#ScriptService.Unavailable.is_available"></a>
-    
-    
-
-                            </div>
-                            <div id="ScriptService.Unavailable.list" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">list</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="s1">'list[Any]'</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#ScriptService.Unavailable.list"></a>
-    
-    
-
-                            </div>
-                            <div id="ScriptService.Unavailable.run" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">run</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#ScriptRunRequest">ScriptRunRequest</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#ScriptRunHandle">ScriptRunHandle</a></span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#ScriptService.Unavailable.run"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
     </main>

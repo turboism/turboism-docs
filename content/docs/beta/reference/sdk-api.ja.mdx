@@ -113,6 +113,30 @@ context.eventBus().publish(new MyEvent("changed"));
 
 Event は immutable な plugin- または SDK-owned value にしてください。raw host object、Swing widget、native handle、host ClassLoader を event に入れないでください。
 
+JVM バイトコードを共有せずに Java と Python プラグイン間で通信するには、schema 4–5 プラグインが `eventExports` と `eventImports` に論理 `(provider_id, event_id)` トピックを宣言し、`PluginCustomEvent` エンベロープを交換します。ペイロードはランタイム上限（最大深度 `16`、最大 `256` エントリ、最大 `256 KiB`）内の純粋データである必要があります：
+
+```python
+from turboism import register_event_subscribers, subscribe_event
+from turboism.event import PluginCustomEvent
+
+
+class AngleEventConsumer:
+    def init(self, ctx):
+        self.ctx = ctx
+
+    @subscribe_event(
+        PluginCustomEvent,
+        provider_id="dev.example.angle-tools",
+        event_id="dev.example.angle-updated",
+    )
+    def on_angle_updated(self, event):
+        self.ctx.logger().info(f"angle={event.payload().get('angle')}")
+
+    def enable(self):
+        for reg in register_event_subscribers(self.ctx, self):
+            self.ctx.disposable_scope().register(reg)
+```
+
 ## スナップショットとクエリ API
 
 `CubismFacade` は引き続き immutable runtime snapshot を提供します。
@@ -231,6 +255,8 @@ context.storage().readUtf8(path, 256 * 1024);
 
 path は normalized relative path でなければなりません。user-selected external file には `UserFileAccessService` と scoped `UserFileHandle` object を使います。user file は unrestricted filesystem capability ではありません。
 
+プロセス外 Python プラグイン（`PythonHostManager` + `PythonWorkerSandbox`）では、実体化された 4 つの `PluginPaths` ルート（`configDir`、`dataDir`、`cacheDir`、`stateDir`）のみが書き込み可能です。プラグインインストールディレクトリ、`vendorDir`、内蔵 SDK は `turboism.file.write` を宣言しても読み取り専用で保護されます。ホストの `java.io.InputStream` ハンドルは Python 側で `SdkInputStream`（`with stream:`、`read(size)`、`read_all_bytes()`、`close()`）として公開されます。
+
 ## タスクと非同期読み取り
 
 管理されていない thread、executor、timer を所有する代わりに `PluginTaskScheduler` を使います。
@@ -249,6 +275,8 @@ TaskSubmission submission = context.tasks().submit(
 Task は typed な submission、cancellation、completion、timeout、rejection、backpressure、circuit-open outcome を公開します。
 
 `AsyncHostReadService` は意図的に小さな intent set を持ちます。現在の SDK に存在する intent だけを使い、将来の parameter、mesh、PSD intent を仮定しないでください。
+
+Python プラグインのコールバックは専用 CPython ワーカー内で Swing EDT 外で実行され、IPC が必要に応じてホスト SDK 呼び出しを EDT へマーシャリングします。ダイアログを伴わないベイク処理では、`CubismModel.bakePhysicsAsync`（`bake_physics_async`）および `CubismModel.bakeMotionSyncAsync`（`bake_motion_sync_async`）を優先してください。Python 側では `SdkFuture` を返し、EDT 外でシミュレーションを実行したあと単一のネイティブ Undo ステップでコミットします。EDT 上で同期版の `bakePhysics`/`bakeMotionSync` を呼び出すと `IllegalStateException` がスローされます。
 
 ## ユーザーインターフェース API
 
@@ -294,10 +322,15 @@ Stable `0.70.16`（70 公開パッケージ、1,183 検索可能な公開型）�
 - **ツールキット非依存の UI ホスト機能（`UiHostCapabilityService`）**：`openProgressDialog(ProgressDialogRequest)` と `openCardWindow(CardWindowRequest)`（いずれも `turboism.ui.dialog.contribute` 権限が必要）、およびホストのセマンティックテーマトークンを返す `themeTokens()` / `themeTokens(UiHostColorMode)`。
 - **`ActiveReadProjections`**：`dev.turboism.sdk.cubism.ActiveReadProjections` は `CubismFacade` と `CubismReadCapabilityService` の共有プロジェクションヘルパーとして、レビュー済み SDK サーフェスに含まれています。
 
-## 0.70.18-beta.1 の SDK 追加内容
+## 0.70.19-beta.1 の SDK 追加内容
 
-Beta `0.70.18-beta.1`（`0.70.17` および `0.70.18` の SDK 追加項目を含む）では、Java SDK に以下が追加されました。
+Beta `0.70.19-beta.1`（Stable `0.70.16` 以降の Beta 追加項目を引き継ぎつつ、2 つの新規公開パッケージおよび Wave 1–3 のオーサリング、コマンド、UI サーフェス、クロスプラグインイベント機能を追加）では、SDK に以下が追加されました。
 
+- **ネイティブ表情・ポーズ**（`dev.turboism.sdk.cubism.expressionpose`）：ネイティブ表情およびポーズ編集ワークフロー向けの `NativeExpressionPoseService`。
+- **ホストパネル・テーブルサーフェス**（`dev.turboism.sdk.ui.surface`、`dev.turboism.sdk.ui.table`）：`HostPanelSurfaceService`、`HostPanelSurface`、`HostPanelSection`、`HostPanelItem`、`HostPanelSurfaceEvent`、`PhysicsSimulatorParameterState`、`SectionTone`、`SlotPosition`、`HostTableSurfaceService`、`HostTableSurface`、`PluginService.HOST_PANEL_SURFACES`、および `PluginService.HOST_TABLE_SURFACES`。
+- **型付きエディターコマンドと書き出し/再インポート設定**（`dev.turboism.sdk.cubism.command`）：`EditorAutoBlend4CornerRequest`、`EditorAutoCreateDeformersRequest`、`EditorBlendShapeRequest`、`EditorGenerateMeshInModelingModeRequest`、`EditorTextureAtlasRequest`、`EditorMotionExportOptions`、`EditorVideoExportOptions`、`EditorPsdReimportOptions` などの型付きリクエスト・オプションレコード。
+- **ArtPath・パーツ・エイリアス・フォームアニメーション・物理**（`dev.turboism.sdk.cubism.model`、`dev.turboism.sdk.cubism.id`、`dev.turboism.sdk.cubism.edit`、`dev.turboism.sdk.cubism.physics`）：`ArtPath`、`ArtPaths`、`ArtPathId`、`EditArtPathData`、`ArtPathBrushSpec`、`ArtPathBrushPreset`、`PartAuthoringSnapshot`、`PartKeyform`、`Alias`、`Aliases`、`AliasId`、`AliasAuthoringSnapshot`、`AnimationFormAnimation`、`AnimationFormObjectTrack`、`AnimationFormKeyframe`、`ParameterControllers`、`AutoFace`、`Rotate3D`、`DeformerContainmentValidator`、`MotionSyncSettings`、`PhysicsSimulatorService` のシーングループブレンド（`SceneGroupBlendMode`、`SceneGroupItemEntry`）、および `CubismModel.bakePhysicsAsync` / `bakeMotionSyncAsync`。
+- **クロスプラグインイベントと診断**（`dev.turboism.sdk.event`、`dev.turboism.sdk.cubism.history`、`dev.turboism.sdk.cubism.preview`、`dev.turboism.sdk.cubism.worktime`）：`PluginCustomEvent`、`HistoryVocabulary`、`HistoryVocabularyParser`、`PreviewFocusEvent`、`ProjectWorkTimeChangedEvent`、`EditorClipboardLifecycleEvent`。
 - **設定コントロール**（`dev.turboism.sdk.ui.settings`）：マスクされたシークレット入力用の `SettingsControl.Password` と、プラグイン設定ページ内の対話的なアクションボタン用 `SettingsControl.Action`。
 - **モデリングガイド**（`dev.turboism.sdk.cubism.guide`）：ネイティブモデリングガイドの参照・管理を行う `ModelingGuideService`、`ModelingGuide`、`GuideId`、`GuideOrientation`、`PluginService.MODELING_GUIDES`。
 - **ランタイムアニメーション書き出しとタイムライン編集**（`dev.turboism.sdk.cubism.export`、`dev.turboism.sdk.cubism.model`）：`RuntimeAnimationExporter`、`RuntimeAnimationExportSettings`（`ExpressionParameter`、`PosePart`、`UserDataEntry`）、`RuntimeAnimationAsset`、`RuntimeAnimationAssetKind`、および `AnimationAttribute` のベジェハンドル設定メソッド（`setBezierHandles`、`setInHandle`、`setOutHandle`）。
@@ -307,7 +340,7 @@ Beta `0.70.18-beta.1`（`0.70.17` および `0.70.18` の SDK 追加項目を含
 
 - **21 バージョンの網羅**: レビュー済みの Cubism Editor バージョンマトリクスは **5.0.00 から 5.3.05 まで** の全 21 バージョンをカバーしています。
 - **バージョン制約**: `@CubismEditor` は厳密な `value` 一覧、または両端を含む `from`/`to` 範囲と `exclude` をサポートします。空の宣言は下限を追加しません。権限、プロバイダー、機能、世代の検査は引き続き必要です。各バージョンの行を確認してください。全操作の可用性を保証するものではありません。
-- **0.70.18-beta.1 の主要機能群**:
+- **0.70.19-beta.1 の主要機能群**:
   - **統合モデルオブジェクトグラフ**（`CubismModel`、`Drawables`、`Deformers`、`Parts`、`Parameters`）
   - **メッシュモデリング・自動メッシュ・計算幾何**（`MeshEditService`、`MeshEditParticipation`、`MeshMirrorAxisService`、`AutoMeshAlgorithmRegistry`、`ConstrainedDelaunay`、`MeshRefiner`）
   - **デフォームパス・スキニング・ガイド・一時変形**（`DeformPathService`、`SkinningService`、`ModelingGuideService`、`TemporaryDeformToolRegistry`、`TemporaryDeformSession`）

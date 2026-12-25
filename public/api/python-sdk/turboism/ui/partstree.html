@@ -178,33 +178,6 @@
                     <a class="class" href="#PartsTreeCustomObjectRegistry">PartsTreeCustomObjectRegistry</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#PartsTreeCustomObjectRegistry.Unavailable">PartsTreeCustomObjectRegistry.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#PartsTreeCustomObjectRegistry.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PartsTreeCustomObjectRegistry.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PartsTreeCustomObjectRegistry.Unavailable.list_objects">list_objects</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PartsTreeCustomObjectRegistry.Unavailable.register_type">register_type</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PartsTreeCustomObjectRegistry.Unavailable.remove_all_for_model">remove_all_for_model</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PartsTreeCustomObjectRegistry.Unavailable.remove_object">remove_object</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PartsTreeCustomObjectRegistry.Unavailable.upsert_object">upsert_object</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#PartsTreeCustomObjectRegistry.is_available">is_available</a>
                         </li>
                         <li>
@@ -224,6 +197,33 @@
                         </li>
                         <li>
                                 <a class="function" href="#PartsTreeCustomObjectRegistry.upsert_object">upsert_object</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#PartsTreeCustomObjectRegistry.Unavailable">PartsTreeCustomObjectRegistry.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#PartsTreeCustomObjectRegistry.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PartsTreeCustomObjectRegistry.Unavailable.list_objects">list_objects</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PartsTreeCustomObjectRegistry.Unavailable.register_type">register_type</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PartsTreeCustomObjectRegistry.Unavailable.remove_all_for_model">remove_all_for_model</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PartsTreeCustomObjectRegistry.Unavailable.remove_object">remove_object</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PartsTreeCustomObjectRegistry.Unavailable.upsert_object">upsert_object</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PartsTreeCustomObjectRegistry.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -273,7 +273,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -287,7 +287,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../ui.html">ui</a><wbr>.partstree    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Reusable registration surface for synthetic custom objects displayed inside the Cubism Parts tree.</p>
 </div>
 
                 
@@ -305,12 +305,30 @@
     </div>
     <a class="headerlink" href="#PartsTreeCustomObject"></a>
     
-    
+            <div class="docstring"><p>Immutable snapshot of one plugin-owned custom object displayed inside the Cubism Parts tree.</p>
+
+<p>Synthetic nodes live strictly in the UI tree layer and never alter <code>.cmo3</code> model graphs.</p>
+
+<p>Attributes:
+    model_guid: owning Cubism model GUID string
+    object_id: stable plugin-scoped object identifier within the model
+    type_id: registered <code>PartsTreeCustomObjectType.typeId()</code>
+    display_name: primary text rendered on the Parts tree row
+    parent_part_id: optional Part under which the node appears; empty places it under root
+    status: visual status category for row tinting and badge emphasis
+    status_badge: optional short badge suffix appended to the display name
+    tooltip: optional hover tooltip text
+    visible: toggle state shown in the Parts tree eye column
+    locked: toggle state shown in the Parts tree lock column
+    icon_override: optional row-specific icon overriding the type default icon
+    linked_target_guids: optional native Cubism object GUIDs associated with this custom object</p>
+</div>
+
 
                             <div id="PartsTreeCustomObject.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PartsTreeCustomObject</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">model_guid</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">object_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">type_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">display_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">parent_part_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObjectStatus">PartsTreeCustomObjectStatus</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">status_badge</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">tooltip</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">visible</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">locked</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">icon_override</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">linked_target_guids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">PartsTreeCustomObject</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">model_guid</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">object_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">type_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">display_name</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">parent_part_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">status_badge</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">tooltip</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">visible</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">locked</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">icon_override</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">linked_target_guids</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -321,7 +339,7 @@
                             </div>
                             <div id="PartsTreeCustomObject.model_guid" class="classattr">
                                 <div class="attr variable">
-            <span class="name">model_guid</span><span class="annotation">: str</span>        =
+            <span class="name">model_guid</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -333,7 +351,7 @@
                             </div>
                             <div id="PartsTreeCustomObject.object_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">object_id</span><span class="annotation">: str</span>        =
+            <span class="name">object_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -345,7 +363,7 @@
                             </div>
                             <div id="PartsTreeCustomObject.type_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">type_id</span><span class="annotation">: str</span>        =
+            <span class="name">type_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -357,7 +375,7 @@
                             </div>
                             <div id="PartsTreeCustomObject.display_name" class="classattr">
                                 <div class="attr variable">
-            <span class="name">display_name</span><span class="annotation">: str</span>        =
+            <span class="name">display_name</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -369,7 +387,7 @@
                             </div>
                             <div id="PartsTreeCustomObject.parent_part_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">parent_part_id</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">parent_part_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -381,7 +399,7 @@
                             </div>
                             <div id="PartsTreeCustomObject.status" class="classattr">
                                 <div class="attr variable">
-            <span class="name">status</span><span class="annotation">: <a href="#PartsTreeCustomObjectStatus">PartsTreeCustomObjectStatus</a></span>        =
+            <span class="name">status</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -393,7 +411,7 @@
                             </div>
                             <div id="PartsTreeCustomObject.status_badge" class="classattr">
                                 <div class="attr variable">
-            <span class="name">status_badge</span><span class="annotation">: str</span>        =
+            <span class="name">status_badge</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -405,7 +423,7 @@
                             </div>
                             <div id="PartsTreeCustomObject.tooltip" class="classattr">
                                 <div class="attr variable">
-            <span class="name">tooltip</span><span class="annotation">: str</span>        =
+            <span class="name">tooltip</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -417,7 +435,7 @@
                             </div>
                             <div id="PartsTreeCustomObject.visible" class="classattr">
                                 <div class="attr variable">
-            <span class="name">visible</span><span class="annotation">: bool</span>        =
+            <span class="name">visible</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -429,7 +447,7 @@
                             </div>
                             <div id="PartsTreeCustomObject.locked" class="classattr">
                                 <div class="attr variable">
-            <span class="name">locked</span><span class="annotation">: bool</span>        =
+            <span class="name">locked</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -441,7 +459,7 @@
                             </div>
                             <div id="PartsTreeCustomObject.icon_override" class="classattr">
                                 <div class="attr variable">
-            <span class="name">icon_override</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">icon_override</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -453,7 +471,7 @@
                             </div>
                             <div id="PartsTreeCustomObject.linked_target_guids" class="classattr">
                                 <div class="attr variable">
-            <span class="name">linked_target_guids</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">linked_target_guids</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -468,13 +486,24 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">builder</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_2</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_3</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#PartsTreeCustomObject.Builder">PartsTreeCustomObject.Builder</a></span>:</span></span>
+        <span class="name">builder</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">model_guid</span>, </span><span class="param"><span class="n">object_id</span>, </span><span class="param"><span class="n">type_id</span>, </span><span class="param"><span class="n">display_name</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObject.builder"></a>
     
-    
+            <div class="docstring"><p>Creates a builder initialized with mandatory identifiers.</p>
+
+<p>Args:
+    model_guid: owning model GUID
+    object_id: stable object identifier
+    type_id: registered custom type identifier
+    display_name: row display text</p>
+
+<p>Returns:
+    mutable builder instance</p>
+</div>
+
 
                             </div>
                 </section>
@@ -488,7 +517,7 @@
     </div>
     <a class="headerlink" href="#PartsTreeCustomObject.Builder"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Fluent builder for <code><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></code>.</p>
 </div>
 
 
@@ -496,117 +525,186 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">build</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></span>:</span></span>
+        <span class="name">build</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObject.Builder.build"></a>
     
-    
+            <div class="docstring"><p>Builds an immutable <code><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></code>.</p>
+
+<p>Returns:
+    the resulting <code><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></code></p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.icon_override" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">icon_override</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span><span class="return-annotation">) -> <span class="n"><a href="#PartsTreeCustomObject.Builder">PartsTreeCustomObject.Builder</a></span>:</span></span>
+        <span class="name">icon_override</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObject.Builder.icon_override"></a>
     
-    
+            <div class="docstring"><p>Sets a row-specific raster icon override.</p>
+
+<p>Args:
+    value: the value</p>
+
+<p>Returns:
+    the icon override</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.linked_target_guids" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">linked_target_guids</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="#PartsTreeCustomObject.Builder">PartsTreeCustomObject.Builder</a></span>:</span></span>
+        <span class="name">linked_target_guids</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObject.Builder.linked_target_guids"></a>
     
-    
+            <div class="docstring"><p>Sets native model object GUIDs associated with this custom object.</p>
+
+<p>Args:
+    value: the value</p>
+
+<p>Returns:
+    the linked target guids</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.locked" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">locked</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="n"><a href="#PartsTreeCustomObject.Builder">PartsTreeCustomObject.Builder</a></span>:</span></span>
+        <span class="name">locked</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObject.Builder.locked"></a>
     
-    
+            <div class="docstring"><p>Sets the lock-column toggle state.</p>
+
+<p>Args:
+    value: the value</p>
+
+<p>Returns:
+    the locked</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.parent_part_id" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">parent_part_id</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span><span class="return-annotation">) -> <span class="n"><a href="#PartsTreeCustomObject.Builder">PartsTreeCustomObject.Builder</a></span>:</span></span>
+        <span class="name">parent_part_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObject.Builder.parent_part_id"></a>
     
-    
+            <div class="docstring"><p>Sets the parent Part under which the node renders.</p>
+
+<p>Args:
+    value: the value</p>
+
+<p>Returns:
+    the parent part ID</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.status" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">status</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObjectStatus">PartsTreeCustomObjectStatus</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#PartsTreeCustomObject.Builder">PartsTreeCustomObject.Builder</a></span>:</span></span>
+        <span class="name">status</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObject.Builder.status"></a>
     
-    
+            <div class="docstring"><p>Sets the visual status state.</p>
+
+<p>Args:
+    value: the value</p>
+
+<p>Returns:
+    the status</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.status_badge" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">status_badge</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#PartsTreeCustomObject.Builder">PartsTreeCustomObject.Builder</a></span>:</span></span>
+        <span class="name">status_badge</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObject.Builder.status_badge"></a>
     
-    
+            <div class="docstring"><p>Sets the optional compact badge suffix.</p>
+
+<p>Args:
+    value: the value</p>
+
+<p>Returns:
+    the status badge</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.tooltip" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">tooltip</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#PartsTreeCustomObject.Builder">PartsTreeCustomObject.Builder</a></span>:</span></span>
+        <span class="name">tooltip</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObject.Builder.tooltip"></a>
     
-    
+            <div class="docstring"><p>Sets the optional hover tooltip text.</p>
+
+<p>Args:
+    value: the value</p>
+
+<p>Returns:
+    the tooltip</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.visible" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">visible</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="n"><a href="#PartsTreeCustomObject.Builder">PartsTreeCustomObject.Builder</a></span>:</span></span>
+        <span class="name">visible</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObject.Builder.visible"></a>
     
-    
+            <div class="docstring"><p>Sets the eye-column toggle state.</p>
+
+<p>Args:
+    value: the value</p>
+
+<p>Returns:
+    the visible</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -631,12 +729,21 @@
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectAction"></a>
     
-    
+            <div class="docstring"><p>Declarative context-menu action shown when a user right-clicks a custom Parts tree object.</p>
+
+<p>Attributes:
+    id: action identifier passed back to <code>PartsTreeCustomObjectHandler.onAction</code>
+    label: localized display label shown in the popup menu
+    separator_before: whether to render a menu separator directly above this item
+    visible_when: predicate controlling whether this item appears for the target object
+    enabled_when: predicate controlling whether this item accepts clicks for the target object</p>
+</div>
+
 
                             <div id="PartsTreeCustomObjectAction.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PartsTreeCustomObjectAction</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">separator_before</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">visible_when</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">enabled_when</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">PartsTreeCustomObjectAction</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">separator_before</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">visible_when</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">enabled_when</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -647,7 +754,7 @@
                             </div>
                             <div id="PartsTreeCustomObjectAction.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: str</span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -659,7 +766,7 @@
                             </div>
                             <div id="PartsTreeCustomObjectAction.label" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label</span><span class="annotation">: str</span>        =
+            <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -671,7 +778,7 @@
                             </div>
                             <div id="PartsTreeCustomObjectAction.separator_before" class="classattr">
                                 <div class="attr variable">
-            <span class="name">separator_before</span><span class="annotation">: bool</span>        =
+            <span class="name">separator_before</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -683,7 +790,7 @@
                             </div>
                             <div id="PartsTreeCustomObjectAction.visible_when" class="classattr">
                                 <div class="attr variable">
-            <span class="name">visible_when</span><span class="annotation">: Callable[[Any], bool]</span>        =
+            <span class="name">visible_when</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -695,7 +802,7 @@
                             </div>
                             <div id="PartsTreeCustomObjectAction.enabled_when" class="classattr">
                                 <div class="attr variable">
-            <span class="name">enabled_when</span><span class="annotation">: Callable[[Any], bool]</span>        =
+            <span class="name">enabled_when</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -710,13 +817,22 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">item</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#PartsTreeCustomObjectAction">PartsTreeCustomObjectAction</a></span>:</span></span>
+        <span class="name">item</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span>, </span><span class="param"><span class="n">label</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectAction.item"></a>
     
-    
+            <div class="docstring"><p>Creates an always-visible and enabled menu action.</p>
+
+<p>Args:
+    id: action identifier
+    label: display text</p>
+
+<p>Returns:
+    immutable action descriptor</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectAction.separated_item" class="classattr">
@@ -724,13 +840,22 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">separated_item</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#PartsTreeCustomObjectAction">PartsTreeCustomObjectAction</a></span>:</span></span>
+        <span class="name">separated_item</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span>, </span><span class="param"><span class="n">label</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectAction.separated_item"></a>
     
-    
+            <div class="docstring"><p>Creates an action preceded by a visual separator.</p>
+
+<p>Args:
+    id: action identifier
+    label: display text</p>
+
+<p>Returns:
+    immutable action descriptor</p>
+</div>
+
 
                             </div>
                 </section>
@@ -744,7 +869,9 @@
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectHandler"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Callback interface handling user interactions on a custom Parts tree object.</p>
+
+<p>All callbacks execute on the Swing event dispatch thread unless documented otherwise. Default methods perform no action so plugins override only supported interactions.</p>
 </div>
 
 
@@ -752,117 +879,171 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">build_inspector_view</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">build_inspector_view</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectHandler.build_inspector_view"></a>
     
-    
+            <div class="docstring"><p>Builds an optional Inspector view displayed in Cubism's native Inspector palette when this custom object is selected in the Parts tree.</p>
+
+<p>Args:
+    object: selected custom object snapshot</p>
+
+<p>Returns:
+    optional declarative panel view; empty leaves native Inspector display unchanged</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_action" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_action</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_action</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span>, </span><span class="param"><span class="n">action_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_action"></a>
     
-    
+            <div class="docstring"><p>Handles invocation of a context-menu action declared by the object's type.</p>
+
+<p>Args:
+    object: target custom object snapshot
+    action_id: invoked <code><a href="#PartsTreeCustomObjectAction.id">PartsTreeCustomObjectAction.id()</a></code></p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_activated" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_activated</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_activated</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_activated"></a>
     
-    
+            <div class="docstring"><p>Handles double-click or Enter activation of a custom object row.</p>
+
+<p>Args:
+    object: activated custom object snapshot</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_delete_requested" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_delete_requested</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_delete_requested</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_delete_requested"></a>
     
-    
+            <div class="docstring"><p>Handles keyboard delete requests when a custom object row is focused.</p>
+
+<p>Args:
+    object: custom object requested for deletion</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_inspector_action" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_inspector_action</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_2</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_inspector_action</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span>, </span><span class="param"><span class="n">action_id</span>, </span><span class="param"><span class="n">event</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_inspector_action"></a>
     
-    
+            <div class="docstring"><p>Handles interactive control events dispatched from this custom object's Inspector palette view.</p>
+
+<p>Args:
+    object: currently inspected custom object snapshot
+    action_id: control action identifier declared in <code>PanelView</code>
+    event: optional typed value payload carried by inputs, selectors, or toggles</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_lock_toggled" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_lock_toggled</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_lock_toggled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span>, </span><span class="param"><span class="n">locked</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_lock_toggled"></a>
     
-    
+            <div class="docstring"><p>Handles clicks on the Parts tree lock-icon column.</p>
+
+<p>Args:
+    object: target custom object snapshot
+    locked: requested new lock state</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_reparent_requested" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_reparent_requested</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_reparent_requested</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span>, </span><span class="param"><span class="n">target_part_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_reparent_requested"></a>
     
-    
+            <div class="docstring"><p>Handles drag-and-drop reparenting onto a native Part row or root Part.</p>
+
+<p>Args:
+    object: dragged custom object snapshot
+    target_part_id: destination Part identifier, or empty for root placement</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_selected" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_selected</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_selected</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_selected"></a>
     
-    
+            <div class="docstring"><p>Handles single-click selection of a custom object row.</p>
+
+<p>Args:
+    object: selected custom object snapshot</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_visibility_toggled" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_visibility_toggled</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_visibility_toggled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span>, </span><span class="param"><span class="n">visible</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_visibility_toggled"></a>
     
-    
+            <div class="docstring"><p>Handles clicks on the Parts tree eye-icon visibility column.</p>
+
+<p>Args:
+    object: target custom object snapshot
+    visible: requested new visibility state</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -886,7 +1067,9 @@
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectRegistry"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Registry allowing plugins to display and interact with synthetic custom objects inside Cubism's Parts palette tree without mutating native <code>CModelSource</code> data.</p>
+
+<p>All registrations tie automatically to the plugin's disposable scope so unloading a plugin cleanly removes every synthetic node and type it contributed.</p>
 </div>
 
 
@@ -894,65 +1077,100 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectRegistry.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live Parts tree custom object host backs this registry.</p>
+
+<p>Returns:
+    <code>false</code> only for <code><a href="#PartsTreeCustomObjectRegistry.unavailable">unavailable()</a></code></p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.list_objects" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">list_objects</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">list_objects</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model_guid</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectRegistry.list_objects"></a>
     
-    
+            <div class="docstring"><p>Lists all custom objects currently registered by the calling plugin for one model.</p>
+
+<p>Args:
+    model_guid: owning model GUID</p>
+
+<p>Returns:
+    immutable snapshot in registration order</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.register_type" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">register_type</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObjectType">PartsTreeCustomObjectType</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+        <span class="name">register_type</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">type</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectRegistry.register_type"></a>
     
-    
+            <div class="docstring"><p>Registers a custom object type definition.</p>
+
+<p>Args:
+    type: immutable custom object type descriptor</p>
+
+<p>Returns:
+    registration whose closure unregisters the type and all objects using it</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.remove_all_for_model" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">remove_all_for_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">remove_all_for_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model_guid</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectRegistry.remove_all_for_model"></a>
     
-    
+            <div class="docstring"><p>Removes every custom object registered by the calling plugin for one model.</p>
+
+<p>Args:
+    model_guid: owning model GUID</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.remove_object" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">remove_object</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">remove_object</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model_guid</span>, </span><span class="param"><span class="n">object_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectRegistry.remove_object"></a>
     
-    
+            <div class="docstring"><p>Removes one previously registered custom object.</p>
+
+<p>Args:
+    model_guid: owning model GUID
+    object_id: object identifier within the model</p>
+
+<p>Returns:
+    <code>true</code> if an object was removed</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.unavailable" class="classattr">
@@ -960,26 +1178,39 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#PartsTreeCustomObjectRegistry">PartsTreeCustomObjectRegistry</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectRegistry.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns the fail-closed unavailable sentinel.</p>
+
+<p>Returns:
+    shared unavailable registry sentinel</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.upsert_object" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">upsert_object</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+        <span class="name">upsert_object</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectRegistry.upsert_object"></a>
     
-    
+            <div class="docstring"><p>Inserts or updates one custom object inside the Parts tree for its owning model.</p>
+
+<p>Args:
+    object: immutable custom object snapshot</p>
+
+<p>Returns:
+    registration whose closure removes this object from the Parts tree</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -997,19 +1228,140 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">PartsTreeCustomObjectRegistry.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">PartsTreeCustomObjectRegistry.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#PartsTreeCustomObjectRegistry">PartsTreeCustomObjectRegistry</a></span>):
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Fail-closed sentinel throwing <code>UnsupportedOperationException</code> on writes.</p>
 </div>
 
 
+                            <div id="PartsTreeCustomObjectRegistry.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live Parts tree custom object host backs this registry.</p>
+
+<p>Returns:
+    <code>false</code> only for <code><a href="#PartsTreeCustomObjectRegistry.Unavailable.unavailable">unavailable()</a></code></p>
+</div>
+
+
+                            </div>
+                            <div id="PartsTreeCustomObjectRegistry.Unavailable.list_objects" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">list_objects</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model_guid</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.list_objects"></a>
+    
+            <div class="docstring"><p>Lists all custom objects currently registered by the calling plugin for one model.</p>
+
+<p>Args:
+    model_guid: owning model GUID</p>
+
+<p>Returns:
+    immutable snapshot in registration order</p>
+</div>
+
+
+                            </div>
+                            <div id="PartsTreeCustomObjectRegistry.Unavailable.register_type" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">register_type</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">type</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.register_type"></a>
+    
+            <div class="docstring"><p>Registers a custom object type definition.</p>
+
+<p>Args:
+    type: immutable custom object type descriptor</p>
+
+<p>Returns:
+    registration whose closure unregisters the type and all objects using it</p>
+</div>
+
+
+                            </div>
+                            <div id="PartsTreeCustomObjectRegistry.Unavailable.remove_all_for_model" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">remove_all_for_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model_guid</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.remove_all_for_model"></a>
+    
+            <div class="docstring"><p>Removes every custom object registered by the calling plugin for one model.</p>
+
+<p>Args:
+    model_guid: owning model GUID</p>
+</div>
+
+
+                            </div>
+                            <div id="PartsTreeCustomObjectRegistry.Unavailable.remove_object" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">remove_object</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model_guid</span>, </span><span class="param"><span class="n">object_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.remove_object"></a>
+    
+            <div class="docstring"><p>Removes one previously registered custom object.</p>
+
+<p>Args:
+    model_guid: owning model GUID
+    object_id: object identifier within the model</p>
+
+<p>Returns:
+    <code>true</code> if an object was removed</p>
+</div>
+
+
+                            </div>
+                            <div id="PartsTreeCustomObjectRegistry.Unavailable.upsert_object" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">upsert_object</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.upsert_object"></a>
+    
+            <div class="docstring"><p>Inserts or updates one custom object inside the Parts tree for its owning model.</p>
+
+<p>Args:
+    object: immutable custom object snapshot</p>
+
+<p>Returns:
+    registration whose closure removes this object from the Parts tree</p>
+</div>
+
+
+                            </div>
                             <div id="PartsTreeCustomObjectRegistry.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#PartsTreeCustomObjectRegistry.Unavailable">PartsTreeCustomObjectRegistry.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">PartsTreeCustomObjectRegistry$Unavailable.INSTANCE</span>
 
         
@@ -1019,83 +1371,25 @@
     
 
                             </div>
-                            <div id="PartsTreeCustomObjectRegistry.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PartsTreeCustomObjectRegistry.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PartsTreeCustomObjectRegistry.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PartsTreeCustomObjectRegistry.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.is_available"></a>
-    
-    
+            </div>
+            <div><dt><a href="#PartsTreeCustomObjectRegistry">PartsTreeCustomObjectRegistry</a></dt>
+                                <dd id="PartsTreeCustomObjectRegistry.Unavailable.unavailable" class="function"><a href="#PartsTreeCustomObjectRegistry.unavailable">unavailable</a></dd>
+                <dd id="PartsTreeCustomObjectRegistry.Unavailable.Unavailable" class="class"><a href="#PartsTreeCustomObjectRegistry.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="PartsTreeCustomObjectRegistry.Unavailable.list_objects" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">list_objects</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="PartsTreeCustomObjectRegistry.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.list_objects"></a>
-    
-    
-
-                            </div>
-                            <div id="PartsTreeCustomObjectRegistry.Unavailable.register_type" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">register_type</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObjectType">PartsTreeCustomObjectType</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.register_type"></a>
-    
-    
-
-                            </div>
-                            <div id="PartsTreeCustomObjectRegistry.Unavailable.remove_all_for_model" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">remove_all_for_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.remove_all_for_model"></a>
-    
-    
-
-                            </div>
-                            <div id="PartsTreeCustomObjectRegistry.Unavailable.remove_object" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">remove_object</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.remove_object"></a>
-    
-    
-
-                            </div>
-                            <div id="PartsTreeCustomObjectRegistry.Unavailable.upsert_object" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">upsert_object</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.upsert_object"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PartsTreeCustomObjectStatus">
@@ -1108,57 +1402,76 @@
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectStatus"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Visual health state displayed for a custom object inside the Cubism Parts tree.</p>
 </div>
 
 
                             <div id="PartsTreeCustomObjectStatus.ACTIVE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ACTIVE</span><span class="annotation">: <a href="#PartsTreeCustomObjectStatus">PartsTreeCustomObjectStatus</a></span>        =
+            <span class="name">ACTIVE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PartsTreeCustomObjectStatus.ACTIVE">PartsTreeCustomObjectStatus.ACTIVE</a></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectStatus.ACTIVE"></a>
     
-    
+            <div class="docstring"><p>Indicates normal active operation.</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectStatus.PAUSED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PAUSED</span><span class="annotation">: <a href="#PartsTreeCustomObjectStatus">PartsTreeCustomObjectStatus</a></span>        =
+            <span class="name">PAUSED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PartsTreeCustomObjectStatus.PAUSED">PartsTreeCustomObjectStatus.PAUSED</a></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectStatus.PAUSED"></a>
     
-    
+            <div class="docstring"><p>Indicates user-paused or muted behavior.</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectStatus.WARNING" class="classattr">
                                 <div class="attr variable">
-            <span class="name">WARNING</span><span class="annotation">: <a href="#PartsTreeCustomObjectStatus">PartsTreeCustomObjectStatus</a></span>        =
+            <span class="name">WARNING</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PartsTreeCustomObjectStatus.WARNING">PartsTreeCustomObjectStatus.WARNING</a></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectStatus.WARNING"></a>
     
-    
+            <div class="docstring"><p>Indicates a recoverable mismatch or partial binding warning.</p>
+</div>
+
 
                             </div>
                             <div id="PartsTreeCustomObjectStatus.ERROR" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ERROR</span><span class="annotation">: <a href="#PartsTreeCustomObjectStatus">PartsTreeCustomObjectStatus</a></span>        =
+            <span class="name">ERROR</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PartsTreeCustomObjectStatus.ERROR">PartsTreeCustomObjectStatus.ERROR</a></span>
 
         
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectStatus.ERROR"></a>
     
-    
+            <div class="docstring"><p>Indicates a broken reference or error state requiring attention.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PartsTreeCustomObjectStatus.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PartsTreeCustomObjectStatus.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PartsTreeCustomObjectStatus.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PartsTreeCustomObjectType">
@@ -1172,12 +1485,21 @@
     </div>
     <a class="headerlink" href="#PartsTreeCustomObjectType"></a>
     
-    
+            <div class="docstring"><p>Type definition describing one category of custom objects shown in the Cubism Parts tree.</p>
+
+<p>Attributes:
+    type_id: globally unique type identifier (for example <code>dev.turboism.mirror-relation</code>)
+    display_name: human-readable category label
+    default_icon: optional default row icon used when an object supplies no override
+    actions: ordered context-menu actions available on objects of this type
+    handler: interaction handler invoked for user actions on objects of this type</p>
+</div>
+
 
                             <div id="PartsTreeCustomObjectType.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PartsTreeCustomObjectType</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">type_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">display_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">default_icon</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">actions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">handler</span><span class="p">:</span> <span class="n"><a href="#PartsTreeCustomObjectHandler">PartsTreeCustomObjectHandler</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">PartsTreeCustomObjectType</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">type_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">display_name</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">default_icon</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">actions</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">handler</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1188,7 +1510,7 @@
                             </div>
                             <div id="PartsTreeCustomObjectType.type_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">type_id</span><span class="annotation">: str</span>        =
+            <span class="name">type_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1200,7 +1522,7 @@
                             </div>
                             <div id="PartsTreeCustomObjectType.display_name" class="classattr">
                                 <div class="attr variable">
-            <span class="name">display_name</span><span class="annotation">: str</span>        =
+            <span class="name">display_name</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1212,7 +1534,7 @@
                             </div>
                             <div id="PartsTreeCustomObjectType.default_icon" class="classattr">
                                 <div class="attr variable">
-            <span class="name">default_icon</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">default_icon</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1224,7 +1546,7 @@
                             </div>
                             <div id="PartsTreeCustomObjectType.actions" class="classattr">
                                 <div class="attr variable">
-            <span class="name">actions</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">actions</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1236,7 +1558,7 @@
                             </div>
                             <div id="PartsTreeCustomObjectType.handler" class="classattr">
                                 <div class="attr variable">
-            <span class="name">handler</span><span class="annotation">: <a href="#PartsTreeCustomObjectHandler">PartsTreeCustomObjectHandler</a></span>        =
+            <span class="name">handler</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         

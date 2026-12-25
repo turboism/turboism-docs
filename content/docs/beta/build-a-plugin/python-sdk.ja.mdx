@@ -45,28 +45,50 @@ Turboism ソースチェックアウトからローカルで wheel をビルド�
 
 ## フルライフサイクル Python プラグイン
 
-`<turboism.home>/plugins/<plugin-dir>/` 配下にプラグインディレクトリを置き、ルートに通常ファイルの `plugin.json` を配置します。manifest は最大 64 KiB の UTF-8 JSON で、下記のフィールドのみを含めます。パーサーは未知のフィールドを拒否します。ランタイム（`PluginDescriptorParser`）と Plugin Directory プリフライトはどちらも `schemaVersion` `2`〜`5` を受け入れ、旧 v2 フィールドを正規化します。
+`<turboism.home>/plugins/<plugin-dir>/` 配下にプラグインディレクトリを置き、ルートに通常ファイルの `plugin.json` を配置します。manifest は最大 64 KiB の UTF-8 JSON とし、`PluginDescriptorParser` が宣言された `schemaVersion` 階層に従って厳密に検証し、未知のフィールドを拒否します。ランタイム（`PluginDescriptorParser`）と Plugin Directory プリフライトはどちらも `schemaVersion` `2`〜`5` を受け入れ、`schemaVersion` が `2` のときに旧 v2 フィールドを正規化します。
 
-| フィールド      | 必須   | ルール                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| --------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schemaVersion` | はい   | ランタイム（`PluginDescriptorParser` が旧 v2 フィールドを正規化）と Plugin Directory プリフライトの双方で整数 `2`–`5` を受理。                                                                                                                                                                                                                                                                                         |
-| `id`            | はい   | 安定したドット区切り逆ドメイン形式のプラグイン識別子、1–128 文字。                                                                                                                                                                                                                                                                                                                                                     |
-| `name`          | はい   | 表示名、1–256 文字。                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `version`       | はい   | バージョン文字列、1–128 文字。ディレクトリ公開には厳密な `MAJOR.MINOR.PATCH` を使用します。                                                                                                                                                                                                                                                                                                                            |
-| `language`      | はい   | `"py"`（パーサーは `"python"` も受け付けます）。                                                                                                                                                                                                                                                                                                                                                                       |
-| `entry`         | はい   | 相対 `.py` パス。任意で `:Symbol` を付けます。                                                                                                                                                                                                                                                                                                                                                                         |
-| `description`   | いいえ | 短い説明、最大 2048 文字。                                                                                                                                                                                                                                                                                                                                                                                             |
-| `turboismApi`   | いいえ | バージョン範囲。省略時はランタイム・ディレクトリプリフライトともに既定で `[0.70.0,1.0.0)` になりますが、Python ランタイム互換のため下限 `0.70.17` 以上（例: `"[0.70.17,)"`）を明示してください。                                                                                                                                                                                                                       |
-| `authors`       | いいえ | 文字列または `{ "name", "email" }` オブジェクト。                                                                                                                                                                                                                                                                                                                                                                      |
-| `license`       | いいえ | ライセンステキストまたは識別子。既定は `Unspecified`。                                                                                                                                                                                                                                                                                                                                                                 |
-| `website`       | いいえ | プロジェクト URL、最大 1024 文字。                                                                                                                                                                                                                                                                                                                                                                                     |
-| `permissions`   | いいえ | 最大 64 の正規 permission ID または `{ "id", "scope", "reason" }` オブジェクト。文字列は既定で `application` スコープと汎用理由になります。                                                                                                                                                                                                                                                                            |
-| `dependencies`  | いいえ | `{ "id", "versionRange", "optional" }` オブジェクト。`versionRange` の既定は `[0.0.0,)`、`optional` の既定は `false`。                                                                                                                                                                                                                                                                                                 |
-| `hotReload`     | いいえ | 真偽値。既定は `false`。                                                                                                                                                                                                                                                                                                                                                                                               |
-| `environment`   | いいえ | `{ "requiresCubism", "ui" }`。ランタイムの既定は `{ "requiresCubism": true, "ui": "swing" }` ですが、Plugin Directory プリフライトは省略時に `requiresCubism` を `false` に設定します。Cubism 対象時は `requiresCubism` を明示してください。                                                                                                                                                                           |
-| `python`        | いいえ | `{ "requiresPython", "vendorDir" }`。`requiresPython` は任意の PEP 440 指定子（例: `">=3.10"`）。`vendorDir` はプラグインルート内の相対ディレクトリで、省略時はランタイムが `vendor/` の有無を確認し、存在しなければ任意として扱います。`vendorDir` を明示指定した場合（または既定の `vendor/` が存在する場合）は、シンボリックリンク・リパースポイント・絶対パス・`..` 参照のない実ディレクトリである必要があります。 |
+| フィールド       | 階層 | 必須（Python） | ルール                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | ---- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`         | 2–5  | いいえ         | 正規のマニフェスト形式 `"turboism.plugin.meta"`。省略時は `"turboism.plugin.meta"` が既定になります。                                                                                                                                                                                                                                                                                                                  |
+| `schemaVersion`  | 2–5  | はい           | ランタイム（`PythonPluginManifestReader` が旧 v2 省略記法を正規化するのは `schemaVersion == 2` の**み**）と Plugin Directory プリフライトの双方で整数 `2`–`5` を受理。                                                                                                                                                                                                                                                 |
+| `id`             | 2–5  | はい           | 安定したドット区切り逆ドメイン形式のプラグイン識別子、1–128 文字。                                                                                                                                                                                                                                                                                                                                                     |
+| `name`           | 2–5  | はい           | 表示名、1–256 文字。                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `version`        | 2–5  | はい           | バージョン文字列、1–128 文字。ディレクトリ公開には厳密な `MAJOR.MINOR.PATCH` を使用します。                                                                                                                                                                                                                                                                                                                            |
+| `language`       | 2–5  | はい           | `"py"`（パーサーは `"python"` も受け付けます）。                                                                                                                                                                                                                                                                                                                                                                       |
+| `entry`          | 2–5  | はい           | 相対 `.py` パス。任意で `:Symbol` を付けます。Python マニフェストでの `entrypoints` 宣言は拒否されます。                                                                                                                                                                                                                                                                                                               |
+| `description`    | 2–5  | いいえ         | 短い説明、最大 2048 文字。                                                                                                                                                                                                                                                                                                                                                                                             |
+| `turboismApi`    | 2–5  | いいえ         | バージョン範囲。省略時はランタイム・ディレクトリプリフライトともに既定で `[0.70.0,1.0.0)` になります。Python ランタイム互換のため下限 `0.70.17` 以上（例: `"[0.70.17,)"`）、`0.70.19` の追加機能に依存する場合は `"[0.70.19,)"` を宣言してください。                                                                                                                                                                   |
+| `authors`        | 2–5  | いいえ         | schema 2–5 では正規の `{ "name", "email" }` オブジェクト。文字列要素は schema 2 で**のみ**受け付けられます。                                                                                                                                                                                                                                                                                                           |
+| `license`        | 2–5  | いいえ         | ライセンステキストまたは識別子。既定は `Unspecified`。                                                                                                                                                                                                                                                                                                                                                                 |
+| `website`        | 2–5  | いいえ         | 絶対 HTTP(S) プロジェクト URL、最大 1024 文字。                                                                                                                                                                                                                                                                                                                                                                        |
+| `resources`      | 2–5  | いいえ         | `/` で終わる正規化済み相対リソースルートプレフィックス。既定は `[]`。                                                                                                                                                                                                                                                                                                                                                  |
+| `i18n`           | 2–5  | いいえ         | 任意の `{ "baseName", "locales" }` ローカライズバンドル記述子。                                                                                                                                                                                                                                                                                                                                                        |
+| `dependencies`   | 2–5  | いいえ         | schema 2–5 では正規の `{ "id", "version", "type", "ordering", "reason" }` オブジェクト。旧 `{ "id", "versionRange", "optional" }` 省略記法（`versionRange` 既定 `[0.0.0,)`、`optional` 既定 `false`）は schema 2 で**のみ**受け付けられます。                                                                                                                                                                          |
+| `permissions`    | 2–5  | いいえ         | schema 2–5 では最大 64 の正規 `{ "id", "scope", "reason" }` オブジェクト。文字列の permission ID（既定で `application` スコープと汎用理由）は schema 2 で**のみ**受け付けられます。                                                                                                                                                                                                                                    |
+| `capabilities`   | 2–5  | いいえ         | 任意の宣言機能識別子。                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `environment`    | 2–5  | いいえ         | `{ "requiresCubism", "ui" }`。ランタイムの既定は `{ "requiresCubism": true, "ui": "swing" }` ですが、Plugin Directory プリフライトは省略時に `requiresCubism` を `false` に設定します。Cubism 対象時は `requiresCubism` を明示してください。                                                                                                                                                                           |
+| `lifecycle`      | 2–5  | いいえ         | `{ "hotReload": boolean }`（既定 `false`）。schema 3–5 でのホットリロード指定に必須です。トップレベル `hotReload` は schema 2 で**のみ**受け付けられ、`lifecycle` と併用できません。                                                                                                                                                                                                                                   |
+| `python`         | 2–5  | いいえ         | `{ "requiresPython", "vendorDir" }`。`requiresPython` は任意の PEP 440 指定子（例: `">=3.10"`）。`vendorDir` はプラグインルート内の相対ディレクトリで、省略時はランタイムが `vendor/` の有無を確認し、存在しなければ任意として扱います。`vendorDir` を明示指定した場合（または既定の `vendor/` が存在する場合）は、シンボリックリンク・リパースポイント・絶対パス・`..` 参照のない実ディレクトリである必要があります。 |
+| `category`       | 3–5  | はい（v3+）    | 小文字 kebab-case トークン（2–32 文字）、例: `"modeling"`、`"workflow"`、`"integration"`、`"development"`。`schemaVersion` が 3、4、または 5 のときに必須です。                                                                                                                                                                                                                                                        |
+| `tags`           | 3–5  | いいえ         | 最大 12 個の小文字 kebab-case トークン（2–32 文字）。省略時は `["python"]` が既定になります。                                                                                                                                                                                                                                                                                                                          |
+| `eventExports`   | 4–5  | いいえ         | 公開クロスプラグインイベント宣言 `{ "id", "contractVersion", "eventType" }`。`PluginCustomEvent` エンベロープでは `"eventType": "dev.turboism.sdk.event.PluginCustomEvent"` を指定します。                                                                                                                                                                                                                             |
+| `eventImports`   | 4–5  | いいえ         | 購読するクロスプラグインイベント宣言 `{ "provider", "eventId", "contractVersion", "eventType", "required" }`。                                                                                                                                                                                                                                                                                                         |
+| `eventContracts` | 5    | いいえ         | 埋め込み公開イベント契約成果物 `{ "id", "version", "artifact", "sha256" }`。                                                                                                                                                                                                                                                                                                                                           |
 
-```json title="plugin.json"
+### schema v2 の旧省略記法と schema v3–v5 の正規フィールド
+
+`PythonPluginManifestReader.normalizeLegacyV2()` は `schemaVersion` が `2` のときに**のみ**実行されます。`schemaVersion` を `3`、`4`、または `5` に設定したまま v2 の省略記法を残すと、`PluginDescriptorParser` が読み込み時にマニフェストを拒否します：
+
+| 旧 v2 省略記法（`schemaVersion` `2` で**のみ**受理）                         | 正規の v3–v5 形式（`schemaVersion` 3–5 で必須）                                                  |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `"hotReload": true`                                                          | `"lifecycle": { "hotReload": true }`                                                             |
+| `"authors": ["Your Name"]`                                                   | `"authors": [{ "name": "Your Name" }]`                                                           |
+| `"permissions": ["turboism.action.register"]`                                | `"permissions": [{ "id": "turboism.action.register", "scope": "application", "reason": "..." }]` |
+| `"dependencies": [{ "id": "...", "versionRange": "...", "optional": true }]` | `"dependencies": [{ "id": "...", "version": "...", "type": "optional", "ordering": "after" }]`   |
+
+ローカルランタイムと Plugin Directory プリフライトはどちらも `schemaVersion` `2`–`5` を受け入れます。旧 v2 省略記法が必要な場合のみ `schemaVersion` `2` を使用し、`category`、`tags`、`eventExports`、`eventImports`、`eventContracts` が必要な場合は `schemaVersion` `3`–`5` を使用します：
+
+```json title="plugin.json（schema v2 — 旧省略記法）"
 {
   "schemaVersion": 2,
   "id": "dev.example.angle-tools",
@@ -87,7 +109,56 @@ Turboism ソースチェックアウトからローカルで wheel をビルド�
 }
 ```
 
-### 入口点とライフサイクルフック
+```json title="plugin.json（schema v4 — ローカルランタイム正規形式）"
+{
+  "format": "turboism.plugin.meta",
+  "schemaVersion": 4,
+  "id": "dev.example.angle-tools",
+  "name": "Angle Tools",
+  "version": "1.0.0",
+  "description": "Bump the active model angle and exchange custom events.",
+  "category": "workflow",
+  "tags": ["python", "parameters"],
+  "language": "py",
+  "entry": "main.py:AngleToolsPlugin",
+  "turboismApi": "[0.70.19,)",
+  "authors": [{ "name": "Your Name" }],
+  "license": "MIT",
+  "lifecycle": { "hotReload": true },
+  "environment": { "requiresCubism": true, "ui": "swing" },
+  "permissions": [
+    {
+      "id": "turboism.cubism.model.read",
+      "scope": "application",
+      "reason": "Reads active model parameters."
+    },
+    {
+      "id": "turboism.cubism.model.write",
+      "scope": "application",
+      "reason": "Updates ParamAngleX."
+    },
+    {
+      "id": "turboism.cubism.parameter.read",
+      "scope": "application",
+      "reason": "Finds ParamAngleX by ID."
+    },
+    {
+      "id": "turboism.action.register",
+      "scope": "application",
+      "reason": "Registers the Bump Angle X action."
+    }
+  ],
+  "eventExports": [
+    {
+      "id": "dev.example.angle-updated",
+      "contractVersion": "1.0.0",
+      "eventType": "dev.turboism.sdk.event.PluginCustomEvent"
+    }
+  ]
+}
+```
+
+### 入口点、ライフサイクルフック、および EDT ルール
 
 `:Symbol` サフィックスがない場合、ローダーは次のいずれかのモジュール形式を受け付けます：
 
@@ -135,9 +206,37 @@ class AngleToolsPlugin:
         self.ctx = None
 ```
 
-Python コールバックは Swing イベントディスパッチスレッド外で実行されます。コールバックは短く保ち、UI と長時間処理には SDK の UI およびタスクサービスを使用し、すべての登録を `disable()` または `ctx.disposable_scope()` で閉じます。`init`/`enable`/`disable`/`shutdown` の反復サイクルがすべての登録を解放できる場合のみ `hotReload: true` を設定してください。ランタイムは未処理のコールバック例外を記録します。
+Python コールバックは専用 CPython ワーカー内の Swing イベントディスパッチスレッド（EDT）外で実行され、ゲートウェイが必要に応じてホスト SDK 呼び出しを Swing EDT へマーシャリングします。コールバックは短く保ち、UI と長時間処理には SDK の UI およびタスクサービスを使用し、すべての登録を `disable()` または `ctx.disposable_scope()` で閉じます。ダイアログを伴わない高負荷なベイク処理には、非同期メソッドの `bake_physics_async`（`CubismModel.bakePhysicsAsync`）および `bake_motion_sync_async`（`CubismModel.bakeMotionSyncAsync`）を優先してください。これらは `SdkFuture` を返し、EDT 外でシミュレーションを実行したあと単一のネイティブ Undo ステップでキーフレームをコミットします。同期版の `bake_physics` または `bake_motion_sync` を Swing EDT 上で呼び出すと `IllegalStateException` がスローされます。`init`/`enable`/`disable`/`shutdown` の反復サイクルがすべての登録を解放できる場合のみホットリロード（schema 3–5 では `lifecycle.hotReload: true`、schema 2 では旧 `hotReload: true`）を有効にしてください。ランタイムは未処理のコールバック例外を記録します。
 
-## 同梱依存関係とワーカー分離
+### `PluginCustomEvent` によるクロスプラグインイベント
+
+`schemaVersion` 4 または 5 を使用するプラグインは、論理トピック `(provider_id, event_id)` 上で `PluginCustomEvent` エンベロープをルーティングすることにより、JVM バイトコードを共有せずに Java と Python プラグイン間で純粋データメッセージを交換できます。発行側で `eventExports`、購読側で `eventImports` を宣言し、ハンドラーに `@subscribe_event(PluginCustomEvent, provider_id=..., event_id=...)`（`provider_id` と `event_id` を渡す場合は第 1 引数を省略可能）を付与して、`register_event_subscribers(ctx, self)` で登録します：
+
+```python title="custom_event_example.py"
+from turboism import register_event_subscribers, subscribe_event
+from turboism.event import PluginCustomEvent
+
+
+class SyncListenerPlugin:
+    def init(self, ctx):
+        self.ctx = ctx
+
+    @subscribe_event(
+        PluginCustomEvent,
+        provider_id="dev.example.angle-tools",
+        event_id="dev.example.angle-updated",
+    )
+    def on_angle_updated(self, event):
+        self.ctx.logger().info(f"Received angle update: {event.payload()}")
+
+    def enable(self):
+        for reg in register_event_subscribers(self.ctx, self):
+            self.ctx.disposable_scope().register(reg)
+```
+
+`PluginCustomEvent(provider_id, event_id, contract_version, payload)` のペイロードには、厳格なランタイム上限（最大ネスト深度 `16`、最大総エントリ数 `256`、最大推定ペイロードサイズ `256 KiB`）内の純粋データ（`None`、真偽値、数値、文字列、`bytes`、リスト、文字列キーの辞書）のみを含めることができます。
+
+## 同梱依存関係、ワーカー分離、およびサンドボックス境界
 
 Turboism は Python プラグインのインストール時や読み込み時に `pip` を呼び出したりネットワークへアクセスしたりしません。サードパーティ製パッケージを同梱するには、ビルド時にプラグイン内の `vendor/` ディレクトリへ配置し、`plugin.json` で `"python": { "vendorDir": "vendor" }` を宣言します：
 
@@ -159,6 +258,11 @@ Turboism は Python プラグインのインストール時や読み込み時に
 実行時、**すべてのフルライフサイクル Python プラグイン**は、プラグインの破棄可能ライフサイクルスコープに紐づいた**専用のコンパニオン CPython ワーカー**（`PythonHostManager.initPlugin`）で起動されます。プラグインが `python.vendorDir` を宣言している場合、その専用ワーカーは `PYTHONPATH` に `<runtime-sdk><sep><plugin-vendorDir>` を設定して起動するため、異なるプラグインが同一パッケージの競合するバージョンを同梱しても衝突しません。すべての専用ワーカーは認証済みの `TURBOISM_PYTHON_AUTH_TOKEN` IPC ハンドシェイクを使用し、内蔵の `turboism` SDK が常に `sys.path` で優先されます。
 
 ワーカープロセスはプロセス内 PEP 578 監査フックと組み合わせた多層 OS 隔離（`PythonWorkerSandbox`）の下で実行されます。macOS では `sandbox-exec`（Seatbelt）、Linux では `bwrap` または `PR_SET_NO_NEW_PRIVS` 付き Landlock、Windows ではワークスペース ACL と Windows Job Object が適用されます。
+
+`PythonHostManager` はすべてのプラグインワーカーに明示的なファイルシステム書き込み境界と読み取り専用境界を強制します：
+
+- **書き込み可能ルート（`PluginPaths`）**：書き込み可能ディレクトリとして許可されるのは、プラグインの 4 つの実体化済み `PluginPaths` ルート（`configDir`、`dataDir`、`cacheDir`、`stateDir`）のみです（`ctx.paths()`、および `DATA`・`STATE`・`CACHE` 向けのアトミック操作ヘルパー `ctx.storage()` から利用可能）。
+- **読み取り専用保護ルート**：プラグインのインストールディレクトリ、その `vendorDir`（存在時）、および内蔵 `turboism` SDK は、プラグインが `turboism.file.write` を宣言している場合でも明示的に読み取り専用として保護されます。`main.py` の隣や `vendor/` 内に状態ファイル、キャッシュ、一時ファイルを書き込まず、必ず `ctx.paths()` または `ctx.storage()` 配下に書き込んでください。
 
 ## Python プラグインをパッケージしてインストールする
 
@@ -196,14 +300,14 @@ Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
 
 1. Cubism Editor で **Turboism → Manage Plugins…** を開きます。
 2. **Install plugin…** を選択し、`.jar` または `.zip` ファイルを選びます。
-3. ローカル/未検証ソースの確認ダイアログで確認します。Java JAR は次回再起動用にステージされます。Python ZIP はプラグインディレクトリへ直接展開されます。`hotReload: true` を宣言し、ホットリロードコーディネーターが有効な場合は Runtime が即座に適用します。
+3. ローカル/未検証ソースの確認ダイアログで確認します。Java JAR は次回再起動用にステージされます。Python ZIP はプラグインディレクトリへ直接展開されます。`lifecycle.hotReload: true`（schema 3–5）または旧 `hotReload: true`（schema 2）を宣言し、ホットリロードコーディネーターが有効な場合は Runtime が即座に適用します。
 4. 変更が保留中の場合は、同じ Turboism home で Cubism を再起動します。
 5. **Manage Plugins…** を開き、ランタイム種別（`Python` または `Java`）、バージョン、有効状態、Runtime ログを確認します。
 6. **Enable** または **Disable** で希望状態を変更します。ランタイムは無効 ID を `config.json` の `disabledPlugins` に保存します。ホットリロードプラグインはコーディネーターが有効な場合に有効化と無効化を即時適用し、それ以外は次回起動時に適用します。
 
 手動フォールバックとして、Cubism を閉じてプラグインフォルダー全体を `<turboism.home>/plugins/<plugin-dir>/` にコピーします。`disabledPlugins` にプラグイン ID があれば削除し、Cubism を再起動します。`plugins/` にシンボリックリンクを置かないでください。
 
-Python プラグインを Plugin Directory で配布するには、[プラグインの公開](./publish)に記載された Direct Package Upload または GitHub Release Import で ZIP を提出します。ディレクトリはそのリリースを runtime `python` として記録し、`python` タグを付けます。ユーザーは Cubism 内の **Plugin Market…** から公開済み Python `.zip` プラグインを直接インストール・更新でき、アトミックな ZIP ステージングと自動更新パリティが利用できます（`hotReload: true` かつコーディネーター有効時は即時適用、それ以外は次回再起動時に適用）。
+Python プラグインを Plugin Directory で配布するには、[プラグインの公開](./publish)に記載された Direct Package Upload または GitHub Release Import で ZIP を提出します。ディレクトリはそのリリースを runtime `python` として記録し、`python` タグを付けます。ユーザーは Cubism 内の **Plugin Market…** から公開済み Python `.zip` プラグインを直接インストール・更新でき、アトミックな ZIP ステージングと自動更新パリティが利用できます（schema 3–5 で `lifecycle.hotReload: true` または schema 2 で旧 `hotReload: true` かつコーディネーター有効時は即時適用、それ以外は次回再起動時に適用）。
 
 ## 明示実行の Python スクリプト
 
@@ -273,10 +377,26 @@ if parameter is not None:
 
 - `authoring_transaction(label)` — リードスルー対応・遅延コミットのアトミック編集バッチ用コンテキストマネージャ（キュー済み書き込みと並行して読み取りをサポート）。ネストしたブロックは拒否されます。
 - `SdkFuture` — 非同期 SDK メソッドが返す Future ラッパー。`done()`、`cancelled()`、`result(timeout)`、`exception(timeout)`、`cancel()`、`add_done_callback(...)`、および `await` をサポートします。
-- `@subscribe_event(event_type)` と `register_event_subscribers(ctx, target)` — Python コールバックを型付き SDK イベントへ購読します。返された登録は破棄時に閉じます。
+- `SdkInputStream` — ホストの `java.io.InputStream` ハンドル向けのチャンク読み取り・ライフサイクル管理付きプロキシ。コンテキストマネージャによるクローズ（`with stream:`）、`read(size)`、`read_all_bytes()`、`close()`、および `closed` をサポートします。
+- `@subscribe_event(event_type, priority=..., *, provider_id=..., event_id=...)` と `register_event_subscribers(ctx, target)` — Python コールバックを型付き SDK イベントまたは論理 `(provider_id, event_id)` の `PluginCustomEvent` トピックへ購読します。返された登録は破棄時に閉じます。
 - `active_context()` — 現在のプラグインまたはスクリプト実行スレッドにバインドされた `PluginContext` を返します。
 - `script_args()` — `ScriptRunRequest` で渡された不変の引数辞書を返します。
 - `SharedArrayView` — 大規模数値 API が返す共有メモリビュー。
+
+```python title="stream_helper.py"
+from turboism._runtime import SdkInputStream
+
+
+def read_host_stream(stream: SdkInputStream, chunk_size: int = 64 * 1024) -> bytes:
+    chunks: list[bytes] = []
+    with stream:
+        while True:
+            chunk = stream.read(chunk_size)
+            if not chunk:
+                break
+            chunks.append(chunk)
+    return b"".join(chunks)
+```
 
 ## 実行境界
 

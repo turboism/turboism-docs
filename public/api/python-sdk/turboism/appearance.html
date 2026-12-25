@@ -253,27 +253,6 @@
                     <a class="class" href="#AppearanceService">AppearanceService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#AppearanceService.Unavailable">AppearanceService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#AppearanceService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#AppearanceService.Unavailable.apply">apply</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#AppearanceService.Unavailable.current">current</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#AppearanceService.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#AppearanceService.Unavailable.restore_owned_appearance">restore_owned_appearance</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#AppearanceService.apply">apply</a>
                         </li>
                         <li>
@@ -287,6 +266,27 @@
                         </li>
                         <li>
                                 <a class="function" href="#AppearanceService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#AppearanceService.Unavailable">AppearanceService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#AppearanceService.Unavailable.apply">apply</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#AppearanceService.Unavailable.current">current</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#AppearanceService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#AppearanceService.Unavailable.restore_owned_appearance">restore_owned_appearance</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#AppearanceService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -432,7 +432,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -446,7 +446,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.appearance    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Theme and visual appearance customization services, palettes, and change events.</p>
 </div>
 
                 
@@ -464,12 +464,21 @@
     </div>
     <a class="headerlink" href="#AppearanceApplyResult"></a>
     
-    
+            <div class="docstring"><p>Outcome of an <code><a href="#AppearanceService.apply">AppearanceService.apply</a></code> call.</p>
+
+<p>When <code>apply</code> returns a result, business failures are reported through it: <code>REJECTED</code> means the request was refused (for example on a stale <code>expectedRevision</code>), <code>UNAVAILABLE</code> means the host exposes no appearance control, <code>FAILED_RESTORED</code> means the apply failed but the previous appearance was put back, and <code>FAILED_RESTORE</code> means even that rollback failed. This type does not cover synchronous validation failures — permission denial or a <code>null</code> argument may be thrown by the service before a stage is returned. The compact constructor rejects <code>null</code> components and a blank diagnostic id.</p>
+
+<p>Attributes:
+    outcome: what happened to the request
+    status: the appearance state observed after the attempt
+    diagnostic_id: host diagnostic reference for a non-clean outcome, never blank when present</p>
+</div>
+
 
                             <div id="AppearanceApplyResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AppearanceApplyResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">outcome</span><span class="p">:</span> <span class="n"><a href="#AppearanceApplyResult.Outcome">AppearanceApplyResult.Outcome</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n"><a href="#AppearanceStatus">AppearanceStatus</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">diagnostic_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">AppearanceApplyResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">outcome</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">status</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">diagnostic_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -480,7 +489,7 @@
                             </div>
                             <div id="AppearanceApplyResult.outcome" class="classattr">
                                 <div class="attr variable">
-            <span class="name">outcome</span><span class="annotation">: <a href="#AppearanceApplyResult.Outcome">AppearanceApplyResult.Outcome</a></span>        =
+            <span class="name">outcome</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -492,7 +501,7 @@
                             </div>
                             <div id="AppearanceApplyResult.status" class="classattr">
                                 <div class="attr variable">
-            <span class="name">status</span><span class="annotation">: <a href="#AppearanceStatus">AppearanceStatus</a></span>        =
+            <span class="name">status</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -504,7 +513,7 @@
                             </div>
                             <div id="AppearanceApplyResult.diagnostic_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">diagnostic_id</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">diagnostic_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -525,81 +534,104 @@
     </div>
     <a class="headerlink" href="#AppearanceApplyResult.Outcome"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>What happened to an apply request; the business outcome of a completed attempt.</p>
 </div>
 
 
                             <div id="AppearanceApplyResult.Outcome.APPLIED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">APPLIED</span><span class="annotation">: <a href="#AppearanceApplyResult.Outcome">AppearanceApplyResult.Outcome</a></span>        =
+            <span class="name">APPLIED</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceApplyResult$Outcome.APPLIED</span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceApplyResult.Outcome.APPLIED"></a>
     
-    
+            <div class="docstring"><p>Applied option.</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceApplyResult.Outcome.NO_CHANGE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">NO_CHANGE</span><span class="annotation">: <a href="#AppearanceApplyResult.Outcome">AppearanceApplyResult.Outcome</a></span>        =
+            <span class="name">NO_CHANGE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceApplyResult$Outcome.NO_CHANGE</span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceApplyResult.Outcome.NO_CHANGE"></a>
     
-    
+            <div class="docstring"><p>No change option.</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceApplyResult.Outcome.REJECTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">REJECTED</span><span class="annotation">: <a href="#AppearanceApplyResult.Outcome">AppearanceApplyResult.Outcome</a></span>        =
+            <span class="name">REJECTED</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceApplyResult$Outcome.REJECTED</span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceApplyResult.Outcome.REJECTED"></a>
     
-    
+            <div class="docstring"><p>Rejected option.</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceApplyResult.Outcome.UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNAVAILABLE</span><span class="annotation">: <a href="#AppearanceApplyResult.Outcome">AppearanceApplyResult.Outcome</a></span>        =
+            <span class="name">UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceApplyResult$Outcome.UNAVAILABLE</span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceApplyResult.Outcome.UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Unavailable option.</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceApplyResult.Outcome.FAILED_RESTORED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FAILED_RESTORED</span><span class="annotation">: <a href="#AppearanceApplyResult.Outcome">AppearanceApplyResult.Outcome</a></span>        =
+            <span class="name">FAILED_RESTORED</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceApplyResult$Outcome.FAILED_RESTORED</span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceApplyResult.Outcome.FAILED_RESTORED"></a>
     
-    
+            <div class="docstring"><p>Failed restored option.</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceApplyResult.Outcome.FAILED_RESTORE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FAILED_RESTORE</span><span class="annotation">: <a href="#AppearanceApplyResult.Outcome">AppearanceApplyResult.Outcome</a></span>        =
+            <span class="name">FAILED_RESTORE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceApplyResult$Outcome.FAILED_RESTORE</span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceApplyResult.Outcome.FAILED_RESTORE"></a>
     
-    
+            <div class="docstring"><p>Failed restore option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="AppearanceApplyResult.Outcome.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="AppearanceApplyResult.Outcome.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="AppearanceApplyResult.Outcome.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="AppearanceBase">
@@ -612,45 +644,64 @@
     </div>
     <a class="headerlink" href="#AppearanceBase"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>The underlying light/dark foundation an appearance is built on.</p>
+
+<p><code><a href="#AppearanceBase.NATIVE">NATIVE</a></code> means the Editor's own appearance is left in charge rather than a plugin choosing a polarity.</p>
 </div>
 
 
                             <div id="AppearanceBase.NATIVE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">NATIVE</span><span class="annotation">: <a href="#AppearanceBase">AppearanceBase</a></span>        =
+            <span class="name">NATIVE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AppearanceBase.NATIVE">AppearanceBase.NATIVE</a></span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceBase.NATIVE"></a>
     
-    
+            <div class="docstring"><p>Native option.</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceBase.LIGHT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">LIGHT</span><span class="annotation">: <a href="#AppearanceBase">AppearanceBase</a></span>        =
+            <span class="name">LIGHT</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AppearanceBase.LIGHT">AppearanceBase.LIGHT</a></span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceBase.LIGHT"></a>
     
-    
+            <div class="docstring"><p>Light option.</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceBase.DARK" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DARK</span><span class="annotation">: <a href="#AppearanceBase">AppearanceBase</a></span>        =
+            <span class="name">DARK</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AppearanceBase.DARK">AppearanceBase.DARK</a></span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceBase.DARK"></a>
     
-    
+            <div class="docstring"><p>Dark option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="AppearanceBase.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="AppearanceBase.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="AppearanceBase.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="AppearanceChangedEvent">
@@ -664,12 +715,23 @@
     </div>
     <a class="headerlink" href="#AppearanceChangedEvent"></a>
     
-    
+            <div class="docstring"><p>Runtime-owned observation published after the effective appearance changes, carrying both sides of the transition and the plugin that caused it.</p>
+
+<p>The record is the settled change. Its nested states report the surrounding phases: <code><a href="#AppearanceChangedEvent.Before">Before</a></code> announces the transition the coordinator is about to attempt, <code><a href="#AppearanceChangedEvent.On">On</a></code> reports the appearance that became effective, and <code><a href="#AppearanceChangedEvent.After">After</a></code> reports the settled change. All three are asynchronous observations: an appearance subscriber never vetoes the host apply.</p>
+
+<p>The compact constructor rejects <code>null</code> components and a blank origin plugin id.</p>
+
+<p>Attributes:
+    previous: the appearance status in force before the change
+    current: the appearance status in force after the change
+    origin_plugin_id: the plugin whose request caused the change, never blank</p>
+</div>
+
 
                             <div id="AppearanceChangedEvent.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AppearanceChangedEvent</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">previous</span><span class="p">:</span> <span class="n"><a href="#AppearanceStatus">AppearanceStatus</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">current</span><span class="p">:</span> <span class="n"><a href="#AppearanceStatus">AppearanceStatus</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">origin_plugin_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">AppearanceChangedEvent</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">previous</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">current</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">origin_plugin_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -680,7 +742,7 @@
                             </div>
                             <div id="AppearanceChangedEvent.previous" class="classattr">
                                 <div class="attr variable">
-            <span class="name">previous</span><span class="annotation">: <a href="#AppearanceStatus">AppearanceStatus</a></span>        =
+            <span class="name">previous</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -692,7 +754,7 @@
                             </div>
                             <div id="AppearanceChangedEvent.current" class="classattr">
                                 <div class="attr variable">
-            <span class="name">current</span><span class="annotation">: <a href="#AppearanceStatus">AppearanceStatus</a></span>        =
+            <span class="name">current</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -704,7 +766,7 @@
                             </div>
                             <div id="AppearanceChangedEvent.origin_plugin_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">origin_plugin_id</span><span class="annotation">: str</span>        =
+            <span class="name">origin_plugin_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -726,12 +788,17 @@
     </div>
     <a class="headerlink" href="#AppearanceChangedEvent.After"></a>
     
-    
+            <div class="docstring"><p>State published after the appearance change settled.</p>
+
+<p>Attributes:
+    change: the settled transition</p>
+</div>
+
 
                             <div id="AppearanceChangedEvent.After.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AppearanceChangedEvent.After</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">change</span><span class="p">:</span> <span class="n"><a href="#AppearanceChangedEvent">AppearanceChangedEvent</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">AppearanceChangedEvent.After</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">change</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -742,7 +809,7 @@
                             </div>
                             <div id="AppearanceChangedEvent.After.change" class="classattr">
                                 <div class="attr variable">
-            <span class="name">change</span><span class="annotation">: <a href="#AppearanceChangedEvent">AppearanceChangedEvent</a></span>        =
+            <span class="name">change</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -764,12 +831,18 @@
     </div>
     <a class="headerlink" href="#AppearanceChangedEvent.Before"></a>
     
-    
+            <div class="docstring"><p>State published when the coordinator decided to apply <code><a href="#AppearanceChangedEvent.Before.target">target</a></code>.</p>
+
+<p>Attributes:
+    previous: the appearance status in force before the attempt
+    target: the appearance status the apply is expected to install</p>
+</div>
+
 
                             <div id="AppearanceChangedEvent.Before.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AppearanceChangedEvent.Before</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">previous</span><span class="p">:</span> <span class="n"><a href="#AppearanceStatus">AppearanceStatus</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">target</span><span class="p">:</span> <span class="n"><a href="#AppearanceStatus">AppearanceStatus</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">AppearanceChangedEvent.Before</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">previous</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">target</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -780,7 +853,7 @@
                             </div>
                             <div id="AppearanceChangedEvent.Before.previous" class="classattr">
                                 <div class="attr variable">
-            <span class="name">previous</span><span class="annotation">: <a href="#AppearanceStatus">AppearanceStatus</a></span>        =
+            <span class="name">previous</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -792,7 +865,7 @@
                             </div>
                             <div id="AppearanceChangedEvent.Before.target" class="classattr">
                                 <div class="attr variable">
-            <span class="name">target</span><span class="annotation">: <a href="#AppearanceStatus">AppearanceStatus</a></span>        =
+            <span class="name">target</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -814,12 +887,17 @@
     </div>
     <a class="headerlink" href="#AppearanceChangedEvent.On"></a>
     
-    
+            <div class="docstring"><p>State published when <code><a href="#AppearanceChangedEvent.On.current">current</a></code> became the effective appearance.</p>
+
+<p>Attributes:
+    current: the appearance status in force</p>
+</div>
+
 
                             <div id="AppearanceChangedEvent.On.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AppearanceChangedEvent.On</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">current</span><span class="p">:</span> <span class="n"><a href="#AppearanceStatus">AppearanceStatus</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">AppearanceChangedEvent.On</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">current</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -830,7 +908,7 @@
                             </div>
                             <div id="AppearanceChangedEvent.On.current" class="classattr">
                                 <div class="attr variable">
-            <span class="name">current</span><span class="annotation">: <a href="#AppearanceStatus">AppearanceStatus</a></span>        =
+            <span class="name">current</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -852,12 +930,26 @@
     </div>
     <a class="headerlink" href="#AppearancePalette"></a>
     
-    
+            <div class="docstring"><p>Bounded semantic colors understood by the Editor appearance capability.</p>
+
+<p>Attributes:
+    accent: the accent
+    background: the background
+    surface: the surface
+    input_background: the input background
+    foreground: the foreground
+    muted_foreground: the muted foreground
+    selection_background: the selection background
+    selection_foreground: the selection foreground
+    border: the border
+    viewport_background: the viewport background</p>
+</div>
+
 
                             <div id="AppearancePalette.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AppearancePalette</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">accent</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">background</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">surface</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">input_background</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">foreground</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">muted_foreground</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">selection_background</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">selection_foreground</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">border</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">viewport_background</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">AppearancePalette</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">accent</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">background</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">surface</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">input_background</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">foreground</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">muted_foreground</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">selection_background</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">selection_foreground</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">border</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">viewport_background</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -868,7 +960,7 @@
                             </div>
                             <div id="AppearancePalette.accent" class="classattr">
                                 <div class="attr variable">
-            <span class="name">accent</span><span class="annotation">: str</span>        =
+            <span class="name">accent</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -880,7 +972,7 @@
                             </div>
                             <div id="AppearancePalette.background" class="classattr">
                                 <div class="attr variable">
-            <span class="name">background</span><span class="annotation">: str</span>        =
+            <span class="name">background</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -892,7 +984,7 @@
                             </div>
                             <div id="AppearancePalette.surface" class="classattr">
                                 <div class="attr variable">
-            <span class="name">surface</span><span class="annotation">: str</span>        =
+            <span class="name">surface</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -904,7 +996,7 @@
                             </div>
                             <div id="AppearancePalette.input_background" class="classattr">
                                 <div class="attr variable">
-            <span class="name">input_background</span><span class="annotation">: str</span>        =
+            <span class="name">input_background</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -916,7 +1008,7 @@
                             </div>
                             <div id="AppearancePalette.foreground" class="classattr">
                                 <div class="attr variable">
-            <span class="name">foreground</span><span class="annotation">: str</span>        =
+            <span class="name">foreground</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -928,7 +1020,7 @@
                             </div>
                             <div id="AppearancePalette.muted_foreground" class="classattr">
                                 <div class="attr variable">
-            <span class="name">muted_foreground</span><span class="annotation">: str</span>        =
+            <span class="name">muted_foreground</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -940,7 +1032,7 @@
                             </div>
                             <div id="AppearancePalette.selection_background" class="classattr">
                                 <div class="attr variable">
-            <span class="name">selection_background</span><span class="annotation">: str</span>        =
+            <span class="name">selection_background</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -952,7 +1044,7 @@
                             </div>
                             <div id="AppearancePalette.selection_foreground" class="classattr">
                                 <div class="attr variable">
-            <span class="name">selection_foreground</span><span class="annotation">: str</span>        =
+            <span class="name">selection_foreground</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -964,7 +1056,7 @@
                             </div>
                             <div id="AppearancePalette.border" class="classattr">
                                 <div class="attr variable">
-            <span class="name">border</span><span class="annotation">: str</span>        =
+            <span class="name">border</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -976,7 +1068,7 @@
                             </div>
                             <div id="AppearancePalette.viewport_background" class="classattr">
                                 <div class="attr variable">
-            <span class="name">viewport_background</span><span class="annotation">: str</span>        =
+            <span class="name">viewport_background</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -998,12 +1090,23 @@
     </div>
     <a class="headerlink" href="#AppearanceRequest"></a>
     
-    
+            <div class="docstring"><p>A plugin's request to install its own appearance over the Editor's.</p>
+
+<p>Validated on construction: <code>appearanceId</code> must be 1-128 non-blank characters, <code><a href="#AppearanceRequest.base">base</a></code> and <code><a href="#AppearanceRequest.palette">palette</a></code> are mandatory, and <code>expectedRevision</code> must not be negative. Violations throw <code>IllegalArgumentException</code> or <code>NullPointerException</code>.</p>
+
+<p>Attributes:
+    appearance_id: the plugin-chosen identity of this appearance, 1-128 characters
+    base: the light/dark foundation to build on
+    palette: the colours to apply
+    expected_revision: the <code><a href="#AppearanceStatus.revision">AppearanceStatus.revision()</a></code> the caller last observed; the apply is rejected if the current revision has moved on, giving optimistic concurrency
+    deformer_colors: packed ARGB overrides for canvas controls. Omit a part to retain its native colors.</p>
+</div>
+
 
                             <div id="AppearanceRequest.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AppearanceRequest</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">appearance_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">base</span><span class="p">:</span> <span class="n"><a href="#AppearanceBase">AppearanceBase</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">palette</span><span class="p">:</span> <span class="n"><a href="#AppearancePalette">AppearancePalette</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">expected_revision</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">deformer_colors</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">AppearanceRequest</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">appearance_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">base</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">palette</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">expected_revision</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">deformer_colors</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1014,7 +1117,7 @@
                             </div>
                             <div id="AppearanceRequest.appearance_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">appearance_id</span><span class="annotation">: str</span>        =
+            <span class="name">appearance_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1026,7 +1129,7 @@
                             </div>
                             <div id="AppearanceRequest.base" class="classattr">
                                 <div class="attr variable">
-            <span class="name">base</span><span class="annotation">: <a href="#AppearanceBase">AppearanceBase</a></span>        =
+            <span class="name">base</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1038,7 +1141,7 @@
                             </div>
                             <div id="AppearanceRequest.palette" class="classattr">
                                 <div class="attr variable">
-            <span class="name">palette</span><span class="annotation">: <a href="#AppearancePalette">AppearancePalette</a></span>        =
+            <span class="name">palette</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1050,7 +1153,7 @@
                             </div>
                             <div id="AppearanceRequest.expected_revision" class="classattr">
                                 <div class="attr variable">
-            <span class="name">expected_revision</span><span class="annotation">: int</span>        =
+            <span class="name">expected_revision</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1062,7 +1165,7 @@
                             </div>
                             <div id="AppearanceRequest.deformer_colors" class="classattr">
                                 <div class="attr variable">
-            <span class="name">deformer_colors</span><span class="annotation">: dict[typing.Any, typing.Any]</span>        =
+            <span class="name">deformer_colors</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1081,20 +1184,27 @@
     </div>
     <a class="headerlink" href="#AppearanceRequest.NATIVE_ID"></a>
     
-    
+            <div class="docstring"><p>Constant for native ID.</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceRequest.uses_native_interface" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">uses_native_interface</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">uses_native_interface</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceRequest.uses_native_interface"></a>
     
-    
+            <div class="docstring"><p>The native entry overrides only canvas controls. Other themes can also use the native base.</p>
+
+<p>Returns:
+    <code>true</code> if the operation succeeded, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                 </section>
@@ -1109,12 +1219,21 @@
     </div>
     <a class="headerlink" href="#AppearanceRestoreResult"></a>
     
-    
+            <div class="docstring"><p>Outcome of <code>AppearanceService.restoreOwnedAppearance()</code>.</p>
+
+<p><code>NO_OWNED_OVERRIDE</code> means the caller had nothing installed to undo, which is a clean no-op rather than an error; <code>UNAVAILABLE</code> means the host exposes no appearance control and <code>FAILED_RESTORE</code> means the override could not be removed. The compact constructor rejects <code>null</code> components and a blank diagnostic id.</p>
+
+<p>Attributes:
+    outcome: what happened to the restore
+    status: the appearance state observed after the attempt
+    diagnostic_id: host diagnostic reference for a non-clean outcome, never blank when present</p>
+</div>
+
 
                             <div id="AppearanceRestoreResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AppearanceRestoreResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">outcome</span><span class="p">:</span> <span class="n"><a href="#AppearanceRestoreResult.Outcome">AppearanceRestoreResult.Outcome</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n"><a href="#AppearanceStatus">AppearanceStatus</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">diagnostic_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">AppearanceRestoreResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">outcome</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">status</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">diagnostic_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1125,7 +1244,7 @@
                             </div>
                             <div id="AppearanceRestoreResult.outcome" class="classattr">
                                 <div class="attr variable">
-            <span class="name">outcome</span><span class="annotation">: <a href="#AppearanceRestoreResult.Outcome">AppearanceRestoreResult.Outcome</a></span>        =
+            <span class="name">outcome</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1137,7 +1256,7 @@
                             </div>
                             <div id="AppearanceRestoreResult.status" class="classattr">
                                 <div class="attr variable">
-            <span class="name">status</span><span class="annotation">: <a href="#AppearanceStatus">AppearanceStatus</a></span>        =
+            <span class="name">status</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1149,7 +1268,7 @@
                             </div>
                             <div id="AppearanceRestoreResult.diagnostic_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">diagnostic_id</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">diagnostic_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1170,57 +1289,76 @@
     </div>
     <a class="headerlink" href="#AppearanceRestoreResult.Outcome"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>What happened to a restore request; the business outcome of a completed attempt.</p>
 </div>
 
 
                             <div id="AppearanceRestoreResult.Outcome.RESTORED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">RESTORED</span><span class="annotation">: <a href="#AppearanceRestoreResult.Outcome">AppearanceRestoreResult.Outcome</a></span>        =
+            <span class="name">RESTORED</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceRestoreResult$Outcome.RESTORED</span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceRestoreResult.Outcome.RESTORED"></a>
     
-    
+            <div class="docstring"><p>Restored option.</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceRestoreResult.Outcome.NO_OWNED_OVERRIDE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">NO_OWNED_OVERRIDE</span><span class="annotation">: <a href="#AppearanceRestoreResult.Outcome">AppearanceRestoreResult.Outcome</a></span>        =
+            <span class="name">NO_OWNED_OVERRIDE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceRestoreResult$Outcome.NO_OWNED_OVERRIDE</span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceRestoreResult.Outcome.NO_OWNED_OVERRIDE"></a>
     
-    
+            <div class="docstring"><p>No owned override option.</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceRestoreResult.Outcome.UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNAVAILABLE</span><span class="annotation">: <a href="#AppearanceRestoreResult.Outcome">AppearanceRestoreResult.Outcome</a></span>        =
+            <span class="name">UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceRestoreResult$Outcome.UNAVAILABLE</span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceRestoreResult.Outcome.UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Unavailable option.</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceRestoreResult.Outcome.FAILED_RESTORE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FAILED_RESTORE</span><span class="annotation">: <a href="#AppearanceRestoreResult.Outcome">AppearanceRestoreResult.Outcome</a></span>        =
+            <span class="name">FAILED_RESTORE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceRestoreResult$Outcome.FAILED_RESTORE</span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceRestoreResult.Outcome.FAILED_RESTORE"></a>
     
-    
+            <div class="docstring"><p>Failed restore option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="AppearanceRestoreResult.Outcome.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="AppearanceRestoreResult.Outcome.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="AppearanceRestoreResult.Outcome.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="AppearanceService">
@@ -1233,7 +1371,9 @@
     </div>
     <a class="headerlink" href="#AppearanceService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>A plugin's handle on the Editor appearance: read the current state, overlay its own, and put the Editor's back.</p>
+
+<p>Business outcomes — rejection, unavailability, apply and restore failures — are reported as result values on the returned stages, so callers can branch on the outcome enums. That does not make the calls total: an implementation may throw synchronously before returning a stage (for example on permission denial, a <code>null</code> argument or a provider error), and a returned stage may itself complete exceptionally. A plugin may only restore an appearance it owns. Where the host offers no appearance control at all, <code><a href="#AppearanceService.unavailable">unavailable()</a></code> supplies a conformant no-op implementation.</p>
 </div>
 
 
@@ -1241,52 +1381,75 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">apply</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#AppearanceRequest">AppearanceRequest</a></span></span><span class="return-annotation">) -> <span class="n"><a href="_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span>:</span></span>
+        <span class="name">apply</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">request</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceService.apply"></a>
     
-    
+            <div class="docstring"><p>Overlays this plugin's appearance on the Editor.</p>
+
+<p>Args:
+    request: the requested appearance, including the <code>expectedRevision</code> optimistic-concurrency token from an earlier <code><a href="#AppearanceService.current">current()</a></code> result</p>
+
+<p>Returns:
+    a stage for the outcome of the attempt; business rejection and failure arrive as values, while permission denial and provider errors may throw synchronously</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceService.current" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">current</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span>:</span></span>
+        <span class="name">current</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceService.current"></a>
     
-    
+            <div class="docstring"><p>Returns the appearance state currently in force on the host.</p>
+
+<p>Returns:
+    a stage for the observed status; see the class contract — synchronous validation failures may still be thrown</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#AppearanceService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceService.restore_owned_appearance" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">restore_owned_appearance</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span>:</span></span>
+        <span class="name">restore_owned_appearance</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceService.restore_owned_appearance"></a>
     
-    
+            <div class="docstring"><p>Removes the appearance overlay this plugin owns, putting the Editor's own appearance back.</p>
+
+<p>Returns:
+    a stage for the outcome; <code>NO_OWNED_OVERRIDE</code> reports a clean no-op when this plugin had nothing installed; permission denial may throw synchronously</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceService.unavailable" class="classattr">
@@ -1294,13 +1457,16 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#AppearanceService">AppearanceService</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns:
+a service that changes nothing: <code><a href="#AppearanceService.current">current()</a></code> reports <code><a href="#AppearanceStatus.Availability.UNAVAILABLE">AppearanceStatus.Availability.UNAVAILABLE</a></code> at revision 0, and both mutating calls complete with an <code>UNAVAILABLE</code> outcome and the <code>appearance.unavailable</code> diagnostic id. Never returns <code>null</code>; argument validation still applies.</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1318,19 +1484,94 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">AppearanceService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">AppearanceService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#AppearanceService">AppearanceService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#AppearanceService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#AppearanceService.Unavailable.unavailable">unavailable()</a></code>: calls that report outcomes complete with the structured unavailability result; and queries report empty results.</p>
 </div>
 
 
+                            <div id="AppearanceService.Unavailable.apply" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">apply</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">request</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#AppearanceService.Unavailable.apply"></a>
+    
+            <div class="docstring"><p>Overlays this plugin's appearance on the Editor.</p>
+
+<p>Args:
+    request: the requested appearance, including the <code>expectedRevision</code> optimistic-concurrency token from an earlier <code><a href="#AppearanceService.Unavailable.current">current()</a></code> result</p>
+
+<p>Returns:
+    a stage for the outcome of the attempt; business rejection and failure arrive as values, while permission denial and provider errors may throw synchronously</p>
+</div>
+
+
+                            </div>
+                            <div id="AppearanceService.Unavailable.current" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">current</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#AppearanceService.Unavailable.current"></a>
+    
+            <div class="docstring"><p>Returns the appearance state currently in force on the host.</p>
+
+<p>Returns:
+    a stage for the observed status; see the class contract — synchronous validation failures may still be thrown</p>
+</div>
+
+
+                            </div>
+                            <div id="AppearanceService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#AppearanceService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#AppearanceService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="AppearanceService.Unavailable.restore_owned_appearance" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">restore_owned_appearance</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#AppearanceService.Unavailable.restore_owned_appearance"></a>
+    
+            <div class="docstring"><p>Removes the appearance overlay this plugin owns, putting the Editor's own appearance back.</p>
+
+<p>Returns:
+    a stage for the outcome; <code>NO_OWNED_OVERRIDE</code> reports a clean no-op when this plugin had nothing installed; permission denial may throw synchronously</p>
+</div>
+
+
+                            </div>
                             <div id="AppearanceService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#AppearanceService.Unavailable">AppearanceService.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceService$Unavailable.INSTANCE</span>
 
         
@@ -1340,57 +1581,25 @@
     
 
                             </div>
-                            <div id="AppearanceService.Unavailable.apply" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">apply</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#AppearanceRequest">AppearanceRequest</a></span></span><span class="return-annotation">) -> <span class="n"><a href="_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="AppearanceService.Unavailable.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="AppearanceService.Unavailable.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="AppearanceService.Unavailable.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#AppearanceService.Unavailable.apply"></a>
-    
-    
+            </div>
+            <div><dt><a href="#AppearanceService">AppearanceService</a></dt>
+                                <dd id="AppearanceService.Unavailable.unavailable" class="function"><a href="#AppearanceService.unavailable">unavailable</a></dd>
+                <dd id="AppearanceService.Unavailable.Unavailable" class="class"><a href="#AppearanceService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="AppearanceService.Unavailable.current" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">current</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span>:</span></span>
+            </div>
+            <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="AppearanceService.Unavailable.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#AppearanceService.Unavailable.current"></a>
-    
-    
-
-                            </div>
-                            <div id="AppearanceService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#AppearanceService.Unavailable.is_available"></a>
-    
-    
-
-                            </div>
-                            <div id="AppearanceService.Unavailable.restore_owned_appearance" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">restore_owned_appearance</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#AppearanceService.Unavailable.restore_owned_appearance"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="AppearanceStatus">
@@ -1404,12 +1613,24 @@
     </div>
     <a class="headerlink" href="#AppearanceStatus"></a>
     
-    
+            <div class="docstring"><p>The appearance state currently in force, as observed from the host.</p>
+
+<p><code><a href="#AppearanceStatus.revision">revision</a></code> is the optimistic-concurrency token: pass the value seen here as <code>AppearanceRequest.expectedRevision()</code> so a request built against a stale view is rejected rather than silently overwriting another plugin's change. The compact constructor rejects <code>null</code> components, a negative revision, and blank (as opposed to absent) optional text.</p>
+
+<p>Attributes:
+    availability: whether appearance control is usable at all on this host
+    source: whether the Editor's own appearance or a plugin overlay is in force
+    appearance_id: the overlay's identity, empty while <code><a href="#AppearanceStatus.source">source</a></code> is <code>NATIVE</code>
+    base: the light/dark foundation currently in force
+    revision: monotonic change counter, <code>0</code> when nothing has been applied
+    diagnostic_id: host diagnostic reference explaining a non-available state, never blank when present</p>
+</div>
+
 
                             <div id="AppearanceStatus.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AppearanceStatus</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">availability</span><span class="p">:</span> <span class="n"><a href="#Availability">Availability</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">source</span><span class="p">:</span> <span class="n"><a href="#Source">Source</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">appearance_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">base</span><span class="p">:</span> <span class="n"><a href="#AppearanceBase">AppearanceBase</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">revision</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">diagnostic_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">AppearanceStatus</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">availability</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">source</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">appearance_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">base</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">revision</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">diagnostic_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1420,7 +1641,7 @@
                             </div>
                             <div id="AppearanceStatus.availability" class="classattr">
                                 <div class="attr variable">
-            <span class="name">availability</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">availability</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1432,7 +1653,7 @@
                             </div>
                             <div id="AppearanceStatus.source" class="classattr">
                                 <div class="attr variable">
-            <span class="name">source</span><span class="annotation">: <a href="#Source">Source</a></span>        =
+            <span class="name">source</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1444,7 +1665,7 @@
                             </div>
                             <div id="AppearanceStatus.appearance_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">appearance_id</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">appearance_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1456,7 +1677,7 @@
                             </div>
                             <div id="AppearanceStatus.base" class="classattr">
                                 <div class="attr variable">
-            <span class="name">base</span><span class="annotation">: <a href="#AppearanceBase">AppearanceBase</a></span>        =
+            <span class="name">base</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1468,7 +1689,7 @@
                             </div>
                             <div id="AppearanceStatus.revision" class="classattr">
                                 <div class="attr variable">
-            <span class="name">revision</span><span class="annotation">: int</span>        =
+            <span class="name">revision</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1480,7 +1701,7 @@
                             </div>
                             <div id="AppearanceStatus.diagnostic_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">diagnostic_id</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">diagnostic_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1501,57 +1722,76 @@
     </div>
     <a class="headerlink" href="#AppearanceStatus.Availability"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Whether appearance control is usable at all on this host.</p>
 </div>
 
 
                             <div id="AppearanceStatus.Availability.AVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">AVAILABLE</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">AVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceStatus$<a href="#Availability.AVAILABLE">Availability.AVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceStatus.Availability.AVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Available option.</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceStatus.Availability.UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNAVAILABLE</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceStatus$<a href="#Availability.UNAVAILABLE">Availability.UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceStatus.Availability.UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Unavailable option.</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceStatus.Availability.UNSUPPORTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNSUPPORTED</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">UNSUPPORTED</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceStatus$<a href="#Availability.UNSUPPORTED">Availability.UNSUPPORTED</a></span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceStatus.Availability.UNSUPPORTED"></a>
     
-    
+            <div class="docstring"><p>Unsupported option.</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceStatus.Availability.SAFE_MODE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SAFE_MODE</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">SAFE_MODE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceStatus$<a href="#Availability.SAFE_MODE">Availability.SAFE_MODE</a></span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceStatus.Availability.SAFE_MODE"></a>
     
-    
+            <div class="docstring"><p>Safe mode option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="AppearanceStatus.Availability.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="AppearanceStatus.Availability.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="AppearanceStatus.Availability.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="AppearanceStatus.Source">
@@ -1564,33 +1804,48 @@
     </div>
     <a class="headerlink" href="#AppearanceStatus.Source"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Whether the Editor's own appearance or a plugin overlay is in force.</p>
 </div>
 
 
                             <div id="AppearanceStatus.Source.NATIVE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">NATIVE</span><span class="annotation">: <a href="#Source">Source</a></span>        =
+            <span class="name">NATIVE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceStatus$<a href="#Source.NATIVE">Source.NATIVE</a></span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceStatus.Source.NATIVE"></a>
     
-    
+            <div class="docstring"><p>Native option.</p>
+</div>
+
 
                             </div>
                             <div id="AppearanceStatus.Source.PLUGIN_OVERLAY" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PLUGIN_OVERLAY</span><span class="annotation">: <a href="#Source">Source</a></span>        =
+            <span class="name">PLUGIN_OVERLAY</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceStatus$<a href="#Source.PLUGIN_OVERLAY">Source.PLUGIN_OVERLAY</a></span>
 
         
     </div>
     <a class="headerlink" href="#AppearanceStatus.Source.PLUGIN_OVERLAY"></a>
     
-    
+            <div class="docstring"><p>Plugin overlay option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="AppearanceStatus.Source.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="AppearanceStatus.Source.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="AppearanceStatus.Source.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="DeformerPart">
@@ -1603,178 +1858,215 @@
     </div>
     <a class="headerlink" href="#DeformerPart"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Theme archives use #RRGGBBAA. The runtime uses packed ARGB. Missing entries retain native colors.</p>
 </div>
 
 
                             <div id="DeformerPart.EDGE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">EDGE</span><span class="annotation">: <a href="#DeformerPart">DeformerPart</a></span>        =
+            <span class="name">EDGE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#DeformerPart.EDGE">DeformerPart.EDGE</a></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerPart.EDGE"></a>
     
-    
+            <div class="docstring"><p>Edge option.</p>
+</div>
+
 
                             </div>
                             <div id="DeformerPart.DETAIL" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DETAIL</span><span class="annotation">: <a href="#DeformerPart">DeformerPart</a></span>        =
+            <span class="name">DETAIL</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#DeformerPart.DETAIL">DeformerPart.DETAIL</a></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerPart.DETAIL"></a>
     
-    
+            <div class="docstring"><p>Detail option.</p>
+</div>
+
 
                             </div>
                             <div id="DeformerPart.CORNER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CORNER</span><span class="annotation">: <a href="#DeformerPart">DeformerPart</a></span>        =
+            <span class="name">CORNER</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#DeformerPart.CORNER">DeformerPart.CORNER</a></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerPart.CORNER"></a>
     
-    
+            <div class="docstring"><p>Corner option.</p>
+</div>
+
 
                             </div>
                             <div id="DeformerPart.POINT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">POINT</span><span class="annotation">: <a href="#DeformerPart">DeformerPart</a></span>        =
+            <span class="name">POINT</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#DeformerPart.POINT">DeformerPart.POINT</a></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerPart.POINT"></a>
     
-    
+            <div class="docstring"><p>Point option.</p>
+</div>
+
 
                             </div>
                             <div id="DeformerPart.SELECTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SELECTED</span><span class="annotation">: <a href="#DeformerPart">DeformerPart</a></span>        =
+            <span class="name">SELECTED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#DeformerPart.SELECTED">DeformerPart.SELECTED</a></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerPart.SELECTED"></a>
     
-    
+            <div class="docstring"><p>Selected option.</p>
+</div>
+
 
                             </div>
                             <div id="DeformerPart.ANCHOR" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ANCHOR</span><span class="annotation">: <a href="#DeformerPart">DeformerPart</a></span>        =
+            <span class="name">ANCHOR</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#DeformerPart.ANCHOR">DeformerPart.ANCHOR</a></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerPart.ANCHOR"></a>
     
-    
+            <div class="docstring"><p>Anchor option.</p>
+</div>
+
 
                             </div>
                             <div id="DeformerPart.ARM" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ARM</span><span class="annotation">: <a href="#DeformerPart">DeformerPart</a></span>        =
+            <span class="name">ARM</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#DeformerPart.ARM">DeformerPart.ARM</a></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerPart.ARM"></a>
     
-    
+            <div class="docstring"><p>Arm option.</p>
+</div>
+
 
                             </div>
                             <div id="DeformerPart.TIP" class="classattr">
                                 <div class="attr variable">
-            <span class="name">TIP</span><span class="annotation">: <a href="#DeformerPart">DeformerPart</a></span>        =
+            <span class="name">TIP</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#DeformerPart.TIP">DeformerPart.TIP</a></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerPart.TIP"></a>
     
-    
+            <div class="docstring"><p>Tip option.</p>
+</div>
+
 
                             </div>
                             <div id="DeformerPart.RING" class="classattr">
                                 <div class="attr variable">
-            <span class="name">RING</span><span class="annotation">: <a href="#DeformerPart">DeformerPart</a></span>        =
+            <span class="name">RING</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#DeformerPart.RING">DeformerPart.RING</a></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerPart.RING"></a>
     
-    
+            <div class="docstring"><p>Ring option.</p>
+</div>
+
 
                             </div>
                             <div id="DeformerPart.AXIS" class="classattr">
                                 <div class="attr variable">
-            <span class="name">AXIS</span><span class="annotation">: <a href="#DeformerPart">DeformerPart</a></span>        =
+            <span class="name">AXIS</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#DeformerPart.AXIS">DeformerPart.AXIS</a></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerPart.AXIS"></a>
     
-    
+            <div class="docstring"><p>Axis option.</p>
+</div>
+
 
                             </div>
                             <div id="DeformerPart.BONE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">BONE</span><span class="annotation">: <a href="#DeformerPart">DeformerPart</a></span>        =
+            <span class="name">BONE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#DeformerPart.BONE">DeformerPart.BONE</a></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerPart.BONE"></a>
     
-    
+            <div class="docstring"><p>Bone option.</p>
+</div>
+
 
                             </div>
                             <div id="DeformerPart.HANDLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">HANDLE</span><span class="annotation">: <a href="#DeformerPart">DeformerPart</a></span>        =
+            <span class="name">HANDLE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#DeformerPart.HANDLE">DeformerPart.HANDLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerPart.HANDLE"></a>
     
-    
+            <div class="docstring"><p>Handle option.</p>
+</div>
+
 
                             </div>
                             <div id="DeformerPart.format" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">format</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">format</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">argb</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerPart.format"></a>
     
-    
+            <div class="docstring"><p>Encodes a packed ARGB color as an RGBA theme value.</p>
+
+<p>Args:
+    argb: the argb</p>
+
+<p>Returns:
+    the format</p>
+</div>
+
 
                             </div>
                             <div id="DeformerPart.key" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">key</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">key</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerPart.key"></a>
     
-    
+            <div class="docstring"><p>Returns the stable theme key for this deformer part.</p>
+
+<p>Returns:
+    the key</p>
+</div>
+
 
                             </div>
                             <div id="DeformerPart.read" class="classattr">
@@ -1782,14 +2074,33 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">read</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="nb">dict</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">read</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">values</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerPart.read"></a>
     
-    
+            <div class="docstring"><p>Returns valid overrides and leaves missing or invalid colors to Cubism.</p>
 
+<p>Args:
+    values: the values</p>
+
+<p>Returns:
+    the read</p>
+</div>
+
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="DeformerPart.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="DeformerPart.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="DeformerPart.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Availability">
@@ -1802,57 +2113,76 @@
     </div>
     <a class="headerlink" href="#Availability"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Whether appearance control is usable at all on this host.</p>
 </div>
 
 
                             <div id="Availability.AVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">AVAILABLE</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">AVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceStatus$<a href="#Availability.AVAILABLE">Availability.AVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#Availability.AVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Available option.</p>
+</div>
+
 
                             </div>
                             <div id="Availability.UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNAVAILABLE</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceStatus$<a href="#Availability.UNAVAILABLE">Availability.UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#Availability.UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Unavailable option.</p>
+</div>
+
 
                             </div>
                             <div id="Availability.UNSUPPORTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNSUPPORTED</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">UNSUPPORTED</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceStatus$<a href="#Availability.UNSUPPORTED">Availability.UNSUPPORTED</a></span>
 
         
     </div>
     <a class="headerlink" href="#Availability.UNSUPPORTED"></a>
     
-    
+            <div class="docstring"><p>Unsupported option.</p>
+</div>
+
 
                             </div>
                             <div id="Availability.SAFE_MODE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SAFE_MODE</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">SAFE_MODE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceStatus$<a href="#Availability.SAFE_MODE">Availability.SAFE_MODE</a></span>
 
         
     </div>
     <a class="headerlink" href="#Availability.SAFE_MODE"></a>
     
-    
+            <div class="docstring"><p>Safe mode option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="Availability.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="Availability.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="Availability.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Source">
@@ -1865,33 +2195,48 @@
     </div>
     <a class="headerlink" href="#Source"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Whether the Editor's own appearance or a plugin overlay is in force.</p>
 </div>
 
 
                             <div id="Source.NATIVE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">NATIVE</span><span class="annotation">: <a href="#Source">Source</a></span>        =
+            <span class="name">NATIVE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceStatus$<a href="#Source.NATIVE">Source.NATIVE</a></span>
 
         
     </div>
     <a class="headerlink" href="#Source.NATIVE"></a>
     
-    
+            <div class="docstring"><p>Native option.</p>
+</div>
+
 
                             </div>
                             <div id="Source.PLUGIN_OVERLAY" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PLUGIN_OVERLAY</span><span class="annotation">: <a href="#Source">Source</a></span>        =
+            <span class="name">PLUGIN_OVERLAY</span><span class="annotation">: Any</span>        =
 <span class="default_value">AppearanceStatus$<a href="#Source.PLUGIN_OVERLAY">Source.PLUGIN_OVERLAY</a></span>
 
         
     </div>
     <a class="headerlink" href="#Source.PLUGIN_OVERLAY"></a>
     
-    
+            <div class="docstring"><p>Plugin overlay option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="Source.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="Source.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="Source.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
     </main>

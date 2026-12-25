@@ -114,7 +114,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -128,7 +128,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.menu    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Top-level Cubism Editor menu contribution registry.</p>
 </div>
 
                 
@@ -145,7 +145,7 @@
     </div>
     <a class="headerlink" href="#MenuRegistry"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Registry for menu contributions.</p>
 </div>
 
 
@@ -153,13 +153,21 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">contribute</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#MenuContribution">MenuContribution</a></span></span><span class="return-annotation">) -> <span class="n"><a href="plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+        <span class="name">contribute</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">contribution</span><span class="p">:</span> <span class="n"><a href="#MenuContribution">MenuContribution</a></span></span><span class="return-annotation">) -> <span class="n"><a href="plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MenuRegistry.contribute"></a>
     
-    
+            <div class="docstring"><p>Registers a menu contribution. Closing the returned <code>Registration</code> removes the contributed item.</p>
+
+<p>Args:
+    contribution: the contribution</p>
+
+<p>Returns:
+    the contribute</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -183,7 +191,7 @@
     </div>
     <a class="headerlink" href="#MenuRegistry.MenuContribution"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>One menu item contribution bound to a registered action.</p>
 </div>
 
 
@@ -197,7 +205,12 @@
     </div>
     <a class="headerlink" href="#MenuRegistry.MenuContribution.action_id"></a>
     
-    
+            <div class="docstring"><p>Returns the identifier of the registered action this item invokes.</p>
+
+<p>Returns:
+    the action ID</p>
+</div>
+
 
                             </div>
                             <div id="MenuRegistry.MenuContribution.menu_path" class="classattr">
@@ -210,7 +223,12 @@
     </div>
     <a class="headerlink" href="#MenuRegistry.MenuContribution.menu_path"></a>
     
-    
+            <div class="docstring"><p>Slash-delimited path whose first segment is a plugin-owned top-level menu, optional middle segments are submenus, and final segment is the item.</p>
+
+<p>Returns:
+    the menu path</p>
+</div>
+
 
                             </div>
                             <div id="MenuRegistry.MenuContribution.of" class="classattr">
@@ -218,13 +236,23 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">of</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_2</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n"><a href="#MenuContribution">MenuContribution</a></span>:</span></span>
+        <span class="name">of</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">menu_path</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n"><a href="#MenuContribution">MenuContribution</a></span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MenuRegistry.MenuContribution.of"></a>
     
-    
+            <div class="docstring"><p>Returns a menu contribution with the given path, bound action and order.</p>
+
+<p>Args:
+    menu_path: slash-delimited menu path
+    action_id: action invoked on click
+    order: position hint within the menu</p>
+
+<p>Returns:
+    the resulting <code><a href="#MenuRegistry.MenuContribution">MenuContribution</a></code></p>
+</div>
+
 
                             </div>
                             <div id="MenuRegistry.MenuContribution.order" class="classattr">
@@ -237,7 +265,12 @@
     </div>
     <a class="headerlink" href="#MenuRegistry.MenuContribution.order"></a>
     
-    
+            <div class="docstring"><p>Returns the item's ordering position within its menu segment.</p>
+
+<p>Returns:
+    the order</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -262,7 +295,14 @@
     </div>
     <a class="headerlink" href="#MenuRegistry.SimpleMenuContribution"></a>
     
-    
+            <div class="docstring"><p>Value-style <code><a href="#MenuRegistry.MenuContribution">MenuContribution</a></code> implementation.</p>
+
+<p>Attributes:
+    menu_path: slash-delimited menu path
+    action_id: action invoked on click
+    order: position hint within the menu</p>
+</div>
+
 
                             <div id="MenuRegistry.SimpleMenuContribution.__init__" class="classattr">
                                 <div class="attr function">
@@ -323,7 +363,7 @@
     </div>
     <a class="headerlink" href="#MenuContribution"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>One menu item contribution bound to a registered action.</p>
 </div>
 
 
@@ -337,7 +377,12 @@
     </div>
     <a class="headerlink" href="#MenuContribution.action_id"></a>
     
-    
+            <div class="docstring"><p>Returns the identifier of the registered action this item invokes.</p>
+
+<p>Returns:
+    the action ID</p>
+</div>
+
 
                             </div>
                             <div id="MenuContribution.menu_path" class="classattr">
@@ -350,7 +395,12 @@
     </div>
     <a class="headerlink" href="#MenuContribution.menu_path"></a>
     
-    
+            <div class="docstring"><p>Slash-delimited path whose first segment is a plugin-owned top-level menu, optional middle segments are submenus, and final segment is the item.</p>
+
+<p>Returns:
+    the menu path</p>
+</div>
+
 
                             </div>
                             <div id="MenuContribution.of" class="classattr">
@@ -358,13 +408,23 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">of</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_2</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n"><a href="#MenuContribution">MenuContribution</a></span>:</span></span>
+        <span class="name">of</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">menu_path</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n"><a href="#MenuContribution">MenuContribution</a></span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MenuContribution.of"></a>
     
-    
+            <div class="docstring"><p>Returns a menu contribution with the given path, bound action and order.</p>
+
+<p>Args:
+    menu_path: slash-delimited menu path
+    action_id: action invoked on click
+    order: position hint within the menu</p>
+
+<p>Returns:
+    the resulting <code><a href="#MenuContribution">MenuContribution</a></code></p>
+</div>
+
 
                             </div>
                             <div id="MenuContribution.order" class="classattr">
@@ -377,7 +437,12 @@
     </div>
     <a class="headerlink" href="#MenuContribution.order"></a>
     
-    
+            <div class="docstring"><p>Returns the item's ordering position within its menu segment.</p>
+
+<p>Returns:
+    the order</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -402,7 +467,14 @@
     </div>
     <a class="headerlink" href="#SimpleMenuContribution"></a>
     
-    
+            <div class="docstring"><p>Value-style <code><a href="#MenuContribution">MenuContribution</a></code> implementation.</p>
+
+<p>Attributes:
+    menu_path: slash-delimited menu path
+    action_id: action invoked on click
+    order: position hint within the menu</p>
+</div>
+
 
                             <div id="SimpleMenuContribution.__init__" class="classattr">
                                 <div class="attr function">

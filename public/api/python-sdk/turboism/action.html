@@ -34,24 +34,6 @@
                     <a class="class" href="#ActionCatalogService">ActionCatalogService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#ActionCatalogService.Unavailable">ActionCatalogService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#ActionCatalogService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ActionCatalogService.Unavailable.actions">actions</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ActionCatalogService.Unavailable.invoke">invoke</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ActionCatalogService.Unavailable.is_available">is_available</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#ActionCatalogService.actions">actions</a>
                         </li>
                         <li>
@@ -62,6 +44,24 @@
                         </li>
                         <li>
                                 <a class="function" href="#ActionCatalogService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#ActionCatalogService.Unavailable">ActionCatalogService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#ActionCatalogService.Unavailable.actions">actions</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ActionCatalogService.Unavailable.invoke">invoke</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ActionCatalogService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ActionCatalogService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -432,7 +432,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -446,7 +446,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.action    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Action catalog, registration, and UI action invocation events for Turboism plugins.</p>
 </div>
 
                 
@@ -463,7 +463,9 @@
     </div>
     <a class="headerlink" href="#ActionCatalogService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Enumerates and invokes actions registered by plugins through <code><a href="#ActionRegistry">ActionRegistry</a></code>.</p>
+
+<p>The catalog is a detached point-in-time view of every plugin's action registry, keyed by owning plugin id. Both enumeration and invocation require the caller to hold <code>turboism.action.invoke</code>; without it enumeration returns an empty list and invocation is refused. Handlers always run on the owning plugin's scheduler.</p>
 </div>
 
 
@@ -471,39 +473,60 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">actions</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">actions</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionCatalogService.actions"></a>
     
-    
+            <div class="docstring"><p>Returns a detached snapshot of every registered action, in registration order.</p>
+
+<p>Returns:
+    the registered action descriptors; empty when nothing is registered or the caller lacks <code>turboism.action.invoke</code></p>
+</div>
+
 
                             </div>
                             <div id="ActionCatalogService.invoke" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">invoke</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">invoke</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">plugin_id</span>, </span><span class="param"><span class="n">action_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionCatalogService.invoke"></a>
     
-    
+            <div class="docstring"><p>Routes <code>actionId</code> on <code>pluginId</code>'s registry to its handler.</p>
+
+<p>A missing plugin or action id is a silent no-op, matching the runtime action router's semantics. Invocation carries no UI or selection context.</p>
+
+<p>Args:
+    plugin_id: owner of the action's registry
+    action_id: the action to invoke</p>
+
+<p>Raises:
+    dev.turboism.sdk.permission.CubismPermissionException: when the caller lacks <code>turboism.action.invoke</code></p>
+</div>
+
 
                             </div>
                             <div id="ActionCatalogService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionCatalogService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#ActionCatalogService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="ActionCatalogService.unavailable" class="classattr">
@@ -511,13 +534,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#ActionCatalogService">ActionCatalogService</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionCatalogService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns the fail-closed service that enumerates and invokes nothing.</p>
+
+<p>Returns:
+    the unavailable</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -535,19 +563,79 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">ActionCatalogService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">ActionCatalogService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#ActionCatalogService">ActionCatalogService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#ActionCatalogService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Singleton fail-closed implementation returned by <code><a href="#ActionCatalogService.Unavailable.unavailable">unavailable()</a></code>.</p>
 </div>
 
 
+                            <div id="ActionCatalogService.Unavailable.actions" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">actions</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ActionCatalogService.Unavailable.actions"></a>
+    
+            <div class="docstring"><p>Returns a detached snapshot of every registered action, in registration order.</p>
+
+<p>Returns:
+    the registered action descriptors; empty when nothing is registered or the caller lacks <code>turboism.action.invoke</code></p>
+</div>
+
+
+                            </div>
+                            <div id="ActionCatalogService.Unavailable.invoke" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">invoke</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">plugin_id</span>, </span><span class="param"><span class="n">action_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ActionCatalogService.Unavailable.invoke"></a>
+    
+            <div class="docstring"><p>Routes <code>actionId</code> on <code>pluginId</code>'s registry to its handler.</p>
+
+<p>A missing plugin or action id is a silent no-op, matching the runtime action router's semantics. Invocation carries no UI or selection context.</p>
+
+<p>Args:
+    plugin_id: owner of the action's registry
+    action_id: the action to invoke</p>
+
+<p>Raises:
+    dev.turboism.sdk.permission.CubismPermissionException: when the caller lacks <code>turboism.action.invoke</code></p>
+</div>
+
+
+                            </div>
+                            <div id="ActionCatalogService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ActionCatalogService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#ActionCatalogService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
                             <div id="ActionCatalogService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#ActionCatalogService.Unavailable">ActionCatalogService.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">ActionCatalogService$Unavailable.INSTANCE</span>
 
         
@@ -557,44 +645,25 @@
     
 
                             </div>
-                            <div id="ActionCatalogService.Unavailable.actions" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">actions</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ActionCatalogService.Unavailable.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ActionCatalogService.Unavailable.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ActionCatalogService.Unavailable.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#ActionCatalogService.Unavailable.actions"></a>
-    
-    
+            </div>
+            <div><dt><a href="#ActionCatalogService">ActionCatalogService</a></dt>
+                                <dd id="ActionCatalogService.Unavailable.unavailable" class="function"><a href="#ActionCatalogService.unavailable">unavailable</a></dd>
+                <dd id="ActionCatalogService.Unavailable.Unavailable" class="class"><a href="#ActionCatalogService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="ActionCatalogService.Unavailable.invoke" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">invoke</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+            </div>
+            <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="ActionCatalogService.Unavailable.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#ActionCatalogService.Unavailable.invoke"></a>
-    
-    
-
-                            </div>
-                            <div id="ActionCatalogService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#ActionCatalogService.Unavailable.is_available"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ActionDescriptor">
@@ -608,12 +677,20 @@
     </div>
     <a class="headerlink" href="#ActionDescriptor"></a>
     
-    
+            <div class="docstring"><p>One registered plugin action as exposed by <code><a href="#ActionCatalogService">ActionCatalogService</a></code>.</p>
+
+<p>Attributes:
+    plugin_id: identity of the plugin that owns the action's registry
+    action_id: framework-unique action id within the owning plugin's registry
+    label: user-facing action label as supplied by the owning plugin; localization is the owning plugin's responsibility
+    default_shortcut: the action's declared default shortcut, or empty when unbound</p>
+</div>
+
 
                             <div id="ActionDescriptor.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ActionDescriptor</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">plugin_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">default_shortcut</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ActionDescriptor</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">plugin_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">default_shortcut</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -624,7 +701,7 @@
                             </div>
                             <div id="ActionDescriptor.plugin_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">plugin_id</span><span class="annotation">: str</span>        =
+            <span class="name">plugin_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -636,7 +713,7 @@
                             </div>
                             <div id="ActionDescriptor.action_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">action_id</span><span class="annotation">: str</span>        =
+            <span class="name">action_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -648,7 +725,7 @@
                             </div>
                             <div id="ActionDescriptor.label" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label</span><span class="annotation">: str</span>        =
+            <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -660,7 +737,7 @@
                             </div>
                             <div id="ActionDescriptor.default_shortcut" class="classattr">
                                 <div class="attr variable">
-            <span class="name">default_shortcut</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">default_shortcut</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -682,12 +759,23 @@
     </div>
     <a class="headerlink" href="#ActionInvocationEvent"></a>
     
-    
+            <div class="docstring"><p>Runtime-owned observation that an action was accepted for asynchronous execution.</p>
+
+<p>The record itself is the accepted-invocation fact. Its nested states report the phases around that fact: <code><a href="#ActionInvocationEvent.Before">Before</a></code> when the runtime accepts the invocation, <code><a href="#ActionInvocationEvent.On">On</a></code> when the handler actually starts on the scheduler, and <code><a href="#ActionInvocationEvent.After">After</a></code> when it settles. All three are asynchronous observations, so a subscriber can never veto or mutate the invocation.</p>
+
+<p>Attributes:
+    plugin_id: the plugin that registered the action, never blank
+    action_id: the invoked action id, never blank
+    ui_event: the UI event that carried the invocation, empty for programmatic calls
+    context_menu_invocation: whether a context-menu selection triggered the invocation
+    panel_tab_invocation: whether a panel-tab selection triggered the invocation</p>
+</div>
+
 
                             <div id="ActionInvocationEvent.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ActionInvocationEvent</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">plugin_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">ui_event</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">context_menu_invocation</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">panel_tab_invocation</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ActionInvocationEvent</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">plugin_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">ui_event</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">context_menu_invocation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">panel_tab_invocation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -698,7 +786,7 @@
                             </div>
                             <div id="ActionInvocationEvent.plugin_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">plugin_id</span><span class="annotation">: str</span>        =
+            <span class="name">plugin_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -710,7 +798,7 @@
                             </div>
                             <div id="ActionInvocationEvent.action_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">action_id</span><span class="annotation">: str</span>        =
+            <span class="name">action_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -722,7 +810,7 @@
                             </div>
                             <div id="ActionInvocationEvent.ui_event" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ui_event</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">ui_event</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -734,7 +822,7 @@
                             </div>
                             <div id="ActionInvocationEvent.context_menu_invocation" class="classattr">
                                 <div class="attr variable">
-            <span class="name">context_menu_invocation</span><span class="annotation">: bool</span>        =
+            <span class="name">context_menu_invocation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -746,7 +834,7 @@
                             </div>
                             <div id="ActionInvocationEvent.panel_tab_invocation" class="classattr">
                                 <div class="attr variable">
-            <span class="name">panel_tab_invocation</span><span class="annotation">: bool</span>        =
+            <span class="name">panel_tab_invocation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -768,12 +856,20 @@
     </div>
     <a class="headerlink" href="#ActionInvocationEvent.After"></a>
     
-    
+            <div class="docstring"><p>State published after the handler settled, successfully or not.</p>
+
+<p>Attributes:
+    invocation: the invocation this state reports
+    succeeded: whether the handler returned normally
+    duration_nanos: handler wall-clock duration, never negative
+    failure_type: the thrown exception's type name, empty on success</p>
+</div>
+
 
                             <div id="ActionInvocationEvent.After.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ActionInvocationEvent.After</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">invocation</span><span class="p">:</span> <span class="n"><a href="#ActionInvocationEvent">ActionInvocationEvent</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">succeeded</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">duration_nanos</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">failure_type</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ActionInvocationEvent.After</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">invocation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">succeeded</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">duration_nanos</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">failure_type</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -784,7 +880,7 @@
                             </div>
                             <div id="ActionInvocationEvent.After.invocation" class="classattr">
                                 <div class="attr variable">
-            <span class="name">invocation</span><span class="annotation">: <a href="#ActionInvocationEvent">ActionInvocationEvent</a></span>        =
+            <span class="name">invocation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -796,7 +892,7 @@
                             </div>
                             <div id="ActionInvocationEvent.After.succeeded" class="classattr">
                                 <div class="attr variable">
-            <span class="name">succeeded</span><span class="annotation">: bool</span>        =
+            <span class="name">succeeded</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -808,7 +904,7 @@
                             </div>
                             <div id="ActionInvocationEvent.After.duration_nanos" class="classattr">
                                 <div class="attr variable">
-            <span class="name">duration_nanos</span><span class="annotation">: int</span>        =
+            <span class="name">duration_nanos</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -820,7 +916,7 @@
                             </div>
                             <div id="ActionInvocationEvent.After.failure_type" class="classattr">
                                 <div class="attr variable">
-            <span class="name">failure_type</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">failure_type</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -842,12 +938,17 @@
     </div>
     <a class="headerlink" href="#ActionInvocationEvent.Before"></a>
     
-    
+            <div class="docstring"><p>State published when the runtime accepted the invocation and scheduled the handler.</p>
+
+<p>Attributes:
+    invocation: the invocation</p>
+</div>
+
 
                             <div id="ActionInvocationEvent.Before.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ActionInvocationEvent.Before</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">invocation</span><span class="p">:</span> <span class="n"><a href="#ActionInvocationEvent">ActionInvocationEvent</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ActionInvocationEvent.Before</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">invocation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -858,7 +959,7 @@
                             </div>
                             <div id="ActionInvocationEvent.Before.invocation" class="classattr">
                                 <div class="attr variable">
-            <span class="name">invocation</span><span class="annotation">: <a href="#ActionInvocationEvent">ActionInvocationEvent</a></span>        =
+            <span class="name">invocation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -880,12 +981,17 @@
     </div>
     <a class="headerlink" href="#ActionInvocationEvent.On"></a>
     
-    
+            <div class="docstring"><p>State published when the handler begins executing on the scheduler lane.</p>
+
+<p>Attributes:
+    invocation: the invocation</p>
+</div>
+
 
                             <div id="ActionInvocationEvent.On.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ActionInvocationEvent.On</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">invocation</span><span class="p">:</span> <span class="n"><a href="#ActionInvocationEvent">ActionInvocationEvent</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ActionInvocationEvent.On</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">invocation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -896,7 +1002,7 @@
                             </div>
                             <div id="ActionInvocationEvent.On.invocation" class="classattr">
                                 <div class="attr variable">
-            <span class="name">invocation</span><span class="annotation">: <a href="#ActionInvocationEvent">ActionInvocationEvent</a></span>        =
+            <span class="name">invocation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -917,7 +1023,7 @@
     </div>
     <a class="headerlink" href="#ActionRegistry"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Registry for actions that can be bound to menus or invoked by the framework.</p>
 </div>
 
 
@@ -925,13 +1031,22 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">register</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="n"><a href="#Action">Action</a></span></span><span class="return-annotation">) -> <span class="n"><a href="plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+        <span class="name">register</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span>, </span><span class="param"><span class="n">action</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionRegistry.register"></a>
     
-    
+            <div class="docstring"><p>Registers an action under <code>id</code> and returns the registration handle whose <code><a href="#ActionRegistry.close">close()</a></code> removes it again.</p>
+
+<p>Args:
+    id: framework-unique action id
+    action: the action definition to publish</p>
+
+<p>Returns:
+    the registration; closing it unregisters the action</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -955,7 +1070,7 @@
     </div>
     <a class="headerlink" href="#ActionRegistry.Action"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>An invocable action shown under its <code><a href="#ActionRegistry.Action.label">label()</a></code> and dispatched to <code><a href="#ActionRegistry.Action.handler">handler()</a></code>.</p>
 </div>
 
 
@@ -963,52 +1078,72 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionRegistry.Action.default_shortcut"></a>
     
-    
+            <div class="docstring"><p>Returns the action's declared default keyboard shortcut in canonical <code>"Ctrl+Shift+S"</code>-style text, or <code>Optional.empty()</code> when the action ships unbound. The runtime keybinding service may bind or rebind it; the user always wins over this declared default.</p>
+
+<p>Returns:
+    an optional default shortcut</p>
+</div>
+
 
                             </div>
                             <div id="ActionRegistry.Action.handler" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">handler</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span>:</span></span>
+        <span class="name">handler</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionRegistry.Action.handler"></a>
     
-    
+            <div class="docstring"><p>Returns the callback invoked with the invocation's <code><a href="#ActionRegistry.ActionContext">ActionContext</a></code>.</p>
+
+<p>Returns:
+    the handler</p>
+</div>
+
 
                             </div>
                             <div id="ActionRegistry.Action.id" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionRegistry.Action.id"></a>
     
-    
+            <div class="docstring"><p>Returns the framework-unique action id.</p>
+
+<p>Returns:
+    the ID</p>
+</div>
+
 
                             </div>
                             <div id="ActionRegistry.Action.label" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">label</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">label</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionRegistry.Action.label"></a>
     
-    
+            <div class="docstring"><p>Returns the user-facing action label.</p>
+
+<p>Returns:
+    the label</p>
+</div>
+
 
                             </div>
                             <div id="ActionRegistry.Action.of" class="classattr">
@@ -1016,13 +1151,32 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">of</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span>, </span><span class="param"><span class="o">**</span><span class="n">kwds</span></span><span class="return-annotation">):</span></span>
+        <span class="name">of</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionRegistry.Action.of"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Returns an action with the given identity, display label, declared default shortcut and handler.</p>
+
+<p>Args:
+    id: action identity matching the <code><a href="#ActionRegistry.register">register</a></code> id
+    label: display text
+    default_shortcut: declared default shortcut text such as <code>"Ctrl+Alt+K"</code>, or <code>null</code>/blank for none
+    handler: invoked with the invocation context on trigger</p>
+
+<p>Returns:
+    the resulting <code><a href="#ActionRegistry.Action">Action</a></code></p>
+
+<p>Returns an action with the given identity, display label and handler.</p>
+
+<p>Args:
+    id: action identity matching the <code><a href="#ActionRegistry.register">register</a></code> id
+    label: display text
+    handler: invoked with the invocation context on trigger</p>
+
+<p>Returns:
+    the resulting <code><a href="#ActionRegistry.Action">Action</a></code></p>
 </div>
 
 
@@ -1048,7 +1202,7 @@
     </div>
     <a class="headerlink" href="#ActionRegistry.ActionContext"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Per-invocation context handed to an <code><a href="#ActionRegistry.Action">Action</a></code> handler.</p>
 </div>
 
 
@@ -1056,39 +1210,54 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">context_menu_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">context_menu_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionRegistry.ActionContext.context_menu_selection"></a>
     
-    
+            <div class="docstring"><p>Object selection for context-menu-originated actions, if this invocation has one.</p>
+
+<p>Returns:
+    an optional context menu selection</p>
+</div>
+
 
                             </div>
                             <div id="ActionRegistry.ActionContext.panel_tab_selection" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">panel_tab_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">panel_tab_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionRegistry.ActionContext.panel_tab_selection"></a>
     
-    
+            <div class="docstring"><p>Panel-tab context for panel floating/docking actions, if present.</p>
+
+<p>Returns:
+    an optional panel tab selection</p>
+</div>
+
 
                             </div>
                             <div id="ActionRegistry.ActionContext.ui_event" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">ui_event</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">ui_event</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionRegistry.ActionContext.ui_event"></a>
     
-    
+            <div class="docstring"><p>UI control event for panel-originated actions, if this invocation has one.</p>
+
+<p>Returns:
+    an optional UI event</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1113,12 +1282,20 @@
     </div>
     <a class="headerlink" href="#ActionRegistry.ShortcutAction"></a>
     
-    
+            <div class="docstring"><p>Value-style <code><a href="#ActionRegistry.Action">Action</a></code> implementation carrying a declared default shortcut.</p>
+
+<p>Attributes:
+    id: action identity
+    label: display text
+    shortcut: declared default shortcut text; blank means unbound
+    handler: invoked with the invocation context on trigger</p>
+</div>
+
 
                             <div id="ActionRegistry.ShortcutAction.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ActionRegistry.ShortcutAction</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">shortcut</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">handler</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ActionRegistry.ShortcutAction</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">shortcut</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">handler</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1129,7 +1306,7 @@
                             </div>
                             <div id="ActionRegistry.ShortcutAction.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: str</span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1141,7 +1318,7 @@
                             </div>
                             <div id="ActionRegistry.ShortcutAction.label" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label</span><span class="annotation">: str</span>        =
+            <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1153,7 +1330,7 @@
                             </div>
                             <div id="ActionRegistry.ShortcutAction.shortcut" class="classattr">
                                 <div class="attr variable">
-            <span class="name">shortcut</span><span class="annotation">: str</span>        =
+            <span class="name">shortcut</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1165,7 +1342,7 @@
                             </div>
                             <div id="ActionRegistry.ShortcutAction.handler" class="classattr">
                                 <div class="attr variable">
-            <span class="name">handler</span><span class="annotation">: Callable[[Any], NoneType]</span>        =
+            <span class="name">handler</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1179,13 +1356,18 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionRegistry.ShortcutAction.default_shortcut"></a>
     
-    
+            <div class="docstring"><p>Returns the action's declared default keyboard shortcut in canonical <code>"Ctrl+Shift+S"</code>-style text, or <code>Optional.empty()</code> when the action ships unbound. The runtime keybinding service may bind or rebind it; the user always wins over this declared default.</p>
+
+<p>Returns:
+    an optional default shortcut</p>
+</div>
+
 
                             </div>
                 </section>
@@ -1200,12 +1382,19 @@
     </div>
     <a class="headerlink" href="#ActionRegistry.SimpleAction"></a>
     
-    
+            <div class="docstring"><p>Value-style <code><a href="#ActionRegistry.Action">Action</a></code> implementation for registrations that carry no per-callback state.</p>
+
+<p>Attributes:
+    id: action identity
+    label: display text
+    handler: invoked with the invocation context on trigger</p>
+</div>
+
 
                             <div id="ActionRegistry.SimpleAction.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ActionRegistry.SimpleAction</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">handler</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ActionRegistry.SimpleAction</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">handler</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1216,7 +1405,7 @@
                             </div>
                             <div id="ActionRegistry.SimpleAction.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: str</span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1228,7 +1417,7 @@
                             </div>
                             <div id="ActionRegistry.SimpleAction.label" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label</span><span class="annotation">: str</span>        =
+            <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1240,7 +1429,7 @@
                             </div>
                             <div id="ActionRegistry.SimpleAction.handler" class="classattr">
                                 <div class="attr variable">
-            <span class="name">handler</span><span class="annotation">: Callable[[Any], NoneType]</span>        =
+            <span class="name">handler</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1254,13 +1443,18 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionRegistry.SimpleAction.default_shortcut"></a>
     
-    
+            <div class="docstring"><p>Returns the action's declared default keyboard shortcut in canonical <code>"Ctrl+Shift+S"</code>-style text, or <code>Optional.empty()</code> when the action ships unbound. The runtime keybinding service may bind or rebind it; the user always wins over this declared default.</p>
+
+<p>Returns:
+    an optional default shortcut</p>
+</div>
+
 
                             </div>
                 </section>
@@ -1275,12 +1469,18 @@
     </div>
     <a class="headerlink" href="#UiActionEvent"></a>
     
-    
+            <div class="docstring"><p>Typed value emitted by a Turboism-owned panel control.</p>
+
+<p>Attributes:
+    source_id: identity of the control that emitted the value
+    value: the emitted value, one of the sealed <code><a href="#UiActionEvent.Value">Value</a></code> shapes</p>
+</div>
+
 
                             <div id="UiActionEvent.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">UiActionEvent</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">source_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">value</span><span class="p">:</span> <span class="n"><a href="#UiActionEvent.Value">UiActionEvent.Value</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">UiActionEvent</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">source_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1291,7 +1491,7 @@
                             </div>
                             <div id="UiActionEvent.source_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">source_id</span><span class="annotation">: str</span>        =
+            <span class="name">source_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1303,7 +1503,7 @@
                             </div>
                             <div id="UiActionEvent.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: <a href="#UiActionEvent.Value">UiActionEvent.Value</a></span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1318,13 +1518,22 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#UiActionEvent">UiActionEvent</a></span>:</span></span>
+        <span class="name">selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">source_id</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#UiActionEvent.selection"></a>
     
-    
+            <div class="docstring"><p>Creates a selection event.</p>
+
+<p>Args:
+    source_id: identity of the emitting control
+    value: the selected option, which must not be blank</p>
+
+<p>Returns:
+    the event</p>
+</div>
+
 
                             </div>
                             <div id="UiActionEvent.text" class="classattr">
@@ -1332,13 +1541,22 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">text</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#UiActionEvent">UiActionEvent</a></span>:</span></span>
+        <span class="name">text</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">source_id</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#UiActionEvent.text"></a>
     
-    
+            <div class="docstring"><p>Creates a free-text event.</p>
+
+<p>Args:
+    source_id: identity of the emitting control
+    value: the text, which may be empty</p>
+
+<p>Returns:
+    the event</p>
+</div>
+
 
                             </div>
                             <div id="UiActionEvent.toggle" class="classattr">
@@ -1346,13 +1564,22 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">toggle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="n"><a href="#UiActionEvent">UiActionEvent</a></span>:</span></span>
+        <span class="name">toggle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">source_id</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#UiActionEvent.toggle"></a>
     
-    
+            <div class="docstring"><p>Creates a toggle event.</p>
+
+<p>Args:
+    source_id: identity of the emitting control
+    value: the new toggle state</p>
+
+<p>Returns:
+    the event</p>
+</div>
+
 
                             </div>
                 </section>
@@ -1367,12 +1594,17 @@
     </div>
     <a class="headerlink" href="#UiActionEvent.SelectionValue"></a>
     
-    
+            <div class="docstring"><p>An option chosen from a fixed set.</p>
+
+<p>Attributes:
+    value: the selected option</p>
+</div>
+
 
                             <div id="UiActionEvent.SelectionValue.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">UiActionEvent.SelectionValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">UiActionEvent.SelectionValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1383,7 +1615,7 @@
                             </div>
                             <div id="UiActionEvent.SelectionValue.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: str</span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1405,12 +1637,17 @@
     </div>
     <a class="headerlink" href="#UiActionEvent.TextValue"></a>
     
-    
+            <div class="docstring"><p>Free text entered by the user.</p>
+
+<p>Attributes:
+    value: the text, which may be empty but not null</p>
+</div>
+
 
                             <div id="UiActionEvent.TextValue.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">UiActionEvent.TextValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">UiActionEvent.TextValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1421,7 +1658,7 @@
                             </div>
                             <div id="UiActionEvent.TextValue.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: str</span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1443,12 +1680,17 @@
     </div>
     <a class="headerlink" href="#UiActionEvent.ToggleValue"></a>
     
-    
+            <div class="docstring"><p>A boolean control's new state.</p>
+
+<p>Attributes:
+    value: the new state</p>
+</div>
+
 
                             <div id="UiActionEvent.ToggleValue.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">UiActionEvent.ToggleValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">UiActionEvent.ToggleValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1459,7 +1701,7 @@
                             </div>
                             <div id="UiActionEvent.ToggleValue.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: bool</span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1480,7 +1722,7 @@
     </div>
     <a class="headerlink" href="#UiActionEvent.Value"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>The closed set of values a panel control can emit.</p>
 </div>
 
 
@@ -1505,7 +1747,7 @@
     </div>
     <a class="headerlink" href="#Action"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>An invocable action shown under its <code><a href="#Action.label">label()</a></code> and dispatched to <code><a href="#Action.handler">handler()</a></code>.</p>
 </div>
 
 
@@ -1513,52 +1755,72 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Action.default_shortcut"></a>
     
-    
+            <div class="docstring"><p>Returns the action's declared default keyboard shortcut in canonical <code>"Ctrl+Shift+S"</code>-style text, or <code>Optional.empty()</code> when the action ships unbound. The runtime keybinding service may bind or rebind it; the user always wins over this declared default.</p>
+
+<p>Returns:
+    an optional default shortcut</p>
+</div>
+
 
                             </div>
                             <div id="Action.handler" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">handler</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span>:</span></span>
+        <span class="name">handler</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Action.handler"></a>
     
-    
+            <div class="docstring"><p>Returns the callback invoked with the invocation's <code><a href="#ActionContext">ActionContext</a></code>.</p>
+
+<p>Returns:
+    the handler</p>
+</div>
+
 
                             </div>
                             <div id="Action.id" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Action.id"></a>
     
-    
+            <div class="docstring"><p>Returns the framework-unique action id.</p>
+
+<p>Returns:
+    the ID</p>
+</div>
+
 
                             </div>
                             <div id="Action.label" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">label</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">label</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Action.label"></a>
     
-    
+            <div class="docstring"><p>Returns the user-facing action label.</p>
+
+<p>Returns:
+    the label</p>
+</div>
+
 
                             </div>
                             <div id="Action.of" class="classattr">
@@ -1566,13 +1828,32 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">of</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span>, </span><span class="param"><span class="o">**</span><span class="n">kwds</span></span><span class="return-annotation">):</span></span>
+        <span class="name">of</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Action.of"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Returns an action with the given identity, display label, declared default shortcut and handler.</p>
+
+<p>Args:
+    id: action identity matching the <code>register</code> id
+    label: display text
+    default_shortcut: declared default shortcut text such as <code>"Ctrl+Alt+K"</code>, or <code>null</code>/blank for none
+    handler: invoked with the invocation context on trigger</p>
+
+<p>Returns:
+    the resulting <code><a href="#Action">Action</a></code></p>
+
+<p>Returns an action with the given identity, display label and handler.</p>
+
+<p>Args:
+    id: action identity matching the <code>register</code> id
+    label: display text
+    handler: invoked with the invocation context on trigger</p>
+
+<p>Returns:
+    the resulting <code><a href="#Action">Action</a></code></p>
 </div>
 
 
@@ -1598,7 +1879,7 @@
     </div>
     <a class="headerlink" href="#ActionContext"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Per-invocation context handed to an <code><a href="#Action">Action</a></code> handler.</p>
 </div>
 
 
@@ -1606,39 +1887,54 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">context_menu_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">context_menu_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionContext.context_menu_selection"></a>
     
-    
+            <div class="docstring"><p>Object selection for context-menu-originated actions, if this invocation has one.</p>
+
+<p>Returns:
+    an optional context menu selection</p>
+</div>
+
 
                             </div>
                             <div id="ActionContext.panel_tab_selection" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">panel_tab_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">panel_tab_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionContext.panel_tab_selection"></a>
     
-    
+            <div class="docstring"><p>Panel-tab context for panel floating/docking actions, if present.</p>
+
+<p>Returns:
+    an optional panel tab selection</p>
+</div>
+
 
                             </div>
                             <div id="ActionContext.ui_event" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">ui_event</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">ui_event</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ActionContext.ui_event"></a>
     
-    
+            <div class="docstring"><p>UI control event for panel-originated actions, if this invocation has one.</p>
+
+<p>Returns:
+    an optional UI event</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1663,12 +1959,17 @@
     </div>
     <a class="headerlink" href="#SelectionValue"></a>
     
-    
+            <div class="docstring"><p>An option chosen from a fixed set.</p>
+
+<p>Attributes:
+    value: the selected option</p>
+</div>
+
 
                             <div id="SelectionValue.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">SelectionValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">SelectionValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1679,7 +1980,7 @@
                             </div>
                             <div id="SelectionValue.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: str</span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1701,12 +2002,20 @@
     </div>
     <a class="headerlink" href="#ShortcutAction"></a>
     
-    
+            <div class="docstring"><p>Value-style <code><a href="#Action">Action</a></code> implementation carrying a declared default shortcut.</p>
+
+<p>Attributes:
+    id: action identity
+    label: display text
+    shortcut: declared default shortcut text; blank means unbound
+    handler: invoked with the invocation context on trigger</p>
+</div>
+
 
                             <div id="ShortcutAction.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ShortcutAction</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">shortcut</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">handler</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ShortcutAction</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">shortcut</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">handler</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1717,7 +2026,7 @@
                             </div>
                             <div id="ShortcutAction.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: str</span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1729,7 +2038,7 @@
                             </div>
                             <div id="ShortcutAction.label" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label</span><span class="annotation">: str</span>        =
+            <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1741,7 +2050,7 @@
                             </div>
                             <div id="ShortcutAction.shortcut" class="classattr">
                                 <div class="attr variable">
-            <span class="name">shortcut</span><span class="annotation">: str</span>        =
+            <span class="name">shortcut</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1753,7 +2062,7 @@
                             </div>
                             <div id="ShortcutAction.handler" class="classattr">
                                 <div class="attr variable">
-            <span class="name">handler</span><span class="annotation">: Callable[[Any], NoneType]</span>        =
+            <span class="name">handler</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1767,13 +2076,18 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ShortcutAction.default_shortcut"></a>
     
-    
+            <div class="docstring"><p>Returns the action's declared default keyboard shortcut in canonical <code>"Ctrl+Shift+S"</code>-style text, or <code>Optional.empty()</code> when the action ships unbound. The runtime keybinding service may bind or rebind it; the user always wins over this declared default.</p>
+
+<p>Returns:
+    an optional default shortcut</p>
+</div>
+
 
                             </div>
                 </section>
@@ -1788,12 +2102,19 @@
     </div>
     <a class="headerlink" href="#SimpleAction"></a>
     
-    
+            <div class="docstring"><p>Value-style <code><a href="#Action">Action</a></code> implementation for registrations that carry no per-callback state.</p>
+
+<p>Attributes:
+    id: action identity
+    label: display text
+    handler: invoked with the invocation context on trigger</p>
+</div>
+
 
                             <div id="SimpleAction.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">SimpleAction</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">handler</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">SimpleAction</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">handler</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1804,7 +2125,7 @@
                             </div>
                             <div id="SimpleAction.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: str</span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1816,7 +2137,7 @@
                             </div>
                             <div id="SimpleAction.label" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label</span><span class="annotation">: str</span>        =
+            <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1828,7 +2149,7 @@
                             </div>
                             <div id="SimpleAction.handler" class="classattr">
                                 <div class="attr variable">
-            <span class="name">handler</span><span class="annotation">: Callable[[Any], NoneType]</span>        =
+            <span class="name">handler</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1842,13 +2163,18 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#SimpleAction.default_shortcut"></a>
     
-    
+            <div class="docstring"><p>Returns the action's declared default keyboard shortcut in canonical <code>"Ctrl+Shift+S"</code>-style text, or <code>Optional.empty()</code> when the action ships unbound. The runtime keybinding service may bind or rebind it; the user always wins over this declared default.</p>
+
+<p>Returns:
+    an optional default shortcut</p>
+</div>
+
 
                             </div>
                 </section>
@@ -1863,12 +2189,17 @@
     </div>
     <a class="headerlink" href="#TextValue"></a>
     
-    
+            <div class="docstring"><p>Free text entered by the user.</p>
+
+<p>Attributes:
+    value: the text, which may be empty but not null</p>
+</div>
+
 
                             <div id="TextValue.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">TextValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">TextValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1879,7 +2210,7 @@
                             </div>
                             <div id="TextValue.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: str</span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1901,12 +2232,17 @@
     </div>
     <a class="headerlink" href="#ToggleValue"></a>
     
-    
+            <div class="docstring"><p>A boolean control's new state.</p>
+
+<p>Attributes:
+    value: the new state</p>
+</div>
+
 
                             <div id="ToggleValue.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ToggleValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ToggleValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1917,7 +2253,7 @@
                             </div>
                             <div id="ToggleValue.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: bool</span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         

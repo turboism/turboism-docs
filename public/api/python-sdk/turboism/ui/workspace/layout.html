@@ -76,21 +76,6 @@
                     <a class="class" href="#WorkspaceLayoutService">WorkspaceLayoutService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#WorkspaceLayoutService.Unavailable">WorkspaceLayoutService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#WorkspaceLayoutService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#WorkspaceLayoutService.Unavailable.current">current</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#WorkspaceLayoutService.Unavailable.is_available">is_available</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#WorkspaceLayoutService.current">current</a>
                         </li>
                         <li>
@@ -98,6 +83,21 @@
                         </li>
                         <li>
                                 <a class="function" href="#WorkspaceLayoutService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#WorkspaceLayoutService.Unavailable">WorkspaceLayoutService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#WorkspaceLayoutService.Unavailable.current">current</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#WorkspaceLayoutService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#WorkspaceLayoutService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -147,7 +147,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -161,7 +161,7 @@
                     <h1 class="modulename">
 <a href="./../../../turboism.html">turboism</a><wbr>.<a href="./../../ui.html">ui</a><wbr>.<a href="./../workspace.html">workspace</a><wbr>.layout    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Workspace dock, split-pane, and palette tab layout snapshot and service contracts.</p>
 </div>
 
                 
@@ -178,7 +178,11 @@
     </div>
     <a class="headerlink" href="#DockComponent"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>A node of the current workspace dock layout tree.</p>
+
+<p>The tree is a Turboism-owned immutable snapshot of the Cubism main-workspace dock structure: <code><a href="#SplitDock">SplitDock</a></code> branches are split containers and <code><a href="#PaletteDock">PaletteDock</a></code> leaves are palette boxes holding ordered tabs. Unknown host component types (for example the canvas contents box) are omitted, so a palette absent from the snapshot only means it is not docked in the main workspace tree; it does not imply the palette is closed.</p>
+
+<p>This is a read-only view. No write, selection, or placement information is carried; those belong to later additive capabilities.</p>
 </div>
 
 
@@ -204,12 +208,17 @@
     </div>
     <a class="headerlink" href="#PaletteDock"></a>
     
-    
+            <div class="docstring"><p>A palette box leaf of the dock layout tree. Its <code><a href="#PaletteDock.tabs">tabs</a></code> are the docked palettes in host order (<code>CPMPaletteBox.getPalettes()</code>); an empty list is reported faithfully when the host tree still contains an empty box.</p>
+
+<p>Attributes:
+    tabs: the tabs</p>
+</div>
+
 
                             <div id="PaletteDock.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PaletteDock</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">tabs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">PaletteDock</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">tabs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -220,7 +229,7 @@
                             </div>
                             <div id="PaletteDock.tabs" class="classattr">
                                 <div class="attr variable">
-            <span class="name">tabs</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">tabs</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -242,12 +251,17 @@
     </div>
     <a class="headerlink" href="#PaletteTab"></a>
     
-    
+            <div class="docstring"><p>One docked palette tab identity. <code>paletteId</code> matches the string form used by <code>PanelTabSelection</code> (<code>String.valueOf</code> of the host palette id), so custom contributions can be matched with their <code>turboism:&amp;lt;plugin&amp;gt;:&amp;lt;contributionId&amp;gt;</code> naming.</p>
+
+<p>Attributes:
+    palette_id: the palette ID</p>
+</div>
+
 
                             <div id="PaletteTab.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PaletteTab</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">palette_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">PaletteTab</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">palette_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -258,7 +272,7 @@
                             </div>
                             <div id="PaletteTab.palette_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">palette_id</span><span class="annotation">: str</span>        =
+            <span class="name">palette_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -280,12 +294,17 @@
     </div>
     <a class="headerlink" href="#SplitDock"></a>
     
-    
+            <div class="docstring"><p>A split container branch of the dock layout tree. Child order follows the host <code>CPMSplitContainer</code> contents order.</p>
+
+<p>Attributes:
+    children: the children</p>
+</div>
+
 
                             <div id="SplitDock.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">SplitDock</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">children</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">SplitDock</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">children</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -296,7 +315,7 @@
                             </div>
                             <div id="SplitDock.children" class="classattr">
                                 <div class="attr variable">
-            <span class="name">children</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">children</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -317,7 +336,9 @@
     </div>
     <a class="headerlink" href="#WorkspaceLayoutService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Read-only query for the current workspace dock layout tree.</p>
+
+<p><code><a href="#WorkspaceLayoutService.current">current()</a></code> resolves the whole host chain on every call and returns an immutable snapshot; host read failures surface as typed <code>UNAVAILABLE</code> snapshots, but synchronous admission failures such as permission denial may still be thrown before a stage is returned. After the owning plugin scope is closed the service returns typed <code>UNAVAILABLE</code> snapshots.</p>
 </div>
 
 
@@ -325,26 +346,38 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">current</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="../../_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span>:</span></span>
+        <span class="name">current</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceLayoutService.current"></a>
     
-    
+            <div class="docstring"><p>Resolves the current workspace dock layout, completing with an immutable snapshot.</p>
+
+<p>Host read failures resolve as a typed <code>UNAVAILABLE</code> snapshot rather than an exceptional completion; permission denial or a scheduling failure may still be thrown synchronously before the stage is returned.</p>
+
+<p>Returns:
+    the current</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceLayoutService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceLayoutService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#WorkspaceLayoutService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceLayoutService.unavailable" class="classattr">
@@ -352,13 +385,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#WorkspaceLayoutService">WorkspaceLayoutService</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceLayoutService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns a fail-closed service that always resolves a <code>UNAVAILABLE</code> snapshot.</p>
+
+<p>Returns:
+    the unavailable</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -376,19 +414,57 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">WorkspaceLayoutService.Unavailable</span><wbr>(<span class="base"><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">WorkspaceLayoutService.Unavailable</span><wbr>(<span class="base"><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#WorkspaceLayoutService">WorkspaceLayoutService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#WorkspaceLayoutService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#WorkspaceLayoutService.Unavailable.unavailable">unavailable()</a></code>: calls that report outcomes complete with the structured unavailability result; and queries report empty results.</p>
 </div>
 
 
+                            <div id="WorkspaceLayoutService.Unavailable.current" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">current</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#WorkspaceLayoutService.Unavailable.current"></a>
+    
+            <div class="docstring"><p>Resolves the current workspace dock layout, completing with an immutable snapshot.</p>
+
+<p>Host read failures resolve as a typed <code>UNAVAILABLE</code> snapshot rather than an exceptional completion; permission denial or a scheduling failure may still be thrown synchronously before the stage is returned.</p>
+
+<p>Returns:
+    the current</p>
+</div>
+
+
+                            </div>
+                            <div id="WorkspaceLayoutService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#WorkspaceLayoutService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#WorkspaceLayoutService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
                             <div id="WorkspaceLayoutService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#WorkspaceLayoutService.Unavailable">WorkspaceLayoutService.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceLayoutService$Unavailable.INSTANCE</span>
 
         
@@ -398,31 +474,25 @@
     
 
                             </div>
-                            <div id="WorkspaceLayoutService.Unavailable.current" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">current</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="../../_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="WorkspaceLayoutService.Unavailable.__init__" class="function"><a href="../../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="WorkspaceLayoutService.Unavailable.enum_type" class="variable"><a href="../../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="WorkspaceLayoutService.Unavailable.name" class="variable"><a href="../../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#WorkspaceLayoutService.Unavailable.current"></a>
-    
-    
+            </div>
+            <div><dt><a href="#WorkspaceLayoutService">WorkspaceLayoutService</a></dt>
+                                <dd id="WorkspaceLayoutService.Unavailable.unavailable" class="function"><a href="#WorkspaceLayoutService.unavailable">unavailable</a></dd>
+                <dd id="WorkspaceLayoutService.Unavailable.Unavailable" class="class"><a href="#WorkspaceLayoutService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="WorkspaceLayoutService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="../../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="WorkspaceLayoutService.Unavailable.close" class="function"><a href="../../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#WorkspaceLayoutService.Unavailable.is_available"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="WorkspaceLayoutSnapshot">
@@ -436,12 +506,21 @@
     </div>
     <a class="headerlink" href="#WorkspaceLayoutSnapshot"></a>
     
-    
+            <div class="docstring"><p>Immutable snapshot of the current workspace dock layout.</p>
+
+<p><code><a href="#WorkspaceLayoutSnapshot.availability">availability</a></code> is <code><a href="#WorkspaceLayoutSnapshot.Availability.AVAILABLE">Availability.AVAILABLE</a></code> only when the whole read path resolved against the verified host chain; any broken link, missing host state, or failed mapping yields <code><a href="#WorkspaceLayoutSnapshot.Availability.UNAVAILABLE">Availability.UNAVAILABLE</a></code> with a <code>diagnosticCode</code> instead of a partial or guessed tree. An <code>AVAILABLE</code> snapshot may still carry an empty <code><a href="#WorkspaceLayoutSnapshot.root">root</a></code> when the host tree contains no dock components (for example a canvas-only workspace).</p>
+
+<p>Attributes:
+    availability: the availability
+    root: the root
+    diagnostic_code: the diagnostic code</p>
+</div>
+
 
                             <div id="WorkspaceLayoutSnapshot.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">WorkspaceLayoutSnapshot</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">availability</span><span class="p">:</span> <span class="n"><a href="#Availability">Availability</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">root</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">diagnostic_code</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">WorkspaceLayoutSnapshot</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">availability</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">root</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">diagnostic_code</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -452,7 +531,7 @@
                             </div>
                             <div id="WorkspaceLayoutSnapshot.availability" class="classattr">
                                 <div class="attr variable">
-            <span class="name">availability</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">availability</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -464,7 +543,7 @@
                             </div>
                             <div id="WorkspaceLayoutSnapshot.root" class="classattr">
                                 <div class="attr variable">
-            <span class="name">root</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">root</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -476,7 +555,7 @@
                             </div>
                             <div id="WorkspaceLayoutSnapshot.diagnostic_code" class="classattr">
                                 <div class="attr variable">
-            <span class="name">diagnostic_code</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">diagnostic_code</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -497,33 +576,48 @@
     </div>
     <a class="headerlink" href="#WorkspaceLayoutSnapshot.Availability"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Whether the snapshot carries a resolved layout tree or a typed failure.</p>
 </div>
 
 
                             <div id="WorkspaceLayoutSnapshot.Availability.AVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">AVAILABLE</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">AVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceLayoutSnapshot$<a href="#Availability.AVAILABLE">Availability.AVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceLayoutSnapshot.Availability.AVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Available option.</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceLayoutSnapshot.Availability.UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNAVAILABLE</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceLayoutSnapshot$<a href="#Availability.UNAVAILABLE">Availability.UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceLayoutSnapshot.Availability.UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Unavailable option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="WorkspaceLayoutSnapshot.Availability.__init__" class="function"><a href="../../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="WorkspaceLayoutSnapshot.Availability.enum_type" class="variable"><a href="../../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="WorkspaceLayoutSnapshot.Availability.name" class="variable"><a href="../../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Availability">
@@ -536,33 +630,48 @@
     </div>
     <a class="headerlink" href="#Availability"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Whether the snapshot carries a resolved layout tree or a typed failure.</p>
 </div>
 
 
                             <div id="Availability.AVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">AVAILABLE</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">AVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceLayoutSnapshot$<a href="#Availability.AVAILABLE">Availability.AVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#Availability.AVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Available option.</p>
+</div>
+
 
                             </div>
                             <div id="Availability.UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNAVAILABLE</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceLayoutSnapshot$<a href="#Availability.UNAVAILABLE">Availability.UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#Availability.UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Unavailable option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="Availability.__init__" class="function"><a href="../../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="Availability.enum_type" class="variable"><a href="../../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="Availability.name" class="variable"><a href="../../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
     </main>
