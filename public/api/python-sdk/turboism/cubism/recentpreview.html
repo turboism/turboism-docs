@@ -52,27 +52,6 @@
 
                         </li>
                         <li>
-                                <a class="class" href="#RecentPreviewCacheService.Unavailable">RecentPreviewCacheService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#RecentPreviewCacheService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#RecentPreviewCacheService.Unavailable.delete">delete</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#RecentPreviewCacheService.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#RecentPreviewCacheService.Unavailable.provide">provide</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#RecentPreviewCacheService.Unavailable.request_replay">request_replay</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#RecentPreviewCacheService.delete">delete</a>
                         </li>
                         <li>
@@ -86,6 +65,27 @@
                         </li>
                         <li>
                                 <a class="function" href="#RecentPreviewCacheService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#RecentPreviewCacheService.Unavailable">RecentPreviewCacheService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#RecentPreviewCacheService.Unavailable.delete">delete</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#RecentPreviewCacheService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#RecentPreviewCacheService.Unavailable.provide">provide</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#RecentPreviewCacheService.Unavailable.request_replay">request_replay</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#RecentPreviewCacheService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -130,24 +130,6 @@
                     <a class="class" href="#RecentPreviewContributionService">RecentPreviewContributionService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#RecentPreviewContributionService.Unavailable">RecentPreviewContributionService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#RecentPreviewContributionService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#RecentPreviewContributionService.Unavailable.contribute">contribute</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#RecentPreviewContributionService.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#RecentPreviewContributionService.Unavailable.refresh">refresh</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#RecentPreviewContributionService.contribute">contribute</a>
                         </li>
                         <li>
@@ -158,6 +140,24 @@
                         </li>
                         <li>
                                 <a class="function" href="#RecentPreviewContributionService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#RecentPreviewContributionService.Unavailable">RecentPreviewContributionService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#RecentPreviewContributionService.Unavailable.contribute">contribute</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#RecentPreviewContributionService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#RecentPreviewContributionService.Unavailable.refresh">refresh</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#RecentPreviewContributionService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -204,7 +204,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -218,7 +218,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../cubism.html">cubism</a><wbr>.recentpreview    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Recent project preview thumbnail caching, rendering, contributions, and lifecycle events.</p>
 </div>
 
                 
@@ -235,7 +235,11 @@
     </div>
     <a class="headerlink" href="#RecentPreviewCacheService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Runtime-mediated deletion surface for cached recent-project previews.</p>
+
+<p>The cache belongs to the official <code>recent-preview</code> plugin, so no dependent can remove an entry itself. The runtime owns this broker instead: a dependent asks for a deletion by the opaque recent-file id it already holds, and the provider that registered the cache handler performs it. The provider stays the only writer of its own storage.</p>
+
+<p>A deletion removes the cached image and its index entry, and the provider publishes <code><a href="#RecentPreviewDeletedEvent">RecentPreviewDeletedEvent</a></code> so every dependent surface drops the stale thumbnail. A later capture for the same file stores a fresh entry, so deletion is not permanent.</p>
 </div>
 
 
@@ -243,26 +247,42 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">delete</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">delete</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RecentPreviewCacheService.delete"></a>
     
-    
+            <div class="docstring"><p>Deletes the cached preview of one recent file.</p>
+
+<p>Args:
+    id: opaque recent-file identity</p>
+
+<p>Returns:
+    a stage completing with <code>true</code> when an entry existed and was removed, <code>false</code> when nothing was cached or no provider is registered; the stage may complete exceptionally when the underlying storage fails</p>
+
+<p>Raises:
+    NullPointerException: when <code>id</code> is <code>null</code></p>
+</div>
+
 
                             </div>
                             <div id="RecentPreviewCacheService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RecentPreviewCacheService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> for the <code><a href="#RecentPreviewCacheService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="RecentPreviewCacheService.provide" class="classattr">
@@ -275,7 +295,32 @@
     </div>
     <a class="headerlink" href="#RecentPreviewCacheService.provide"></a>
     
-    
+            <div class="docstring"><p>Registers the handler that performs deletions. Only one provider may register; the registration ends with the provider's plugin generation.</p>
+
+<p>Args:
+    handler: performs one deletion and reports whether an entry was removed</p>
+
+<p>Returns:
+    registration whose close removes the handler</p>
+
+<p>Raises:
+    IllegalStateException: when another plugin already registered a handler</p>
+
+<p>Registers deletion and cache-replay handlers for the active provider generation.</p>
+
+<p>The default implementation keeps a provider that only implements <code>provide(DeletionHandler)</code> source compatible: replay requests then complete without publishing anything, so a dependent must treat a missing replay as "no cached previews".</p>
+
+<p>Args:
+    deletion_handler: performs one deletion and reports whether an entry was removed
+    replay_handler: replays cached preview events to dependent plugins</p>
+
+<p>Returns:
+    registration whose close removes both handlers</p>
+
+<p>Raises:
+    IllegalStateException: when another plugin already registered handlers</p>
+</div>
+
 
                             </div>
                             <div id="RecentPreviewCacheService.request_replay" class="classattr">
@@ -288,7 +333,12 @@
     </div>
     <a class="headerlink" href="#RecentPreviewCacheService.request_replay"></a>
     
-    
+            <div class="docstring"><p>Requests the active provider to replay its cached previews to subscribers.</p>
+
+<p>Returns:
+    a stage completing once the replay finishes, or immediately when no provider is registered</p>
+</div>
+
 
                             </div>
                             <div id="RecentPreviewCacheService.unavailable" class="classattr">
@@ -302,7 +352,12 @@
     </div>
     <a class="headerlink" href="#RecentPreviewCacheService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Safe-mode instance: every deletion and registration is refused.</p>
+
+<p>Returns:
+    the unavailable</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -326,7 +381,7 @@
     </div>
     <a class="headerlink" href="#RecentPreviewCacheService.DeletionHandler"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Performs one deletion for the registered provider.</p>
 </div>
 
 
@@ -334,13 +389,19 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">delete</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">delete</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RecentPreviewCacheService.DeletionHandler.delete"></a>
     
-    
+            <div class="docstring"><p>Args:
+    id: opaque recent-file identity</p>
+
+<p>Returns:
+    the deletion outcome</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -364,7 +425,7 @@
     </div>
     <a class="headerlink" href="#RecentPreviewCacheService.ReplayHandler"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Replays cached previews for newly enabled or hot-loaded dependent plugins.</p>
 </div>
 
 
@@ -378,7 +439,12 @@
     </div>
     <a class="headerlink" href="#RecentPreviewCacheService.ReplayHandler.replay"></a>
     
-    
+            <div class="docstring"><p>Publishes cached preview events for live recent files.</p>
+
+<p>Returns:
+    a stage completing once replay publication finishes</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -396,52 +462,56 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">RecentPreviewCacheService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">RecentPreviewCacheService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#RecentPreviewCacheService">RecentPreviewCacheService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#RecentPreviewCacheService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Fail-closed implementation returned by <code><a href="#RecentPreviewCacheService.Unavailable.unavailable">unavailable()</a></code>.</p>
 </div>
 
 
-                            <div id="RecentPreviewCacheService.Unavailable.INSTANCE" class="classattr">
-                                <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
-<span class="default_value">RecentPreviewCacheService$Unavailable.INSTANCE</span>
-
-        
-    </div>
-    <a class="headerlink" href="#RecentPreviewCacheService.Unavailable.INSTANCE"></a>
-    
-    
-
-                            </div>
                             <div id="RecentPreviewCacheService.Unavailable.delete" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">delete</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">delete</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RecentPreviewCacheService.Unavailable.delete"></a>
     
-    
+            <div class="docstring"><p>Deletes the cached preview of one recent file.</p>
+
+<p>Args:
+    id: opaque recent-file identity</p>
+
+<p>Returns:
+    a stage completing with <code>true</code> when an entry existed and was removed, <code>false</code> when nothing was cached or no provider is registered; the stage may complete exceptionally when the underlying storage fails</p>
+
+<p>Raises:
+    NullPointerException: when <code>id</code> is <code>null</code></p>
+</div>
+
 
                             </div>
                             <div id="RecentPreviewCacheService.Unavailable.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RecentPreviewCacheService.Unavailable.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> for the <code><a href="#RecentPreviewCacheService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="RecentPreviewCacheService.Unavailable.provide" class="classattr">
@@ -454,7 +524,32 @@
     </div>
     <a class="headerlink" href="#RecentPreviewCacheService.Unavailable.provide"></a>
     
-    
+            <div class="docstring"><p>Registers the handler that performs deletions. Only one provider may register; the registration ends with the provider's plugin generation.</p>
+
+<p>Args:
+    handler: performs one deletion and reports whether an entry was removed</p>
+
+<p>Returns:
+    registration whose close removes the handler</p>
+
+<p>Raises:
+    IllegalStateException: when another plugin already registered a handler</p>
+
+<p>Registers deletion and cache-replay handlers for the active provider generation.</p>
+
+<p>The default implementation keeps a provider that only implements <code>provide(DeletionHandler)</code> source compatible: replay requests then complete without publishing anything, so a dependent must treat a missing replay as "no cached previews".</p>
+
+<p>Args:
+    deletion_handler: performs one deletion and reports whether an entry was removed
+    replay_handler: replays cached preview events to dependent plugins</p>
+
+<p>Returns:
+    registration whose close removes both handlers</p>
+
+<p>Raises:
+    IllegalStateException: when another plugin already registered handlers</p>
+</div>
+
 
                             </div>
                             <div id="RecentPreviewCacheService.Unavailable.request_replay" class="classattr">
@@ -467,8 +562,47 @@
     </div>
     <a class="headerlink" href="#RecentPreviewCacheService.Unavailable.request_replay"></a>
     
+            <div class="docstring"><p>Requests the active provider to replay its cached previews to subscribers.</p>
+
+<p>Returns:
+    a stage completing once the replay finishes, or immediately when no provider is registered</p>
+</div>
+
+
+                            </div>
+                            <div id="RecentPreviewCacheService.Unavailable.INSTANCE" class="classattr">
+                                <div class="attr variable">
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
+<span class="default_value">RecentPreviewCacheService$Unavailable.INSTANCE</span>
+
+        
+    </div>
+    <a class="headerlink" href="#RecentPreviewCacheService.Unavailable.INSTANCE"></a>
+    
     
 
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="RecentPreviewCacheService.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="RecentPreviewCacheService.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="RecentPreviewCacheService.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+            <div><dt><a href="#RecentPreviewCacheService">RecentPreviewCacheService</a></dt>
+                                <dd id="RecentPreviewCacheService.Unavailable.DeletionHandler" class="class"><a href="#RecentPreviewCacheService.DeletionHandler">DeletionHandler</a></dd>
+                <dd id="RecentPreviewCacheService.Unavailable.ReplayHandler" class="class"><a href="#RecentPreviewCacheService.ReplayHandler">ReplayHandler</a></dd>
+                <dd id="RecentPreviewCacheService.Unavailable.unavailable" class="function"><a href="#RecentPreviewCacheService.unavailable">unavailable</a></dd>
+                <dd id="RecentPreviewCacheService.Unavailable.Unavailable" class="class"><a href="#RecentPreviewCacheService.Unavailable">Unavailable</a></dd>
+
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="RecentPreviewCacheService.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="RecentPreviewCapturedEvent">
@@ -482,12 +616,23 @@
     </div>
     <a class="headerlink" href="#RecentPreviewCapturedEvent"></a>
     
-    
+            <div class="docstring"><p>Public event published by the official recent-preview plugin after a thumbnail capture is committed to its cache.</p>
+
+<p>Consumer plugins declare a required or optional dependency on <code>dev.turboism.plugin.recent-preview</code>, import the provider-owned <code>thumbnail.captured</code> event contract, and subscribe through <code>dev.turboism.sdk.event.EventBus</code>. The payload carries the opaque recent-file id, the display name, and the captured PNG as a <code>ScreenshotImage</code>; calling <code><a href="#RecentPreviewCapturedEvent.thumbnail">thumbnail()</a></code> returns an immutable <code>PanelView</code> ready for a panel or popup contribution.</p>
+
+<p>New captures are published live. The provider also replays a bounded snapshot of its existing disk cache shortly after startup so a dependent that loads alongside it can render a recent-project board before the first new capture in the session. A subscriber that starts much later should keep its own copy from received events or request a new capture through the host screenshot service.</p>
+
+<p>Attributes:
+    id: the ID
+    display_name: the display name
+    image: the image</p>
+</div>
+
 
                             <div id="RecentPreviewCapturedEvent.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">RecentPreviewCapturedEvent</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">display_name</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">image</span><span class="p">:</span> <span class="n">Any</span></span>)</span>
+        <span class="name">RecentPreviewCapturedEvent</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">display_name</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">image</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -510,7 +655,7 @@
                             </div>
                             <div id="RecentPreviewCapturedEvent.display_name" class="classattr">
                                 <div class="attr variable">
-            <span class="name">display_name</span><span class="annotation">: str</span>        =
+            <span class="name">display_name</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -542,7 +687,12 @@
     </div>
     <a class="headerlink" href="#RecentPreviewCapturedEvent.thumbnail"></a>
     
-    
+            <div class="docstring"><p>Returns a high-resolution image part displayed within the established popup bounds. The returned view keeps the logical 150x150 layout while retaining the captured pixels as a HiDPI variant.</p>
+
+<p>Returns:
+    the thumbnail</p>
+</div>
+
 
                             </div>
                 </section>
@@ -557,12 +707,18 @@
     </div>
     <a class="headerlink" href="#RecentPreviewContent"></a>
     
-    
+            <div class="docstring"><p>Renderer-produced content for the recent-file hover popup of one project file.</p>
+
+<p>Attributes:
+    id: the ID
+    view: the view</p>
+</div>
+
 
                             <div id="RecentPreviewContent.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">RecentPreviewContent</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">view</span><span class="p">:</span> <span class="n">Any</span></span>)</span>
+        <span class="name">RecentPreviewContent</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">view</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -606,7 +762,7 @@
     </div>
     <a class="headerlink" href="#RecentPreviewContributionService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Host-owned hover popup bridge for the Recent Files menu. The runtime installs the menu listeners, tracks the hovered item, and renders contributed content next to it; plugins only provide <code><a href="#RecentPreviewRenderer">RecentPreviewRenderer</a></code>s.</p>
 </div>
 
 
@@ -614,39 +770,54 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">contribute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">contribute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">renderer</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RecentPreviewContributionService.contribute"></a>
     
-    
+            <div class="docstring"><p>Registers a renderer for the recent-file hover popup. Renderers are consulted in contribution order; the first non-empty result wins. Closing the returned <code>Registration</code> removes the renderer.</p>
+
+<p>Args:
+    renderer: the renderer</p>
+
+<p>Returns:
+    the contribute</p>
+</div>
+
 
                             </div>
                             <div id="RecentPreviewContributionService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RecentPreviewContributionService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#RecentPreviewContributionService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="RecentPreviewContributionService.refresh" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">refresh</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">refresh</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RecentPreviewContributionService.refresh"></a>
     
-    
+            <div class="docstring"><p>Requests the runtime to re-render the currently active popup (used after an asynchronous capture completes so the new image appears without re-hovering). No-op when no popup is active.</p>
+</div>
+
 
                             </div>
                             <div id="RecentPreviewContributionService.unavailable" class="classattr">
@@ -660,7 +831,12 @@
     </div>
     <a class="headerlink" href="#RecentPreviewContributionService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Safe-mode instance: contribution is refused and refresh is a no-op.</p>
+
+<p>Returns:
+    the unavailable</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -678,19 +854,73 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">RecentPreviewContributionService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">RecentPreviewContributionService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#RecentPreviewContributionService">RecentPreviewContributionService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#RecentPreviewContributionService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Fail-closed implementation returned by <code><a href="#RecentPreviewContributionService.Unavailable.unavailable">unavailable()</a></code>.</p>
 </div>
 
 
+                            <div id="RecentPreviewContributionService.Unavailable.contribute" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">contribute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">renderer</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#RecentPreviewContributionService.Unavailable.contribute"></a>
+    
+            <div class="docstring"><p>Registers a renderer for the recent-file hover popup. Renderers are consulted in contribution order; the first non-empty result wins. Closing the returned <code>Registration</code> removes the renderer.</p>
+
+<p>Args:
+    renderer: the renderer</p>
+
+<p>Returns:
+    the contribute</p>
+</div>
+
+
+                            </div>
+                            <div id="RecentPreviewContributionService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#RecentPreviewContributionService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#RecentPreviewContributionService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="RecentPreviewContributionService.Unavailable.refresh" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">refresh</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#RecentPreviewContributionService.Unavailable.refresh"></a>
+    
+            <div class="docstring"><p>Requests the runtime to re-render the currently active popup (used after an asynchronous capture completes so the new image appears without re-hovering). No-op when no popup is active.</p>
+</div>
+
+
+                            </div>
                             <div id="RecentPreviewContributionService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">RecentPreviewContributionService$Unavailable.INSTANCE</span>
 
         
@@ -700,44 +930,25 @@
     
 
                             </div>
-                            <div id="RecentPreviewContributionService.Unavailable.contribute" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">contribute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="RecentPreviewContributionService.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="RecentPreviewContributionService.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="RecentPreviewContributionService.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#RecentPreviewContributionService.Unavailable.contribute"></a>
-    
-    
+            </div>
+            <div><dt><a href="#RecentPreviewContributionService">RecentPreviewContributionService</a></dt>
+                                <dd id="RecentPreviewContributionService.Unavailable.unavailable" class="function"><a href="#RecentPreviewContributionService.unavailable">unavailable</a></dd>
+                <dd id="RecentPreviewContributionService.Unavailable.Unavailable" class="class"><a href="#RecentPreviewContributionService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="RecentPreviewContributionService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="RecentPreviewContributionService.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#RecentPreviewContributionService.Unavailable.is_available"></a>
-    
-    
-
-                            </div>
-                            <div id="RecentPreviewContributionService.Unavailable.refresh" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">refresh</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#RecentPreviewContributionService.Unavailable.refresh"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="RecentPreviewDeletedEvent">
@@ -751,12 +962,19 @@
     </div>
     <a class="headerlink" href="#RecentPreviewDeletedEvent"></a>
     
-    
+            <div class="docstring"><p>Public event published by the official recent-preview plugin after a cached thumbnail is deleted.</p>
+
+<p>Consumer plugins declare a dependency on <code>dev.turboism.plugin.recent-preview</code>, import the <code>thumbnail.deleted</code> event contract, and subscribe through <code>dev.turboism.sdk.event.EventBus</code>. A subscriber drops its own copy of the thumbnail for <code><a href="#RecentPreviewDeletedEvent.id">id()</a></code>; the next capture republishes it through <code><a href="#RecentPreviewCapturedEvent">RecentPreviewCapturedEvent</a></code>.</p>
+
+<p>Attributes:
+    id: the ID</p>
+</div>
+
 
                             <div id="RecentPreviewDeletedEvent.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">RecentPreviewDeletedEvent</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span></span>)</span>
+        <span class="name">RecentPreviewDeletedEvent</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -788,7 +1006,7 @@
     </div>
     <a class="headerlink" href="#RecentPreviewRenderer"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Renders popup content for one hovered recent file. Renderers are consulted in contribution order; the first non-empty result wins. Returning <code>Optional.empty()</code> means "no content for this file" and hides the popup.</p>
 </div>
 
 
@@ -796,13 +1014,21 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">render</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">render</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">summary</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RecentPreviewRenderer.render"></a>
     
-    
+            <div class="docstring"><p>Produces popup content for <code>summary</code>, or <code>Optional.empty()</code> when this renderer has nothing to show for that file.</p>
+
+<p>Args:
+    summary: the summary</p>
+
+<p>Returns:
+    an optional render</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -826,7 +1052,7 @@
     </div>
     <a class="headerlink" href="#DeletionHandler"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Performs one deletion for the registered provider.</p>
 </div>
 
 
@@ -834,13 +1060,19 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">delete</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">delete</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeletionHandler.delete"></a>
     
-    
+            <div class="docstring"><p>Args:
+    id: opaque recent-file identity</p>
+
+<p>Returns:
+    the deletion outcome</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -864,7 +1096,7 @@
     </div>
     <a class="headerlink" href="#ReplayHandler"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Replays cached previews for newly enabled or hot-loaded dependent plugins.</p>
 </div>
 
 
@@ -878,7 +1110,12 @@
     </div>
     <a class="headerlink" href="#ReplayHandler.replay"></a>
     
-    
+            <div class="docstring"><p>Publishes cached preview events for live recent files.</p>
+
+<p>Returns:
+    a stage completing once replay publication finishes</p>
+</div>
+
 
                             </div>
                             <div class="inherited">

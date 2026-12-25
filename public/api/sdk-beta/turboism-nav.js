@@ -1,0 +1,382 @@
+(() => {
+ const persistLanguagePreference=function persistLanguagePreference(language) {
+  if (typeof window === "undefined" || !["en", "zh", "ja", "ko"].includes(language)) return;
+  const name = "turboism-language";
+  const host = window.location.hostname;
+  const shared = host === "turboism.dev" || host.endsWith(".turboism.dev");
+  const domain = shared ? "; Domain=.turboism.dev" : "";
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  const paths = new Set([
+    "/",
+    "/docs",
+    "/learn",
+    "/plugins",
+    "/thanks",
+    "/sdk",
+    "/download",
+    "/sponsor",
+  ]);
+  const segments = window.location.pathname.split("/").filter(Boolean);
+  for (let i = 1; i <= segments.length; i++) {
+    const path = "/" + segments.slice(0, i).join("/");
+    paths.add(path);
+    paths.add(path + "/");
+  }
+  // Cookies with identical names but different host/path scopes otherwise shadow
+  // the new shared value. Retire those legacy variants before writing the value.
+  const scopes = shared ? ["", "; Domain=" + host, "; Domain=.turboism.dev"] : [""];
+  for (const path of paths)
+    for (const scope of new Set(scopes)) {
+      document.cookie = `${name}=; Path=${path}; Max-Age=0; SameSite=Lax${scope}${secure}`;
+    }
+  document.cookie = `${name}=${language}; Path=/; Max-Age=31536000; SameSite=Lax${domain}${secure}`;
+  try {
+    for (const key of [name, "turboism-interface-language", "turboism.learn.locale"])
+      window.localStorage.setItem(key, language);
+  } catch {
+    /* The shared cookie remains sufficient when storage is unavailable. */
+  }
+  window.dispatchEvent(new CustomEvent("turboism:language", { detail: language }));
+};
+ const readLanguagePreference=function readLanguagePreference() {
+  if (typeof window === "undefined") return null;
+  const valid = (value) => ["en", "zh", "ja", "ko"].includes(value);
+  const values = document.cookie
+    .split(/;\s*/)
+    .filter((row) => row.startsWith("turboism-language="))
+    .map((row) => row.slice("turboism-language=".length));
+  const cookie = values.find(valid);
+  if (cookie) return cookie;
+  try {
+    for (const key of [
+      "turboism-language",
+      "turboism-interface-language",
+      "turboism.learn.locale",
+    ]) {
+      const value = window.localStorage.getItem(key);
+      if (valid(value)) return value;
+    }
+  } catch {
+    /* Browser language remains available without local storage. */
+  }
+  const language = window.navigator?.language?.split("-")[0]?.toLowerCase();
+  return valid(language) ? language : null;
+};
+ const attachMenu=function attachMenu(root) {
+  const details = root.matches?.("details.tb-menu") ? root : root.querySelector("details.tb-menu");
+  if (!details) return () => {};
+  const doc = details.ownerDocument,
+    win = doc.defaultView;
+  const summary = details.querySelector(":scope > summary") || details.querySelector("summary");
+  const panel = details.querySelector(".tb-menu-panel");
+  const close = (restore = false) => {
+    if (!details.open) return;
+    details.open = false;
+    if (restore && summary) summary.focus();
+  };
+  const onKeyDown = (event) => {
+    if (event.key !== "Escape" || !details.open) return;
+    event.preventDefault();
+    const active = doc.activeElement;
+    close(Boolean(active && details.contains(active)));
+  };
+  const onFocusOut = (event) => {
+    if (details.open && event.relatedTarget && !details.contains(event.relatedTarget)) close();
+  };
+  const onPointerDown = (event) => {
+    if (details.open && !details.contains(event.target)) close();
+  };
+  const onClick = (event) => {
+    if (!details.open) return;
+    const link = event.target?.closest?.("a[href]");
+    if (link && panel?.contains(link)) close();
+  };
+  const hasTools = Boolean(
+    details.closest?.(".tb-header-row")?.querySelector?.(":scope > .tb-tools"),
+  );
+  const media = win?.matchMedia?.(hasTools ? "(min-width: 1500px)" : "(min-width: 1200px)");
+  const onMediaChange = (event) => {
+    if (event.matches) close();
+  };
+  doc.addEventListener("keydown", onKeyDown);
+  doc.addEventListener("pointerdown", onPointerDown);
+  details.addEventListener("focusout", onFocusOut);
+  details.addEventListener("click", onClick);
+  if (media) {
+    if (media.matches) close();
+    if (typeof media.addEventListener === "function")
+      media.addEventListener("change", onMediaChange);
+    else if (typeof media.addListener === "function") media.addListener(onMediaChange);
+  }
+  return () => {
+    doc.removeEventListener("keydown", onKeyDown);
+    doc.removeEventListener("pointerdown", onPointerDown);
+    details.removeEventListener("focusout", onFocusOut);
+    details.removeEventListener("click", onClick);
+    if (media) {
+      if (typeof media.removeEventListener === "function")
+        media.removeEventListener("change", onMediaChange);
+      else if (typeof media.removeListener === "function") media.removeListener(onMediaChange);
+    }
+  };
+};
+ const labels={"en":{"home":"Home","features":"Features","docs":"Docs","sdk":"SDK","plugins":"Plugins","thanks":"Thanks","download":"Download","menu":"Navigation and language","nav":"Turboism sites","sponsor":"Sponsor","about":"About"},"zh":{"home":"首页","features":"功能演示","docs":"文档","sdk":"SDK","plugins":"插件","thanks":"致谢","download":"下载","menu":"导航与语言","nav":"Turboism 站点","sponsor":"赞助","about":"关于"},"ko":{"home":"홈","features":"기능 데모","docs":"문서","sdk":"SDK","plugins":"플러그인","thanks":"감사의 말","download":"다운로드","menu":"탐색 및 언어","nav":"Turboism 사이트","sponsor":"후원","about":"소개"},"ja":{"home":"ホーム","features":"機能デモ","docs":"ドキュメント","sdk":"SDK","plugins":"プラグイン","thanks":"謝辞","download":"ダウンロード","menu":"ナビゲーションと言語","nav":"Turboism サイト","sponsor":"支援","about":"概要"}};
+ const header=document.querySelector('[data-turboism-nav]'); if(!header)return;
+ attachMenu(header);
+ const change=(locale,persist)=>{if(!labels[locale])return;header.lang=locale==='zh'?'zh-CN':locale;
+  header.querySelectorAll('[data-tb-label]').forEach(link=>link.textContent=labels[locale][link.dataset.tbLabel]);
+  header.querySelectorAll('nav').forEach(nav=>nav.setAttribute('aria-label',labels[locale].nav));
+  header.querySelector('summary').setAttribute('aria-label',labels[locale].menu);
+  header.querySelectorAll('[data-tb-lang]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.tbLang===locale)));
+  if(persist)persistLanguagePreference(locale);
+ };
+ const saved=readLanguagePreference();change(saved||'en',false);
+ header.querySelectorAll('[data-tb-lang]').forEach(button=>button.addEventListener('click',()=>change(button.dataset.tbLang,true)));
+})();(()=>{const QQ_GROUP="726739398";const QQ_TEXT={"ko":{"label":"Turboism QQ 그룹 참여","subtitle":"Turboism QQ 커뮤니티","copy":"그룹 번호 복사","copied":"그룹 번호를 복사했습니다","failed":"그룹 번호를 선택하여 직접 복사해 주세요"},"zh":{"label":"加入 Turboism QQ 群","subtitle":"Turboism QQ 交流群","copy":"复制群号","copied":"群号已复制","failed":"请选中群号，手动复制"},"en":{"label":"Join the Turboism QQ group","subtitle":"Turboism community on QQ","copy":"Copy ID","copied":"Group ID copied","failed":"Select the group ID and copy it manually"},"ja":{"label":"Turboism の QQ グループに参加","subtitle":"Turboism QQ コミュニティ","copy":"番号をコピー","copied":"グループ番号をコピーしました","failed":"番号を選択して手動でコピーしてください"}};const qqLink=function qqLink(userAgent = "", now) {
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent))
+    return `mqqapi://card/show_pslcard?src_type=internal&version=1&uin=${QQ_GROUP}&card_type=group&source=qrcode`;
+  const timeStamp = Math.floor((now ?? Date.now()) / 1000);
+  const payload = JSON.stringify({ groupUin: Number(QQ_GROUP), timeStamp, authKey: "", auth: "" });
+  const hex = Array.from(payload, (c) => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+  return `tencent://groupwpa/?subcmd=all&param=${hex}`;
+};const attachQQ=function attachQQ(root) {
+  const node = root.matches?.("[data-tb-qq]") ? root : root.querySelector("[data-tb-qq]");
+  if (!node) return () => {};
+  const doc = node.ownerDocument,
+    win = doc.defaultView;
+  const trigger = node.querySelector("[data-qq-trigger]"),
+    panel = node.querySelector("[role=dialog]");
+  const copy = node.querySelector("[data-qq-copy]");
+  const status = node.querySelector("[data-qq-status]");
+  let t = QQ_TEXT[node.dataset.qqLocale] || QQ_TEXT.en,
+    disposed = false;
+  const localize = () => {
+    const language = (
+      node.closest("header")?.lang ||
+      doc.documentElement.lang ||
+      node.dataset.qqLocale
+    ).split("-")[0];
+    t = QQ_TEXT[language] || QQ_TEXT.en;
+    node.querySelectorAll("[data-qq-text]").forEach((el) => {
+      el.textContent = t[el.dataset.qqText];
+    });
+    trigger.setAttribute("aria-label", t.label);
+    trigger.title = t.label;
+    panel.setAttribute("aria-label", t.subtitle);
+    status.textContent = "";
+  };
+  const hide = (restore = false) => {
+    panel.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+    if (restore) trigger.focus();
+  };
+  const click = (event) => {
+    event.preventDefault();
+    if (event.button > 0) return;
+    if (!panel.hidden) {
+      event.preventDefault();
+      hide(true);
+      return;
+    }
+    panel.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    status.textContent = "";
+    panel.focus({ preventScroll: true });
+    // Opening the panel never requests a native URI; only the separate link can.
+  };
+  const outside = (event) => {
+    if (!node.contains(event.target)) hide();
+  };
+  const key = (event) => {
+    if (event.key === "Escape" && !panel.hidden) {
+      event.preventDefault();
+      hide(true);
+    }
+  };
+  const onCopy = async () => {
+    try {
+      await win.navigator.clipboard.writeText(QQ_GROUP);
+      if (!disposed) status.textContent = t.copied;
+    } catch {
+      if (!disposed) {
+        const range = doc.createRange();
+        range.selectNodeContents(node.querySelector("[data-qq-number]"));
+        const selection = win.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = t.failed;
+      }
+    }
+  };
+  const focusOut = (event) => {
+    if (event.relatedTarget && !node.contains(event.relatedTarget)) hide();
+  };
+  trigger.addEventListener("click", click);
+  copy.addEventListener("click", onCopy);
+  doc.addEventListener("pointerdown", outside);
+  doc.addEventListener("keydown", key);
+  node.addEventListener("focusout", focusOut);
+  const observer = new win.MutationObserver(localize);
+  observer.observe(doc.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  const header = node.closest("header");
+  if (header) observer.observe(header, { attributes: true, attributeFilter: ["lang"] });
+  localize();
+  trigger.disabled = false;
+  return () => {
+    disposed = true;
+    trigger.disabled = true;
+    observer.disconnect();
+    trigger.removeEventListener("click", click);
+    copy.removeEventListener("click", onCopy);
+    doc.removeEventListener("pointerdown", outside);
+    doc.removeEventListener("keydown", key);
+    node.removeEventListener("focusout", focusOut);
+  };
+};document.querySelectorAll('[data-tb-qq]').forEach(node=>attachQQ(node));})();(()=>{const GITHUB_STARS_ENDPOINT="https://turboism.dev/api/github-stars";const GITHUB_STARS_LOCAL_PATH="/api/github-stars";const GITHUB_REPO_API_URL="https://api.github.com/repos/turboism/Turboism";const STAR_CACHE_STORAGE_KEY="turboism-github-stars-v1";const STAR_CACHE_TTL_MS=900000;const STAR_FETCH_TIMEOUT_MS=5000;const APEX_ORIGINS=["https://turboism.dev","https://www.turboism.dev"];const THOUSAND_THRESHOLD=1000;const COMPACT_HUNDRED_THOUSAND=100000;const MILLION_THRESHOLD=1000000;const MILLION_ROUNDING_BOUNDARY=999950;const LOCALHOST_ORIGIN_PATTERN=/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i;let inFlightStarsPromise=null;const isValidStarCount=function isValidStarCount(value) {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+};const formatGitHubStars=function formatGitHubStars(count) {
+  if (!isValidStarCount(count)) return "";
+  if (count < THOUSAND_THRESHOLD) return String(count);
+  if (count < MILLION_ROUNDING_BOUNDARY) {
+    if (count >= COMPACT_HUNDRED_THOUSAND) {
+      return `${Math.round(count / THOUSAND_THRESHOLD)}k`;
+    }
+    const scaled = (count / THOUSAND_THRESHOLD).toFixed(1);
+    return `${scaled.endsWith(".0") ? scaled.slice(0, -2) : scaled}k`;
+  }
+  const scaled = (count / MILLION_THRESHOLD).toFixed(1);
+  return `${scaled.endsWith(".0") ? scaled.slice(0, -2) : scaled}m`;
+};const extractStarCount=function extractStarCount(payload) {
+  if (!payload || typeof payload !== "object") return null;
+  if (isValidStarCount(payload.stars)) return payload.stars;
+  if (isValidStarCount(payload.stargazers_count)) return payload.stargazers_count;
+  return null;
+};const resolveStarEndpoints=function resolveStarEndpoints(locationOrigin = "") {
+  if (APEX_ORIGINS.includes(locationOrigin)) {
+    return [GITHUB_STARS_LOCAL_PATH, GITHUB_REPO_API_URL];
+  }
+  if (LOCALHOST_ORIGIN_PATTERN.test(locationOrigin)) {
+    return [GITHUB_STARS_LOCAL_PATH, GITHUB_STARS_ENDPOINT, GITHUB_REPO_API_URL];
+  }
+  return [GITHUB_STARS_ENDPOINT, GITHUB_REPO_API_URL];
+};const readCachedGitHubStars=function readCachedGitHubStars(storage, nowMs = Date.now()) {
+  if (!storage || typeof storage.getItem !== "function") return null;
+  try {
+    const raw = storage.getItem(STAR_CACHE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !isValidStarCount(parsed.stars)) return null;
+    if (typeof parsed.fetchedAt !== "number" || !Number.isFinite(parsed.fetchedAt)) return null;
+    const age = nowMs - parsed.fetchedAt;
+    return {
+      stars: parsed.stars,
+      fresh: age >= -STAR_CACHE_TTL_MS && age < STAR_CACHE_TTL_MS,
+    };
+  } catch {
+    return null;
+  }
+};const writeCachedGitHubStars=function writeCachedGitHubStars(storage, stars, nowMs = Date.now()) {
+  if (!storage || typeof storage.setItem !== "function" || !isValidStarCount(stars)) return;
+  try {
+    storage.setItem(STAR_CACHE_STORAGE_KEY, JSON.stringify({ stars, fetchedAt: nowMs }));
+  } catch {
+    // Ignore restricted storage environments such as private browsing quotas.
+  }
+};const fetchEndpointStarCount=async function fetchEndpointStarCount(url, fetcher, timeoutMs) {
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const response = await fetcher(url, {
+      headers: { Accept: "application/json" },
+      signal: controller?.signal,
+    });
+    if (!response || !response.ok) {
+      // Release an unused body; otherwise the request stays open until the page is closed.
+      void response?.body?.cancel?.()?.catch?.(() => {});
+      return null;
+    }
+    return extractStarCount(await response.json());
+  } catch {
+    return null;
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+  }
+};const fetchGitHubStars=async function fetchGitHubStars({
+  fetcher = globalThis.fetch,
+  locationOrigin = globalThis.location?.origin ?? "",
+  endpoints,
+  timeoutMs = STAR_FETCH_TIMEOUT_MS,
+} = {}) {
+  if (typeof fetcher !== "function") return null;
+  const useSharedDedupe =
+    fetcher === globalThis.fetch && !endpoints && timeoutMs === STAR_FETCH_TIMEOUT_MS;
+  if (useSharedDedupe && inFlightStarsPromise) return inFlightStarsPromise;
+
+  const targetEndpoints = endpoints ?? resolveStarEndpoints(locationOrigin);
+  const task = (async () => {
+    for (const url of targetEndpoints) {
+      const count = await fetchEndpointStarCount(url, fetcher, timeoutMs);
+      if (count !== null) return count;
+    }
+    return null;
+  })();
+
+  if (!useSharedDedupe) return task;
+  inFlightStarsPromise = task;
+  try {
+    return await task;
+  } finally {
+    if (inFlightStarsPromise === task) inFlightStarsPromise = null;
+  }
+};const getDefaultStorage=function getDefaultStorage() {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+};const loadGitHubStars=async function loadGitHubStars({
+  storage = getDefaultStorage(),
+  fetcher = globalThis.fetch,
+  locationOrigin = globalThis.location?.origin ?? "",
+  endpoints,
+  nowMs = Date.now(),
+  onUpdate,
+} = {}) {
+  const cached = readCachedGitHubStars(storage, nowMs);
+  if (cached) {
+    onUpdate?.(cached.stars);
+    if (cached.fresh) return cached.stars;
+  }
+  const latest = await fetchGitHubStars({ fetcher, locationOrigin, endpoints });
+  if (latest !== null) {
+    writeCachedGitHubStars(storage, latest, nowMs);
+    onUpdate?.(latest);
+    return latest;
+  }
+  return cached ? cached.stars : null;
+};const applyGitHubStarsToLink=function applyGitHubStarsToLink(link, count) {
+  if (!link || !isValidStarCount(count)) return;
+  const formatted = formatGitHubStars(count);
+  const exact = count.toLocaleString("en-US");
+  const badge = link.querySelector?.("[data-tb-github-stars]");
+  if (badge) badge.textContent = formatted;
+  const suffix = link.querySelector?.("[data-tb-github-stars-suffix]");
+  if (suffix) suffix.textContent = ` ${count === 1 ? "star" : "stars"}`;
+  link.setAttribute?.("data-stars-loaded", "true");
+  link.setAttribute?.("title", `GitHub (${exact} stars)`);
+};const attachGitHubStars=function attachGitHubStars(root, options = {}) {
+  const link = root?.matches?.("[data-tb-github]")
+    ? root
+    : root?.querySelector?.("[data-tb-github]");
+  if (!link) return () => {};
+  let active = true;
+  void loadGitHubStars({
+    ...options,
+    onUpdate: (count) => {
+      if (active) applyGitHubStarsToLink(link, count);
+    },
+  });
+  return () => {
+    active = false;
+  };
+};document.querySelectorAll('[data-tb-github]').forEach(node=>attachGitHubStars(node));})();

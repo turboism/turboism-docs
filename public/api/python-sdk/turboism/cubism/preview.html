@@ -31,6 +31,39 @@
             <h2>API Documentation</h2>
                 <ul class="memberlist">
             <li>
+                    <a class="class" href="#PreviewFocusEvent">PreviewFocusEvent</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#PreviewFocusEvent.__init__">PreviewFocusEvent</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#PreviewFocusEvent.kind">kind</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#PreviewFocusEvent.source">source</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#PreviewFocusEvent.Kind">PreviewFocusEvent.Kind</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="variable" href="#PreviewFocusEvent.Kind.FOCUSED">FOCUSED</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PreviewFocusEvent.Kind.CLEARED">CLEARED</a>
+                                    </li>
+                            </ul>
+
+                        </li>
+                        <li>
+                                <a class="function" href="#PreviewFocusEvent.cleared">cleared</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#PreviewFocusEvent.focused">focused</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
                     <a class="class" href="#PreviewFrame">PreviewFrame</a>
                             <ul class="memberlist">
                         <li>
@@ -52,28 +85,34 @@
                     <a class="class" href="#PreviewFrameService">PreviewFrameService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#PreviewFrameService.Unavailable">PreviewFrameService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#PreviewFrameService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PreviewFrameService.Unavailable.focused">focused</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PreviewFrameService.Unavailable.is_available">is_available</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#PreviewFrameService.focused">focused</a>
                         </li>
                         <li>
                                 <a class="function" href="#PreviewFrameService.is_available">is_available</a>
                         </li>
                         <li>
+                                <a class="function" href="#PreviewFrameService.subscribe_focus_changes">subscribe_focus_changes</a>
+                        </li>
+                        <li>
                                 <a class="function" href="#PreviewFrameService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#PreviewFrameService.Unavailable">PreviewFrameService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#PreviewFrameService.Unavailable.focused">focused</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PreviewFrameService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PreviewFrameService.Unavailable.subscribe_focus_changes">subscribe_focus_changes</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PreviewFrameService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -111,10 +150,22 @@
                 </ul>
 
             </li>
+            <li>
+                    <a class="class" href="#Kind">Kind</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="variable" href="#Kind.FOCUSED">FOCUSED</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#Kind.CLEARED">CLEARED</a>
+                        </li>
+                </ul>
+
+            </li>
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -128,13 +179,166 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../cubism.html">cubism</a><wbr>.preview    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Live preview frame streaming, focus events, and preview source lifecycle contracts.</p>
 </div>
 
                 
                 
                 
             </section>
+                <section id="PreviewFocusEvent">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">PreviewFocusEvent</span><wbr>(<span class="base"><a href="../_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#PreviewFocusEvent"></a>
+    
+            <div class="docstring"><p>Typed focus and lifecycle notification emitted by <code><a href="#PreviewFrameService">PreviewFrameService</a></code> whenever the focused preview surface changes or no preview remains available.</p>
+
+<p><code><a href="#PreviewFocusEvent.Kind.FOCUSED">Kind.FOCUSED</a></code> always carries the resolved <code><a href="#PreviewFrameSource">PreviewFrameSource</a></code> scoped to the subscribing plugin; <code><a href="#PreviewFocusEvent.Kind.CLEARED">Kind.CLEARED</a></code> always carries an empty source.</p>
+
+<p>Attributes:
+    kind: the transition kind, never <code>null</code>
+    source: the focused preview source when <code><a href="#PreviewFocusEvent.Kind.FOCUSED">Kind.FOCUSED</a></code>, empty when <code><a href="#PreviewFocusEvent.Kind.CLEARED">Kind.CLEARED</a></code></p>
+</div>
+
+
+                            <div id="PreviewFocusEvent.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">PreviewFocusEvent</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">kind</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">source</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PreviewFocusEvent.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="PreviewFocusEvent.kind" class="classattr">
+                                <div class="attr variable">
+            <span class="name">kind</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PreviewFocusEvent.kind"></a>
+    
+    
+
+                            </div>
+                            <div id="PreviewFocusEvent.source" class="classattr">
+                                <div class="attr variable">
+            <span class="name">source</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PreviewFocusEvent.source"></a>
+    
+    
+
+                            </div>
+                            <div id="PreviewFocusEvent.cleared" class="classattr">
+                                <div class="attr function">
+                    <div class="decorator decorator-staticmethod">@staticmethod</div>
+
+        <span class="def">def</span>
+        <span class="name">cleared</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PreviewFocusEvent.cleared"></a>
+    
+            <div class="docstring"><p>Creates a <code><a href="#PreviewFocusEvent.Kind.CLEARED">Kind.CLEARED</a></code> event announcing that no preview surface is active.</p>
+
+<p>Returns:
+    the cleared event</p>
+</div>
+
+
+                            </div>
+                            <div id="PreviewFocusEvent.focused" class="classattr">
+                                <div class="attr function">
+                    <div class="decorator decorator-staticmethod">@staticmethod</div>
+
+        <span class="def">def</span>
+        <span class="name">focused</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">source</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PreviewFocusEvent.focused"></a>
+    
+            <div class="docstring"><p>Creates a <code><a href="#PreviewFocusEvent.Kind.FOCUSED">Kind.FOCUSED</a></code> event for <code><a href="#PreviewFocusEvent.source">source</a></code>.</p>
+
+<p>Args:
+    source: the focused preview surface source, never <code>null</code></p>
+
+<p>Returns:
+    the focused event</p>
+</div>
+
+
+                            </div>
+                </section>
+                <section id="PreviewFocusEvent.Kind">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">PreviewFocusEvent.Kind</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#PreviewFocusEvent.Kind"></a>
+    
+            <div class="docstring"><p>Focus and lifecycle transition kind for a preview surface.</p>
+</div>
+
+
+                            <div id="PreviewFocusEvent.Kind.FOCUSED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">FOCUSED</span><span class="annotation">: Any</span>        =
+<span class="default_value">PreviewFocusEvent$<a href="#Kind.FOCUSED">Kind.FOCUSED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PreviewFocusEvent.Kind.FOCUSED"></a>
+    
+            <div class="docstring"><p>A preview surface is now focused (or became the active preview surface).</p>
+</div>
+
+
+                            </div>
+                            <div id="PreviewFocusEvent.Kind.CLEARED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">CLEARED</span><span class="annotation">: Any</span>        =
+<span class="default_value">PreviewFocusEvent$<a href="#Kind.CLEARED">Kind.CLEARED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PreviewFocusEvent.Kind.CLEARED"></a>
+    
+            <div class="docstring"><p>No preview surface remains focused or displayable.</p>
+</div>
+
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PreviewFocusEvent.Kind.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PreviewFocusEvent.Kind.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PreviewFocusEvent.Kind.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
                 <section id="PreviewFrame">
                     <div class="attr class">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
@@ -146,12 +350,21 @@
     </div>
     <a class="headerlink" href="#PreviewFrame"></a>
     
-    
+            <div class="docstring"><p>One decoded preview frame: the pixels the host rendered, as a PNG, and their dimensions.</p>
+
+<p>The value is deliberately an encoded image rather than a live image object, so a plugin writes, queues or re-encodes it without ever holding a host buffer. The bytes come from a runtime-side readback, so the record validates the container shape — the PNG signature and the declared dimensions — and never re-decodes the pixels.</p>
+
+<p>Attributes:
+    width: the frame width in pixels, at least 1
+    height: the frame height in pixels, at least 1
+    png: the encoded frame, starting with the eight-byte PNG signature</p>
+</div>
+
 
                             <div id="PreviewFrame.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PreviewFrame</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">width</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">height</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">png</span><span class="p">:</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="nb">bytearray</span> <span class="o">|</span> <span class="nb">memoryview</span></span>)</span>
+        <span class="name">PreviewFrame</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">width</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">height</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">png</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -162,7 +375,7 @@
                             </div>
                             <div id="PreviewFrame.width" class="classattr">
                                 <div class="attr variable">
-            <span class="name">width</span><span class="annotation">: int</span>        =
+            <span class="name">width</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -174,7 +387,7 @@
                             </div>
                             <div id="PreviewFrame.height" class="classattr">
                                 <div class="attr variable">
-            <span class="name">height</span><span class="annotation">: int</span>        =
+            <span class="name">height</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -186,7 +399,7 @@
                             </div>
                             <div id="PreviewFrame.png" class="classattr">
                                 <div class="attr variable">
-            <span class="name">png</span><span class="annotation">: bytes | bytearray | memoryview</span>        =
+            <span class="name">png</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -207,7 +420,9 @@
     </div>
     <a class="headerlink" href="#PreviewFrameService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Framework capability: reads frames from the editor's focused preview surface.</p>
+
+<p>The runtime owns preview discovery, the OpenGL context handoff and the readback; the plugin owns what it does with the frames. A source is generation-bound: every call fails with <code><a href="#PreviewFrameSourceClosedException">PreviewFrameSourceClosedException</a></code> after the document closes, the preview is rebuilt or the plugin generation is retired. A capture never reads the desktop, only the preview's own framebuffer.</p>
 </div>
 
 
@@ -215,26 +430,61 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">focused</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">focused</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PreviewFrameService.focused"></a>
     
-    
+            <div class="docstring"><p>Resolves the preview surface the operator is working with.</p>
+
+<p>The focused preview wins. When no preview window holds focus, the preview that held focus last stays resolved while it remains on screen. A focus change then never withdraws a control strip or interrupts a running capture. Empty is a normal answer: no preview is open. Reading a preview demands <code>turboism.ui.viewport.read</code>, so an implementation may refuse the call synchronously instead of reporting empty. The returned source belongs to the caller and stays valid until it is closed or its generation retires; resolving again after the host rebuilt the preview yields a different source.</p>
+
+<p>Returns:
+    the current source, or empty when there is none</p>
+</div>
+
 
                             </div>
                             <div id="PreviewFrameService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PreviewFrameService.is_available"></a>
     
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#PreviewFrameService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="PreviewFrameService.subscribe_focus_changes" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">subscribe_focus_changes</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">listener</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PreviewFrameService.subscribe_focus_changes"></a>
     
+            <div class="docstring"><p>Subscribes to typed preview focus and lifecycle transitions so plugins can react to preview creation, focus changes, and teardown without polling <code><a href="#PreviewFrameService.focused">focused()</a></code>.</p>
+
+<p>When a preview surface is already focused at subscription time, the implementation delivers an initial <code><a href="#PreviewFocusEvent.Kind.FOCUSED">PreviewFocusEvent.Kind.FOCUSED</a></code> event. Unsupported hosts and the <code><a href="#PreviewFrameService.unavailable">unavailable()</a></code> sentinel fail closed and return a no-op registration.</p>
+
+<p>Args:
+    listener: receiver of preview focus transitions, never <code>null</code></p>
+
+<p>Returns:
+    registration that unsubscribes the listener when closed</p>
+</div>
+
 
                             </div>
                             <div id="PreviewFrameService.unavailable" class="classattr">
@@ -248,7 +498,12 @@
     </div>
     <a class="headerlink" href="#PreviewFrameService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#PreviewFrameService.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -266,19 +521,80 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">PreviewFrameService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">PreviewFrameService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#PreviewFrameService">PreviewFrameService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#PreviewFrameService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#PreviewFrameService.Unavailable.unavailable">unavailable()</a></code>: no preview is ever reported focused, matching the other unavailable query surfaces; probe with <code>isAvailable()</code> first.</p>
 </div>
 
 
+                            <div id="PreviewFrameService.Unavailable.focused" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">focused</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PreviewFrameService.Unavailable.focused"></a>
+    
+            <div class="docstring"><p>Resolves the preview surface the operator is working with.</p>
+
+<p>The focused preview wins. When no preview window holds focus, the preview that held focus last stays resolved while it remains on screen. A focus change then never withdraws a control strip or interrupts a running capture. Empty is a normal answer: no preview is open. Reading a preview demands <code>turboism.ui.viewport.read</code>, so an implementation may refuse the call synchronously instead of reporting empty. The returned source belongs to the caller and stays valid until it is closed or its generation retires; resolving again after the host rebuilt the preview yields a different source.</p>
+
+<p>Returns:
+    the current source, or empty when there is none</p>
+</div>
+
+
+                            </div>
+                            <div id="PreviewFrameService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PreviewFrameService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#PreviewFrameService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="PreviewFrameService.Unavailable.subscribe_focus_changes" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">subscribe_focus_changes</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">listener</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PreviewFrameService.Unavailable.subscribe_focus_changes"></a>
+    
+            <div class="docstring"><p>Subscribes to typed preview focus and lifecycle transitions so plugins can react to preview creation, focus changes, and teardown without polling <code><a href="#PreviewFrameService.Unavailable.focused">focused()</a></code>.</p>
+
+<p>When a preview surface is already focused at subscription time, the implementation delivers an initial <code><a href="#PreviewFocusEvent.Kind.FOCUSED">PreviewFocusEvent.Kind.FOCUSED</a></code> event. Unsupported hosts and the <code><a href="#PreviewFrameService.Unavailable.unavailable">unavailable()</a></code> sentinel fail closed and return a no-op registration.</p>
+
+<p>Args:
+    listener: receiver of preview focus transitions, never <code>null</code></p>
+
+<p>Returns:
+    registration that unsubscribes the listener when closed</p>
+</div>
+
+
+                            </div>
                             <div id="PreviewFrameService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">PreviewFrameService$Unavailable.INSTANCE</span>
 
         
@@ -288,31 +604,25 @@
     
 
                             </div>
-                            <div id="PreviewFrameService.Unavailable.focused" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">focused</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PreviewFrameService.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PreviewFrameService.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PreviewFrameService.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#PreviewFrameService.Unavailable.focused"></a>
-    
-    
+            </div>
+            <div><dt><a href="#PreviewFrameService">PreviewFrameService</a></dt>
+                                <dd id="PreviewFrameService.Unavailable.unavailable" class="function"><a href="#PreviewFrameService.unavailable">unavailable</a></dd>
+                <dd id="PreviewFrameService.Unavailable.Unavailable" class="class"><a href="#PreviewFrameService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="PreviewFrameService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="PreviewFrameService.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#PreviewFrameService.Unavailable.is_available"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PreviewFrameSource">
@@ -325,7 +635,11 @@
     </div>
     <a class="headerlink" href="#PreviewFrameSource"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>One live preview surface a plugin may read frames from and place a control strip on.</p>
+
+<p>A source is bound to exactly one host preview and to the plugin generation that resolved it. Every member fails closed once the source, the preview or that generation is gone, so a plugin never has to track the host's window lifecycle.</p>
+
+<p>All members are thread-safe. <code><a href="#PreviewFrameSource.capture">capture()</a></code> never renders or reads back on the calling thread; implementations read the framebuffer on their own thread and complete the returned stage there.</p>
 </div>
 
 
@@ -333,13 +647,24 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">attach_controls</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">attach_controls</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">content</span>, </span><span class="param"><span class="n">action_ids</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PreviewFrameSource.attach_controls"></a>
     
-    
+            <div class="docstring"><p>Places a plugin-owned control strip on this preview, replacing whatever strip is there.</p>
+
+<p>The runtime renders <code>content</code> and reports the action id of a pressed or edited control, along with any emitted value, to <code>actionIds</code> on the host UI thread. Closing the returned <code>Registration</code> removes the strip and restores the host preview chrome. Attaching a strip after the source closes throws <code><a href="#PreviewFrameSourceClosedException">PreviewFrameSourceClosedException</a></code>.</p>
+
+<p>Args:
+    content: the toolkit-neutral strip the runtime renders, never <code>null</code>
+    action_ids: sink receiving the action id of a control the plugin attached and, for a value-carrying control, the value it emitted</p>
+
+<p>Returns:
+    the registration that removes the strip</p>
+</div>
+
 
                             </div>
                             <div id="PreviewFrameSource.capture" class="classattr">
@@ -352,20 +677,27 @@
     </div>
     <a class="headerlink" href="#PreviewFrameSource.capture"></a>
     
-    
+            <div class="docstring"><p>Reads one frame of the preview.</p>
+
+<p>Calls on one source run in order so each stage completes after the earlier call settles. A call after <code><a href="#PreviewFrameSource.close">close()</a></code> or after the host preview closes fails the stage with <code><a href="#PreviewFrameSourceClosedException">PreviewFrameSourceClosedException</a></code> instead of throwing into the host.</p>
+
+<p>Returns:
+    a stage completing with the frame, or failing with <code><a href="#PreviewFrameSourceClosedException">PreviewFrameSourceClosedException</a></code> or an implementation-defined capture failure</p>
+</div>
+
 
                             </div>
                             <div id="PreviewFrameSource.close" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PreviewFrameSource.close"></a>
     
-            <div class="docstring"><p>Closes AutoCloseable / Registration / Disposable handles.</p>
+            <div class="docstring"><p>Releases this source. Idempotent, and terminal: capture and attachment stay refused afterwards, and the runtime keeps the plugin's generation fence authoritative.</p>
 </div>
 
 
@@ -374,52 +706,74 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">height</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">int</span>:</span></span>
+        <span class="name">height</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PreviewFrameSource.height"></a>
     
-    
+            <div class="docstring"><p>Returns the height the preview currently renders at.</p>
+
+<p>Returns:
+    the height in pixels, at least 1</p>
+</div>
+
 
                             </div>
                             <div id="PreviewFrameSource.surface_id" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">surface_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">surface_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PreviewFrameSource.surface_id"></a>
     
-    
+            <div class="docstring"><p>Returns the stable identity of the host preview this source reads.</p>
+
+<p>Returns:
+    the surface id, never blank</p>
+</div>
+
 
                             </div>
                             <div id="PreviewFrameSource.update_controls" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">update_controls</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">update_controls</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">content</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PreviewFrameSource.update_controls"></a>
     
-    
+            <div class="docstring"><p>Replaces the content of the strip this source is currently showing.</p>
+
+<p>Use this method to update labels, progress text, or active controls without rebuilding the strip on every tick. Calls with no attached strip do nothing; calls after the source closes are dropped silently.</p>
+
+<p>Args:
+    content: the new strip content, never <code>null</code></p>
+</div>
+
 
                             </div>
                             <div id="PreviewFrameSource.width" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">width</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">int</span>:</span></span>
+        <span class="name">width</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PreviewFrameSource.width"></a>
     
-    
+            <div class="docstring"><p>Returns the width the preview currently renders at.</p>
+
+<p>Returns:
+    the width in pixels, at least 1</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -442,7 +796,9 @@
     </div>
     <a class="headerlink" href="#PreviewFrameSourceClosedException"></a>
     
-            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+            <div class="docstring"><p>Reports that a <code><a href="#PreviewFrameSource">PreviewFrameSource</a></code> is no longer live.</p>
+
+<p>Closing a source, closing the preview, closing the document and retiring the plugin generation all fence the source, so a late capture observes this failure instead of reading a host surface that no longer belongs to it.</p>
 </div>
 
 
@@ -451,8 +807,62 @@
                                 <dl>
                                     <div><dt><a href="../_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
                                 <dd id="PreviewFrameSourceClosedException.__init__" class="function"><a href="../_runtime.html#SdkException.__init__">SdkException</a></dd>
-                <dd id="PreviewFrameSourceClosedException.code" class="variable"><a href="../_runtime.html#SdkException.code">code</a></dd>
                 <dd id="PreviewFrameSourceClosedException.java_type" class="variable"><a href="../_runtime.html#SdkException.java_type">java_type</a></dd>
+                <dd id="PreviewFrameSourceClosedException.code" class="variable"><a href="../_runtime.html#SdkException.code">code</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="Kind">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">Kind</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#Kind"></a>
+    
+            <div class="docstring"><p>Focus and lifecycle transition kind for a preview surface.</p>
+</div>
+
+
+                            <div id="Kind.FOCUSED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">FOCUSED</span><span class="annotation">: Any</span>        =
+<span class="default_value">PreviewFocusEvent$<a href="#Kind.FOCUSED">Kind.FOCUSED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#Kind.FOCUSED"></a>
+    
+            <div class="docstring"><p>A preview surface is now focused (or became the active preview surface).</p>
+</div>
+
+
+                            </div>
+                            <div id="Kind.CLEARED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">CLEARED</span><span class="annotation">: Any</span>        =
+<span class="default_value">PreviewFocusEvent$<a href="#Kind.CLEARED">Kind.CLEARED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#Kind.CLEARED"></a>
+    
+            <div class="docstring"><p>No preview surface remains focused or displayable.</p>
+</div>
+
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="Kind.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="Kind.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="Kind.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
             </div>
                                 </dl>

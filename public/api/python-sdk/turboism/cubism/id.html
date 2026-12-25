@@ -43,6 +43,18 @@
 
             </li>
             <li>
+                    <a class="class" href="#ArtPathId">ArtPathId</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#ArtPathId.__init__">ArtPathId</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ArtPathId.value">value</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
                     <a class="class" href="#DeformerId">DeformerId</a>
                             <ul class="memberlist">
                         <li>
@@ -189,7 +201,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -203,7 +215,9 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../cubism.html">cubism</a><wbr>.id    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Turboism-owned opaque identities for Cubism and Editor objects.</p>
+
+<p>Identity value types are shared across read, query, transaction, and event interfaces. Feature packages must not define duplicate ID types.</p>
 </div>
 
                 
@@ -221,12 +235,19 @@
     </div>
     <a class="headerlink" href="#ArtMeshId"></a>
     
-    
+            <div class="docstring"><p>Editor-assigned identity of a single art mesh (drawable) inside a Cubism model.</p>
+
+<p>The wrapped string is the host's own opaque handle: it is compared verbatim and is only meaningful within the model it was read from. Holding an id does not keep the mesh alive, and the id is not re-validated when the host mutates the model.</p>
+
+<p>Attributes:
+    value: the host-issued art mesh identifier, never <code>null</code></p>
+</div>
+
 
                             <div id="ArtMeshId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ArtMeshId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">ArtMeshId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -248,6 +269,51 @@
 
                             </div>
                 </section>
+                <section id="ArtPathId">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">ArtPathId</span><wbr>(<span class="base"><a href="../_runtime.html#SdkRecord">turboism._runtime.SdkRecord</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ArtPathId"></a>
+    
+            <div class="docstring"><p>Editor-assigned identity of a single ArtPath inside a Cubism 5 model.</p>
+
+<p>The wrapped string is the host's own opaque handle: it is compared verbatim and is only meaningful within the model it was read from. Holding an id does not keep the ArtPath alive, and the id is not re-validated when the host mutates the model.</p>
+
+<p>Attributes:
+    value: the host-issued ArtPath identifier, never <code>null</code></p>
+</div>
+
+
+                            <div id="ArtPathId.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">ArtPathId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ArtPathId.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="ArtPathId.value" class="classattr">
+                                <div class="attr variable">
+            <span class="name">value</span><span class="annotation">: str</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ArtPathId.value"></a>
+    
+    
+
+                            </div>
+                </section>
                 <section id="DeformerId">
                     <div class="attr class">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
@@ -259,12 +325,19 @@
     </div>
     <a class="headerlink" href="#DeformerId"></a>
     
-    
+            <div class="docstring"><p>Editor-assigned identity of a single deformer (warp or rotation) inside a Cubism model.</p>
+
+<p>The wrapped string is the host's own opaque handle: it is compared verbatim and is only meaningful within the model it was read from. Holding an id does not keep the deformer alive, and the id is not re-validated when the host mutates the model.</p>
+
+<p>Attributes:
+    value: the host-issued deformer identifier, never <code>null</code></p>
+</div>
+
 
                             <div id="DeformerId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">DeformerId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">DeformerId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -297,12 +370,17 @@
     </div>
     <a class="headerlink" href="#DocumentId"></a>
     
-    
+            <div class="docstring"><p>Opaque identity of one Cubism Editor document.</p>
+
+<p>Attributes:
+    value: the value</p>
+</div>
+
 
                             <div id="DocumentId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">DocumentId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">DocumentId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -335,12 +413,19 @@
     </div>
     <a class="headerlink" href="#ModelId"></a>
     
-    
+            <div class="docstring"><p>Editor-assigned identity of one Cubism model within a project.</p>
+
+<p>The wrapped string is the host's own opaque handle; it is compared verbatim and carries no structure callers may parse. The native Editor backend exposes the model-source GUID, which is serialized in the model file and survives saving and reopening across Editor sessions. Copies that retain that GUID (including Save As) share this identity; it is not a file-path identity. A stored identifier does not keep the model or its live object handles loaded.</p>
+
+<p>Attributes:
+    value: the host-issued model identifier, never <code>null</code></p>
+</div>
+
 
                             <div id="ModelId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ModelId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">ModelId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -373,12 +458,19 @@
     </div>
     <a class="headerlink" href="#ModelImageId"></a>
     
-    
+            <div class="docstring"><p>Editor-assigned identity of one model image (texture slot) inside a model image group.</p>
+
+<p>Distinct from <code><a href="#RawImageId">RawImageId</a></code>, which names the imported source artwork rather than the texture slot the model draws from. The wrapped string is the host's own opaque handle and is compared verbatim.</p>
+
+<p>Attributes:
+    value: the host-issued model image identifier, never <code>null</code></p>
+</div>
+
 
                             <div id="ModelImageId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ModelImageId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">ModelImageId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -411,12 +503,19 @@
     </div>
     <a class="headerlink" href="#ModelObjectId"></a>
     
-    
+            <div class="docstring"><p>Editor-assigned identity of an addressable object in the model tree, used where the concrete kind (part, deformer, drawable, parameter) is not known statically.</p>
+
+<p>The wrapped string is the host's own opaque handle, compared verbatim. This type carries no information about which kind of object it names; callers must take that from the query that produced the id.</p>
+
+<p>Attributes:
+    value: the host-issued object identifier, never <code>null</code></p>
+</div>
+
 
                             <div id="ModelObjectId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ModelObjectId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">ModelObjectId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -449,12 +548,17 @@
     </div>
     <a class="headerlink" href="#ParameterBindingPointId"></a>
     
-    
+            <div class="docstring"><p>Stable identity for one parameter-binding point within a model generation.</p>
+
+<p>Attributes:
+    value: the value</p>
+</div>
+
 
                             <div id="ParameterBindingPointId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ParameterBindingPointId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">ParameterBindingPointId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -487,12 +591,17 @@
     </div>
     <a class="headerlink" href="#ParameterGroupId"></a>
     
-    
+            <div class="docstring"><p>Stable Editor parameter-group identifier.</p>
+
+<p>Attributes:
+    value: the value</p>
+</div>
+
 
                             <div id="ParameterGroupId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ParameterGroupId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">ParameterGroupId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -525,12 +634,19 @@
     </div>
     <a class="headerlink" href="#ParameterId"></a>
     
-    
+            <div class="docstring"><p>Editor-assigned identity of one model parameter.</p>
+
+<p>The wrapped string is the host's own opaque handle, compared verbatim. It is not the parameter's user-visible display name and is not intended for presentation.</p>
+
+<p>Attributes:
+    value: the host-issued parameter identifier, never <code>null</code></p>
+</div>
+
 
                             <div id="ParameterId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ParameterId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">ParameterId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -563,12 +679,19 @@
     </div>
     <a class="headerlink" href="#ProjectId"></a>
     
-    
+            <div class="docstring"><p>Editor-assigned identity of one project open in the host workspace.</p>
+
+<p>The wrapped string is the host's own opaque handle, compared verbatim; it is not a file path, and it is meaningful only while the host keeps that project open.</p>
+
+<p>Attributes:
+    value: the host-issued project identifier, never <code>null</code></p>
+</div>
+
 
                             <div id="ProjectId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ProjectId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">ProjectId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -601,12 +724,19 @@
     </div>
     <a class="headerlink" href="#RawImageId"></a>
     
-    
+            <div class="docstring"><p>Editor-assigned identity of one raw layered source image registered on a model.</p>
+
+<p>Names the imported source artwork, as opposed to <code><a href="#ModelImageId">ModelImageId</a></code>, which names the texture slot the model renders from. The wrapped string is the host's own opaque handle and is compared verbatim.</p>
+
+<p>Attributes:
+    value: the host-issued raw image identifier, never <code>null</code></p>
+</div>
+
 
                             <div id="RawImageId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">RawImageId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">RawImageId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -639,12 +769,19 @@
     </div>
     <a class="headerlink" href="#RawLayerId"></a>
     
-    
+            <div class="docstring"><p>Editor-assigned identity of one layer entry inside a raw layered image.</p>
+
+<p>This is a separate identity space from <code><a href="#RawImageId">RawImageId</a></code>: the value is projected from the native <code>ACLayerEntry.getGuid()</code> and never from the owning layered-image wrapper or a PSD numeric layer id.</p>
+
+<p>Attributes:
+    value: the host-issued raw layer identifier, never <code>null</code></p>
+</div>
+
 
                             <div id="RawLayerId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">RawLayerId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">RawLayerId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -677,12 +814,19 @@
     </div>
     <a class="headerlink" href="#TextureAtlasId"></a>
     
-    
+            <div class="docstring"><p>Editor-assigned identity of one texture atlas belonging to a model.</p>
+
+<p>The wrapped string is the host's own opaque handle, compared verbatim. It survives layout edits to the atlas, but not the atlas being deleted and recreated by the host.</p>
+
+<p>Attributes:
+    value: the host-issued texture atlas identifier, never <code>null</code></p>
+</div>
+
 
                             <div id="TextureAtlasId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">TextureAtlasId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">TextureAtlasId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>

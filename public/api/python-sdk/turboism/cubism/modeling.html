@@ -34,6 +34,12 @@
                     <a class="class" href="#ModelingBrush">ModelingBrush</a>
                             <ul class="memberlist">
                         <li>
+                                <a class="variable" href="#ModelingBrush.MIN_RADIUS_PIXELS">MIN_RADIUS_PIXELS</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#ModelingBrush.MAX_RADIUS_PIXELS">MAX_RADIUS_PIXELS</a>
+                        </li>
+                        <li>
                                 <a class="function" href="#ModelingBrush.close">close</a>
                         </li>
                         <li>
@@ -100,24 +106,6 @@
                     <a class="class" href="#ModelingToolRegistry">ModelingToolRegistry</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#ModelingToolRegistry.Unavailable">ModelingToolRegistry.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#ModelingToolRegistry.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ModelingToolRegistry.Unavailable.close">close</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ModelingToolRegistry.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ModelingToolRegistry.Unavailable.register">register</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#ModelingToolRegistry.close">close</a>
                         </li>
                         <li>
@@ -129,13 +117,31 @@
                         <li>
                                 <a class="function" href="#ModelingToolRegistry.unavailable">unavailable</a>
                         </li>
+                        <li>
+                                <a class="class" href="#ModelingToolRegistry.Unavailable">ModelingToolRegistry.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#ModelingToolRegistry.Unavailable.close">close</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ModelingToolRegistry.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ModelingToolRegistry.Unavailable.register">register</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ModelingToolRegistry.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
+                        </li>
                 </ul>
 
             </li>
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -149,7 +155,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../cubism.html">cubism</a><wbr>.modeling    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Custom modeling tool and brush registration contracts for the Cubism modeling canvas.</p>
 </div>
 
                 
@@ -166,21 +172,49 @@
     </div>
     <a class="headerlink" href="#ModelingBrush"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Runtime-owned point selection brush for one ordinary modeling-tool activation.</p>
 </div>
 
 
+                            <div id="ModelingBrush.MIN_RADIUS_PIXELS" class="classattr">
+                                <div class="attr variable">
+            <span class="name">MIN_RADIUS_PIXELS</span><span class="annotation">: Final[int]</span>        =
+<span class="default_value">8</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelingBrush.MIN_RADIUS_PIXELS"></a>
+    
+            <div class="docstring"><p>Minimum radius in active component pixels.</p>
+</div>
+
+
+                            </div>
+                            <div id="ModelingBrush.MAX_RADIUS_PIXELS" class="classattr">
+                                <div class="attr variable">
+            <span class="name">MAX_RADIUS_PIXELS</span><span class="annotation">: Final[int]</span>        =
+<span class="default_value">128</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelingBrush.MAX_RADIUS_PIXELS"></a>
+    
+            <div class="docstring"><p>Maximum radius in active component pixels.</p>
+</div>
+
+
+                            </div>
                             <div id="ModelingBrush.close" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingBrush.close"></a>
     
-            <div class="docstring"><p>Closes AutoCloseable / Registration / Disposable handles.</p>
+            <div class="docstring"><p>Idempotently cancels the stroke and removes this activation's overlay and input listeners.</p>
 </div>
 
 
@@ -189,26 +223,36 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">radius_pixels</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">int</span>:</span></span>
+        <span class="name">radius_pixels</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingBrush.radius_pixels"></a>
     
-    
+            <div class="docstring"><p>Returns the radius used at the next primary press.</p>
+
+<p>Returns:
+    the radius pixels</p>
+</div>
+
 
                             </div>
                             <div id="ModelingBrush.set_radius_pixels" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">set_radius_pixels</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">set_radius_pixels</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">radius_pixels</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingBrush.set_radius_pixels"></a>
     
-    
+            <div class="docstring"><p>Sets the next stroke radius (8–128); an in-flight stroke retains its press-time radius.</p>
+
+<p>Args:
+    radius_pixels: the radius pixels</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -231,7 +275,7 @@
     </div>
     <a class="headerlink" href="#ModelingTool"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>SDK-only ordinary modeling tool. Callbacks run on the EDT without runtime locks held.</p>
 </div>
 
 
@@ -239,156 +283,218 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">activate</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">activate</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">context</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingTool.activate"></a>
     
-    
+            <div class="docstring"><p>Activates with services that become invalid when this exact activation ends.</p>
+
+<p>Args:
+    context: the context</p>
+</div>
+
 
                             </div>
                             <div id="ModelingTool.active_icon_resource_path" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">active_icon_resource_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">active_icon_resource_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingTool.active_icon_resource_path"></a>
     
-    
+            <div class="docstring"><p>Pressed icon; defaults to normal.</p>
+
+<p>Returns:
+    the active icon resource path</p>
+</div>
+
 
                             </div>
                             <div id="ModelingTool.deactivate" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">deactivate</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">deactivate</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingTool.deactivate"></a>
     
-    
+            <div class="docstring"><p>Called after all activation-owned handles have been closed.</p>
+</div>
+
 
                             </div>
                             <div id="ModelingTool.disabled_icon_resource_path" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">disabled_icon_resource_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">disabled_icon_resource_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingTool.disabled_icon_resource_path"></a>
     
-    
+            <div class="docstring"><p>Disabled icon; defaults to normal.</p>
+
+<p>Returns:
+    the disabled icon resource path</p>
+</div>
+
 
                             </div>
                             <div id="ModelingTool.disabled_selected_icon_resource_path" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">disabled_selected_icon_resource_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">disabled_selected_icon_resource_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingTool.disabled_selected_icon_resource_path"></a>
     
-    
+            <div class="docstring"><p>Disabled selected icon; defaults to normal.</p>
+
+<p>Returns:
+    the disabled selected icon resource path</p>
+</div>
+
 
                             </div>
                             <div id="ModelingTool.icon_resource_path" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">icon_resource_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">icon_resource_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingTool.icon_resource_path"></a>
     
-    
+            <div class="docstring"><p>Normal icon's normalized plugin resource path.</p>
+
+<p>Returns:
+    the icon resource path</p>
+</div>
+
 
                             </div>
                             <div id="ModelingTool.id" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingTool.id"></a>
     
-    
+            <div class="docstring"><p>Plugin-local identity.</p>
+
+<p>Returns:
+    the ID</p>
+</div>
+
 
                             </div>
                             <div id="ModelingTool.label" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">label</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">label</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingTool.label"></a>
     
-    
+            <div class="docstring"><p>User-visible tool label.</p>
+
+<p>Returns:
+    the label</p>
+</div>
+
 
                             </div>
                             <div id="ModelingTool.order" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">order</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">int</span>:</span></span>
+        <span class="name">order</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingTool.order"></a>
     
-    
+            <div class="docstring"><p>Deterministic ordering key.</p>
+
+<p>Returns:
+    the order</p>
+</div>
+
 
                             </div>
                             <div id="ModelingTool.roll_over_icon_resource_path" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">roll_over_icon_resource_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">roll_over_icon_resource_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingTool.roll_over_icon_resource_path"></a>
     
-    
+            <div class="docstring"><p>Hover icon; defaults to normal.</p>
+
+<p>Returns:
+    the roll over icon resource path</p>
+</div>
+
 
                             </div>
                             <div id="ModelingTool.selected_icon_resource_path" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">selected_icon_resource_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">selected_icon_resource_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingTool.selected_icon_resource_path"></a>
     
-    
+            <div class="docstring"><p>Selected icon; defaults to normal.</p>
+
+<p>Returns:
+    the selected icon resource path</p>
+</div>
+
 
                             </div>
                             <div id="ModelingTool.stroke_selection_mode" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">stroke_selection_mode</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">bool</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">stroke_selection_mode</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">shift_down</span>, </span><span class="param"><span class="n">control_down</span>, </span><span class="param"><span class="n">alt_down</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingTool.stroke_selection_mode"></a>
     
-    
+            <div class="docstring"><p>Resolves the next stroke mode once, at primary press. The default is additive; modifier precedence belongs to the contributing tool. Null also retains the additive default.</p>
+
+<p>Args:
+    shift_down: the shift down
+    control_down: the control down
+    alt_down: the alt down</p>
+
+<p>Returns:
+    the stroke selection mode</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -412,7 +518,7 @@
     </div>
     <a class="headerlink" href="#ModelingToolContext"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Activation-bound services for ordinary modeling; no native handles or geometry writes.</p>
 </div>
 
 
@@ -426,7 +532,12 @@
     </div>
     <a class="headerlink" href="#ModelingToolContext.selection_brush"></a>
     
-    
+            <div class="docstring"><p>Returns this activation's unique runtime-owned point selection brush.</p>
+
+<p>Returns:
+    the selection brush</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -450,7 +561,7 @@
     </div>
     <a class="headerlink" href="#ModelingToolRegistry"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Plugin-generation-owned ordinary modeling tool service, obtained through PluginContext.services(). Requires cubism.modeling.custom-tools and turboism.ui.toolbar.main.contribute. Closing a registration revokes only its exact generation; closing the service revokes all owned tools.</p>
 </div>
 
 
@@ -458,13 +569,13 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingToolRegistry.close"></a>
     
-            <div class="docstring"><p>Closes AutoCloseable / Registration / Disposable handles.</p>
+            <div class="docstring"><p>Revokes all tools owned by this plugin generation.</p>
 </div>
 
 
@@ -473,26 +584,40 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingToolRegistry.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a verified runtime service backs this instance.</p>
+
+<p>Returns:
+    <code>true</code> if is available, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                             <div id="ModelingToolRegistry.register" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">register</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">register</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">tool</span>, </span><span class="param"><span class="n">placement</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingToolRegistry.register"></a>
     
-    
+            <div class="docstring"><p>Registers a tool at a semantic main-toolbar placement.</p>
+
+<p>Args:
+    tool: the tool
+    placement: the placement</p>
+
+<p>Returns:
+    the register</p>
+</div>
+
 
                             </div>
                             <div id="ModelingToolRegistry.unavailable" class="classattr">
@@ -506,7 +631,12 @@
     </div>
     <a class="headerlink" href="#ModelingToolRegistry.unavailable"></a>
     
-    
+            <div class="docstring"><p>Fail-closed sentinel for hosts without this independently verified feature.</p>
+
+<p>Returns:
+    the unavailable</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -523,19 +653,74 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">ModelingToolRegistry.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">ModelingToolRegistry.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#ModelingToolRegistry">ModelingToolRegistry</a></span>):
 
         
     </div>
     <a class="headerlink" href="#ModelingToolRegistry.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Shared unavailable service.</p>
 </div>
 
 
+                            <div id="ModelingToolRegistry.Unavailable.close" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelingToolRegistry.Unavailable.close"></a>
+    
+            <div class="docstring"><p>Revokes all tools owned by this plugin generation.</p>
+</div>
+
+
+                            </div>
+                            <div id="ModelingToolRegistry.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelingToolRegistry.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a verified runtime service backs this instance.</p>
+
+<p>Returns:
+    <code>true</code> if is available, otherwise <code>false</code></p>
+</div>
+
+
+                            </div>
+                            <div id="ModelingToolRegistry.Unavailable.register" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">register</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">tool</span>, </span><span class="param"><span class="n">placement</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelingToolRegistry.Unavailable.register"></a>
+    
+            <div class="docstring"><p>Registers a tool at a semantic main-toolbar placement.</p>
+
+<p>Args:
+    tool: the tool
+    placement: the placement</p>
+
+<p>Returns:
+    the register</p>
+</div>
+
+
+                            </div>
                             <div id="ModelingToolRegistry.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">ModelingToolRegistry$Unavailable.INSTANCE</span>
 
         
@@ -545,44 +730,21 @@
     
 
                             </div>
-                            <div id="ModelingToolRegistry.Unavailable.close" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ModelingToolRegistry.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ModelingToolRegistry.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ModelingToolRegistry.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#ModelingToolRegistry.Unavailable.close"></a>
-    
-    
+            </div>
+            <div><dt><a href="#ModelingToolRegistry">ModelingToolRegistry</a></dt>
+                                <dd id="ModelingToolRegistry.Unavailable.unavailable" class="function"><a href="#ModelingToolRegistry.unavailable">unavailable</a></dd>
+                <dd id="ModelingToolRegistry.Unavailable.Unavailable" class="class"><a href="#ModelingToolRegistry.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="ModelingToolRegistry.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#ModelingToolRegistry.Unavailable.is_available"></a>
-    
-    
-
-                            </div>
-                            <div id="ModelingToolRegistry.Unavailable.register" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">register</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#ModelingToolRegistry.Unavailable.register"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
     </main>

@@ -67,21 +67,6 @@
                     <a class="class" href="#ScreenshotCaptureService">ScreenshotCaptureService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#ScreenshotCaptureService.Unavailable">ScreenshotCaptureService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#ScreenshotCaptureService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ScreenshotCaptureService.Unavailable.capture">capture</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ScreenshotCaptureService.Unavailable.is_available">is_available</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#ScreenshotCaptureService.capture">capture</a>
                         </li>
                         <li>
@@ -89,6 +74,21 @@
                         </li>
                         <li>
                                 <a class="function" href="#ScreenshotCaptureService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#ScreenshotCaptureService.Unavailable">ScreenshotCaptureService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#ScreenshotCaptureService.Unavailable.capture">capture</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ScreenshotCaptureService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ScreenshotCaptureService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -120,7 +120,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -134,7 +134,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../cubism.html">cubism</a><wbr>.screenshot    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Cubism Editor viewport and window screenshot capture requests, results, and service contracts.</p>
 </div>
 
                 
@@ -152,12 +152,19 @@
     </div>
     <a class="headerlink" href="#ScreenshotCaptureRequest"></a>
     
-    
+            <div class="docstring"><p>Bounded preview capture request. Bounds are capped at 300×300 (the preview popup contract); the captured image is scaled to fit both bounds while preserving aspect.</p>
+
+<p>Attributes:
+    id: the ID
+    max_width: the max width
+    max_height: the max height</p>
+</div>
+
 
                             <div id="ScreenshotCaptureRequest.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ScreenshotCaptureRequest</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">max_width</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">max_height</span><span class="p">:</span> <span class="nb">int</span></span>)</span>
+        <span class="name">ScreenshotCaptureRequest</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">max_width</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">max_height</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -180,7 +187,7 @@
                             </div>
                             <div id="ScreenshotCaptureRequest.max_width" class="classattr">
                                 <div class="attr variable">
-            <span class="name">max_width</span><span class="annotation">: int</span>        =
+            <span class="name">max_width</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -192,7 +199,7 @@
                             </div>
                             <div id="ScreenshotCaptureRequest.max_height" class="classattr">
                                 <div class="attr variable">
-            <span class="name">max_height</span><span class="annotation">: int</span>        =
+            <span class="name">max_height</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -214,12 +221,18 @@
     </div>
     <a class="headerlink" href="#ScreenshotCaptureResult"></a>
     
-    
+            <div class="docstring"><p>Result of one bounded preview capture; the id always matches the request.</p>
+
+<p>Attributes:
+    id: the ID
+    image: the image</p>
+</div>
+
 
                             <div id="ScreenshotCaptureResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ScreenshotCaptureResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">image</span><span class="p">:</span> <span class="n">Any</span></span>)</span>
+        <span class="name">ScreenshotCaptureResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">image</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -263,7 +276,7 @@
     </div>
     <a class="headerlink" href="#ScreenshotCaptureService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Asynchronous bounded preview capture for a recent project file. Implementations may validate the call synchronously — permission checks and argument checks can throw before a stage is returned; once returned, the stage's completion thread and failure modes are implementation-defined.</p>
 </div>
 
 
@@ -271,26 +284,39 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">capture</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">capture</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">request</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ScreenshotCaptureService.capture"></a>
     
-    
+            <div class="docstring"><p>Starts a capture for <code>request</code>. Permission and argument validation may throw synchronously; otherwise the host's capture stage is returned, completing with the captured image or exceptionally (for example when the surface is unavailable or the target changed).</p>
+
+<p>Args:
+    request: the request</p>
+
+<p>Returns:
+    the capture</p>
+</div>
+
 
                             </div>
                             <div id="ScreenshotCaptureService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ScreenshotCaptureService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#ScreenshotCaptureService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="ScreenshotCaptureService.unavailable" class="classattr">
@@ -304,7 +330,12 @@
     </div>
     <a class="headerlink" href="#ScreenshotCaptureService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Safe-mode instance: every call returns an already-failed stage (fail closed).</p>
+
+<p>Returns:
+    the unavailable</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -322,19 +353,58 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">ScreenshotCaptureService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">ScreenshotCaptureService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#ScreenshotCaptureService">ScreenshotCaptureService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#ScreenshotCaptureService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Fail-closed implementation returned by <code><a href="#ScreenshotCaptureService.Unavailable.unavailable">unavailable()</a></code>.</p>
 </div>
 
 
+                            <div id="ScreenshotCaptureService.Unavailable.capture" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">capture</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">request</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ScreenshotCaptureService.Unavailable.capture"></a>
+    
+            <div class="docstring"><p>Starts a capture for <code>request</code>. Permission and argument validation may throw synchronously; otherwise the host's capture stage is returned, completing with the captured image or exceptionally (for example when the surface is unavailable or the target changed).</p>
+
+<p>Args:
+    request: the request</p>
+
+<p>Returns:
+    the capture</p>
+</div>
+
+
+                            </div>
+                            <div id="ScreenshotCaptureService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ScreenshotCaptureService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#ScreenshotCaptureService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
                             <div id="ScreenshotCaptureService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">ScreenshotCaptureService$Unavailable.INSTANCE</span>
 
         
@@ -344,31 +414,25 @@
     
 
                             </div>
-                            <div id="ScreenshotCaptureService.Unavailable.capture" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">capture</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ScreenshotCaptureService.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ScreenshotCaptureService.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ScreenshotCaptureService.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#ScreenshotCaptureService.Unavailable.capture"></a>
-    
-    
+            </div>
+            <div><dt><a href="#ScreenshotCaptureService">ScreenshotCaptureService</a></dt>
+                                <dd id="ScreenshotCaptureService.Unavailable.unavailable" class="function"><a href="#ScreenshotCaptureService.unavailable">unavailable</a></dd>
+                <dd id="ScreenshotCaptureService.Unavailable.Unavailable" class="class"><a href="#ScreenshotCaptureService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="ScreenshotCaptureService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="ScreenshotCaptureService.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#ScreenshotCaptureService.Unavailable.is_available"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ScreenshotCaptureTargetUnavailableException">
@@ -381,7 +445,7 @@
     </div>
     <a class="headerlink" href="#ScreenshotCaptureTargetUnavailableException"></a>
     
-            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+            <div class="docstring"><p>Indicates that the recent-preview target disappeared or was replaced while a capture was being scheduled. This is an expected host lifecycle race, not an image-capture failure.</p>
 </div>
 
 
@@ -390,8 +454,8 @@
                                 <dl>
                                     <div><dt><a href="../_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
                                 <dd id="ScreenshotCaptureTargetUnavailableException.__init__" class="function"><a href="../_runtime.html#SdkException.__init__">SdkException</a></dd>
-                <dd id="ScreenshotCaptureTargetUnavailableException.code" class="variable"><a href="../_runtime.html#SdkException.code">code</a></dd>
                 <dd id="ScreenshotCaptureTargetUnavailableException.java_type" class="variable"><a href="../_runtime.html#SdkException.java_type">java_type</a></dd>
+                <dd id="ScreenshotCaptureTargetUnavailableException.code" class="variable"><a href="../_runtime.html#SdkException.code">code</a></dd>
 
             </div>
                                 </dl>
@@ -408,12 +472,19 @@
     </div>
     <a class="headerlink" href="#ScreenshotImage"></a>
     
-    
+            <div class="docstring"><p>Decodable PNG preview image with its pixel dimensions.</p>
+
+<p>Attributes:
+    width: the width
+    height: the height
+    png: the PNG</p>
+</div>
+
 
                             <div id="ScreenshotImage.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ScreenshotImage</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">width</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">height</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">png</span><span class="p">:</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="nb">bytearray</span> <span class="o">|</span> <span class="nb">memoryview</span></span>)</span>
+        <span class="name">ScreenshotImage</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">width</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">height</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">png</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -424,7 +495,7 @@
                             </div>
                             <div id="ScreenshotImage.width" class="classattr">
                                 <div class="attr variable">
-            <span class="name">width</span><span class="annotation">: int</span>        =
+            <span class="name">width</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -436,7 +507,7 @@
                             </div>
                             <div id="ScreenshotImage.height" class="classattr">
                                 <div class="attr variable">
-            <span class="name">height</span><span class="annotation">: int</span>        =
+            <span class="name">height</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -448,7 +519,7 @@
                             </div>
                             <div id="ScreenshotImage.png" class="classattr">
                                 <div class="attr variable">
-            <span class="name">png</span><span class="annotation">: bytes | bytearray | memoryview</span>        =
+            <span class="name">png</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         

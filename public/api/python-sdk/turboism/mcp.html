@@ -34,27 +34,6 @@
                     <a class="class" href="#McpConnectionService">McpConnectionService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#McpConnectionService.Unavailable">McpConnectionService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#McpConnectionService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#McpConnectionService.Unavailable.current">current</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#McpConnectionService.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#McpConnectionService.Unavailable.publish">publish</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#McpConnectionService.Unavailable.subscribe">subscribe</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#McpConnectionService.current">current</a>
                         </li>
                         <li>
@@ -68,6 +47,27 @@
                         </li>
                         <li>
                                 <a class="function" href="#McpConnectionService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#McpConnectionService.Unavailable">McpConnectionService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#McpConnectionService.Unavailable.current">current</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#McpConnectionService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#McpConnectionService.Unavailable.publish">publish</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#McpConnectionService.Unavailable.subscribe">subscribe</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#McpConnectionService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -120,7 +120,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -134,7 +134,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.mcp    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Model Context Protocol (MCP) HTTP and stdio connection service contracts.</p>
 </div>
 
                 
@@ -151,7 +151,11 @@
     </div>
     <a class="headerlink" href="#McpConnectionService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Process-local publication boundary for the current loopback Turboism MCP endpoint.</p>
+
+<p>The runtime supplies a permission-scoped view to each plugin. A server plugin publishes one connection for the lifetime of its returned registration; an automation plugin reads a detached immutable snapshot.</p>
+
+<p>The published endpoint is a loopback address guarded by Origin validation plus a bearer token for mutating operations; the token itself lives owner-only in the plugin state directory and is never part of the published connection material.</p>
 </div>
 
 
@@ -159,52 +163,78 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">current</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">current</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#McpConnectionService.current"></a>
     
-    
+            <div class="docstring"><p>Returns the currently published connection when the caller has read permission.</p>
+
+<p>Returns:
+    the current loopback connection, or empty while no MCP server is enabled</p>
+</div>
+
 
                             </div>
                             <div id="McpConnectionService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#McpConnectionService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#McpConnectionService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="McpConnectionService.publish" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">publish</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">publish</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">connection</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#McpConnectionService.publish"></a>
     
-    
+            <div class="docstring"><p>Publishes a connection until the returned registration is closed.</p>
+
+<p>Args:
+    connection: validated connection snapshot</p>
+
+<p>Returns:
+    idempotent revocation handle</p>
+</div>
+
 
                             </div>
                             <div id="McpConnectionService.subscribe" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">subscribe</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">subscribe</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">listener</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#McpConnectionService.subscribe"></a>
     
-    
+            <div class="docstring"><p>Subscribes to connection changes under the same read permission as <code><a href="#McpConnectionService.current">current()</a></code>. The listener first receives the current snapshot (possibly empty) before this method returns, then every subsequent publish and revoke. Listeners are invoked synchronously on the publisher's thread and must return quickly without calling back into this service.</p>
+
+<p>Args:
+    listener: receives the detached connection snapshots; empty signals revocation</p>
+
+<p>Returns:
+    idempotent unsubscription handle</p>
+</div>
+
 
                             </div>
                             <div id="McpConnectionService.unavailable" class="classattr">
@@ -218,7 +248,10 @@
     </div>
     <a class="headerlink" href="#McpConnectionService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns:
+a fail-closed service used when runtime composition does not provide this capability</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -236,19 +269,97 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">McpConnectionService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">McpConnectionService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#McpConnectionService">McpConnectionService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#McpConnectionService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Fail-closed implementation returned by <code><a href="#McpConnectionService.Unavailable.unavailable">unavailable()</a></code>.</p>
 </div>
 
 
+                            <div id="McpConnectionService.Unavailable.current" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">current</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#McpConnectionService.Unavailable.current"></a>
+    
+            <div class="docstring"><p>Returns the currently published connection when the caller has read permission.</p>
+
+<p>Returns:
+    the current loopback connection, or empty while no MCP server is enabled</p>
+</div>
+
+
+                            </div>
+                            <div id="McpConnectionService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#McpConnectionService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#McpConnectionService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="McpConnectionService.Unavailable.publish" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">publish</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">connection</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#McpConnectionService.Unavailable.publish"></a>
+    
+            <div class="docstring"><p>Publishes a connection until the returned registration is closed.</p>
+
+<p>Args:
+    connection: validated connection snapshot</p>
+
+<p>Returns:
+    idempotent revocation handle</p>
+</div>
+
+
+                            </div>
+                            <div id="McpConnectionService.Unavailable.subscribe" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">subscribe</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">listener</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#McpConnectionService.Unavailable.subscribe"></a>
+    
+            <div class="docstring"><p>Subscribes to connection changes under the same read permission as <code><a href="#McpConnectionService.Unavailable.current">current()</a></code>. The listener first receives the current snapshot (possibly empty) before this method returns, then every subsequent publish and revoke. Listeners are invoked synchronously on the publisher's thread and must return quickly without calling back into this service.</p>
+
+<p>Args:
+    listener: receives the detached connection snapshots; empty signals revocation</p>
+
+<p>Returns:
+    idempotent unsubscription handle</p>
+</div>
+
+
+                            </div>
                             <div id="McpConnectionService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">McpConnectionService$Unavailable.INSTANCE</span>
 
         
@@ -258,57 +369,25 @@
     
 
                             </div>
-                            <div id="McpConnectionService.Unavailable.current" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">current</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="McpConnectionService.Unavailable.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="McpConnectionService.Unavailable.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="McpConnectionService.Unavailable.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#McpConnectionService.Unavailable.current"></a>
-    
-    
+            </div>
+            <div><dt><a href="#McpConnectionService">McpConnectionService</a></dt>
+                                <dd id="McpConnectionService.Unavailable.unavailable" class="function"><a href="#McpConnectionService.unavailable">unavailable</a></dd>
+                <dd id="McpConnectionService.Unavailable.Unavailable" class="class"><a href="#McpConnectionService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="McpConnectionService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="McpConnectionService.Unavailable.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#McpConnectionService.Unavailable.is_available"></a>
-    
-    
-
-                            </div>
-                            <div id="McpConnectionService.Unavailable.publish" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">publish</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#McpConnectionService.Unavailable.publish"></a>
-    
-    
-
-                            </div>
-                            <div id="McpConnectionService.Unavailable.subscribe" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">subscribe</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#McpConnectionService.Unavailable.subscribe"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="McpHttpConnection">
@@ -321,7 +400,7 @@
     </div>
     <a class="headerlink" href="#McpHttpConnection"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Loopback HTTP connection to a Turboism-owned MCP server. The snapshot carries no credential; the bearer that authorizes mutating operations is read only by the stdio bridge process inside the MCP plugin state directory.</p>
 </div>
 
 
@@ -334,53 +413,77 @@
     </div>
     <a class="headerlink" href="#McpHttpConnection.__init__"></a>
     
-    
+            <div class="docstring"><p>Creates a validated loopback MCP connection snapshot.</p>
+
+<p>Args:
+    endpoint: loopback HTTP or HTTPS endpoint without user-info, query, or fragment
+    protocol_version: negotiated MCP protocol version</p>
+
+<p>Creates a validated loopback MCP connection snapshot with an optional stdio launch.</p>
+
+<p>Args:
+    endpoint: loopback HTTP or HTTPS endpoint without user-info, query, or fragment
+    protocol_version: negotiated MCP protocol version
+    stdio_launch: credential-free stdio bridge launch descriptor, or <code>null</code></p>
+</div>
+
 
                             </div>
                             <div id="McpHttpConnection.endpoint" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">endpoint</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">endpoint</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#McpHttpConnection.endpoint"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the loopback Streamable HTTP endpoint</p>
+</div>
+
 
                             </div>
                             <div id="McpHttpConnection.protocol_version" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">protocol_version</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">protocol_version</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#McpHttpConnection.protocol_version"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the MCP protocol version advertised by the server</p>
+</div>
+
 
                             </div>
                             <div id="McpHttpConnection.stdio_launch" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">stdio_launch</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">stdio_launch</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#McpHttpConnection.stdio_launch"></a>
     
-    
+            <div class="docstring"><p>Returns the credential-free stdio bridge launch descriptor when the publisher computed one for this endpoint.</p>
+
+<p>Returns:
+    the stdio launch descriptor, or empty when stdio attachment is unavailable</p>
+</div>
+
 
                             </div>
                             <div id="McpHttpConnection.to_string" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">to_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">to_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
@@ -409,53 +512,67 @@
     </div>
     <a class="headerlink" href="#McpStdioLaunch"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Credential-free stdio launch descriptor for a Turboism-owned MCP bridge process.</p>
+
+<p>The descriptor carries an absolute launcher path and a bounded argument vector; it never carries the bearer token. The bridge process reads the token itself inside the MCP plugin state directory.</p>
 </div>
 
 
                             <div id="McpStdioLaunch.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">McpStdioLaunch</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span>)</span>
+        <span class="name">McpStdioLaunch</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">command</span>, </span><span class="param"><span class="n">args</span></span>)</span>
 
         
     </div>
     <a class="headerlink" href="#McpStdioLaunch.__init__"></a>
     
-    
+            <div class="docstring"><p>Creates a validated stdio launch descriptor.</p>
+
+<p>Args:
+    command: absolute path of the process launcher
+    args: launch arguments, at most 16 entries of at most 4096 characters each, free of ISO control characters</p>
+</div>
+
 
                             </div>
                             <div id="McpStdioLaunch.args" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">args</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">args</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#McpStdioLaunch.args"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the immutable launch argument vector</p>
+</div>
+
 
                             </div>
                             <div id="McpStdioLaunch.command" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">command</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">command</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#McpStdioLaunch.command"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the absolute launcher path</p>
+</div>
+
 
                             </div>
                             <div id="McpStdioLaunch.equals" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">equals</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">equals</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">other</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
@@ -468,7 +585,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">hash_code</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">int</span>:</span></span>
+        <span class="name">hash_code</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
@@ -481,7 +598,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">to_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">to_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>

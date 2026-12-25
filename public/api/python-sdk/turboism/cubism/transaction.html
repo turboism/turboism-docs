@@ -40,6 +40,9 @@
                                 <a class="variable" href="#AuthoringTransactionOptions.label">label</a>
                         </li>
                         <li>
+                                <a class="variable" href="#AuthoringTransactionOptions.MAX_LABEL_LENGTH">MAX_LABEL_LENGTH</a>
+                        </li>
+                        <li>
                                 <a class="function" href="#AuthoringTransactionOptions.of">of</a>
                         </li>
                 </ul>
@@ -92,6 +95,9 @@
                         </li>
                         <li>
                                 <a class="variable" href="#AuthoringTransactionReceipt.history_entry_id">history_entry_id</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#AuthoringTransactionReceipt.MAX_ID_LENGTH">MAX_ID_LENGTH</a>
                         </li>
                 </ul>
 
@@ -148,21 +154,6 @@
                     <a class="class" href="#AuthoringTransactionService">AuthoringTransactionService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#AuthoringTransactionService.Unavailable">AuthoringTransactionService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#AuthoringTransactionService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#AuthoringTransactionService.Unavailable.batch_stored_source_writes">batch_stored_source_writes</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#AuthoringTransactionService.Unavailable.execute">execute</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#AuthoringTransactionService.batch_stored_source_writes">batch_stored_source_writes</a>
                         </li>
                         <li>
@@ -170,6 +161,21 @@
                         </li>
                         <li>
                                 <a class="function" href="#AuthoringTransactionService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#AuthoringTransactionService.Unavailable">AuthoringTransactionService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#AuthoringTransactionService.Unavailable.batch_stored_source_writes">batch_stored_source_writes</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#AuthoringTransactionService.Unavailable.execute">execute</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#AuthoringTransactionService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -186,7 +192,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -200,7 +206,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../cubism.html">cubism</a><wbr>.transaction    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Atomic Cubism authoring transaction execution, options, outcomes, and receipts.</p>
 </div>
 
                 
@@ -218,12 +224,17 @@
     </div>
     <a class="headerlink" href="#AuthoringTransactionOptions"></a>
     
-    
+            <div class="docstring"><p>Immutable options for one synchronous authoring transaction.</p>
+
+<p>Attributes:
+    label: user-visible label associated with the single native Undo entry when a change commits</p>
+</div>
+
 
                             <div id="AuthoringTransactionOptions.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AuthoringTransactionOptions</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">label</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">AuthoringTransactionOptions</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -234,7 +245,7 @@
                             </div>
                             <div id="AuthoringTransactionOptions.label" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label</span><span class="annotation">: str</span>        =
+            <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -244,18 +255,40 @@
     
 
                             </div>
+                            <div id="AuthoringTransactionOptions.MAX_LABEL_LENGTH" class="classattr">
+                                <div class="attr variable">
+            <span class="name">MAX_LABEL_LENGTH</span><span class="annotation">: ClassVar[int]</span>        =
+<span class="default_value">128</span>
+
+        
+    </div>
+    <a class="headerlink" href="#AuthoringTransactionOptions.MAX_LABEL_LENGTH"></a>
+    
+            <div class="docstring"><p>Maximum number of Java characters accepted in a transaction label.</p>
+</div>
+
+
+                            </div>
                             <div id="AuthoringTransactionOptions.of" class="classattr">
                                 <div class="attr function">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">of</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">of</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">label</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionOptions.of"></a>
     
-    
+            <div class="docstring"><p>Creates validated options for the supplied history label.</p>
+
+<p>Args:
+    label: user-visible authoring transaction label</p>
+
+<p>Returns:
+    immutable validated options</p>
+</div>
+
 
                             </div>
                 </section>
@@ -269,93 +302,118 @@
     </div>
     <a class="headerlink" href="#AuthoringTransactionOutcome"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Terminal outcome of one synchronous Editor authoring transaction callback.</p>
 </div>
 
 
                             <div id="AuthoringTransactionOutcome.COMMITTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">COMMITTED</span><span class="annotation">: <a href="#AuthoringTransactionOutcome">AuthoringTransactionOutcome</a></span>        =
+            <span class="name">COMMITTED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AuthoringTransactionOutcome.COMMITTED">AuthoringTransactionOutcome.COMMITTED</a></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionOutcome.COMMITTED"></a>
     
-    
+            <div class="docstring"><p>At least one authoring write changed state and committed as one history entry.</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionOutcome.NO_CHANGE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">NO_CHANGE</span><span class="annotation">: <a href="#AuthoringTransactionOutcome">AuthoringTransactionOutcome</a></span>        =
+            <span class="name">NO_CHANGE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AuthoringTransactionOutcome.NO_CHANGE">AuthoringTransactionOutcome.NO_CHANGE</a></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionOutcome.NO_CHANGE"></a>
     
-    
+            <div class="docstring"><p>The callback completed but every operation was read-only or a no-op.</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionOutcome.ROLLED_BACK" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ROLLED_BACK</span><span class="annotation">: <a href="#AuthoringTransactionOutcome">AuthoringTransactionOutcome</a></span>        =
+            <span class="name">ROLLED_BACK</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AuthoringTransactionOutcome.ROLLED_BACK">AuthoringTransactionOutcome.ROLLED_BACK</a></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionOutcome.ROLLED_BACK"></a>
     
-    
+            <div class="docstring"><p>A callback failure occurred and the original authoring state was proven restored.</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionOutcome.REJECTED_STALE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">REJECTED_STALE</span><span class="annotation">: <a href="#AuthoringTransactionOutcome">AuthoringTransactionOutcome</a></span>        =
+            <span class="name">REJECTED_STALE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AuthoringTransactionOutcome.REJECTED_STALE">AuthoringTransactionOutcome.REJECTED_STALE</a></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionOutcome.REJECTED_STALE"></a>
     
-    
+            <div class="docstring"><p>The requested document, model, or history precondition was stale.</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionOutcome.REJECTED_SCOPE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">REJECTED_SCOPE</span><span class="annotation">: <a href="#AuthoringTransactionOutcome">AuthoringTransactionOutcome</a></span>        =
+            <span class="name">REJECTED_SCOPE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AuthoringTransactionOutcome.REJECTED_SCOPE">AuthoringTransactionOutcome.REJECTED_SCOPE</a></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionOutcome.REJECTED_SCOPE"></a>
     
-    
+            <div class="docstring"><p>The callback could not join the required plugin, document, model, thread, or nesting scope.</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionOutcome.UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNAVAILABLE</span><span class="annotation">: <a href="#AuthoringTransactionOutcome">AuthoringTransactionOutcome</a></span>        =
+            <span class="name">UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AuthoringTransactionOutcome.UNAVAILABLE">AuthoringTransactionOutcome.UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionOutcome.UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>No verified authoring-transaction implementation is available.</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionOutcome.RECOVERY_FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">RECOVERY_FAILED</span><span class="annotation">: <a href="#AuthoringTransactionOutcome">AuthoringTransactionOutcome</a></span>        =
+            <span class="name">RECOVERY_FAILED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AuthoringTransactionOutcome.RECOVERY_FAILED">AuthoringTransactionOutcome.RECOVERY_FAILED</a></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionOutcome.RECOVERY_FAILED"></a>
     
-    
+            <div class="docstring"><p>Restoration after a failed mutation could not be proven.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="AuthoringTransactionOutcome.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="AuthoringTransactionOutcome.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="AuthoringTransactionOutcome.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="AuthoringTransactionReceipt">
@@ -369,12 +427,23 @@
     </div>
     <a class="headerlink" href="#AuthoringTransactionReceipt"></a>
     
-    
+            <div class="docstring"><p>Immutable receipt for one attempted synchronous authoring transaction.</p>
+
+<p>The receipt exposes only Turboism-owned identities and immutable history snapshots. Native Editor edit objects, history-manager objects, and transaction handles never cross the SDK boundary.</p>
+
+<p>Attributes:
+    transaction_id: opaque Turboism transaction identity
+    label: user-visible transaction label
+    history_before: native history snapshot captured before authoring work
+    history_after: native history snapshot captured after commit or recovery
+    history_entry_id: stable Turboism identity of the committed history entry, when one exists</p>
+</div>
+
 
                             <div id="AuthoringTransactionReceipt.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AuthoringTransactionReceipt</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">transaction_id</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">history_before</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">history_after</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">history_entry_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">AuthoringTransactionReceipt</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">transaction_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">history_before</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">history_after</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">history_entry_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -385,7 +454,7 @@
                             </div>
                             <div id="AuthoringTransactionReceipt.transaction_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">transaction_id</span><span class="annotation">: str</span>        =
+            <span class="name">transaction_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -397,7 +466,7 @@
                             </div>
                             <div id="AuthoringTransactionReceipt.label" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label</span><span class="annotation">: str</span>        =
+            <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -433,7 +502,7 @@
                             </div>
                             <div id="AuthoringTransactionReceipt.history_entry_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">history_entry_id</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">history_entry_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -441,6 +510,20 @@
     <a class="headerlink" href="#AuthoringTransactionReceipt.history_entry_id"></a>
     
     
+
+                            </div>
+                            <div id="AuthoringTransactionReceipt.MAX_ID_LENGTH" class="classattr">
+                                <div class="attr variable">
+            <span class="name">MAX_ID_LENGTH</span><span class="annotation">: ClassVar[int]</span>        =
+<span class="default_value">128</span>
+
+        
+    </div>
+    <a class="headerlink" href="#AuthoringTransactionReceipt.MAX_ID_LENGTH"></a>
+    
+            <div class="docstring"><p>Maximum length of opaque transaction and history-entry identities.</p>
+</div>
+
 
                             </div>
                 </section>
@@ -455,12 +538,20 @@
     </div>
     <a class="headerlink" href="#AuthoringTransactionResult"></a>
     
-    
+            <div class="docstring"><p>Typed terminal result of one synchronous authoring-transaction request.</p>
+
+<p>Attributes:
+    outcome: terminal transaction outcome
+    value: callback value for successful completion, empty when the callback returned <code>null</code> or the transaction did not complete successfully
+    receipt: immutable transaction and history evidence when a scope was created
+    diagnostic_id: stable diagnostic identity for rejected, unavailable, or failed outcomes</p>
+</div>
+
 
                             <div id="AuthoringTransactionResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AuthoringTransactionResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">outcome</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">value</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">receipt</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">diagnostic_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">AuthoringTransactionResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">outcome</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">receipt</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">diagnostic_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -483,7 +574,7 @@
                             </div>
                             <div id="AuthoringTransactionResult.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -495,7 +586,7 @@
                             </div>
                             <div id="AuthoringTransactionResult.receipt" class="classattr">
                                 <div class="attr variable">
-            <span class="name">receipt</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">receipt</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -507,7 +598,7 @@
                             </div>
                             <div id="AuthoringTransactionResult.diagnostic_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">diagnostic_id</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">diagnostic_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -521,13 +612,16 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionResult.changed"></a>
     
-    
+            <div class="docstring"><p>Returns:
+<code>true</code> only when authoring state changed and committed</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionResult.committed" class="classattr">
@@ -535,13 +629,22 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">committed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">committed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span>, </span><span class="param"><span class="n">receipt</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionResult.committed"></a>
     
-    
+            <div class="docstring"><p>Creates a successful changed result.</p>
+
+<p>Args:
+    value: callback value, which may be <code>null</code>
+    receipt: committed transaction receipt with a history-entry identity</p>
+
+<p>Returns:
+    committed result</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionResult.no_change" class="classattr">
@@ -549,13 +652,22 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">no_change</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">no_change</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span>, </span><span class="param"><span class="n">receipt</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionResult.no_change"></a>
     
-    
+            <div class="docstring"><p>Creates a successful read-only or all-no-op result.</p>
+
+<p>Args:
+    value: callback value, which may be <code>null</code>
+    receipt: transaction receipt without a history-entry identity</p>
+
+<p>Returns:
+    no-change result</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionResult.recovery_failed" class="classattr">
@@ -563,13 +675,22 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">recovery_failed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">recovery_failed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">receipt</span>, </span><span class="param"><span class="n">diagnostic_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionResult.recovery_failed"></a>
     
-    
+            <div class="docstring"><p>Creates a recovery failure result.</p>
+
+<p>Args:
+    receipt: recovery evidence
+    diagnostic_id: diagnostic evidence identity</p>
+
+<p>Returns:
+    recovery-failed result</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionResult.rejected_scope" class="classattr">
@@ -577,13 +698,22 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">rejected_scope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">rejected_scope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">receipt</span>, </span><span class="param"><span class="n">diagnostic_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionResult.rejected_scope"></a>
     
-    
+            <div class="docstring"><p>Creates a scope or nesting rejection.</p>
+
+<p>Args:
+    receipt: optional preflight receipt
+    diagnostic_id: diagnostic evidence identity</p>
+
+<p>Returns:
+    scope rejection</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionResult.rejected_stale" class="classattr">
@@ -591,13 +721,22 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">rejected_stale</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">rejected_stale</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">receipt</span>, </span><span class="param"><span class="n">diagnostic_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionResult.rejected_stale"></a>
     
-    
+            <div class="docstring"><p>Creates a stale-precondition rejection.</p>
+
+<p>Args:
+    receipt: optional preflight receipt
+    diagnostic_id: diagnostic evidence identity</p>
+
+<p>Returns:
+    stale rejection</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionResult.rolled_back" class="classattr">
@@ -605,26 +744,38 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">rolled_back</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">rolled_back</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">receipt</span>, </span><span class="param"><span class="n">diagnostic_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionResult.rolled_back"></a>
     
-    
+            <div class="docstring"><p>Creates a result for a callback failure whose original state was proven restored.</p>
+
+<p>Args:
+    receipt: recovery receipt
+    diagnostic_id: diagnostic evidence identity</p>
+
+<p>Returns:
+    rolled-back result</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionResult.successful" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">successful</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">successful</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionResult.successful"></a>
     
-    
+            <div class="docstring"><p>Returns:
+<code>true</code> when the callback completed as committed or no-change work</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionResult.unavailable" class="classattr">
@@ -632,13 +783,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">diagnostic_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionResult.unavailable"></a>
     
-    
+            <div class="docstring"><p>Creates a typed unavailable result without invoking authoring work.</p>
+
+<p>Args:
+    diagnostic_id: stable unavailability identity</p>
+
+<p>Returns:
+    unavailable result</p>
+</div>
+
 
                             </div>
                 </section>
@@ -652,7 +811,13 @@
     </div>
     <a class="headerlink" href="#AuthoringTransactionService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Executes one synchronous callback inside a Runtime-owned Editor authoring transaction.</p>
+
+<p>The implementation owns host-thread admission, active document/model binding, native Undo grouping, abort and recovery, and transaction diagnostics. The callback receives no transaction handle and may interact only through normal SDK services available to the plugin.</p>
+
+<p>This is the one recommended transaction entry for plugin writes. Use it when several writes must commit or roll back together or share a single Undo entry; a lone <code>Parameter.setValue</code> call needs no transaction wrapper.</p>
+
+<p>The callback runs on the host's UI thread (the Cubism Editor Swing event dispatch thread). It must be brief and must not block or wait for other UI-thread tasks — doing so deadlocks the host. SDK writes inside the callback that produce an admissible native Undo object — both coordinator-backed writes such as <code>Parameter.setValue</code> and the migrated hand-written Undo envelopes — join the ambient transaction's single Undo group and commit or roll back with it. SDK writes whose native Undo cannot be admitted to the ambient edit (animation timeline writes, parameter-definition updates, writes that explicitly bypass history) reject with a typed failure instead of creating detached Undo state.</p>
 </div>
 
 
@@ -660,26 +825,42 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">batch_stored_source_writes</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">batch_stored_source_writes</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">work</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionService.batch_stored_source_writes"></a>
     
-    
+            <div class="docstring"><p>Groups stored-source writes behind one synchronous instance-evaluation barrier.</p>
+
+<p>Call only within an active authoring transaction, for parameter bindings and ordinary ArtMesh keyform batches, stored ArtMesh draw order and initial opacity on new unbound ArtMeshes. The callback may read stored authoring snapshots; it must not reparent objects, access evaluated geometry, change parameter values, or perform texture operations. Instances are current again before this method returns, including when the callback throws. Native Undo and readback remain per write. Implementations without this optimization execute the callback normally.</p>
+
+<p>Args:
+    work: synchronous stored-source writes; must not start a nested batch</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionService.execute" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">execute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">execute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">options</span>, </span><span class="param"><span class="n">work</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionService.execute"></a>
     
-    
+            <div class="docstring"><p>Executes authoring work synchronously on the host UI thread.</p>
+
+<p>Args:
+    options: validated transaction options
+    work: synchronous callback run on the host UI thread; never invoked when the service is unavailable or preflight rejects the request, and must not block or wait for other UI-thread tasks</p>
+
+<p>Returns:
+    typed terminal result and immutable history evidence</p>
+</div>
+
 
                             </div>
                             <div id="AuthoringTransactionService.unavailable" class="classattr">
@@ -693,7 +874,12 @@
     </div>
     <a class="headerlink" href="#AuthoringTransactionService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns the fail-closed implementation used when Runtime has no verified transaction backend.</p>
+
+<p>Returns:
+    shared unavailable service</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -711,19 +897,61 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">AuthoringTransactionService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">AuthoringTransactionService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#AuthoringTransactionService">AuthoringTransactionService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#AuthoringTransactionService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Fail-closed implementation that never invokes authoring work.</p>
 </div>
 
 
+                            <div id="AuthoringTransactionService.Unavailable.batch_stored_source_writes" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">batch_stored_source_writes</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">work</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#AuthoringTransactionService.Unavailable.batch_stored_source_writes"></a>
+    
+            <div class="docstring"><p>Groups stored-source writes behind one synchronous instance-evaluation barrier.</p>
+
+<p>Call only within an active authoring transaction, for parameter bindings and ordinary ArtMesh keyform batches, stored ArtMesh draw order and initial opacity on new unbound ArtMeshes. The callback may read stored authoring snapshots; it must not reparent objects, access evaluated geometry, change parameter values, or perform texture operations. Instances are current again before this method returns, including when the callback throws. Native Undo and readback remain per write. Implementations without this optimization execute the callback normally.</p>
+
+<p>Args:
+    work: synchronous stored-source writes; must not start a nested batch</p>
+</div>
+
+
+                            </div>
+                            <div id="AuthoringTransactionService.Unavailable.execute" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">execute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">options</span>, </span><span class="param"><span class="n">work</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#AuthoringTransactionService.Unavailable.execute"></a>
+    
+            <div class="docstring"><p>Executes authoring work synchronously on the host UI thread.</p>
+
+<p>Args:
+    options: validated transaction options
+    work: synchronous callback run on the host UI thread; never invoked when the service is unavailable or preflight rejects the request, and must not block or wait for other UI-thread tasks</p>
+
+<p>Returns:
+    typed terminal result and immutable history evidence</p>
+</div>
+
+
+                            </div>
                             <div id="AuthoringTransactionService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AuthoringTransactionService$Unavailable.INSTANCE</span>
 
         
@@ -733,31 +961,25 @@
     
 
                             </div>
-                            <div id="AuthoringTransactionService.Unavailable.batch_stored_source_writes" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">batch_stored_source_writes</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="AuthoringTransactionService.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="AuthoringTransactionService.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="AuthoringTransactionService.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#AuthoringTransactionService.Unavailable.batch_stored_source_writes"></a>
-    
-    
+            </div>
+            <div><dt><a href="#AuthoringTransactionService">AuthoringTransactionService</a></dt>
+                                <dd id="AuthoringTransactionService.Unavailable.unavailable" class="function"><a href="#AuthoringTransactionService.unavailable">unavailable</a></dd>
+                <dd id="AuthoringTransactionService.Unavailable.Unavailable" class="class"><a href="#AuthoringTransactionService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="AuthoringTransactionService.Unavailable.execute" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">execute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="AuthoringTransactionService.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#AuthoringTransactionService.Unavailable.execute"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="AuthoringTransactionWork">
@@ -770,7 +992,9 @@
     </div>
     <a class="headerlink" href="#AuthoringTransactionWork"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Synchronous work performed inside an Editor authoring transaction scope.</p>
+
+<p>The callback may use the natural Cubism object API. It must finish on the transaction thread, must not retain an internal transaction handle, and must not open a second root authoring transaction.</p>
 </div>
 
 
@@ -784,7 +1008,15 @@
     </div>
     <a class="headerlink" href="#AuthoringTransactionWork.run"></a>
     
-    
+            <div class="docstring"><p>Runs the authoring work synchronously.</p>
+
+<p>Returns:
+    callback value, which may be <code>null</code></p>
+
+<p>Raises:
+    Exception: when the callback cannot complete; Runtime then applies its verified abort and recovery policy</p>
+</div>
+
 
                             </div>
                             <div class="inherited">

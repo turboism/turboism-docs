@@ -34,24 +34,6 @@
                     <a class="class" href="#PerformanceProbeService">PerformanceProbeService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#PerformanceProbeService.Unavailable">PerformanceProbeService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#PerformanceProbeService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PerformanceProbeService.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PerformanceProbeService.Unavailable.sample">sample</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PerformanceProbeService.Unavailable.snapshot">snapshot</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#PerformanceProbeService.is_available">is_available</a>
                         </li>
                         <li>
@@ -62,6 +44,24 @@
                         </li>
                         <li>
                                 <a class="function" href="#PerformanceProbeService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#PerformanceProbeService.Unavailable">PerformanceProbeService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#PerformanceProbeService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PerformanceProbeService.Unavailable.sample">sample</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PerformanceProbeService.Unavailable.snapshot">snapshot</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PerformanceProbeService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -129,7 +129,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -143,7 +143,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.performance    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Runtime performance probe services, snapshots, and sample events.</p>
 </div>
 
                 
@@ -160,7 +160,9 @@
     </div>
     <a class="headerlink" href="#PerformanceProbeService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Permission-checked service for reading real-time performance statistics of the Cubism editor process.</p>
+
+<p>CPU and JVM memory are measured with the JDK management APIs; FPS is derived from a renderScene call counter that the runtime instruments while sampling is active. When the service is unavailable (no host, unsupported host version, or the plugin is not granted the performance permission) the runtime returns <code><a href="#PerformanceProbeService.unavailable">unavailable()</a></code> so callers fail closed without host exceptions.</p>
 </div>
 
 
@@ -168,26 +170,40 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PerformanceProbeService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#PerformanceProbeService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="PerformanceProbeService.sample" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">sample</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">float</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">sample</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">interval</span>, </span><span class="param"><span class="n">consumer</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PerformanceProbeService.sample"></a>
     
-    
+            <div class="docstring"><p>Registers a periodic consumer. Sampling runs on a background thread and never blocks the host UI thread; callbacks are invoked on the sampling thread. Closing the returned registration stops callbacks, releases the sampling loop, and (when this was the last consumer) unmounts the renderScene counter and restores the instrumented bytecode.</p>
+
+<p>Args:
+    interval: positive sampling interval (1 second is the runtime chart cadence)
+    consumer: the consumer</p>
+
+<p>Returns:
+    the sample</p>
+</div>
+
 
                             </div>
                             <div id="PerformanceProbeService.snapshot" class="classattr">
@@ -200,7 +216,12 @@
     </div>
     <a class="headerlink" href="#PerformanceProbeService.snapshot"></a>
     
-    
+            <div class="docstring"><p>Returns one current snapshot. CPU/FPS values are real measurements; <code>diskReadBytes</code>/<code>diskWriteBytes</code> are unbound placeholders (no disk I/O collection in this phase).</p>
+
+<p>Returns:
+    the snapshot</p>
+</div>
+
 
                             </div>
                             <div id="PerformanceProbeService.unavailable" class="classattr">
@@ -214,7 +235,12 @@
     </div>
     <a class="headerlink" href="#PerformanceProbeService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Fail-closed default instance. <code><a href="#PerformanceProbeService.snapshot">snapshot()</a></code> and <code><a href="#PerformanceProbeService.sample">sample</a></code> throw <code>UnsupportedOperationException</code> (SDK-level, never a host exception); plugins that require statistics should degrade gracefully.</p>
+
+<p>Returns:
+    the unavailable</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -232,52 +258,54 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">PerformanceProbeService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">PerformanceProbeService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#PerformanceProbeService">PerformanceProbeService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#PerformanceProbeService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#PerformanceProbeService.Unavailable.unavailable">unavailable()</a></code>: unsupported calls throw a stable <code>UnsupportedOperationException</code>.</p>
 </div>
 
 
-                            <div id="PerformanceProbeService.Unavailable.INSTANCE" class="classattr">
-                                <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
-<span class="default_value">PerformanceProbeService$Unavailable.INSTANCE</span>
-
-        
-    </div>
-    <a class="headerlink" href="#PerformanceProbeService.Unavailable.INSTANCE"></a>
-    
-    
-
-                            </div>
                             <div id="PerformanceProbeService.Unavailable.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PerformanceProbeService.Unavailable.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#PerformanceProbeService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="PerformanceProbeService.Unavailable.sample" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">sample</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">float</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">sample</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">interval</span>, </span><span class="param"><span class="n">consumer</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PerformanceProbeService.Unavailable.sample"></a>
     
-    
+            <div class="docstring"><p>Registers a periodic consumer. Sampling runs on a background thread and never blocks the host UI thread; callbacks are invoked on the sampling thread. Closing the returned registration stops callbacks, releases the sampling loop, and (when this was the last consumer) unmounts the renderScene counter and restores the instrumented bytecode.</p>
+
+<p>Args:
+    interval: positive sampling interval (1 second is the runtime chart cadence)
+    consumer: the consumer</p>
+
+<p>Returns:
+    the sample</p>
+</div>
+
 
                             </div>
                             <div id="PerformanceProbeService.Unavailable.snapshot" class="classattr">
@@ -290,8 +318,45 @@
     </div>
     <a class="headerlink" href="#PerformanceProbeService.Unavailable.snapshot"></a>
     
+            <div class="docstring"><p>Returns one current snapshot. CPU/FPS values are real measurements; <code>diskReadBytes</code>/<code>diskWriteBytes</code> are unbound placeholders (no disk I/O collection in this phase).</p>
+
+<p>Returns:
+    the snapshot</p>
+</div>
+
+
+                            </div>
+                            <div id="PerformanceProbeService.Unavailable.INSTANCE" class="classattr">
+                                <div class="attr variable">
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
+<span class="default_value">PerformanceProbeService$Unavailable.INSTANCE</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PerformanceProbeService.Unavailable.INSTANCE"></a>
+    
     
 
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PerformanceProbeService.Unavailable.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PerformanceProbeService.Unavailable.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PerformanceProbeService.Unavailable.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+            <div><dt><a href="#PerformanceProbeService">PerformanceProbeService</a></dt>
+                                <dd id="PerformanceProbeService.Unavailable.unavailable" class="function"><a href="#PerformanceProbeService.unavailable">unavailable</a></dd>
+                <dd id="PerformanceProbeService.Unavailable.Unavailable" class="class"><a href="#PerformanceProbeService.Unavailable">Unavailable</a></dd>
+
+            </div>
+            <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="PerformanceProbeService.Unavailable.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PerformanceSampleEvent">
@@ -305,12 +370,20 @@
     </div>
     <a class="headerlink" href="#PerformanceSampleEvent"></a>
     
-    
+            <div class="docstring"><p>Runtime-owned latest-only performance observation.</p>
+
+<p>Sampling producers may coalesce intermediate snapshots when an earlier publication is still pending. <code>coalescedSamples()</code> reports how many snapshots were replaced since the preceding delivered observation.</p>
+
+<p>Attributes:
+    snapshot: the snapshot
+    coalesced_samples: the coalesced samples</p>
+</div>
+
 
                             <div id="PerformanceSampleEvent.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PerformanceSampleEvent</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">snapshot</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">coalesced_samples</span><span class="p">:</span> <span class="nb">int</span></span>)</span>
+        <span class="name">PerformanceSampleEvent</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">snapshot</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">coalesced_samples</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -333,7 +406,7 @@
                             </div>
                             <div id="PerformanceSampleEvent.coalesced_samples" class="classattr">
                                 <div class="attr variable">
-            <span class="name">coalesced_samples</span><span class="annotation">: int</span>        =
+            <span class="name">coalesced_samples</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -355,12 +428,28 @@
     </div>
     <a class="headerlink" href="#PerformanceSnapshot"></a>
     
-    
+            <div class="docstring"><p>Immutable point-in-time measurement of the Cubism editor process.</p>
+
+<p><code>cpuPercent</code> and <code><a href="#PerformanceSnapshot.fps">fps</a></code> come from real measurement of the Cubism process; <code>jvmHeapBytes</code>/<code>jvmNonHeapBytes</code> are read from the JVM memory MXBean. <code>gcCollections</code> and <code>gcPauseMillis</code> are cumulative counters summed across all GC MXBeans, so they only ever increase (the sampling service diffs consecutive snapshots to derive per-window values). <code>diskReadBytes</code> and <code>diskWriteBytes</code> are reserved placeholders: this slice does not collect disk I/O, so callers must treat them as unbound/no-data and not draw conclusions from them (planned for a later phase).</p>
+
+<p>Attributes:
+    timestamp_epoch_ms: the timestamp epoch ms
+    cpu_percent: the CPU percent
+    jvm_heap_bytes: the JVM heap bytes
+    jvm_non_heap_bytes: the JVM non heap bytes
+    fps: the FPS
+    rendered_frames: the rendered frames
+    disk_read_bytes: the disk read bytes
+    disk_write_bytes: the disk write bytes
+    gc_collections: the GC collections
+    gc_pause_millis: the GC pause millis</p>
+</div>
+
 
                             <div id="PerformanceSnapshot.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PerformanceSnapshot</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">timestamp_epoch_ms</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">cpu_percent</span><span class="p">:</span> <span class="nb">float</span>,</span><span class="param">	<span class="n">jvm_heap_bytes</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">jvm_non_heap_bytes</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">fps</span><span class="p">:</span> <span class="nb">float</span>,</span><span class="param">	<span class="n">rendered_frames</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">disk_read_bytes</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">disk_write_bytes</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">gc_collections</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">gc_pause_millis</span><span class="p">:</span> <span class="nb">int</span></span>)</span>
+        <span class="name">PerformanceSnapshot</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">timestamp_epoch_ms</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">cpu_percent</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">jvm_heap_bytes</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">jvm_non_heap_bytes</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">fps</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">rendered_frames</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">disk_read_bytes</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">disk_write_bytes</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">gc_collections</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">gc_pause_millis</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -371,7 +460,7 @@
                             </div>
                             <div id="PerformanceSnapshot.timestamp_epoch_ms" class="classattr">
                                 <div class="attr variable">
-            <span class="name">timestamp_epoch_ms</span><span class="annotation">: int</span>        =
+            <span class="name">timestamp_epoch_ms</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -383,7 +472,7 @@
                             </div>
                             <div id="PerformanceSnapshot.cpu_percent" class="classattr">
                                 <div class="attr variable">
-            <span class="name">cpu_percent</span><span class="annotation">: float</span>        =
+            <span class="name">cpu_percent</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -395,7 +484,7 @@
                             </div>
                             <div id="PerformanceSnapshot.jvm_heap_bytes" class="classattr">
                                 <div class="attr variable">
-            <span class="name">jvm_heap_bytes</span><span class="annotation">: int</span>        =
+            <span class="name">jvm_heap_bytes</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -407,7 +496,7 @@
                             </div>
                             <div id="PerformanceSnapshot.jvm_non_heap_bytes" class="classattr">
                                 <div class="attr variable">
-            <span class="name">jvm_non_heap_bytes</span><span class="annotation">: int</span>        =
+            <span class="name">jvm_non_heap_bytes</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -419,7 +508,7 @@
                             </div>
                             <div id="PerformanceSnapshot.fps" class="classattr">
                                 <div class="attr variable">
-            <span class="name">fps</span><span class="annotation">: float</span>        =
+            <span class="name">fps</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -431,7 +520,7 @@
                             </div>
                             <div id="PerformanceSnapshot.rendered_frames" class="classattr">
                                 <div class="attr variable">
-            <span class="name">rendered_frames</span><span class="annotation">: int</span>        =
+            <span class="name">rendered_frames</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -443,7 +532,7 @@
                             </div>
                             <div id="PerformanceSnapshot.disk_read_bytes" class="classattr">
                                 <div class="attr variable">
-            <span class="name">disk_read_bytes</span><span class="annotation">: int</span>        =
+            <span class="name">disk_read_bytes</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -455,7 +544,7 @@
                             </div>
                             <div id="PerformanceSnapshot.disk_write_bytes" class="classattr">
                                 <div class="attr variable">
-            <span class="name">disk_write_bytes</span><span class="annotation">: int</span>        =
+            <span class="name">disk_write_bytes</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -467,7 +556,7 @@
                             </div>
                             <div id="PerformanceSnapshot.gc_collections" class="classattr">
                                 <div class="attr variable">
-            <span class="name">gc_collections</span><span class="annotation">: int</span>        =
+            <span class="name">gc_collections</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -479,7 +568,7 @@
                             </div>
                             <div id="PerformanceSnapshot.gc_pause_millis" class="classattr">
                                 <div class="attr variable">
-            <span class="name">gc_pause_millis</span><span class="annotation">: int</span>        =
+            <span class="name">gc_pause_millis</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -494,13 +583,26 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">of</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span>,</span><span class="param">	<span class="n">arg_2</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">arg_3</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">arg_4</span><span class="p">:</span> <span class="nb">float</span>,</span><span class="param">	<span class="n">arg_5</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">of</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">timestamp_epoch_ms</span>,</span><span class="param">	<span class="n">cpu_percent</span>,</span><span class="param">	<span class="n">jvm_heap_bytes</span>,</span><span class="param">	<span class="n">jvm_non_heap_bytes</span>,</span><span class="param">	<span class="n">fps</span>,</span><span class="param">	<span class="n">rendered_frames</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PerformanceSnapshot.of"></a>
     
-    
+            <div class="docstring"><p>Convenience factory for tests and diagnostics; GC counters default to zero.</p>
+
+<p>Args:
+    timestamp_epoch_ms: the timestamp epoch ms
+    cpu_percent: the CPU percent
+    jvm_heap_bytes: the JVM heap bytes
+    jvm_non_heap_bytes: the JVM non heap bytes
+    fps: the FPS
+    rendered_frames: the rendered frames</p>
+
+<p>Returns:
+    the resulting <code><a href="#PerformanceSnapshot">PerformanceSnapshot</a></code></p>
+</div>
+
 
                             </div>
                             <div id="PerformanceSnapshot.unavailable" class="classattr">
@@ -508,13 +610,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">timestamp_epoch_ms</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PerformanceSnapshot.unavailable"></a>
     
-    
+            <div class="docstring"><p>The fail-closed empty snapshot: all metrics are zero and the disk placeholders are unbound. Used by <code><a href="#PerformanceProbeService.unavailable">PerformanceProbeService.unavailable()</a></code>.</p>
+
+<p>Args:
+    timestamp_epoch_ms: the timestamp epoch ms</p>
+
+<p>Returns:
+    the unavailable</p>
+</div>
+
 
                             </div>
                 </section>

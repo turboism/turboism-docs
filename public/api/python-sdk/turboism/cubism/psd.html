@@ -189,7 +189,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -203,7 +203,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../cubism.html">cubism</a><wbr>.psd    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>External PSD editing, export, revision tracking, and PSD replacement contracts.</p>
 </div>
 
                 
@@ -220,7 +220,9 @@
     </div>
     <a class="headerlink" href="#PsdEditFile"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Workflow-specific, runtime-issued temporary PSD handle, not a general file or process API.</p>
+
+<p>Every operation requires runtime registry, plugin ownership, permission and model-session validation. User implementations do not acquire those rights. This API exposes no document path, URI, bytes or native host objects.</p>
 </div>
 
 
@@ -228,52 +230,78 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">observe_saves</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">observe_saves</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">listener</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n"><a href="#PsdFileRevision">PsdFileRevision</a></span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PsdEditFile.observe_saves"></a>
     
-    
+            <div class="docstring"><p>Subscribes to stable changed save versions, excluding the initial export baseline. Callbacks run on a bounded worker, with consumer failures isolated. Closing the returned registration stops only this subscription; callers should subscribe before opening the file.</p>
+
+<p>Args:
+    listener: non-null consumer of runtime-issued stable revisions</p>
+
+<p>Returns:
+    subscription registration, independent of the file's overall lifetime</p>
+</div>
+
 
                             </div>
                             <div id="PsdEditFile.open_in_application" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">open_in_application</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">open_in_application</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">executable_path</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="../_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span><span class="p">[</span><span class="n"><a href="#PsdFileOperationResult">PsdFileOperationResult</a></span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PsdEditFile.open_in_application"></a>
     
-    
+            <div class="docstring"><p>Opens this PSD with a user-selected executable, passing the PSD as a single argument. The path must be absolute and identify an executable file; no command-line parsing occurs. Blank paths use the system default association. Requires the same authorization as <code>openInDefaultApplication()</code>.</p>
+
+<p>Args:
+    executable_path: executable path, or blank for the system default</p>
+
+<p>Returns:
+    the authorized launch result</p>
+</div>
+
 
                             </div>
                             <div id="PsdEditFile.open_in_default_application" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">open_in_default_application</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">open_in_default_application</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="../_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span><span class="p">[</span><span class="n"><a href="#PsdFileOperationResult">PsdFileOperationResult</a></span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PsdEditFile.open_in_default_application"></a>
     
-    
+            <div class="docstring"><p>Opens this file using the system's default PSD association after runtime authorization. An unavailable association must not change system settings or discard the temporary file.</p>
+
+<p>Returns:
+    the open in default application</p>
+</div>
+
 
                             </div>
                             <div id="PsdEditFile.stop" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">stop</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">stop</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="../_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span><span class="p">[</span><span class="n"><a href="#PsdFileOperationResult">PsdFileOperationResult</a></span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PsdEditFile.stop"></a>
     
-    
+            <div class="docstring"><p>Idempotently revokes this handle and waits for already-started work to settle. No new mutation may start after revocation. Does not delete any temporary PSD or staging file, kill an external application, or attempt to detect when that application closes.</p>
+
+<p>Returns:
+    the stop</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -298,12 +326,23 @@
     </div>
     <a class="headerlink" href="#PsdExportResult"></a>
     
-    
+            <div class="docstring"><p>Result of exporting one model-bound raw image into a runtime-owned temporary PSD.</p>
+
+<p>EXPORTED means the native save completed and the runtime issued a handle and baseline for a nonempty regular output file. The current save-only path does not independently parse or compare the PSD contents, establish layer completeness, or prove fidelity. The diagnostic reports this limitation as SAVED_UNVERIFIED. Only EXPORTED carries a handle and baseline revision. Constructing this value does not issue a runtime-authorized handle or establish host evidence.</p>
+
+<p>Attributes:
+    status: the status
+    diagnostic: runtime-sanitized explanation, without granting access to a filesystem path
+    source: requested raw-image identity within the originating model session
+    file: authorized handle on success, empty on failure
+    initial_revision: initial export baseline, not an external save notification</p>
+</div>
+
 
                             <div id="PsdExportResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PsdExportResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">diagnostic</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">source</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">file</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">initial_revision</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">PsdExportResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n"><a href="#PsdExportResult.Status">PsdExportResult.Status</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">diagnostic</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">source</span><span class="p">:</span> <span class="n"><a href="id.html#RawImageId">turboism.cubism.id.RawImageId</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">file</span><span class="p">:</span> <span class="n"><a href="#PsdEditFile">PsdEditFile</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">initial_revision</span><span class="p">:</span> <span class="n"><a href="#PsdFileRevision">PsdFileRevision</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -314,7 +353,7 @@
                             </div>
                             <div id="PsdExportResult.status" class="classattr">
                                 <div class="attr variable">
-            <span class="name">status</span><span class="annotation">: Any</span>        =
+            <span class="name">status</span><span class="annotation">: <a href="#PsdExportResult.Status">PsdExportResult.Status</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -338,7 +377,7 @@
                             </div>
                             <div id="PsdExportResult.source" class="classattr">
                                 <div class="attr variable">
-            <span class="name">source</span><span class="annotation">: Any</span>        =
+            <span class="name">source</span><span class="annotation">: <a href="id.html#RawImageId">turboism.cubism.id.RawImageId</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -350,7 +389,7 @@
                             </div>
                             <div id="PsdExportResult.file" class="classattr">
                                 <div class="attr variable">
-            <span class="name">file</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">file</span><span class="annotation">: <a href="#PsdEditFile">PsdEditFile</a> | None</span>        =
 <span class="default_value">None</span>
 
         
@@ -362,7 +401,7 @@
                             </div>
                             <div id="PsdExportResult.initial_revision" class="classattr">
                                 <div class="attr variable">
-            <span class="name">initial_revision</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">initial_revision</span><span class="annotation">: <a href="#PsdFileRevision">PsdFileRevision</a> | None</span>        =
 <span class="default_value">None</span>
 
         
@@ -383,69 +422,90 @@
     </div>
     <a class="headerlink" href="#PsdExportResult.Status"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Outcome of one raw-image export request.</p>
 </div>
 
 
                             <div id="PsdExportResult.Status.EXPORTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">EXPORTED</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">EXPORTED</span><span class="annotation">: <a href="#PsdExportResult.Status">PsdExportResult.Status</a></span>        =
 <span class="default_value">PsdExportResult$Status.EXPORTED</span>
 
         
     </div>
     <a class="headerlink" href="#PsdExportResult.Status.EXPORTED"></a>
     
-    
+            <div class="docstring"><p>Exported option.</p>
+</div>
+
 
                             </div>
                             <div id="PsdExportResult.Status.UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNAVAILABLE</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">UNAVAILABLE</span><span class="annotation">: <a href="#PsdExportResult.Status">PsdExportResult.Status</a></span>        =
 <span class="default_value">PsdExportResult$Status.UNAVAILABLE</span>
 
         
     </div>
     <a class="headerlink" href="#PsdExportResult.Status.UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Unavailable option.</p>
+</div>
+
 
                             </div>
                             <div id="PsdExportResult.Status.STALE_TARGET" class="classattr">
                                 <div class="attr variable">
-            <span class="name">STALE_TARGET</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">STALE_TARGET</span><span class="annotation">: <a href="#PsdExportResult.Status">PsdExportResult.Status</a></span>        =
 <span class="default_value">PsdExportResult$Status.STALE_TARGET</span>
 
         
     </div>
     <a class="headerlink" href="#PsdExportResult.Status.STALE_TARGET"></a>
     
-    
+            <div class="docstring"><p>Stale target option.</p>
+</div>
+
 
                             </div>
                             <div id="PsdExportResult.Status.REJECTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">REJECTED</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">REJECTED</span><span class="annotation">: <a href="#PsdExportResult.Status">PsdExportResult.Status</a></span>        =
 <span class="default_value">PsdExportResult$Status.REJECTED</span>
 
         
     </div>
     <a class="headerlink" href="#PsdExportResult.Status.REJECTED"></a>
     
-    
+            <div class="docstring"><p>Rejected option.</p>
+</div>
+
 
                             </div>
                             <div id="PsdExportResult.Status.FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FAILED</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">FAILED</span><span class="annotation">: <a href="#PsdExportResult.Status">PsdExportResult.Status</a></span>        =
 <span class="default_value">PsdExportResult$Status.FAILED</span>
 
         
     </div>
     <a class="headerlink" href="#PsdExportResult.Status.FAILED"></a>
     
-    
+            <div class="docstring"><p>Failed option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PsdExportResult.Status.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PsdExportResult.Status.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PsdExportResult.Status.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PsdFileOperationResult">
@@ -459,12 +519,18 @@
     </div>
     <a class="headerlink" href="#PsdFileOperationResult"></a>
     
-    
+            <div class="docstring"><p>Result of opening or stopping a PSD handle, with a runtime-sanitized diagnostic. OPENED means the default application launch was accepted, not that the editor finished loading. STOPPED means owned work has settled; it does not imply deletion of any file.</p>
+
+<p>Attributes:
+    status: the status
+    diagnostic: the diagnostic</p>
+</div>
+
 
                             <div id="PsdFileOperationResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PsdFileOperationResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">status</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">diagnostic</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">PsdFileOperationResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n"><a href="#PsdFileOperationResult.Status">PsdFileOperationResult.Status</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">diagnostic</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -475,7 +541,7 @@
                             </div>
                             <div id="PsdFileOperationResult.status" class="classattr">
                                 <div class="attr variable">
-            <span class="name">status</span><span class="annotation">: Any</span>        =
+            <span class="name">status</span><span class="annotation">: <a href="#PsdFileOperationResult.Status">PsdFileOperationResult.Status</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -508,69 +574,90 @@
     </div>
     <a class="headerlink" href="#PsdFileOperationResult.Status"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Outcome of one authorized file-handle operation.</p>
 </div>
 
 
                             <div id="PsdFileOperationResult.Status.OPENED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">OPENED</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">OPENED</span><span class="annotation">: <a href="#PsdFileOperationResult.Status">PsdFileOperationResult.Status</a></span>        =
 <span class="default_value">PsdFileOperationResult$Status.OPENED</span>
 
         
     </div>
     <a class="headerlink" href="#PsdFileOperationResult.Status.OPENED"></a>
     
-    
+            <div class="docstring"><p>Opened option.</p>
+</div>
+
 
                             </div>
                             <div id="PsdFileOperationResult.Status.STOPPED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">STOPPED</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">STOPPED</span><span class="annotation">: <a href="#PsdFileOperationResult.Status">PsdFileOperationResult.Status</a></span>        =
 <span class="default_value">PsdFileOperationResult$Status.STOPPED</span>
 
         
     </div>
     <a class="headerlink" href="#PsdFileOperationResult.Status.STOPPED"></a>
     
-    
+            <div class="docstring"><p>Stopped option.</p>
+</div>
+
 
                             </div>
                             <div id="PsdFileOperationResult.Status.UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNAVAILABLE</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">UNAVAILABLE</span><span class="annotation">: <a href="#PsdFileOperationResult.Status">PsdFileOperationResult.Status</a></span>        =
 <span class="default_value">PsdFileOperationResult$Status.UNAVAILABLE</span>
 
         
     </div>
     <a class="headerlink" href="#PsdFileOperationResult.Status.UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Unavailable option.</p>
+</div>
+
 
                             </div>
                             <div id="PsdFileOperationResult.Status.REJECTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">REJECTED</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">REJECTED</span><span class="annotation">: <a href="#PsdFileOperationResult.Status">PsdFileOperationResult.Status</a></span>        =
 <span class="default_value">PsdFileOperationResult$Status.REJECTED</span>
 
         
     </div>
     <a class="headerlink" href="#PsdFileOperationResult.Status.REJECTED"></a>
     
-    
+            <div class="docstring"><p>Rejected option.</p>
+</div>
+
 
                             </div>
                             <div id="PsdFileOperationResult.Status.FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FAILED</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">FAILED</span><span class="annotation">: <a href="#PsdFileOperationResult.Status">PsdFileOperationResult.Status</a></span>        =
 <span class="default_value">PsdFileOperationResult$Status.FAILED</span>
 
         
     </div>
     <a class="headerlink" href="#PsdFileOperationResult.Status.FAILED"></a>
     
-    
+            <div class="docstring"><p>Failed option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PsdFileOperationResult.Status.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PsdFileOperationResult.Status.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PsdFileOperationResult.Status.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PsdFileRevision">
@@ -583,7 +670,9 @@
     </div>
     <a class="headerlink" href="#PsdFileRevision"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Opaque save-version token issued for a runtime-owned PSD edit file.</p>
+
+<p>The runtime must validate token identity, owning plugin, file and model session against its registry. Implementing this interface or copying a token reference does not grant authority. No path, file contents or native host object is exposed. A token represents a stable staged input, not the continuously changing external editor file.</p>
 </div>
 
 
@@ -609,12 +698,24 @@
     </div>
     <a class="headerlink" href="#PsdReplaceResult"></a>
     
-    
+            <div class="docstring"><p>Observed outcome of replacing an explicitly targeted raw image through Cubism's native matcher.</p>
+
+<p>APPLIED requires a post-native observation identifying the current raw image. A native void return is insufficient. PARTIAL_FAILURE means mutation/rollback could not be established: pause automatic importing, retain temporary files, and never automatically retry the mutation. Native owns the single Undo boundary; these values create neither transactions nor write authority.</p>
+
+<p>Attributes:
+    status: the status
+    diagnostic: runtime-sanitized explanation
+    before: requested raw-image identity, not proof of a successful preflight
+    after: reobserved current raw-image identity, empty when not established
+    consumed_revision: version consumed only after verified application
+    relations: optional available post-operation relation snapshot</p>
+</div>
+
 
                             <div id="PsdReplaceResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PsdReplaceResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">diagnostic</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">before</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">after</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">consumed_revision</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">relations</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">PsdReplaceResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n"><a href="#PsdReplaceResult.Status">PsdReplaceResult.Status</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">diagnostic</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">before</span><span class="p">:</span> <span class="n"><a href="id.html#RawImageId">turboism.cubism.id.RawImageId</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">after</span><span class="p">:</span> <span class="n"><a href="id.html#RawImageId">turboism.cubism.id.RawImageId</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">consumed_revision</span><span class="p">:</span> <span class="n"><a href="#PsdFileRevision">PsdFileRevision</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">relations</span><span class="p">:</span> <span class="n"><a href="model.html#TextureRelationsSnapshot">turboism.cubism.model.TextureRelationsSnapshot</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -625,7 +726,7 @@
                             </div>
                             <div id="PsdReplaceResult.status" class="classattr">
                                 <div class="attr variable">
-            <span class="name">status</span><span class="annotation">: Any</span>        =
+            <span class="name">status</span><span class="annotation">: <a href="#PsdReplaceResult.Status">PsdReplaceResult.Status</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -649,7 +750,7 @@
                             </div>
                             <div id="PsdReplaceResult.before" class="classattr">
                                 <div class="attr variable">
-            <span class="name">before</span><span class="annotation">: Any</span>        =
+            <span class="name">before</span><span class="annotation">: <a href="id.html#RawImageId">turboism.cubism.id.RawImageId</a></span>        =
 <span class="default_value">None</span>
 
         
@@ -661,7 +762,7 @@
                             </div>
                             <div id="PsdReplaceResult.after" class="classattr">
                                 <div class="attr variable">
-            <span class="name">after</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">after</span><span class="annotation">: <a href="id.html#RawImageId">turboism.cubism.id.RawImageId</a> | None</span>        =
 <span class="default_value">None</span>
 
         
@@ -673,7 +774,7 @@
                             </div>
                             <div id="PsdReplaceResult.consumed_revision" class="classattr">
                                 <div class="attr variable">
-            <span class="name">consumed_revision</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">consumed_revision</span><span class="annotation">: <a href="#PsdFileRevision">PsdFileRevision</a> | None</span>        =
 <span class="default_value">None</span>
 
         
@@ -685,7 +786,7 @@
                             </div>
                             <div id="PsdReplaceResult.relations" class="classattr">
                                 <div class="attr variable">
-            <span class="name">relations</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">relations</span><span class="annotation">: <a href="model.html#TextureRelationsSnapshot">turboism.cubism.model.TextureRelationsSnapshot</a> | None</span>        =
 <span class="default_value">None</span>
 
         
@@ -706,81 +807,104 @@
     </div>
     <a class="headerlink" href="#PsdReplaceResult.Status"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Outcome of one explicit raw-image replacement request.</p>
 </div>
 
 
                             <div id="PsdReplaceResult.Status.APPLIED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">APPLIED</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">APPLIED</span><span class="annotation">: <a href="#PsdReplaceResult.Status">PsdReplaceResult.Status</a></span>        =
 <span class="default_value">PsdReplaceResult$Status.APPLIED</span>
 
         
     </div>
     <a class="headerlink" href="#PsdReplaceResult.Status.APPLIED"></a>
     
-    
+            <div class="docstring"><p>Applied option.</p>
+</div>
+
 
                             </div>
                             <div id="PsdReplaceResult.Status.UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNAVAILABLE</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">UNAVAILABLE</span><span class="annotation">: <a href="#PsdReplaceResult.Status">PsdReplaceResult.Status</a></span>        =
 <span class="default_value">PsdReplaceResult$Status.UNAVAILABLE</span>
 
         
     </div>
     <a class="headerlink" href="#PsdReplaceResult.Status.UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Unavailable option.</p>
+</div>
+
 
                             </div>
                             <div id="PsdReplaceResult.Status.STALE_TARGET" class="classattr">
                                 <div class="attr variable">
-            <span class="name">STALE_TARGET</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">STALE_TARGET</span><span class="annotation">: <a href="#PsdReplaceResult.Status">PsdReplaceResult.Status</a></span>        =
 <span class="default_value">PsdReplaceResult$Status.STALE_TARGET</span>
 
         
     </div>
     <a class="headerlink" href="#PsdReplaceResult.Status.STALE_TARGET"></a>
     
-    
+            <div class="docstring"><p>Stale target option.</p>
+</div>
+
 
                             </div>
                             <div id="PsdReplaceResult.Status.REJECTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">REJECTED</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">REJECTED</span><span class="annotation">: <a href="#PsdReplaceResult.Status">PsdReplaceResult.Status</a></span>        =
 <span class="default_value">PsdReplaceResult$Status.REJECTED</span>
 
         
     </div>
     <a class="headerlink" href="#PsdReplaceResult.Status.REJECTED"></a>
     
-    
+            <div class="docstring"><p>Rejected option.</p>
+</div>
+
 
                             </div>
                             <div id="PsdReplaceResult.Status.FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FAILED</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">FAILED</span><span class="annotation">: <a href="#PsdReplaceResult.Status">PsdReplaceResult.Status</a></span>        =
 <span class="default_value">PsdReplaceResult$Status.FAILED</span>
 
         
     </div>
     <a class="headerlink" href="#PsdReplaceResult.Status.FAILED"></a>
     
-    
+            <div class="docstring"><p>Failed option.</p>
+</div>
+
 
                             </div>
                             <div id="PsdReplaceResult.Status.PARTIAL_FAILURE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PARTIAL_FAILURE</span><span class="annotation">: &#39;Status&#39;</span>        =
+            <span class="name">PARTIAL_FAILURE</span><span class="annotation">: <a href="#PsdReplaceResult.Status">PsdReplaceResult.Status</a></span>        =
 <span class="default_value">PsdReplaceResult$Status.PARTIAL_FAILURE</span>
 
         
     </div>
     <a class="headerlink" href="#PsdReplaceResult.Status.PARTIAL_FAILURE"></a>
     
-    
+            <div class="docstring"><p>Partial failure option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PsdReplaceResult.Status.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PsdReplaceResult.Status.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PsdReplaceResult.Status.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
     </main>

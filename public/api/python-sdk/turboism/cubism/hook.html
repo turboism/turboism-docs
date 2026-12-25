@@ -297,7 +297,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -311,7 +311,9 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../cubism.html">cubism</a><wbr>.hook    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Override-based lifecycle hooks for Cubism model operations.</p>
+
+<p>Plugins implement these interfaces on an entrypoint class. This package contains no callback registry, subscription bus, or registration handles.</p>
 </div>
 
                 
@@ -328,7 +330,7 @@
     </div>
     <a class="headerlink" href="#AnimationFileHooks"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Override-based lifecycle hooks for Cubism animation file content.</p>
 </div>
 
 
@@ -336,156 +338,216 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_close_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_close_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">result</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperationResult">turboism.cubism.ProjectFileOperationResult</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AnimationFileHooks.after_close_animation"></a>
     
-    
+            <div class="docstring"><p>Runs after the close invocation completed; <code>result</code> reports how it finished.</p>
+
+<p>Args:
+    result: the result</p>
+</div>
+
 
                             </div>
                             <div id="AnimationFileHooks.after_create_animation" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_create_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_create_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">result</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperationResult">turboism.cubism.ProjectFileOperationResult</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AnimationFileHooks.after_create_animation"></a>
     
-    
+            <div class="docstring"><p>Runs after the create invocation completed; <code>result</code> reports how it finished.</p>
+
+<p>Args:
+    result: the result</p>
+</div>
+
 
                             </div>
                             <div id="AnimationFileHooks.after_open_animation" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_open_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_open_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">result</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperationResult">turboism.cubism.ProjectFileOperationResult</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AnimationFileHooks.after_open_animation"></a>
     
-    
+            <div class="docstring"><p>Runs after the open invocation completed; <code>result</code> reports how it finished.</p>
+
+<p>Args:
+    result: the result</p>
+</div>
+
 
                             </div>
                             <div id="AnimationFileHooks.after_save_animation" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_save_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_save_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">result</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperationResult">turboism.cubism.ProjectFileOperationResult</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AnimationFileHooks.after_save_animation"></a>
     
-    
+            <div class="docstring"><p>Runs after the save invocation completed; <code>result</code> reports how it finished.</p>
+
+<p>Args:
+    result: the result</p>
+</div>
+
 
                             </div>
                             <div id="AnimationFileHooks.before_close_animation" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_close_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">before_close_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">operation</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperation">turboism.cubism.ProjectFileOperation</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AnimationFileHooks.before_close_animation"></a>
     
-    
+            <div class="docstring"><p>Runs before the host closes an animation file; <code>operation</code> describes the request.</p>
+
+<p>Args:
+    operation: the operation</p>
+</div>
+
 
                             </div>
                             <div id="AnimationFileHooks.before_create_animation" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_create_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">before_create_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">operation</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperation">turboism.cubism.ProjectFileOperation</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AnimationFileHooks.before_create_animation"></a>
     
-    
+            <div class="docstring"><p>Runs before the host creates an animation file; <code>operation</code> describes the request.</p>
+
+<p>Args:
+    operation: the operation</p>
+</div>
+
 
                             </div>
                             <div id="AnimationFileHooks.before_open_animation" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_open_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">before_open_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">operation</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperation">turboism.cubism.ProjectFileOperation</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AnimationFileHooks.before_open_animation"></a>
     
-    
+            <div class="docstring"><p>Runs before the host opens an animation file; <code>operation</code> describes the request.</p>
+
+<p>Args:
+    operation: the operation</p>
+</div>
+
 
                             </div>
                             <div id="AnimationFileHooks.before_save_animation" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_save_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">before_save_animation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">operation</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperation">turboism.cubism.ProjectFileOperation</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AnimationFileHooks.before_save_animation"></a>
     
-    
+            <div class="docstring"><p>Runs before the host saves an animation file; <code>operation</code> describes the request.</p>
+
+<p>Args:
+    operation: the operation</p>
+</div>
+
 
                             </div>
                             <div id="AnimationFileHooks.on_animation_closed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_animation_closed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_animation_closed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">animation</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectContentSnapshot">turboism.cubism.ProjectContentSnapshot</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AnimationFileHooks.on_animation_closed"></a>
     
-    
+            <div class="docstring"><p>Runs when an animation file was actually closed; <code>animation</code> is its content entry.</p>
+
+<p>Args:
+    animation: the animation</p>
+</div>
+
 
                             </div>
                             <div id="AnimationFileHooks.on_animation_created" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_animation_created</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_animation_created</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">animation</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectContentSnapshot">turboism.cubism.ProjectContentSnapshot</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AnimationFileHooks.on_animation_created"></a>
     
-    
+            <div class="docstring"><p>Runs when an animation file was actually created; <code>animation</code> is its content entry.</p>
+
+<p>Args:
+    animation: the animation</p>
+</div>
+
 
                             </div>
                             <div id="AnimationFileHooks.on_animation_opened" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_animation_opened</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_animation_opened</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">animation</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectContentSnapshot">turboism.cubism.ProjectContentSnapshot</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AnimationFileHooks.on_animation_opened"></a>
     
-    
+            <div class="docstring"><p>Runs when an animation file was actually opened; <code>animation</code> is its content entry.</p>
+
+<p>Args:
+    animation: the animation</p>
+</div>
+
 
                             </div>
                             <div id="AnimationFileHooks.on_animation_saved" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_animation_saved</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_animation_saved</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">animation</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectContentSnapshot">turboism.cubism.ProjectContentSnapshot</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AnimationFileHooks.on_animation_saved"></a>
     
-    
+            <div class="docstring"><p>Runs when an animation file was actually saved; <code>animation</code> is its content entry.</p>
+
+<p>Args:
+    animation: the animation</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -509,7 +571,7 @@
     </div>
     <a class="headerlink" href="#DeformerHooks"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Override-based lifecycle hooks for Warp and Rotation Deformer authoring writes.</p>
 </div>
 
 
@@ -517,234 +579,366 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_replace_rotation_deformer_form</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_replace_rotation_deformer_form</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#RotationDeformer">turboism.cubism.model.RotationDeformer</a></span>,</span><span class="param">	<span class="n">form</span><span class="p">:</span> <span class="n"><a href="model.html#RotationDeformerForm">turboism.cubism.model.RotationDeformerForm</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.after_replace_rotation_deformer_form"></a>
     
-    
+            <div class="docstring"><p>Runs after the keyform replacement completed with the form that was applied.</p>
+
+<p>Args:
+    deformer: the deformer
+    form: the form</p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.after_replace_warp_deformer_grid" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_replace_warp_deformer_grid</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_replace_warp_deformer_grid</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#WarpDeformer">turboism.cubism.model.WarpDeformer</a></span>,</span><span class="param">	<span class="n">grid</span><span class="p">:</span> <span class="n"><a href="model.html#WarpGrid">turboism.cubism.model.WarpGrid</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.after_replace_warp_deformer_grid"></a>
     
-    
+            <div class="docstring"><p>Runs after the grid replacement completed with the grid that was applied.</p>
+
+<p>Args:
+    deformer: the deformer
+    grid: the grid</p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.after_set_deformer_locked" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_set_deformer_locked</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_set_deformer_locked</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#Deformer">turboism.cubism.model.Deformer</a></span>, </span><span class="param"><span class="n">locked</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.after_set_deformer_locked"></a>
     
-    
+            <div class="docstring"><p>Runs after the lock write completed with the value that was applied.</p>
+
+<p>Args:
+    deformer: the deformer
+    locked: the locked</p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.after_set_deformer_opacity" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_set_deformer_opacity</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_set_deformer_opacity</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#Deformer">turboism.cubism.model.Deformer</a></span>, </span><span class="param"><span class="n">opacity</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.after_set_deformer_opacity"></a>
     
-    
+            <div class="docstring"><p>Runs after the opacity write completed with the value that was applied.</p>
+
+<p>Args:
+    deformer: the deformer
+    opacity: the opacity</p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.after_set_deformer_visible" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_set_deformer_visible</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_set_deformer_visible</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#Deformer">turboism.cubism.model.Deformer</a></span>, </span><span class="param"><span class="n">visible</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.after_set_deformer_visible"></a>
     
-    
+            <div class="docstring"><p>Runs after the visibility write completed with the value that was applied.</p>
+
+<p>Args:
+    deformer: the deformer
+    visible: the visible</p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.after_set_rotation_deformer_base_angle" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_set_rotation_deformer_base_angle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_set_rotation_deformer_base_angle</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#RotationDeformer">turboism.cubism.model.RotationDeformer</a></span>,</span><span class="param">	<span class="n">angle</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.after_set_rotation_deformer_base_angle"></a>
     
-    
+            <div class="docstring"><p>Runs after the base-angle write completed with the angle that was applied.</p>
+
+<p>Args:
+    deformer: the deformer
+    angle: the angle</p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.before_replace_rotation_deformer_form" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_replace_rotation_deformer_form</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">before_replace_rotation_deformer_form</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#RotationDeformer">turboism.cubism.model.RotationDeformer</a></span>,</span><span class="param">	<span class="n">form</span><span class="p">:</span> <span class="n"><a href="model.html#RotationDeformerForm">turboism.cubism.model.RotationDeformerForm</a></span></span><span class="return-annotation">) -> <span class="n"><a href="model.html#RotationDeformerForm">turboism.cubism.model.RotationDeformerForm</a></span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.before_replace_rotation_deformer_form"></a>
     
-    
+            <div class="docstring"><p>Runs before a Rotation Deformer keyform replacement; the returned form is passed to the next hook and the final form is committed as one Editor operation.</p>
+
+<p>Args:
+    deformer: the deformer
+    form: the form</p>
+
+<p>Returns:
+    the before replace rotation deformer form</p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.before_replace_warp_deformer_grid" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_replace_warp_deformer_grid</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">before_replace_warp_deformer_grid</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#WarpDeformer">turboism.cubism.model.WarpDeformer</a></span>,</span><span class="param">	<span class="n">grid</span><span class="p">:</span> <span class="n"><a href="model.html#WarpGrid">turboism.cubism.model.WarpGrid</a></span></span><span class="return-annotation">) -> <span class="n"><a href="model.html#WarpGrid">turboism.cubism.model.WarpGrid</a></span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.before_replace_warp_deformer_grid"></a>
     
-    
+            <div class="docstring"><p>Runs before a Warp Deformer grid replacement; the returned grid is passed to the next hook and the final grid is committed as one Editor operation.</p>
+
+<p>Args:
+    deformer: the deformer
+    grid: the grid</p>
+
+<p>Returns:
+    the before replace warp deformer grid</p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.before_set_deformer_locked" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_set_deformer_locked</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">before_set_deformer_locked</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#Deformer">turboism.cubism.model.Deformer</a></span>, </span><span class="param"><span class="n">locked</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.before_set_deformer_locked"></a>
     
-    
+            <div class="docstring"><p>Runs before a deformer lock write; the returned value is passed to the next hook and the final value is sent to the native call.</p>
+
+<p>Args:
+    deformer: the deformer
+    locked: the locked</p>
+
+<p>Returns:
+    <code>true</code> if the operation succeeded, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.before_set_deformer_opacity" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_set_deformer_opacity</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">float</span>:</span></span>
+        <span class="name">before_set_deformer_opacity</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#Deformer">turboism.cubism.model.Deformer</a></span>, </span><span class="param"><span class="n">opacity</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">float</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.before_set_deformer_opacity"></a>
     
-    
+            <div class="docstring"><p>Runs before a deformer opacity write; the returned value is passed to the next hook and the final value is sent to the native call.</p>
+
+<p>Args:
+    deformer: the deformer
+    opacity: the opacity</p>
+
+<p>Returns:
+    the before set deformer opacity</p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.before_set_deformer_visible" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_set_deformer_visible</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">before_set_deformer_visible</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#Deformer">turboism.cubism.model.Deformer</a></span>, </span><span class="param"><span class="n">visible</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.before_set_deformer_visible"></a>
     
-    
+            <div class="docstring"><p>Runs before a deformer visibility write; the returned value is passed to the next hook and the final value is sent to the native call.</p>
+
+<p>Args:
+    deformer: the deformer
+    visible: the visible</p>
+
+<p>Returns:
+    <code>true</code> if the operation succeeded, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.before_set_rotation_deformer_base_angle" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_set_rotation_deformer_base_angle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">float</span>:</span></span>
+        <span class="name">before_set_rotation_deformer_base_angle</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#RotationDeformer">turboism.cubism.model.RotationDeformer</a></span>,</span><span class="param">	<span class="n">angle</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">float</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.before_set_rotation_deformer_base_angle"></a>
     
-    
+            <div class="docstring"><p>Runs before a Rotation Deformer base-angle write; the returned angle is passed to the next hook and the final value is sent to the native call.</p>
+
+<p>Args:
+    deformer: the deformer
+    angle: the angle</p>
+
+<p>Returns:
+    the before set rotation deformer base angle</p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.on_deformer_lock_changed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_deformer_lock_changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_deformer_lock_changed</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#Deformer">turboism.cubism.model.Deformer</a></span>,</span><span class="param">	<span class="n">old_locked</span><span class="p">:</span> <span class="nb">bool</span>,</span><span class="param">	<span class="n">new_locked</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.on_deformer_lock_changed"></a>
     
-    
+            <div class="docstring"><p>Runs only when the deformer lock state actually changed.</p>
+
+<p>Args:
+    deformer: the deformer
+    old_locked: the old locked
+    new_locked: the new locked</p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.on_deformer_opacity_changed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_deformer_opacity_changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_deformer_opacity_changed</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#Deformer">turboism.cubism.model.Deformer</a></span>,</span><span class="param">	<span class="n">old_opacity</span><span class="p">:</span> <span class="nb">float</span>,</span><span class="param">	<span class="n">new_opacity</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.on_deformer_opacity_changed"></a>
     
-    
+            <div class="docstring"><p>Runs only when the deformer opacity actually changed.</p>
+
+<p>Args:
+    deformer: the deformer
+    old_opacity: the old opacity
+    new_opacity: the new opacity</p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.on_deformer_visibility_changed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_deformer_visibility_changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_deformer_visibility_changed</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#Deformer">turboism.cubism.model.Deformer</a></span>,</span><span class="param">	<span class="n">old_visible</span><span class="p">:</span> <span class="nb">bool</span>,</span><span class="param">	<span class="n">new_visible</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.on_deformer_visibility_changed"></a>
     
-    
+            <div class="docstring"><p>Runs only when the deformer visibility actually changed.</p>
+
+<p>Args:
+    deformer: the deformer
+    old_visible: the old visible
+    new_visible: the new visible</p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.on_rotation_deformer_base_angle_changed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_rotation_deformer_base_angle_changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_rotation_deformer_base_angle_changed</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#RotationDeformer">turboism.cubism.model.RotationDeformer</a></span>,</span><span class="param">	<span class="n">old_angle</span><span class="p">:</span> <span class="nb">float</span>,</span><span class="param">	<span class="n">new_angle</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.on_rotation_deformer_base_angle_changed"></a>
     
-    
+            <div class="docstring"><p>Runs only when the Rotation Deformer base angle actually changed.</p>
+
+<p>Args:
+    deformer: the deformer
+    old_angle: the old angle
+    new_angle: the new angle</p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.on_rotation_deformer_form_changed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_rotation_deformer_form_changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_rotation_deformer_form_changed</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#RotationDeformer">turboism.cubism.model.RotationDeformer</a></span>,</span><span class="param">	<span class="n">old_form</span><span class="p">:</span> <span class="n"><a href="model.html#RotationDeformerForm">turboism.cubism.model.RotationDeformerForm</a></span>,</span><span class="param">	<span class="n">new_form</span><span class="p">:</span> <span class="n"><a href="model.html#RotationDeformerForm">turboism.cubism.model.RotationDeformerForm</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.on_rotation_deformer_form_changed"></a>
     
-    
+            <div class="docstring"><p>Runs only when the Rotation Deformer keyform actually changed.</p>
+
+<p>Args:
+    deformer: the deformer
+    old_form: the old form
+    new_form: the new form</p>
+</div>
+
 
                             </div>
                             <div id="DeformerHooks.on_warp_deformer_grid_changed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_warp_deformer_grid_changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_warp_deformer_grid_changed</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">deformer</span><span class="p">:</span> <span class="n"><a href="model.html#WarpDeformer">turboism.cubism.model.WarpDeformer</a></span>,</span><span class="param">	<span class="n">old_grid</span><span class="p">:</span> <span class="n"><a href="model.html#WarpGrid">turboism.cubism.model.WarpGrid</a></span>,</span><span class="param">	<span class="n">new_grid</span><span class="p">:</span> <span class="n"><a href="model.html#WarpGrid">turboism.cubism.model.WarpGrid</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DeformerHooks.on_warp_deformer_grid_changed"></a>
     
-    
+            <div class="docstring"><p>Runs only when the Warp Deformer grid actually changed.</p>
+
+<p>Args:
+    deformer: the deformer
+    old_grid: the old grid
+    new_grid: the new grid</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -768,7 +962,7 @@
     </div>
     <a class="headerlink" href="#DrawableHooks"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Override-based lifecycle hooks for ArtMesh authoring writes.</p>
 </div>
 
 
@@ -776,156 +970,244 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_replace_drawable_geometry</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_replace_drawable_geometry</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">drawable</span><span class="p">:</span> <span class="n"><a href="model.html#Drawable">turboism.cubism.model.Drawable</a></span>,</span><span class="param">	<span class="n">geometry</span><span class="p">:</span> <span class="n"><a href="model.html#ArtMeshGeometry">turboism.cubism.model.ArtMeshGeometry</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DrawableHooks.after_replace_drawable_geometry"></a>
     
-    
+            <div class="docstring"><p>Runs after the geometry replacement completed with the geometry that was applied.</p>
+
+<p>Args:
+    drawable: the drawable
+    geometry: the geometry</p>
+</div>
+
 
                             </div>
                             <div id="DrawableHooks.after_set_drawable_locked" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_set_drawable_locked</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_set_drawable_locked</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">drawable</span><span class="p">:</span> <span class="n"><a href="model.html#Drawable">turboism.cubism.model.Drawable</a></span>, </span><span class="param"><span class="n">locked</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DrawableHooks.after_set_drawable_locked"></a>
     
-    
+            <div class="docstring"><p>Runs after the lock write completed with the value that was applied.</p>
+
+<p>Args:
+    drawable: the drawable
+    locked: the locked</p>
+</div>
+
 
                             </div>
                             <div id="DrawableHooks.after_set_drawable_opacity" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_set_drawable_opacity</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_set_drawable_opacity</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">drawable</span><span class="p">:</span> <span class="n"><a href="model.html#Drawable">turboism.cubism.model.Drawable</a></span>, </span><span class="param"><span class="n">opacity</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DrawableHooks.after_set_drawable_opacity"></a>
     
-    
+            <div class="docstring"><p>Runs after the opacity write completed with the value that was applied.</p>
+
+<p>Args:
+    drawable: the drawable
+    opacity: the opacity</p>
+</div>
+
 
                             </div>
                             <div id="DrawableHooks.after_set_drawable_visible" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_set_drawable_visible</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_set_drawable_visible</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">drawable</span><span class="p">:</span> <span class="n"><a href="model.html#Drawable">turboism.cubism.model.Drawable</a></span>, </span><span class="param"><span class="n">visible</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DrawableHooks.after_set_drawable_visible"></a>
     
-    
+            <div class="docstring"><p>Runs after the visibility write completed with the value that was applied.</p>
+
+<p>Args:
+    drawable: the drawable
+    visible: the visible</p>
+</div>
+
 
                             </div>
                             <div id="DrawableHooks.before_replace_drawable_geometry" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_replace_drawable_geometry</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">before_replace_drawable_geometry</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">drawable</span><span class="p">:</span> <span class="n"><a href="model.html#Drawable">turboism.cubism.model.Drawable</a></span>,</span><span class="param">	<span class="n">geometry</span><span class="p">:</span> <span class="n"><a href="model.html#ArtMeshGeometry">turboism.cubism.model.ArtMeshGeometry</a></span></span><span class="return-annotation">) -> <span class="n"><a href="model.html#ArtMeshGeometry">turboism.cubism.model.ArtMeshGeometry</a></span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DrawableHooks.before_replace_drawable_geometry"></a>
     
-    
+            <div class="docstring"><p>Runs before an ArtMesh geometry replacement; the returned geometry is passed to the next hook and the final geometry is committed as one Editor operation.</p>
+
+<p>Args:
+    drawable: the drawable
+    geometry: the geometry</p>
+
+<p>Returns:
+    the before replace drawable geometry</p>
+</div>
+
 
                             </div>
                             <div id="DrawableHooks.before_set_drawable_locked" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_set_drawable_locked</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">before_set_drawable_locked</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">drawable</span><span class="p">:</span> <span class="n"><a href="model.html#Drawable">turboism.cubism.model.Drawable</a></span>, </span><span class="param"><span class="n">locked</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DrawableHooks.before_set_drawable_locked"></a>
     
-    
+            <div class="docstring"><p>Runs before an ArtMesh lock write; the returned value is passed to the next hook and the final value is sent to the native call.</p>
+
+<p>Args:
+    drawable: the drawable
+    locked: the locked</p>
+
+<p>Returns:
+    <code>true</code> if the operation succeeded, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                             <div id="DrawableHooks.before_set_drawable_opacity" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_set_drawable_opacity</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">float</span>:</span></span>
+        <span class="name">before_set_drawable_opacity</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">drawable</span><span class="p">:</span> <span class="n"><a href="model.html#Drawable">turboism.cubism.model.Drawable</a></span>, </span><span class="param"><span class="n">opacity</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">float</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DrawableHooks.before_set_drawable_opacity"></a>
     
-    
+            <div class="docstring"><p>Runs before an ArtMesh opacity write; the returned value is passed to the next hook and the final value is sent to the native call.</p>
+
+<p>Args:
+    drawable: the drawable
+    opacity: the opacity</p>
+
+<p>Returns:
+    the before set drawable opacity</p>
+</div>
+
 
                             </div>
                             <div id="DrawableHooks.before_set_drawable_visible" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_set_drawable_visible</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">before_set_drawable_visible</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">drawable</span><span class="p">:</span> <span class="n"><a href="model.html#Drawable">turboism.cubism.model.Drawable</a></span>, </span><span class="param"><span class="n">visible</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DrawableHooks.before_set_drawable_visible"></a>
     
-    
+            <div class="docstring"><p>Runs before an ArtMesh visibility write; the returned value is passed to the next hook and the final value is sent to the native call.</p>
+
+<p>Args:
+    drawable: the drawable
+    visible: the visible</p>
+
+<p>Returns:
+    <code>true</code> if the operation succeeded, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                             <div id="DrawableHooks.on_drawable_geometry_changed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_drawable_geometry_changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_drawable_geometry_changed</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">drawable</span><span class="p">:</span> <span class="n"><a href="model.html#Drawable">turboism.cubism.model.Drawable</a></span>,</span><span class="param">	<span class="n">old_geometry</span><span class="p">:</span> <span class="n"><a href="model.html#ArtMeshGeometry">turboism.cubism.model.ArtMeshGeometry</a></span>,</span><span class="param">	<span class="n">new_geometry</span><span class="p">:</span> <span class="n"><a href="model.html#ArtMeshGeometry">turboism.cubism.model.ArtMeshGeometry</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DrawableHooks.on_drawable_geometry_changed"></a>
     
-    
+            <div class="docstring"><p>Runs only when the ArtMesh geometry actually changed.</p>
+
+<p>Args:
+    drawable: the drawable
+    old_geometry: the old geometry
+    new_geometry: the new geometry</p>
+</div>
+
 
                             </div>
                             <div id="DrawableHooks.on_drawable_lock_changed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_drawable_lock_changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_drawable_lock_changed</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">drawable</span><span class="p">:</span> <span class="n"><a href="model.html#Drawable">turboism.cubism.model.Drawable</a></span>,</span><span class="param">	<span class="n">old_locked</span><span class="p">:</span> <span class="nb">bool</span>,</span><span class="param">	<span class="n">new_locked</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DrawableHooks.on_drawable_lock_changed"></a>
     
-    
+            <div class="docstring"><p>Runs only when the ArtMesh lock state actually changed.</p>
+
+<p>Args:
+    drawable: the drawable
+    old_locked: the old locked
+    new_locked: the new locked</p>
+</div>
+
 
                             </div>
                             <div id="DrawableHooks.on_drawable_opacity_changed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_drawable_opacity_changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_drawable_opacity_changed</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">drawable</span><span class="p">:</span> <span class="n"><a href="model.html#Drawable">turboism.cubism.model.Drawable</a></span>,</span><span class="param">	<span class="n">old_opacity</span><span class="p">:</span> <span class="nb">float</span>,</span><span class="param">	<span class="n">new_opacity</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DrawableHooks.on_drawable_opacity_changed"></a>
     
-    
+            <div class="docstring"><p>Runs only when the ArtMesh opacity actually changed.</p>
+
+<p>Args:
+    drawable: the drawable
+    old_opacity: the old opacity
+    new_opacity: the new opacity</p>
+</div>
+
 
                             </div>
                             <div id="DrawableHooks.on_drawable_visibility_changed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_drawable_visibility_changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_drawable_visibility_changed</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">drawable</span><span class="p">:</span> <span class="n"><a href="model.html#Drawable">turboism.cubism.model.Drawable</a></span>,</span><span class="param">	<span class="n">old_visible</span><span class="p">:</span> <span class="nb">bool</span>,</span><span class="param">	<span class="n">new_visible</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DrawableHooks.on_drawable_visibility_changed"></a>
     
-    
+            <div class="docstring"><p>Runs only when the ArtMesh visibility actually changed.</p>
+
+<p>Args:
+    drawable: the drawable
+    old_visible: the old visible
+    new_visible: the new visible</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -949,7 +1231,7 @@
     </div>
     <a class="headerlink" href="#EditorLifecycleHooks"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Override-based hooks around the Turboism-visible Cubism editor lifetime.</p>
 </div>
 
 
@@ -957,78 +1239,108 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_editor_exit</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_editor_exit</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">result</span><span class="p">:</span> <span class="n"><a href="../cubism.html#EditorExitResult">turboism.cubism.EditorExitResult</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#EditorLifecycleHooks.after_editor_exit"></a>
     
-    
+            <div class="docstring"><p>Always receives the exit-command result before shutdown continues.</p>
+
+<p>Args:
+    result: the result</p>
+</div>
+
 
                             </div>
                             <div id="EditorLifecycleHooks.after_editor_startup" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_editor_startup</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_editor_startup</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">editor</span><span class="p">:</span> <span class="n"><a href="../cubism.html#EditorLifecycleSnapshot">turboism.cubism.EditorLifecycleSnapshot</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#EditorLifecycleHooks.after_editor_startup"></a>
     
-    
+            <div class="docstring"><p>Post-processing phase after editor-started notification.</p>
+
+<p>Args:
+    editor: the editor</p>
+</div>
+
 
                             </div>
                             <div id="EditorLifecycleHooks.before_editor_exit" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_editor_exit</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">before_editor_exit</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">editor</span><span class="p">:</span> <span class="n"><a href="../cubism.html#EditorLifecycleSnapshot">turboism.cubism.EditorLifecycleSnapshot</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#EditorLifecycleHooks.before_editor_exit"></a>
     
-    
+            <div class="docstring"><p>Runs synchronously at the beginning of Cubism's exit command.</p>
+
+<p>Args:
+    editor: the editor</p>
+</div>
+
 
                             </div>
                             <div id="EditorLifecycleHooks.before_editor_startup" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_editor_startup</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">before_editor_startup</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">editor</span><span class="p">:</span> <span class="n"><a href="../cubism.html#EditorLifecycleSnapshot">turboism.cubism.EditorLifecycleSnapshot</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#EditorLifecycleHooks.before_editor_startup"></a>
     
-    
+            <div class="docstring"><p>Runs after the host exists but before Turboism publishes editor-started.</p>
+
+<p>Args:
+    editor: the editor</p>
+</div>
+
 
                             </div>
                             <div id="EditorLifecycleHooks.on_editor_exiting" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_editor_exiting</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_editor_exiting</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">editor</span><span class="p">:</span> <span class="n"><a href="../cubism.html#EditorLifecycleSnapshot">turboism.cubism.EditorLifecycleSnapshot</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#EditorLifecycleHooks.on_editor_exiting"></a>
     
-    
+            <div class="docstring"><p>Runs when Cubism accepts the exit request, before process shutdown.</p>
+
+<p>Args:
+    editor: the editor</p>
+</div>
+
 
                             </div>
                             <div id="EditorLifecycleHooks.on_editor_started" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_editor_started</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_editor_started</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">editor</span><span class="p">:</span> <span class="n"><a href="../cubism.html#EditorLifecycleSnapshot">turboism.cubism.EditorLifecycleSnapshot</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#EditorLifecycleHooks.on_editor_started"></a>
     
-    
+            <div class="docstring"><p>Notification that Cubism and the verified Turboism host session are ready.</p>
+
+<p>Args:
+    editor: the editor</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1052,7 +1364,7 @@
     </div>
     <a class="headerlink" href="#ModelFileHooks"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Override-based lifecycle hooks for Cubism model file content.</p>
 </div>
 
 
@@ -1060,156 +1372,216 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_close_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_close_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">result</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperationResult">turboism.cubism.ProjectFileOperationResult</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelFileHooks.after_close_model"></a>
     
-    
+            <div class="docstring"><p>Runs after the close invocation completed; <code>result</code> reports how it finished.</p>
+
+<p>Args:
+    result: the result</p>
+</div>
+
 
                             </div>
                             <div id="ModelFileHooks.after_create_model" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_create_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_create_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">result</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperationResult">turboism.cubism.ProjectFileOperationResult</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelFileHooks.after_create_model"></a>
     
-    
+            <div class="docstring"><p>Runs after the create invocation completed; <code>result</code> reports how it finished.</p>
+
+<p>Args:
+    result: the result</p>
+</div>
+
 
                             </div>
                             <div id="ModelFileHooks.after_open_model" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_open_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_open_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">result</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperationResult">turboism.cubism.ProjectFileOperationResult</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelFileHooks.after_open_model"></a>
     
-    
+            <div class="docstring"><p>Runs after the open invocation completed; <code>result</code> reports how it finished.</p>
+
+<p>Args:
+    result: the result</p>
+</div>
+
 
                             </div>
                             <div id="ModelFileHooks.after_save_model" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_save_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_save_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">result</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperationResult">turboism.cubism.ProjectFileOperationResult</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelFileHooks.after_save_model"></a>
     
-    
+            <div class="docstring"><p>Runs after the save invocation completed; <code>result</code> reports how it finished.</p>
+
+<p>Args:
+    result: the result</p>
+</div>
+
 
                             </div>
                             <div id="ModelFileHooks.before_close_model" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_close_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">before_close_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">operation</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperation">turboism.cubism.ProjectFileOperation</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelFileHooks.before_close_model"></a>
     
-    
+            <div class="docstring"><p>Runs before the host closes a model file; <code>operation</code> describes the request.</p>
+
+<p>Args:
+    operation: the operation</p>
+</div>
+
 
                             </div>
                             <div id="ModelFileHooks.before_create_model" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_create_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">before_create_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">operation</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperation">turboism.cubism.ProjectFileOperation</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelFileHooks.before_create_model"></a>
     
-    
+            <div class="docstring"><p>Runs before the host creates a model file; <code>operation</code> describes the request.</p>
+
+<p>Args:
+    operation: the operation</p>
+</div>
+
 
                             </div>
                             <div id="ModelFileHooks.before_open_model" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_open_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">before_open_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">operation</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperation">turboism.cubism.ProjectFileOperation</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelFileHooks.before_open_model"></a>
     
-    
+            <div class="docstring"><p>Runs before the host opens a model file; <code>operation</code> describes the request.</p>
+
+<p>Args:
+    operation: the operation</p>
+</div>
+
 
                             </div>
                             <div id="ModelFileHooks.before_save_model" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_save_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">before_save_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">operation</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectFileOperation">turboism.cubism.ProjectFileOperation</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelFileHooks.before_save_model"></a>
     
-    
+            <div class="docstring"><p>Runs before the host saves a model file; <code>operation</code> describes the request.</p>
+
+<p>Args:
+    operation: the operation</p>
+</div>
+
 
                             </div>
                             <div id="ModelFileHooks.on_model_closed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_model_closed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_model_closed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectContentSnapshot">turboism.cubism.ProjectContentSnapshot</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelFileHooks.on_model_closed"></a>
     
-    
+            <div class="docstring"><p>Runs when a model file was actually closed; <code>model</code> is its content entry.</p>
+
+<p>Args:
+    model: the model</p>
+</div>
+
 
                             </div>
                             <div id="ModelFileHooks.on_model_created" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_model_created</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_model_created</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectContentSnapshot">turboism.cubism.ProjectContentSnapshot</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelFileHooks.on_model_created"></a>
     
-    
+            <div class="docstring"><p>Runs when a model file was actually created; <code>model</code> is its content entry.</p>
+
+<p>Args:
+    model: the model</p>
+</div>
+
 
                             </div>
                             <div id="ModelFileHooks.on_model_opened" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_model_opened</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_model_opened</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectContentSnapshot">turboism.cubism.ProjectContentSnapshot</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelFileHooks.on_model_opened"></a>
     
-    
+            <div class="docstring"><p>Runs when a model file was actually opened; <code>model</code> is its content entry.</p>
+
+<p>Args:
+    model: the model</p>
+</div>
+
 
                             </div>
                             <div id="ModelFileHooks.on_model_saved" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_model_saved</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_model_saved</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model</span><span class="p">:</span> <span class="n"><a href="../cubism.html#ProjectContentSnapshot">turboism.cubism.ProjectContentSnapshot</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelFileHooks.on_model_saved"></a>
     
-    
+            <div class="docstring"><p>Runs when a model file was actually saved; <code>model</code> is its content entry.</p>
+
+<p>Args:
+    model: the model</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1233,7 +1605,7 @@
     </div>
     <a class="headerlink" href="#ParameterHooks"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Override-based lifecycle hooks for Cubism parameters.</p>
 </div>
 
 
@@ -1241,39 +1613,61 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_set_parameter_value</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_set_parameter_value</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">parameter</span><span class="p">:</span> <span class="n"><a href="model.html#Parameter">turboism.cubism.model.Parameter</a></span>, </span><span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ParameterHooks.after_set_parameter_value"></a>
     
-    
+            <div class="docstring"><p>Runs after the value write completed with the value that was applied.</p>
+
+<p>Args:
+    parameter: the parameter
+    value: the value</p>
+</div>
+
 
                             </div>
                             <div id="ParameterHooks.before_set_parameter_value" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_set_parameter_value</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">float</span>:</span></span>
+        <span class="name">before_set_parameter_value</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">parameter</span><span class="p">:</span> <span class="n"><a href="model.html#Parameter">turboism.cubism.model.Parameter</a></span>, </span><span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">float</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ParameterHooks.before_set_parameter_value"></a>
     
-    
+            <div class="docstring"><p>Runs before a parameter value write; the returned value is passed to the next hook and the final value is sent to the native call.</p>
+
+<p>Args:
+    parameter: the parameter
+    value: the value</p>
+
+<p>Returns:
+    the before set parameter value</p>
+</div>
+
 
                             </div>
                             <div id="ParameterHooks.on_parameter_value_changed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_parameter_value_changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_parameter_value_changed</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">parameter</span><span class="p">:</span> <span class="n"><a href="model.html#Parameter">turboism.cubism.model.Parameter</a></span>,</span><span class="param">	<span class="n">old_value</span><span class="p">:</span> <span class="nb">float</span>,</span><span class="param">	<span class="n">new_value</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ParameterHooks.on_parameter_value_changed"></a>
     
-    
+            <div class="docstring"><p>Runs only when the parameter value actually changed.</p>
+
+<p>Args:
+    parameter: the parameter
+    old_value: the old value
+    new_value: the new value</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1297,7 +1691,7 @@
     </div>
     <a class="headerlink" href="#PartHooks"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Override-based lifecycle hooks for Cubism parts.</p>
 </div>
 
 
@@ -1305,78 +1699,122 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_set_part_name</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_set_part_name</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">part</span><span class="p">:</span> <span class="n"><a href="model.html#Part">turboism.cubism.model.Part</a></span>, </span><span class="param"><span class="n">name</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartHooks.after_set_part_name"></a>
     
-    
+            <div class="docstring"><p>Runs after the rename completed with the name that was applied.</p>
+
+<p>Args:
+    part: the part
+    name: the name</p>
+</div>
+
 
                             </div>
                             <div id="PartHooks.after_set_part_opacity" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_set_part_opacity</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_set_part_opacity</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">part</span><span class="p">:</span> <span class="n"><a href="model.html#Part">turboism.cubism.model.Part</a></span>, </span><span class="param"><span class="n">opacity</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartHooks.after_set_part_opacity"></a>
     
-    
+            <div class="docstring"><p>Runs after the opacity write completed with the value that was applied.</p>
+
+<p>Args:
+    part: the part
+    opacity: the opacity</p>
+</div>
+
 
                             </div>
                             <div id="PartHooks.before_set_part_name" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_set_part_name</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">before_set_part_name</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">part</span><span class="p">:</span> <span class="n"><a href="model.html#Part">turboism.cubism.model.Part</a></span>, </span><span class="param"><span class="n">name</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartHooks.before_set_part_name"></a>
     
-    
+            <div class="docstring"><p>Runs before a part rename; the returned name is passed to the next hook and the final name is sent to the native call.</p>
+
+<p>Args:
+    part: the part
+    name: the name</p>
+
+<p>Returns:
+    the before set part name</p>
+</div>
+
 
                             </div>
                             <div id="PartHooks.before_set_part_opacity" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_set_part_opacity</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">float</span>:</span></span>
+        <span class="name">before_set_part_opacity</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">part</span><span class="p">:</span> <span class="n"><a href="model.html#Part">turboism.cubism.model.Part</a></span>, </span><span class="param"><span class="n">opacity</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">float</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartHooks.before_set_part_opacity"></a>
     
-    
+            <div class="docstring"><p>Runs before a part opacity write; the returned value is passed to the next hook and the final value is sent to the native call.</p>
+
+<p>Args:
+    part: the part
+    opacity: the opacity</p>
+
+<p>Returns:
+    the before set part opacity</p>
+</div>
+
 
                             </div>
                             <div id="PartHooks.on_part_name_changed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_part_name_changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_part_name_changed</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">part</span><span class="p">:</span> <span class="n"><a href="model.html#Part">turboism.cubism.model.Part</a></span>,</span><span class="param">	<span class="n">old_name</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">new_name</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartHooks.on_part_name_changed"></a>
     
-    
+            <div class="docstring"><p>Runs only when the part name actually changed.</p>
+
+<p>Args:
+    part: the part
+    old_name: the old name
+    new_name: the new name</p>
+</div>
+
 
                             </div>
                             <div id="PartHooks.on_part_opacity_changed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_part_opacity_changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_part_opacity_changed</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">part</span><span class="p">:</span> <span class="n"><a href="model.html#Part">turboism.cubism.model.Part</a></span>,</span><span class="param">	<span class="n">old_opacity</span><span class="p">:</span> <span class="nb">float</span>,</span><span class="param">	<span class="n">new_opacity</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PartHooks.on_part_opacity_changed"></a>
     
-    
+            <div class="docstring"><p>Runs only when the part opacity actually changed.</p>
+
+<p>Args:
+    part: the part
+    old_opacity: the old opacity
+    new_opacity: the new opacity</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1400,7 +1838,9 @@
     </div>
     <a class="headerlink" href="#SemanticOperationHooks"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Override-based lifecycle hooks shared by typed Cubism model and Editor operations.</p>
+
+<p><code>before</code> observes synchronous intent and cannot cancel or replace generic arguments. Typed hooks such as <code><a href="#ParameterHooks">ParameterHooks</a></code> remain the argument-rewriting surface. <code>on</code> runs only when the runtime confirms the operation's semantic fact; for state mutations, confirmation requires an actual change. <code>after</code> runs after every normal completion.</p>
 </div>
 
 
@@ -1408,39 +1848,54 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">after_cubism_operation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">after_cubism_operation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">event</span><span class="p">:</span> <span class="n"><a href="event.html#CubismOperationEvent">turboism.cubism.event.CubismOperationEvent</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#SemanticOperationHooks.after_cubism_operation"></a>
     
-    
+            <div class="docstring"><p>Runs after every normal completion, after <code>on</code> when confirmation occurred.</p>
+
+<p>Args:
+    event: the event</p>
+</div>
+
 
                             </div>
                             <div id="SemanticOperationHooks.before_cubism_operation" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">before_cubism_operation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">before_cubism_operation</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">event</span><span class="p">:</span> <span class="n"><a href="event.html#CubismOperationEvent">turboism.cubism.event.CubismOperationEvent</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#SemanticOperationHooks.before_cubism_operation"></a>
     
-    
+            <div class="docstring"><p>Runs synchronously before the semantic operation is invoked.</p>
+
+<p>Args:
+    event: the event</p>
+</div>
+
 
                             </div>
                             <div id="SemanticOperationHooks.on_cubism_operation_confirmed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">on_cubism_operation_confirmed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">on_cubism_operation_confirmed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">event</span><span class="p">:</span> <span class="n"><a href="event.html#CubismOperationEvent">turboism.cubism.event.CubismOperationEvent</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#SemanticOperationHooks.on_cubism_operation_confirmed"></a>
     
-    
+            <div class="docstring"><p>Runs after normal completion when the runtime confirms the semantic fact.</p>
+
+<p>Args:
+    event: the event</p>
+</div>
+
 
                             </div>
                             <div class="inherited">

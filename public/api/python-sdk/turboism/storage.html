@@ -34,42 +34,6 @@
                     <a class="class" href="#PluginStorage">PluginStorage</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#PluginStorage.Unavailable">PluginStorage.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#PluginStorage.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginStorage.Unavailable.copy">copy</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginStorage.Unavailable.delete">delete</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginStorage.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginStorage.Unavailable.list">list</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginStorage.Unavailable.move_atomic">move_atomic</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginStorage.Unavailable.read_bytes">read_bytes</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginStorage.Unavailable.read_utf8">read_utf8</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginStorage.Unavailable.write_bytes_atomic">write_bytes_atomic</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginStorage.Unavailable.write_utf8_atomic">write_utf8_atomic</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#PluginStorage.copy">copy</a>
                         </li>
                         <li>
@@ -98,6 +62,42 @@
                         </li>
                         <li>
                                 <a class="function" href="#PluginStorage.write_utf8_atomic">write_utf8_atomic</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#PluginStorage.Unavailable">PluginStorage.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#PluginStorage.Unavailable.copy">copy</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginStorage.Unavailable.delete">delete</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginStorage.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginStorage.Unavailable.list">list</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginStorage.Unavailable.move_atomic">move_atomic</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginStorage.Unavailable.read_bytes">read_bytes</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginStorage.Unavailable.read_utf8">read_utf8</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginStorage.Unavailable.write_bytes_atomic">write_bytes_atomic</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginStorage.Unavailable.write_utf8_atomic">write_utf8_atomic</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginStorage.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -300,7 +300,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -314,7 +314,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.storage    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Sandboxed plugin storage entries, listing, mutation results, and error contracts.</p>
 </div>
 
                 
@@ -331,7 +331,9 @@
     </div>
     <a class="headerlink" href="#PluginStorage"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Sandboxed filesystem access granted to a plugin, rooted at the three <code><a href="#StorageRoot">StorageRoot</a></code> directories the runtime owns on the plugin's behalf.</p>
+
+<p>Every operation is asynchronous and never throws for an I/O or policy problem: failures are reported inside the returned result as a <code><a href="#StorageError">StorageError</a></code>. Paths outside the granted roots are rejected by <code><a href="#StoragePath">StoragePath</a></code> construction rather than followed.</p>
 </div>
 
 
@@ -339,91 +341,152 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">copy</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">copy</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">source</span>, </span><span class="param"><span class="n">target</span>, </span><span class="param"><span class="n">replace_existing</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginStorage.copy"></a>
     
-    
+            <div class="docstring"><p>Copies a file or directory to another location under a granted root.</p>
+
+<p>Args:
+    source: existing path to copy from
+    target: path to create
+    replace_existing: when <code>false</code>, an existing target fails with <code><a href="#StorageErrorCode.ALREADY_EXISTS">StorageErrorCode.ALREADY_EXISTS</a></code> instead of being overwritten</p>
+
+<p>Returns:
+    whether anything changed, plus the error when it did not</p>
+</div>
+
 
                             </div>
                             <div id="PluginStorage.delete" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">delete</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">delete</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">path</span>, </span><span class="param"><span class="n">recursive</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginStorage.delete"></a>
     
-    
+            <div class="docstring"><p>Deletes a file or directory.</p>
+
+<p>Args:
+    path: path to remove
+    recursive: when <code>false</code>, a non-empty directory is not removed; when <code>true</code>, a removal that completes only in part is reported as changed with a <code><a href="#StorageErrorCode.PARTIAL_DELETE">StorageErrorCode.PARTIAL_DELETE</a></code> error</p>
+
+<p>Returns:
+    whether anything changed, plus the error when it did not</p>
+</div>
+
 
                             </div>
                             <div id="PluginStorage.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginStorage.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#PluginStorage.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="PluginStorage.list" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">list</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">list</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">directory</span>, </span><span class="param"><span class="n">max_entries</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginStorage.list"></a>
     
-    
+            <div class="docstring"><p>Lists the immediate children of a directory; the listing does not recurse.</p>
+
+<p>Args:
+    directory: directory to enumerate, inside a granted root
+    max_entries: ceiling on returned entries; exceeding it produces a truncated listing rather than an error</p>
+
+<p>Returns:
+    the entries, or a <code><a href="#StorageError">StorageError</a></code>; a failed listing carries no entries and is never marked truncated</p>
+</div>
+
 
                             </div>
                             <div id="PluginStorage.move_atomic" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">move_atomic</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">move_atomic</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">source</span>, </span><span class="param"><span class="n">target</span>, </span><span class="param"><span class="n">replace_existing</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginStorage.move_atomic"></a>
     
-    
+            <div class="docstring"><p>Moves a path atomically. A move between two different <code><a href="#StorageRoot">StorageRoot</a></code>s cannot be made atomic and is reported as <code><a href="#StorageErrorCode.CROSS_ROOT_ATOMIC_MOVE_UNSUPPORTED">StorageErrorCode.CROSS_ROOT_ATOMIC_MOVE_UNSUPPORTED</a></code>.</p>
+
+<p>Args:
+    source: existing path to move from
+    target: path to move to
+    replace_existing: when <code>false</code>, an existing target fails with <code><a href="#StorageErrorCode.ALREADY_EXISTS">StorageErrorCode.ALREADY_EXISTS</a></code></p>
+
+<p>Returns:
+    whether anything changed, plus the error when it did not</p>
+</div>
+
 
                             </div>
                             <div id="PluginStorage.read_bytes" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">read_bytes</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">read_bytes</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">path</span>, </span><span class="param"><span class="n">max_bytes</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginStorage.read_bytes"></a>
     
-    
+            <div class="docstring"><p>Reads a file as raw bytes.</p>
+
+<p>Args:
+    path: file to read, inside a granted root
+    max_bytes: ceiling on bytes read; a longer file yields a truncated result rather than an error</p>
+
+<p>Returns:
+    the bytes, or a <code><a href="#StorageError">StorageError</a></code> when the read fails; the carried array is cloned on every access, so callers never share a mutable buffer</p>
+</div>
+
 
                             </div>
                             <div id="PluginStorage.read_utf8" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">read_utf8</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">read_utf8</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">path</span>, </span><span class="param"><span class="n">max_bytes</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginStorage.read_utf8"></a>
     
-    
+            <div class="docstring"><p>Reads a file as UTF-8 text.</p>
+
+<p>Args:
+    path: file to read, inside a granted root
+    max_bytes: ceiling on bytes read; a longer file yields a truncated result rather than an error</p>
+
+<p>Returns:
+    the decoded text, or a <code><a href="#StorageError">StorageError</a></code> when the file is missing, is not a regular file, or the read fails</p>
+</div>
+
 
                             </div>
                             <div id="PluginStorage.unavailable" class="classattr">
@@ -437,33 +500,56 @@
     </div>
     <a class="headerlink" href="#PluginStorage.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#PluginStorage.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div id="PluginStorage.write_bytes_atomic" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">write_bytes_atomic</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="nb">bytearray</span> <span class="o">|</span> <span class="nb">memoryview</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">write_bytes_atomic</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">path</span>, </span><span class="param"><span class="n">content</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginStorage.write_bytes_atomic"></a>
     
-    
+            <div class="docstring"><p>Replaces a file with the given bytes atomically.</p>
+
+<p>Args:
+    path: file to write, inside a granted root
+    content: bytes to store</p>
+
+<p>Returns:
+    a written result, or a <code><a href="#StorageError">StorageError</a></code> describing why the atomic replace could not be completed</p>
+</div>
+
 
                             </div>
                             <div id="PluginStorage.write_utf8_atomic" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">write_utf8_atomic</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">write_utf8_atomic</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">path</span>, </span><span class="param"><span class="n">content</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginStorage.write_utf8_atomic"></a>
     
-    
+            <div class="docstring"><p>Replaces a file with the given text, encoded as UTF-8, atomically: a concurrent reader observes either the previous or the new content, never a partial write.</p>
+
+<p>Args:
+    path: file to write, inside a granted root
+    content: text to store</p>
+
+<p>Returns:
+    a written result, or a <code><a href="#StorageError">StorageError</a></code> such as <code><a href="#StorageErrorCode.ATOMIC_REPLACE_UNAVAILABLE">StorageErrorCode.ATOMIC_REPLACE_UNAVAILABLE</a></code> when the host filesystem cannot guarantee atomicity</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -481,19 +567,215 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">PluginStorage.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">PluginStorage.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#PluginStorage">PluginStorage</a></span>):
 
         
     </div>
     <a class="headerlink" href="#PluginStorage.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#PluginStorage.Unavailable.unavailable">unavailable()</a></code>: calls that report outcomes complete with the structured unavailability result; and queries report empty results.</p>
 </div>
 
 
+                            <div id="PluginStorage.Unavailable.copy" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">copy</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">source</span>, </span><span class="param"><span class="n">target</span>, </span><span class="param"><span class="n">replace_existing</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginStorage.Unavailable.copy"></a>
+    
+            <div class="docstring"><p>Copies a file or directory to another location under a granted root.</p>
+
+<p>Args:
+    source: existing path to copy from
+    target: path to create
+    replace_existing: when <code>false</code>, an existing target fails with <code><a href="#StorageErrorCode.ALREADY_EXISTS">StorageErrorCode.ALREADY_EXISTS</a></code> instead of being overwritten</p>
+
+<p>Returns:
+    whether anything changed, plus the error when it did not</p>
+</div>
+
+
+                            </div>
+                            <div id="PluginStorage.Unavailable.delete" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">delete</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">path</span>, </span><span class="param"><span class="n">recursive</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginStorage.Unavailable.delete"></a>
+    
+            <div class="docstring"><p>Deletes a file or directory.</p>
+
+<p>Args:
+    path: path to remove
+    recursive: when <code>false</code>, a non-empty directory is not removed; when <code>true</code>, a removal that completes only in part is reported as changed with a <code><a href="#StorageErrorCode.PARTIAL_DELETE">StorageErrorCode.PARTIAL_DELETE</a></code> error</p>
+
+<p>Returns:
+    whether anything changed, plus the error when it did not</p>
+</div>
+
+
+                            </div>
+                            <div id="PluginStorage.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginStorage.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#PluginStorage.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="PluginStorage.Unavailable.list" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">list</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">directory</span>, </span><span class="param"><span class="n">max_entries</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginStorage.Unavailable.list"></a>
+    
+            <div class="docstring"><p>Lists the immediate children of a directory; the listing does not recurse.</p>
+
+<p>Args:
+    directory: directory to enumerate, inside a granted root
+    max_entries: ceiling on returned entries; exceeding it produces a truncated listing rather than an error</p>
+
+<p>Returns:
+    the entries, or a <code><a href="#StorageError">StorageError</a></code>; a failed listing carries no entries and is never marked truncated</p>
+</div>
+
+
+                            </div>
+                            <div id="PluginStorage.Unavailable.move_atomic" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">move_atomic</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">source</span>, </span><span class="param"><span class="n">target</span>, </span><span class="param"><span class="n">replace_existing</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginStorage.Unavailable.move_atomic"></a>
+    
+            <div class="docstring"><p>Moves a path atomically. A move between two different <code><a href="#StorageRoot">StorageRoot</a></code>s cannot be made atomic and is reported as <code><a href="#StorageErrorCode.CROSS_ROOT_ATOMIC_MOVE_UNSUPPORTED">StorageErrorCode.CROSS_ROOT_ATOMIC_MOVE_UNSUPPORTED</a></code>.</p>
+
+<p>Args:
+    source: existing path to move from
+    target: path to move to
+    replace_existing: when <code>false</code>, an existing target fails with <code><a href="#StorageErrorCode.ALREADY_EXISTS">StorageErrorCode.ALREADY_EXISTS</a></code></p>
+
+<p>Returns:
+    whether anything changed, plus the error when it did not</p>
+</div>
+
+
+                            </div>
+                            <div id="PluginStorage.Unavailable.read_bytes" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">read_bytes</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">path</span>, </span><span class="param"><span class="n">max_bytes</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginStorage.Unavailable.read_bytes"></a>
+    
+            <div class="docstring"><p>Reads a file as raw bytes.</p>
+
+<p>Args:
+    path: file to read, inside a granted root
+    max_bytes: ceiling on bytes read; a longer file yields a truncated result rather than an error</p>
+
+<p>Returns:
+    the bytes, or a <code><a href="#StorageError">StorageError</a></code> when the read fails; the carried array is cloned on every access, so callers never share a mutable buffer</p>
+</div>
+
+
+                            </div>
+                            <div id="PluginStorage.Unavailable.read_utf8" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">read_utf8</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">path</span>, </span><span class="param"><span class="n">max_bytes</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginStorage.Unavailable.read_utf8"></a>
+    
+            <div class="docstring"><p>Reads a file as UTF-8 text.</p>
+
+<p>Args:
+    path: file to read, inside a granted root
+    max_bytes: ceiling on bytes read; a longer file yields a truncated result rather than an error</p>
+
+<p>Returns:
+    the decoded text, or a <code><a href="#StorageError">StorageError</a></code> when the file is missing, is not a regular file, or the read fails</p>
+</div>
+
+
+                            </div>
+                            <div id="PluginStorage.Unavailable.write_bytes_atomic" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">write_bytes_atomic</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">path</span>, </span><span class="param"><span class="n">content</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginStorage.Unavailable.write_bytes_atomic"></a>
+    
+            <div class="docstring"><p>Replaces a file with the given bytes atomically.</p>
+
+<p>Args:
+    path: file to write, inside a granted root
+    content: bytes to store</p>
+
+<p>Returns:
+    a written result, or a <code><a href="#StorageError">StorageError</a></code> describing why the atomic replace could not be completed</p>
+</div>
+
+
+                            </div>
+                            <div id="PluginStorage.Unavailable.write_utf8_atomic" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">write_utf8_atomic</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">path</span>, </span><span class="param"><span class="n">content</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginStorage.Unavailable.write_utf8_atomic"></a>
+    
+            <div class="docstring"><p>Replaces a file with the given text, encoded as UTF-8, atomically: a concurrent reader observes either the previous or the new content, never a partial write.</p>
+
+<p>Args:
+    path: file to write, inside a granted root
+    content: text to store</p>
+
+<p>Returns:
+    a written result, or a <code><a href="#StorageError">StorageError</a></code> such as <code><a href="#StorageErrorCode.ATOMIC_REPLACE_UNAVAILABLE">StorageErrorCode.ATOMIC_REPLACE_UNAVAILABLE</a></code> when the host filesystem cannot guarantee atomicity</p>
+</div>
+
+
+                            </div>
                             <div id="PluginStorage.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginStorage$Unavailable.INSTANCE</span>
 
         
@@ -503,122 +785,25 @@
     
 
                             </div>
-                            <div id="PluginStorage.Unavailable.copy" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">copy</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PluginStorage.Unavailable.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PluginStorage.Unavailable.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PluginStorage.Unavailable.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#PluginStorage.Unavailable.copy"></a>
-    
-    
+            </div>
+            <div><dt><a href="#PluginStorage">PluginStorage</a></dt>
+                                <dd id="PluginStorage.Unavailable.unavailable" class="function"><a href="#PluginStorage.unavailable">unavailable</a></dd>
+                <dd id="PluginStorage.Unavailable.Unavailable" class="class"><a href="#PluginStorage.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="PluginStorage.Unavailable.delete" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">delete</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+            </div>
+            <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="PluginStorage.Unavailable.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#PluginStorage.Unavailable.delete"></a>
-    
-    
-
-                            </div>
-                            <div id="PluginStorage.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginStorage.Unavailable.is_available"></a>
-    
-    
-
-                            </div>
-                            <div id="PluginStorage.Unavailable.list" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">list</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginStorage.Unavailable.list"></a>
-    
-    
-
-                            </div>
-                            <div id="PluginStorage.Unavailable.move_atomic" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">move_atomic</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginStorage.Unavailable.move_atomic"></a>
-    
-    
-
-                            </div>
-                            <div id="PluginStorage.Unavailable.read_bytes" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">read_bytes</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginStorage.Unavailable.read_bytes"></a>
-    
-    
-
-                            </div>
-                            <div id="PluginStorage.Unavailable.read_utf8" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">read_utf8</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginStorage.Unavailable.read_utf8"></a>
-    
-    
-
-                            </div>
-                            <div id="PluginStorage.Unavailable.write_bytes_atomic" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">write_bytes_atomic</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="nb">bytearray</span> <span class="o">|</span> <span class="nb">memoryview</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginStorage.Unavailable.write_bytes_atomic"></a>
-    
-    
-
-                            </div>
-                            <div id="PluginStorage.Unavailable.write_utf8_atomic" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">write_utf8_atomic</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginStorage.Unavailable.write_utf8_atomic"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="StorageEntry">
@@ -632,12 +817,19 @@
     </div>
     <a class="headerlink" href="#StorageEntry"></a>
     
-    
+            <div class="docstring"><p>One child observed by <code><a href="#PluginStorage.list">PluginStorage.list</a></code>.</p>
+
+<p>Attributes:
+    path: location of the entry within a granted root
+    type: whether the entry is a file or a directory
+    size_bytes: size in bytes as reported by the host filesystem; never negative</p>
+</div>
+
 
                             <div id="StorageEntry.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">StorageEntry</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">path</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="nb">type</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">size_bytes</span><span class="p">:</span> <span class="nb">int</span></span>)</span>
+        <span class="name">StorageEntry</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">path</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="nb">type</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">size_bytes</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -672,7 +864,7 @@
                             </div>
                             <div id="StorageEntry.size_bytes" class="classattr">
                                 <div class="attr variable">
-            <span class="name">size_bytes</span><span class="annotation">: int</span>        =
+            <span class="name">size_bytes</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -693,33 +885,48 @@
     </div>
     <a class="headerlink" href="#StorageEntryType"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Kind of a listed storage entry. Only regular files and directories are represented.</p>
 </div>
 
 
                             <div id="StorageEntryType.FILE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FILE</span><span class="annotation">: <a href="#StorageEntryType">StorageEntryType</a></span>        =
+            <span class="name">FILE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageEntryType.FILE">StorageEntryType.FILE</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageEntryType.FILE"></a>
     
-    
+            <div class="docstring"><p>File option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageEntryType.DIRECTORY" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DIRECTORY</span><span class="annotation">: <a href="#StorageEntryType">StorageEntryType</a></span>        =
+            <span class="name">DIRECTORY</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageEntryType.DIRECTORY">StorageEntryType.DIRECTORY</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageEntryType.DIRECTORY"></a>
     
-    
+            <div class="docstring"><p>Directory option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="StorageEntryType.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="StorageEntryType.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="StorageEntryType.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="StorageError">
@@ -733,12 +940,19 @@
     </div>
     <a class="headerlink" href="#StorageError"></a>
     
-    
+            <div class="docstring"><p>Why a storage operation did not succeed. Carried inside a result rather than thrown, so plugin code handles failure as data.</p>
+
+<p>Attributes:
+    code: machine-readable classification callers should branch on
+    message: human-readable detail; never blank, and not intended for programmatic matching
+    path: the path the operation was attempting when it failed</p>
+</div>
+
 
                             <div id="StorageError.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">StorageError</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">code</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">message</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">path</span><span class="p">:</span> <span class="n">Any</span></span>)</span>
+        <span class="name">StorageError</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">code</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">message</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">path</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -761,7 +975,7 @@
                             </div>
                             <div id="StorageError.message" class="classattr">
                                 <div class="attr variable">
-            <span class="name">message</span><span class="annotation">: str</span>        =
+            <span class="name">message</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -794,189 +1008,230 @@
     </div>
     <a class="headerlink" href="#StorageErrorCode"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Classification of a <code><a href="#StorageError">StorageError</a></code>. The set is closed so callers can switch exhaustively; it covers path and policy rejection (<code><a href="#StorageErrorCode.INVALID_PATH">INVALID_PATH</a></code>, <code><a href="#StorageErrorCode.PERMISSION_DENIED">PERMISSION_DENIED</a></code>, <code><a href="#StorageErrorCode.LINK_ESCAPE">LINK_ESCAPE</a></code>), limits (<code><a href="#StorageErrorCode.SIZE_LIMIT_EXCEEDED">SIZE_LIMIT_EXCEEDED</a></code>, <code><a href="#StorageErrorCode.QUOTA_EXCEEDED">QUOTA_EXCEEDED</a></code>), atomicity gaps, partial completion, and plain I/O failure.</p>
 </div>
 
 
                             <div id="StorageErrorCode.INVALID_PATH" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INVALID_PATH</span><span class="annotation">: <a href="#StorageErrorCode">StorageErrorCode</a></span>        =
+            <span class="name">INVALID_PATH</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageErrorCode.INVALID_PATH">StorageErrorCode.INVALID_PATH</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageErrorCode.INVALID_PATH"></a>
     
-    
+            <div class="docstring"><p>Invalid path option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageErrorCode.PERMISSION_DENIED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PERMISSION_DENIED</span><span class="annotation">: <a href="#StorageErrorCode">StorageErrorCode</a></span>        =
+            <span class="name">PERMISSION_DENIED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageErrorCode.PERMISSION_DENIED">StorageErrorCode.PERMISSION_DENIED</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageErrorCode.PERMISSION_DENIED"></a>
     
-    
+            <div class="docstring"><p>Permission denied option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageErrorCode.NOT_FOUND" class="classattr">
                                 <div class="attr variable">
-            <span class="name">NOT_FOUND</span><span class="annotation">: <a href="#StorageErrorCode">StorageErrorCode</a></span>        =
+            <span class="name">NOT_FOUND</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageErrorCode.NOT_FOUND">StorageErrorCode.NOT_FOUND</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageErrorCode.NOT_FOUND"></a>
     
-    
+            <div class="docstring"><p>Not found option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageErrorCode.ALREADY_EXISTS" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ALREADY_EXISTS</span><span class="annotation">: <a href="#StorageErrorCode">StorageErrorCode</a></span>        =
+            <span class="name">ALREADY_EXISTS</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageErrorCode.ALREADY_EXISTS">StorageErrorCode.ALREADY_EXISTS</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageErrorCode.ALREADY_EXISTS"></a>
     
-    
+            <div class="docstring"><p>Already exists option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageErrorCode.TYPE_MISMATCH" class="classattr">
                                 <div class="attr variable">
-            <span class="name">TYPE_MISMATCH</span><span class="annotation">: <a href="#StorageErrorCode">StorageErrorCode</a></span>        =
+            <span class="name">TYPE_MISMATCH</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageErrorCode.TYPE_MISMATCH">StorageErrorCode.TYPE_MISMATCH</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageErrorCode.TYPE_MISMATCH"></a>
     
-    
+            <div class="docstring"><p>Type mismatch option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageErrorCode.SIZE_LIMIT_EXCEEDED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SIZE_LIMIT_EXCEEDED</span><span class="annotation">: <a href="#StorageErrorCode">StorageErrorCode</a></span>        =
+            <span class="name">SIZE_LIMIT_EXCEEDED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageErrorCode.SIZE_LIMIT_EXCEEDED">StorageErrorCode.SIZE_LIMIT_EXCEEDED</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageErrorCode.SIZE_LIMIT_EXCEEDED"></a>
     
-    
+            <div class="docstring"><p>Size limit exceeded option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageErrorCode.QUOTA_EXCEEDED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">QUOTA_EXCEEDED</span><span class="annotation">: <a href="#StorageErrorCode">StorageErrorCode</a></span>        =
+            <span class="name">QUOTA_EXCEEDED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageErrorCode.QUOTA_EXCEEDED">StorageErrorCode.QUOTA_EXCEEDED</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageErrorCode.QUOTA_EXCEEDED"></a>
     
-    
+            <div class="docstring"><p>Quota exceeded option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageErrorCode.LINK_ESCAPE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">LINK_ESCAPE</span><span class="annotation">: <a href="#StorageErrorCode">StorageErrorCode</a></span>        =
+            <span class="name">LINK_ESCAPE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageErrorCode.LINK_ESCAPE">StorageErrorCode.LINK_ESCAPE</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageErrorCode.LINK_ESCAPE"></a>
     
-    
+            <div class="docstring"><p>Link escape option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageErrorCode.ATOMIC_REPLACE_UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ATOMIC_REPLACE_UNAVAILABLE</span><span class="annotation">: <a href="#StorageErrorCode">StorageErrorCode</a></span>        =
+            <span class="name">ATOMIC_REPLACE_UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageErrorCode.ATOMIC_REPLACE_UNAVAILABLE">StorageErrorCode.ATOMIC_REPLACE_UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageErrorCode.ATOMIC_REPLACE_UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Atomic replace unavailable option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageErrorCode.CROSS_ROOT_ATOMIC_MOVE_UNSUPPORTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CROSS_ROOT_ATOMIC_MOVE_UNSUPPORTED</span><span class="annotation">: <a href="#StorageErrorCode">StorageErrorCode</a></span>        =
+            <span class="name">CROSS_ROOT_ATOMIC_MOVE_UNSUPPORTED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageErrorCode.CROSS_ROOT_ATOMIC_MOVE_UNSUPPORTED">StorageErrorCode.CROSS_ROOT_ATOMIC_MOVE_UNSUPPORTED</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageErrorCode.CROSS_ROOT_ATOMIC_MOVE_UNSUPPORTED"></a>
     
-    
+            <div class="docstring"><p>Cross root atomic move unsupported option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageErrorCode.PARTIAL_DELETE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PARTIAL_DELETE</span><span class="annotation">: <a href="#StorageErrorCode">StorageErrorCode</a></span>        =
+            <span class="name">PARTIAL_DELETE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageErrorCode.PARTIAL_DELETE">StorageErrorCode.PARTIAL_DELETE</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageErrorCode.PARTIAL_DELETE"></a>
     
-    
+            <div class="docstring"><p>Partial delete option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageErrorCode.CONFLICT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CONFLICT</span><span class="annotation">: <a href="#StorageErrorCode">StorageErrorCode</a></span>        =
+            <span class="name">CONFLICT</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageErrorCode.CONFLICT">StorageErrorCode.CONFLICT</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageErrorCode.CONFLICT"></a>
     
-    
+            <div class="docstring"><p>Conflict option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageErrorCode.CANCELED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CANCELED</span><span class="annotation">: <a href="#StorageErrorCode">StorageErrorCode</a></span>        =
+            <span class="name">CANCELED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageErrorCode.CANCELED">StorageErrorCode.CANCELED</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageErrorCode.CANCELED"></a>
     
-    
+            <div class="docstring"><p>Canceled option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageErrorCode.RUNTIME_UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">RUNTIME_UNAVAILABLE</span><span class="annotation">: <a href="#StorageErrorCode">StorageErrorCode</a></span>        =
+            <span class="name">RUNTIME_UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageErrorCode.RUNTIME_UNAVAILABLE">StorageErrorCode.RUNTIME_UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageErrorCode.RUNTIME_UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Runtime unavailable option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageErrorCode.IO_FAILURE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">IO_FAILURE</span><span class="annotation">: <a href="#StorageErrorCode">StorageErrorCode</a></span>        =
+            <span class="name">IO_FAILURE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageErrorCode.IO_FAILURE">StorageErrorCode.IO_FAILURE</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageErrorCode.IO_FAILURE"></a>
     
-    
+            <div class="docstring"><p>I/O failure option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="StorageErrorCode.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="StorageErrorCode.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="StorageErrorCode.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="StorageListResult">
@@ -990,12 +1245,19 @@
     </div>
     <a class="headerlink" href="#StorageListResult"></a>
     
-    
+            <div class="docstring"><p>Outcome of a directory listing.</p>
+
+<p>Attributes:
+    entries: immediate children found, defensively copied and unmodifiable; empty when the listing failed
+    error: present only when the listing failed
+    truncated: whether the requested entry ceiling was reached and further children exist; always <code>false</code> on failure</p>
+</div>
+
 
                             <div id="StorageListResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">StorageListResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">entries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>, </span><span class="param"><span class="n">error</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>, </span><span class="param"><span class="n">truncated</span><span class="p">:</span> <span class="nb">bool</span></span>)</span>
+        <span class="name">StorageListResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">entries</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">error</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">truncated</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1006,7 +1268,7 @@
                             </div>
                             <div id="StorageListResult.entries" class="classattr">
                                 <div class="attr variable">
-            <span class="name">entries</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">entries</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1018,7 +1280,7 @@
                             </div>
                             <div id="StorageListResult.error" class="classattr">
                                 <div class="attr variable">
-            <span class="name">error</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">error</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1030,7 +1292,7 @@
                             </div>
                             <div id="StorageListResult.truncated" class="classattr">
                                 <div class="attr variable">
-            <span class="name">truncated</span><span class="annotation">: bool</span>        =
+            <span class="name">truncated</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1052,12 +1314,18 @@
     </div>
     <a class="headerlink" href="#StorageMutationResult"></a>
     
-    
+            <div class="docstring"><p>Outcome of a copy, move, or delete.</p>
+
+<p>Attributes:
+    changed: whether the filesystem was modified; an unchanged result always carries an error
+    error: present on failure, and additionally on a changed result only for <code><a href="#StorageErrorCode.PARTIAL_DELETE">StorageErrorCode.PARTIAL_DELETE</a></code>, where some but not all of a recursive delete succeeded</p>
+</div>
+
 
                             <div id="StorageMutationResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">StorageMutationResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">changed</span><span class="p">:</span> <span class="nb">bool</span>, </span><span class="param"><span class="n">error</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">StorageMutationResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">changed</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">error</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1068,7 +1336,7 @@
                             </div>
                             <div id="StorageMutationResult.changed" class="classattr">
                                 <div class="attr variable">
-            <span class="name">changed</span><span class="annotation">: bool</span>        =
+            <span class="name">changed</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1080,7 +1348,7 @@
                             </div>
                             <div id="StorageMutationResult.error" class="classattr">
                                 <div class="attr variable">
-            <span class="name">error</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">error</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1102,12 +1370,20 @@
     </div>
     <a class="headerlink" href="#StoragePath"></a>
     
-    
+            <div class="docstring"><p>A location inside one of the plugin's granted storage roots.</p>
+
+<p>The relative path is validated at construction to be portable and already normalized: it must not be blank, absolute, home-relative, contain a backslash, look like a URI or drive specifier, contain empty, <code>.</code> or <code>..</code> segments, or contain control characters. Escaping the root is therefore impossible by construction rather than by a later check.</p>
+
+<p>Attributes:
+    root: sandbox root the path is resolved against
+    relative_path: forward-slash separated path below that root</p>
+</div>
+
 
                             <div id="StoragePath.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">StoragePath</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">root</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">relative_path</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">StoragePath</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">root</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">relative_path</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1130,7 +1406,7 @@
                             </div>
                             <div id="StoragePath.relative_path" class="classattr">
                                 <div class="attr variable">
-            <span class="name">relative_path</span><span class="annotation">: str</span>        =
+            <span class="name">relative_path</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1152,12 +1428,21 @@
     </div>
     <a class="headerlink" href="#StorageReadResult"></a>
     
-    
+            <div class="docstring"><p>Outcome of a read, carrying exactly one of a value or an error.</p>
+
+<p>When the value is a <code>byte[]</code> it is cloned on construction and again on every <code><a href="#StorageReadResult.value">value()</a></code> call, so the result never shares a mutable buffer with the runtime or with other callers.</p>
+
+<p>Attributes:
+    value: the content read; empty exactly when an error is present
+    error: present exactly when no value was read
+    truncated: whether the byte ceiling cut the read short; always <code>false</code> on failure</p>
+</div>
+
 
                             <div id="StorageReadResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">StorageReadResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>, </span><span class="param"><span class="n">error</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>, </span><span class="param"><span class="n">truncated</span><span class="p">:</span> <span class="nb">bool</span></span>)</span>
+        <span class="name">StorageReadResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">error</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">truncated</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1168,7 +1453,7 @@
                             </div>
                             <div id="StorageReadResult.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1180,7 +1465,7 @@
                             </div>
                             <div id="StorageReadResult.error" class="classattr">
                                 <div class="attr variable">
-            <span class="name">error</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">error</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1192,7 +1477,7 @@
                             </div>
                             <div id="StorageReadResult.truncated" class="classattr">
                                 <div class="attr variable">
-            <span class="name">truncated</span><span class="annotation">: bool</span>        =
+            <span class="name">truncated</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1213,45 +1498,62 @@
     </div>
     <a class="headerlink" href="#StorageRoot"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>The three directories a plugin may write to: <code><a href="#StorageRoot.DATA">DATA</a></code> for user-meaningful content, <code><a href="#StorageRoot.STATE">STATE</a></code> for runtime-managed bookkeeping, and <code><a href="#StorageRoot.CACHE">CACHE</a></code> for content that may be discarded.</p>
 </div>
 
 
                             <div id="StorageRoot.DATA" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DATA</span><span class="annotation">: <a href="#StorageRoot">StorageRoot</a></span>        =
+            <span class="name">DATA</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageRoot.DATA">StorageRoot.DATA</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageRoot.DATA"></a>
     
-    
+            <div class="docstring"><p>Data option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageRoot.STATE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">STATE</span><span class="annotation">: <a href="#StorageRoot">StorageRoot</a></span>        =
+            <span class="name">STATE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageRoot.STATE">StorageRoot.STATE</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageRoot.STATE"></a>
     
-    
+            <div class="docstring"><p>State option.</p>
+</div>
+
 
                             </div>
                             <div id="StorageRoot.CACHE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CACHE</span><span class="annotation">: <a href="#StorageRoot">StorageRoot</a></span>        =
+            <span class="name">CACHE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#StorageRoot.CACHE">StorageRoot.CACHE</a></span>
 
         
     </div>
     <a class="headerlink" href="#StorageRoot.CACHE"></a>
     
-    
+            <div class="docstring"><p>Cache option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="StorageRoot.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="StorageRoot.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="StorageRoot.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="StorageWriteResult">
@@ -1265,12 +1567,18 @@
     </div>
     <a class="headerlink" href="#StorageWriteResult"></a>
     
-    
+            <div class="docstring"><p>Outcome of an atomic write.</p>
+
+<p>Attributes:
+    written: whether the file now holds the new content; exactly one of this flag and the error is set
+    error: present exactly when nothing was written</p>
+</div>
+
 
                             <div id="StorageWriteResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">StorageWriteResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">written</span><span class="p">:</span> <span class="nb">bool</span>, </span><span class="param"><span class="n">error</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">StorageWriteResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">written</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">error</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1281,7 +1589,7 @@
                             </div>
                             <div id="StorageWriteResult.written" class="classattr">
                                 <div class="attr variable">
-            <span class="name">written</span><span class="annotation">: bool</span>        =
+            <span class="name">written</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1293,7 +1601,7 @@
                             </div>
                             <div id="StorageWriteResult.error" class="classattr">
                                 <div class="attr variable">
-            <span class="name">error</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">error</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         

@@ -61,21 +61,6 @@
 
                         </li>
                         <li>
-                                <a class="class" href="#CubismClipMaskService.Unavailable">CubismClipMaskService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#CubismClipMaskService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#CubismClipMaskService.Unavailable.collect_clip_mask_records">collect_clip_mask_records</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#CubismClipMaskService.Unavailable.is_available">is_available</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#CubismClipMaskService.collect_clip_mask_records">collect_clip_mask_records</a>
                         </li>
                         <li>
@@ -83,6 +68,21 @@
                         </li>
                         <li>
                                 <a class="function" href="#CubismClipMaskService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#CubismClipMaskService.Unavailable">CubismClipMaskService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#CubismClipMaskService.Unavailable.collect_clip_mask_records">collect_clip_mask_records</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#CubismClipMaskService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#CubismClipMaskService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -117,7 +117,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -131,7 +131,7 @@
                     <h1 class="modulename">
 <a href="./../../../turboism.html">turboism</a><wbr>.<a href="./../../cubism.html">cubism</a><wbr>.<a href="./../service.html">service</a><wbr>.clipmask    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Service contract for querying and managing Cubism clipping masks.</p>
 </div>
 
                 
@@ -148,7 +148,9 @@
     </div>
     <a class="headerlink" href="#CubismClipMaskService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Read-only clip-mask inspection service for SDK-only plugins.</p>
+
+<p>Implementations adapt verified <code>CubismReadCapabilityService</code> clip-mask and mesh snapshots into stable <code><a href="#CubismClipMaskService.ClipMaskRecord">ClipMaskRecord</a></code> values. Plugins must not depend on Cubism internal ArtMesh classes or reflection to inspect clip-mask relationships.</p>
 </div>
 
 
@@ -156,26 +158,36 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">collect_clip_mask_records</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">collect_clip_mask_records</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#CubismClipMaskService.collect_clip_mask_records"></a>
     
-    
+            <div class="docstring"><p>Returns a snapshot of the current model's ArtMesh clip-mask data.</p>
+
+<p>Returns:
+    immutable snapshot records deduplicated by <code>guid</code> (first occurrence wins); empty when no active model or no clip-mask data is available</p>
+</div>
+
 
                             </div>
                             <div id="CubismClipMaskService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#CubismClipMaskService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#CubismClipMaskService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="CubismClipMaskService.unavailable" class="classattr">
@@ -189,7 +201,12 @@
     </div>
     <a class="headerlink" href="#CubismClipMaskService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#CubismClipMaskService.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -214,12 +231,21 @@
     </div>
     <a class="headerlink" href="#CubismClipMaskService.ClipMaskRecord"></a>
     
-    
+            <div class="docstring"><p>Read-only ArtMesh clip-mask snapshot exposed to plugins.</p>
+
+<p>Attributes:
+    guid: stable ArtMesh GUID (the clip-mask target mesh id)
+    id: user-visible ArtMesh ID string, or an empty string
+    display_name: short display name: the mesh name when known, otherwise the first 8 characters of the GUID
+    inverted: whether this ArtMesh uses inverted clipping masks
+    ordered_mask_guids: ordered GUID list of ArtMeshes used as this ArtMesh's clip masks; immutable, elements non-blank</p>
+</div>
+
 
                             <div id="CubismClipMaskService.ClipMaskRecord.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">CubismClipMaskService.ClipMaskRecord</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">guid</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">display_name</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">inverted</span><span class="p">:</span> <span class="nb">bool</span>,</span><span class="param">	<span class="n">ordered_mask_guids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span>)</span>
+        <span class="name">CubismClipMaskService.ClipMaskRecord</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">guid</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">display_name</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">inverted</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">ordered_mask_guids</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -230,7 +256,7 @@
                             </div>
                             <div id="CubismClipMaskService.ClipMaskRecord.guid" class="classattr">
                                 <div class="attr variable">
-            <span class="name">guid</span><span class="annotation">: str</span>        =
+            <span class="name">guid</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -242,7 +268,7 @@
                             </div>
                             <div id="CubismClipMaskService.ClipMaskRecord.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: str</span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -254,7 +280,7 @@
                             </div>
                             <div id="CubismClipMaskService.ClipMaskRecord.display_name" class="classattr">
                                 <div class="attr variable">
-            <span class="name">display_name</span><span class="annotation">: str</span>        =
+            <span class="name">display_name</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -266,7 +292,7 @@
                             </div>
                             <div id="CubismClipMaskService.ClipMaskRecord.inverted" class="classattr">
                                 <div class="attr variable">
-            <span class="name">inverted</span><span class="annotation">: bool</span>        =
+            <span class="name">inverted</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -278,7 +304,7 @@
                             </div>
                             <div id="CubismClipMaskService.ClipMaskRecord.ordered_mask_guids" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ordered_mask_guids</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">ordered_mask_guids</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -292,13 +318,18 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">has_masks</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">has_masks</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#CubismClipMaskService.ClipMaskRecord.has_masks"></a>
     
-    
+            <div class="docstring"><p>Returns whether this ArtMesh has any clip-mask references.</p>
+
+<p>Returns:
+    <code>true</code> if has masks, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                 </section>
@@ -306,19 +337,55 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">CubismClipMaskService.Unavailable</span><wbr>(<span class="base"><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">CubismClipMaskService.Unavailable</span><wbr>(<span class="base"><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#CubismClipMaskService">CubismClipMaskService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#CubismClipMaskService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#CubismClipMaskService.Unavailable.unavailable">unavailable()</a></code>: unsupported calls throw a stable <code>UnsupportedOperationException</code>.</p>
 </div>
 
 
+                            <div id="CubismClipMaskService.Unavailable.collect_clip_mask_records" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">collect_clip_mask_records</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#CubismClipMaskService.Unavailable.collect_clip_mask_records"></a>
+    
+            <div class="docstring"><p>Returns a snapshot of the current model's ArtMesh clip-mask data.</p>
+
+<p>Returns:
+    immutable snapshot records deduplicated by <code>guid</code> (first occurrence wins); empty when no active model or no clip-mask data is available</p>
+</div>
+
+
+                            </div>
+                            <div id="CubismClipMaskService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#CubismClipMaskService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#CubismClipMaskService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
                             <div id="CubismClipMaskService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">CubismClipMaskService$Unavailable.INSTANCE</span>
 
         
@@ -328,31 +395,26 @@
     
 
                             </div>
-                            <div id="CubismClipMaskService.Unavailable.collect_clip_mask_records" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">collect_clip_mask_records</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="CubismClipMaskService.Unavailable.__init__" class="function"><a href="../../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="CubismClipMaskService.Unavailable.enum_type" class="variable"><a href="../../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="CubismClipMaskService.Unavailable.name" class="variable"><a href="../../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#CubismClipMaskService.Unavailable.collect_clip_mask_records"></a>
-    
-    
+            </div>
+            <div><dt><a href="#CubismClipMaskService">CubismClipMaskService</a></dt>
+                                <dd id="CubismClipMaskService.Unavailable.ClipMaskRecord" class="class"><a href="#CubismClipMaskService.ClipMaskRecord">ClipMaskRecord</a></dd>
+                <dd id="CubismClipMaskService.Unavailable.unavailable" class="function"><a href="#CubismClipMaskService.unavailable">unavailable</a></dd>
+                <dd id="CubismClipMaskService.Unavailable.Unavailable" class="class"><a href="#CubismClipMaskService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="CubismClipMaskService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="../../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="CubismClipMaskService.Unavailable.close" class="function"><a href="../../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#CubismClipMaskService.Unavailable.is_available"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ClipMaskRecord">
@@ -366,12 +428,21 @@
     </div>
     <a class="headerlink" href="#ClipMaskRecord"></a>
     
-    
+            <div class="docstring"><p>Read-only ArtMesh clip-mask snapshot exposed to plugins.</p>
+
+<p>Attributes:
+    guid: stable ArtMesh GUID (the clip-mask target mesh id)
+    id: user-visible ArtMesh ID string, or an empty string
+    display_name: short display name: the mesh name when known, otherwise the first 8 characters of the GUID
+    inverted: whether this ArtMesh uses inverted clipping masks
+    ordered_mask_guids: ordered GUID list of ArtMeshes used as this ArtMesh's clip masks; immutable, elements non-blank</p>
+</div>
+
 
                             <div id="ClipMaskRecord.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ClipMaskRecord</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">guid</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">display_name</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">inverted</span><span class="p">:</span> <span class="nb">bool</span>,</span><span class="param">	<span class="n">ordered_mask_guids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span>)</span>
+        <span class="name">ClipMaskRecord</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">guid</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">display_name</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">inverted</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">ordered_mask_guids</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -382,7 +453,7 @@
                             </div>
                             <div id="ClipMaskRecord.guid" class="classattr">
                                 <div class="attr variable">
-            <span class="name">guid</span><span class="annotation">: str</span>        =
+            <span class="name">guid</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -394,7 +465,7 @@
                             </div>
                             <div id="ClipMaskRecord.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: str</span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -406,7 +477,7 @@
                             </div>
                             <div id="ClipMaskRecord.display_name" class="classattr">
                                 <div class="attr variable">
-            <span class="name">display_name</span><span class="annotation">: str</span>        =
+            <span class="name">display_name</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -418,7 +489,7 @@
                             </div>
                             <div id="ClipMaskRecord.inverted" class="classattr">
                                 <div class="attr variable">
-            <span class="name">inverted</span><span class="annotation">: bool</span>        =
+            <span class="name">inverted</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -430,7 +501,7 @@
                             </div>
                             <div id="ClipMaskRecord.ordered_mask_guids" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ordered_mask_guids</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">ordered_mask_guids</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -444,13 +515,18 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">has_masks</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">has_masks</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ClipMaskRecord.has_masks"></a>
     
-    
+            <div class="docstring"><p>Returns whether this ArtMesh has any clip-mask references.</p>
+
+<p>Returns:
+    <code>true</code> if has masks, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                 </section>

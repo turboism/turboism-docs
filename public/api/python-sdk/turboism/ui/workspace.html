@@ -104,30 +104,6 @@
                     <a class="class" href="#WorkspaceService">WorkspaceService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#WorkspaceService.Unavailable">WorkspaceService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#WorkspaceService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#WorkspaceService.Unavailable.current">current</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#WorkspaceService.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#WorkspaceService.Unavailable.reset_to_default">reset_to_default</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#WorkspaceService.Unavailable.switch_to">switch_to</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#WorkspaceService.Unavailable.update_default">update_default</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#WorkspaceService.current">current</a>
                         </li>
                         <li>
@@ -144,6 +120,30 @@
                         </li>
                         <li>
                                 <a class="function" href="#WorkspaceService.update_default">update_default</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#WorkspaceService.Unavailable">WorkspaceService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#WorkspaceService.Unavailable.current">current</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#WorkspaceService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#WorkspaceService.Unavailable.reset_to_default">reset_to_default</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#WorkspaceService.Unavailable.switch_to">switch_to</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#WorkspaceService.Unavailable.update_default">update_default</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#WorkspaceService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -217,7 +217,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -231,7 +231,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../ui.html">ui</a><wbr>.workspace    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Workspace identity, status, and workspace management service contracts.</p>
 </div>
 
                 
@@ -249,12 +249,19 @@
     </div>
     <a class="headerlink" href="#WorkspaceId"></a>
     
-    
+            <div class="docstring"><p>Identifies one Editor workspace layout by its host-side key.</p>
+
+<p>The value is validated at construction: it is never <code>null</code> and never blank, so any <code><a href="#WorkspaceId">WorkspaceId</a></code> instance that exists is usable as a lookup key.</p>
+
+<p>Attributes:
+    value: the host's workspace key, non-null and non-blank</p>
+</div>
+
 
                             <div id="WorkspaceId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">WorkspaceId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">WorkspaceId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -265,7 +272,7 @@
                             </div>
                             <div id="WorkspaceId.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: str</span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -287,12 +294,20 @@
     </div>
     <a class="headerlink" href="#WorkspaceInfo"></a>
     
-    
+            <div class="docstring"><p>A workspace layout as it should be presented to the user: its key plus the label to show.</p>
+
+<p>Both components are validated at construction; the display name is never blank, so callers rendering a workspace picker never have to substitute a placeholder.</p>
+
+<p>Attributes:
+    id: the host key of the workspace, non-null
+    display_name: the label shown to the user, non-null and non-blank</p>
+</div>
+
 
                             <div id="WorkspaceInfo.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">WorkspaceInfo</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">display_name</span><span class="p">:</span> <span class="nb">str</span></span>)</span>
+        <span class="name">WorkspaceInfo</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">display_name</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -315,7 +330,7 @@
                             </div>
                             <div id="WorkspaceInfo.display_name" class="classattr">
                                 <div class="attr variable">
-            <span class="name">display_name</span><span class="annotation">: str</span>        =
+            <span class="name">display_name</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -337,12 +352,21 @@
     </div>
     <a class="headerlink" href="#WorkspaceOperationResult"></a>
     
-    
+            <div class="docstring"><p>Outcome of a workspace mutation, together with the workspace state observed afterwards.</p>
+
+<p>Workspace operations do not throw to report host refusal: an unavailable host or an unknown workspace is reported as an <code><a href="#WorkspaceOperationResult.Outcome">Outcome</a></code> value with an optional machine-readable diagnostic code. A present <code>diagnosticCode</code> is never blank.</p>
+
+<p>Attributes:
+    outcome: what the operation did, or why it did nothing
+    status: the workspace status observed after the operation
+    diagnostic_code: stable machine-readable reason code, empty when there is nothing to report</p>
+</div>
+
 
                             <div id="WorkspaceOperationResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">WorkspaceOperationResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">outcome</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">status</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">diagnostic_code</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">WorkspaceOperationResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">outcome</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">status</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">diagnostic_code</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -377,7 +401,7 @@
                             </div>
                             <div id="WorkspaceOperationResult.diagnostic_code" class="classattr">
                                 <div class="attr variable">
-            <span class="name">diagnostic_code</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">diagnostic_code</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -398,69 +422,90 @@
     </div>
     <a class="headerlink" href="#WorkspaceOperationResult.Outcome"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>What a workspace operation actually achieved.</p>
 </div>
 
 
                             <div id="WorkspaceOperationResult.Outcome.CHANGED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CHANGED</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">CHANGED</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceOperationResult$<a href="#Outcome.CHANGED">Outcome.CHANGED</a></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceOperationResult.Outcome.CHANGED"></a>
     
-    
+            <div class="docstring"><p>Changed option.</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceOperationResult.Outcome.NO_CHANGE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">NO_CHANGE</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">NO_CHANGE</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceOperationResult$<a href="#Outcome.NO_CHANGE">Outcome.NO_CHANGE</a></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceOperationResult.Outcome.NO_CHANGE"></a>
     
-    
+            <div class="docstring"><p>No change option.</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceOperationResult.Outcome.UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNAVAILABLE</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceOperationResult$<a href="#Outcome.UNAVAILABLE">Outcome.UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceOperationResult.Outcome.UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Unavailable option.</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceOperationResult.Outcome.NOT_FOUND" class="classattr">
                                 <div class="attr variable">
-            <span class="name">NOT_FOUND</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">NOT_FOUND</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceOperationResult$<a href="#Outcome.NOT_FOUND">Outcome.NOT_FOUND</a></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceOperationResult.Outcome.NOT_FOUND"></a>
     
-    
+            <div class="docstring"><p>Not found option.</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceOperationResult.Outcome.FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FAILED</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">FAILED</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceOperationResult$<a href="#Outcome.FAILED">Outcome.FAILED</a></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceOperationResult.Outcome.FAILED"></a>
     
-    
+            <div class="docstring"><p>Failed option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="WorkspaceOperationResult.Outcome.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="WorkspaceOperationResult.Outcome.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="WorkspaceOperationResult.Outcome.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="WorkspaceService">
@@ -473,7 +518,9 @@
     </div>
     <a class="headerlink" href="#WorkspaceService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Reads and switches the Editor's workspace layout.</p>
+
+<p>Every operation is asynchronous because the underlying host calls must run on the Cubism host thread; the returned stages complete on whatever thread the implementation uses, so callers that touch UI afterwards must hop back themselves. Implementations report host refusal through <code><a href="#WorkspaceOperationResult">WorkspaceOperationResult</a></code> rather than by failing the stage.</p>
 </div>
 
 
@@ -487,20 +534,30 @@
     </div>
     <a class="headerlink" href="#WorkspaceService.current"></a>
     
-    
+            <div class="docstring"><p>Reads the current workspace and the set of workspaces the host offers.</p>
+
+<p>Returns:
+    a stage completing with a snapshot; the snapshot reports <code><a href="#WorkspaceStatus.Availability.UNAVAILABLE">WorkspaceStatus.Availability.UNAVAILABLE</a></code> rather than failing when the host cannot be queried</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#WorkspaceService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceService.reset_to_default" class="classattr">
@@ -513,20 +570,33 @@
     </div>
     <a class="headerlink" href="#WorkspaceService.reset_to_default"></a>
     
-    
+            <div class="docstring"><p>Discards user changes and restores the active workspace to its stored default layout.</p>
+
+<p>Returns:
+    a stage completing with the outcome of the reset</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceService.switch_to" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">switch_to</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">switch_to</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">workspace_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceService.switch_to"></a>
     
-    
+            <div class="docstring"><p>Applies the named workspace layout.</p>
+
+<p>Args:
+    workspace_id: the workspace to apply, non-null</p>
+
+<p>Returns:
+    a stage completing with the outcome; an unknown id yields <code><a href="#WorkspaceOperationResult.Outcome.NOT_FOUND">WorkspaceOperationResult.Outcome.NOT_FOUND</a></code> rather than a failed stage</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceService.unavailable" class="classattr">
@@ -540,7 +610,14 @@
     </div>
     <a class="headerlink" href="#WorkspaceService.unavailable"></a>
     
-    
+            <div class="docstring"><p>A service for hosts that expose no workspace control.</p>
+
+<p>Every operation completes immediately with <code><a href="#WorkspaceOperationResult.Outcome.UNAVAILABLE">WorkspaceOperationResult.Outcome.UNAVAILABLE</a></code> and the diagnostic code <code>workspace.unavailable</code>; nothing is ever sent to the host. Argument validation still applies, so <code>switchTo(null)</code> still throws.</p>
+
+<p>Returns:
+    a stateless no-op service that never touches the host</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceService.update_default" class="classattr">
@@ -553,7 +630,12 @@
     </div>
     <a class="headerlink" href="#WorkspaceService.update_default"></a>
     
-    
+            <div class="docstring"><p>Stores the current layout as the default for the active workspace. Preset workspaces are refused with <code>FAILED</code>. Custom workspaces use the native confirmation dialog; cancelling or saving unchanged bytes returns <code>NO_CHANGE</code>.</p>
+
+<p>Returns:
+    a stage completing with the outcome of the save</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -571,28 +653,16 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">WorkspaceService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">WorkspaceService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#WorkspaceService">WorkspaceService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#WorkspaceService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#WorkspaceService.Unavailable.unavailable">unavailable()</a></code>: calls that report outcomes complete with the structured unavailability result; and queries report empty results.</p>
 </div>
 
 
-                            <div id="WorkspaceService.Unavailable.INSTANCE" class="classattr">
-                                <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
-<span class="default_value">WorkspaceService$Unavailable.INSTANCE</span>
-
-        
-    </div>
-    <a class="headerlink" href="#WorkspaceService.Unavailable.INSTANCE"></a>
-    
-    
-
-                            </div>
                             <div id="WorkspaceService.Unavailable.current" class="classattr">
                                 <div class="attr function">
             
@@ -603,20 +673,30 @@
     </div>
     <a class="headerlink" href="#WorkspaceService.Unavailable.current"></a>
     
-    
+            <div class="docstring"><p>Reads the current workspace and the set of workspaces the host offers.</p>
+
+<p>Returns:
+    a stage completing with a snapshot; the snapshot reports <code><a href="#WorkspaceStatus.Availability.UNAVAILABLE">WorkspaceStatus.Availability.UNAVAILABLE</a></code> rather than failing when the host cannot be queried</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceService.Unavailable.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceService.Unavailable.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#WorkspaceService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceService.Unavailable.reset_to_default" class="classattr">
@@ -629,20 +709,33 @@
     </div>
     <a class="headerlink" href="#WorkspaceService.Unavailable.reset_to_default"></a>
     
-    
+            <div class="docstring"><p>Discards user changes and restores the active workspace to its stored default layout.</p>
+
+<p>Returns:
+    a stage completing with the outcome of the reset</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceService.Unavailable.switch_to" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">switch_to</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">switch_to</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">workspace_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceService.Unavailable.switch_to"></a>
     
-    
+            <div class="docstring"><p>Applies the named workspace layout.</p>
+
+<p>Args:
+    workspace_id: the workspace to apply, non-null</p>
+
+<p>Returns:
+    a stage completing with the outcome; an unknown id yields <code><a href="#WorkspaceOperationResult.Outcome.NOT_FOUND">WorkspaceOperationResult.Outcome.NOT_FOUND</a></code> rather than a failed stage</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceService.Unavailable.update_default" class="classattr">
@@ -655,8 +748,45 @@
     </div>
     <a class="headerlink" href="#WorkspaceService.Unavailable.update_default"></a>
     
+            <div class="docstring"><p>Stores the current layout as the default for the active workspace. Preset workspaces are refused with <code>FAILED</code>. Custom workspaces use the native confirmation dialog; cancelling or saving unchanged bytes returns <code>NO_CHANGE</code>.</p>
+
+<p>Returns:
+    a stage completing with the outcome of the save</p>
+</div>
+
+
+                            </div>
+                            <div id="WorkspaceService.Unavailable.INSTANCE" class="classattr">
+                                <div class="attr variable">
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
+<span class="default_value">WorkspaceService$Unavailable.INSTANCE</span>
+
+        
+    </div>
+    <a class="headerlink" href="#WorkspaceService.Unavailable.INSTANCE"></a>
+    
     
 
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="WorkspaceService.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="WorkspaceService.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="WorkspaceService.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+            <div><dt><a href="#WorkspaceService">WorkspaceService</a></dt>
+                                <dd id="WorkspaceService.Unavailable.unavailable" class="function"><a href="#WorkspaceService.unavailable">unavailable</a></dd>
+                <dd id="WorkspaceService.Unavailable.Unavailable" class="class"><a href="#WorkspaceService.Unavailable">Unavailable</a></dd>
+
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="WorkspaceService.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="WorkspaceStatus">
@@ -670,12 +800,22 @@
     </div>
     <a class="headerlink" href="#WorkspaceStatus"></a>
     
-    
+            <div class="docstring"><p>A snapshot of the host's workspace state at the moment it was read.</p>
+
+<p>The <code><a href="#WorkspaceStatus.available">available</a></code> list is defensively copied into an immutable list at construction, so the snapshot cannot change under a caller that holds it. When <code><a href="#WorkspaceStatus.availability">availability</a></code> is <code><a href="#WorkspaceStatus.Availability.UNAVAILABLE">Availability.UNAVAILABLE</a></code> the host could not be queried and <code><a href="#WorkspaceStatus.current">current</a></code> and <code><a href="#WorkspaceStatus.available">available</a></code> carry no information. A present <code>diagnosticCode</code> is never blank.</p>
+
+<p>Attributes:
+    availability: whether the host answered the workspace query at all
+    current: the workspace currently applied, empty when unknown or unavailable
+    available: every workspace the host offers, immutable and possibly empty
+    diagnostic_code: stable machine-readable reason code, empty when there is nothing to report</p>
+</div>
+
 
                             <div id="WorkspaceStatus.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">WorkspaceStatus</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">availability</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">current</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">available</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>,</span><span class="param">	<span class="n">diagnostic_code</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">WorkspaceStatus</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">availability</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">current</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">available</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">diagnostic_code</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -698,7 +838,7 @@
                             </div>
                             <div id="WorkspaceStatus.current" class="classattr">
                                 <div class="attr variable">
-            <span class="name">current</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">current</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -710,7 +850,7 @@
                             </div>
                             <div id="WorkspaceStatus.available" class="classattr">
                                 <div class="attr variable">
-            <span class="name">available</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">available</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -722,7 +862,7 @@
                             </div>
                             <div id="WorkspaceStatus.diagnostic_code" class="classattr">
                                 <div class="attr variable">
-            <span class="name">diagnostic_code</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">diagnostic_code</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -743,33 +883,48 @@
     </div>
     <a class="headerlink" href="#WorkspaceStatus.Availability"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Whether the host answered the workspace query.</p>
 </div>
 
 
                             <div id="WorkspaceStatus.Availability.AVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">AVAILABLE</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">AVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceStatus$<a href="#Availability.AVAILABLE">Availability.AVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceStatus.Availability.AVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Available option.</p>
+</div>
+
 
                             </div>
                             <div id="WorkspaceStatus.Availability.UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNAVAILABLE</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
+            <span class="name">UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceStatus$<a href="#Availability.UNAVAILABLE">Availability.UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#WorkspaceStatus.Availability.UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Unavailable option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="WorkspaceStatus.Availability.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="WorkspaceStatus.Availability.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="WorkspaceStatus.Availability.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Availability">
@@ -782,33 +937,48 @@
     </div>
     <a class="headerlink" href="#Availability"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Whether the snapshot carries a resolved layout tree or a typed failure.</p>
 </div>
 
 
                             <div id="Availability.AVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">AVAILABLE</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
-<span class="default_value">WorkspaceStatus$<a href="#Availability.AVAILABLE">Availability.AVAILABLE</a></span>
+            <span class="name">AVAILABLE</span><span class="annotation">: Any</span>        =
+<span class="default_value">WorkspaceLayoutSnapshot$<a href="#Availability.AVAILABLE">Availability.AVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#Availability.AVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Available option.</p>
+</div>
+
 
                             </div>
                             <div id="Availability.UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNAVAILABLE</span><span class="annotation">: <a href="#Availability">Availability</a></span>        =
-<span class="default_value">WorkspaceStatus$<a href="#Availability.UNAVAILABLE">Availability.UNAVAILABLE</a></span>
+            <span class="name">UNAVAILABLE</span><span class="annotation">: Any</span>        =
+<span class="default_value">WorkspaceLayoutSnapshot$<a href="#Availability.UNAVAILABLE">Availability.UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#Availability.UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Unavailable option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="Availability.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="Availability.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="Availability.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Outcome">
@@ -821,69 +991,90 @@
     </div>
     <a class="headerlink" href="#Outcome"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>What a workspace operation actually achieved.</p>
 </div>
 
 
                             <div id="Outcome.CHANGED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CHANGED</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">CHANGED</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceOperationResult$<a href="#Outcome.CHANGED">Outcome.CHANGED</a></span>
 
         
     </div>
     <a class="headerlink" href="#Outcome.CHANGED"></a>
     
-    
+            <div class="docstring"><p>Changed option.</p>
+</div>
+
 
                             </div>
                             <div id="Outcome.NO_CHANGE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">NO_CHANGE</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">NO_CHANGE</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceOperationResult$<a href="#Outcome.NO_CHANGE">Outcome.NO_CHANGE</a></span>
 
         
     </div>
     <a class="headerlink" href="#Outcome.NO_CHANGE"></a>
     
-    
+            <div class="docstring"><p>No change option.</p>
+</div>
+
 
                             </div>
                             <div id="Outcome.UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNAVAILABLE</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceOperationResult$<a href="#Outcome.UNAVAILABLE">Outcome.UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#Outcome.UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Unavailable option.</p>
+</div>
+
 
                             </div>
                             <div id="Outcome.NOT_FOUND" class="classattr">
                                 <div class="attr variable">
-            <span class="name">NOT_FOUND</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">NOT_FOUND</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceOperationResult$<a href="#Outcome.NOT_FOUND">Outcome.NOT_FOUND</a></span>
 
         
     </div>
     <a class="headerlink" href="#Outcome.NOT_FOUND"></a>
     
-    
+            <div class="docstring"><p>Not found option.</p>
+</div>
+
 
                             </div>
                             <div id="Outcome.FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FAILED</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">FAILED</span><span class="annotation">: Any</span>        =
 <span class="default_value">WorkspaceOperationResult$<a href="#Outcome.FAILED">Outcome.FAILED</a></span>
 
         
     </div>
     <a class="headerlink" href="#Outcome.FAILED"></a>
     
-    
+            <div class="docstring"><p>Failed option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="Outcome.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="Outcome.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="Outcome.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
     </main>

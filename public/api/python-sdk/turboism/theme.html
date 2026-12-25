@@ -51,7 +51,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -65,7 +65,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.theme    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Theme status snapshot contracts for inspecting active UI theme state.</p>
 </div>
 
                 
@@ -83,12 +83,21 @@
     </div>
     <a class="headerlink" href="#ThemeStatusSnapshot"></a>
     
-    
+            <div class="docstring"><p>An immutable description of the theme in effect at a moment in time.</p>
+
+<p>Construction rejects a <code>null</code> or blank <code>themeId</code> or <code>displayName</code> with <code>IllegalArgumentException</code>, so a snapshot always names a theme.</p>
+
+<p>Attributes:
+    theme_id: stable identifier of the active theme, never blank
+    display_name: the theme's human-readable name as shown to the user, never blank
+    dark: <code>true</code> when the theme is a dark variant, which UI code uses to choose contrasting assets such as icon tints</p>
+</div>
+
 
                             <div id="ThemeStatusSnapshot.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ThemeStatusSnapshot</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">theme_id</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">display_name</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">dark</span><span class="p">:</span> <span class="nb">bool</span></span>)</span>
+        <span class="name">ThemeStatusSnapshot</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">theme_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">display_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">dark</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>

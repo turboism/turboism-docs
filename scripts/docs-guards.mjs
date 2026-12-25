@@ -64,6 +64,72 @@ const FENCE_LINES_ATTR = /^(`{3,}).*\blines="(\d+)"/;
 const PUBLIC_SDK_DIR = join("public", "api", "sdk");
 const PUBLIC_BETA_SDK_DIR = join("public", "api", "sdk-beta");
 const PUBLIC_PYTHON_SDK_DIR = join("public", "api", "python-sdk");
+const JSX_HREF_LINK = /<(?:a|Link)\b[^>]*\bhref\s*=\s*(["'])([^"']+)\1/g;
+const JSX_SOURCE_EXTENSIONS = new Set([".tsx", ".jsx"]);
+const DEFAULT_JSX_LINK_DIRS = ["components", "app"];
+const BETA_GENERATED_API_DIR = join("content", "docs", "beta", "reference");
+const PYTHON_SDK_SECTION_PATTERN =
+  /^##\s+[^\n]*Python\s+SDK[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/im;
+
+function getSdkRoots(repoRoot) {
+  return {
+    sdkRoot: join(repoRoot, PUBLIC_SDK_DIR),
+    betaSdkRoot: join(repoRoot, PUBLIC_BETA_SDK_DIR),
+    pythonSdkRoot: join(repoRoot, PUBLIC_PYTHON_SDK_DIR),
+  };
+}
+
+function validateSdkHref(clean, href, rel, { sdkRoot, betaSdkRoot, pythonSdkRoot }) {
+  if (
+    clean === "/docs/sdk-beta" ||
+    clean.startsWith("/docs/sdk-beta/") ||
+    clean === "/sdk-beta" ||
+    clean.startsWith("/sdk-beta/")
+  ) {
+    const sub = clean.replace(/^\/(?:docs\/)?sdk-beta\/?/, "") || "index.html";
+    if (!existsSync(betaSdkRoot)) {
+      return `Missing Beta SDK directory (${PUBLIC_BETA_SDK_DIR}) for link in ${rel}: ${href}`;
+    }
+    if (!existsSync(join(betaSdkRoot, sub))) {
+      return `Broken Beta SDK link in ${rel}: ${href}`;
+    }
+    return null;
+  }
+
+  if (
+    clean === "/docs/sdk" ||
+    clean.startsWith("/docs/sdk/") ||
+    clean === "/sdk" ||
+    clean.startsWith("/sdk/")
+  ) {
+    const sub = clean.replace(/^\/(?:docs\/)?sdk\/?/, "") || "index.html";
+    if (!existsSync(sdkRoot)) {
+      return `Missing SDK directory (${PUBLIC_SDK_DIR}) for link in ${rel}: ${href}`;
+    }
+    if (!existsSync(join(sdkRoot, sub))) {
+      return `Broken SDK link in ${rel}: ${href}`;
+    }
+    return null;
+  }
+
+  if (
+    clean === "/docs/python-sdk" ||
+    clean.startsWith("/docs/python-sdk/") ||
+    clean === "/python-sdk" ||
+    clean.startsWith("/python-sdk/")
+  ) {
+    const sub = clean.replace(/^\/(?:docs\/)?python-sdk\/?/, "") || "index.html";
+    if (!existsSync(pythonSdkRoot)) {
+      return `Missing Python SDK directory (${PUBLIC_PYTHON_SDK_DIR}) for link in ${rel}: ${href}`;
+    }
+    if (!existsSync(join(pythonSdkRoot, sub))) {
+      return `Broken Python SDK link in ${rel}: ${href}`;
+    }
+    return null;
+  }
+
+  return undefined;
+}
 
 function walkFiles(rootDir) {
   if (!existsSync(rootDir)) return [];
@@ -387,9 +453,7 @@ export function checkContentLinks(
     return stableRouteSlugs;
   };
 
-  const sdkRoot = join(repoRoot, PUBLIC_SDK_DIR);
-  const betaSdkRoot = join(repoRoot, PUBLIC_BETA_SDK_DIR);
-  const pythonSdkRoot = join(repoRoot, PUBLIC_PYTHON_SDK_DIR);
+  const sdkRoots = getSdkRoots(repoRoot);
 
   for (const filePath of walkFiles(contentRoot)) {
     if (!filePath.endsWith(".mdx")) continue;
@@ -411,27 +475,9 @@ export function checkContentLinks(
       const clean = href.split("#")[0].split("?")[0];
       if (!clean) continue;
 
-      if (clean.startsWith("/docs/sdk-beta") || clean.startsWith("/sdk-beta")) {
-        const sub = clean.replace(/^\/(?:docs\/)?sdk-beta\/?/, "") || "index.html";
-        if (existsSync(betaSdkRoot) && !existsSync(join(betaSdkRoot, sub))) {
-          errors.push(`Broken Beta SDK link in ${rel}: ${href}`);
-        }
-        continue;
-      }
-
-      if (clean.startsWith("/docs/sdk") || clean.startsWith("/sdk")) {
-        const sub = clean.replace(/^\/(?:docs\/)?sdk\/?/, "") || "index.html";
-        if (existsSync(sdkRoot) && !existsSync(join(sdkRoot, sub))) {
-          errors.push(`Broken SDK link in ${rel}: ${href}`);
-        }
-        continue;
-      }
-
-      if (clean.startsWith("/docs/python-sdk") || clean.startsWith("/python-sdk")) {
-        const sub = clean.replace(/^\/(?:docs\/)?python-sdk\/?/, "") || "index.html";
-        if (existsSync(pythonSdkRoot) && !existsSync(join(pythonSdkRoot, sub))) {
-          errors.push(`Broken Python SDK link in ${rel}: ${href}`);
-        }
+      const sdkError = validateSdkHref(clean, href, rel, sdkRoots);
+      if (sdkError !== undefined) {
+        if (sdkError) errors.push(sdkError);
         continue;
       }
 
@@ -485,6 +531,122 @@ export function checkContentLinks(
       if (!routeSlugs.has(resolved)) {
         errors.push(`Broken relative docs link in ${rel}: ${href}`);
       }
+    }
+  }
+
+  return errors;
+}
+
+/** Verifies static <a href="..."> and <Link href="..."> SDK links in TSX/JSX sources resolve to hosted files. */
+export function checkSourceSdkLinks(repoRoot, sourceDirs = DEFAULT_JSX_LINK_DIRS) {
+  const errors = [];
+  const sdkRoots = getSdkRoots(repoRoot);
+
+  for (const dir of sourceDirs) {
+    const dirPath = join(repoRoot, dir);
+    for (const filePath of walkFiles(dirPath)) {
+      if (!JSX_SOURCE_EXTENSIONS.has(extname(filePath))) continue;
+      const rel = relative(repoRoot, filePath).replaceAll("\\", "/");
+      const source = readFileSync(filePath, "utf8");
+
+      for (const match of source.matchAll(JSX_HREF_LINK)) {
+        const href = match[2].trim();
+        if (EXTERNAL_OR_FRAGMENT_LINK.test(href)) continue;
+        const clean = href.split("#")[0].split("?")[0];
+        if (!clean) continue;
+
+        const sdkError = validateSdkHref(clean, href, rel, sdkRoots);
+        if (typeof sdkError === "string") {
+          errors.push(sdkError);
+        }
+      }
+    }
+  }
+
+  return errors;
+}
+
+/** Verifies Beta generated-api pages across all locales match public/api/python-sdk/publication.json. */
+export function checkGeneratedApiVersionParity(
+  repoRoot,
+  requiredLocales = DEFAULT_REQUIRED_LOCALES,
+) {
+  const errors = [];
+  const pythonPubPath = join(repoRoot, PUBLIC_PYTHON_SDK_DIR, "publication.json");
+  if (!existsSync(pythonPubPath)) {
+    return [`Missing Python SDK publication metadata: ${PUBLIC_PYTHON_SDK_DIR}/publication.json`];
+  }
+
+  let pythonPublication;
+  try {
+    pythonPublication = JSON.parse(readFileSync(pythonPubPath, "utf8"));
+  } catch (error) {
+    return [
+      `Invalid Python SDK publication metadata JSON at ${PUBLIC_PYTHON_SDK_DIR}/publication.json: ${error.message}`,
+    ];
+  }
+
+  const expectedVersion = pythonPublication?.version;
+  if (typeof expectedVersion !== "string" || expectedVersion.length === 0) {
+    return [`Missing version in ${PUBLIC_PYTHON_SDK_DIR}/publication.json`];
+  }
+
+  const betaPubPath = join(repoRoot, PUBLIC_BETA_SDK_DIR, "publication.json");
+  if (existsSync(betaPubPath)) {
+    try {
+      const betaPublication = JSON.parse(readFileSync(betaPubPath, "utf8"));
+      if (betaPublication?.version !== expectedVersion) {
+        errors.push(
+          `Beta Java SDK publication version "${betaPublication?.version ?? "unknown"}" does not match Python SDK publication version "${expectedVersion}"`,
+        );
+      }
+    } catch (error) {
+      errors.push(
+        `Invalid Beta Java SDK publication metadata JSON at ${PUBLIC_BETA_SDK_DIR}/publication.json: ${error.message}`,
+      );
+    }
+  }
+
+  const manifestPath = join(repoRoot, CHANNEL_MANIFEST_FILE);
+  if (existsSync(manifestPath)) {
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    const betaChannel = manifest.channels?.beta;
+    if (betaChannel?.version && betaChannel.version !== expectedVersion) {
+      errors.push(
+        `docs-channels.json beta.version "${betaChannel.version}" does not match Python SDK publication version "${expectedVersion}"`,
+      );
+    }
+    if (betaChannel?.sdkVersion && betaChannel.sdkVersion !== expectedVersion) {
+      errors.push(
+        `docs-channels.json beta.sdkVersion "${betaChannel.sdkVersion}" does not match Python SDK publication version "${expectedVersion}"`,
+      );
+    }
+  }
+
+  const generatedApiPages = [
+    join(repoRoot, BETA_GENERATED_API_DIR, `${GENERATED_API_BASE}.mdx`),
+    ...requiredLocales.map((locale) =>
+      join(repoRoot, BETA_GENERATED_API_DIR, `${GENERATED_API_BASE}.${locale}.mdx`),
+    ),
+  ];
+
+  for (const pagePath of generatedApiPages) {
+    const rel = relative(repoRoot, pagePath).replaceAll("\\", "/");
+    if (!existsSync(pagePath)) {
+      errors.push(`Missing Beta generated API page: ${rel}`);
+      continue;
+    }
+    const raw = readFileSync(pagePath, "utf8");
+    const sectionMatch = raw.match(PYTHON_SDK_SECTION_PATTERN);
+    if (!sectionMatch) {
+      errors.push(`Missing Python SDK section in ${rel}`);
+      continue;
+    }
+    const versions = extractVersionSet(sectionMatch[1]);
+    if (!versions.includes(expectedVersion) || versions.some((v) => v !== expectedVersion)) {
+      errors.push(
+        `Python SDK version drift in ${rel}: expected "${expectedVersion}", found ${versions.length > 0 ? versions.join(", ") : "none"}`,
+      );
     }
   }
 
@@ -631,6 +793,118 @@ export function checkChannelManifest(repoRoot) {
   return errors;
 }
 
+const BRACKETED_VERSION_RANGE_PATTERN = /\[\d+\.\d+\.\d+(?:-[a-z0-9.]+)?,[^)\]]*[)\]]/gi;
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Returns true when a bare superseded Beta series mention (e.g. `0.70.17`) appears in an
+ * explicit historical introduction, API floor, or cumulative SDK additions context across
+ * en/zh/ja/ko documentation. Prerelease literals (e.g. `0.70.17-beta.3`) are never exempted.
+ */
+function isBetaHistoricalVersionContext(line, start, end) {
+  const before = line.slice(Math.max(0, start - 60), start);
+  const after = line.slice(end, Math.min(line.length, end + 60));
+
+  if (/[（(]\s*`?$/.test(before) && /^\s+Beta`?\s*[)）]/i.test(after)) {
+    return true;
+  }
+
+  if (
+    /^\s+Beta\s*(?:or\s+later\b|或更高版本|之前|起|开始|以降|以前|から|부터|이상|이전)/i.test(after)
+  ) {
+    return true;
+  }
+
+  if (
+    /(?:starting\s+(?:in|with)|starts\s+with|since|prior\s+to|introduced\s+in)\s+(?:Turboism\s+)?`?$/i.test(
+      before,
+    )
+  ) {
+    return true;
+  }
+  if (
+    /(?:自|从)\s*(?:Turboism\s+)?`?$/.test(before) &&
+    /^`?\s*(?:Beta\s*)?(?:起|开始)/i.test(after)
+  ) {
+    return true;
+  }
+
+  if (/\b(?:api\s+)?floors?\b(?:(?!\.\s)[^;])*$/i.test(before)) {
+    return true;
+  }
+  if (/下限[^。；;]*$/.test(before) || /^[^。；;]{0,40}下限/.test(after)) {
+    return true;
+  }
+  if (/하한(?:(?!\.\s)[^;])*$/.test(before) || /^(?:(?!\.\s)[^;]){0,40}하한/.test(after)) {
+    return true;
+  }
+
+  if (
+    /\(\s*including\s+`?$/i.test(before) &&
+    /^`?\s+and\s+`?\d+\.\d+\.\d+`?\s+SDK\s+additions\b/i.test(after)
+  ) {
+    return true;
+  }
+  if (
+    /\(\s*including\s+`?\d+\.\d+\.\d+`?\s+and\s+`?$/i.test(before) &&
+    /^`?\s+SDK\s+additions\b/i.test(after)
+  ) {
+    return true;
+  }
+  if (/（\s*包含\s*`?$/.test(before) && /^`?\s*和\s*`?\d+\.\d+\.\d+`?\s*SDK\s*新增项/.test(after)) {
+    return true;
+  }
+  if (/（\s*包含\s*`?\d+\.\d+\.\d+`?\s*和\s*`?$/.test(before) && /^`?\s*SDK\s*新增项/.test(after)) {
+    return true;
+  }
+  if (
+    /（\s*`?$/.test(before) &&
+    /^`?\s*および\s*`?\d+\.\d+\.\d+`?\s*の\s*SDK\s*追加項目を含む/.test(after)
+  ) {
+    return true;
+  }
+  if (
+    /（\s*`?\d+\.\d+\.\d+`?\s*および\s*`?$/.test(before) &&
+    /^`?\s*の\s*SDK\s*追加項目を含む/.test(after)
+  ) {
+    return true;
+  }
+  if (
+    /\(\s*`?$/.test(before) &&
+    /^`?\s*및\s*`?\d+\.\d+\.\d+`?\s*SDK\s*추가\s*항목\s*포함/.test(after)
+  ) {
+    return true;
+  }
+  if (
+    /\(\s*`?\d+\.\d+\.\d+`?\s*및\s*`?$/.test(before) &&
+    /^`?\s*SDK\s*추가\s*항목\s*포함/.test(after)
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+function hasNonHistoricalBareVersion(text, bareVersion) {
+  const pattern = new RegExp(
+    `(?<![0-9A-Za-z.])${escapeRegExp(bareVersion)}(?![0-9A-Za-z-]|\\.\\d)`,
+    "g",
+  );
+  for (const line of text.split(/\r?\n/)) {
+    for (const match of line.matchAll(pattern)) {
+      const start = match.index ?? 0;
+      const end = start + match[0].length;
+      if (!isBetaHistoricalVersionContext(line, start, end)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 /** Enforces channel version allowlists, retired version bans, and unshipped Python bans in Stable docs. */
 export function checkChannelContentGuards(repoRoot, manifestOverride = null) {
   const errors = [];
@@ -660,10 +934,9 @@ export function checkChannelContentGuards(repoRoot, manifestOverride = null) {
       if (!filePath.endsWith(".mdx")) continue;
       const rel = relative(repoRoot, filePath).replaceAll("\\", "/");
       const raw = readFileSync(filePath, "utf8");
+      const rawWithoutRanges = raw.replace(BRACKETED_VERSION_RANGE_PATTERN, "");
       const versions = extractVersionSet(raw);
-      const nonRangeVersions = new Set(
-        extractVersionSet(raw.replace(/\[\d+\.\d+\.\d+(?:-[a-z0-9.]+)?,[^)\]]*[)\]]/gi, "")),
-      );
+      const nonRangeVersions = new Set(extractVersionSet(rawWithoutRanges));
 
       for (const version of versions) {
         if (!nonRangeVersions.has(version)) continue;
@@ -671,13 +944,18 @@ export function checkChannelContentGuards(repoRoot, manifestOverride = null) {
           errors.push(`Retired version "${version}" found in ${channelId} doc ${rel}`);
         }
         for (const prefix of disallowedPrefixes) {
+          const isExactPrefix = version === prefix;
+          const isPrefixedChild =
+            version.startsWith(`${prefix}-`) || version.startsWith(`${prefix}.`);
+          if (!isExactPrefix && !isPrefixedChild) continue;
           if (
-            version === prefix ||
-            version.startsWith(`${prefix}-`) ||
-            version.startsWith(`${prefix}.`)
+            channelId === "beta" &&
+            isExactPrefix &&
+            !hasNonHistoricalBareVersion(rawWithoutRanges, version)
           ) {
-            errors.push(`Disallowed version "${version}" for ${channelId} channel in ${rel}`);
+            continue;
           }
+          errors.push(`Disallowed version "${version}" for ${channelId} channel in ${rel}`);
         }
       }
 

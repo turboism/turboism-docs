@@ -42,12 +42,6 @@
                                     <li>
                                             <a class="function" href="#FileChooserHistoryService.Provider.load_project_directory">load_project_directory</a>
                                     </li>
-                                    <li>
-                                            <a class="function" href="#FileChooserHistoryService.Provider.save_export_directory">save_export_directory</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#FileChooserHistoryService.Provider.save_project_directory">save_project_directory</a>
-                                    </li>
                             </ul>
 
                         </li>
@@ -59,36 +53,6 @@
                                     </li>
                                     <li>
                                             <a class="function" href="#FileChooserHistoryService.Registration.unregister">unregister</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
-                                <a class="class" href="#FileChooserHistoryService.Unavailable">FileChooserHistoryService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#FileChooserHistoryService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#FileChooserHistoryService.Unavailable.export_recent_directory">export_recent_directory</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#FileChooserHistoryService.Unavailable.export_separation_enabled">export_separation_enabled</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#FileChooserHistoryService.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#FileChooserHistoryService.Unavailable.project_recent_directory">project_recent_directory</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#FileChooserHistoryService.Unavailable.register_provider">register_provider</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#FileChooserHistoryService.Unavailable.set_export_recent_directory">set_export_recent_directory</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#FileChooserHistoryService.Unavailable.set_project_recent_directory">set_project_recent_directory</a>
                                     </li>
                             </ul>
 
@@ -109,13 +73,31 @@
                                 <a class="function" href="#FileChooserHistoryService.register_provider">register_provider</a>
                         </li>
                         <li>
-                                <a class="function" href="#FileChooserHistoryService.set_export_recent_directory">set_export_recent_directory</a>
-                        </li>
-                        <li>
-                                <a class="function" href="#FileChooserHistoryService.set_project_recent_directory">set_project_recent_directory</a>
-                        </li>
-                        <li>
                                 <a class="function" href="#FileChooserHistoryService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#FileChooserHistoryService.Unavailable">FileChooserHistoryService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#FileChooserHistoryService.Unavailable.export_recent_directory">export_recent_directory</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#FileChooserHistoryService.Unavailable.export_separation_enabled">export_separation_enabled</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#FileChooserHistoryService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#FileChooserHistoryService.Unavailable.project_recent_directory">project_recent_directory</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#FileChooserHistoryService.Unavailable.register_provider">register_provider</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#FileChooserHistoryService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -128,12 +110,6 @@
                         </li>
                         <li>
                                 <a class="function" href="#Provider.load_project_directory">load_project_directory</a>
-                        </li>
-                        <li>
-                                <a class="function" href="#Provider.save_export_directory">save_export_directory</a>
-                        </li>
-                        <li>
-                                <a class="function" href="#Provider.save_project_directory">save_project_directory</a>
                         </li>
                 </ul>
 
@@ -153,7 +129,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -167,7 +143,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../cubism.html">cubism</a><wbr>.filechooser    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>File-chooser history integration contracts for Cubism Editor dialogs.</p>
 </div>
 
                 
@@ -184,7 +160,13 @@
     </div>
     <a class="headerlink" href="#FileChooserHistoryService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Read/write access to the recent save directories remembered per file-chooser context (project save vs. export output save).</p>
+
+<p>The export context gets its own recent directory (applied to the save dialog when the dialog is opened from an export flow) and the project context keeps its own, so project saves and export saves no longer share one history. Both are applied/captured by the framework host hook when <code>exportSeparationEnabled()</code> is on.</p>
+
+<p>Persistence is owned by the plugin side: a single <code><a href="#FileChooserHistoryService.Provider">Provider</a></code> registered by the framework shell stores both directories under the shell's reserved config directory (<code>&lt;home&gt;/config/turboism.core/</code>). The runtime service delegates reads/writes to the registered provider and is fail-closed without one (reads empty, writes no-op).</p>
+
+<p>Write contract: the persisted history belongs to the framework shell. A plugin context therefore receives a read-only view: <code>projectRecentDirectory()</code>, <code>exportRecentDirectory()</code>, <code>exportSeparationEnabled()</code> and <code>isAvailable()</code> work, while <code>setProjectRecentDirectory(Path)</code>, <code>setExportRecentDirectory(Path)</code> and <code>registerProvider(Provider)</code> fail closed with <code>UnsupportedOperationException</code>. There is no plugin-facing write to grant, so this boundary carries no permission id.</p>
 </div>
 
 
@@ -192,91 +174,93 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">export_recent_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">export_recent_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#FileChooserHistoryService.export_recent_directory"></a>
     
-    
+            <div class="docstring"><p>Returns the recent directory remembered for export-output saves, if any.</p>
+
+<p>Returns:
+    an optional export recent directory</p>
+</div>
+
 
                             </div>
                             <div id="FileChooserHistoryService.export_separation_enabled" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">export_separation_enabled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">export_separation_enabled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#FileChooserHistoryService.export_separation_enabled"></a>
     
-    
+            <div class="docstring"><p>Whether export save directories are separated from project save directories. Backed by <code>RuntimeSettings.separateExportSaveDirectory</code> (<code>hooks.startup.separateExportSaveDirectory</code> in config.json).</p>
+
+<p>Returns:
+    <code>true</code> if the operation succeeded, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                             <div id="FileChooserHistoryService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#FileChooserHistoryService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#FileChooserHistoryService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="FileChooserHistoryService.project_recent_directory" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">project_recent_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">project_recent_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#FileChooserHistoryService.project_recent_directory"></a>
     
-    
+            <div class="docstring"><p>Returns the recent directory remembered for project saves, if any.</p>
+
+<p>Returns:
+    an optional project recent directory</p>
+</div>
+
 
                             </div>
                             <div id="FileChooserHistoryService.register_provider" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">register_provider</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">register_provider</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">provider</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#FileChooserHistoryService.register_provider"></a>
     
-    
+            <div class="docstring"><p>Registers the single persistence provider. At most one provider may be active; registering while one is still registered throws <code>IllegalStateException</code>.</p>
 
-                            </div>
-                            <div id="FileChooserHistoryService.set_export_recent_directory" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">set_export_recent_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+<p>Args:
+    provider: the provider</p>
 
-        
-    </div>
-    <a class="headerlink" href="#FileChooserHistoryService.set_export_recent_directory"></a>
-    
-    
+<p>Returns:
+    the register provider</p>
+</div>
 
-                            </div>
-                            <div id="FileChooserHistoryService.set_project_recent_directory" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">set_project_recent_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#FileChooserHistoryService.set_project_recent_directory"></a>
-    
-    
 
                             </div>
                             <div id="FileChooserHistoryService.unavailable" class="classattr">
@@ -290,7 +274,12 @@
     </div>
     <a class="headerlink" href="#FileChooserHistoryService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Safe-mode instance: reads are empty and writes fail closed.</p>
+
+<p>Returns:
+    the unavailable</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -314,7 +303,7 @@
     </div>
     <a class="headerlink" href="#FileChooserHistoryService.Provider"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Persistence backend for the two recent-directory slots. Implementations must tolerate a missing or partially corrupt store (missing data loads as <code>Optional.empty()</code>).</p>
 </div>
 
 
@@ -322,52 +311,36 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">load_export_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">load_export_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#FileChooserHistoryService.Provider.load_export_directory"></a>
     
-    
+            <div class="docstring"><p>Loads the recent directory remembered for export-output saves, if any.</p>
+
+<p>Returns:
+    an optional load export directory</p>
+</div>
+
 
                             </div>
                             <div id="FileChooserHistoryService.Provider.load_project_directory" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">load_project_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">load_project_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#FileChooserHistoryService.Provider.load_project_directory"></a>
     
-    
+            <div class="docstring"><p>Loads the recent directory remembered for project saves, if any.</p>
 
-                            </div>
-                            <div id="FileChooserHistoryService.Provider.save_export_directory" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">save_export_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+<p>Returns:
+    an optional load project directory</p>
+</div>
 
-        
-    </div>
-    <a class="headerlink" href="#FileChooserHistoryService.Provider.save_export_directory"></a>
-    
-    
-
-                            </div>
-                            <div id="FileChooserHistoryService.Provider.save_project_directory" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">save_project_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#FileChooserHistoryService.Provider.save_project_directory"></a>
-    
-    
 
                             </div>
                             <div class="inherited">
@@ -391,7 +364,7 @@
     </div>
     <a class="headerlink" href="#FileChooserHistoryService.Registration"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Handle for a provider registration; <code><a href="#FileChooserHistoryService.Registration.unregister">unregister()</a></code> is idempotent.</p>
 </div>
 
 
@@ -399,7 +372,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
@@ -414,13 +387,15 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">unregister</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">unregister</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#FileChooserHistoryService.Registration.unregister"></a>
     
-    
+            <div class="docstring"><p>Removes the registered provider; idempotent and safe to call more than once.</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -437,19 +412,112 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">FileChooserHistoryService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">FileChooserHistoryService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#FileChooserHistoryService">FileChooserHistoryService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#FileChooserHistoryService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Singleton fail-closed implementation returned by <code><a href="#FileChooserHistoryService.Unavailable.unavailable">unavailable()</a></code>.</p>
 </div>
 
 
+                            <div id="FileChooserHistoryService.Unavailable.export_recent_directory" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">export_recent_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#FileChooserHistoryService.Unavailable.export_recent_directory"></a>
+    
+            <div class="docstring"><p>Returns the recent directory remembered for export-output saves, if any.</p>
+
+<p>Returns:
+    an optional export recent directory</p>
+</div>
+
+
+                            </div>
+                            <div id="FileChooserHistoryService.Unavailable.export_separation_enabled" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">export_separation_enabled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#FileChooserHistoryService.Unavailable.export_separation_enabled"></a>
+    
+            <div class="docstring"><p>Whether export save directories are separated from project save directories. Backed by <code>RuntimeSettings.separateExportSaveDirectory</code> (<code>hooks.startup.separateExportSaveDirectory</code> in config.json).</p>
+
+<p>Returns:
+    <code>true</code> if the operation succeeded, otherwise <code>false</code></p>
+</div>
+
+
+                            </div>
+                            <div id="FileChooserHistoryService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#FileChooserHistoryService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#FileChooserHistoryService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="FileChooserHistoryService.Unavailable.project_recent_directory" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">project_recent_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#FileChooserHistoryService.Unavailable.project_recent_directory"></a>
+    
+            <div class="docstring"><p>Returns the recent directory remembered for project saves, if any.</p>
+
+<p>Returns:
+    an optional project recent directory</p>
+</div>
+
+
+                            </div>
+                            <div id="FileChooserHistoryService.Unavailable.register_provider" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">register_provider</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">provider</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#FileChooserHistoryService.Unavailable.register_provider"></a>
+    
+            <div class="docstring"><p>Registers the single persistence provider. At most one provider may be active; registering while one is still registered throws <code>IllegalStateException</code>.</p>
+
+<p>Args:
+    provider: the provider</p>
+
+<p>Returns:
+    the register provider</p>
+</div>
+
+
+                            </div>
                             <div id="FileChooserHistoryService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">FileChooserHistoryService$Unavailable.INSTANCE</span>
 
         
@@ -459,96 +527,27 @@
     
 
                             </div>
-                            <div id="FileChooserHistoryService.Unavailable.export_recent_directory" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">export_recent_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="FileChooserHistoryService.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="FileChooserHistoryService.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="FileChooserHistoryService.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#FileChooserHistoryService.Unavailable.export_recent_directory"></a>
-    
-    
+            </div>
+            <div><dt><a href="#FileChooserHistoryService">FileChooserHistoryService</a></dt>
+                                <dd id="FileChooserHistoryService.Unavailable.Provider" class="class"><a href="#FileChooserHistoryService.Provider">Provider</a></dd>
+                <dd id="FileChooserHistoryService.Unavailable.Registration" class="class"><a href="#FileChooserHistoryService.Registration">Registration</a></dd>
+                <dd id="FileChooserHistoryService.Unavailable.unavailable" class="function"><a href="#FileChooserHistoryService.unavailable">unavailable</a></dd>
+                <dd id="FileChooserHistoryService.Unavailable.Unavailable" class="class"><a href="#FileChooserHistoryService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="FileChooserHistoryService.Unavailable.export_separation_enabled" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">export_separation_enabled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="FileChooserHistoryService.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#FileChooserHistoryService.Unavailable.export_separation_enabled"></a>
-    
-    
-
-                            </div>
-                            <div id="FileChooserHistoryService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#FileChooserHistoryService.Unavailable.is_available"></a>
-    
-    
-
-                            </div>
-                            <div id="FileChooserHistoryService.Unavailable.project_recent_directory" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">project_recent_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#FileChooserHistoryService.Unavailable.project_recent_directory"></a>
-    
-    
-
-                            </div>
-                            <div id="FileChooserHistoryService.Unavailable.register_provider" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">register_provider</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#FileChooserHistoryService.Unavailable.register_provider"></a>
-    
-    
-
-                            </div>
-                            <div id="FileChooserHistoryService.Unavailable.set_export_recent_directory" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">set_export_recent_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#FileChooserHistoryService.Unavailable.set_export_recent_directory"></a>
-    
-    
-
-                            </div>
-                            <div id="FileChooserHistoryService.Unavailable.set_project_recent_directory" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">set_project_recent_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#FileChooserHistoryService.Unavailable.set_project_recent_directory"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Provider">
@@ -561,7 +560,7 @@
     </div>
     <a class="headerlink" href="#Provider"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Persistence backend for the two recent-directory slots. Implementations must tolerate a missing or partially corrupt store (missing data loads as <code>Optional.empty()</code>).</p>
 </div>
 
 
@@ -569,52 +568,36 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">load_export_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">load_export_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Provider.load_export_directory"></a>
     
-    
+            <div class="docstring"><p>Loads the recent directory remembered for export-output saves, if any.</p>
+
+<p>Returns:
+    an optional load export directory</p>
+</div>
+
 
                             </div>
                             <div id="Provider.load_project_directory" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">load_project_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">load_project_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Provider.load_project_directory"></a>
     
-    
+            <div class="docstring"><p>Loads the recent directory remembered for project saves, if any.</p>
 
-                            </div>
-                            <div id="Provider.save_export_directory" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">save_export_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+<p>Returns:
+    an optional load project directory</p>
+</div>
 
-        
-    </div>
-    <a class="headerlink" href="#Provider.save_export_directory"></a>
-    
-    
-
-                            </div>
-                            <div id="Provider.save_project_directory" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">save_project_directory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#Provider.save_project_directory"></a>
-    
-    
 
                             </div>
                             <div class="inherited">
@@ -638,7 +621,7 @@
     </div>
     <a class="headerlink" href="#Registration"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Handle for a provider registration; <code><a href="#Registration.unregister">unregister()</a></code> is idempotent.</p>
 </div>
 
 
@@ -646,7 +629,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
@@ -661,13 +644,15 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">unregister</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">unregister</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Registration.unregister"></a>
     
-    
+            <div class="docstring"><p>Removes the registered provider; idempotent and safe to call more than once.</p>
+</div>
+
 
                             </div>
                             <div class="inherited">

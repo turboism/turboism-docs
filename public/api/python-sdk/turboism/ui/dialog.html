@@ -55,24 +55,6 @@
                     <a class="class" href="#HostDialogAutomationService">HostDialogAutomationService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#HostDialogAutomationService.Unavailable">HostDialogAutomationService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#HostDialogAutomationService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#HostDialogAutomationService.Unavailable.act">act</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#HostDialogAutomationService.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#HostDialogAutomationService.Unavailable.snapshots">snapshots</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#HostDialogAutomationService.act">act</a>
                         </li>
                         <li>
@@ -83,6 +65,24 @@
                         </li>
                         <li>
                                 <a class="function" href="#HostDialogAutomationService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#HostDialogAutomationService.Unavailable">HostDialogAutomationService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#HostDialogAutomationService.Unavailable.act">act</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#HostDialogAutomationService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#HostDialogAutomationService.Unavailable.snapshots">snapshots</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#HostDialogAutomationService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -153,7 +153,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -167,7 +167,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../ui.html">ui</a><wbr>.dialog    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Host dialog matching, snapshots, and automated dialog action contracts.</p>
 </div>
 
                 
@@ -184,69 +184,92 @@
     </div>
     <a class="headerlink" href="#HostDialogAction"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Semantic action applied to a matched host dialog.</p>
+
+<p>Button actions (OK/YES/NO/CANCEL) match button labels semantically across the supported locales (en/zh-CN/zh-TW/ja); ambiguity fails closed. CLOSE dispatches a <code>WINDOW_CLOSING</code> event and lets the host decide the consequence — it never triggers keyboard or coordinate input.</p>
 </div>
 
 
                             <div id="HostDialogAction.OK" class="classattr">
                                 <div class="attr variable">
-            <span class="name">OK</span><span class="annotation">: <a href="#HostDialogAction">HostDialogAction</a></span>        =
+            <span class="name">OK</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#HostDialogAction.OK">HostDialogAction.OK</a></span>
 
         
     </div>
     <a class="headerlink" href="#HostDialogAction.OK"></a>
     
-    
+            <div class="docstring"><p>Ok option.</p>
+</div>
+
 
                             </div>
                             <div id="HostDialogAction.YES" class="classattr">
                                 <div class="attr variable">
-            <span class="name">YES</span><span class="annotation">: <a href="#HostDialogAction">HostDialogAction</a></span>        =
+            <span class="name">YES</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#HostDialogAction.YES">HostDialogAction.YES</a></span>
 
         
     </div>
     <a class="headerlink" href="#HostDialogAction.YES"></a>
     
-    
+            <div class="docstring"><p>Yes option.</p>
+</div>
+
 
                             </div>
                             <div id="HostDialogAction.NO" class="classattr">
                                 <div class="attr variable">
-            <span class="name">NO</span><span class="annotation">: <a href="#HostDialogAction">HostDialogAction</a></span>        =
+            <span class="name">NO</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#HostDialogAction.NO">HostDialogAction.NO</a></span>
 
         
     </div>
     <a class="headerlink" href="#HostDialogAction.NO"></a>
     
-    
+            <div class="docstring"><p>No option.</p>
+</div>
+
 
                             </div>
                             <div id="HostDialogAction.CANCEL" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CANCEL</span><span class="annotation">: <a href="#HostDialogAction">HostDialogAction</a></span>        =
+            <span class="name">CANCEL</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#HostDialogAction.CANCEL">HostDialogAction.CANCEL</a></span>
 
         
     </div>
     <a class="headerlink" href="#HostDialogAction.CANCEL"></a>
     
-    
+            <div class="docstring"><p>Cancel option.</p>
+</div>
+
 
                             </div>
                             <div id="HostDialogAction.CLOSE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CLOSE</span><span class="annotation">: <a href="#HostDialogAction">HostDialogAction</a></span>        =
+            <span class="name">CLOSE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#HostDialogAction.CLOSE">HostDialogAction.CLOSE</a></span>
 
         
     </div>
     <a class="headerlink" href="#HostDialogAction.CLOSE"></a>
     
-    
+            <div class="docstring"><p>Close option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="HostDialogAction.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="HostDialogAction.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="HostDialogAction.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="HostDialogAutomationService">
@@ -259,7 +282,11 @@
     </div>
     <a class="headerlink" href="#HostDialogAutomationService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Automates host JVM confirmation dialogs for plugin/validation flows.</p>
+
+<p>The implementation operates strictly inside the host JVM process on the AWT/Swing component tree: it waits for the target dialog, matches a button semantically (multilingual, ambiguity fail-closed), triggers it, and waits for the dialog to close. It never uses Robot, coordinates, cross-process windows, or OCR, and performs no action outside the UI (no file writes, no document closing; CLOSE only dispatches a window-closing event).</p>
+
+<p>Requires the <code>turboism.ui.dialog.automate</code> permission. Flow failures are returned as <code><a href="#HostDialogOutcome">HostDialogOutcome</a></code>; only illegal arguments throw.</p>
 </div>
 
 
@@ -267,39 +294,63 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">act</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">act</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">matcher</span>, </span><span class="param"><span class="n">action</span>, </span><span class="param"><span class="n">timeout</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#HostDialogAutomationService.act"></a>
     
-    
+            <div class="docstring"><p>Waits for a matching host dialog (100 ms polling), applies the semantic action, and waits for the dialog to close.</p>
+
+<p>Args:
+    matcher: target window/option-type condition
+    action: semantic action to apply
+    timeout: overall deadline for dialog appearance and closure</p>
+
+<p>Returns:
+    <code><a href="#HostDialogOutcome.ACTED">HostDialogOutcome.ACTED</a></code> on success; otherwise a fail-closed outcome</p>
+
+<p>Raises:
+    IllegalArgumentException: when <code>matcher</code>/<code>action</code> is null or <code>timeout</code> is not positive
+    dev.turboism.sdk.permission.CubismPermissionException: when the plugin lacks the permission</p>
+</div>
+
 
                             </div>
                             <div id="HostDialogAutomationService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#HostDialogAutomationService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#HostDialogAutomationService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="HostDialogAutomationService.snapshots" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">snapshots</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">snapshots</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#HostDialogAutomationService.snapshots"></a>
     
-    
+            <div class="docstring"><p>Enumerates currently visible host dialogs for diagnostics/assertions.</p>
+
+<p>Returns:
+    snapshots of visible modal (or active) AWT dialogs in the host JVM</p>
+</div>
+
 
                             </div>
                             <div id="HostDialogAutomationService.unavailable" class="classattr">
@@ -313,7 +364,12 @@
     </div>
     <a class="headerlink" href="#HostDialogAutomationService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#HostDialogAutomationService.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -331,19 +387,82 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">HostDialogAutomationService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">HostDialogAutomationService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#HostDialogAutomationService">HostDialogAutomationService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#HostDialogAutomationService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#HostDialogAutomationService.Unavailable.unavailable">unavailable()</a></code>: queries report empty results.</p>
 </div>
 
 
+                            <div id="HostDialogAutomationService.Unavailable.act" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">act</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">matcher</span>, </span><span class="param"><span class="n">action</span>, </span><span class="param"><span class="n">timeout</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#HostDialogAutomationService.Unavailable.act"></a>
+    
+            <div class="docstring"><p>Waits for a matching host dialog (100 ms polling), applies the semantic action, and waits for the dialog to close.</p>
+
+<p>Args:
+    matcher: target window/option-type condition
+    action: semantic action to apply
+    timeout: overall deadline for dialog appearance and closure</p>
+
+<p>Returns:
+    <code><a href="#HostDialogOutcome.ACTED">HostDialogOutcome.ACTED</a></code> on success; otherwise a fail-closed outcome</p>
+
+<p>Raises:
+    IllegalArgumentException: when <code>matcher</code>/<code>action</code> is null or <code>timeout</code> is not positive
+    dev.turboism.sdk.permission.CubismPermissionException: when the plugin lacks the permission</p>
+</div>
+
+
+                            </div>
+                            <div id="HostDialogAutomationService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#HostDialogAutomationService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#HostDialogAutomationService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="HostDialogAutomationService.Unavailable.snapshots" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">snapshots</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#HostDialogAutomationService.Unavailable.snapshots"></a>
+    
+            <div class="docstring"><p>Enumerates currently visible host dialogs for diagnostics/assertions.</p>
+
+<p>Returns:
+    snapshots of visible modal (or active) AWT dialogs in the host JVM</p>
+</div>
+
+
+                            </div>
                             <div id="HostDialogAutomationService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: &#39;Unavailable&#39;</span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">HostDialogAutomationService$Unavailable.INSTANCE</span>
 
         
@@ -353,44 +472,25 @@
     
 
                             </div>
-                            <div id="HostDialogAutomationService.Unavailable.act" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">act</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">arg_2</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="HostDialogAutomationService.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="HostDialogAutomationService.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="HostDialogAutomationService.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#HostDialogAutomationService.Unavailable.act"></a>
-    
-    
+            </div>
+            <div><dt><a href="#HostDialogAutomationService">HostDialogAutomationService</a></dt>
+                                <dd id="HostDialogAutomationService.Unavailable.unavailable" class="function"><a href="#HostDialogAutomationService.unavailable">unavailable</a></dd>
+                <dd id="HostDialogAutomationService.Unavailable.Unavailable" class="class"><a href="#HostDialogAutomationService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="HostDialogAutomationService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="HostDialogAutomationService.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#HostDialogAutomationService.Unavailable.is_available"></a>
-    
-    
-
-                            </div>
-                            <div id="HostDialogAutomationService.Unavailable.snapshots" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">snapshots</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#HostDialogAutomationService.Unavailable.snapshots"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="HostDialogMatcher">
@@ -404,12 +504,20 @@
     </div>
     <a class="headerlink" href="#HostDialogMatcher"></a>
     
-    
+            <div class="docstring"><p>Target condition for a host dialog; all-empty matches any confirmation dialog.</p>
+
+<p>The runtime matches against the host JVM's own AWT window tree only; the matcher never carries coordinates, native handles, or Swing types.</p>
+
+<p>Attributes:
+    window_class_prefix: the window class prefix
+    option_type: the option type</p>
+</div>
+
 
                             <div id="HostDialogMatcher.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HostDialogMatcher</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">window_class_prefix</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">option_type</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span></span>)</span>
+        <span class="name">HostDialogMatcher</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">window_class_prefix</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">option_type</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -420,7 +528,7 @@
                             </div>
                             <div id="HostDialogMatcher.window_class_prefix" class="classattr">
                                 <div class="attr variable">
-            <span class="name">window_class_prefix</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">window_class_prefix</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -432,7 +540,7 @@
                             </div>
                             <div id="HostDialogMatcher.option_type" class="classattr">
                                 <div class="attr variable">
-            <span class="name">option_type</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">option_type</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -453,7 +561,12 @@
     </div>
     <a class="headerlink" href="#HostDialogMatcher.any_confirmation"></a>
     
-    
+            <div class="docstring"><p>Matches any confirmation dialog regardless of window class or option type.</p>
+
+<p>Returns:
+    the any confirmation</p>
+</div>
+
 
                             </div>
                 </section>
@@ -467,81 +580,106 @@
     </div>
     <a class="headerlink" href="#HostDialogOutcome"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Result of <code><a href="#HostDialogAutomationService.act">HostDialogAutomationService.act</a></code>.</p>
+
+<p>All flow failures are reported through this enum; <code>act</code> throws only for illegal arguments. Ambiguity and unrecognizable dialogs always fail closed (<code><a href="#HostDialogOutcome.AMBIGUOUS">AMBIGUOUS</a></code> / <code><a href="#HostDialogOutcome.UNSUPPORTED">UNSUPPORTED</a></code>) without clicking.</p>
 </div>
 
 
                             <div id="HostDialogOutcome.ACTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ACTED</span><span class="annotation">: <a href="#HostDialogOutcome">HostDialogOutcome</a></span>        =
+            <span class="name">ACTED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#HostDialogOutcome.ACTED">HostDialogOutcome.ACTED</a></span>
 
         
     </div>
     <a class="headerlink" href="#HostDialogOutcome.ACTED"></a>
     
-    
+            <div class="docstring"><p>Dialog found, unique button matched, action triggered, dialog confirmed closed.</p>
+</div>
+
 
                             </div>
                             <div id="HostDialogOutcome.NOT_FOUND" class="classattr">
                                 <div class="attr variable">
-            <span class="name">NOT_FOUND</span><span class="annotation">: <a href="#HostDialogOutcome">HostDialogOutcome</a></span>        =
+            <span class="name">NOT_FOUND</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#HostDialogOutcome.NOT_FOUND">HostDialogOutcome.NOT_FOUND</a></span>
 
         
     </div>
     <a class="headerlink" href="#HostDialogOutcome.NOT_FOUND"></a>
     
-    
+            <div class="docstring"><p>No matching dialog appeared within the timeout (caller may treat as "no dialog, continue").</p>
+</div>
+
 
                             </div>
                             <div id="HostDialogOutcome.TIMEOUT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">TIMEOUT</span><span class="annotation">: <a href="#HostDialogOutcome">HostDialogOutcome</a></span>        =
+            <span class="name">TIMEOUT</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#HostDialogOutcome.TIMEOUT">HostDialogOutcome.TIMEOUT</a></span>
 
         
     </div>
     <a class="headerlink" href="#HostDialogOutcome.TIMEOUT"></a>
     
-    
+            <div class="docstring"><p>Dialog appeared but did not close within the deadline after the action.</p>
+</div>
+
 
                             </div>
                             <div id="HostDialogOutcome.AMBIGUOUS" class="classattr">
                                 <div class="attr variable">
-            <span class="name">AMBIGUOUS</span><span class="annotation">: <a href="#HostDialogOutcome">HostDialogOutcome</a></span>        =
+            <span class="name">AMBIGUOUS</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#HostDialogOutcome.AMBIGUOUS">HostDialogOutcome.AMBIGUOUS</a></span>
 
         
     </div>
     <a class="headerlink" href="#HostDialogOutcome.AMBIGUOUS"></a>
     
-    
+            <div class="docstring"><p>Multiple buttons matched the same semantic action → nothing was triggered.</p>
+</div>
+
 
                             </div>
                             <div id="HostDialogOutcome.UNSUPPORTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNSUPPORTED</span><span class="annotation">: <a href="#HostDialogOutcome">HostDialogOutcome</a></span>        =
+            <span class="name">UNSUPPORTED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#HostDialogOutcome.UNSUPPORTED">HostDialogOutcome.UNSUPPORTED</a></span>
 
         
     </div>
     <a class="headerlink" href="#HostDialogOutcome.UNSUPPORTED"></a>
     
-    
+            <div class="docstring"><p>No recognizable/operable button or not a target dialog type.</p>
+</div>
+
 
                             </div>
                             <div id="HostDialogOutcome.UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNAVAILABLE</span><span class="annotation">: <a href="#HostDialogOutcome">HostDialogOutcome</a></span>        =
+            <span class="name">UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#HostDialogOutcome.UNAVAILABLE">HostDialogOutcome.UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#HostDialogOutcome.UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>The automation service itself is not available in this runtime.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="HostDialogOutcome.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="HostDialogOutcome.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="HostDialogOutcome.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="HostDialogSnapshot">
@@ -555,12 +693,20 @@
     </div>
     <a class="headerlink" href="#HostDialogSnapshot"></a>
     
-    
+            <div class="docstring"><p>Diagnostic snapshot of one visible host dialog (<code><a href="#HostDialogAutomationService.snapshots">HostDialogAutomationService.snapshots</a></code>).</p>
+
+<p>Attributes:
+    window_class_name: the dialog window's <code>Class#getName()</code>
+    modal: whether the dialog is modal
+    option_type: JOptionPane option type, or <code>-1</code> when the dialog has no JOptionPane
+    button_labels: visible and enabled button texts</p>
+</div>
+
 
                             <div id="HostDialogSnapshot.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HostDialogSnapshot</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">window_class_name</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">modal</span><span class="p">:</span> <span class="nb">bool</span>,</span><span class="param">	<span class="n">option_type</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">button_labels</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span>)</span>
+        <span class="name">HostDialogSnapshot</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">window_class_name</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">modal</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">option_type</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">button_labels</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -571,7 +717,7 @@
                             </div>
                             <div id="HostDialogSnapshot.window_class_name" class="classattr">
                                 <div class="attr variable">
-            <span class="name">window_class_name</span><span class="annotation">: str</span>        =
+            <span class="name">window_class_name</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -583,7 +729,7 @@
                             </div>
                             <div id="HostDialogSnapshot.modal" class="classattr">
                                 <div class="attr variable">
-            <span class="name">modal</span><span class="annotation">: bool</span>        =
+            <span class="name">modal</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -595,7 +741,7 @@
                             </div>
                             <div id="HostDialogSnapshot.option_type" class="classattr">
                                 <div class="attr variable">
-            <span class="name">option_type</span><span class="annotation">: int</span>        =
+            <span class="name">option_type</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -607,7 +753,7 @@
                             </div>
                             <div id="HostDialogSnapshot.button_labels" class="classattr">
                                 <div class="attr variable">
-            <span class="name">button_labels</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">button_labels</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
