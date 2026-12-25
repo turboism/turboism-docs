@@ -1,19 +1,78 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { brandFontVariables } from "@/brand/fonts";
+import { persistLanguagePreference, readLanguagePreference } from "@/brand/language-preference.mjs";
+import { BrandFooter, BrandHeader, BrandLanguage } from "@/brand/shell";
+import { docsNotFoundCopy } from "@/components/docs-not-found-copy";
+import type { Language } from "@/lib/i18n";
 
 export default function NotFound() {
+  const [locale, setLocale] = useState<Language>("en");
+
+  useEffect(() => {
+    const sync = () => {
+      const preferred = readLanguagePreference();
+      if (preferred) setLocale(preferred);
+    };
+    const timer = window.setTimeout(sync, 0);
+    window.addEventListener("turboism:language", sync);
+    window.addEventListener("storage", sync);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("turboism:language", sync);
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("pageshow", sync);
+    };
+  }, []);
+
+  const handleLanguageChange = (next: Language) => {
+    setLocale(next);
+    persistLanguagePreference(next);
+  };
+
+  const copy = docsNotFoundCopy[locale];
+  const htmlLang = locale === "zh" ? "zh-CN" : locale;
+
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-24 text-center">
-      <p className="text-sm font-medium text-fd-primary">404</p>
-      <h1 className="text-2xl font-semibold text-fd-foreground">That document is not here.</h1>
-      <p className="text-sm text-fd-muted-foreground">
-        It may not have been published yet, or the link may be out of date.
-      </p>
-      <Link
-        href="/"
-        className="text-sm font-medium text-fd-primary underline-offset-4 hover:underline"
-      >
-        Return to documentation
-      </Link>
-    </main>
+    <html lang={htmlLang} className={brandFontVariables} suppressHydrationWarning>
+      <body className="flex min-h-screen flex-col">
+        <BrandHeader
+          active="docs"
+          locale={locale}
+          languageControl={<BrandLanguage locale={locale} onChange={handleLanguageChange} />}
+        />
+        <div className="flex flex-1 flex-col pt-20">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="flex flex-1 flex-col items-center justify-center px-6 py-24 text-center"
+          >
+            <div className="w-full max-w-lg rounded-2xl border border-[var(--tb-border)] bg-white px-8 py-12 shadow-xs">
+              <p className="font-mono text-xs font-semibold tracking-widest text-[var(--tb-violet)] uppercase">
+                {copy.eyebrow}
+              </p>
+              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[var(--tb-ink)]">
+                {copy.title}
+              </h1>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--tb-muted)]">
+                {copy.description}
+              </p>
+              <div className="mt-8">
+                <Link
+                  href={`/${locale}`}
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--tb-violet)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--tb-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]"
+                >
+                  {copy.action}
+                </Link>
+              </div>
+            </div>
+          </main>
+        </div>
+        <BrandFooter locale={locale} />
+      </body>
+    </html>
   );
 }

@@ -5,7 +5,7 @@ description: Install Turboism from a published release package without modifying
 
 Turboism is distributed through [GitHub Releases](https://github.com/turboism/Turboism/releases) and the official download mirror at [turboism.dev/download](https://turboism.dev/download). Every package ships with a matching `.sha256` checksum file. Building Turboism from source is developer and maintainer work and is not required for ordinary use.
 
-No package modifies Cubism JARs, DLLs, licensing state, or existing projects. Official Cubism startup BAT files change only through the Windows installer's official BAT integration option, which is pre-selected, hash-guarded, and restored on uninstall.
+No package modifies Cubism JARs, DLLs, licensing state, or existing projects. Official Cubism startup BAT files change only through the Windows installer's official BAT integration option, which is pre-selected, adds an existence-guarded managed block with verified backups, and performs block-scoped removal on uninstall.
 
 Installers are currently unsigned. Verify the downloaded file against its checksum before running it.
 
@@ -34,8 +34,8 @@ All formats carry the same release version. Use the channel that provided your b
 
 ### Storage and filesystem requirements
 
-- Private update receipts and update caches require a filesystem that supports **POSIX permissions** or **Windows NTFS ACLs**. On filesystems without POSIX permissions or ACL support (such as FAT32 or exFAT), private update receipts and caches fail closed.
-- On Windows under UAC split tokens, when an elevated process creates directories owned by `BUILTIN\Administrators`, Turboism retains the active interactive user principal alongside `BUILTIN\Administrators` so standard non-elevated runs keep access without exposing private state to other accounts.
+- Self-update receipts and update caches no longer enforce a filesystem privacy ACL gate (so inherited Windows ACLs or filesystems without POSIX permissions or NTFS ACLs do not block self-update). Instead, update integrity relies on **Ed25519** manifest signatures, **SHA-256** content verification, regular-file and symlink/hard-link guards, ownership checks, and atomic replacement. On POSIX filesystems, newly created cache directories and files still use owner-only permission bits.
+- On Windows under UAC split tokens, when an elevated process creates directories owned by `BUILTIN\Administrators`, Turboism keeps compatible ownership handling for the active interactive user principal alongside `BUILTIN\Administrators` so standard non-elevated runs retain access.
 
 ## Installer languages
 
@@ -64,7 +64,7 @@ Run `TurboismInstaller-<version>.exe`. It is the recommended path on Windows:
 - Installs to `%LOCALAPPDATA%\Turboism` by default; you can choose another directory.
 - Provides a **Select First-Party Plugins** page to preview each bundled plugin's metadata and README and uncheck plugins to disable (written via `disabled-plugins.txt` into `config.json` `disabledPlugins`).
 - Scans for installed Cubism Editors and lets you import another installation folder; if none is found, Turboism can still be installed and configured later.
-- Lets you choose Start-menu shortcuts, a desktop shortcut, and official Cubism BAT integration. BAT integration is pre-selected and can be unchecked; it is hash-guarded, idempotent, and restored on uninstall.
+- Lets you choose Start-menu shortcuts, a desktop shortcut, and official Cubism BAT integration. BAT integration is pre-selected and can be unchecked; it adds an existence-guarded managed block, is idempotent (exiting `configure_turboism.ps1` with **exit code 6** as an attention hint when a BAT needs a user decision while the installation succeeds), and performs block-scoped removal on uninstall without overwriting user edits.
 - Starts Cubism with its bundled Java (there is no GraalVM step in the wizard). To use GraalVM later, open **Turboism Settings > Performance** in Cubism and choose **Download and install**, or configure a custom local GraalVM path.
 - Registers uninstall in the current user's Programs and Features.
 - Upgrades existing installations: rerunning a newer installer installs the current first-party plugins and keeps existing `disabledPlugins` disabled.
@@ -102,7 +102,7 @@ Compare the result with the published value. A SHA-256 checksum proves file inte
 ## After installation
 
 1. On Windows, use `configure_turboism.ps1` in the Turboism home (or the **Turboism_Configurator** Start-menu entry) to add or change Cubism installations. It creates one managed launch entry per selected root. Saving zero installations leaves a valid framework-only install.
-2. The Windows installer applies official Cubism BAT integration unless you unchecked it. It records a hash-guarded backup; later user edits to those files become conflicts and preserve state for retry. ZIP manual installs do not enable it.
+2. The Windows installer applies official Cubism BAT integration unless you unchecked it. It adds an existence-guarded managed block with verified backups and never silently overwrites custom edits (exiting `configure_turboism.ps1` with **exit code 6** as an attention hint when a BAT needs a user decision while the installation succeeds). ZIP manual installs do not enable it.
 3. Start Cubism through a Turboism shortcut, an existing Cubism shortcut when BAT integration is applied, or the managed launcher for your Cubism root (`launch-cubism-turboism.bat` on Windows).
 4. Confirm that Turboism starts and writes diagnostics in the Turboism home.
 5. In Cubism, use the top **Turboism** menu to access the **Plugin Market…**, **Manage Plugins…**, **Plugin Settings…**, **Check for updates** (which opens `FrameworkUpdatesWindow` for verified in-app framework updates), and other features.
@@ -127,7 +127,7 @@ When running `launch-cubism-turboism.ps1` directly (or via `launch-cubism-turboi
 
 ## Uninstall
 
-- **Windows installation created by the `.exe` installer**: run `uninstall.exe` in the Turboism home directory. It runs shortcut and BAT cleanup first and aborts the entire removal before deleting registry keys or runtime payloads if cleanup fails or `cubism-installations.json` remains. Otherwise, it removes only Turboism's recorded managed shortcuts, states, and owned files. The uninstaller confirmation offers a checkbox to keep `config.json` (checked by default). It deletes only installer-deployed first-party plugin JARs; unknown files and third-party plugin JARs are preserved. Applied official BAT integration is restored from its hash-guarded backup.
+- **Windows installation created by the `.exe` installer**: run `uninstall.exe` in the Turboism home directory. It runs shortcut and BAT cleanup first and aborts the entire removal before deleting registry keys or runtime payloads if cleanup fails or `cubism-installations.json` remains. Otherwise, it removes only Turboism's recorded managed shortcuts, states, and owned files. The uninstaller confirmation offers a checkbox to keep `config.json` (checked by default). It deletes only installer-deployed first-party plugin JARs; unknown files and third-party plugin JARs are preserved. Official BAT uninstall is block-scoped: unmodified managed BAT files are restored from verified backups, while edited BAT files have only the Turboism managed block removed so user or third-party edits are preserved.
 - **ZIP manual installs**: close Cubism and delete the Turboism directory.
 - **Legacy installations (0.44.0 and earlier)**: installations made with the retired Java installer used `java -jar <home>\Uninstaller\uninstaller.jar` on Windows/Linux or `uninstall.command` on macOS.
 

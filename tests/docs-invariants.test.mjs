@@ -1,5 +1,13 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -256,7 +264,10 @@ test("repository passes all live documentation, runtime, exception, channel, ins
     assert.deepEqual(checkLocaleParity(contentRoot), []);
     assert.deepEqual(checkContentLinks(REPO_ROOT, contentRoot, undefined, { channel }), []);
     assert.deepEqual(checkContentStructureParity(contentRoot), []);
-    assert.deepEqual(checkInstallerContractDocs(REPO_ROOT, contentRoot), []);
+    assert.deepEqual(
+      checkInstallerContractDocs(REPO_ROOT, contentRoot, undefined, undefined, { channel }),
+      [],
+    );
     if (channel === "beta") {
       assert.deepEqual(checkPythonSdkSnippets(REPO_ROOT, contentRoot), []);
       assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
@@ -805,7 +816,7 @@ test("checkInstallerContractDocs flags omitted launcher flags, GraalVM wizard cl
       writeFixtureFile(
         contentRoot,
         `use/installer-modes${suffix}.mdx`,
-        `---\ntitle: Modes\ndescription: Modes\n---\ndisabled-plugins.txt SecCheckCubismClosed\n`,
+        `---\ntitle: Modes\ndescription: Modes\n---\ndisabled-plugins.txt SecCheckCubismClosed exit code 6 block-scoped\n`,
       );
       writeFixtureFile(
         contentRoot,
@@ -820,7 +831,7 @@ test("checkInstallerContractDocs flags omitted launcher flags, GraalVM wizard cl
       writeFixtureFile(
         contentRoot,
         `use/uninstall${suffix}.mdx`,
-        `---\ntitle: Uninstall\ndescription: Uninstall\n---\nAborts if cubism-installations.json remains.\n`,
+        `---\ntitle: Uninstall\ndescription: Uninstall\n---\nUninstall is block-scoped (rem TURBOISM MANAGED BEGIN). Aborts if cubism-installations.json remains.\n`,
       );
       writeFixtureFile(
         contentRoot,
@@ -841,7 +852,7 @@ test("checkInstallerContractDocs flags omitted launcher flags, GraalVM wizard cl
     writeFixtureFile(
       contentRoot,
       "use/installer-modes.mdx",
-      "---\ntitle: Modes\ndescription: Modes\n---\n4. **GraalVM** — download now\ndisabled-plugins.txt SecCheckCubismClosed\n",
+      "---\ntitle: Modes\ndescription: Modes\n---\n4. **GraalVM** — download now\ndisabled-plugins.txt SecCheckCubismClosed exit code 6 block-scoped\n",
     );
     // Reintroduce retired "no per-plugin selection" claim in quick-start.mdx
     writeFixtureFile(
@@ -895,6 +906,171 @@ test("checkInstallerContractDocs flags omitted launcher flags, GraalVM wizard cl
         (msg) =>
           msg.includes('Missing uninstall abort state file "cubism-installations.json"') &&
           msg.includes("use/uninstall.ja.mdx"),
+      ),
+    );
+  });
+});
+
+test("checkInstallerContractDocs enforces channel-specific storage rules, BAT exit code 6, block-scoped uninstall, and rejects retired BAT conflict phrasing", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs");
+    const manifestPath = path.join(dir, "lib", "installer-contract", "data.json");
+    const liveManifest = readFileSync(
+      path.join(REPO_ROOT, "lib", "installer-contract", "data.json"),
+      "utf8",
+    );
+    writeFixtureFile(dir, "lib/installer-contract/data.json", liveManifest);
+
+    const allFlags = [
+      "-HomePath",
+      "-CubismRoot",
+      "-CubismJava",
+      "-ProjectPath",
+      "-Variant",
+      "-ProbeOnly",
+      "-Gui",
+      "-NoGui",
+      "-ShowLauncher",
+      "-SkipAutoDiscovery",
+      "-CubismArguments",
+    ].join(" ");
+
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        contentRoot,
+        `use/installation${suffix}.mdx`,
+        `---\ntitle: Install\ndescription: Install\n---\ndisabled-plugins.txt Ed25519 SHA-256 BUILTIN\\Administrators Win32_Process 3 ${allFlags}\n`,
+      );
+      writeFixtureFile(
+        contentRoot,
+        `use/installer-modes${suffix}.mdx`,
+        `---\ntitle: Modes\ndescription: Modes\n---\ndisabled-plugins.txt SecCheckCubismClosed exit code 6 block-scoped\n`,
+      );
+      writeFixtureFile(
+        contentRoot,
+        `use/quick-start${suffix}.mdx`,
+        `---\ntitle: Quick Start\ndescription: Quick Start\n---\nSelect First-Party Plugins\n`,
+      );
+      writeFixtureFile(
+        contentRoot,
+        `use/update-policy${suffix}.mdx`,
+        `---\ntitle: Update Policy\ndescription: Update Policy\n---\nUpdate Policy\n`,
+      );
+      writeFixtureFile(
+        contentRoot,
+        `use/uninstall${suffix}.mdx`,
+        `---\ntitle: Uninstall\ndescription: Uninstall\n---\nUninstall is block-scoped (rem TURBOISM MANAGED BEGIN). Aborts if cubism-installations.json remains.\n`,
+      );
+      writeFixtureFile(
+        contentRoot,
+        `development-status${suffix}.mdx`,
+        `---\ntitle: Status\ndescription: Status\n---\nSelect First-Party Plugins\n`,
+      );
+    }
+
+    // Beta channel passes with Ed25519 + SHA-256 + BUILTIN\Administrators
+    assert.deepEqual(
+      checkInstallerContractDocs(dir, contentRoot, manifestPath, undefined, { channel: "beta" }),
+      [],
+    );
+
+    // Same beta content fails stable channel because POSIX/NTFS is missing
+    const stableErrors = checkInstallerContractDocs(dir, contentRoot, manifestPath, undefined, {
+      channel: "stable",
+    });
+    assert.ok(
+      stableErrors.some(
+        (msg) =>
+          msg.includes("Missing private storage POSIX/NTFS/BUILTIN\\Administrators rules") &&
+          msg.includes("use/installation.mdx"),
+      ),
+    );
+
+    // Reintroduce retired FAT32/exFAT fail-closed claim in beta installation.zh.mdx
+    writeFixtureFile(
+      contentRoot,
+      "use/installation.zh.mdx",
+      `---\ntitle: 安装\ndescription: 安装\n---\ndisabled-plugins.txt Ed25519 SHA-256 BUILTIN\\Administrators Win32_Process 3 ${allFlags}\n在不支持 POSIX 权限或 ACL 的文件系统（例如 FAT32 或 exFAT）上，私有更新回执与缓存会安全地失败关闭（fail closed）。\n`,
+    );
+    // Omit Ed25519 in beta installation.mdx
+    writeFixtureFile(
+      contentRoot,
+      "use/installation.mdx",
+      `---\ntitle: Install\ndescription: Install\n---\ndisabled-plugins.txt SHA-256 BUILTIN\\Administrators Win32_Process 3 ${allFlags}\n`,
+    );
+    // Omit exit code 6 and block-scoped semantics in installer-modes.mdx
+    writeFixtureFile(
+      contentRoot,
+      "use/installer-modes.mdx",
+      "---\ntitle: Modes\ndescription: Modes\n---\ndisabled-plugins.txt SecCheckCubismClosed\n",
+    );
+    // Reintroduce retired BAT conflict-aborts-uninstall claim in uninstall.mdx and uninstall.ko.mdx
+    writeFixtureFile(
+      contentRoot,
+      "use/uninstall.mdx",
+      "---\ntitle: Uninstall\ndescription: Uninstall\n---\nIf edited, cleanup reports a conflict. Aborts if cubism-installations.json remains.\n",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "use/uninstall.ko.mdx",
+      "---\ntitle: 제거\ndescription: 제거\n---\n블록 단위 rem TURBOISM MANAGED BEGIN cubism-installations.json 정리는 충돌을 보고합니다.\n",
+    );
+
+    const betaErrors = checkInstallerContractDocs(dir, contentRoot, manifestPath, undefined, {
+      channel: "beta",
+    });
+    assert.ok(
+      betaErrors.some(
+        (msg) =>
+          msg.includes("Missing beta storage Ed25519/SHA-256/BUILTIN\\Administrators rules") &&
+          msg.includes("use/installation.mdx"),
+      ),
+    );
+    assert.ok(
+      betaErrors.some(
+        (msg) =>
+          msg.includes("Retired beta ACL fail-closed storage claim") &&
+          msg.includes("use/installation.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      betaErrors.some(
+        (msg) =>
+          msg.includes("Missing BAT attention exit code 6") &&
+          msg.includes("use/installer-modes.mdx"),
+      ),
+    );
+    assert.ok(
+      betaErrors.some(
+        (msg) =>
+          msg.includes("Missing block-scoped BAT uninstall semantics") &&
+          msg.includes("use/installer-modes.mdx"),
+      ),
+    );
+    assert.ok(
+      betaErrors.some(
+        (msg) =>
+          msg.includes("Missing block-scoped BAT uninstall semantics") &&
+          msg.includes("use/uninstall.mdx"),
+      ),
+    );
+    assert.ok(
+      betaErrors.some(
+        (msg) =>
+          msg.includes('Missing BAT managed block marker "rem TURBOISM MANAGED BEGIN"') &&
+          msg.includes("use/uninstall.mdx"),
+      ),
+    );
+    assert.ok(
+      betaErrors.some(
+        (msg) =>
+          msg.includes("Retired BAT conflict/abort claim") && msg.includes("use/uninstall.mdx"),
+      ),
+    );
+    assert.ok(
+      betaErrors.some(
+        (msg) =>
+          msg.includes("Retired BAT conflict/abort claim") && msg.includes("use/uninstall.ko.mdx"),
       ),
     );
   });
@@ -1549,6 +1725,37 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
   assert.match(switcher, /data-channel-menu=""/);
   assert.doesNotMatch(switcher, /outline-blue-600|bg-blue-600|backdrop-blur/);
   assert.doesNotMatch(banner, /outline-blue-600/);
+
+  const docsLayout = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "docs", "layout.tsx"),
+    "utf8",
+  );
+  for (const [label, source] of [
+    ["lib/docs-page.tsx", docsPage],
+    ["components/docs-channel-layout.tsx", channelLayout],
+    ["app/[lang]/docs/layout.tsx", docsLayout],
+  ]) {
+    assert.doesNotMatch(
+      source,
+      /\b(?:text|bg|border|ring|outline)-blue-\d+/,
+      `${label} must use Violet V4 tokens instead of legacy blue-* classes`,
+    );
+    // A blurred sidebar is only acceptable behind the opaque mobile drawer surface that
+    // keeps WCAG AA contrast for active links (see tests/contrast.test.mjs).
+    if (source.includes("backdrop-blur")) {
+      assert.match(
+        source,
+        /bg-white\/95 lg:bg-white\/60 backdrop-blur-md/,
+        `${label} may only blur the sidebar behind the opaque mobile drawer surface`,
+      );
+    }
+  }
+  assert.equal(
+    existsSync(path.join(REPO_ROOT, "components", "thanks-star-link.tsx")),
+    false,
+    "unused components/thanks-star-link.tsx must be removed",
+  );
+  assert.match(docsPage, /<TranslationFallbackCallout\b/);
 
   assert.match(channelLayout, /<ChannelSwitcher\b/);
   assert.match(docsPage, /<ChannelSwitcher\b[\s\S]*variant="compact"/);

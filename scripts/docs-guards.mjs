@@ -959,6 +959,19 @@ const RETIRED_OFFLINE_GRAALJS_PATTERNS = [
   /オフライン\s*GraalJS/,
   /오프라인\s*GraalJS/,
 ];
+const RETIRED_BETA_ACL_FAIL_CLOSED_PATTERNS = [
+  /\b(?:FAT32|exFAT)\b[\s\S]{0,160}\bfail\s+closed\b|\brequire\s+a\s+filesystem\s+that\s+supports\s+\*\*POSIX\s+permissions\*\*\s+or\s+\*\*Windows\s+NTFS\s+ACLs\*\*/i,
+  /(?:FAT32|exFAT)[\s\S]{0,80}(?:失败关闭|fail\s+closed)|要求所在文件系统支持\s*\*\*POSIX\s*权限\*\*或\s*\*\*Windows\s*NTFS\s*ACL\*\*/i,
+  /(?:FAT32|exFAT)[\s\S]{0,80}fail\s+closed|\*\*POSIX\s*パーミッション\*\*または\s*\*\*Windows\s*NTFS\s*ACL\*\*[\s\S]{0,40}必要/i,
+  /(?:FAT32|exFAT)[\s\S]{0,80}(?:안전하게\s*실패|fail\s+closed)|\*\*POSIX\s*권한\*\*\s*또는\s*\*\*Windows\s*NTFS\s*ACL\*\*[\s\S]{0,40}필요/i,
+];
+const RETIRED_BAT_CONFLICT_PATTERNS = [
+  /\b(?:cleanup\s+reports\s+a\s+conflict|reported\s+as\s+a\s+conflict|become\s+conflicts|resolve\s+the\s+conflict\s+and\s+retry\s+uninstall)\b/i,
+  /清理程序会报告冲突|报告为冲突|变成冲突|解决冲突并重试卸载/,
+  /クリーンアップは競合を報告|競合として報告|競合として扱われ|競合を解決してアンインストールを再試行/,
+  /정리는\s*충돌을\s*보고|충돌로\s*보고|충돌로\s*처리|충돌을\s*해결하고\s*제거를\s*다시\s*시도/,
+];
+const BLOCK_SCOPED_UNINSTALL_PATTERN = /\bblock-scoped\b|区块级|块级|ブロック単位|블록\s*단위/i;
 
 function localizedGuidePaths(contentRoot, baseName, requiredLocales) {
   return [
@@ -973,7 +986,9 @@ export function checkInstallerContractDocs(
   contentRoot,
   manifestPath = join(repoRoot, INSTALLER_CONTRACT_DEFAULT_PATH),
   requiredLocales = DEFAULT_REQUIRED_LOCALES,
+  options = {},
 ) {
+  const { channel = "stable" } = options;
   const errors = [];
 
   if (!existsSync(manifestPath)) {
@@ -1055,12 +1070,35 @@ export function checkInstallerContractDocs(
       errors.push(`Missing disabled plugins file "${manifest.disabledPluginsFile}" in ${rel}`);
     }
 
-    if (
+    if (channel === "beta") {
+      if (
+        !raw.includes("Ed25519") ||
+        !raw.includes("SHA-256") ||
+        !raw.includes("BUILTIN\\Administrators")
+      ) {
+        errors.push(`Missing beta storage Ed25519/SHA-256/BUILTIN\\Administrators rules in ${rel}`);
+      }
+      for (const pattern of RETIRED_BETA_ACL_FAIL_CLOSED_PATTERNS) {
+        if (pattern.test(raw)) {
+          errors.push(`Retired beta ACL fail-closed storage claim found in ${rel}`);
+          break;
+        }
+      }
+    } else if (
       !raw.includes("POSIX") ||
       !raw.includes("NTFS") ||
       !raw.includes("BUILTIN\\Administrators")
     ) {
       errors.push(`Missing private storage POSIX/NTFS/BUILTIN\\Administrators rules in ${rel}`);
+    }
+
+    if (manifest.batIntegration?.blockScopedUninstall) {
+      for (const pattern of RETIRED_BAT_CONFLICT_PATTERNS) {
+        if (pattern.test(raw)) {
+          errors.push(`Retired BAT conflict/abort claim found in ${rel}`);
+          break;
+        }
+      }
     }
 
     if (manifest.processLock?.processQuery && !raw.includes(manifest.processLock.processQuery)) {
@@ -1091,6 +1129,25 @@ export function checkInstallerContractDocs(
     if (manifest.processLock?.section && !raw.includes(manifest.processLock.section)) {
       errors.push(`Missing process lock section "${manifest.processLock.section}" in ${rel}`);
     }
+    if (
+      manifest.batIntegration?.attentionExitCode != null &&
+      !new RegExp(`\\b${manifest.batIntegration.attentionExitCode}\\b`).test(raw)
+    ) {
+      errors.push(
+        `Missing BAT attention exit code ${manifest.batIntegration.attentionExitCode} in ${rel}`,
+      );
+    }
+    if (manifest.batIntegration?.blockScopedUninstall) {
+      if (!BLOCK_SCOPED_UNINSTALL_PATTERN.test(raw)) {
+        errors.push(`Missing block-scoped BAT uninstall semantics in ${rel}`);
+      }
+      for (const pattern of RETIRED_BAT_CONFLICT_PATTERNS) {
+        if (pattern.test(raw)) {
+          errors.push(`Retired BAT conflict/abort claim found in ${rel}`);
+          break;
+        }
+      }
+    }
   }
 
   for (const filePath of localizedGuidePaths(
@@ -1113,6 +1170,25 @@ export function checkInstallerContractDocs(
       errors.push(
         `Missing uninstall abort state file "${manifest.uninstallAbort.stateFile}" in ${rel}`,
       );
+    }
+    if (manifest.batIntegration?.blockScopedUninstall) {
+      if (!BLOCK_SCOPED_UNINSTALL_PATTERN.test(raw)) {
+        errors.push(`Missing block-scoped BAT uninstall semantics in ${rel}`);
+      }
+      if (
+        manifest.batIntegration?.managedBlockBegin &&
+        !raw.includes(manifest.batIntegration.managedBlockBegin)
+      ) {
+        errors.push(
+          `Missing BAT managed block marker "${manifest.batIntegration.managedBlockBegin}" in ${rel}`,
+        );
+      }
+      for (const pattern of RETIRED_BAT_CONFLICT_PATTERNS) {
+        if (pattern.test(raw)) {
+          errors.push(`Retired BAT conflict/abort claim found in ${rel}`);
+          break;
+        }
+      }
     }
   }
 

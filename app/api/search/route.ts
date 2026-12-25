@@ -1,15 +1,40 @@
 import { createFromSource } from "fumadocs-core/search/server";
+import type { DocChannel } from "@/lib/channels";
+import { i18n, type Language } from "@/lib/i18n";
 import { createChannelSearchHandler } from "@/lib/search-route.mjs";
-import { createSearchLocaleMap } from "@/lib/search-tokenizer.mjs";
-import { betaSource, stableSource } from "@/lib/source";
+import { createSearchLocaleOptions } from "@/lib/search-tokenizer.mjs";
+import type { stableSource as StableSource } from "@/lib/source-stable";
+
+async function loadChannelSource(channel: DocChannel): Promise<typeof StableSource> {
+  if (channel === "beta") {
+    const { betaSource } = await import("@/lib/source-beta");
+    return betaSource;
+  }
+  const { stableSource } = await import("@/lib/source-stable");
+  return stableSource;
+}
+
+function createLocaleScopedSource(
+  source: typeof StableSource,
+  locale: Language,
+): typeof StableSource {
+  return {
+    getPages: () => source.getPages(locale),
+    getPageTree: (lang?: string) => source.getPageTree(lang ?? locale),
+  } as unknown as typeof StableSource;
+}
+
+async function createChannelLocaleHandler(channel: DocChannel, locale: Language) {
+  const source = await loadChannelSource(channel);
+  return createFromSource(
+    createLocaleScopedSource(source, locale),
+    createSearchLocaleOptions(locale),
+  );
+}
 
 export const GET = createChannelSearchHandler({
-  createStableHandler: () =>
-    createFromSource(stableSource, {
-      localeMap: createSearchLocaleMap(),
-    }),
-  createBetaHandler: () =>
-    createFromSource(betaSource, {
-      localeMap: createSearchLocaleMap(),
-    }),
+  defaultLocale: i18n.defaultLanguage,
+  locales: i18n.languages,
+  createStableHandler: (locale) => createChannelLocaleHandler("stable", locale as Language),
+  createBetaHandler: (locale) => createChannelLocaleHandler("beta", locale as Language),
 });
