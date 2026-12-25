@@ -27,7 +27,7 @@ export default async function Layout({
       {...baseOptions(lang)}
       tree={activeSource.getPageTree(lang)}
       sidebar={{
-        className: "bg-white/60 backdrop-blur-md",
+        className: "border-e border-[var(--tb-border)] bg-[var(--tb-paper)]",
         banner: (
           <ChannelSwitcher language={lang} initialChannel={channel} targets={channelTargets} />
         ),

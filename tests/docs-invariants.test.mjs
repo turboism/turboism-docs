@@ -1,5 +1,13 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -1295,6 +1303,28 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
   assert.match(switcher, /data-channel-menu=""/);
   assert.doesNotMatch(switcher, /outline-blue-600|bg-blue-600|backdrop-blur/);
   assert.doesNotMatch(banner, /outline-blue-600/);
+
+  const docsLayout = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "docs", "layout.tsx"),
+    "utf8",
+  );
+  for (const [label, source] of [
+    ["app/[lang]/[[...slug]]/page.tsx", slugPage],
+    ["app/[lang]/[[...slug]]/layout.tsx", slugLayout],
+    ["app/[lang]/docs/layout.tsx", docsLayout],
+  ]) {
+    assert.doesNotMatch(
+      source,
+      /\b(?:text|bg|border|ring|outline)-blue-\d+|backdrop-blur/,
+      `${label} must use Violet V4 tokens without legacy blue-* or backdrop-blur classes`,
+    );
+  }
+  assert.equal(
+    existsSync(path.join(REPO_ROOT, "components", "thanks-star-link.tsx")),
+    false,
+    "unused components/thanks-star-link.tsx must be removed",
+  );
+  assert.match(slugPage, /<TranslationFallbackCallout\b/);
 
   assert.match(slugLayout, /<ChannelSwitcher\b/);
   assert.match(slugPage, /<ChannelSwitcher\b[\s\S]*variant="compact"/);
