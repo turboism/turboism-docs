@@ -23,7 +23,7 @@ const brand =
   (await readFile(path.join(project, "brand/brand.css"), "utf8")) +
   "\n" +
   (await readFile(path.join(project, "brand/typography.css"), "utf8"));
-const header = renderStaticHeader("sdk");
+const header = renderStaticHeader("sdk", "en", { skipHref: null });
 const skipLink =
   '<a data-turboism-skip class="tb-skip-link" href="#sdk-main-content">Skip to main content</a>';
 const adapter = `
