@@ -8,6 +8,8 @@ const defaultOutputPath = join(docsRoot, "lib", "installer-contract", "data.json
 
 const NSIS_REL_PATH = join("packaging", "windows-installer", "installer.nsi");
 const LAUNCHER_REL_PATH = join("packaging", "windows-installer", "launch-cubism-turboism.ps1");
+const CONFIGURE_REL_PATH = join("packaging", "windows-installer", "configure_turboism.ps1");
+const LAUNCH_COMMON_REL_PATH = join("packaging", "windows-installer", "cubism-launch-common.ps1");
 
 function resolveSourceRoot(sourceArgument) {
   const conventionalCandidates = ["/opt/dev/projects/turboism"];
@@ -34,14 +36,16 @@ function resolveSourceRoot(sourceArgument) {
     const resolved = resolve(candidate);
     if (
       existsSync(join(resolved, NSIS_REL_PATH)) &&
-      existsSync(join(resolved, LAUNCHER_REL_PATH))
+      existsSync(join(resolved, LAUNCHER_REL_PATH)) &&
+      existsSync(join(resolved, CONFIGURE_REL_PATH)) &&
+      existsSync(join(resolved, LAUNCH_COMMON_REL_PATH))
     ) {
       return resolved;
     }
   }
 
   throw new Error(
-    `Turboism source repository with ${NSIS_REL_PATH} and ${LAUNCHER_REL_PATH} not found. Pass its directory or set TURBOISM_SOURCE_ROOT.`,
+    `Turboism source repository with ${NSIS_REL_PATH}, ${LAUNCHER_REL_PATH}, ${CONFIGURE_REL_PATH}, and ${LAUNCH_COMMON_REL_PATH} not found. Pass its directory or set TURBOISM_SOURCE_ROOT.`,
   );
 }
 
@@ -114,6 +118,18 @@ export function parseInstallerNsi(source) {
     /\$\{If\}\s+\$\{FileExists\}\s+"\$INSTDIR\\([^"]+)"[\s\S]*?\bAbort\b/,
   );
 
+  const batAttentionDefineMatch = normalized.match(
+    /^!define\s+BAT_INTEGRATION_ATTENTION_EXIT_CODE\s+(\d+)\b/m,
+  );
+  const batAttentionExitCode = batAttentionDefineMatch
+    ? Number.parseInt(batAttentionDefineMatch[1], 10)
+    : null;
+  const batAttentionBranchMatch = normalized.match(
+    /\$\{ElseIf\}\s+\$0\s*==\s*\$\{BAT_INTEGRATION_ATTENTION_EXIT_CODE\}([\s\S]*?)\$\{(?:ElseIf|Else|EndIf)\}/,
+  );
+  const batAttentionDoesNotFailInstall =
+    Boolean(batAttentionBranchMatch) && !/\bSetErrorLevel\b/.test(batAttentionBranchMatch[1]);
+
   return {
     wizardPages,
     hasPluginSelectionPage,
@@ -130,6 +146,41 @@ export function parseInstallerNsi(source) {
       abortsIfStateFileRemains: Boolean(stateFileAbortMatch),
       stateFile: stateFileAbortMatch?.[1] ?? null,
     },
+    batAttentionExitCode,
+    batAttentionDoesNotFailInstall,
+  };
+}
+
+export function parseConfigureTurboism(source) {
+  const normalized = source.replace(/\r\n/g, "\n");
+  const attentionExitCodeMatch = normalized.match(
+    /\$script:BatIntegrationAttentionExitCode\s*=\s*(\d+)\b/,
+  );
+  return {
+    attentionExitCode: attentionExitCodeMatch
+      ? Number.parseInt(attentionExitCodeMatch[1], 10)
+      : null,
+  };
+}
+
+export function parseCubismLaunchCommon(source) {
+  const normalized = source.replace(/\r\n/g, "\n");
+  const beginMatch = normalized.match(/'(rem TURBOISM MANAGED BEGIN)'/);
+  const endMatch = normalized.match(/'(rem TURBOISM MANAGED END)'/);
+  const restoreFunctionMatch = normalized.match(
+    /^function\s+(Restore-CubismBatIntegrations)\b([\s\S]*?)^\}/m,
+  );
+  const restoreBody = restoreFunctionMatch?.[2] ?? "";
+  const blockScopedUninstall =
+    Boolean(restoreFunctionMatch) &&
+    /\bGet-CubismManagedBatParts\b/.test(restoreBody) &&
+    /only the Turboism block was removed/i.test(restoreBody);
+
+  return {
+    restoreFunction: restoreFunctionMatch?.[1] ?? null,
+    managedBlockBegin: beginMatch?.[1] ?? null,
+    managedBlockEnd: endMatch?.[1] ?? null,
+    blockScopedUninstall,
   };
 }
 
@@ -203,13 +254,30 @@ export function parseLauncherParameters(source) {
 export function buildInstallerContractData(sourceRoot) {
   const nsiPath = join(sourceRoot, NSIS_REL_PATH);
   const launcherPath = join(sourceRoot, LAUNCHER_REL_PATH);
+  const configurePath = join(sourceRoot, CONFIGURE_REL_PATH);
+  const launchCommonPath = join(sourceRoot, LAUNCH_COMMON_REL_PATH);
 
   const nsiSource = readFileSync(nsiPath, "utf8");
   const launcherSource = readFileSync(launcherPath, "utf8");
+  const configureSource = readFileSync(configurePath, "utf8");
+  const launchCommonSource = readFileSync(launchCommonPath, "utf8");
   const { short: sourceCommit, full: sourceCommitFull } = readGitCommit(sourceRoot);
 
   const nsi = parseInstallerNsi(nsiSource);
   const launcherParameters = parseLauncherParameters(launcherSource);
+  const configure = parseConfigureTurboism(configureSource);
+  const launchCommon = parseCubismLaunchCommon(launchCommonSource);
+
+  if (
+    nsi.batAttentionExitCode != null &&
+    configure.attentionExitCode != null &&
+    nsi.batAttentionExitCode !== configure.attentionExitCode
+  ) {
+    throw new Error(
+      `BAT attention exit code mismatch: installer.nsi=${nsi.batAttentionExitCode}, configure_turboism.ps1=${configure.attentionExitCode}`,
+    );
+  }
+  const attentionExitCode = nsi.batAttentionExitCode ?? configure.attentionExitCode;
 
   return {
     format: "turboism-docs.installer-contract/v1",
@@ -218,6 +286,8 @@ export function buildInstallerContractData(sourceRoot) {
     sourceFiles: {
       nsis: "packaging/windows-installer/installer.nsi",
       launcher: "packaging/windows-installer/launch-cubism-turboism.ps1",
+      configure: "packaging/windows-installer/configure_turboism.ps1",
+      launchCommon: "packaging/windows-installer/cubism-launch-common.ps1",
     },
     wizardPages: nsi.wizardPages,
     hasPluginSelectionPage: nsi.hasPluginSelectionPage,
@@ -226,6 +296,14 @@ export function buildInstallerContractData(sourceRoot) {
     finishGraalGuidancePath: nsi.finishGraalGuidancePath,
     processLock: nsi.processLock,
     uninstallAbort: nsi.uninstallAbort,
+    batIntegration: {
+      attentionExitCode,
+      attentionDoesNotFailInstall: nsi.batAttentionDoesNotFailInstall,
+      blockScopedUninstall: launchCommon.blockScopedUninstall,
+      restoreFunction: launchCommon.restoreFunction,
+      managedBlockBegin: launchCommon.managedBlockBegin,
+      managedBlockEnd: launchCommon.managedBlockEnd,
+    },
     launcherParameters,
   };
 }

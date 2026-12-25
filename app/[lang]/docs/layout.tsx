@@ -19,7 +19,7 @@ export default async function Layout({
     <DocsLayout
       {...baseOptions(lang)}
       tree={source.getPageTree(lang)}
-      sidebar={{ className: "border-e border-[var(--tb-border)] bg-[var(--tb-paper)]" }}
+      sidebar={{ className: "bg-white/95 lg:bg-white/60 backdrop-blur-md" }}
       containerProps={{ className: "bg-transparent" }}
     >
       {children}

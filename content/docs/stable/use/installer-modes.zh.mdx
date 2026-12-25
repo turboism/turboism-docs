@@ -10,7 +10,7 @@ description: 在 Windows 安装器与便携 ZIP 之间做出选择，了解安�
 
 两种安装包内容相同：运行时框架、配置向导（`configure_turboism.ps1`）以及所有随包提供的[第一方插件](./first-party-plugins)，GraalJS 脚本引擎可在 Cubism 内（**Turboism 设置 > 性能**）按需下载。GraalVM 运行时的安装仍是 Cubism 内单独的可选步骤（**Turboism 设置 > 性能**）。不存在不含插件的安装包或 Full/Thin 模式选择页；Windows `.exe` 向导提供**选择第一方插件**页面（未勾选的插件 ID 会经由 `disabled-plugins.txt` 写入 `config.json` 的 `disabledPlugins`），插件也可稍后在 Cubism 中通过 **Turboism → 管理插件…** 启用或停用。
 
-两种安装包均不会修改 Cubism 的 JAR、DLL 或授权状态。只有下文所述的可选官方 BAT 集成会修改 Cubism 启动 BAT 文件，并使用经哈希校验的备份。
+两种安装包均不会修改 Cubism 的 JAR、DLL 或授权状态。只有下文所述的可选官方 BAT 集成会修改 Cubism 启动 BAT 文件，添加带存在性保护的托管区块并保留经校验的备份。
 
 ## 安装器与便携 ZIP 对比
 
@@ -48,8 +48,9 @@ Windows 安装器按当前用户安装，依次包含以下页面：
 自 0.67.0 起，安装器默认勾选 Cubism 官方 BAT 集成。它会备份并修改所选的 `CubismEditor5.bat` 启动器，使现有的 Cubism 快捷方式、文件关联及其他入口无需经过托管启动器即可加载 Turboism。
 
 - 可在启动选项页取消勾选；开始菜单快捷方式与其相互独立。
-- 该操作经过哈希校验且幂等：安装后被手动编辑过的 BAT 文件会被报告为冲突，绝不会被覆盖。
-- 卸载时会依据已校验的备份恢复原文件。
+- 托管区块包含针对 `launch-cubism-turboism.ps1` 和 `turboism-agent.jar` 的存在性检查，即使未运行卸载程序就直接移动或删除了 Turboism，Cubism 仍可正常启动；托管启动会保留继承的 `JAVA_TOOL_OPTIONS`（仅移除过期的 Turboism 选项），不会在 BAT 中固化 JVM 偏好设置。
+- 集成操作是幂等的，绝不会静默覆盖自定义编辑：当某个 BAT 文件需要用户决策时，`configure_turboism.ps1` 会以**退出码 6** 退出作为注意提示，而安装本身仍然成功。
+- 卸载采用区块级清理：若 BAT 在集成后被编辑过，只会移除 Turboism 托管区块并保留所有用户或第三方修改（当无法确认原始归属时保留备份）。
 - 静默安装同样会应用该集成。
 - 只有集成这一步会通过 UAC 提权；其余安装过程无需管理员权限。
 

@@ -45,7 +45,11 @@ export default function NotFound() {
           languageControl={<BrandLanguage locale={locale} onChange={handleLanguageChange} />}
         />
         <div className="flex flex-1 flex-col pt-20">
-          <main className="flex flex-1 flex-col items-center justify-center px-6 py-24 text-center">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="flex flex-1 flex-col items-center justify-center px-6 py-24 text-center"
+          >
             <div className="w-full max-w-lg rounded-2xl border border-[var(--tb-border)] bg-white px-8 py-12 shadow-xs">
               <p className="font-mono text-xs font-semibold tracking-widest text-[var(--tb-violet)] uppercase">
                 {copy.eyebrow}

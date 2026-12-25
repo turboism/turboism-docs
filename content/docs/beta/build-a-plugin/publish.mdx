@@ -29,8 +29,8 @@ Build the plugin from a clean tree with `./gradlew clean build`, and submit the 
 
 Full-lifecycle Python plugins require Turboism 0.70.17 Beta or later. See [Python SDK & Plugins](./python-sdk) for the manifest and lifecycle contract.
 
-- Put `plugin.json` (`schemaVersion: 2`, `language: "py"`) at the ZIP root or inside one top-level folder, together with the entry `.py` file and helper modules.
-- Local runtime installation accepts ZIP archives up to 32 MiB compressed, 128 MiB uncompressed, and 2,048 entries; Plugin Directory accepts up to 100 MiB compressed (128 MiB raw chunked upload), 400 MiB uncompressed, and 65,536 entries. For the current desktop catalog verifier (`PluginCatalogVerifier`) cap on catalog-distributed packages, see [Artifact size limits](#artifact-size-limits).
+- Put `plugin.json` (`schemaVersion` `2`–`5`, `language: "py"` or `"python"`, at most 64 KiB) at the ZIP root or inside one top-level folder, together with the entry `.py` file and helper modules.
+- Both local runtime installation and Plugin Directory enforce the same Python `.zip` limits: up to 32 MiB compressed, 128 MiB uncompressed, and 2,048 entries (raw chunked upload in the wizard still accepts up to 128 MiB before normalization). For the current desktop catalog verifier (`PluginCatalogVerifier`) cap on catalog-distributed packages, see [Artifact size limits](#artifact-size-limits).
 - Use safe relative paths with no absolute paths, traversal segments, or symlinks. Exclude `.git`, `.venv`, `__pycache__`, editor state, and build caches.
 - Use only the documented Python manifest fields (including the optional `python` object with `requiresPython` and `vendorDir`); preflight rejects unknown fields and validates that `vendorDir` is a safe relative directory inside the archive with no traversal or symlinks.
 - Know the preflight defaults: when omitted, Python preflight defaults `environment.requiresCubism` to `false` (whereas the runtime defaults it to `true`) and defaults `turboismApi` to `[0.70.0,1.0.0)`. Declare `environment.requiresCubism` explicitly when your plugin targets Cubism, and declare canonical permission IDs plus a `turboismApi` range with a floor of at least `0.70.17` (for example `"[0.70.17,)"`) for Python runtime compatibility.
@@ -50,12 +50,12 @@ Directory preflight does not skip auditing for Python plugins: it runs the L2 Py
 
 Different stages of the upload, directory, and runtime pipeline enforce distinct size limits:
 
-| Stage                              | Limit   | Scope and notes                                                                                            |
-| ---------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------- |
-| Raw chunked upload (wizard)        | 128 MiB | Maximum total raw payload size accepted by the browser chunked uploader before normalization.              |
-| Normalized Plugin Directory asset  | 100 MiB | Maximum size of the normalized `.jar` or `.zip` artifact accepted by directory preflight and catalog v2.   |
-| Local Python ZIP install           | 32 MiB  | Maximum compressed ZIP size for direct local Python plugin installs (128 MiB uncompressed, 2,048 entries). |
-| Desktop catalog verifier (current) | 16 MiB  | Current maximum catalog artifact size accepted by the desktop client verifier (`PluginCatalogVerifier`).   |
+| Stage                                         | Limit   | Scope and notes                                                                                                                                         |
+| --------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Raw chunked upload (wizard)                   | 128 MiB | Maximum total raw payload size accepted by the browser chunked uploader before normalization.                                                           |
+| Normalized Java JAR (Plugin Directory)        | 100 MiB | Maximum size of a normalized Java `.jar` artifact accepted by directory preflight and catalog v2 (400 MiB uncompressed, 65,536 entries).                |
+| Python ZIP (local install & Plugin Directory) | 32 MiB  | Maximum compressed Python `.zip` size enforced by both local installs and Plugin Directory (128 MiB uncompressed, 2,048 entries, 64 KiB `plugin.json`). |
+| Desktop catalog verifier (current)            | 16 MiB  | Current maximum catalog artifact size accepted by the desktop client verifier (`PluginCatalogVerifier`).                                                |
 
 Keep all catalog-distributed artifacts at or below **16 MiB** until the desktop catalog verifier cap is raised in a future runtime release.
 
@@ -63,8 +63,8 @@ Keep all catalog-distributed artifacts at or below **16 MiB** until the desktop 
 
 1. Open [the submission page](https://turboism.dev/plugins/submit) and sign in with an offered provider. GitHub sign-in is required for GitHub Release import.
 2. Choose **Direct Package Upload** or **GitHub Release Import**.
-   - **Direct Package Upload** accepts a Java `.jar`, a Python `.zip`, or an unpacked plugin folder (up to 128 MiB raw chunked upload; 100 MiB after normalization). The wizard strips OS and IDE junk, unwraps one top-level folder, extracts one plugin JAR from a zipped folder, and repacks the package deterministically. You can set the slug, category, tags, display nickname, homepage and support URLs, and localized summaries without rebuilding the plugin.
-   - **GitHub Release Import** links a public repository release and one `.jar` or `.zip` asset of at most 100 MiB (keep catalog-distributed assets at or below 16 MiB for the current desktop verifier). You must own the repository, belong to the publishing organization, or be listed in `.github/turboism-publishers.json`.
+   - **Direct Package Upload** accepts a Java `.jar`, a Python `.zip`, or an unpacked plugin folder (up to 128 MiB raw chunked upload; after normalization up to 100 MiB for Java `.jar`, or up to 32 MiB compressed / 128 MiB uncompressed / 2,048 entries for Python `.zip`). The wizard strips OS and IDE junk, unwraps one top-level folder, extracts one plugin JAR from a zipped folder, and repacks the package deterministically. You can set the slug, category, tags, display nickname, homepage and support URLs, and localized summaries without rebuilding the plugin.
+   - **GitHub Release Import** links a public repository release and one Java `.jar` (at most 100 MiB) or Python `.zip` (at most 32 MiB compressed, 128 MiB uncompressed, 2,048 entries) asset (keep catalog-distributed assets at or below 16 MiB for the current desktop verifier). You must own the repository, belong to the publishing organization, or be listed in `.github/turboism-publishers.json`.
 3. Run preflight and resolve every finding. Preflight validates the descriptor, schema, ID and ownership rules, version increment, permissions, compatibility metadata, archive bounds, README limits, and the Java bytecode or Python AST audit.
 4. Review the directory card and README preview, then confirm that you hold lawful publishing authority for the package.
 5. Submit. Direct uploads are staged as an immutable hosted Release in the directory repository, and the directory bot opens a review pull request. After automated validation passes, the bot can merge the pull request and publish a new signed catalog generation.
