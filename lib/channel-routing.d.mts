@@ -34,3 +34,9 @@ export function buildChannelTarget(options: {
   currentDocSlug: string;
   targetChannelSlugs: ReadonlySet<string> | readonly string[];
 }): { href: string; isFallback: boolean };
+export function buildChannelTargetsFromMissingSlugs(options: {
+  language: Language;
+  activeChannel: DocChannel;
+  currentDocSlug: string;
+  missingTargetSlugs: ReadonlySet<string> | readonly string[];
+}): ChannelTargets;

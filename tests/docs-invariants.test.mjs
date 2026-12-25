@@ -24,6 +24,7 @@ import {
   checkPythonSdkSnippets,
   checkRepoConfigInvariants,
   checkRuntimeIndependence,
+  extractHeadingSlugs,
 } from "../scripts/docs-guards.mjs";
 import { KNOWN_EXCEPTIONS } from "../scripts/sync-sdk-api.mjs";
 import {
@@ -31,6 +32,7 @@ import {
   CHANNEL_STABLE,
   DOC_LANGUAGES,
   buildChannelTarget,
+  buildChannelTargetsFromMissingSlugs,
   extractDocSlugFromPathname,
   getChannelFromPathname,
   resolveDocsLinkHref,
@@ -94,6 +96,161 @@ test("findOverlayDuplicates flags byte-identical and link-only /docs/beta overla
     );
 
     assert.deepEqual(findOverlayDuplicates(dir), ["identical.mdx", "link-only.mdx"]);
+  });
+});
+
+test("findOverlayDuplicates catches table-padding-only diffs while preserving real table and fenced-code deltas", () => {
+  withTempDir((dir) => {
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/table-padding.mdx",
+      [
+        "---",
+        "title: Table",
+        "description: Table",
+        "---",
+        "| File | Role |",
+        "| ---- | :--- |",
+        "| `a` | See [Manifest](/docs/build-a-plugin/manifest). |",
+        "| `b` | Plain text. |",
+        "",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/table-padding.mdx",
+      [
+        "---",
+        "title: Table",
+        "description: Table",
+        "---",
+        "| File | Role                                                  |",
+        "| ---- | :---------------------------------------------------- |",
+        "| `a`  | See [Manifest](/docs/beta/build-a-plugin/manifest).   |",
+        "| `b`  | Plain text.                                           |",
+        "",
+      ].join("\n"),
+    );
+
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/table-delta.mdx",
+      [
+        "---",
+        "title: Table Delta",
+        "description: Table Delta",
+        "---",
+        "| File | Role |",
+        "| ---- | ---- |",
+        "| `a` | Stable wording. |",
+        "",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/table-delta.mdx",
+      [
+        "---",
+        "title: Table Delta",
+        "description: Table Delta",
+        "---",
+        "| File | Role |",
+        "| ---- | ---- |",
+        "| `a`  | Beta wording. |",
+        "",
+      ].join("\n"),
+    );
+
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/fenced-pipes.mdx",
+      [
+        "---",
+        "title: Fenced",
+        "description: Fenced",
+        "---",
+        "```text",
+        "| col1 | col2 |",
+        "| ---- | ---- |",
+        "```",
+        "",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/fenced-pipes.mdx",
+      [
+        "---",
+        "title: Fenced",
+        "description: Fenced",
+        "---",
+        "```text",
+        "| col1    | col2    |",
+        "| ------- | ------- |",
+        "```",
+        "",
+      ].join("\n"),
+    );
+
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/tilde-fenced-pipes.mdx",
+      [
+        "---",
+        "title: Tilde Fenced",
+        "description: Tilde Fenced",
+        "---",
+        "~~~text",
+        "| col1 | col2 |",
+        "~~~",
+        "",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/tilde-fenced-pipes.mdx",
+      [
+        "---",
+        "title: Tilde Fenced",
+        "description: Tilde Fenced",
+        "---",
+        "~~~text",
+        "| col1   | col2   |",
+        "~~~",
+        "",
+      ].join("\n"),
+    );
+
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/alignment-delta.mdx",
+      [
+        "---",
+        "title: Align",
+        "description: Align",
+        "---",
+        "| Col |",
+        "| --- |",
+        "| Val |",
+        "",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/alignment-delta.mdx",
+      [
+        "---",
+        "title: Align",
+        "description: Align",
+        "---",
+        "| Col |",
+        "| --: |",
+        "| Val |",
+        "",
+      ].join("\n"),
+    );
+
+    assert.deepEqual(findOverlayDuplicates(dir), ["table-padding.mdx"]);
   });
 });
 
@@ -843,6 +1000,55 @@ test("channel routing helpers resolve basePath-prefixed paths, relative MDX link
     }),
     { href: "/ja", isFallback: true },
   );
+
+  assert.deepEqual(
+    buildChannelTargetsFromMissingSlugs({
+      language: "en",
+      activeChannel: CHANNEL_STABLE,
+      currentDocSlug: "",
+      missingTargetSlugs: ["build-a-plugin/graaljs-scripts"],
+    }),
+    {
+      [CHANNEL_STABLE]: { href: "/en", isFallback: false },
+      [CHANNEL_BETA]: { href: "/en/beta", isFallback: false },
+    },
+  );
+  assert.deepEqual(
+    buildChannelTargetsFromMissingSlugs({
+      language: "en",
+      activeChannel: CHANNEL_STABLE,
+      currentDocSlug: "use/overview",
+      missingTargetSlugs: ["build-a-plugin/graaljs-scripts"],
+    }),
+    {
+      [CHANNEL_STABLE]: { href: "/en/use/overview", isFallback: false },
+      [CHANNEL_BETA]: { href: "/en/beta/use/overview", isFallback: false },
+    },
+  );
+  assert.deepEqual(
+    buildChannelTargetsFromMissingSlugs({
+      language: "en",
+      activeChannel: CHANNEL_STABLE,
+      currentDocSlug: "build-a-plugin/graaljs-scripts",
+      missingTargetSlugs: ["build-a-plugin/graaljs-scripts"],
+    }),
+    {
+      [CHANNEL_STABLE]: { href: "/en/build-a-plugin/graaljs-scripts", isFallback: false },
+      [CHANNEL_BETA]: { href: "/en/beta", isFallback: true },
+    },
+  );
+  assert.deepEqual(
+    buildChannelTargetsFromMissingSlugs({
+      language: "ja",
+      activeChannel: CHANNEL_BETA,
+      currentDocSlug: "build-a-plugin/python-sdk",
+      missingTargetSlugs: ["build-a-plugin/python-sdk"],
+    }),
+    {
+      [CHANNEL_STABLE]: { href: "/ja", isFallback: true },
+      [CHANNEL_BETA]: { href: "/ja/beta/build-a-plugin/python-sdk", isFallback: false },
+    },
+  );
 });
 
 test("resolveDocsLinkHref localizes internal /docs paths while preserving non-localized and already-localized routes", () => {
@@ -1271,14 +1477,11 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
     path.join(REPO_ROOT, "components", "beta-prerelease-banner.tsx"),
     "utf8",
   );
-  const slugLayout = readFileSync(
-    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "layout.tsx"),
+  const channelLayout = readFileSync(
+    path.join(REPO_ROOT, "components", "docs-channel-layout.tsx"),
     "utf8",
   );
-  const slugPage = readFileSync(
-    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "page.tsx"),
-    "utf8",
-  );
+  const docsPage = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
   const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
   const channelManifest = JSON.parse(
     readFileSync(path.join(REPO_ROOT, "docs-channels.json"), "utf8"),
@@ -1309,8 +1512,8 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
     "utf8",
   );
   for (const [label, source] of [
-    ["app/[lang]/[[...slug]]/page.tsx", slugPage],
-    ["app/[lang]/[[...slug]]/layout.tsx", slugLayout],
+    ["lib/docs-page.tsx", docsPage],
+    ["components/docs-channel-layout.tsx", channelLayout],
     ["app/[lang]/docs/layout.tsx", docsLayout],
   ]) {
     assert.doesNotMatch(
@@ -1324,10 +1527,10 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
     false,
     "unused components/thanks-star-link.tsx must be removed",
   );
-  assert.match(slugPage, /<TranslationFallbackCallout\b/);
+  assert.match(docsPage, /<TranslationFallbackCallout\b/);
 
-  assert.match(slugLayout, /<ChannelSwitcher\b/);
-  assert.match(slugPage, /<ChannelSwitcher\b[\s\S]*variant="compact"/);
+  assert.match(channelLayout, /<ChannelSwitcher\b/);
+  assert.match(docsPage, /<ChannelSwitcher\b[\s\S]*variant="compact"/);
 
   for (const key of ["stableSummary", "betaSummary"]) {
     const matches = [...layoutShared.matchAll(new RegExp(`\\b${key}:`, "g"))];
@@ -1335,42 +1538,66 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
   }
 });
 
-test("docs layout and page precompute channel switcher targets without serializing full slug arrays", () => {
-  const slugLayout = readFileSync(
-    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "layout.tsx"),
+test("channel layouts hoist DocsLayout above catch-all slugs and pass compact missing-slug diffs instead of full slug arrays", () => {
+  const stableLayout = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "(stable)", "layout.tsx"),
     "utf8",
   );
-  const slugPage = readFileSync(
-    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "page.tsx"),
+  const betaLayout = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "beta", "layout.tsx"),
     "utf8",
   );
+  const channelLayout = readFileSync(
+    path.join(REPO_ROOT, "components", "docs-channel-layout.tsx"),
+    "utf8",
+  );
+  const docsPage = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
   const switcher = readFileSync(path.join(REPO_ROOT, "components", "channel-switcher.tsx"), "utf8");
+  const sourceModule = readFileSync(path.join(REPO_ROOT, "lib", "source.ts"), "utf8");
 
   for (const [label, source] of [
-    ["app/[lang]/[[...slug]]/layout.tsx", slugLayout],
-    ["app/[lang]/[[...slug]]/page.tsx", slugPage],
+    ["app/[lang]/(stable)/layout.tsx", stableLayout],
+    ["app/[lang]/beta/layout.tsx", betaLayout],
+    ["components/docs-channel-layout.tsx", channelLayout],
   ]) {
     assert.doesNotMatch(
       source,
-      /\b(stableSlugs|betaSlugs)\b/,
-      `${label} must not pass stableSlugs or betaSlugs to ChannelSwitcher`,
+      /\bslug\b/,
+      `${label} must not depend on dynamic slug params so DocsLayout stays hoisted across intra-channel navigation`,
     );
     assert.doesNotMatch(
       source,
-      /\bgetChannelSlugs\b/,
-      `${label} must not enumerate channel slugs during render`,
-    );
-    assert.match(
-      source,
-      /<ChannelSwitcher\b[\s\S]*\btargets=\{/,
-      `${label} must pass precomputed targets to ChannelSwitcher`,
+      /\b(stableSlugs|betaSlugs)\b/,
+      `${label} must not serialize full stableSlugs or betaSlugs arrays`,
     );
   }
 
+  assert.match(channelLayout, /\bgetMissingChannelSlugs\b/);
+  assert.match(channelLayout, /<ChannelSwitcherProvider\b[\s\S]*missingTargetSlugs=\{/);
   assert.doesNotMatch(
+    docsPage,
+    /\b(stableSlugs|betaSlugs|getChannelSlugs|getMissingChannelSlugs)\b/,
+    "lib/docs-page.tsx must not serialize slug arrays per page",
+  );
+  assert.match(
+    docsPage,
+    /channel === CHANNEL_BETA \? resolveChannelTargets\(lang, docSlug\)/,
+    "lib/docs-page.tsx should only call resolveChannelTargets for BetaPrereleaseBanner on Beta pages",
+  );
+  assert.match(
     switcher,
-    /\b(stableSlugs|betaSlugs|buildChannelTarget)\b/,
-    "components/channel-switcher.tsx must consume precomputed targets without calling buildChannelTarget",
+    /\bbuildChannelTargetsFromMissingSlugs\b/,
+    "components/channel-switcher.tsx must derive targets client-side from pathname and missingTargetSlugs",
+  );
+  assert.match(
+    switcher,
+    /\bextractDocSlugFromPathname\b/,
+    "components/channel-switcher.tsx must extract the current doc slug from usePathname()",
+  );
+  assert.match(
+    sourceModule,
+    /\bcache\(/,
+    "lib/source.ts must memoize channel target lookups with React cache()",
   );
 });
 
@@ -1558,5 +1785,229 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, skipped audits, and .j
         `Expected .jar-only violation in ${file}`,
       );
     }
+  });
+});
+
+test("checkContentLinks blocks retired turboism.dev/learn URLs including subpaths and http variants", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs");
+    writeFixtureFile(
+      contentRoot,
+      "learn-root.mdx",
+      "---\ntitle: Learn\ndescription: Learn\n---\n[Learn](https://turboism.dev/learn)\n",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "learn-subpath.mdx",
+      "---\ntitle: Sub\ndescription: Sub\n---\n[Guide](http://turboism.dev/learn/getting-started#intro)\n",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "ok.mdx",
+      "---\ntitle: OK\ndescription: OK\n---\n[Home](https://turboism.dev)\n",
+    );
+
+    const errors = checkContentLinks(dir, contentRoot);
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Legacy or retired host URL") && msg.includes("learn-root.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Legacy or retired host URL") && msg.includes("learn-subpath.mdx"),
+      ),
+    );
+    assert.ok(!errors.some((msg) => msg.includes("ok.mdx")));
+  });
+});
+
+test("checkContentLinks validates same-page, relative, internal, CJK, duplicate, custom, and cross-channel anchors", () => {
+  withTempDir((dir) => {
+    const stableRoot = path.join(dir, "content", "docs", "stable");
+    const betaRoot = path.join(dir, "content", "docs", ".channels", "beta");
+
+    writeFixtureFile(dir, "public/api/sdk/index.html", "<html></html>");
+    writeFixtureFile(dir, "public/api/python-sdk/index.html", "<html></html>");
+
+    writeFixtureFile(
+      stableRoot,
+      "reference/compat.mdx",
+      [
+        "---",
+        "title: Compat",
+        "description: Compat",
+        "---",
+        "### Querying availability at runtime",
+        "## Repeated",
+        "## Repeated",
+        "## Repeated",
+        "## Custom Heading [#my-custom-id]",
+        "```md",
+        "## Heading Inside Fence",
+        "```",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      stableRoot,
+      "reference/compat.zh.mdx",
+      "---\ntitle: 兼容\ndescription: 兼容\n---\n### 运行时能力查询\n",
+    );
+    writeFixtureFile(
+      stableRoot,
+      "reference/compat.ja.mdx",
+      "---\ntitle: 互換性\ndescription: 互換性\n---\n### 実行時のケイパビリティ照会\n",
+    );
+    writeFixtureFile(
+      stableRoot,
+      "reference/compat.ko.mdx",
+      "---\ntitle: 호환성\ndescription: 호환성\n---\n### 런타임 capability 조회\n",
+    );
+
+    const extracted = extractHeadingSlugs(
+      readFileSync(path.join(stableRoot, "reference/compat.mdx"), "utf8"),
+    );
+    assert.ok(extracted.has("querying-availability-at-runtime"));
+    assert.ok(extracted.has("repeated"));
+    assert.ok(extracted.has("repeated-1"));
+    assert.ok(extracted.has("repeated-2"));
+    assert.ok(extracted.has("my-custom-id"));
+    assert.ok(!extracted.has("heading-inside-fence"));
+
+    writeFixtureFile(
+      betaRoot,
+      "overview.zh.mdx",
+      "---\ntitle: 概览\ndescription: 概览\n---\n## 比较 Java 与 Python 插件\n",
+    );
+    writeFixtureFile(
+      betaRoot,
+      "overview.ja.mdx",
+      "---\ntitle: 概要\ndescription: 概要\n---\n## Java プラグインと Python プラグインを比較する\n",
+    );
+    writeFixtureFile(
+      betaRoot,
+      "overview.ko.mdx",
+      "---\ntitle: 개요\ndescription: 개요\n---\n## Java와 Python 플러그인 비교\n",
+    );
+    writeFixtureFile(
+      betaRoot,
+      "overview.mdx",
+      "---\ntitle: Overview\ndescription: Overview\n---\n## Compare `Java` and **Python** plugins\n",
+    );
+
+    writeFixtureFile(
+      betaRoot,
+      "valid.mdx",
+      [
+        "---",
+        "title: Valid",
+        "description: Valid",
+        "---",
+        "## Local Section",
+        "[Same](#local-section)",
+        "[Rel](./overview#compare-java-and-python-plugins)",
+        "[Stable](/docs/stable/reference/compat#querying-availability-at-runtime)",
+        "[StableDup](/docs/stable/reference/compat#repeated-2)",
+        "[StableCustom](/docs/stable/reference/compat#my-custom-id)",
+        "[SdkAnchor](/docs/sdk/index.html#some-java-method)",
+        "[PySdkAnchor](/docs/python-sdk/index.html#some-py-symbol)",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      betaRoot,
+      "valid.zh.mdx",
+      [
+        "---",
+        "title: 有效",
+        "description: 有效",
+        "---",
+        "## 本地章节",
+        "[同页](#本地章节)",
+        "[相对](./overview#比较-java-与-python-插件)",
+        "[编码](./overview#%E6%AF%94%E8%BE%83-java-%E4%B8%8E-python-%E6%8F%92%E4%BB%B6)",
+        "[跨渠道](/docs/stable/reference/compat#运行时能力查询)",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      betaRoot,
+      "valid.ja.mdx",
+      [
+        "---",
+        "title: 有効",
+        "description: 有効",
+        "---",
+        "[相対](./overview#java-プラグインと-python-プラグインを比較する)",
+        "[クロス](/docs/stable/reference/compat#実行時のケイパビリティ照会)",
+      ].join("\n"),
+    );
+    writeFixtureFile(
+      betaRoot,
+      "valid.ko.mdx",
+      [
+        "---",
+        "title: 유효",
+        "description: 유효",
+        "---",
+        "[상대](./overview#java와-python-플러그인-비교)",
+        "[크로스](/docs/stable/reference/compat#런타임-capability-조회)",
+      ].join("\n"),
+    );
+
+    assert.deepEqual(checkContentLinks(dir, betaRoot, undefined, { channel: "beta" }), []);
+
+    writeFixtureFile(
+      betaRoot,
+      "broken-anchors.mdx",
+      [
+        "---",
+        "title: Broken",
+        "description: Broken",
+        "---",
+        "## Existing",
+        "[BadSame](#does-not-exist)",
+        "[BadRel](./overview#missing-section)",
+        "[BadInternal](/docs/overview#also-missing)",
+        "[BadStable](/docs/stable/reference/compat#missing-stable-anchor)",
+        "[BadFence](/docs/stable/reference/compat#heading-inside-fence)",
+        "[BadPercent](#%E0%A4%A)",
+      ].join("\n"),
+    );
+
+    const errors = checkContentLinks(dir, betaRoot, undefined, { channel: "beta" });
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Broken in-page anchor") && msg.includes("#does-not-exist"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Broken relative docs anchor") && msg.includes("./overview#missing-section"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Broken internal docs anchor") &&
+          msg.includes("/docs/overview#also-missing"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Broken stable docs anchor") &&
+          msg.includes("/docs/stable/reference/compat#missing-stable-anchor"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Broken stable docs anchor") &&
+          msg.includes("/docs/stable/reference/compat#heading-inside-fence"),
+      ),
+    );
+    assert.ok(
+      errors.some((msg) => msg.includes("Broken in-page anchor") && msg.includes("#%E0%A4%A")),
+    );
   });
 });

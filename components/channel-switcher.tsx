@@ -1,13 +1,17 @@
 "use client";
 
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type FocusEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,8 +20,8 @@ import {
   CHANNEL_BETA,
   CHANNEL_STABLE,
   DOC_CHANNELS,
-  getChannelFromPathname,
-  type ChannelTargets,
+  buildChannelTargetsFromMissingSlugs,
+  extractDocSlugFromPathname,
   type DocChannel,
 } from "@/lib/channels";
 import type { Language } from "@/lib/i18n";
@@ -35,11 +39,29 @@ const KEY_END = "End";
 
 type SwitcherVariant = typeof VARIANT_SIDEBAR | typeof VARIANT_COMPACT;
 
+const EMPTY_MISSING_SLUGS: readonly string[] = [];
+
+const ChannelMissingSlugsContext = createContext<readonly string[]>(EMPTY_MISSING_SLUGS);
+
+export function ChannelSwitcherProvider({
+  missingTargetSlugs,
+  children,
+}: {
+  missingTargetSlugs: readonly string[];
+  children: ReactNode;
+}) {
+  return (
+    <ChannelMissingSlugsContext.Provider value={missingTargetSlugs}>
+      {children}
+    </ChannelMissingSlugsContext.Provider>
+  );
+}
+
 export interface ChannelSwitcherProps {
   variant?: SwitcherVariant;
   language: Language;
   initialChannel: DocChannel;
-  targets: ChannelTargets;
+  missingTargetSlugs?: readonly string[];
 }
 
 interface ChannelAppearance {
@@ -89,10 +111,13 @@ const OPTION_BASE_CLASS =
 export function ChannelSwitcher({
   language,
   initialChannel,
-  targets,
+  missingTargetSlugs,
   variant = VARIANT_SIDEBAR,
 }: ChannelSwitcherProps) {
   const pathname = usePathname() ?? "";
+  const contextMissingSlugs = useContext(ChannelMissingSlugsContext);
+  const resolvedMissingSlugs = missingTargetSlugs ?? contextMissingSlugs;
+  const missingSlugSet = useMemo(() => new Set(resolvedMissingSlugs), [resolvedMissingSlugs]);
   const labels = channelUiLabels[language];
   const triggerId = useId();
   const panelId = useId();
@@ -188,7 +213,20 @@ export function ChannelSwitcher({
     [closeMenu, focusOptionAt],
   );
 
-  const activeChannel = pathname ? getChannelFromPathname(pathname) : initialChannel;
+  const { channel: activeChannel, docSlug } = pathname
+    ? extractDocSlugFromPathname(pathname)
+    : { channel: initialChannel, docSlug: "" };
+
+  const targets = useMemo(
+    () =>
+      buildChannelTargetsFromMissingSlugs({
+        language,
+        activeChannel,
+        currentDocSlug: docSlug,
+        missingTargetSlugs: missingSlugSet,
+      }),
+    [language, activeChannel, docSlug, missingSlugSet],
+  );
 
   const inactiveFallbackNote =
     activeChannel === CHANNEL_STABLE
