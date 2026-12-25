@@ -1208,8 +1208,12 @@ const DISALLOWED_PYTHON_SDK_IMPORTS = new Map([
     'Nested Python SDK type "Action" must be imported via "from turboism.action import ActionRegistry" and referenced as "ActionRegistry.Action"',
   ],
 ]);
-// Verified 0.70.19 Python SDK exports from Turboism/sdk/api-contracts/python-current.json
-// pending the next automated public/api/python-sdk/ HTML publication sync.
+// Verified 0.70.19 Python SDK exports from Turboism/sdk/api-contracts/python-current.json,
+// documented here ahead of the generated HTML. These entries expire with the `sync-sdk-docs`
+// workflow run (.github/workflows/sync-sdk-docs.yml -> `node scripts/publish-sdk-api.mjs
+// sync-python`) that republishes public/api/python-sdk/ for 0.70.19; once that HTML exists,
+// SdkInputStream and PluginCustomEvent resolve from the generated docs and this allowlist must
+// be deleted rather than extended.
 const PENDING_PYTHON_SDK_EXPORTS = new Map([
   ["turboism", ["SdkInputStream"]],
   ["turboism._runtime", ["SdkInputStream"]],
