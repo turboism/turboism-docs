@@ -30,8 +30,3 @@ export {
 export type { ChannelTarget, ChannelTargets, DocChannel };
 
 export const CHANNEL_MANIFEST = channelManifest;
-
-/** Returns the manifest metadata entry for the requested documentation channel. */
-export function getChannelConfig(channel: DocChannel) {
-  return channelManifest.channels[channel];
-}
