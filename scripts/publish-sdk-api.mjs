@@ -12,11 +12,8 @@ const STABLE_TAG_PATTERN = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const PRERELEASE_TAG_PATTERN =
   /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*$/;
 const NIGHTLY_TAG_PATTERN = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-0\.nightly\.\d+$/;
-const PYTHON_APPROVAL_SCOPES = new Set([
-  "pinned-prerelease-or-stable",
-  "latest-prerelease-or-stable",
-]);
-const BETA_JAVA_APPROVAL_SCOPES = new Set([
+const COMMIT_SHA_PATTERN = /^[a-f0-9]{40}$/;
+const PRERELEASE_APPROVAL_SCOPES = new Set([
   "pinned-prerelease-or-stable",
   "latest-prerelease-or-stable",
 ]);
@@ -26,6 +23,7 @@ export const GITHUB_API_MAX_BUFFER = 32 * 1024 * 1024;
 export const RELEASE_LIST_JQ = "[.[] | {tag_name, draft, prerelease}]";
 export const PYTHON_RELEASES_JQ_FILTER = RELEASE_LIST_JQ;
 const STABLE_SDK_OUTPUT_DIR = "public/api/sdk";
+const PYTHON_SDK_OUTPUT_DIR = "public/api/python-sdk";
 
 function parseSemver(version) {
   if (typeof version !== "string") {
@@ -86,7 +84,7 @@ function validatePythonPolicy(policy) {
     !pythonPolicy ||
     pythonPolicy.repository !== "turboism/Turboism" ||
     !["beta", "stable"].includes(pythonPolicy.channel) ||
-    !PYTHON_APPROVAL_SCOPES.has(pythonPolicy.approvalScope)
+    !PRERELEASE_APPROVAL_SCOPES.has(pythonPolicy.approvalScope)
   ) {
     throw new Error("Python SDK publication requires an explicit Turboism python channel policy.");
   }
@@ -96,27 +94,93 @@ function validatePythonPolicy(policy) {
   return pythonPolicy;
 }
 
-function isEligiblePythonRelease(pythonPolicy, release) {
+function isEligiblePrereleaseOrStable(channelPolicy, release) {
   if (!release || release.draft !== false) return false;
   const tag = release.tag_name ?? "";
   const isStableRelease = release.prerelease === false && STABLE_TAG_PATTERN.test(tag);
   if (isStableRelease) return true;
-  if (pythonPolicy.channel !== "beta" || release.prerelease !== true) return false;
+  if (channelPolicy.channel !== "beta" || release.prerelease !== true) return false;
   if (!PRERELEASE_TAG_PATTERN.test(tag) || NIGHTLY_TAG_PATTERN.test(tag)) return false;
-  if (pythonPolicy.approvalScope === "latest-prerelease-or-stable") {
+  if (channelPolicy.approvalScope === "latest-prerelease-or-stable") {
     return true;
   }
   return (
-    typeof pythonPolicy.pinnedTag === "string" &&
-    PRERELEASE_TAG_PATTERN.test(pythonPolicy.pinnedTag) &&
-    tag === pythonPolicy.pinnedTag
+    typeof channelPolicy.pinnedTag === "string" &&
+    PRERELEASE_TAG_PATTERN.test(channelPolicy.pinnedTag) &&
+    tag === channelPolicy.pinnedTag
   );
 }
 
-/**
- * Selects the highest semantic-version published release eligible under the Python SDK policy.
- * Excludes drafts, nightly tags, and malformed tags.
- */
+function selectLatestEligibleRelease(channelPolicy, releases, label) {
+  if (!Array.isArray(releases)) {
+    throw new Error(
+      `Expected an array of GitHub releases when resolving the latest ${label} release.`,
+    );
+  }
+  let best = null;
+  for (const candidate of releases) {
+    if (!isEligiblePrereleaseOrStable(channelPolicy, candidate)) continue;
+    if (
+      best === null ||
+      compareReleaseVersions(candidate.tag_name.slice(1), best.tag_name.slice(1)) > 0
+    ) {
+      best = candidate;
+    }
+  }
+  if (best === null) {
+    throw new Error(`No eligible published release found for the ${label} documentation policy.`);
+  }
+  return best;
+}
+
+function buildPrereleasePublicationTarget(
+  channelPolicy,
+  release,
+  sourceRevision,
+  label,
+  extraFields = {},
+) {
+  if (release.draft !== false) {
+    throw new Error(`${label} documentation requires a non-draft published release.`);
+  }
+  const tag = release.tag_name ?? "";
+  const isStableRelease = release.prerelease === false && STABLE_TAG_PATTERN.test(tag);
+  if (!isEligiblePrereleaseOrStable(channelPolicy, release)) {
+    const detail =
+      channelPolicy.approvalScope === "latest-prerelease-or-stable"
+        ? `${label} documentation requires a published stable release or non-nightly beta prerelease.`
+        : `${label} documentation requires a published stable release or the explicitly pinned beta prerelease.`;
+    throw new Error(detail);
+  }
+  if (!COMMIT_SHA_PATTERN.test(sourceRevision)) {
+    throw new Error("The release tag must resolve to a full source commit SHA.");
+  }
+  return {
+    repository: channelPolicy.repository,
+    channel: isStableRelease ? "stable" : "beta",
+    tag,
+    version: tag.slice(1),
+    sourceRevision,
+    ...extraFields,
+  };
+}
+
+function assertLocalPublicationIdentity(target, localPublished, relativePath, extraCheck) {
+  if (!localPublished || typeof localPublished !== "object") {
+    throw new Error(`Missing or invalid local ${relativePath}.`);
+  }
+  const baseMatches =
+    localPublished.repository === target.repository &&
+    localPublished.tag === target.tag &&
+    localPublished.version === target.version &&
+    localPublished.sourceRevision === target.sourceRevision;
+  if (!baseMatches || (extraCheck && !extraCheck(target, localPublished))) {
+    throw new Error(
+      `Local ${relativePath} (${localPublished.tag ?? "unknown"}@${localPublished.sourceRevision ?? "unknown"}) does not match resolved target (${target.tag}@${target.sourceRevision}).`,
+    );
+  }
+}
+
 /**
  * Collects every page from the GitHub Releases API so eligibility never misses
  * a stable or beta release beyond the first page.
@@ -140,27 +204,12 @@ export function collectPublishedReleases(
   throw new Error(`GitHub releases pagination exceeded ${maxPages} pages.`);
 }
 
+/**
+ * Selects the highest semantic-version published release eligible under the Python SDK policy.
+ * Excludes drafts, nightly tags, and malformed tags.
+ */
 export function selectLatestPythonRelease(policy, releases) {
-  const pythonPolicy = validatePythonPolicy(policy);
-  if (!Array.isArray(releases)) {
-    throw new Error(
-      "Expected an array of GitHub releases when resolving the latest Python SDK release.",
-    );
-  }
-  let best = null;
-  for (const candidate of releases) {
-    if (!isEligiblePythonRelease(pythonPolicy, candidate)) continue;
-    if (
-      best === null ||
-      compareReleaseVersions(candidate.tag_name.slice(1), best.tag_name.slice(1)) > 0
-    ) {
-      best = candidate;
-    }
-  }
-  if (best === null) {
-    throw new Error("No eligible published release found for the Python SDK documentation policy.");
-  }
-  return best;
+  return selectLatestEligibleRelease(validatePythonPolicy(policy), releases, "Python SDK");
 }
 
 /** Standing approval covers published Stable releases, never a moving branch. */
@@ -219,19 +268,11 @@ export function needsPublication(target, published) {
 
 /** Validates that local public/api/sdk/publication.json matches the resolved target. */
 export function validateLocalPublication(target, localPublished) {
-  if (!localPublished || typeof localPublished !== "object") {
-    throw new Error("Missing or invalid local public/api/sdk/publication.json.");
-  }
-  if (
-    localPublished.repository !== target.repository ||
-    localPublished.tag !== target.tag ||
-    localPublished.version !== target.version ||
-    localPublished.sourceRevision !== target.sourceRevision
-  ) {
-    throw new Error(
-      `Local public/api/sdk/publication.json (${localPublished.tag ?? "unknown"}@${localPublished.sourceRevision ?? "unknown"}) does not match resolved target (${target.tag}@${target.sourceRevision}).`,
-    );
-  }
+  assertLocalPublicationIdentity(
+    target,
+    localPublished,
+    `${STABLE_SDK_OUTPUT_DIR}/publication.json`,
+  );
 }
 
 /** Returns the commit SHA of the newest deployment whose latest status is "success". */
@@ -283,30 +324,12 @@ export function shouldTriggerScheduledDeploy({ target, published, currentSha, la
  * keeping this approval separate from the Stable-only Java Javadoc gate.
  */
 export function pythonPublicationTarget(policy, release, sourceRevision) {
-  const pythonPolicy = validatePythonPolicy(policy);
-  if (release.draft !== false) {
-    throw new Error("Python SDK documentation requires a non-draft published release.");
-  }
-  const tag = release.tag_name ?? "";
-  const isStableRelease = release.prerelease === false && STABLE_TAG_PATTERN.test(tag);
-  if (!isEligiblePythonRelease(pythonPolicy, release)) {
-    const detail =
-      pythonPolicy.approvalScope === "latest-prerelease-or-stable"
-        ? "Python SDK documentation requires a published stable release or non-nightly beta prerelease."
-        : "Python SDK documentation requires a published stable release or the explicitly pinned beta prerelease.";
-    throw new Error(detail);
-  }
-  if (!/^[a-f0-9]{40}$/.test(sourceRevision)) {
-    throw new Error("The release tag must resolve to a full source commit SHA.");
-  }
-  const version = tag.slice(1);
-  return {
-    repository: pythonPolicy.repository,
-    channel: isStableRelease ? "stable" : "beta",
-    tag,
-    version,
+  return buildPrereleasePublicationTarget(
+    validatePythonPolicy(policy),
+    release,
     sourceRevision,
-  };
+    "Python SDK",
+  );
 }
 
 /** Determines whether the Python SDK publication target advances the published output. */
@@ -340,7 +363,7 @@ function validateBetaJavaPolicy(policy) {
   if (
     betaPolicy.repository !== "turboism/Turboism" ||
     betaPolicy.channel !== "beta" ||
-    !BETA_JAVA_APPROVAL_SCOPES.has(betaPolicy.approvalScope)
+    !PRERELEASE_APPROVAL_SCOPES.has(betaPolicy.approvalScope)
   ) {
     throw new Error("Beta Java SDK publication requires an explicit Turboism beta channel policy.");
   }
@@ -380,50 +403,13 @@ function validateBetaJavaPolicy(policy) {
   return { ...betaPolicy, outputDir, metadataFile };
 }
 
-function isEligiblePrereleaseOrStable(channelPolicy, release) {
-  if (!release || release.draft !== false) return false;
-  const tag = release.tag_name ?? "";
-  const isStableRelease = release.prerelease === false && STABLE_TAG_PATTERN.test(tag);
-  if (isStableRelease) return true;
-  if (channelPolicy.channel !== "beta" || release.prerelease !== true) return false;
-  if (!PRERELEASE_TAG_PATTERN.test(tag) || NIGHTLY_TAG_PATTERN.test(tag)) return false;
-  if (channelPolicy.approvalScope === "latest-prerelease-or-stable") {
-    return true;
-  }
-  return (
-    typeof channelPolicy.pinnedTag === "string" &&
-    PRERELEASE_TAG_PATTERN.test(channelPolicy.pinnedTag) &&
-    tag === channelPolicy.pinnedTag
-  );
-}
-
 /** Selects the highest semantic-version published release eligible under the Beta Java SDK policy. */
 export function selectLatestBetaJavaRelease(policy, releases) {
   const betaPolicy = validateBetaJavaPolicy(policy);
   if (!betaPolicy) {
     throw new Error("Beta Java SDK policy is not configured in sdk-publication.json.");
   }
-  if (!Array.isArray(releases)) {
-    throw new Error(
-      "Expected an array of GitHub releases when resolving the latest Beta Java SDK release.",
-    );
-  }
-  let best = null;
-  for (const candidate of releases) {
-    if (!isEligiblePrereleaseOrStable(betaPolicy, candidate)) continue;
-    if (
-      best === null ||
-      compareReleaseVersions(candidate.tag_name.slice(1), best.tag_name.slice(1)) > 0
-    ) {
-      best = candidate;
-    }
-  }
-  if (best === null) {
-    throw new Error(
-      "No eligible published release found for the Beta Java SDK documentation policy.",
-    );
-  }
-  return best;
+  return selectLatestEligibleRelease(betaPolicy, releases, "Beta Java SDK");
 }
 
 /**
@@ -435,31 +421,11 @@ export function betaJavaPublicationTarget(policy, release, sourceRevision) {
   if (!betaPolicy) {
     throw new Error("Beta Java SDK policy is not configured in sdk-publication.json.");
   }
-  if (release.draft !== false) {
-    throw new Error("Beta Java SDK documentation requires a non-draft published release.");
-  }
-  const tag = release.tag_name ?? "";
-  const isStableRelease = release.prerelease === false && STABLE_TAG_PATTERN.test(tag);
-  if (!isEligiblePrereleaseOrStable(betaPolicy, release)) {
-    const detail =
-      betaPolicy.approvalScope === "latest-prerelease-or-stable"
-        ? "Beta Java SDK documentation requires a published stable release or non-nightly beta prerelease."
-        : "Beta Java SDK documentation requires a published stable release or the explicitly pinned beta prerelease.";
-    throw new Error(detail);
-  }
-  if (!/^[a-f0-9]{40}$/.test(sourceRevision)) {
-    throw new Error("The release tag must resolve to a full source commit SHA.");
-  }
-  return {
-    repository: betaPolicy.repository,
-    channel: isStableRelease ? "stable" : "beta",
-    tag,
-    version: tag.slice(1),
-    sourceRevision,
+  return buildPrereleasePublicationTarget(betaPolicy, release, sourceRevision, "Beta Java SDK", {
     outputDir: betaPolicy.outputDir,
     metadataFile: betaPolicy.metadataFile,
     noindex: true,
-  };
+  });
 }
 
 /** Determines whether the Beta Java SDK target advances the published output. */
@@ -469,38 +435,21 @@ export function needsBetaJavaPublication(target, published) {
 
 /** Validates that local Beta Java SDK publication.json matches the resolved target. */
 export function validateLocalBetaJavaPublication(target, localPublished) {
-  if (!localPublished || typeof localPublished !== "object") {
-    throw new Error(`Missing or invalid local ${target.outputDir}/publication.json.`);
-  }
-  if (
-    localPublished.repository !== target.repository ||
-    localPublished.tag !== target.tag ||
-    localPublished.version !== target.version ||
-    localPublished.sourceRevision !== target.sourceRevision ||
-    localPublished.outputDir !== target.outputDir ||
-    localPublished.noindex !== true
-  ) {
-    throw new Error(
-      `Local ${target.outputDir}/publication.json (${localPublished.tag ?? "unknown"}@${localPublished.sourceRevision ?? "unknown"}) does not match resolved target (${target.tag}@${target.sourceRevision}).`,
-    );
-  }
+  assertLocalPublicationIdentity(
+    target,
+    localPublished,
+    `${target.outputDir}/publication.json`,
+    (expected, actual) => actual.outputDir === expected.outputDir && actual.noindex === true,
+  );
 }
 
 /** Validates that local public/api/python-sdk/publication.json matches the resolved target. */
 export function validateLocalPythonPublication(target, localPublished) {
-  if (!localPublished || typeof localPublished !== "object") {
-    throw new Error("Missing or invalid local public/api/python-sdk/publication.json.");
-  }
-  if (
-    localPublished.repository !== target.repository ||
-    localPublished.tag !== target.tag ||
-    localPublished.version !== target.version ||
-    localPublished.sourceRevision !== target.sourceRevision
-  ) {
-    throw new Error(
-      `Local public/api/python-sdk/publication.json (${localPublished.tag ?? "unknown"}@${localPublished.sourceRevision ?? "unknown"}) does not match resolved target (${target.tag}@${target.sourceRevision}).`,
-    );
-  }
+  assertLocalPublicationIdentity(
+    target,
+    localPublished,
+    `${PYTHON_SDK_OUTPUT_DIR}/publication.json`,
+  );
 }
 
 /** Builds arguments for `gh api`, optionally attaching a `--jq` field projection. */
@@ -555,25 +504,205 @@ export function fetchPublishedReleases(
   );
 }
 
-function resolveTarget() {
-  const policy = JSON.parse(readFileSync(join(root, "sdk-publication.json"), "utf8"));
-  const release = github("repos/turboism/Turboism/releases/latest");
-  if (!/^v\d+\.\d+\.\d+$/.test(release.tag_name ?? "")) {
-    throw new Error("Unexpected stable release tag.");
+function readJsonFile(filePath) {
+  return JSON.parse(readFileSync(filePath, "utf8"));
+}
+
+function readOptionalJsonFile(filePath) {
+  try {
+    return readJsonFile(filePath);
+  } catch {
+    return null;
   }
+}
+
+function readPublicationPolicy() {
+  return readJsonFile(join(root, "sdk-publication.json"));
+}
+
+function resolvePrereleaseOrStableRelease(policy, channelPolicy, selectLatest) {
+  if (channelPolicy.approvalScope === "latest-prerelease-or-stable") {
+    return selectLatest(policy, fetchPublishedReleases(channelPolicy.repository));
+  }
+  const endpoint =
+    channelPolicy.channel === "beta" && channelPolicy.pinnedTag
+      ? `repos/turboism/Turboism/releases/tags/${encodeURIComponent(channelPolicy.pinnedTag)}`
+      : "repos/turboism/Turboism/releases/latest";
+  return github(endpoint);
+}
+
+const CHANNELS = {
+  stable: {
+    label: "SDK",
+    targetFile,
+    allowPrerelease: false,
+    resolveRelease() {
+      const release = github("repos/turboism/Turboism/releases/latest");
+      if (!/^v\d+\.\d+\.\d+$/.test(release.tag_name ?? "")) {
+        throw new Error("Unexpected stable release tag.");
+      }
+      return release;
+    },
+    buildTarget: publicationTarget,
+    formatGithubOutput: (target) =>
+      `source_sha=${target.sourceRevision}\nversion=${target.version}\n`,
+    localPublicationPath: () => join(root, STABLE_SDK_OUTPUT_DIR, "publication.json"),
+    validateLocal: validateLocalPublication,
+    syncScript: "sync-sdk-api.mjs",
+    syncArgs: (target) => [
+      "--sync",
+      `--expected-version=${target.version}`,
+      "--approved-public-surface",
+      "--approved-preview-surface",
+      "--approved-known-exceptions",
+    ],
+  },
+  python: {
+    label: "Python SDK",
+    targetFile: pythonTargetFile,
+    allowPrerelease: true,
+    readPolicy: validatePythonPolicy,
+    resolveRelease: (policy, channelPolicy) =>
+      resolvePrereleaseOrStableRelease(policy, channelPolicy, selectLatestPythonRelease),
+    buildTarget: pythonPublicationTarget,
+    formatGithubOutput: (target) =>
+      `python_source_sha=${target.sourceRevision}\npython_version=${target.version}\npython_tag=${target.tag}\n`,
+    changedOutputKey: "python_changed",
+    needsPublication: needsPythonPublication,
+    localPublicationPath: () => join(root, PYTHON_SDK_OUTPUT_DIR, "publication.json"),
+    validateLocal: validateLocalPythonPublication,
+    syncScript: "sync-python-sdk-api.mjs",
+    syncArgs: (target) => [
+      "--sync",
+      `--expected-version=${target.version}`,
+      "--approved-public-surface",
+    ],
+  },
+  betaJava: {
+    label: "Beta Java SDK",
+    targetFile: betaTargetFile,
+    optional: true,
+    allowPrerelease: true,
+    readPolicy: validateBetaJavaPolicy,
+    disabledGithubOutput: "beta_enabled=false\n",
+    disabledMessage: "Beta Java SDK publication is not enabled in sdk-publication.json; skipping.",
+    resolveRelease: (policy, channelPolicy) =>
+      resolvePrereleaseOrStableRelease(policy, channelPolicy, selectLatestBetaJavaRelease),
+    buildTarget: betaJavaPublicationTarget,
+    formatGithubOutput: (target) =>
+      `beta_enabled=true\nbeta_source_sha=${target.sourceRevision}\nbeta_version=${target.version}\nbeta_tag=${target.tag}\nbeta_output_dir=${target.outputDir}\n`,
+    changedOutputKey: "beta_changed",
+    needsPublication: needsBetaJavaPublication,
+    localPublicationPath: (target) => join(root, target.outputDir, "publication.json"),
+    validateLocal: validateLocalBetaJavaPublication,
+    syncScript: "sync-sdk-api.mjs",
+    syncArgs: (target) => [
+      "--sync",
+      `--expected-version=${target.version}`,
+      `--output=${target.outputDir}`,
+      `--metadata-output=${target.metadataFile}`,
+      "--noindex",
+      "--approved-public-surface",
+      "--approved-preview-surface",
+      "--approved-known-exceptions",
+    ],
+  },
+};
+
+function resolveChannelTarget(channel) {
+  const policy = readPublicationPolicy();
+  const channelPolicy = channel.readPolicy ? channel.readPolicy(policy) : policy;
+  if (!channelPolicy) {
+    if (process.env.GITHUB_OUTPUT && channel.disabledGithubOutput) {
+      appendFileSync(process.env.GITHUB_OUTPUT, channel.disabledGithubOutput);
+    }
+    console.log(channel.disabledMessage);
+    return null;
+  }
+  const release = channel.resolveRelease(policy, channelPolicy);
   // Resolve the tag itself: target_commitish may be a branch or an annotated tag.
   const commit = github(`repos/turboism/Turboism/commits/${encodeURIComponent(release.tag_name)}`);
-  const target = publicationTarget(policy, release, commit.sha);
-  mkdirSync(dirname(targetFile), { recursive: true });
-  writeFileSync(targetFile, JSON.stringify(target, null, 2) + "\n");
+  const target = channel.buildTarget(policy, release, commit.sha);
+  mkdirSync(dirname(channel.targetFile), { recursive: true });
+  writeFileSync(channel.targetFile, JSON.stringify(target, null, 2) + "\n");
   if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(
-      process.env.GITHUB_OUTPUT,
-      `source_sha=${target.sourceRevision}\nversion=${target.version}\n`,
-    );
+    appendFileSync(process.env.GITHUB_OUTPUT, channel.formatGithubOutput(target));
   }
   console.log(JSON.stringify(target));
   return target;
+}
+
+function validateLocalChannelTarget(channel) {
+  if (channel.optional && !channel.readPolicy(readPublicationPolicy())) {
+    return null;
+  }
+  const target = readJsonFile(channel.targetFile);
+  const localPath = channel.localPublicationPath(target);
+  let localPublished;
+  try {
+    localPublished = readJsonFile(localPath);
+  } catch {
+    throw new Error(
+      `Missing or unreadable local ${channel.label} publication identity: ${localPath}`,
+    );
+  }
+  channel.validateLocal(target, localPublished);
+  return target;
+}
+
+function checkLocalChannelRelease(channel) {
+  const target = resolveChannelTarget(channel);
+  if (!target) {
+    if (process.env.GITHUB_OUTPUT) {
+      appendFileSync(process.env.GITHUB_OUTPUT, `${channel.changedOutputKey}=false\n`);
+    }
+    return;
+  }
+  const changed = channel.needsPublication(
+    target,
+    readOptionalJsonFile(channel.localPublicationPath(target)),
+  );
+  if (process.env.GITHUB_OUTPUT) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `${channel.changedOutputKey}=${changed}\n`);
+  }
+  console.log(
+    changed
+      ? `New ${channel.label} target: ${target.tag}`
+      : `${channel.label} ${target.tag} is already synced; skipping.`,
+  );
+}
+
+function syncChannelTarget(channel, sourceArgument) {
+  if (!sourceArgument) throw new Error("Pass the exact checked-out Turboism source directory.");
+  const source = resolve(sourceArgument);
+  const target = readJsonFile(channel.targetFile);
+  const policy = readPublicationPolicy();
+  const isPrerelease = channel.allowPrerelease ? PRERELEASE_TAG_PATTERN.test(target.tag) : false;
+  channel.buildTarget(
+    policy,
+    { tag_name: target.tag, draft: false, prerelease: isPrerelease },
+    target.sourceRevision,
+  );
+  const actual = execFileSync("git", ["-C", source, "rev-parse", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
+  if (actual !== target.sourceRevision) {
+    throw new Error(`${channel.label} source checkout does not match the approved release.`);
+  }
+  const dirty = execFileSync("git", ["-C", source, "status", "--porcelain"], {
+    encoding: "utf8",
+  }).trim();
+  if (dirty) {
+    throw new Error(
+      `${channel.label} documentation must be generated from a clean source checkout.`,
+    );
+  }
+  execFileSync(
+    process.execPath,
+    [join(root, "scripts", channel.syncScript), source, ...channel.syncArgs(target)],
+    { cwd: root, stdio: "inherit" },
+  );
+  writeFileSync(channel.localPublicationPath(target), JSON.stringify(target, null, 2) + "\n");
 }
 
 async function publishedTarget() {
@@ -588,7 +717,7 @@ async function publishedTarget() {
 
 function currentMainSha() {
   const fromEnv = process.env.GITHUB_SHA?.trim();
-  if (fromEnv && /^[a-f0-9]{40}$/.test(fromEnv)) return fromEnv;
+  if (fromEnv && COMMIT_SHA_PATTERN.test(fromEnv)) return fromEnv;
   return execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 }
 
@@ -600,7 +729,7 @@ function productionLatestSuccessSha(repository) {
 }
 
 async function checkRelease() {
-  const target = resolveTarget();
+  const target = resolveChannelTarget(CHANNELS.stable);
   const published = await publishedTarget();
   const currentSha = currentMainSha();
   const repository = process.env.GITHUB_REPOSITORY?.trim() || "turboism/turboism-docs";
@@ -629,303 +758,31 @@ async function checkRelease() {
   }
 }
 
-function validateLocalTarget() {
-  const target = JSON.parse(readFileSync(targetFile, "utf8"));
-  const localPath = join(root, "public", "api", "sdk", "publication.json");
-  let localPublished;
-  try {
-    localPublished = JSON.parse(readFileSync(localPath, "utf8"));
-  } catch {
-    throw new Error(`Missing or unreadable local SDK publication identity: ${localPath}`);
-  }
-  validateLocalPublication(target, localPublished);
-  return target;
-}
-
 async function validatePublication() {
-  const target = validateLocalTarget();
+  const target = validateLocalChannelTarget(CHANNELS.stable);
   needsPublication(target, await publishedTarget());
-}
-
-function syncTarget(sourceArgument) {
-  if (!sourceArgument) throw new Error("Pass the exact checked-out Turboism source directory.");
-  const source = resolve(sourceArgument);
-  const target = JSON.parse(readFileSync(targetFile, "utf8"));
-  const policy = JSON.parse(readFileSync(join(root, "sdk-publication.json"), "utf8"));
-  publicationTarget(
-    policy,
-    { tag_name: target.tag, draft: false, prerelease: false },
-    target.sourceRevision,
-  );
-  const actual = execFileSync("git", ["-C", source, "rev-parse", "HEAD"], {
-    encoding: "utf8",
-  }).trim();
-  if (actual !== target.sourceRevision)
-    throw new Error("SDK source checkout does not match the approved release.");
-  const dirty = execFileSync("git", ["-C", source, "status", "--porcelain"], {
-    encoding: "utf8",
-  }).trim();
-  if (dirty) throw new Error("SDK documentation must be generated from a clean source checkout.");
-  execFileSync(
-    process.execPath,
-    [
-      join(root, "scripts", "sync-sdk-api.mjs"),
-      source,
-      "--sync",
-      `--expected-version=${target.version}`,
-      "--approved-public-surface",
-      "--approved-preview-surface",
-      "--approved-known-exceptions",
-    ],
-    { cwd: root, stdio: "inherit" },
-  );
-  writeFileSync(
-    join(root, "public", "api", "sdk", "publication.json"),
-    JSON.stringify(target, null, 2) + "\n",
-  );
-}
-
-function resolvePythonTarget() {
-  const policy = JSON.parse(readFileSync(join(root, "sdk-publication.json"), "utf8"));
-  const pythonPolicy = validatePythonPolicy(policy);
-  let release;
-  if (pythonPolicy.approvalScope === "latest-prerelease-or-stable") {
-    const releases = fetchPublishedReleases(pythonPolicy.repository);
-    release = selectLatestPythonRelease(policy, releases);
-  } else {
-    const endpoint =
-      pythonPolicy.channel === "beta" && pythonPolicy.pinnedTag
-        ? `repos/turboism/Turboism/releases/tags/${encodeURIComponent(pythonPolicy.pinnedTag)}`
-        : "repos/turboism/Turboism/releases/latest";
-    release = github(endpoint);
-  }
-  const commit = github(`repos/turboism/Turboism/commits/${encodeURIComponent(release.tag_name)}`);
-  const target = pythonPublicationTarget(policy, release, commit.sha);
-  mkdirSync(dirname(pythonTargetFile), { recursive: true });
-  writeFileSync(pythonTargetFile, JSON.stringify(target, null, 2) + "\n");
-  if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(
-      process.env.GITHUB_OUTPUT,
-      `python_source_sha=${target.sourceRevision}\npython_version=${target.version}\npython_tag=${target.tag}\n`,
-    );
-  }
-  console.log(JSON.stringify(target));
-  return target;
-}
-
-function validateLocalPythonTarget() {
-  const target = JSON.parse(readFileSync(pythonTargetFile, "utf8"));
-  const localPath = join(root, "public", "api", "python-sdk", "publication.json");
-  let localPublished;
-  try {
-    localPublished = JSON.parse(readFileSync(localPath, "utf8"));
-  } catch {
-    throw new Error(`Missing or unreadable local Python SDK publication identity: ${localPath}`);
-  }
-  validateLocalPythonPublication(target, localPublished);
-  return target;
-}
-
-function resolveBetaJavaTarget() {
-  const policy = JSON.parse(readFileSync(join(root, "sdk-publication.json"), "utf8"));
-  const betaPolicy = validateBetaJavaPolicy(policy);
-  if (!betaPolicy) {
-    if (process.env.GITHUB_OUTPUT) {
-      appendFileSync(process.env.GITHUB_OUTPUT, "beta_enabled=false\n");
-    }
-    console.log("Beta Java SDK publication is not enabled in sdk-publication.json; skipping.");
-    return null;
-  }
-  let release;
-  if (betaPolicy.approvalScope === "latest-prerelease-or-stable") {
-    const releases = fetchPublishedReleases(betaPolicy.repository);
-    release = selectLatestBetaJavaRelease(policy, releases);
-  } else {
-    const endpoint = betaPolicy.pinnedTag
-      ? `repos/turboism/Turboism/releases/tags/${encodeURIComponent(betaPolicy.pinnedTag)}`
-      : "repos/turboism/Turboism/releases/latest";
-    release = github(endpoint);
-  }
-  const commit = github(`repos/turboism/Turboism/commits/${encodeURIComponent(release.tag_name)}`);
-  const target = betaJavaPublicationTarget(policy, release, commit.sha);
-  mkdirSync(dirname(betaTargetFile), { recursive: true });
-  writeFileSync(betaTargetFile, JSON.stringify(target, null, 2) + "\n");
-  if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(
-      process.env.GITHUB_OUTPUT,
-      `beta_enabled=true\nbeta_source_sha=${target.sourceRevision}\nbeta_version=${target.version}\nbeta_tag=${target.tag}\nbeta_output_dir=${target.outputDir}\n`,
-    );
-  }
-  console.log(JSON.stringify(target));
-  return target;
-}
-
-function publishedBetaJavaTarget(outputDir) {
-  const localPath = join(root, outputDir, "publication.json");
-  try {
-    return JSON.parse(readFileSync(localPath, "utf8"));
-  } catch {
-    return null;
-  }
-}
-
-function checkBetaJavaRelease() {
-  const target = resolveBetaJavaTarget();
-  if (!target) {
-    if (process.env.GITHUB_OUTPUT) {
-      appendFileSync(process.env.GITHUB_OUTPUT, "beta_changed=false\n");
-    }
-    return;
-  }
-  const changed = needsBetaJavaPublication(target, publishedBetaJavaTarget(target.outputDir));
-  if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `beta_changed=${changed}\n`);
-  }
-  console.log(
-    changed
-      ? `New Beta Java SDK target: ${target.tag}`
-      : `Beta Java SDK ${target.tag} is already synced; skipping.`,
-  );
-}
-
-function validateLocalBetaJavaTarget() {
-  const policy = JSON.parse(readFileSync(join(root, "sdk-publication.json"), "utf8"));
-  const betaPolicy = validateBetaJavaPolicy(policy);
-  if (!betaPolicy) {
-    return null;
-  }
-  const target = JSON.parse(readFileSync(betaTargetFile, "utf8"));
-  const localPath = join(root, target.outputDir, "publication.json");
-  let localPublished;
-  try {
-    localPublished = JSON.parse(readFileSync(localPath, "utf8"));
-  } catch {
-    throw new Error(`Missing or unreadable local Beta Java SDK publication identity: ${localPath}`);
-  }
-  validateLocalBetaJavaPublication(target, localPublished);
-  return target;
-}
-
-function syncBetaJavaTarget(sourceArgument) {
-  if (!sourceArgument) throw new Error("Pass the exact checked-out Turboism source directory.");
-  const source = resolve(sourceArgument);
-  const target = JSON.parse(readFileSync(betaTargetFile, "utf8"));
-  const policy = JSON.parse(readFileSync(join(root, "sdk-publication.json"), "utf8"));
-  const isPrerelease = PRERELEASE_TAG_PATTERN.test(target.tag);
-  betaJavaPublicationTarget(
-    policy,
-    { tag_name: target.tag, draft: false, prerelease: isPrerelease },
-    target.sourceRevision,
-  );
-  const actual = execFileSync("git", ["-C", source, "rev-parse", "HEAD"], {
-    encoding: "utf8",
-  }).trim();
-  if (actual !== target.sourceRevision) {
-    throw new Error("Beta Java SDK source checkout does not match the approved release.");
-  }
-  const dirty = execFileSync("git", ["-C", source, "status", "--porcelain"], {
-    encoding: "utf8",
-  }).trim();
-  if (dirty) {
-    throw new Error("Beta Java SDK documentation must be generated from a clean source checkout.");
-  }
-  execFileSync(
-    process.execPath,
-    [
-      join(root, "scripts", "sync-sdk-api.mjs"),
-      source,
-      "--sync",
-      `--expected-version=${target.version}`,
-      `--output=${target.outputDir}`,
-      `--metadata-output=${target.metadataFile}`,
-      "--noindex",
-      "--approved-public-surface",
-      "--approved-preview-surface",
-      "--approved-known-exceptions",
-    ],
-    { cwd: root, stdio: "inherit" },
-  );
-  writeFileSync(
-    join(root, target.outputDir, "publication.json"),
-    JSON.stringify(target, null, 2) + "\n",
-  );
-}
-
-async function publishedPythonTarget() {
-  const localPath = join(root, "public", "api", "python-sdk", "publication.json");
-  try {
-    return JSON.parse(readFileSync(localPath, "utf8"));
-  } catch {
-    return null;
-  }
-}
-
-async function checkPythonRelease() {
-  const target = resolvePythonTarget();
-  const changed = needsPythonPublication(target, await publishedPythonTarget());
-  if (process.env.GITHUB_OUTPUT)
-    appendFileSync(process.env.GITHUB_OUTPUT, `python_changed=${changed}\n`);
-  console.log(
-    changed
-      ? `New Python SDK target: ${target.tag}`
-      : `Python SDK ${target.tag} is already synced; skipping.`,
-  );
-}
-
-function syncPythonTarget(sourceArgument) {
-  if (!sourceArgument) throw new Error("Pass the exact checked-out Turboism source directory.");
-  const source = resolve(sourceArgument);
-  const target = JSON.parse(readFileSync(pythonTargetFile, "utf8"));
-  const policy = JSON.parse(readFileSync(join(root, "sdk-publication.json"), "utf8"));
-  const isPrerelease = PRERELEASE_TAG_PATTERN.test(target.tag);
-  pythonPublicationTarget(
-    policy,
-    { tag_name: target.tag, draft: false, prerelease: isPrerelease },
-    target.sourceRevision,
-  );
-  const actual = execFileSync("git", ["-C", source, "rev-parse", "HEAD"], {
-    encoding: "utf8",
-  }).trim();
-  if (actual !== target.sourceRevision) {
-    throw new Error("Python SDK source checkout does not match the approved release.");
-  }
-  const dirty = execFileSync("git", ["-C", source, "status", "--porcelain"], {
-    encoding: "utf8",
-  }).trim();
-  if (dirty)
-    throw new Error("Python SDK documentation must be generated from a clean source checkout.");
-  execFileSync(
-    process.execPath,
-    [
-      join(root, "scripts", "sync-python-sdk-api.mjs"),
-      source,
-      "--sync",
-      `--expected-version=${target.version}`,
-      "--approved-public-surface",
-    ],
-    { cwd: root, stdio: "inherit" },
-  );
-  writeFileSync(
-    join(root, "public", "api", "python-sdk", "publication.json"),
-    JSON.stringify(target, null, 2) + "\n",
-  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const [command, source, ...extra] = process.argv.slice(2);
-  if (command === "resolve" && !source) resolveTarget();
+  if (command === "resolve" && !source) resolveChannelTarget(CHANNELS.stable);
   else if (command === "check" && !source) await checkRelease();
   else if (command === "validate" && !source) await validatePublication();
-  else if (command === "validate-local" && !source) validateLocalTarget();
-  else if (command === "sync" && source && extra.length === 0) syncTarget(source);
-  else if (command === "resolve-python" && !source) resolvePythonTarget();
-  else if (command === "check-python" && !source) await checkPythonRelease();
-  else if (command === "validate-local-python" && !source) validateLocalPythonTarget();
-  else if (command === "sync-python" && source && extra.length === 0) syncPythonTarget(source);
-  else if (command === "resolve-beta" && !source) resolveBetaJavaTarget();
-  else if (command === "check-beta" && !source) checkBetaJavaRelease();
-  else if (command === "validate-local-beta" && !source) validateLocalBetaJavaTarget();
-  else if (command === "sync-beta" && source && extra.length === 0) syncBetaJavaTarget(source);
+  else if (command === "validate-local" && !source) validateLocalChannelTarget(CHANNELS.stable);
+  else if (command === "sync" && source && extra.length === 0)
+    syncChannelTarget(CHANNELS.stable, source);
+  else if (command === "resolve-python" && !source) resolveChannelTarget(CHANNELS.python);
+  else if (command === "check-python" && !source) checkLocalChannelRelease(CHANNELS.python);
+  else if (command === "validate-local-python" && !source)
+    validateLocalChannelTarget(CHANNELS.python);
+  else if (command === "sync-python" && source && extra.length === 0)
+    syncChannelTarget(CHANNELS.python, source);
+  else if (command === "resolve-beta" && !source) resolveChannelTarget(CHANNELS.betaJava);
+  else if (command === "check-beta" && !source) checkLocalChannelRelease(CHANNELS.betaJava);
+  else if (command === "validate-local-beta" && !source)
+    validateLocalChannelTarget(CHANNELS.betaJava);
+  else if (command === "sync-beta" && source && extra.length === 0)
+    syncChannelTarget(CHANNELS.betaJava, source);
   else {
     throw new Error(
       "Usage: node scripts/publish-sdk-api.mjs resolve | check | validate | validate-local | sync <source-directory> | resolve-python | check-python | validate-local-python | sync-python <source-directory> | resolve-beta | check-beta | validate-local-beta | sync-beta <source-directory>",

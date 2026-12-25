@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
@@ -805,4 +806,134 @@ test("committed sdk-publication.json configures isolated noindex javaBeta policy
   assert.equal(committed.javaBeta?.noindex, true);
   assert.equal(committed.javaBeta?.channel, "beta");
   assert.equal(committed.javaBeta?.approvalScope, "latest-prerelease-or-stable");
+});
+
+test("shared local publication validation reports channel-specific paths and identity errors", () => {
+  const stableTarget = publicationTarget(policy, release, sha);
+  const pyTarget = pythonPublicationTarget(latestPythonPolicy, betaRelease, pythonSha);
+  const betaTarget = betaJavaPublicationTarget(
+    betaJavaPolicy,
+    { tag_name: "v0.70.18-beta.1", draft: false, prerelease: true },
+    pythonSha,
+  );
+
+  assert.throws(
+    () => validateLocalPublication(stableTarget, null),
+    /^Error: Missing or invalid local public\/api\/sdk\/publication\.json\.$/,
+  );
+  assert.throws(
+    () => validateLocalPythonPublication(pyTarget, null),
+    /^Error: Missing or invalid local public\/api\/python-sdk\/publication\.json\.$/,
+  );
+  assert.throws(
+    () => validateLocalBetaJavaPublication(betaTarget, null),
+    /^Error: Missing or invalid local public\/api\/sdk-beta\/publication\.json\.$/,
+  );
+
+  assert.throws(
+    () => validateLocalPublication(stableTarget, {}),
+    new RegExp(
+      `Local public/api/sdk/publication\\.json \\(unknown@unknown\\) does not match resolved target \\(${stableTarget.tag}@${stableTarget.sourceRevision}\\)\\.`,
+    ),
+  );
+  assert.throws(
+    () => validateLocalPythonPublication(pyTarget, { ...pyTarget, repository: "other/repo" }),
+    new RegExp(
+      `Local public/api/python-sdk/publication\\.json \\(${pyTarget.tag}@${pyTarget.sourceRevision}\\) does not match resolved target \\(${pyTarget.tag}@${pyTarget.sourceRevision}\\)\\.`,
+    ),
+  );
+  assert.throws(
+    () =>
+      validateLocalBetaJavaPublication(betaTarget, {
+        ...betaTarget,
+        outputDir: "public/api/other",
+      }),
+    new RegExp(
+      `Local public/api/sdk-beta/publication\\.json \\(${betaTarget.tag}@${betaTarget.sourceRevision}\\) does not match resolved target \\(${betaTarget.tag}@${betaTarget.sourceRevision}\\)\\.`,
+    ),
+  );
+});
+
+test("shared prerelease helpers preserve channel-specific error messages and disabled Beta Java guard", () => {
+  assert.throws(
+    () => selectLatestBetaJavaRelease(policy, [betaRelease]),
+    /Beta Java SDK policy is not configured in sdk-publication\.json\./,
+  );
+  assert.throws(
+    () => betaJavaPublicationTarget(policy, betaRelease, pythonSha),
+    /Beta Java SDK policy is not configured in sdk-publication\.json\./,
+  );
+
+  assert.throws(
+    () => selectLatestPythonRelease(latestPythonPolicy, null),
+    /Expected an array of GitHub releases when resolving the latest Python SDK release\./,
+  );
+  assert.throws(
+    () => selectLatestBetaJavaRelease(betaJavaPolicy, null),
+    /Expected an array of GitHub releases when resolving the latest Beta Java SDK release\./,
+  );
+  assert.throws(
+    () => selectLatestBetaJavaRelease(betaJavaPolicy, []),
+    /No eligible published release found for the Beta Java SDK documentation policy\./,
+  );
+
+  const pinnedBetaPolicy = {
+    ...betaJavaPolicy,
+    javaBeta: {
+      ...betaJavaPolicy.javaBeta,
+      approvalScope: "pinned-prerelease-or-stable",
+      pinnedTag: "v0.70.18-beta.1",
+    },
+  };
+  assert.throws(
+    () =>
+      betaJavaPublicationTarget(
+        pinnedBetaPolicy,
+        { tag_name: "v0.70.18-beta.2", draft: false, prerelease: true },
+        pythonSha,
+      ),
+    /Beta Java SDK documentation requires a published stable release or the explicitly pinned beta prerelease\./,
+  );
+  assert.throws(
+    () =>
+      betaJavaPublicationTarget(
+        betaJavaPolicy,
+        { tag_name: "v0.70.18-beta.1", draft: true, prerelease: true },
+        pythonSha,
+      ),
+    /Beta Java SDK documentation requires a non-draft published release\./,
+  );
+  assert.throws(
+    () =>
+      betaJavaPublicationTarget(
+        betaJavaPolicy,
+        { tag_name: "v0.70.18-beta.1", draft: false, prerelease: true },
+        "not-a-sha",
+      ),
+    /The release tag must resolve to a full source commit SHA\./,
+  );
+});
+
+test("CLI rejects invalid subcommands and malformed argument counts with exact Usage message", () => {
+  const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const scriptPath = join(repoRoot, "scripts", "publish-sdk-api.mjs");
+  const expectedUsage =
+    "Usage: node scripts/publish-sdk-api.mjs resolve | check | validate | validate-local | sync <source-directory> | resolve-python | check-python | validate-local-python | sync-python <source-directory> | resolve-beta | check-beta | validate-local-beta | sync-beta <source-directory>";
+
+  for (const args of [
+    [],
+    ["unknown-command"],
+    ["resolve", "unexpected-arg"],
+    ["sync"],
+    ["sync-python"],
+    ["sync-beta"],
+    ["sync", "dir-a", "dir-b"],
+  ]) {
+    const result = spawnSync(process.execPath, [scriptPath, ...args], {
+      cwd: repoRoot,
+      encoding: "utf8",
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, new RegExp(expectedUsage.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
 });
