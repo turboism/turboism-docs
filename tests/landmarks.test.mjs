@@ -50,3 +50,22 @@ test("404 route owns a single top-level main landmark and h1", () => {
   assert.equal(countMatches(notFound, /<main\b/g), 1);
   assert.equal(countMatches(notFound, /<h1\b/g), 1);
 });
+
+test("MDX table override wraps Markdown tables in a keyboard-focusable, focus-visible scroll container with localized label", () => {
+  const mdx = readRepoFile("components/mdx.tsx");
+  assert.match(mdx, /SCROLLABLE_TABLE_LABELS\s*:\s*Record<Language,\s*string>/);
+  assert.match(mdx, /\ben:\s*["'][^"']+["']/);
+  assert.match(mdx, /\bzh:\s*["'][^"']+["']/);
+  assert.match(mdx, /\bja:\s*["'][^"']+["']/);
+  assert.match(mdx, /\bko:\s*["'][^"']+["']/);
+  assert.match(mdx, /overflow-auto/);
+  assert.match(mdx, /focus-visible:outline-2\s+focus-visible:outline-offset-2/);
+  assert.match(mdx, /table:\s*\(props:\s*ComponentProps<"table">\)\s*=>\s*\(/);
+  assert.match(mdx, /role="group"/);
+  assert.match(mdx, /aria-label=\{tableLabel\}/);
+  assert.match(mdx, /tabIndex=\{0\}/);
+  assert.ok(
+    mdx.indexOf('table: (props: ComponentProps<"table">)') < mdx.indexOf("...components,"),
+    "table override must appear before ...components so caller overrides still take precedence",
+  );
+});

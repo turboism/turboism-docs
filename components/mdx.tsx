@@ -19,6 +19,14 @@ import type { Language } from "@/lib/i18n";
 const DefaultLink = defaultMdxComponents.a;
 const HEADING_FOCUS_CLASS =
   "[&_button]:focus-visible:opacity-100 [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2";
+const SCROLLABLE_TABLE_CLASS =
+  "relative my-6 overflow-auto prose-no-margin focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary";
+const SCROLLABLE_TABLE_LABELS: Record<Language, string> = {
+  en: "Scrollable table",
+  zh: "可滚动表格",
+  ja: "スクロール可能な表",
+  ko: "스크롤 가능한 표",
+};
 
 type HeadingTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 type HeadingProps = ComponentProps<typeof defaultMdxComponents.h1>;
@@ -51,6 +59,7 @@ const headingComponents = {
 /** Returns MDX component overrides with channel-aware relative link resolution. */
 export function getMDXComponents(components?: MDXComponents, linkContext?: MdxLinkContext) {
   const activeChannel: DocChannel = linkContext?.channel ?? "stable";
+  const tableLabel = SCROLLABLE_TABLE_LABELS[linkContext?.language ?? "en"];
   return {
     ...defaultMdxComponents,
     ...headingComponents,
@@ -117,6 +126,11 @@ export function getMDXComponents(components?: MDXComponents, linkContext?: MdxLi
         </CollapsibleCodeBlock>
       );
     },
+    table: (props: ComponentProps<"table">) => (
+      <div role="group" aria-label={tableLabel} tabIndex={0} className={SCROLLABLE_TABLE_CLASS}>
+        <table {...props} />
+      </div>
+    ),
     ...components,
   } satisfies MDXComponents;
 }
