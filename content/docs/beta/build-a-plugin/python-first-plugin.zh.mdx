@@ -1,0 +1,216 @@
+---
+title: 第一个 Python 插件
+description: 使用 schema v4 manifest、PluginPaths 存储、PluginCustomEvent、SdkInputStream 和异步烘焙构建、打包、安装并验证完整生命周期 Python 插件。
+---
+
+本教程将从官方启动模板出发，构建一个完整的进程外 Python 插件：配置规范的 `schemaVersion: 4` manifest、在 `PluginPaths` 边界内安全持久化状态、收发 `PluginCustomEvent` 消息、使用 `SdkInputStream` 读取宿主数据流，并打包为可在 Cubism Editor 中直接安装的 `.zip`。
+
+完整生命周期 Python 插件需要 Turboism `0.70.17` Beta 或更高版本；`PluginCustomEvent` 与异步烘焙辅助方法需要 `0.70.19` 或更高版本。
+
+## 1. 从启动模板初始化
+
+克隆 [`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template) 并运行初始化脚本，让编辑器从 `turboism-sdk` 解析 `.pyi` 类型存根：
+
+```bash
+git clone https://github.com/turboism/turboism-python-plugin-template.git angle-buddy
+cd angle-buddy
+
+# macOS / Linux：创建 .venv 并安装 Beta turboism-sdk wheel
+./scripts/setup.sh --channel beta
+
+# Windows（PowerShell）：
+# .\scripts\setup.ps1 -Channel beta
+
+# 或在虚拟环境中直接从 PyPI 安装：
+# pip install turboism-sdk
+```
+
+## 2. 编写规范的 schema v4 manifest
+
+将仓库根目录的 `plugin.json` 替换为规范的 `schemaVersion: 4` manifest。在 schema `3`–`5` 中，`PluginDescriptorParser` 要求使用规范对象形式（`lifecycle.hotReload`、`authors` 中的 `{ "name" }` 对象以及 `permissions` 中的 `{ "id", "scope", "reason" }` 对象），并会拒绝旧版 schema `2` 简写：
+
+```json title="plugin.json"
+{
+  "format": "turboism.plugin.meta",
+  "schemaVersion": 4,
+  "id": "dev.example.angle-buddy",
+  "name": "Angle Buddy",
+  "version": "1.0.0",
+  "description": "Nudge ParamAngleX, persist last state, and broadcast PluginCustomEvent updates.",
+  "category": "workflow",
+  "tags": ["python", "parameters"],
+  "language": "py",
+  "entry": "main.py:AngleBuddyPlugin",
+  "turboismApi": "[0.70.19,)",
+  "authors": [{ "name": "Your Name" }],
+  "license": "MIT",
+  "lifecycle": { "hotReload": true },
+  "environment": { "requiresCubism": true, "ui": "swing" },
+  "python": {
+    "requiresPython": ">=3.10",
+    "vendorDir": "vendor"
+  },
+  "permissions": [
+    {
+      "id": "turboism.cubism.model.read",
+      "scope": "application",
+      "reason": "Reads active model parameters."
+    },
+    {
+      "id": "turboism.cubism.model.write",
+      "scope": "application",
+      "reason": "Updates ParamAngleX inside an authoring transaction."
+    },
+    {
+      "id": "turboism.cubism.parameter.read",
+      "scope": "application",
+      "reason": "Looks up ParamAngleX by ID."
+    },
+    {
+      "id": "turboism.action.register",
+      "scope": "application",
+      "reason": "Registers the Nudge Angle X action."
+    }
+  ],
+  "eventExports": [
+    {
+      "id": "dev.example.angle-updated",
+      "contractVersion": "1.0.0",
+      "eventType": "dev.turboism.sdk.event.PluginCustomEvent"
+    }
+  ],
+  "eventImports": [
+    {
+      "provider": "dev.example.angle-buddy",
+      "eventId": "dev.example.angle-updated",
+      "contractVersion": "1.0.0",
+      "eventType": "dev.turboism.sdk.event.PluginCustomEvent",
+      "required": false
+    }
+  ]
+}
+```
+
+若当前需要提交到插件目录，请切换为 `schemaVersion: 2`（见 [Python SDK 与插件](./python-sdk)），因为目录预检目前对 Python 发布要求 schema `2`。
+
+## 3. 实现生命周期、存储边界与自定义事件
+
+编写 `main.py`，包含四个生命周期钩子（`init`、`enable`、`disable`、`shutdown`）、支持读穿透延迟提交的 `authoring_transaction`、基于 `ctx.storage()` 的原子状态写入，以及监听 `PluginCustomEvent` 的 `@subscribe_event` 处理器：
+
+```python title="main.py"
+from turboism import authoring_transaction, register_event_subscribers, subscribe_event
+from turboism.action import ActionRegistry
+from turboism.cubism.id import ParameterId
+from turboism.event import PluginCustomEvent
+from turboism.storage import StoragePath, StorageRoot
+
+
+class AngleBuddyPlugin:
+    def init(self, ctx):
+        self.ctx = ctx
+
+    @subscribe_event(
+        PluginCustomEvent,
+        provider_id="dev.example.angle-buddy",
+        event_id="dev.example.angle-updated",
+    )
+    def on_angle_updated(self, event):
+        self.ctx.logger().info(f"Observed angle event: {event.payload()}")
+
+    def enable(self):
+        scope = self.ctx.disposable_scope()
+
+        for reg in register_event_subscribers(self.ctx, self):
+            scope.register(reg)
+
+        def nudge(_action_context):
+            model = self.ctx.cubism().model().active()
+            parameter = model.parameters().find_by_id(ParameterId("ParamAngleX"))
+            if parameter is None:
+                return
+
+            next_value = parameter.get_value() + 5.0
+            with authoring_transaction("Nudge ParamAngleX"):
+                parameter.set_value(next_value)
+
+            # 仅写入 PluginPaths / PluginStorage（切勿写入 main.py 旁或 vendor/）
+            state_path = StoragePath(StorageRoot.STATE, "last-angle.txt")
+            self.ctx.storage().write_utf8_atomic(state_path, f"{next_value:.2f}\n")
+
+            self.ctx.event_bus().publish(
+                PluginCustomEvent(
+                    "dev.example.angle-buddy",
+                    "dev.example.angle-updated",
+                    "1.0.0",
+                    {"angle": next_value},
+                )
+            )
+
+        action_reg = self.ctx.actions().register(
+            "example.angle-buddy.nudge",
+            ActionRegistry.Action.of("example.angle-buddy.nudge", "Nudge Angle X", nudge),
+        )
+        scope.register(action_reg)
+
+    def disable(self):
+        # DisposableScope 会在 disable 时按逆序关闭所有注册项。
+        pass
+
+    def shutdown(self):
+        self.ctx = None
+```
+
+所有文件写入都应限定在 `ctx.storage()` 或四个具象化的 `PluginPaths` 根目录（`configDir`、`dataDir`、`cacheDir`、`stateDir`）内。即便声明了 `turboism.file.write`，`PythonHostManager` 与 `PythonWorkerSandbox` 也会将插件安装目录、`vendorDir` 和内嵌 SDK 保护为只读。
+
+## 4. 读取宿主数据流并在非 EDT 线程异步烘焙
+
+Python 回调在插件专属 CPython worker 中脱离 Swing EDT 执行，IPC 会在需要时将宿主 SDK 调用封送至 EDT。始终通过 `with stream:` 关闭宿主 `SdkInputStream` 句柄，并优先使用返回 `SdkFuture` 的异步烘焙方法（`bake_physics_async` / `bake_motion_sync_async`），避免在 EDT 上触发 `IllegalStateException`：
+
+```python title="async_and_streams.py"
+from turboism._runtime import SdkInputStream
+
+
+def read_stream_chunks(stream: SdkInputStream, chunk_size: int = 65536) -> bytes:
+    parts: list[bytes] = []
+    with stream:
+        while True:
+            chunk = stream.read(chunk_size)
+            if not chunk:
+                break
+            parts.append(chunk)
+    return b"".join(parts)
+
+
+def trigger_async_physics_bake(ctx, options):
+    model = ctx.cubism().model().active()
+    future = model.bake_physics_async(options)
+    future.add_done_callback(
+        lambda done: ctx.logger().info(f"Physics bake finished: cancelled={done.cancelled()}")
+    )
+    return future
+```
+
+## 5. 打包、安装并在 Cubism Editor 中验证
+
+使用启动模板自带的打包脚本构建可分发 `.zip`（它会将 `requirements.txt` 中的依赖打包到 `vendor/` 并排除 `.git`、`.venv` 和 `__pycache__`）：
+
+```bash
+.venv/bin/python scripts/build.py
+```
+
+安装并验证压缩包：
+
+1. 在 Cubism Editor 中打开 **Turboism → Manage Plugins…**，点击 **Install plugin…**。
+2. 选择生成的 `.zip` 并确认本地来源提示。由于声明了 `lifecycle.hotReload: true`，当热重载协调器处于活动状态时 Runtime 会立即生效（否则请通过同一 Turboism home 重启 Cubism）。
+3. 执行 **Nudge Angle X**，然后查看 **Manage Plugins…** 与 Runtime 日志以确认插件状态与事件投递：
+
+```text
+Plugin: dev.example.angle-buddy (1.0.0) [Python] — ENABLED
+INFO Observed angle event: {'angle': 5.0}
+```
+
+## 下一步
+
+- 在 [Python SDK 与插件](./python-sdk)中查看全部 25 个 manifest 字段以及 schema `2` 与 `3`–`5` 的规则差异。
+- 在 [本地开发与代码补全](./local-development)中配置编辑器自动补全与 wheel 校验。
+- 在 [SDK API 指南](../reference/sdk-api)中浏览 `0.70.19` SDK 表面，或在 [发布插件](./publish)中准备对外发布。

@@ -80,8 +80,8 @@ my-python-plugin/
 └── helpers.py
 ```
 
-1. `plugin.json` には `schemaVersion: 2`、`"language": "py"`、`"main.py"` や `"main.py:MyPlugin"` のような相対 `entry` を指定します。すべてのフィールドとライフサイクルフックは [Python SDK とプラグイン](./python-sdk)を参照してください。
-2. ZIP からインストールするには **Turboism → プラグイン管理… → プラグインをインストール…** を開き、`plugin.json` が ZIP のルートまたは単一のトップレベルフォルダーにある `.zip` を選択します。ローカル/未検証ソースの確認ダイアログを承認します。`hotReload: true` のプラグインはホットリロードコーディネーターが有効な場合に即座に適用され、それ以外は Cubism を再起動します。
+1. `plugin.json` に `"language": "py"`、`"main.py"` や `"main.py:MyPlugin"` のような相対 `entry`、およびローカル runtime でサポートされる `schemaVersion` `2`〜`5` を記述します（schema 3〜5 では `lifecycle.hotReload` と構造化された `authors`/`permissions` オブジェクトが必要です。Plugin Directory プリフライトは現在 `schemaVersion: 2` を要求します）。v2 と v3〜v5 のフィールド規約およびライフサイクルフックは [Python SDK とプラグイン](./python-sdk)を参照してください。
+2. ZIP からインストールするには **Turboism → プラグイン管理… → プラグインをインストール…** を開き、`plugin.json` が ZIP のルートまたは単一のトップレベルフォルダーにある `.zip` を選択します。ローカル/未検証ソースの確認ダイアログを承認します。`lifecycle.hotReload: true`（schema 3〜5）またはレガシーの `hotReload: true`（schema 2）を宣言するプラグインはホットリロードコーディネーターが有効な場合に即座に適用され、それ以外は Cubism を再起動します。
 3. 手動のローカル代替手順では、Cubism を停止してプラグインフォルダー全体を `<turboism.home>/plugins/<plugin-dir>/` にコピーします。そのフォルダーのルートに `plugin.json` を置き、プラグイン ID が `disabledPlugins` にないことを確認し、同じ Turboism home で Cubism を起動します。シンボリックリンクやネストしたプラグインフォルダーを使用しないでください。
 4. **プラグイン管理…** と **Turboism → ログ…** で、runtime 種別（`Python`）、バージョン、有効状態、Runtime ログを確認します。Runtime は未処理のコールバック例外を記録します。
 5. Python script は別の経路です。`script.json` と入口ファイルを `<turboism.home>/scripts/<script-dir>/` に置きます。script には有効状態がなく、検出時に実行されることはなく、ホストプラグインが `ScriptService.run` を呼び出したときだけ実行されます。

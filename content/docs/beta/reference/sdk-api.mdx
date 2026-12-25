@@ -113,6 +113,30 @@ context.eventBus().publish(new MyEvent("changed"));
 
 Events should be immutable plugin- or SDK-owned values. Do not put raw host objects, Swing widgets, native handles, or host ClassLoaders in events.
 
+For cross-language Java/Python messaging without shared JVM bytecode, schema 4–5 plugins can exchange `PluginCustomEvent` envelopes on logical `(provider_id, event_id)` topics declared in `eventExports` and `eventImports`. Payloads must be pure data within runtime bounds (depth `16`, `256` entries, `256 KiB` max):
+
+```python
+from turboism import register_event_subscribers, subscribe_event
+from turboism.event import PluginCustomEvent
+
+
+class AngleEventConsumer:
+    def init(self, ctx):
+        self.ctx = ctx
+
+    @subscribe_event(
+        PluginCustomEvent,
+        provider_id="dev.example.angle-tools",
+        event_id="dev.example.angle-updated",
+    )
+    def on_angle_updated(self, event):
+        self.ctx.logger().info(f"angle={event.payload().get('angle')}")
+
+    def enable(self):
+        for reg in register_event_subscribers(self.ctx, self):
+            self.ctx.disposable_scope().register(reg)
+```
+
 ## Snapshot and query APIs
 
 `CubismFacade` still provides immutable runtime snapshots:
@@ -231,6 +255,8 @@ context.storage().readUtf8(path, 256 * 1024);
 
 Paths must be normalized relative paths. User-selected external files use `UserFileAccessService` and scoped `UserFileHandle` objects; user files are not an unrestricted filesystem capability.
 
+In out-of-process Python plugins (`PythonHostManager` + `PythonWorkerSandbox`), only the four materialized `PluginPaths` roots (`configDir`, `dataDir`, `cacheDir`, `stateDir`) are writable. The plugin installation directory, `vendorDir`, and the embedded SDK remain read-only even when `turboism.file.write` is declared. Host `java.io.InputStream` handles are exposed in Python as `SdkInputStream` (`with stream:`, `read(size)`, `read_all_bytes()`, `close()`).
+
 ## Tasks and asynchronous reads
 
 Use `PluginTaskScheduler` instead of owning unmanaged threads, executors, or timers.
@@ -249,6 +275,8 @@ TaskSubmission submission = context.tasks().submit(
 Tasks expose typed submission, cancellation, completion, timeout, rejection, backpressure, and circuit-open outcomes.
 
 `AsyncHostReadService` has a deliberately small intent set. Use only intents present in the current SDK; do not assume future parameter, mesh, or PSD intents.
+
+Python plugin callbacks run off the Swing EDT in a dedicated CPython worker while IPC marshals host SDK calls onto the EDT when required. For non-dialog baking, prefer `CubismModel.bakePhysicsAsync` (`bake_physics_async`) and `CubismModel.bakeMotionSyncAsync` (`bake_motion_sync_async`), which return `SdkFuture` in Python and run simulation off-EDT before committing in one native Undo step; calling synchronous `bakePhysics`/`bakeMotionSync` on the EDT throws `IllegalStateException`.
 
 ## UI API
 
@@ -303,11 +331,21 @@ In Beta `0.70.18-beta.1` (including `0.70.17` and `0.70.18` SDK additions), the 
 - **Runtime animation export & timeline authoring** (`dev.turboism.sdk.cubism.export`, `dev.turboism.sdk.cubism.model`): `RuntimeAnimationExporter`, `RuntimeAnimationExportSettings` (`ExpressionParameter`, `PosePart`, `UserDataEntry`), `RuntimeAnimationAsset`, `RuntimeAnimationAssetKind`, and `AnimationAttribute` Bézier handle setters (`setBezierHandles`, `setInHandle`, `setOutHandle`).
 - **Rotation deformer morph & evaluation, deform paths, physics, and auto-mesh**: `RotationMorphSnapshot`, `RotationEvaluationSnapshot`, and `RotationDeformer` morph/evaluation APIs (`createMorphKeyform`, `createOpacityMorphKeyform`, `morphSnapshot`, `evaluationSnapshot`); `CubismOperation` constants (`CREATE_ROTATION_MORPH_KEYFORM`, `CREATE_ROTATION_OPACITY_MORPH_KEYFORM`, `UPDATE_PHYSICS_SETTINGS`); `DeformPathService.updatePoints` (`UpdatePointsRequest`, `UpdatedCurve`); `AlgorithmParameterDescriptor` structured nested parameters (`ArrayParameter`, `MapParameter`, `ObjectParameter`, `AutoMeshNestedValues`); `ModelTargetVersion` on `CubismModel`; and `ScriptLanguage.PYTHON`.
 
+## SDK additions in 0.70.19
+
+In Beta `0.70.19` (expanding the SDK by two new public packages and Wave 1–3 authoring, command, UI surface, and cross-plugin event capabilities), the SDK adds:
+
+- **Native expression & pose** (`dev.turboism.sdk.cubism.expressionpose`): `NativeExpressionPoseService` for native expression and pose authoring workflows.
+- **Host panel & table surfaces** (`dev.turboism.sdk.ui.surface`, `dev.turboism.sdk.ui.table`): `HostPanelSurfaceService`, `HostPanelSurface`, `HostPanelSection`, `HostPanelItem`, `HostPanelSurfaceEvent`, `PhysicsSimulatorParameterState`, `SectionTone`, `SlotPosition`, `HostTableSurfaceService`, `HostTableSurface`, `PluginService.HOST_PANEL_SURFACES`, and `PluginService.HOST_TABLE_SURFACES`.
+- **Typed editor commands & export/reimport options** (`dev.turboism.sdk.cubism.command`): typed request and options records including `EditorAutoBlend4CornerRequest`, `EditorAutoCreateDeformersRequest`, `EditorBlendShapeRequest`, `EditorGenerateMeshInModelingModeRequest`, `EditorTextureAtlasRequest`, `EditorMotionExportOptions`, `EditorVideoExportOptions`, and `EditorPsdReimportOptions`.
+- **ArtPaths, Parts, Aliases, Form Animation & Physics** (`dev.turboism.sdk.cubism.model`, `dev.turboism.sdk.cubism.id`, `dev.turboism.sdk.cubism.edit`, `dev.turboism.sdk.cubism.physics`): `ArtPath`, `ArtPaths`, `ArtPathId`, `EditArtPathData`, `ArtPathBrushSpec`, `ArtPathBrushPreset`, `PartAuthoringSnapshot`, `PartKeyform`, `Alias`, `Aliases`, `AliasId`, `AliasAuthoringSnapshot`, `AnimationFormAnimation`, `AnimationFormObjectTrack`, `AnimationFormKeyframe`, `ParameterControllers`, `AutoFace`, `Rotate3D`, `DeformerContainmentValidator`, `MotionSyncSettings`, `PhysicsSimulatorService` scene-group blending (`SceneGroupBlendMode`, `SceneGroupItemEntry`), and `CubismModel.bakePhysicsAsync` / `bakeMotionSyncAsync`.
+- **Cross-plugin events & diagnostics** (`dev.turboism.sdk.event`, `dev.turboism.sdk.cubism.history`, `dev.turboism.sdk.cubism.preview`, `dev.turboism.sdk.cubism.worktime`): `PluginCustomEvent`, `HistoryVocabulary`, `HistoryVocabularyParser`, `PreviewFocusEvent`, `ProjectWorkTimeChangedEvent`, and `EditorClipboardLifecycleEvent`.
+
 ## Version and readiness notes
 
 - **21-Version Coverage**: The reviewed Cubism Editor version matrix covers all 21 versions from **5.0.00 to 5.3.05**.
 - **Version constraints**: `@CubismEditor` supports exact `value` lists or inclusive `from`/`to` ranges, plus `exclude`. Empty declarations add no version floor; permission, provider, capability and generation checks still apply. Consult the matrix for each version; coverage is not a promise that every operation works on every host.
-- **Core Capability Families in 0.70.18-beta.1**:
+- **Core Capability Families in 0.70.19**:
   - **Unified Model Object Graph** (`CubismModel`, `Drawables`, `Deformers`, `Parts`, `Parameters`);
   - **Mesh Modeling, Auto-Mesh & Geometry** (`MeshEditService`, `MeshEditParticipation`, `MeshMirrorAxisService`, `AutoMeshAlgorithmRegistry`, `ConstrainedDelaunay`, `MeshRefiner`);
   - **Deform Paths, Skinning, Guides & Temporary Deform** (`DeformPathService`, `SkinningService`, `ModelingGuideService`, `TemporaryDeformToolRegistry`, `TemporaryDeformSession`);

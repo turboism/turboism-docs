@@ -80,8 +80,8 @@ my-python-plugin/
 └── helpers.py
 ```
 
-1. Use `plugin.json` with `schemaVersion: 2`, `"language": "py"`, and a relative `entry` such as `"main.py"` or `"main.py:MyPlugin"`. See [Python SDK & Plugins](./python-sdk) for every field and the lifecycle hooks.
-2. To install from a ZIP, open **Turboism → Manage Plugins… → Install plugin…** and choose the `.zip` with `plugin.json` at the ZIP root or inside one top-level folder. Confirm the local/unverified-source prompt. A plugin with `hotReload: true` can apply immediately when the hot-reload coordinator is active; otherwise restart Cubism.
+1. Author `plugin.json` with `"language": "py"`, a relative `entry` such as `"main.py"` or `"main.py:MyPlugin"`, and `schemaVersion` `2`–`5` for the local runtime (use `lifecycle.hotReload` and structured `authors`/`permissions` objects in schema 3–5; Plugin Directory preflight currently requires `schemaVersion: 2`). See [Python SDK & Plugins](./python-sdk) for the v2 vs. v3–v5 field contract and lifecycle hooks.
+2. To install from a ZIP, open **Turboism → Manage Plugins… → Install plugin…** and choose the `.zip` with `plugin.json` at the ZIP root or inside one top-level folder. Confirm the local/unverified-source prompt. A plugin that declares `lifecycle.hotReload: true` (schema 3–5) or legacy `hotReload: true` (schema 2) can apply immediately when the hot-reload coordinator is active; otherwise restart Cubism.
 3. For a manual local fallback, stop Cubism and copy the complete plugin folder to `<turboism.home>/plugins/<plugin-dir>/`. Keep `plugin.json` at that folder root, ensure the plugin ID is not listed in `disabledPlugins`, and start Cubism through the same Turboism home. Do not use symbolic links or nested plugin folders.
 4. Check the plugin's runtime kind (`Python`), version, effective state, and Runtime logs in **Manage Plugins…** and **Turboism → Logs…**. The runtime logs unhandled callback exceptions.
 5. Python scripts use a different path. Place `script.json` and the entry file under `<turboism.home>/scripts/<script-dir>/`. Scripts have no enable state, are never executed by discovery, and run only when a host plugin calls `ScriptService.run`.

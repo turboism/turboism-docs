@@ -45,28 +45,50 @@ The generator writes the PEP 621 source layout under `build/python-sdk-dist/` (w
 
 ## Full-lifecycle Python plugins
 
-Place a plugin directory under `<turboism.home>/plugins/<plugin-dir>/` with a regular `plugin.json` at its root. The manifest must be UTF-8 JSON of at most 64 KiB and contain only the fields below; the parser rejects unknown fields. The runtime accepts `schemaVersion` `2` through `5` via `PluginDescriptorParser` and normalizes legacy v2 fields, while Plugin Directory preflight currently requires `schemaVersion` `2` for Python submissions.
+Place a plugin directory under `<turboism.home>/plugins/<plugin-dir>/` with a regular `plugin.json` at its root. The manifest must be UTF-8 JSON of at most 64 KiB; `PluginDescriptorParser` validates strictly against the declared `schemaVersion` tier and rejects unknown fields. The local runtime accepts `schemaVersion` `2` through `5`, whereas Plugin Directory preflight currently requires `schemaVersion` `2` for Python submissions.
 
-| Field           | Required | Rules                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schemaVersion` | Yes      | Integer `2`–`5` in the runtime (`PluginDescriptorParser` normalizes legacy v2 fields); Plugin Directory preflight currently requires `2` for Python submissions.                                                                                                                                                                                                                                                          |
-| `id`            | Yes      | Stable dotted reverse-domain plugin identifier, 1–128 characters.                                                                                                                                                                                                                                                                                                                                                         |
-| `name`          | Yes      | Display name, 1–256 characters.                                                                                                                                                                                                                                                                                                                                                                                           |
-| `version`       | Yes      | Version string, 1–128 characters. Use strict `MAJOR.MINOR.PATCH` for directory releases.                                                                                                                                                                                                                                                                                                                                  |
-| `language`      | Yes      | `"py"` (the parser also accepts `"python"`).                                                                                                                                                                                                                                                                                                                                                                              |
-| `entry`         | Yes      | Relative `.py` path, optionally suffixed with `:Symbol`.                                                                                                                                                                                                                                                                                                                                                                  |
-| `description`   | No       | Short description, up to 2048 characters.                                                                                                                                                                                                                                                                                                                                                                                 |
-| `turboismApi`   | No       | Version range. Both runtime and directory preflight default to `[0.70.0,1.0.0)` when omitted; still declare a floor of `0.70.17` or later (e.g. `"[0.70.17,)"`) for Python runtime compatibility.                                                                                                                                                                                                                         |
-| `authors`       | No       | Strings or `{ "name", "email" }` objects.                                                                                                                                                                                                                                                                                                                                                                                 |
-| `license`       | No       | License text or identifier. Default `Unspecified`.                                                                                                                                                                                                                                                                                                                                                                        |
-| `website`       | No       | Project URL, up to 1024 characters.                                                                                                                                                                                                                                                                                                                                                                                       |
-| `permissions`   | No       | Up to 64 canonical permission IDs or `{ "id", "scope", "reason" }` objects. String entries default to `application` scope and a generic reason.                                                                                                                                                                                                                                                                           |
-| `dependencies`  | No       | `{ "id", "versionRange", "optional" }` objects. `versionRange` defaults to `[0.0.0,)`; `optional` defaults to `false`.                                                                                                                                                                                                                                                                                                    |
-| `hotReload`     | No       | Boolean. Default `false`.                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `environment`   | No       | `{ "requiresCubism", "ui" }`. Runtime defaults to `{ "requiresCubism": true, "ui": "swing" }`, whereas Plugin Directory preflight defaults `requiresCubism` to `false` when omitted. Declare `requiresCubism` explicitly when targeting Cubism.                                                                                                                                                                           |
-| `python`        | No       | `{ "requiresPython", "vendorDir" }`. `requiresPython` is an optional PEP 440 specifier (e.g. `">=3.10"`). `vendorDir` is a relative directory inside the plugin root; when omitted, the runtime checks for `vendor/` and treats it as optional if absent. When `vendorDir` is explicitly set (or when `vendor/` exists), it must be a real directory with no symlinks, reparse points, absolute paths, or `..` traversal. |
+| Field            | Tier | Required (Python) | Rules                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------- | ---- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`         | 2–5  | No                | Canonical manifest format `"turboism.plugin.meta"`; defaults to `"turboism.plugin.meta"` when omitted.                                                                                                                                                                                                                                                                                                                    |
+| `schemaVersion`  | 2–5  | Yes               | Integer `2`–`5` in the local runtime (`PythonPluginManifestReader` normalizes legacy v2 shorthands **only** when `schemaVersion == 2`); Plugin Directory preflight currently requires `2` for Python submissions.                                                                                                                                                                                                         |
+| `id`             | 2–5  | Yes               | Stable dotted reverse-domain plugin identifier, 1–128 characters.                                                                                                                                                                                                                                                                                                                                                         |
+| `name`           | 2–5  | Yes               | Display name, 1–256 characters.                                                                                                                                                                                                                                                                                                                                                                                           |
+| `version`        | 2–5  | Yes               | Version string, 1–128 characters. Use strict `MAJOR.MINOR.PATCH` for directory releases.                                                                                                                                                                                                                                                                                                                                  |
+| `language`       | 2–5  | Yes               | `"py"` (the parser also accepts `"python"`).                                                                                                                                                                                                                                                                                                                                                                              |
+| `entry`          | 2–5  | Yes               | Relative `.py` path, optionally suffixed with `:Symbol`. Declaring `entrypoints` in a Python manifest is rejected.                                                                                                                                                                                                                                                                                                        |
+| `description`    | 2–5  | No                | Short description, up to 2048 characters.                                                                                                                                                                                                                                                                                                                                                                                 |
+| `turboismApi`    | 2–5  | No                | Version range. Defaults to `[0.70.0,1.0.0)` when omitted; declare a floor of `0.70.17` or later (e.g. `"[0.70.17,)"`) for Python runtime compatibility, or `"[0.70.19,)"` when relying on `0.70.19` additions.                                                                                                                                                                                                            |
+| `authors`        | 2–5  | No                | Canonical `{ "name", "email" }` objects in schema 2–5. Bare string entries are accepted **only** in schema 2.                                                                                                                                                                                                                                                                                                             |
+| `license`        | 2–5  | No                | License text or identifier. Default `Unspecified`.                                                                                                                                                                                                                                                                                                                                                                        |
+| `website`        | 2–5  | No                | Absolute HTTP(S) project URL, up to 1024 characters.                                                                                                                                                                                                                                                                                                                                                                      |
+| `resources`      | 2–5  | No                | Normalized relative resource root prefixes ending in `/`. Defaults to `[]`.                                                                                                                                                                                                                                                                                                                                               |
+| `i18n`           | 2–5  | No                | Optional `{ "baseName", "locales" }` localization bundle descriptor.                                                                                                                                                                                                                                                                                                                                                      |
+| `dependencies`   | 2–5  | No                | Canonical `{ "id", "version", "type", "ordering", "reason" }` objects in schema 2–5. Legacy `{ "id", "versionRange", "optional" }` shorthand (`versionRange` default `[0.0.0,)`, `optional` default `false`) is accepted **only** in schema 2.                                                                                                                                                                            |
+| `permissions`    | 2–5  | No                | Up to 64 canonical `{ "id", "scope", "reason" }` objects in schema 2–5. Bare string permission IDs (defaulting to `application` scope and a generic reason) are accepted **only** in schema 2.                                                                                                                                                                                                                            |
+| `capabilities`   | 2–5  | No                | Optional declared capability identifiers.                                                                                                                                                                                                                                                                                                                                                                                 |
+| `environment`    | 2–5  | No                | `{ "requiresCubism", "ui" }`. Runtime defaults to `{ "requiresCubism": true, "ui": "swing" }`, whereas Plugin Directory preflight defaults `requiresCubism` to `false` when omitted. Declare `requiresCubism` explicitly when targeting Cubism.                                                                                                                                                                           |
+| `lifecycle`      | 2–5  | No                | `{ "hotReload": boolean }` (default `false`). Required form for hot reload in schema 3–5; top-level `hotReload` is accepted **only** in schema 2 and cannot be combined with `lifecycle`.                                                                                                                                                                                                                                 |
+| `python`         | 2–5  | No                | `{ "requiresPython", "vendorDir" }`. `requiresPython` is an optional PEP 440 specifier (e.g. `">=3.10"`). `vendorDir` is a relative directory inside the plugin root; when omitted, the runtime checks for `vendor/` and treats it as optional if absent. When `vendorDir` is explicitly set (or when `vendor/` exists), it must be a real directory with no symlinks, reparse points, absolute paths, or `..` traversal. |
+| `category`       | 3–5  | Yes (v3+)         | Lowercase kebab-case token (2–32 characters), e.g. `"modeling"`, `"workflow"`, `"integration"`, `"development"`. Required when `schemaVersion` is 3, 4, or 5.                                                                                                                                                                                                                                                             |
+| `tags`           | 3–5  | No                | Up to 12 lowercase kebab-case tokens (2–32 characters). Defaults to `["python"]` when omitted.                                                                                                                                                                                                                                                                                                                            |
+| `eventExports`   | 4–5  | No                | Public cross-plugin event declarations `{ "id", "contractVersion", "eventType" }`. For `PluginCustomEvent` envelopes, set `"eventType": "dev.turboism.sdk.event.PluginCustomEvent"`.                                                                                                                                                                                                                                      |
+| `eventImports`   | 4–5  | No                | Consumed cross-plugin event declarations `{ "provider", "eventId", "contractVersion", "eventType", "required" }`.                                                                                                                                                                                                                                                                                                         |
+| `eventContracts` | 5    | No                | Embedded public event contract artifacts `{ "id", "version", "artifact", "sha256" }`.                                                                                                                                                                                                                                                                                                                                     |
 
-```json title="plugin.json"
+### Schema v2 legacy shorthand vs. schema v3–v5 canonical fields
+
+`PythonPluginManifestReader.normalizeLegacyV2()` runs **only** when `schemaVersion` is `2`. If you set `schemaVersion` to `3`, `4`, or `5` and keep any v2 shorthand, `PluginDescriptorParser` rejects the manifest at load time:
+
+| Legacy v2 shorthand (accepted **only** in `schemaVersion: 2`)                | Canonical v3–v5 form (required in `schemaVersion` 3–5)                                           |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `"hotReload": true`                                                          | `"lifecycle": { "hotReload": true }`                                                             |
+| `"authors": ["Your Name"]`                                                   | `"authors": [{ "name": "Your Name" }]`                                                           |
+| `"permissions": ["turboism.action.register"]`                                | `"permissions": [{ "id": "turboism.action.register", "scope": "application", "reason": "..." }]` |
+| `"dependencies": [{ "id": "...", "versionRange": "...", "optional": true }]` | `"dependencies": [{ "id": "...", "version": "...", "type": "optional", "ordering": "after" }]`   |
+
+Use `schemaVersion: 2` when submitting a Python plugin to the Plugin Directory today, or `schemaVersion` `3`–`5` in the local runtime when you need `category`, `tags`, `eventExports`, `eventImports`, or `eventContracts`:
+
+```json title="plugin.json (schema v2 — Plugin Directory compatible)"
 {
   "schemaVersion": 2,
   "id": "dev.example.angle-tools",
@@ -87,7 +109,56 @@ Place a plugin directory under `<turboism.home>/plugins/<plugin-dir>/` with a re
 }
 ```
 
-### Entrypoints and lifecycle hooks
+```json title="plugin.json (schema v4 — local runtime canonical form)"
+{
+  "format": "turboism.plugin.meta",
+  "schemaVersion": 4,
+  "id": "dev.example.angle-tools",
+  "name": "Angle Tools",
+  "version": "1.0.0",
+  "description": "Bump the active model angle and exchange custom events.",
+  "category": "workflow",
+  "tags": ["python", "parameters"],
+  "language": "py",
+  "entry": "main.py:AngleToolsPlugin",
+  "turboismApi": "[0.70.19,)",
+  "authors": [{ "name": "Your Name" }],
+  "license": "MIT",
+  "lifecycle": { "hotReload": true },
+  "environment": { "requiresCubism": true, "ui": "swing" },
+  "permissions": [
+    {
+      "id": "turboism.cubism.model.read",
+      "scope": "application",
+      "reason": "Reads active model parameters."
+    },
+    {
+      "id": "turboism.cubism.model.write",
+      "scope": "application",
+      "reason": "Updates ParamAngleX."
+    },
+    {
+      "id": "turboism.cubism.parameter.read",
+      "scope": "application",
+      "reason": "Finds ParamAngleX by ID."
+    },
+    {
+      "id": "turboism.action.register",
+      "scope": "application",
+      "reason": "Registers the Bump Angle X action."
+    }
+  ],
+  "eventExports": [
+    {
+      "id": "dev.example.angle-updated",
+      "contractVersion": "1.0.0",
+      "eventType": "dev.turboism.sdk.event.PluginCustomEvent"
+    }
+  ]
+}
+```
+
+### Entrypoints, lifecycle hooks, and EDT rules
 
 Without a `:Symbol` suffix, the loader accepts one of these module forms:
 
@@ -135,9 +206,37 @@ class AngleToolsPlugin:
         self.ctx = None
 ```
 
-Python callbacks run off the Swing event dispatch thread. Keep callbacks short, use the SDK UI and task services for UI and long work, and close every registration on `disable()` or through `ctx.disposable_scope()`. Set `hotReload: true` only when repeated `init`/`enable`/`disable`/`shutdown` cycles release every registration. The runtime logs unhandled callback exceptions.
+Python callbacks run off the Swing event dispatch thread (EDT) inside the dedicated CPython worker, while the gateway marshals host SDK calls onto the Swing EDT when required. Keep callbacks short, use the SDK UI and task services for UI and long work, and close every registration on `disable()` or through `ctx.disposable_scope()`. For heavy non-dialog baking operations, prefer the asynchronous methods `bake_physics_async` (`CubismModel.bakePhysicsAsync`) and `bake_motion_sync_async` (`CubismModel.bakeMotionSyncAsync`), which return an `SdkFuture` and run simulation off-EDT before committing keyframes in one native Undo step; invoking synchronous `bake_physics` or `bake_motion_sync` on the Swing EDT throws `IllegalStateException`. Enable hot reload (`lifecycle.hotReload: true` in schema 3–5, or legacy `hotReload: true` in schema 2) only when repeated `init`/`enable`/`disable`/`shutdown` cycles release every registration. The runtime logs unhandled callback exceptions.
 
-## Vendored dependencies and worker isolation
+### Cross-plugin events with `PluginCustomEvent`
+
+Plugins using `schemaVersion` 4 or 5 can exchange pure-data messages across Java and Python plugins without sharing JVM bytecode by routing `PluginCustomEvent` envelopes on logical `(provider_id, event_id)` topics. Declare `eventExports` on the publisher and `eventImports` on the subscriber, decorate handlers with `@subscribe_event(PluginCustomEvent, provider_id=..., event_id=...)` (or omit the first argument when `provider_id` and `event_id` are supplied), and register them with `register_event_subscribers(ctx, self)`:
+
+```python title="custom_event_example.py"
+from turboism import register_event_subscribers, subscribe_event
+from turboism.event import PluginCustomEvent
+
+
+class SyncListenerPlugin:
+    def init(self, ctx):
+        self.ctx = ctx
+
+    @subscribe_event(
+        PluginCustomEvent,
+        provider_id="dev.example.angle-tools",
+        event_id="dev.example.angle-updated",
+    )
+    def on_angle_updated(self, event):
+        self.ctx.logger().info(f"Received angle update: {event.payload()}")
+
+    def enable(self):
+        for reg in register_event_subscribers(self.ctx, self):
+            self.ctx.disposable_scope().register(reg)
+```
+
+`PluginCustomEvent(provider_id, event_id, contract_version, payload)` payloads must contain only pure data (`None`, booleans, numbers, strings, `bytes`, lists, and string-keyed dicts) within strict runtime bounds (maximum nesting depth `16`, maximum `256` total entries, maximum `256 KiB` estimated payload size).
+
+## Vendored dependencies, worker isolation, and sandbox boundaries
 
 Turboism never invokes `pip` or accesses the network when installing or loading a Python plugin. To ship third-party packages with a plugin, bundle them inside a confined `vendor/` directory at build time and declare `"python": { "vendorDir": "vendor" }` in `plugin.json`:
 
@@ -159,6 +258,11 @@ Use the starter template's `scripts/build.py` (which runs `pip install --target 
 At runtime, **every full-lifecycle Python plugin** is launched in its own **dedicated companion CPython worker** (`PythonHostManager.initPlugin`) bound to the plugin's disposable lifecycle scope. When a plugin declares `python.vendorDir`, its dedicated worker starts with `PYTHONPATH` set to `<runtime-sdk><sep><plugin-vendorDir>`, so two plugins can bundle conflicting versions of the same package without colliding. Every dedicated worker uses the authenticated `TURBOISM_PYTHON_AUTH_TOKEN` IPC handshake, and the embedded `turboism` SDK always takes precedence on `sys.path`.
 
 Worker processes run under layered OS confinement (`PythonWorkerSandbox`) combined with in-process PEP 578 audit hooks: `sandbox-exec` (Seatbelt) on macOS, `bwrap` or Landlock with `PR_SET_NO_NEW_PRIVS` on Linux, and workspace ACLs with a Windows Job Object on Windows.
+
+`PythonHostManager` enforces explicit filesystem write and read-only boundaries for every plugin worker:
+
+- **Writable roots (`PluginPaths`)**: Only the plugin's four materialized `PluginPaths` roots are added as writable directories: `configDir`, `dataDir`, `cacheDir`, and `stateDir` (accessible through `ctx.paths()` and managed atomic helpers on `ctx.storage()` for `DATA`, `STATE`, and `CACHE`).
+- **Read-only protected roots**: The plugin installation directory, its `vendorDir` (when present), and the embedded `turboism` SDK are explicitly protected as read-only even when a plugin declares `turboism.file.write`. Do not write state, caches, or temporary files next to `main.py` or inside `vendor/`; always write under `ctx.paths()` or `ctx.storage()`.
 
 ## Package and install a Python plugin
 
@@ -196,14 +300,14 @@ Install and verify the package:
 
 1. In Cubism Editor, open **Turboism → Manage Plugins…**.
 2. Choose **Install plugin…** and select the `.jar` or `.zip` file.
-3. Confirm the local/unverified-source prompt. A Java JAR is staged for the next restart. A Python ZIP is extracted directly into the plugins directory; when it declares `hotReload: true`, Runtime applies it immediately when the hot-reload coordinator is active.
+3. Confirm the local/unverified-source prompt. A Java JAR is staged for the next restart. A Python ZIP is extracted directly into the plugins directory; when it declares `lifecycle.hotReload: true` (schema 3–5) or legacy `hotReload: true` (schema 2), Runtime applies it immediately when the hot-reload coordinator is active.
 4. Restart Cubism through the same Turboism home when the change is pending.
 5. Open **Manage Plugins…** and check the runtime kind (`Python` or `Java`), version, effective state, and Runtime logs.
 6. Use **Enable** or **Disable** to change the desired state. The runtime stores disabled IDs in `config.json` under `disabledPlugins`. A hot-reload plugin applies enable and disable immediately when the coordinator is active; otherwise the change applies on the next launch.
 
 For a manual fallback, close Cubism and copy the complete plugin folder under `<turboism.home>/plugins/<plugin-dir>/`. Remove the plugin ID from `disabledPlugins` when present, then start Cubism again. Do not place symlinks in `plugins/`.
 
-To distribute a Python plugin through the Plugin Directory, submit the ZIP with Direct Package Upload or GitHub Release Import as described in [Publishing Plugins](./publish). The directory records the release with runtime `python` and a `python` tag. Users can install and update published Python `.zip` plugins directly from the in-Cubism **Plugin Market…** with atomic ZIP staging and automatic update parity (applying immediately when `hotReload: true` and the coordinator is active, otherwise on the next restart).
+To distribute a Python plugin through the Plugin Directory, submit the ZIP with Direct Package Upload or GitHub Release Import as described in [Publishing Plugins](./publish). The directory records the release with runtime `python` and a `python` tag. Users can install and update published Python `.zip` plugins directly from the in-Cubism **Plugin Market…** with atomic ZIP staging and automatic update parity (applying immediately when `lifecycle.hotReload: true` in schema 3–5 or legacy `hotReload: true` in schema 2 and the coordinator is active, otherwise on the next restart).
 
 ## Explicitly invoked Python scripts
 
@@ -273,10 +377,26 @@ The `turboism._runtime` module provides:
 
 - `authoring_transaction(label)` — context manager for read-through, deferred-commit atomic authoring batches (supporting reads alongside queued writes); nested blocks are rejected.
 - `SdkFuture` — future wrapper returned by asynchronous SDK methods, supporting `done()`, `cancelled()`, `result(timeout)`, `exception(timeout)`, `cancel()`, `add_done_callback(...)`, and `await`.
-- `@subscribe_event(event_type)` and `register_event_subscribers(ctx, target)` — subscribe Python callbacks to typed SDK events; close the returned registrations on teardown.
+- `SdkInputStream` — chunked, lifecycle-managed proxy for host `java.io.InputStream` handles, supporting context-manager cleanup (`with stream:`), `read(size)`, `read_all_bytes()`, `close()`, and `closed`.
+- `@subscribe_event(event_type, priority=..., *, provider_id=..., event_id=...)` and `register_event_subscribers(ctx, target)` — subscribe Python callbacks to typed SDK events or logical `(provider_id, event_id)` `PluginCustomEvent` topics; close the returned registrations on teardown.
 - `active_context()` — returns the `PluginContext` bound to the active plugin or script execution thread.
 - `script_args()` — returns the immutable argument dictionary passed through `ScriptRunRequest`.
 - `SharedArrayView` — shared-memory view returned by bulk numerical APIs.
+
+```python title="stream_helper.py"
+from turboism._runtime import SdkInputStream
+
+
+def read_host_stream(stream: SdkInputStream, chunk_size: int = 65536) -> bytes:
+    chunks: list[bytes] = []
+    with stream:
+        while True:
+            chunk = stream.read(chunk_size)
+            if not chunk:
+                break
+            chunks.append(chunk)
+    return b"".join(chunks)
+```
 
 ## Execution boundary
 
