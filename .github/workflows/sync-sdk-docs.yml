@@ -139,8 +139,10 @@ jobs:
 
       - name: Open or update SDK sync pull request
         env:
-          GH_TOKEN: ${{ steps.app_token.outputs.token || github.token }}
+          GH_TOKEN: ${{ steps.app_token.outputs.token || secrets.SDK_SYNC_PR_TOKEN || github.token }}
           USING_APP_TOKEN: ${{ steps.app_token.outputs.token != '' }}
+          HAS_SDK_SYNC_PR_TOKEN: ${{ secrets.SDK_SYNC_PR_TOKEN != '' }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
           JAVA_VERSION: ${{ steps.targets.outputs.version }}
           BETA_ENABLED: ${{ steps.targets.outputs.beta_enabled }}
           BETA_VERSION: ${{ steps.targets.outputs.beta_version }}
@@ -167,12 +169,12 @@ jobs:
             exit 0
           fi
 
-          if [ "$USING_APP_TOKEN" = "true" ]; then
+          if [ "$USING_APP_TOKEN" = "true" ] || [ "$HAS_SDK_SYNC_PR_TOKEN" = "true" ]; then
             auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
             git config --local --unset-all http.https://github.com/.extraheader || true
             git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ${auth_header}"
           else
-            echo "::notice::SDK_SYNC_APP_ID / SDK_SYNC_APP_PRIVATE_KEY not configured; falling back to github.token. If PR creation fails with a permission error, configure the GitHub App secrets or enable 'Allow GitHub Actions to create and approve pull requests' in repository Settings -> Actions -> General."
+            echo "::notice::Neither GitHub App secrets (SDK_SYNC_APP_ID / SDK_SYNC_APP_PRIVATE_KEY) nor SDK_SYNC_PR_TOKEN are configured; falling back to github.token. If PR creation fails with a permission error, configure SDK_SYNC_PR_TOKEN, configure the GitHub App secrets, or enable 'Allow GitHub Actions to create and approve pull requests' in repository Settings -> Actions -> General."
           fi
 
           branch="automation/sync-sdk-docs-${JAVA_VERSION}"
@@ -194,11 +196,51 @@ jobs:
 
           pr_number="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
           if [ -z "$pr_number" ]; then
+            pr_create_err_file="$(mktemp)"
+            trap 'rm -f "$pr_create_err_file"' EXIT
+            set +e
             gh pr create \
               --base main \
               --head "$branch" \
               --title "$pr_title" \
-              --body "$pr_body"
+              --body "$pr_body" \
+              2>"$pr_create_err_file"
+            pr_create_status=$?
+            set -e
+
+            if [ "$pr_create_status" -ne 0 ]; then
+              pr_create_err="$(cat "$pr_create_err_file")"
+              if [ -n "$pr_create_err" ]; then
+                printf '%s\n' "$pr_create_err" >&2
+              fi
+
+              if printf '%s' "$pr_create_err" | grep -Fq "GitHub Actions is not permitted to create or approve pull requests"; then
+                if [ "$USING_APP_TOKEN" = "true" ]; then
+                  token_source="GitHub App token (SDK_SYNC_APP_ID / SDK_SYNC_APP_PRIVATE_KEY)"
+                elif [ "$HAS_SDK_SYNC_PR_TOKEN" = "true" ]; then
+                  token_source="dedicated secret (SDK_SYNC_PR_TOKEN)"
+                else
+                  token_source="default github.token (fallback)"
+                fi
+
+                echo "::error::Failed to create pull request for branch '${branch}': GitHub Actions is not permitted to create or approve pull requests (token source: ${token_source})."
+
+                if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+                  {
+                    printf '### SDK Sync Pull Request Blocked by GitHub Actions Permissions\n\n'
+                    printf -- '- **Repository**: `%s`\n' "$GITHUB_REPOSITORY"
+                    printf -- '- **Pushed branch**: `%s` (pushed successfully, but no pull request could be created)\n' "$branch"
+                    printf -- '- **Token source**: %s\n' "$token_source"
+                    printf -- '- **Error**: `GitHub Actions is not permitted to create or approve pull requests`\n\n'
+                    printf '#### How to fix\n'
+                    printf '1. **Configure a dedicated least-privilege token**: Add a repository secret `SDK_SYNC_PR_TOKEN` scoped only to `%s` with `Contents: Read and write` and `Pull requests: Read and write` permissions (or configure `SDK_SYNC_APP_ID` and `SDK_SYNC_APP_PRIVATE_KEY` for a GitHub App with the same permissions).\n' "$GITHUB_REPOSITORY"
+                    printf '2. **Allow default Actions token**: Enable **Allow GitHub Actions to create and approve pull requests** in repository and organization **Settings -> Actions -> General -> Workflow permissions**.\n'
+                  } >> "$GITHUB_STEP_SUMMARY"
+                fi
+              fi
+
+              exit "$pr_create_status"
+            fi
           else
             gh pr edit "$pr_number" \
               --title "$pr_title" \
