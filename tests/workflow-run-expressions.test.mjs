@@ -141,3 +141,39 @@ test("deploy.yml validates deployment_url as a single https:// URL and avoids wo
     "VERCEL_TOKEN must not be exposed at workflow level",
   );
 });
+
+test("sync-sdk-docs.yml scopes SDK_SYNC_PR_TOKEN to the PR step env with github.token fallback", () => {
+  const syncWorkflow = readFileSync(path.join(WORKFLOWS_DIR, "sync-sdk-docs.yml"), "utf8");
+  const beforeJobs = syncWorkflow.split(/^jobs:/m)[0];
+  assert.equal(
+    beforeJobs.includes("SDK_SYNC_PR_TOKEN"),
+    false,
+    "SDK_SYNC_PR_TOKEN must not be exposed before jobs:",
+  );
+
+  const prStepMatch = syncWorkflow.match(
+    /-\s+name:\s+Open or update SDK sync pull request\r?\n([\s\S]*?)(?=\r?\n\s+-\s+name:|\s*$)/,
+  );
+  assert.ok(prStepMatch, "expected Open or update SDK sync pull request step");
+
+  const prStep = prStepMatch[1];
+  const envSectionMatch = prStep.match(/\benv:\r?\n([\s\S]*?)\r?\n\s+run:/);
+  assert.ok(envSectionMatch, "expected env: block before run: in PR step");
+
+  const envSection = envSectionMatch[1];
+  assert.match(
+    envSection,
+    /GH_TOKEN:\s+\$\{\{.*secrets\.SDK_SYNC_PR_TOKEN\s*\|\|\s*github\.token\s*\}\}/,
+    "PR step env must declare GH_TOKEN with secrets.SDK_SYNC_PR_TOKEN || github.token fallback",
+  );
+  assert.match(
+    envSection,
+    /HAS_SDK_SYNC_PR_TOKEN:\s+\$\{\{\s*secrets\.SDK_SYNC_PR_TOKEN\s*!=\s*''\s*\}\}/,
+    "PR step env must declare HAS_SDK_SYNC_PR_TOKEN",
+  );
+  assert.match(
+    envSection,
+    /GITHUB_REPOSITORY:\s+\$\{\{\s*github\.repository\s*\}\}/,
+    "PR step env must declare GITHUB_REPOSITORY",
+  );
+});
