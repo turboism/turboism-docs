@@ -1,0 +1,50 @@
+---
+title: Downgrade and Recovery
+description: Recover from a failed update, plugin replacement, or configuration change.
+---
+
+Turboism automatically rolls back failed in-app framework update applies using a journaled backup, but it does not document a supported manual downgrade path to arbitrary older versions. A retained installer or plugin JAR is not proof that an older version can be restored safely, because the framework, plugin state, and configuration schema move forward together.
+
+## Automatic recovery on failed framework updates
+
+In-app framework updates initiated through `FrameworkUpdatesWindow` use a journaled transaction when the detached helper applies the update after Cubism exits:
+
+1. Before modifying any installed file, the helper re-validates every target path and re-hashes every staged file against the signed manifest.
+2. The helper writes `journal.json`, copies existing framework-owned target files into a backup directory (`backup/`), and replaces each file atomically. User configuration, projects, and plugins are outside the framework manifest and are not modified.
+3. If any step fails — or if an earlier apply was interrupted before reaching `COMMITTED` — the helper automatically restores every backed-up file from `journal.json` and removes newly added files that did not exist before.
+4. On the next Cubism startup, after host, shell, and plugin initialization succeed, Turboism verifies the signed installation receipt (`FrameworkUpdateHealth`) before confirming update health and clearing the backup files. If startup receipt verification fails, backups are retained rather than discarded.
+
+This automatic rollback protects against failed or interrupted in-app applies; it is not a user-facing historical version selector or a general downgrade feature.
+
+## Recover from a failed change
+
+1. Stop and assess the failed update, replacement, or configuration change.
+2. Preserve the configuration, data, and plugin JARs that matter before making further changes.
+3. Keep the installer package and logs from the build that failed; they carry the diagnostics needed to identify the cause.
+4. Reapply a known-good configuration or plugin selection only when you can verify it.
+5. If the issue persists, use [Troubleshooting](../troubleshooting) and record the visible behavior without exposing private material.
+
+## Manual recovery for a failed framework update
+
+If automatic journaled recovery could not resolve the issue (for example, after a manual `.exe` or `.zip` upgrade or an external file error):
+
+1. Close Cubism and Turboism completely.
+2. Rerun the installer package of the version you were running before the update, targeting the same Turboism home.
+3. Verify startup and plugin discovery, and confirm that `config.json` still contains your settings.
+4. If the earlier package is no longer available, report the failure with the version, channel, and logs before trying unverified workarounds.
+
+Do not edit installed JARs, patch `config.json` by hand, or restore files into a running installation.
+
+## Plugin replacements
+
+A failed staged plugin replacement may restore the immediately previous plugin files internally. That is not a user-facing historical-version feature and does not establish a general plugin downgrade workflow.
+
+Plugins declare the minimum Turboism API they need. In Beta `0.70.18-beta.1`, several official plugins declare higher API floors — including `[0.70.18,)` for Turboism MCP Server (`mcp`), `[0.70.17,)` for ACP Agent Client (`acp`) and Turbo Mesh (`turbo-mesh`), and earlier floors such as `0.67.2` or `0.70.16` (see [First-Party Plugins](./first-party-plugins)) — so they do not load on an older framework.
+
+## Plan before updating
+
+- Read [Update Policy](./update-policy) before changing a build or channel.
+- See [Installer and Portable ZIP](./installer-modes) for the two package formats and how upgrades treat plugins.
+- Keep an independent backup of projects and of `config.json` plus plugin `config/` and `data/` content.
+
+Automatic journaled rollback and startup receipt verification handle failed in-app framework applies, while arbitrary user-initiated downgrades and a user-facing historical version rollback UI remain unsupported.

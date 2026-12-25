@@ -108,18 +108,25 @@ test("search API route configures per-channel dynamic source imports and per-loc
 });
 
 test("docs layout wires localized search trigger and docs page labels mobile SidebarTrigger", () => {
-  const slugLayout = readFileSync(
-    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "layout.tsx"),
+  const channelLayout = readFileSync(
+    path.join(REPO_ROOT, "components", "docs-channel-layout.tsx"),
     "utf8",
   );
-  const slugPage = readFileSync(
-    path.join(REPO_ROOT, "app", "[lang]", "[[...slug]]", "page.tsx"),
+  const stableLayout = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "(stable)", "layout.tsx"),
     "utf8",
   );
+  const betaLayout = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "beta", "layout.tsx"),
+    "utf8",
+  );
+  const docsPage = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
   const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
 
-  assert.match(slugLayout, /<DocsLayout\b[\s\S]*baseOptions\(lang\)/);
-  assert.match(slugPage, /<SidebarTrigger[\s\S]*aria-label=\{sidebarTriggerLabels\[lang\]\}/);
+  assert.match(stableLayout, /<DocsChannelLayout\b[\s\S]*CHANNEL_STABLE/);
+  assert.match(betaLayout, /<DocsChannelLayout\b[\s\S]*CHANNEL_BETA/);
+  assert.match(channelLayout, /<DocsLayout\b[\s\S]*baseOptions\(lang\)/);
+  assert.match(docsPage, /<SidebarTrigger[\s\S]*aria-label=\{sidebarTriggerLabels\[lang\]\}/);
 
   for (const locale of LOCALES) {
     assert.match(
