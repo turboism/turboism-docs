@@ -30,7 +30,7 @@ description: 使用 Turboism 自带的卸载器移除它，并决定是否保留
 
 ## 启动器集成
 
-Windows 安装器默认勾选 Cubism 官方启动 BAT 集成。如果已应用该集成，`uninstall.exe` 会先运行快捷方式与 BAT 清理（`configure_turboism.ps1 -Cleanup`），从带哈希保护的备份自动恢复原始 BAT 文件。如果这些文件在安装后被手动编辑过，清理程序会报告冲突并保留状态与备份，而不是覆盖你的更改。只要快捷方式/BAT 清理返回非零退出码，或清理完成后 `cubism-installations.json` 仍然存在，`uninstall.exe` 就会在删除注册表项或运行时载荷之前中止整个卸载——在解决冲突并重试卸载之前，不会删除其他任何内容。
+Windows 安装器默认勾选 Cubism 官方启动 BAT 集成。如果已应用该集成，`uninstall.exe` 会先运行快捷方式与 BAT 清理（`configure_turboism.ps1 -Cleanup`）。卸载采用区块级清理：未修改的托管 BAT 文件会依据经校验的备份恢复；如果 BAT 文件在集成后被用户或第三方工具编辑过，清理只会移除 `rem TURBOISM MANAGED BEGIN` ... `rem TURBOISM MANAGED END` 托管区块并保留所有用户或第三方修改（当无法证明原始归属时会保留备份文件）。只要快捷方式/BAT 清理返回非零退出码，或清理完成后 `cubism-installations.json` 仍然存在，`uninstall.exe` 就会在删除注册表项或运行时载荷之前中止整个卸载。
 
 ## 卸载前后
 

@@ -186,6 +186,158 @@ test("checkChannelContentGuards enforces Beta disallowedVersionPrefixes while ex
   }
 });
 
+test("checkChannelContentGuards allows Beta historical introduction and API floor contexts across locales while still blocking prereleases and non-historical bare mentions", () => {
+  const tempRoot = mkdtempSync(path.join(tmpdir(), "turboism-beta-history-guard-"));
+  try {
+    mkdirSync(path.join(tempRoot, "content", "docs", "stable"), { recursive: true });
+    mkdirSync(path.join(tempRoot, "content", "docs", "beta"), { recursive: true });
+
+    writeFileSync(
+      path.join(tempRoot, "content", "docs", "beta", "history-ok.mdx"),
+      [
+        "---",
+        "title: History",
+        "---",
+        "",
+        "| Modeling guides (`0.70.17 Beta`) | Service |",
+        "Python plugins require Turboism 0.70.17 Beta or later.",
+        "Out-of-process Python runtime support (replacing GraalJS starting in 0.70.17 Beta).",
+        'Starting in 0.70.17, plugins declare an API floor of at least `0.70.17` (e.g. `"[0.70.17,)"`).',
+        "In Beta `0.70.18-beta.1` (including `0.70.17` and `0.70.18` SDK additions), new APIs landed.",
+        "",
+      ].join("\n"),
+      "utf8",
+    );
+    writeFileSync(
+      path.join(tempRoot, "content", "docs", "beta", "history-ok.zh.mdx"),
+      [
+        "---",
+        "title: 历史",
+        "---",
+        "",
+        "| 建模参考线（`0.70.17 Beta`） | 服务 |",
+        "进程外 Python 运行时支持（自 0.70.17 Beta 起替代 GraalJS）。",
+        "0.70.17 Beta 之前的发行版提供 GraalJS。",
+        "部分官方插件要求更高的 API 下限，例如 `0.67.2`、`0.70.17` 或 `0.70.18`。",
+        "在 Beta `0.70.18-beta.1`（包含 `0.70.17` 和 `0.70.18` SDK 新增项）中新增了接口。",
+        "",
+      ].join("\n"),
+      "utf8",
+    );
+    writeFileSync(
+      path.join(tempRoot, "content", "docs", "beta", "history-ok.ja.mdx"),
+      [
+        "---",
+        "title: 履歴",
+        "---",
+        "",
+        "| Modeling guides（`0.70.17 Beta`） | サービス |",
+        "Python プラグインには Turboism 0.70.17 Beta 以降が必要です。",
+        '下限 `0.70.17` 以上（例: `"[0.70.17,)"`）を指定してください。',
+        "Beta `0.70.18-beta.1`（`0.70.17` および `0.70.18` の SDK 追加項目を含む）で追加されました。",
+        "",
+      ].join("\n"),
+      "utf8",
+    );
+    writeFileSync(
+      path.join(tempRoot, "content", "docs", "beta", "history-ok.ko.mdx"),
+      [
+        "---",
+        "title: 기록",
+        "---",
+        "",
+        "| 모델링 가이드(`0.70.17 Beta`) | 서비스 |",
+        "프로세스 외부 Python SDK 런타임 지원(0.70.17 Beta부터 GraalJS 대체).",
+        "Python 런타임은 최소 `0.70.17` 하한을 요구합니다.",
+        "Beta `0.70.18-beta.1`(`0.70.17` 및 `0.70.18` SDK 추가 항목 포함)에서 추가되었습니다.",
+        "",
+      ].join("\n"),
+      "utf8",
+    );
+    writeFileSync(
+      path.join(tempRoot, "content", "docs", "beta", "stale-prerelease.mdx"),
+      "---\ntitle: Stale Prerelease\n---\n\nBuilt starting in `0.70.17-beta.3`.\n",
+      "utf8",
+    );
+    writeFileSync(
+      path.join(tempRoot, "content", "docs", "beta", "bare-non-historical.mdx"),
+      "---\ntitle: Bare\n---\n\nCurrent Beta release is 0.70.17.\n",
+      "utf8",
+    );
+    writeFileSync(
+      path.join(tempRoot, "content", "docs", "beta", "retired-historical.mdx"),
+      "---\ntitle: Retired\n---\n\nStarting in 0.67.4 Beta, this was supported.\n",
+      "utf8",
+    );
+    writeFileSync(
+      path.join(tempRoot, "content", "docs", "stable", "stable-historical-leak.mdx"),
+      "---\ntitle: Stable Leak\n---\n\nStarting in 0.70.17 Beta, Python plugins were added.\n",
+      "utf8",
+    );
+
+    const manifest = {
+      retiredVersions: ["0.67.4"],
+      channels: {
+        stable: {
+          id: "stable",
+          version: "0.70.16",
+          contentDir: "content/docs/stable",
+          disallowedVersionPrefixes: ["0.70.17", "0.70.18"],
+          disallowedTerms: ["python"],
+        },
+        beta: {
+          id: "beta",
+          version: "0.70.18-beta.1",
+          contentDir: "content/docs/beta",
+          disallowedVersionPrefixes: ["0.70.17"],
+          disallowedTerms: [],
+        },
+      },
+    };
+
+    const issues = checkChannelContentGuards(tempRoot, manifest);
+    assert.ok(!issues.some((msg) => msg.includes("history-ok")), issues.join("\n"));
+    assert.ok(
+      issues.some(
+        (msg) =>
+          msg.includes('Disallowed version "0.70.17-beta.3"') &&
+          msg.includes("stale-prerelease.mdx"),
+      ),
+    );
+    assert.ok(
+      issues.some(
+        (msg) =>
+          msg.includes('Disallowed version "0.70.17"') && msg.includes("bare-non-historical.mdx"),
+      ),
+    );
+    assert.ok(
+      issues.some(
+        (msg) => msg.includes('Retired version "0.67.4"') && msg.includes("retired-historical.mdx"),
+      ),
+    );
+    assert.ok(
+      issues.some(
+        (msg) =>
+          msg.includes('Disallowed version "0.70.17" for stable channel') &&
+          msg.includes("stable-historical-leak.mdx"),
+      ),
+    );
+  } finally {
+    rmSync(tempRoot, { recursive: true, force: true });
+  }
+});
+
+test("simulated deriveChannelManifest output passes checkChannelContentGuards across all real repository docs", () => {
+  const committed = JSON.parse(readFileSync(path.join(REPO_ROOT, "docs-channels.json"), "utf8"));
+  const { manifest: derived } = deriveChannelManifest(committed, RELEASES);
+
+  assert.ok(
+    derived.channels.beta.disallowedVersionPrefixes.includes("0.70.17"),
+    "expected derived beta disallowedVersionPrefixes to include 0.70.17",
+  );
+  assert.deepEqual(checkChannelContentGuards(REPO_ROOT, derived), []);
+});
+
 test("fetchChannelReleases rejects non-ready or malformed channel metadata", async () => {
   const notReady = async () => ({
     ok: true,

@@ -4,6 +4,7 @@ import {
   CHANNEL_STABLE,
   DOC_CHANNELS,
   buildChannelTarget,
+  buildChannelTargetsFromMissingSlugs,
   extractDocSlugFromPathname,
   getChannelFromPathname,
   getChannelFromSlug,
@@ -20,6 +21,7 @@ export {
   CHANNEL_STABLE,
   DOC_CHANNELS,
   buildChannelTarget,
+  buildChannelTargetsFromMissingSlugs,
   extractDocSlugFromPathname,
   getChannelFromPathname,
   getChannelFromSlug,
@@ -30,8 +32,3 @@ export {
 export type { ChannelTarget, ChannelTargets, DocChannel };
 
 export const CHANNEL_MANIFEST = channelManifest;
-
-/** Returns the manifest metadata entry for the requested documentation channel. */
-export function getChannelConfig(channel: DocChannel) {
-  return channelManifest.channels[channel];
-}

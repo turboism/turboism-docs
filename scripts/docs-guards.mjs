@@ -56,8 +56,12 @@ const MARKDOWN_CODE_BLOCK = /^(`{3,})markdown[^\n]*\n([\s\S]*?)^\1$/gm;
 const HEADING_LINE = /^#{2,4}\s/gm;
 const CJK_OR_HANGUL = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 const MARKDOWN_LINK = /\[[^\]]*\]\(([^)]+)\)/g;
-const EXTERNAL_OR_FRAGMENT_LINK = /^(?:https?:|mailto:|#)/i;
-const LEGACY_OR_RETIRED_HOST = /https?:\/\/(?:docs|chat)\.turboism\.dev\b/i;
+const EXTERNAL_LINK = /^(?:https?:|mailto:)/i;
+const LEGACY_OR_RETIRED_HOST =
+  /https?:\/\/(?:(?:docs|chat)\.turboism\.dev\b|turboism\.dev\/learn(?![a-z0-9_-]))/i;
+const ATX_HEADING = /^(#{1,6})[ \t]+(.+?)(?:[ \t]+#+[ \t]*)?$/;
+const CUSTOM_HEADING_ID = /\s*\[#([^\]]+)\]\s*$/;
+const GITHUB_SLUGGER_STRIP = /[^\p{L}\p{N}\p{M} _-]/gu;
 const DELETED_PYTHON_TEMPLATE_PATH = /templates\/python-plugin-template\b/i;
 const VERSION_LITERAL = /\b(?:0\.\d+\.\d+(?:-[a-z0-9.]+)?|5\.\d+\.\d+)\b/gi;
 const FENCE_LINES_ATTR = /^(`{3,}).*\blines="(\d+)"/;
@@ -408,6 +412,92 @@ function stripFencedCodeBlocks(source) {
   return source.replace(FENCED_CODE_BLOCK, "");
 }
 
+function stripInlineMarkdown(text) {
+  return text
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/(`+)([\s\S]*?)\1/g, "$2")
+    .replace(/<\/?[A-Za-z][^>]*>/g, "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/~~([^~]+)~~/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/(?<!\w)__([^_]+)__(?!\w)/g, "$1")
+    .replace(/(?<!\w)_([^_]+)_(?!\w)/g, "$1")
+    .replace(/\\([\\`*_{}[\]()#+\-.!~|<>])/g, "$1")
+    .trim();
+}
+
+/** Converts a heading text string into a github-slugger v2 compatible anchor slug. */
+export function slugifyHeading(text) {
+  return stripInlineMarkdown(text)
+    .toLowerCase()
+    .replace(GITHUB_SLUGGER_STRIP, "")
+    .replace(/ /g, "-");
+}
+
+/** Extracts the set of rendered heading anchor slugs from an MDX document. */
+export function extractHeadingSlugs(source) {
+  const normalized = source.replace(/\r\n/g, "\n");
+  const body = stripFencedCodeBlocks(normalized.replace(FRONTMATTER_BLOCK, ""));
+  const slugs = new Set();
+  const occurrences = new Map();
+
+  for (const line of body.split("\n")) {
+    const match = line.match(ATX_HEADING);
+    if (!match) continue;
+    let rawHeading = match[2].trim();
+    const customMatch = rawHeading.match(CUSTOM_HEADING_ID);
+    if (customMatch) {
+      const customId = customMatch[1].trim();
+      if (customId) {
+        slugs.add(customId);
+        if (!occurrences.has(customId)) occurrences.set(customId, 0);
+      }
+      continue;
+    }
+
+    const base = slugifyHeading(rawHeading);
+    if (!base) continue;
+    let candidate = base;
+    let count = occurrences.get(base) ?? 0;
+    while (occurrences.has(candidate)) {
+      count += 1;
+      candidate = `${base}-${count}`;
+    }
+    occurrences.set(base, count);
+    occurrences.set(candidate, 0);
+    slugs.add(candidate);
+  }
+
+  return slugs;
+}
+
+function decodeFragment(rawFragment) {
+  try {
+    return decodeURIComponent(rawFragment);
+  } catch {
+    return rawFragment;
+  }
+}
+
+function resolveDocFile(rootDir, slug, localeSuffix) {
+  const candidates = slug
+    ? [join(rootDir, `${slug}${localeSuffix}.mdx`), join(rootDir, slug, `index${localeSuffix}.mdx`)]
+    : [join(rootDir, `index${localeSuffix}.mdx`)];
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return candidate;
+  }
+  if (localeSuffix) {
+    const fallbackCandidates = slug
+      ? [join(rootDir, `${slug}.mdx`), join(rootDir, slug, "index.mdx")]
+      : [join(rootDir, "index.mdx")];
+    for (const candidate of fallbackCandidates) {
+      if (existsSync(candidate)) return candidate;
+    }
+  }
+  return null;
+}
+
 function extractRouteSlugs(contentRoot, requiredLocales) {
   const localeAlternation = requiredLocales.join("|");
   const localizedPattern = new RegExp(`\\.(${localeAlternation})\\.mdx$`);
@@ -443,14 +533,30 @@ export function checkContentLinks(
     }
   }
 
+  const stableRoot = join(repoRoot, "content", "docs", "stable");
   let stableRouteSlugs = null;
   const getStableRouteSlugs = () => {
     if (stableRouteSlugs !== null) return stableRouteSlugs;
-    const stableRoot = join(repoRoot, "content", "docs", "stable");
     stableRouteSlugs = existsSync(stableRoot)
       ? extractRouteSlugs(stableRoot, requiredLocales)
       : null;
     return stableRouteSlugs;
+  };
+
+  const headingSlugCache = new Map();
+  const getHeadingSlugs = (targetPath) => {
+    let slugs = headingSlugCache.get(targetPath);
+    if (!slugs) {
+      slugs = extractHeadingSlugs(readFileSync(targetPath, "utf8"));
+      headingSlugCache.set(targetPath, slugs);
+    }
+    return slugs;
+  };
+  const hasAnchor = (targetPath, rawFragment) => {
+    if (!targetPath) return false;
+    const decoded = decodeFragment(rawFragment);
+    const slugs = getHeadingSlugs(targetPath);
+    return slugs.has(decoded) || slugs.has(rawFragment);
   };
 
   const sdkRoots = getSdkRoots(repoRoot);
@@ -458,6 +564,8 @@ export function checkContentLinks(
   for (const filePath of walkFiles(contentRoot)) {
     if (!filePath.endsWith(".mdx")) continue;
     const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    const localeMatch = rel.match(localizedPattern);
+    const localeSuffix = localeMatch ? `.${localeMatch[1]}` : "";
     const raw = readFileSync(filePath, "utf8");
     const body = stripFencedCodeBlocks(raw);
 
@@ -471,9 +579,17 @@ export function checkContentLinks(
 
     for (const match of body.matchAll(MARKDOWN_LINK)) {
       const href = match[1].trim();
-      if (EXTERNAL_OR_FRAGMENT_LINK.test(href)) continue;
-      const clean = href.split("#")[0].split("?")[0];
-      if (!clean) continue;
+      if (EXTERNAL_LINK.test(href)) continue;
+      const hashIndex = href.indexOf("#");
+      const rawFragment = hashIndex >= 0 ? href.slice(hashIndex + 1) : "";
+      const clean = (hashIndex >= 0 ? href.slice(0, hashIndex) : href).split("?")[0];
+
+      if (!clean) {
+        if (rawFragment && !hasAnchor(filePath, rawFragment)) {
+          errors.push(`Broken in-page anchor in ${rel}: ${href}`);
+        }
+        continue;
+      }
 
       const sdkError = validateSdkHref(clean, href, rel, sdkRoots);
       if (sdkError !== undefined) {
@@ -506,6 +622,11 @@ export function checkContentLinks(
           const validStableSlugs = getStableRouteSlugs();
           if (stableSlug && validStableSlugs && !validStableSlugs.has(stableSlug)) {
             errors.push(`Broken stable docs link in ${rel}: ${href}`);
+          } else if (rawFragment && existsSync(stableRoot)) {
+            const targetFile = resolveDocFile(stableRoot, stableSlug, localeSuffix);
+            if (!hasAnchor(targetFile, rawFragment)) {
+              errors.push(`Broken stable docs anchor in ${rel}: ${href}`);
+            }
           }
           continue;
         }
@@ -518,6 +639,11 @@ export function checkContentLinks(
         const slug = channel === "beta" ? afterDocs.replace(/^beta(?:\/|$)/, "") : afterDocs;
         if (slug && !routeSlugs.has(slug)) {
           errors.push(`Broken internal docs link in ${rel}: ${href}`);
+        } else if (rawFragment) {
+          const targetFile = resolveDocFile(contentRoot, slug, localeSuffix);
+          if (!hasAnchor(targetFile, rawFragment)) {
+            errors.push(`Broken internal docs anchor in ${rel}: ${href}`);
+          }
         }
         continue;
       }
@@ -530,6 +656,11 @@ export function checkContentLinks(
         .replace(/\/index$/, "");
       if (!routeSlugs.has(resolved)) {
         errors.push(`Broken relative docs link in ${rel}: ${href}`);
+      } else if (rawFragment) {
+        const targetFile = resolveDocFile(contentRoot, resolved, localeSuffix);
+        if (!hasAnchor(targetFile, rawFragment)) {
+          errors.push(`Broken relative docs anchor in ${rel}: ${href}`);
+        }
       }
     }
   }
@@ -551,7 +682,7 @@ export function checkSourceSdkLinks(repoRoot, sourceDirs = DEFAULT_JSX_LINK_DIRS
 
       for (const match of source.matchAll(JSX_HREF_LINK)) {
         const href = match[2].trim();
-        if (EXTERNAL_OR_FRAGMENT_LINK.test(href)) continue;
+        if (EXTERNAL_LINK.test(href)) continue;
         const clean = href.split("#")[0].split("?")[0];
         if (!clean) continue;
 
@@ -808,16 +939,21 @@ function isBetaHistoricalVersionContext(line, start, end) {
   const before = line.slice(Math.max(0, start - 60), start);
   const after = line.slice(end, Math.min(line.length, end + 60));
 
+  // Parenthetical feature introduction tag: (`0.70.17 Beta`) / （`0.70.17 Beta`）
   if (/[（(]\s*`?$/.test(before) && /^\s+Beta`?\s*[)）]/i.test(after)) {
     return true;
   }
 
+  // Explicit Beta historical/minimum-version phrases after the version
   if (
-    /^\s+Beta\s*(?:or\s+later\b|或更高版本|之前|起|开始|以降|以前|から|부터|이상|이전)/i.test(after)
+    /^\s+Beta\s*(?:or\s+later\b|或更高版本|之前|起|开始|引入|以降|以前|から|で導入|부터|이상|이전|에서\s*도입)/i.test(
+      after,
+    )
   ) {
     return true;
   }
 
+  // Explicit historical introducer immediately before the version
   if (
     /(?:starting\s+(?:in|with)|starts\s+with|since|prior\s+to|introduced\s+in)\s+(?:Turboism\s+)?`?$/i.test(
       before,
@@ -832,6 +968,7 @@ function isBetaHistoricalVersionContext(line, start, end) {
     return true;
   }
 
+  // API floor / minimum version lower-bound phrasing (en/zh/ja/ko) within the same clause
   if (/\b(?:api\s+)?floors?\b(?:(?!\.\s)[^;])*$/i.test(before)) {
     return true;
   }
@@ -842,6 +979,7 @@ function isBetaHistoricalVersionContext(line, start, end) {
     return true;
   }
 
+  // Cumulative Beta SDK additions summary (en/zh/ja/ko)
   if (
     /\(\s*including\s+`?$/i.test(before) &&
     /^`?\s+and\s+`?\d+\.\d+\.\d+`?\s+SDK\s+additions\b/i.test(after)
@@ -1004,6 +1142,19 @@ const RETIRED_OFFLINE_GRAALJS_PATTERNS = [
   /オフライン\s*GraalJS/,
   /오프라인\s*GraalJS/,
 ];
+const RETIRED_BETA_ACL_FAIL_CLOSED_PATTERNS = [
+  /\b(?:FAT32|exFAT)\b[\s\S]{0,160}\bfail\s+closed\b|\brequire\s+a\s+filesystem\s+that\s+supports\s+\*\*POSIX\s+permissions\*\*\s+or\s+\*\*Windows\s+NTFS\s+ACLs\*\*/i,
+  /(?:FAT32|exFAT)[\s\S]{0,80}(?:失败关闭|fail\s+closed)|要求所在文件系统支持\s*\*\*POSIX\s*权限\*\*或\s*\*\*Windows\s*NTFS\s*ACL\*\*/i,
+  /(?:FAT32|exFAT)[\s\S]{0,80}fail\s+closed|\*\*POSIX\s*パーミッション\*\*または\s*\*\*Windows\s*NTFS\s*ACL\*\*[\s\S]{0,40}必要/i,
+  /(?:FAT32|exFAT)[\s\S]{0,80}(?:안전하게\s*실패|fail\s+closed)|\*\*POSIX\s*권한\*\*\s*또는\s*\*\*Windows\s*NTFS\s*ACL\*\*[\s\S]{0,40}필요/i,
+];
+const RETIRED_BAT_CONFLICT_PATTERNS = [
+  /\b(?:cleanup\s+reports\s+a\s+conflict|reported\s+as\s+a\s+conflict|become\s+conflicts|resolve\s+the\s+conflict\s+and\s+retry\s+uninstall)\b/i,
+  /清理程序会报告冲突|报告为冲突|变成冲突|解决冲突并重试卸载/,
+  /クリーンアップは競合を報告|競合として報告|競合として扱われ|競合を解決してアンインストールを再試行/,
+  /정리는\s*충돌을\s*보고|충돌로\s*보고|충돌로\s*처리|충돌을\s*해결하고\s*제거를\s*다시\s*시도/,
+];
+const BLOCK_SCOPED_UNINSTALL_PATTERN = /\bblock-scoped\b|区块级|块级|ブロック単位|블록\s*단위/i;
 
 function localizedGuidePaths(contentRoot, baseName, requiredLocales) {
   return [
@@ -1018,7 +1169,9 @@ export function checkInstallerContractDocs(
   contentRoot,
   manifestPath = join(repoRoot, INSTALLER_CONTRACT_DEFAULT_PATH),
   requiredLocales = DEFAULT_REQUIRED_LOCALES,
+  options = {},
 ) {
+  const { channel = "stable" } = options;
   const errors = [];
 
   if (!existsSync(manifestPath)) {
@@ -1100,12 +1253,35 @@ export function checkInstallerContractDocs(
       errors.push(`Missing disabled plugins file "${manifest.disabledPluginsFile}" in ${rel}`);
     }
 
-    if (
+    if (channel === "beta") {
+      if (
+        !raw.includes("Ed25519") ||
+        !raw.includes("SHA-256") ||
+        !raw.includes("BUILTIN\\Administrators")
+      ) {
+        errors.push(`Missing beta storage Ed25519/SHA-256/BUILTIN\\Administrators rules in ${rel}`);
+      }
+      for (const pattern of RETIRED_BETA_ACL_FAIL_CLOSED_PATTERNS) {
+        if (pattern.test(raw)) {
+          errors.push(`Retired beta ACL fail-closed storage claim found in ${rel}`);
+          break;
+        }
+      }
+    } else if (
       !raw.includes("POSIX") ||
       !raw.includes("NTFS") ||
       !raw.includes("BUILTIN\\Administrators")
     ) {
       errors.push(`Missing private storage POSIX/NTFS/BUILTIN\\Administrators rules in ${rel}`);
+    }
+
+    if (manifest.batIntegration?.blockScopedUninstall) {
+      for (const pattern of RETIRED_BAT_CONFLICT_PATTERNS) {
+        if (pattern.test(raw)) {
+          errors.push(`Retired BAT conflict/abort claim found in ${rel}`);
+          break;
+        }
+      }
     }
 
     if (manifest.processLock?.processQuery && !raw.includes(manifest.processLock.processQuery)) {
@@ -1136,6 +1312,25 @@ export function checkInstallerContractDocs(
     if (manifest.processLock?.section && !raw.includes(manifest.processLock.section)) {
       errors.push(`Missing process lock section "${manifest.processLock.section}" in ${rel}`);
     }
+    if (
+      manifest.batIntegration?.attentionExitCode != null &&
+      !new RegExp(`\\b${manifest.batIntegration.attentionExitCode}\\b`).test(raw)
+    ) {
+      errors.push(
+        `Missing BAT attention exit code ${manifest.batIntegration.attentionExitCode} in ${rel}`,
+      );
+    }
+    if (manifest.batIntegration?.blockScopedUninstall) {
+      if (!BLOCK_SCOPED_UNINSTALL_PATTERN.test(raw)) {
+        errors.push(`Missing block-scoped BAT uninstall semantics in ${rel}`);
+      }
+      for (const pattern of RETIRED_BAT_CONFLICT_PATTERNS) {
+        if (pattern.test(raw)) {
+          errors.push(`Retired BAT conflict/abort claim found in ${rel}`);
+          break;
+        }
+      }
+    }
   }
 
   for (const filePath of localizedGuidePaths(
@@ -1158,6 +1353,25 @@ export function checkInstallerContractDocs(
       errors.push(
         `Missing uninstall abort state file "${manifest.uninstallAbort.stateFile}" in ${rel}`,
       );
+    }
+    if (manifest.batIntegration?.blockScopedUninstall) {
+      if (!BLOCK_SCOPED_UNINSTALL_PATTERN.test(raw)) {
+        errors.push(`Missing block-scoped BAT uninstall semantics in ${rel}`);
+      }
+      if (
+        manifest.batIntegration?.managedBlockBegin &&
+        !raw.includes(manifest.batIntegration.managedBlockBegin)
+      ) {
+        errors.push(
+          `Missing BAT managed block marker "${manifest.batIntegration.managedBlockBegin}" in ${rel}`,
+        );
+      }
+      for (const pattern of RETIRED_BAT_CONFLICT_PATTERNS) {
+        if (pattern.test(raw)) {
+          errors.push(`Retired BAT conflict/abort claim found in ${rel}`);
+          break;
+        }
+      }
     }
   }
 
@@ -1318,6 +1532,22 @@ const STALE_PYTHON_ZIP_LIMIT_PATTERNS = [
   { label: "stale 16 MiB Python ZIP limit", pattern: /\b16\s*MiB\b/i },
   { label: "stale 64 MiB uncompressed Python ZIP limit", pattern: /\b64\s*MiB\b/i },
   { label: "stale 512 entry Python ZIP limit", pattern: /\b512\b/ },
+  { label: "stale 100 MiB Python ZIP limit", pattern: /\b100\s*MiB\b/i },
+  { label: "stale 400 MiB uncompressed Python ZIP limit", pattern: /\b400\s*MiB\b/i },
+  { label: "stale 65,536 entry Python ZIP limit", pattern: /\b65,?536\b/ },
+];
+const STALE_PYTHON_SCHEMA_V2_ONLY_PATTERNS = [
+  { label: "stale schemaVersion: 2 only claim", pattern: /`?schemaVersion:\s*2`?/i },
+  {
+    label: "stale schemaVersion 2 only preflight claim",
+    pattern:
+      /preflight\s+currently\s+requires\s+`?(?:schemaVersion`?\s+)?`?2`?|预检目前要求\s*Python\s*提交使用\s*`?(?:schemaVersion`?\s+)?`?2`?|プリフライトは現在\s*Python\s*提出(?:に対して|で)\s*`?(?:schemaVersion`?\s+)?`?2`?\s*を要求|사전\s*검사는\s*현재\s*Python\s*제출에\s*`?(?:schemaVersion`?\s+)?`?2`?[를을]\s*요구/i,
+  },
+];
+const STALE_PYTHON_SDK_LIMIT_PATTERNS = [
+  { label: "stale 100 MiB Python ZIP limit", pattern: /\b100\s*MiB\b/i },
+  { label: "stale 400 MiB uncompressed Python ZIP limit", pattern: /\b400\s*MiB\b/i },
+  { label: "stale 65,536 entry Python ZIP limit", pattern: /\b65,?536\b/ },
 ];
 const STALE_PYTHON_PREFLIGHT_PATTERNS = [
   { label: "stale requiresCubism: false claim", pattern: /requiresCubism:\s*false/i },
@@ -1335,7 +1565,7 @@ const STALE_GITHUB_RELEASE_JAR_ONLY_PATTERNS = [
   /16\s*MiB\s*이하의\s*`?\.jar`?\s*자산|`?\.jar`?\s*자산만\s*표시/,
 ];
 
-/** Verifies Beta publishing docs across all locales stay aligned on Python ZIP limits, auditing, and GitHub Release imports. */
+/** Verifies Beta publishing and Python SDK docs across all locales stay aligned on Python ZIP limits, schemaVersion 2-5, auditing, and GitHub Release imports. */
 export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
   const errors = [];
 
@@ -1360,6 +1590,11 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
           errors.push(`Found ${label} in ${rel}`);
         }
       }
+      for (const { label, pattern } of STALE_PYTHON_SCHEMA_V2_ONLY_PATTERNS) {
+        if (pattern.test(pythonSection)) {
+          errors.push(`Found ${label} in ${rel}`);
+        }
+      }
       for (const { label, pattern } of STALE_PYTHON_PREFLIGHT_PATTERNS) {
         if (pattern.test(pythonSection)) {
           errors.push(`Found ${label} in ${rel}`);
@@ -1371,6 +1606,29 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       if (pattern.test(raw)) {
         errors.push(`Found stale .jar-only GitHub Release Import claim in ${rel}`);
         break;
+      }
+    }
+  }
+
+  for (const filePath of localizedGuidePaths(
+    contentRoot,
+    join("build-a-plugin", "python-sdk"),
+    requiredLocales,
+  )) {
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    if (!existsSync(filePath)) {
+      errors.push(`Missing Beta Python SDK guide: ${rel}`);
+      continue;
+    }
+    const raw = readFileSync(filePath, "utf8");
+    for (const { label, pattern } of STALE_PYTHON_SDK_LIMIT_PATTERNS) {
+      if (pattern.test(raw)) {
+        errors.push(`Found ${label} in ${rel}`);
+      }
+    }
+    for (const { label, pattern } of STALE_PYTHON_SCHEMA_V2_ONLY_PATTERNS) {
+      if (pattern.test(raw)) {
+        errors.push(`Found ${label} in ${rel}`);
       }
     }
   }
