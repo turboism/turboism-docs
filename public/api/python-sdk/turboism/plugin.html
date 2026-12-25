@@ -532,6 +532,12 @@
                                 <a class="variable" href="#PluginService.OBJECT_MIRROR_RELATIONS">OBJECT_MIRROR_RELATIONS</a>
                         </li>
                         <li>
+                                <a class="variable" href="#PluginService.HOST_TABLE_SURFACES">HOST_TABLE_SURFACES</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#PluginService.HOST_PANEL_SURFACES">HOST_PANEL_SURFACES</a>
+                        </li>
+                        <li>
                                 <a class="function" href="#PluginService.for_type">for_type</a>
                         </li>
                         <li>
@@ -804,7 +810,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -818,7 +824,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.plugin    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Plugin lifecycle base classes, context, descriptors, logging, paths, and disposable scopes.</p>
 </div>
 
                 
@@ -835,7 +841,9 @@
     </div>
     <a class="headerlink" href="#CancellationToken"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Cooperative cancellation signal handed to plugin background work.</p>
+
+<p>Cancellation is advisory: nothing interrupts the running thread, so a task only stops when it polls <code>isCancellationRequested()</code> or calls <code>checkCanceled()</code>. The signal is one-way — once requested it never clears.</p>
 </div>
 
 
@@ -849,7 +857,12 @@
     </div>
     <a class="headerlink" href="#CancellationToken.check_canceled"></a>
     
-    
+            <div class="docstring"><p>Aborts the calling task at this point if cancellation has been requested.</p>
+
+<p>Raises:
+    TaskCanceledException: when cancellation has been requested; returns normally otherwise</p>
+</div>
+
 
                             </div>
                             <div id="CancellationToken.is_cancellation_requested" class="classattr">
@@ -862,7 +875,10 @@
     </div>
     <a class="headerlink" href="#CancellationToken.is_cancellation_requested"></a>
     
-    
+            <div class="docstring"><p>Returns:
+<code>true</code> once cancellation has been requested for this task; never returns to <code>false</code> afterwards</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -886,7 +902,9 @@
     </div>
     <a class="headerlink" href="#DisposableScope"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Collects registrations and closes them in reverse order.</p>
+
+<p>Each successful <code>register(AutoCloseable)</code> call creates an independent entry that is released at most once, whether it is released through its <code><a href="#Registration">Registration</a></code> handle or through this scope.</p>
 </div>
 
 
@@ -900,7 +918,7 @@
     </div>
     <a class="headerlink" href="#DisposableScope.close"></a>
     
-            <div class="docstring"><p>Closes AutoCloseable / Registration / Disposable handles.</p>
+            <div class="docstring"><p>Closes every claimed entry before rethrowing failures; fatal errors remain the primary cause.</p>
 </div>
 
 
@@ -915,20 +933,36 @@
     </div>
     <a class="headerlink" href="#DisposableScope.is_sealed"></a>
     
-    
+            <div class="docstring"><p>Returns:
+<code>true</code> once <code><a href="#DisposableScope.seal">seal()</a></code> or <code><a href="#DisposableScope.close">close()</a></code> has run; afterwards <code>register(AutoCloseable)</code> always rejects</p>
+</div>
+
 
                             </div>
                             <div id="DisposableScope.register" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">register</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="#Registration">Registration</a></span>:</span></span>
+        <span class="name">register</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">closeable</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="#Registration">Registration</a></span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DisposableScope.register"></a>
     
-    
+            <div class="docstring"><p>Adds a closeable to this scope so it is closed when the scope closes.</p>
+
+<p>Entries are identified by registration, not by the closeable: registering equal or identical closeables still creates independent entries, and closing one handle never releases another registration.</p>
+
+<p>Args:
+    closeable: the resource to take ownership of</p>
+
+<p>Returns:
+    a handle that detaches this registration from the scope and closes it immediately, swallowing any failure from that close; closing the handle more than once has no further effect</p>
+
+<p>Raises:
+    IllegalStateException: when the scope has already been closed or sealed; the closeable is then not registered and not closed</p>
+</div>
+
 
                             </div>
                             <div id="DisposableScope.seal" class="classattr">
@@ -941,7 +975,11 @@
     </div>
     <a class="headerlink" href="#DisposableScope.seal"></a>
     
-    
+            <div class="docstring"><p>Stops new registrations without disposing anything.</p>
+
+<p>Unlike <code><a href="#DisposableScope.close">close()</a></code>, sealing never runs a registered closer, so it is safe to call while generation work may still be in flight on another thread. A later <code><a href="#DisposableScope.close">close()</a></code> still disposes everything registered before the seal.</p>
+</div>
+
 
                             </div>
                 </section>
@@ -955,7 +993,9 @@
     </div>
     <a class="headerlink" href="#PluginContext"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Runtime context provided to a plugin during <code><a href="#TurboismPlugin.init">TurboismPlugin.init</a>(PluginContext)</code>.</p>
+
+<p>Optional services are discovered exclusively through <code><a href="#PluginContext.services">services()</a></code>: the directory reports which services the context installed and resolves them through <code><a href="#PluginServiceDirectory.find">PluginServiceDirectory.find</a>(Class)</code> / <code><a href="#PluginServiceDirectory.require">PluginServiceDirectory.require</a>(Class)</code>. Every service also exposes an <code>unavailable()</code> sentinel and <code>isAvailable()</code> for probing (<code>false</code> only on the sentinel); plugins that prefer sentinel-driven degradation resolve with <code>find(...).orElse(Service.unavailable())</code>.</p>
 </div>
 
 
@@ -969,7 +1009,12 @@
     </div>
     <a class="headerlink" href="#PluginContext.actions"></a>
     
-    
+            <div class="docstring"><p>Returns the action registry.</p>
+
+<p>Returns:
+    the actions</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.config" class="classattr">
@@ -982,7 +1027,10 @@
     </div>
     <a class="headerlink" href="#PluginContext.config"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the config</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.cubism" class="classattr">
@@ -995,7 +1043,10 @@
     </div>
     <a class="headerlink" href="#PluginContext.cubism"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the cubism</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.cubism_read" class="classattr">
@@ -1008,7 +1059,12 @@
     </div>
     <a class="headerlink" href="#PluginContext.cubism_read"></a>
     
-    
+            <div class="docstring"><p>Returns the grouped Cubism read service.</p>
+
+<p>Returns:
+    the cubism read</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.descriptor" class="classattr">
@@ -1021,7 +1077,10 @@
     </div>
     <a class="headerlink" href="#PluginContext.descriptor"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the descriptor</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.diagnostics" class="classattr">
@@ -1034,7 +1093,12 @@
     </div>
     <a class="headerlink" href="#PluginContext.diagnostics"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin's diagnostic report view.</p>
+
+<p>Returns:
+    the diagnostics</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.disposable_scope" class="classattr">
@@ -1047,7 +1111,12 @@
     </div>
     <a class="headerlink" href="#PluginContext.disposable_scope"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin's disposable scope; resources registered into it close in reverse order when the scope closes.</p>
+
+<p>Returns:
+    the disposable scope</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.event_bus" class="classattr">
@@ -1060,7 +1129,12 @@
     </div>
     <a class="headerlink" href="#PluginContext.event_bus"></a>
     
-    
+            <div class="docstring"><p>Returns the typed event bus.</p>
+
+<p>Returns:
+    the event bus</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.host_reads" class="classattr">
@@ -1073,7 +1147,12 @@
     </div>
     <a class="headerlink" href="#PluginContext.host_reads"></a>
     
-    
+            <div class="docstring"><p>Returns the asynchronous host read service.</p>
+
+<p>Returns:
+    the host reads</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.localization" class="classattr">
@@ -1086,7 +1165,12 @@
     </div>
     <a class="headerlink" href="#PluginContext.localization"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin-scoped localization catalog.</p>
+
+<p>Returns:
+    the catalog, never <code>null</code>; the <code>PluginLocalization.unavailable()</code> sentinel when no catalog is installed</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.logger" class="classattr">
@@ -1099,7 +1183,14 @@
     </div>
     <a class="headerlink" href="#PluginContext.logger"></a>
     
-    
+            <div class="docstring"><p>Returns the framework logger scoped to <code>the current plugin</code>.</p>
+
+<p>Every record automatically carries the plugin descriptor id and is written to Turboism's session log and, when available, Cubism's host logger.</p>
+
+<p>Returns:
+    the current plugin's logger</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.menus" class="classattr">
@@ -1112,7 +1203,12 @@
     </div>
     <a class="headerlink" href="#PluginContext.menus"></a>
     
-    
+            <div class="docstring"><p>Returns the menu contribution registry.</p>
+
+<p>Returns:
+    the menus</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.model_hierarchy_query" class="classattr">
@@ -1125,7 +1221,12 @@
     </div>
     <a class="headerlink" href="#PluginContext.model_hierarchy_query"></a>
     
-    
+            <div class="docstring"><p>Returns the model hierarchy query service.</p>
+
+<p>Returns:
+    the model hierarchy query</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.model_objects" class="classattr">
@@ -1138,7 +1239,12 @@
     </div>
     <a class="headerlink" href="#PluginContext.model_objects"></a>
     
-    
+            <div class="docstring"><p>Returns the model-object authoring service.</p>
+
+<p>Returns:
+    the model objects</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.paths" class="classattr">
@@ -1151,20 +1257,28 @@
     </div>
     <a class="headerlink" href="#PluginContext.paths"></a>
     
-    
+            <div class="docstring"><p>Returns the persistent and runtime paths available to the plugin.</p>
+
+<p>Returns:
+    the paths</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.permissions" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">permissions</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">permissions</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="permission.html#PluginPermission">turboism.permission.PluginPermission</a></span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginContext.permissions"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the permissions</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.scripts" class="classattr">
@@ -1177,7 +1291,12 @@
     </div>
     <a class="headerlink" href="#PluginContext.scripts"></a>
     
-    
+            <div class="docstring"><p>Returns the script discovery and execution service.</p>
+
+<p>Returns:
+    the scripts</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.selection_query" class="classattr">
@@ -1190,7 +1309,12 @@
     </div>
     <a class="headerlink" href="#PluginContext.selection_query"></a>
     
-    
+            <div class="docstring"><p>Returns the selection query service.</p>
+
+<p>Returns:
+    the selection query</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.services" class="classattr">
@@ -1203,7 +1327,14 @@
     </div>
     <a class="headerlink" href="#PluginContext.services"></a>
     
-    
+            <div class="docstring"><p>Returns the typed directory over this context's optional services — the canonical service-discovery surface. New optional services land on the directory and on <code><a href="#PluginService">PluginService</a></code>; they do not gain a <code><a href="#PluginContext">PluginContext</a></code> accessor.</p>
+
+<p>The default resolves the context's remaining optional accessors (<code><a href="#PluginContext.localization">localization()</a></code>, <code><a href="#PluginContext.tasks">tasks()</a></code>, <code>hostReads()</code>, <code><a href="#PluginContext.storage">storage()</a></code>, <code><a href="#PluginContext.scripts">scripts()</a></code>, <code>userFiles()</code>, <code>selectionQuery()</code>, <code>modelHierarchyQuery()</code>, <code>cubismRead()</code>, <code>modelObjects()</code> and <code><a href="#PluginContext.config">config()</a></code>); the runtime installs a directory that covers every <code><a href="#PluginService">PluginService</a></code> member.</p>
+
+<p>Returns:
+    the service directory for this context; never <code>null</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.storage" class="classattr">
@@ -1216,7 +1347,12 @@
     </div>
     <a class="headerlink" href="#PluginContext.storage"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin's bounded storage service.</p>
+
+<p>Returns:
+    the storage</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.tasks" class="classattr">
@@ -1229,7 +1365,12 @@
     </div>
     <a class="headerlink" href="#PluginContext.tasks"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin's task scheduler.</p>
+
+<p>Returns:
+    the tasks</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.ui_scheduler" class="classattr">
@@ -1242,7 +1383,10 @@
     </div>
     <a class="headerlink" href="#PluginContext.ui_scheduler"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the UI scheduler</p>
+</div>
+
 
                             </div>
                             <div id="PluginContext.user_files" class="classattr">
@@ -1255,7 +1399,12 @@
     </div>
     <a class="headerlink" href="#PluginContext.user_files"></a>
     
-    
+            <div class="docstring"><p>Returns the mediated user file access service.</p>
+
+<p>Returns:
+    the user files</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1279,7 +1428,7 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Public contract of a plugin descriptor read from <code>META-INF/turboism/plugin.json</code>.</p>
 </div>
 
 
@@ -1287,52 +1436,74 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">authors</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">authors</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="#Author">Author</a></span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.authors"></a>
     
-    
+            <div class="docstring"><p>Returns the declared authors in declaration order.</p>
+
+<p>Returns:
+    the authors</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.capabilities" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">capabilities</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">capabilities</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.capabilities"></a>
     
-    
+            <div class="docstring"><p>Returns the runtime capabilities the plugin declares it uses.</p>
+
+<p>Returns:
+    the capabilities</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.category" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">category</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">category</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.category"></a>
     
-    
+            <div class="docstring"><p>Declared primary classification category, or empty for descriptors without one (schema v2 and legacy descriptors).</p>
+
+<p>Descriptive metadata only: it grants no permission, capability, or execution-policy effect. Values are canonical lowercase kebab-case IDs; display localization is owned by consumers.</p>
+
+<p>Returns:
+    the declared category token when the descriptor provides one</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.dependencies" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">dependencies</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">dependencies</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="#DependencyRef">DependencyRef</a></span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.dependencies"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin's declared dependencies in declaration order.</p>
+
+<p>Returns:
+    the dependencies</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.description" class="classattr">
@@ -1345,20 +1516,30 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.description"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin's declared description.</p>
+
+<p>Returns:
+    the description</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.entrypoints" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">entrypoints</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">entrypoints</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.entrypoints"></a>
     
-    
+            <div class="docstring"><p>Ordered plugin entrypoint classes.</p>
+
+<p>Returns:
+    the entrypoints</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.environment" class="classattr">
@@ -1371,46 +1552,68 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.environment"></a>
     
-    
+            <div class="docstring"><p>Returns the host environment the plugin declares it requires.</p>
+
+<p>Returns:
+    the environment</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.event_contracts" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">event_contracts</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">event_contracts</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="#EventContract">EventContract</a></span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.event_contracts"></a>
     
-    
+            <div class="docstring"><p>Independently published public event contract artifacts embedded in this plugin archive. Each entry names a class-only JAR stored under <code>META-INF/turboism/contracts/</code> together with its identity, version and the SHA-256 of the artifact bytes. Provider and consumer plugins embed the exact same published artifact bytes so the runtime can bind one shared class identity for the contract across all of them.</p>
+
+<p>Returns:
+    immutable contract artifact declarations in declaration order</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.event_exports" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">event_exports</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">event_exports</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="#EventExport">EventExport</a></span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.event_exports"></a>
     
-    
+            <div class="docstring"><p>Public event contracts this plugin provides to declared dependents.</p>
+
+<p>The provider plugin id is implicit in this descriptor. Event ids are stable within that provider and contract versions govern payload ABI.</p>
+
+<p>Returns:
+    immutable exports in declaration order</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.event_imports" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">event_imports</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">event_imports</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="#EventImport">EventImport</a></span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.event_imports"></a>
     
-    
+            <div class="docstring"><p>Public event contracts this plugin consumes from declared dependencies.</p>
+
+<p>Returns:
+    immutable imports in declaration order</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.hot_reload" class="classattr">
@@ -1423,7 +1626,14 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.hot_reload"></a>
     
-    
+            <div class="docstring"><p>Whether the plugin declares safe runtime hot reload, install and update capability.</p>
+
+<p>The declaration is a claim, not a verification: consumers must still check the archive structure (for example that it contributes no <code>META-INF/turboism/hooks</code> entries) before replacing a loaded plugin. Descriptors without the field (schema v2 and legacy descriptors) are not hot-reload safe.</p>
+
+<p>Returns:
+    <code>true</code> when the descriptor declares hot reload capability</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.i18n" class="classattr">
@@ -1436,7 +1646,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.i18n"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin's declared localization catalog layout.</p>
+
+<p>Returns:
+    the i 18 n</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.id" class="classattr">
@@ -1449,7 +1664,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.id"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin's stable identifier.</p>
+
+<p>Returns:
+    the ID</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.license" class="classattr">
@@ -1462,7 +1682,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.license"></a>
     
-    
+            <div class="docstring"><p>Returns the declared license identifier or text.</p>
+
+<p>Returns:
+    the license</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.name" class="classattr">
@@ -1475,46 +1700,68 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.name"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin's display name.</p>
+
+<p>Returns:
+    the name</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.permissions" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">permissions</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">permissions</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="#PermissionRef">PermissionRef</a></span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.permissions"></a>
     
-    
+            <div class="docstring"><p>Returns the permissions the plugin declares it needs.</p>
+
+<p>Returns:
+    the permissions</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.resources" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">resources</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">resources</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.resources"></a>
     
-    
+            <div class="docstring"><p>Plugin-owned resource roots, relative to the JAR root.</p>
+
+<p>Returns:
+    the resources</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.tags" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">tags</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">tags</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.tags"></a>
     
-    
+            <div class="docstring"><p>Declared canonical classification tags in declaration order.</p>
+
+<p>Descriptive metadata only: it grants no permission, capability, or execution-policy effect. The returned list is immutable; descriptors without tags (schema v2 and legacy descriptors) expose an empty list.</p>
+
+<p>Returns:
+    immutable declared tags, never <code>null</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.turboism_api" class="classattr">
@@ -1527,7 +1774,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.turboism_api"></a>
     
-    
+            <div class="docstring"><p>Returns the Turboism API version range the plugin was built against.</p>
+
+<p>Returns:
+    the turboism API</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.version" class="classattr">
@@ -1540,20 +1792,30 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.version"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin's declared version string.</p>
+
+<p>Returns:
+    the version</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.website" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">website</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">website</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.website"></a>
     
-    
+            <div class="docstring"><p>Returns the declared project website, when present.</p>
+
+<p>Returns:
+    an optional website</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1577,7 +1839,7 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.Author"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>One declared plugin author.</p>
 </div>
 
 
@@ -1585,13 +1847,18 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">email</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">email</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.Author.email"></a>
     
-    
+            <div class="docstring"><p>Returns the author's contact email, when declared.</p>
+
+<p>Returns:
+    an optional email</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.Author.name" class="classattr">
@@ -1604,7 +1871,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.Author.name"></a>
     
-    
+            <div class="docstring"><p>Returns the author's display name.</p>
+
+<p>Returns:
+    the name</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1628,7 +1900,7 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.DependencyRef"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>One declared plugin dependency.</p>
 </div>
 
 
@@ -1642,7 +1914,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.DependencyRef.id"></a>
     
-    
+            <div class="docstring"><p>Returns the dependency's plugin identifier.</p>
+
+<p>Returns:
+    the ID</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.DependencyRef.ordering" class="classattr">
@@ -1655,20 +1932,30 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.DependencyRef.ordering"></a>
     
-    
+            <div class="docstring"><p>This plugin's load position relative to the dependency target: <code>before</code> loads this plugin first, <code>after</code> loads the target first, <code>none</code> declares no constraint. Only explicit values create ordering edges — a required <code>none</code> dependency may load after its dependents, so plugins needing a target's services at init must declare <code>after</code>.</p>
+
+<p>Returns:
+    the ordering</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.DependencyRef.reason" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">reason</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">reason</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.DependencyRef.reason"></a>
     
-    
+            <div class="docstring"><p>Returns the declared justification for the dependency, when present.</p>
+
+<p>Returns:
+    an optional reason</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.DependencyRef.type" class="classattr">
@@ -1681,7 +1968,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.DependencyRef.type"></a>
     
-    
+            <div class="docstring"><p><code>required</code> gates this plugin on the target being present, version-compatible, and successfully loaded; <code>optional</code> never disables this plugin and only applies when the target is present, resolvable, and version-compatible.</p>
+
+<p>Returns:
+    the type</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.DependencyRef.version" class="classattr">
@@ -1694,7 +1986,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.DependencyRef.version"></a>
     
-    
+            <div class="docstring"><p>Version range the target must satisfy. Enforced for <code>required</code> dependencies; for <code>optional</code> ones it decides whether the reference applies at all.</p>
+
+<p>Returns:
+    the version</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1718,7 +2015,7 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.Environment"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Declared host environment requirements.</p>
 </div>
 
 
@@ -1732,7 +2029,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.Environment.requires_cubism"></a>
     
-    
+            <div class="docstring"><p>Returns whether the plugin requires a Cubism host to run.</p>
+
+<p>Returns:
+    <code>true</code> if the operation succeeded, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.Environment.ui" class="classattr">
@@ -1745,7 +2047,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.Environment.ui"></a>
     
-    
+            <div class="docstring"><p>Returns the declared UI mode the plugin uses.</p>
+
+<p>Returns:
+    the UI</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1769,7 +2076,7 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.EventContract"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>A published public event contract artifact embedded in the plugin JAR. The artifact is a class-only JAR under <code>META-INF/turboism/contracts/</code> carrying the event records and their closed payload API types; the declared <code><a href="#PluginDescriptor.EventContract.sha256">sha256</a></code> pins the exact published bytes.</p>
 </div>
 
 
@@ -1783,7 +2090,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.EventContract.artifact"></a>
     
-    
+            <div class="docstring"><p>JAR entry path of the artifact, under <code>META-INF/turboism/contracts/</code>.</p>
+
+<p>Returns:
+    the artifact</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.EventContract.id" class="classattr">
@@ -1796,7 +2108,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.EventContract.id"></a>
     
-    
+            <div class="docstring"><p>Returns the public event contract identifier used by event imports and exports.</p>
+
+<p>Returns:
+    the ID</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.EventContract.sha256" class="classattr">
@@ -1809,7 +2126,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.EventContract.sha256"></a>
     
-    
+            <div class="docstring"><p>SHA-256 of the embedded artifact bytes, lowercase hexadecimal.</p>
+
+<p>Returns:
+    the sha 256</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.EventContract.version" class="classattr">
@@ -1822,7 +2144,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.EventContract.version"></a>
     
-    
+            <div class="docstring"><p>Returns the published contract version checked against consumer version ranges.</p>
+
+<p>Returns:
+    the version</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1846,7 +2173,7 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.EventExport"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>One public event contract this plugin provides.</p>
 </div>
 
 
@@ -1860,7 +2187,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.EventExport.contract_version"></a>
     
-    
+            <div class="docstring"><p>Returns the declared contract version governing the payload ABI.</p>
+
+<p>Returns:
+    the contract version</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.EventExport.event_type" class="classattr">
@@ -1873,7 +2205,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.EventExport.event_type"></a>
     
-    
+            <div class="docstring"><p>Returns the event payload's fully qualified type name.</p>
+
+<p>Returns:
+    the event type</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.EventExport.id" class="classattr">
@@ -1886,7 +2223,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.EventExport.id"></a>
     
-    
+            <div class="docstring"><p>Returns the event's stable identifier within the providing plugin.</p>
+
+<p>Returns:
+    the ID</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1910,7 +2252,7 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.EventImport"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>One public event contract this plugin consumes.</p>
 </div>
 
 
@@ -1924,7 +2266,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.EventImport.contract_version"></a>
     
-    
+            <div class="docstring"><p>Returns the contract version this plugin was built against.</p>
+
+<p>Returns:
+    the contract version</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.EventImport.event_id" class="classattr">
@@ -1937,7 +2284,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.EventImport.event_id"></a>
     
-    
+            <div class="docstring"><p>Returns the event identifier declared by the provider.</p>
+
+<p>Returns:
+    the event ID</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.EventImport.event_type" class="classattr">
@@ -1950,7 +2302,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.EventImport.event_type"></a>
     
-    
+            <div class="docstring"><p>Returns the expected event payload type name.</p>
+
+<p>Returns:
+    the event type</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.EventImport.provider_id" class="classattr">
@@ -1963,7 +2320,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.EventImport.provider_id"></a>
     
-    
+            <div class="docstring"><p>Returns the providing plugin's identifier.</p>
+
+<p>Returns:
+    the provider ID</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.EventImport.required" class="classattr">
@@ -1976,7 +2338,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.EventImport.required"></a>
     
-    
+            <div class="docstring"><p>Returns whether an unsatisfied import fails route admission instead of being skipped.</p>
+
+<p>Returns:
+    <code>true</code> if the operation succeeded, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -2000,7 +2367,7 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.I18n"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Declared localization catalog layout.</p>
 </div>
 
 
@@ -2014,20 +2381,30 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.I18n.base_name"></a>
     
-    
+            <div class="docstring"><p>Resource base without locale suffix or extension.</p>
+
+<p>Returns:
+    the base name</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.I18n.locales" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">locales</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">locales</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.I18n.locales"></a>
     
-    
+            <div class="docstring"><p>Declared catalogs such as base, en, ja, or zh_Hans.</p>
+
+<p>Returns:
+    the locales</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -2051,7 +2428,7 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.PermissionRef"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>One permission the plugin declares it needs.</p>
 </div>
 
 
@@ -2065,20 +2442,30 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.PermissionRef.id"></a>
     
-    
+            <div class="docstring"><p>Returns the permission identifier.</p>
+
+<p>Returns:
+    the ID</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.PermissionRef.reason" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">reason</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">reason</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginDescriptor.PermissionRef.reason"></a>
     
-    
+            <div class="docstring"><p>Returns the declared justification for the permission, when present.</p>
+
+<p>Returns:
+    an optional reason</p>
+</div>
+
 
                             </div>
                             <div id="PluginDescriptor.PermissionRef.scope" class="classattr">
@@ -2091,7 +2478,12 @@
     </div>
     <a class="headerlink" href="#PluginDescriptor.PermissionRef.scope"></a>
     
-    
+            <div class="docstring"><p>Returns the scope the permission is requested for.</p>
+
+<p>Returns:
+    the scope</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -2115,7 +2507,9 @@
     </div>
     <a class="headerlink" href="#PluginLogger"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Plugin-scoped logger provided by the framework through <code><a href="#PluginContext.logger">PluginContext.logger()</a></code>.</p>
+
+<p>The framework automatically attaches the current plugin descriptor id to every record. Plugin code supplies only the message and optional failure; it must not prepend timestamps, levels, or its own id. Records are routed to both Turboism's session log and the Cubism host logger when that host integration is available.</p>
 </div>
 
 
@@ -2123,13 +2517,18 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">debug</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">debug</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">message</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLogger.debug"></a>
     
-    
+            <div class="docstring"><p>Records verbose diagnostic information.</p>
+
+<p>Args:
+    message: message text; line breaks are sanitized by the framework</p>
+</div>
+
 
                             </div>
                             <div id="PluginLogger.error" class="classattr">
@@ -2142,7 +2541,16 @@
     </div>
     <a class="headerlink" href="#PluginLogger.error"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Records a plugin operation failure without an attached cause.</p>
+
+<p>Args:
+    message: message text; line breaks are sanitized by the framework</p>
+
+<p>Records a plugin operation failure and its cause.</p>
+
+<p>Args:
+    message: message text; line breaks are sanitized by the framework
+    throwable: failure to attach to the record</p>
 </div>
 
 
@@ -2151,26 +2559,36 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">info</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">info</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">message</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLogger.info"></a>
     
-    
+            <div class="docstring"><p>Records normal plugin operation information.</p>
+
+<p>Args:
+    message: message text; line breaks are sanitized by the framework</p>
+</div>
+
 
                             </div>
                             <div id="PluginLogger.warn" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">warn</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">warn</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">message</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLogger.warn"></a>
     
-    
+            <div class="docstring"><p>Records a recoverable or potentially actionable condition.</p>
+
+<p>Args:
+    message: message text; line breaks are sanitized by the framework</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -2194,7 +2612,7 @@
     </div>
     <a class="headerlink" href="#PluginPaths"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Persistent and runtime paths available to a plugin.</p>
 </div>
 
 
@@ -2208,7 +2626,12 @@
     </div>
     <a class="headerlink" href="#PluginPaths.cache_dir"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin's disposable cache directory.</p>
+
+<p>Returns:
+    the cache dir</p>
+</div>
+
 
                             </div>
                             <div id="PluginPaths.config_dir" class="classattr">
@@ -2221,7 +2644,12 @@
     </div>
     <a class="headerlink" href="#PluginPaths.config_dir"></a>
     
-    
+            <div class="docstring"><p>Persistent plugin settings.</p>
+
+<p>Returns:
+    the config dir</p>
+</div>
+
 
                             </div>
                             <div id="PluginPaths.data_dir" class="classattr">
@@ -2234,7 +2662,12 @@
     </div>
     <a class="headerlink" href="#PluginPaths.data_dir"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin's persistent data directory.</p>
+
+<p>Returns:
+    the data dir</p>
+</div>
+
 
                             </div>
                             <div id="PluginPaths.logs_dir" class="classattr">
@@ -2247,7 +2680,16 @@
     </div>
     <a class="headerlink" href="#PluginPaths.logs_dir"></a>
     
-    
+            <div class="docstring"><p>Returns:
+    no path; this compatibility method always fails closed</p>
+
+<p>Raises:
+    UnsupportedOperationException: on every call</p>
+
+<p>Deprecated:
+    Plugins must write diagnostic records through <code><a href="#PluginContext.logger">PluginContext.logger()</a></code>. Direct filesystem access to runtime logs is not available.</p>
+</div>
+
 
                             </div>
                             <div id="PluginPaths.state_dir" class="classattr">
@@ -2260,7 +2702,12 @@
     </div>
     <a class="headerlink" href="#PluginPaths.state_dir"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin's session or host-lifetime state directory.</p>
+
+<p>Returns:
+    the state dir</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -2284,7 +2731,13 @@
     </div>
     <a class="headerlink" href="#PluginService"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>One optional service slot on <code><a href="#PluginContext">PluginContext</a></code>.</p>
+
+<p>Members name the service interface they describe, so <code>context.services().find(PluginStorage.class).isPresent()</code> tells the plugin that a usable <code>PluginStorage</code> is installed. Guaranteed core members of <code><a href="#PluginContext">PluginContext</a></code> (<code>descriptor</code>, <code>logger</code>, <code>paths</code>, <code>cubism</code>, <code>permissions</code>, <code>eventBus</code>, <code>actions</code>, <code>menus</code>, <code>uiScheduler</code>, <code>diagnostics</code>, <code>disposableScope</code>) have no member because they cannot be absent.</p>
+
+<p>Presence means the directory returns a usable service object; it does not imply the plugin holds the permissions that service's operations require, and it does not guarantee individual version-routed members succeed on the active host.</p>
+
+<p>The catalog itself is stable, while a member's service type keeps its own maturity: a service type may still change between framework versions on its own schedule.</p>
 </div>
 
 
@@ -2297,7 +2750,9 @@
     </div>
     <a class="headerlink" href="#PluginService.LOCALIZATION"></a>
     
-    
+            <div class="docstring"><p><code><a href="#PluginContext.localization">PluginContext.localization()</a></code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.TASKS" class="classattr">
@@ -2309,7 +2764,9 @@
     </div>
     <a class="headerlink" href="#PluginService.TASKS"></a>
     
-    
+            <div class="docstring"><p><code><a href="#PluginContext.tasks">PluginContext.tasks()</a></code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.HOST_READS" class="classattr">
@@ -2321,7 +2778,9 @@
     </div>
     <a class="headerlink" href="#PluginService.HOST_READS"></a>
     
-    
+            <div class="docstring"><p><code>PluginContext.hostReads()</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.STORAGE" class="classattr">
@@ -2333,7 +2792,9 @@
     </div>
     <a class="headerlink" href="#PluginService.STORAGE"></a>
     
-    
+            <div class="docstring"><p><code><a href="#PluginContext.storage">PluginContext.storage()</a></code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.SCRIPTS" class="classattr">
@@ -2345,7 +2806,9 @@
     </div>
     <a class="headerlink" href="#PluginService.SCRIPTS"></a>
     
-    
+            <div class="docstring"><p><code><a href="#PluginContext.scripts">PluginContext.scripts()</a></code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.USER_FILES" class="classattr">
@@ -2357,7 +2820,9 @@
     </div>
     <a class="headerlink" href="#PluginService.USER_FILES"></a>
     
-    
+            <div class="docstring"><p><code>PluginContext.userFiles()</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.SELECTION_QUERY" class="classattr">
@@ -2369,7 +2834,9 @@
     </div>
     <a class="headerlink" href="#PluginService.SELECTION_QUERY"></a>
     
-    
+            <div class="docstring"><p><code>PluginContext.selectionQuery()</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.MODEL_HIERARCHY_QUERY" class="classattr">
@@ -2381,7 +2848,9 @@
     </div>
     <a class="headerlink" href="#PluginService.MODEL_HIERARCHY_QUERY"></a>
     
-    
+            <div class="docstring"><p><code>PluginContext.modelHierarchyQuery()</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.CUBISM_READ" class="classattr">
@@ -2393,7 +2862,9 @@
     </div>
     <a class="headerlink" href="#PluginService.CUBISM_READ"></a>
     
-    
+            <div class="docstring"><p><code>PluginContext.cubismRead()</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.MODEL_OBJECTS" class="classattr">
@@ -2405,7 +2876,9 @@
     </div>
     <a class="headerlink" href="#PluginService.MODEL_OBJECTS"></a>
     
-    
+            <div class="docstring"><p><code>PluginContext.modelObjects()</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.CUBISM_CLIP_MASKS" class="classattr">
@@ -2417,7 +2890,9 @@
     </div>
     <a class="headerlink" href="#PluginService.CUBISM_CLIP_MASKS"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.service.clipmask.CubismClipMaskService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.RECENT_FILES" class="classattr">
@@ -2429,7 +2904,9 @@
     </div>
     <a class="headerlink" href="#PluginService.RECENT_FILES"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.recentfile.RecentFileService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.SCREENSHOTS" class="classattr">
@@ -2441,7 +2918,9 @@
     </div>
     <a class="headerlink" href="#PluginService.SCREENSHOTS"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.screenshot.ScreenshotCaptureService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.RECENT_PREVIEWS" class="classattr">
@@ -2453,7 +2932,9 @@
     </div>
     <a class="headerlink" href="#PluginService.RECENT_PREVIEWS"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.recentpreview.RecentPreviewContributionService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.RECENT_PREVIEW_CACHE" class="classattr">
@@ -2465,7 +2946,9 @@
     </div>
     <a class="headerlink" href="#PluginService.RECENT_PREVIEW_CACHE"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.recentpreview.RecentPreviewCacheService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.PHYSICS_EDITOR" class="classattr">
@@ -2477,7 +2960,9 @@
     </div>
     <a class="headerlink" href="#PluginService.PHYSICS_EDITOR"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.physics.PhysicsEditorService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.PREVIEW_FRAMES" class="classattr">
@@ -2489,7 +2974,9 @@
     </div>
     <a class="headerlink" href="#PluginService.PREVIEW_FRAMES"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.preview.PreviewFrameService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.FILE_CHOOSER_HISTORY" class="classattr">
@@ -2501,7 +2988,9 @@
     </div>
     <a class="headerlink" href="#PluginService.FILE_CHOOSER_HISTORY"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.filechooser.FileChooserHistoryService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.MESH_EDIT" class="classattr">
@@ -2513,7 +3002,9 @@
     </div>
     <a class="headerlink" href="#PluginService.MESH_EDIT"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.mesh.MeshEditService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.MESH_MIRROR_CONTROL" class="classattr">
@@ -2525,7 +3016,9 @@
     </div>
     <a class="headerlink" href="#PluginService.MESH_MIRROR_CONTROL"></a>
     
-    
+            <div class="docstring"><p>Directory-only mesh mirror control: axis, counterparts, movement participation and eligible-tool extensions on one surface; no <code><a href="#PluginContext">PluginContext</a></code> accessor.</p>
+</div>
+
 
                             </div>
                             <div id="PluginService.MESH_EDIT_CONTRIBUTION" class="classattr">
@@ -2537,7 +3030,9 @@
     </div>
     <a class="headerlink" href="#PluginService.MESH_EDIT_CONTRIBUTION"></a>
     
-    
+            <div class="docstring"><p>Directory-only mesh edit contribution surface: host-edit participation and tool-area contributions on one surface; no <code><a href="#PluginContext">PluginContext</a></code> accessor.</p>
+</div>
+
 
                             </div>
                             <div id="PluginService.MESH_TOOLS" class="classattr">
@@ -2549,7 +3044,9 @@
     </div>
     <a class="headerlink" href="#PluginService.MESH_TOOLS"></a>
     
-    
+            <div class="docstring"><p>Directory-only custom mesh tools; no <code><a href="#PluginContext">PluginContext</a></code> accessor.</p>
+</div>
+
 
                             </div>
                             <div id="PluginService.AUTOMESH_ALGORITHMS" class="classattr">
@@ -2561,7 +3058,9 @@
     </div>
     <a class="headerlink" href="#PluginService.AUTOMESH_ALGORITHMS"></a>
     
-    
+            <div class="docstring"><p>Directory-only auto-mesh algorithm registry; no <code><a href="#PluginContext">PluginContext</a></code> accessor.</p>
+</div>
+
 
                             </div>
                             <div id="PluginService.MODELING_TOOLS" class="classattr">
@@ -2573,7 +3072,9 @@
     </div>
     <a class="headerlink" href="#PluginService.MODELING_TOOLS"></a>
     
-    
+            <div class="docstring"><p>Directory-only ordinary modeling tools; no <code><a href="#PluginContext">PluginContext</a></code> accessor.</p>
+</div>
+
 
                             </div>
                             <div id="PluginService.MODELING_GUIDES" class="classattr">
@@ -2585,7 +3086,9 @@
     </div>
     <a class="headerlink" href="#PluginService.MODELING_GUIDES"></a>
     
-    
+            <div class="docstring"><p>Directory-only native modeling guide angles and direction constraint.</p>
+</div>
+
 
                             </div>
                             <div id="PluginService.TEMPORARY_DEFORM_TOOLS" class="classattr">
@@ -2597,7 +3100,9 @@
     </div>
     <a class="headerlink" href="#PluginService.TEMPORARY_DEFORM_TOOLS"></a>
     
-    
+            <div class="docstring"><p>Directory-only custom temporary deform tools; no <code><a href="#PluginContext">PluginContext</a></code> accessor.</p>
+</div>
+
 
                             </div>
                             <div id="PluginService.EDITOR_COMMANDS" class="classattr">
@@ -2609,7 +3114,9 @@
     </div>
     <a class="headerlink" href="#PluginService.EDITOR_COMMANDS"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.command.EditorCommandService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.ACTION_CATALOG" class="classattr">
@@ -2621,7 +3128,9 @@
     </div>
     <a class="headerlink" href="#PluginService.ACTION_CATALOG"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.action.ActionCatalogService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.BACKUP" class="classattr">
@@ -2633,7 +3142,9 @@
     </div>
     <a class="headerlink" href="#PluginService.BACKUP"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.backup.EditorAutoBackupService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.MAIN_TOOLBAR" class="classattr">
@@ -2645,7 +3156,9 @@
     </div>
     <a class="headerlink" href="#PluginService.MAIN_TOOLBAR"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.ui.toolbar.MainToolbarRegistry</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.PALETTE_TOOLBAR" class="classattr">
@@ -2657,7 +3170,9 @@
     </div>
     <a class="headerlink" href="#PluginService.PALETTE_TOOLBAR"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.ui.toolbar.PaletteToolbarRegistry</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.PALETTE_FILTER" class="classattr">
@@ -2669,7 +3184,9 @@
     </div>
     <a class="headerlink" href="#PluginService.PALETTE_FILTER"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.ui.filter.PaletteFilterRegistry</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.SCENE_TABLE" class="classattr">
@@ -2681,7 +3198,9 @@
     </div>
     <a class="headerlink" href="#PluginService.SCENE_TABLE"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.ui.table.SceneTableService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.UI_HOST" class="classattr">
@@ -2693,7 +3212,9 @@
     </div>
     <a class="headerlink" href="#PluginService.UI_HOST"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.ui.UiHostCapabilityService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.HOST_VIEW_PANEL" class="classattr">
@@ -2705,7 +3226,9 @@
     </div>
     <a class="headerlink" href="#PluginService.HOST_VIEW_PANEL"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.ui.HostViewPanel</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.HOST_DIALOGS" class="classattr">
@@ -2717,7 +3240,9 @@
     </div>
     <a class="headerlink" href="#PluginService.HOST_DIALOGS"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.ui.dialog.HostDialogAutomationService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.APPEARANCE" class="classattr">
@@ -2729,7 +3254,9 @@
     </div>
     <a class="headerlink" href="#PluginService.APPEARANCE"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.appearance.AppearanceService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.WORKSPACE" class="classattr">
@@ -2741,7 +3268,9 @@
     </div>
     <a class="headerlink" href="#PluginService.WORKSPACE"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.ui.workspace.WorkspaceService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.WORKSPACE_LAYOUT" class="classattr">
@@ -2753,7 +3282,9 @@
     </div>
     <a class="headerlink" href="#PluginService.WORKSPACE_LAYOUT"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.ui.workspace.layout.WorkspaceLayoutService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.CONTEXT_MENU" class="classattr">
@@ -2765,7 +3296,9 @@
     </div>
     <a class="headerlink" href="#PluginService.CONTEXT_MENU"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.ui.context.ContextMenuRegistry</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.CONFIG" class="classattr">
@@ -2777,7 +3310,9 @@
     </div>
     <a class="headerlink" href="#PluginService.CONFIG"></a>
     
-    
+            <div class="docstring"><p><code><a href="#PluginContext.config">PluginContext.config()</a></code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.CUBISM_LOG" class="classattr">
@@ -2789,7 +3324,9 @@
     </div>
     <a class="headerlink" href="#PluginService.CUBISM_LOG"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.runtime.CubismLogService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.RUNTIME_SETTINGS" class="classattr">
@@ -2801,7 +3338,9 @@
     </div>
     <a class="headerlink" href="#PluginService.RUNTIME_SETTINGS"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.runtime.RuntimeSettingsService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.MCP_CONNECTIONS" class="classattr">
@@ -2813,7 +3352,9 @@
     </div>
     <a class="headerlink" href="#PluginService.MCP_CONNECTIONS"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.mcp.McpConnectionService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.PERFORMANCE_STATS" class="classattr">
@@ -2825,7 +3366,9 @@
     </div>
     <a class="headerlink" href="#PluginService.PERFORMANCE_STATS"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.performance.PerformanceProbeService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.ART_MESH_MIRROR" class="classattr">
@@ -2837,7 +3380,9 @@
     </div>
     <a class="headerlink" href="#PluginService.ART_MESH_MIRROR"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.mesh.ArtMeshMirrorService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.WARP_ALT_MIRROR_PARTICIPATION" class="classattr">
@@ -2849,7 +3394,9 @@
     </div>
     <a class="headerlink" href="#PluginService.WARP_ALT_MIRROR_PARTICIPATION"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.warp.WarpAltMirrorParticipation</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.VIEW_CONTEXT_MENU" class="classattr">
@@ -2861,7 +3408,9 @@
     </div>
     <a class="headerlink" href="#PluginService.VIEW_CONTEXT_MENU"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.ui.viewcontext.ViewContextMenuRegistry</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.UI_RESOURCES" class="classattr">
@@ -2873,7 +3422,9 @@
     </div>
     <a class="headerlink" href="#PluginService.UI_RESOURCES"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.ui.resource.UiResourceService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.EXPORT_SETTINGS" class="classattr">
@@ -2885,7 +3436,9 @@
     </div>
     <a class="headerlink" href="#PluginService.EXPORT_SETTINGS"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.export.ExportSettingsContributionService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.PROJECT_WORK_TIME" class="classattr">
@@ -2897,7 +3450,9 @@
     </div>
     <a class="headerlink" href="#PluginService.PROJECT_WORK_TIME"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.worktime.ProjectWorkTimeService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.PARTS_TREE_CUSTOM_OBJECTS" class="classattr">
@@ -2909,7 +3464,9 @@
     </div>
     <a class="headerlink" href="#PluginService.PARTS_TREE_CUSTOM_OBJECTS"></a>
     
-    
+            <div class="docstring"><p><code>dev.turboism.sdk.ui.partstree.PartsTreeCustomObjectRegistry</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.OBJECT_MIRROR_RELATIONS" class="classattr">
@@ -2921,7 +3478,37 @@
     </div>
     <a class="headerlink" href="#PluginService.OBJECT_MIRROR_RELATIONS"></a>
     
+            <div class="docstring"><p><code>dev.turboism.sdk.cubism.mirror.ObjectMirrorRelationService</code></p>
+</div>
+
+
+                            </div>
+                            <div id="PluginService.HOST_TABLE_SURFACES" class="classattr">
+                                <div class="attr variable">
+            <span class="name">HOST_TABLE_SURFACES</span><span class="annotation">: <a href="#PluginService">PluginService</a></span>        =
+<span class="default_value"><a href="#PluginService.HOST_TABLE_SURFACES">PluginService.HOST_TABLE_SURFACES</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginService.HOST_TABLE_SURFACES"></a>
     
+            <div class="docstring"><p><code>dev.turboism.sdk.ui.table.HostTableSurfaceService</code></p>
+</div>
+
+
+                            </div>
+                            <div id="PluginService.HOST_PANEL_SURFACES" class="classattr">
+                                <div class="attr variable">
+            <span class="name">HOST_PANEL_SURFACES</span><span class="annotation">: <a href="#PluginService">PluginService</a></span>        =
+<span class="default_value"><a href="#PluginService.HOST_PANEL_SURFACES">PluginService.HOST_PANEL_SURFACES</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginService.HOST_PANEL_SURFACES"></a>
+    
+            <div class="docstring"><p><code>dev.turboism.sdk.ui.surface.HostPanelSurfaceService</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginService.for_type" class="classattr">
@@ -2929,13 +3516,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">for_type</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="s1">'type[Any] | str'</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">for_type</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">service_type</span><span class="p">:</span> <span class="s1">'type[Any] | str'</span></span><span class="return-annotation">) -> <span class="n"><a href="#PluginService">PluginService</a></span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginService.for_type"></a>
     
-    
+            <div class="docstring"><p>Returns the member naming <code>serviceType</code>, or empty when no member maps it.</p>
+
+<p>Args:
+    service_type: the service interface to look up</p>
+
+<p>Returns:
+    the matching member, or empty</p>
+</div>
+
 
                             </div>
                             <div id="PluginService.type" class="classattr">
@@ -2948,8 +3543,24 @@
     </div>
     <a class="headerlink" href="#PluginService.type"></a>
     
-    
+            <div class="docstring"><p>The service interface this member names, usable with <code><a href="#PluginServiceDirectory.find">PluginServiceDirectory.find</a></code>.</p>
 
+<p>Returns:
+    the type</p>
+</div>
+
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PluginService.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PluginService.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PluginService.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PluginServiceDirectory">
@@ -2962,7 +3573,9 @@
     </div>
     <a class="headerlink" href="#PluginServiceDirectory"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Typed access to the optional services installed on a <code><a href="#PluginContext">PluginContext</a></code>.</p>
+
+<p>This is the single service-discovery surface: every optional plugin-facing service resolves here through <code>find(Class)</code> or <code>require(Class)</code>, and new optional services land here and on <code><a href="#PluginService">PluginService</a></code> instead of gaining a <code><a href="#PluginContext">PluginContext</a></code> accessor. <code><a href="#PluginServiceDirectory.installed">installed()</a></code> probes which <code><a href="#PluginService">PluginService</a></code> members resolve before calling.</p>
 </div>
 
 
@@ -2970,39 +3583,63 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">find</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">find</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">service_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginServiceDirectory.find"></a>
     
-    
+            <div class="docstring"><p>Returns the service registered for <code>serviceType</code>, or empty when the context exposes only its unavailable sentinel (or no member names the type).</p>
+
+<p>Args:
+    service_type: the service interface to resolve, e.g. <code>dev.turboism.sdk.storage.PluginStorage.class</code></p>
+
+<p>Returns:
+    the installed service object; empty when absent, never <code>null</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginServiceDirectory.installed" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">installed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">set</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">installed</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">set</span><span class="p">[</span><span class="n"><a href="#PluginService">PluginService</a></span><span class="p">]</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="#PluginService">PluginService</a></span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginServiceDirectory.installed"></a>
     
-    
+            <div class="docstring"><p>Reports which optional services this context installed: presence means the service resolves to a usable object, not that the plugin holds its permissions or that version-routed members succeed on the active host.</p>
+
+<p>Returns:
+    the installed service members; empty when the context tracks no installations</p>
+</div>
+
 
                             </div>
                             <div id="PluginServiceDirectory.require" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">require</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">require</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">service_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginServiceDirectory.require"></a>
     
-    
+            <div class="docstring"><p>Returns the service registered for <code>serviceType</code>, throwing a structured <code><a href="#PluginServiceUnavailableException">PluginServiceUnavailableException</a></code> when it is absent. Use this where the service is required — it preserves the typed-failure behavior the pre-directory unavailable sentinels provided, instead of surfacing a <code>NullPointerException</code> at the first dereference.</p>
+
+<p>Args:
+    service_type: the service interface to resolve</p>
+
+<p>Returns:
+    the installed service object, never <code>null</code></p>
+
+<p>Raises:
+    PluginServiceUnavailableException: when the service is absent</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -3026,7 +3663,9 @@
     </div>
     <a class="headerlink" href="#PluginServiceUnavailableException"></a>
     
-            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+            <div class="docstring"><p>Thrown by <code><a href="#PluginServiceDirectory.require">PluginServiceDirectory.require</a>(Class)</code> when the requested optional service is not installed on the context.</p>
+
+<p>The structured fields are the stable diagnostic contract. The exception message is intended for humans and must not be parsed.</p>
 </div>
 
 
@@ -3034,13 +3673,18 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">service</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">service</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#PluginService">PluginService</a></span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginServiceUnavailableException.service"></a>
     
-    
+            <div class="docstring"><p>Returns the catalog member naming the required type, or empty when none maps it.</p>
+
+<p>Returns:
+    the matching <code><a href="#PluginService">PluginService</a></code> member</p>
+</div>
+
 
                             </div>
                             <div id="PluginServiceUnavailableException.service_type" class="classattr">
@@ -3053,7 +3697,12 @@
     </div>
     <a class="headerlink" href="#PluginServiceUnavailableException.service_type"></a>
     
-    
+            <div class="docstring"><p>Returns the service interface that was required.</p>
+
+<p>Returns:
+    the requested service type</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -3061,8 +3710,8 @@
                                 <dl>
                                     <div><dt><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
                                 <dd id="PluginServiceUnavailableException.__init__" class="function"><a href="_runtime.html#SdkException.__init__">SdkException</a></dd>
-                <dd id="PluginServiceUnavailableException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
                 <dd id="PluginServiceUnavailableException.java_type" class="variable"><a href="_runtime.html#SdkException.java_type">java_type</a></dd>
+                <dd id="PluginServiceUnavailableException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
 
             </div>
                                 </dl>
@@ -3078,7 +3727,11 @@
     </div>
     <a class="headerlink" href="#PluginServices"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Factories for the <code><a href="#PluginServiceDirectory">PluginServiceDirectory</a></code> a <code><a href="#PluginContext">PluginContext</a></code> exposes through <code><a href="#PluginContext.services">PluginContext.services()</a></code>.</p>
+
+<p><code>of(PluginContext)</code> backs the <code><a href="#PluginContext.services">PluginContext.services()</a></code> default: it resolves the context's remaining optional accessors (<code>localization</code>, <code>tasks</code>, <code>hostReads</code>, <code>storage</code>, <code>scripts</code>, <code>userFiles</code>, <code>selectionQuery</code>, <code>modelHierarchyQuery</code>, <code>cubismRead</code>, <code>modelObjects</code> and <code>config</code>) so contexts that only override those accessors resolve them through the directory too. Services that have no <code><a href="#PluginContext">PluginContext</a></code> accessor resolve to empty here; a context that installs them must override <code><a href="#PluginContext.services">PluginContext.services()</a></code> with its own directory.</p>
+
+<p><code><a href="#PluginServices.builder">builder()</a></code> builds a fixed directory from explicitly registered services — the shape test doubles and adapters use to install directory-only services.</p>
 </div>
 
 
@@ -3093,7 +3746,12 @@
     </div>
     <a class="headerlink" href="#PluginServices.builder"></a>
     
-    
+            <div class="docstring"><p>Starts a fixed directory. Registered services resolve by interface through <code><a href="#PluginServiceDirectory.find">PluginServiceDirectory.find</a>(Class)</code>; a supplier that yields <code>null</code> reports the service as absent.</p>
+
+<p>Returns:
+    a new builder, never <code>null</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginServices.empty" class="classattr">
@@ -3107,7 +3765,12 @@
     </div>
     <a class="headerlink" href="#PluginServices.empty"></a>
     
-    
+            <div class="docstring"><p>Returns a directory that installs nothing.</p>
+
+<p>Returns:
+    the empty directory, never <code>null</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginServices.of" class="classattr">
@@ -3115,13 +3778,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">of</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PluginContext">PluginContext</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#PluginServiceDirectory">PluginServiceDirectory</a></span>:</span></span>
+        <span class="name">of</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">context</span><span class="p">:</span> <span class="n"><a href="#PluginContext">PluginContext</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#PluginServiceDirectory">PluginServiceDirectory</a></span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginServices.of"></a>
     
-    
+            <div class="docstring"><p>Builds a directory that resolves services through <code>context</code>'s optional accessors. Accessors returning their <code>unavailable()</code> sentinel resolve to <code>Optional.empty()</code>; sentinel detection compares implementation classes, so services whose <code>unavailable()</code> factory returns a fresh instance per call are still recognized.</p>
+
+<p>Args:
+    context: the plugin context to bridge, never <code>null</code></p>
+
+<p>Returns:
+    a directory whose reads delegate to <code>context</code></p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -3145,7 +3816,7 @@
     </div>
     <a class="headerlink" href="#PluginServices.Builder"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Accumulates the services one fixed <code><a href="#PluginServiceDirectory">PluginServiceDirectory</a></code> resolves.</p>
 </div>
 
 
@@ -3159,46 +3830,77 @@
     </div>
     <a class="headerlink" href="#PluginServices.Builder.build"></a>
     
-    
+            <div class="docstring"><p>Returns a directory resolving the registrations captured at this call.</p>
+
+<p>Returns:
+    the assembled directory, never <code>null</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginServices.Builder.fallback" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">fallback</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PluginServiceDirectory">PluginServiceDirectory</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#PluginServices.Builder">PluginServices.Builder</a></span>:</span></span>
+        <span class="name">fallback</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">delegate</span><span class="p">:</span> <span class="n"><a href="#PluginServiceDirectory">PluginServiceDirectory</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#PluginServices.Builder">PluginServices.Builder</a></span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginServices.Builder.fallback"></a>
     
-    
+            <div class="docstring"><p>Resolves unregistered types through <code>delegate</code>. Registered types always win, so a registration resolving to <code>null</code> reports absent rather than delegating. <code><a href="#PluginServiceDirectory.installed">PluginServiceDirectory.installed()</a></code> on the built directory reports the union.</p>
+
+<p>Args:
+    delegate: the directory queried for unregistered types, never <code>null</code></p>
+
+<p>Returns:
+    this builder</p>
+</div>
+
 
                             </div>
                             <div id="PluginServices.Builder.install" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">install</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n"><a href="#PluginServices.Builder">PluginServices.Builder</a></span>:</span></span>
+        <span class="name">install</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">service_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">service</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n"><a href="#PluginServices.Builder">PluginServices.Builder</a></span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginServices.Builder.install"></a>
     
-    
+            <div class="docstring"><p>Registers <code>service</code> for <code>serviceType</code>. Registering <code>null</code> removes any earlier registration for the type.</p>
+
+<p>Args:
+    service_type: the interface the service resolves under, never <code>null</code>
+    service: the installed instance, or <code>null</code> to leave the slot absent</p>
+
+<p>Returns:
+    this builder</p>
+</div>
+
 
                             </div>
                             <div id="PluginServices.Builder.supply" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">supply</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">Any</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="#PluginServices.Builder">PluginServices.Builder</a></span>:</span></span>
+        <span class="name">supply</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">service_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">service</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">Any</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="#PluginServices.Builder">PluginServices.Builder</a></span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginServices.Builder.supply"></a>
     
-    
+            <div class="docstring"><p>Registers a lazily resolved service for <code>serviceType</code>. The supplier runs on every directory read; yielding <code>null</code> reports the service as absent.</p>
+
+<p>Args:
+    service_type: the interface the service resolves under, never <code>null</code>
+    service: the service source, never <code>null</code></p>
+
+<p>Returns:
+    this builder</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -3222,7 +3924,7 @@
     </div>
     <a class="headerlink" href="#Registration"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Reversible registration handle returned by all SDK registries.</p>
 </div>
 
 
@@ -3261,7 +3963,9 @@
     </div>
     <a class="headerlink" href="#TaskCanceledException"></a>
     
-            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+            <div class="docstring"><p>Thrown by <code>CancellationToken.checkCanceled()</code> to unwind a plugin task whose cancellation was requested.</p>
+
+<p>Unchecked so that it can escape task bodies without changing their signatures; it signals an orderly abort, not a fault.</p>
 </div>
 
 
@@ -3270,8 +3974,8 @@
                                 <dl>
                                     <div><dt><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
                                 <dd id="TaskCanceledException.__init__" class="function"><a href="_runtime.html#SdkException.__init__">SdkException</a></dd>
-                <dd id="TaskCanceledException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
                 <dd id="TaskCanceledException.java_type" class="variable"><a href="_runtime.html#SdkException.java_type">java_type</a></dd>
+                <dd id="TaskCanceledException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
 
             </div>
                                 </dl>
@@ -3287,7 +3991,7 @@
     </div>
     <a class="headerlink" href="#TurboismPlugin"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Lifecycle contract for all Turboism plugins.</p>
 </div>
 
 
@@ -3301,7 +4005,12 @@
     </div>
     <a class="headerlink" href="#TurboismPlugin.disable"></a>
     
-    
+            <div class="docstring"><p>Called when the plugin transitions back to the disabled state.</p>
+
+<p>Raises:
+    Exception: if the operation fails with <code>Exception</code></p>
+</div>
+
 
                             </div>
                             <div id="TurboismPlugin.enable" class="classattr">
@@ -3314,20 +4023,33 @@
     </div>
     <a class="headerlink" href="#TurboismPlugin.enable"></a>
     
-    
+            <div class="docstring"><p>Called when the plugin transitions to the enabled state.</p>
+
+<p>Raises:
+    Exception: if the operation fails with <code>Exception</code></p>
+</div>
+
 
                             </div>
                             <div id="TurboismPlugin.init" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">init</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PluginContext">PluginContext</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">init</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">context</span><span class="p">:</span> <span class="n"><a href="#PluginContext">PluginContext</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#TurboismPlugin.init"></a>
     
-    
+            <div class="docstring"><p>Called once after the plugin is loaded, with its permission-scoped context.</p>
+
+<p>Args:
+    context: the plugin's runtime view</p>
+
+<p>Raises:
+    Exception: when initialization fails; the plugin is not enabled afterwards</p>
+</div>
+
 
                             </div>
                             <div id="TurboismPlugin.shutdown" class="classattr">
@@ -3340,7 +4062,12 @@
     </div>
     <a class="headerlink" href="#TurboismPlugin.shutdown"></a>
     
-    
+            <div class="docstring"><p>Called when the plugin is being unloaded.</p>
+
+<p>Raises:
+    Exception: if the operation fails with <code>Exception</code></p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -3364,7 +4091,25 @@
     </div>
     <a class="headerlink" href="#AbstractTurboismPlugin"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Opt-in abstract base class for <code><a href="#TurboismPlugin">TurboismPlugin</a></code> implementations.</p>
+
+<p>Provides standardized lifecycle state management:</p>
+
+<ul>
+<li>Permission-scoped runtime context storage via <code><a href="#AbstractTurboismPlugin.context">context()</a></code>, rejecting access</li>
+</ul>
+
+<p>with <code>IllegalStateException</code> before <code>init(PluginContext)</code> or after <code><a href="#AbstractTurboismPlugin.shutdown">shutdown()</a></code>.</p>
+
+<ul>
+<li>An owned <code>disposalScope()</code> that tracks registrations (such as actions, menus,</li>
+</ul>
+
+<p>toolbars, and listeners) and automatically closes them in reverse registration order upon <code><a href="#AbstractTurboismPlugin.disable">disable()</a></code> and <code><a href="#AbstractTurboismPlugin.shutdown">shutdown()</a></code>. Exceptions thrown during resource closure are captured and suppressed so that a failure in one closer does not prevent closing remaining resources, matching SDK and runtime conventions.</p>
+
+<p>Threading contract</p>
+
+<p>The runtime invokes plugin lifecycle methods (<code><a href="#AbstractTurboismPlugin.init">init</a></code>, <code><a href="#AbstractTurboismPlugin.enable">enable</a></code>, <code><a href="#AbstractTurboismPlugin.disable">disable</a></code>, <code><a href="#AbstractTurboismPlugin.shutdown">shutdown</a></code>) on dedicated worker threads from the runtime's lifecycle lane (such as <code>PreviewPluginLoader</code> and <code>PluginLifecycleLane</code>). Different lifecycle transitions may execute on different worker threads over time. Furthermore, plugin callbacks, event handlers, and UI actions may access <code><a href="#AbstractTurboismPlugin.context">context()</a></code> or <code>disposalScope()</code> concurrently across threads (such as the Swing Event Dispatch Thread or plugin task workers). This class guards its internal state with a dedicated lock while executing user cleanup outside the monitor to prevent deadlocks.</p>
 </div>
 
 
@@ -3378,7 +4123,15 @@
     </div>
     <a class="headerlink" href="#AbstractTurboismPlugin.context"></a>
     
-    
+            <div class="docstring"><p>Returns the active plugin context.</p>
+
+<p>Returns:
+    the active plugin context, never <code>null</code></p>
+
+<p>Raises:
+    IllegalStateException: when called before <code>init(PluginContext)</code> or after <code><a href="#AbstractTurboismPlugin.shutdown">shutdown()</a></code></p>
+</div>
+
 
                             </div>
                             <div id="AbstractTurboismPlugin.disable" class="classattr">
@@ -3391,7 +4144,14 @@
     </div>
     <a class="headerlink" href="#AbstractTurboismPlugin.disable"></a>
     
-    
+            <div class="docstring"><p>Called when the plugin transitions to the disabled state.</p>
+
+<p>Closes all resources registered in <code>disposalScope()</code> in reverse order. Exceptions from one closer do not prevent closing remaining resources. After closure, a fresh disposal scope is prepared so that subsequent <code><a href="#AbstractTurboismPlugin.enable">enable()</a></code> calls can register new resources.</p>
+
+<p>Raises:
+    Exception: when closing registered resources fails</p>
+</div>
+
 
                             </div>
                             <div id="AbstractTurboismPlugin.disposal_scope" class="classattr">
@@ -3404,7 +4164,17 @@
     </div>
     <a class="headerlink" href="#AbstractTurboismPlugin.disposal_scope"></a>
     
-    
+            <div class="docstring"><p>Returns the owned disposal scope for this plugin.</p>
+
+<p>Resources registered into this scope are closed in reverse order when the plugin transitions to disabled or shut down.</p>
+
+<p>Returns:
+    the owned disposal scope, never <code>null</code></p>
+
+<p>Raises:
+    IllegalStateException: when called before <code>init(PluginContext)</code> or after <code><a href="#AbstractTurboismPlugin.shutdown">shutdown()</a></code></p>
+</div>
+
 
                             </div>
                             <div id="AbstractTurboismPlugin.enable" class="classattr">
@@ -3417,20 +4187,36 @@
     </div>
     <a class="headerlink" href="#AbstractTurboismPlugin.enable"></a>
     
-    
+            <div class="docstring"><p>Called when the plugin transitions to the enabled state.</p>
+
+<p>The default implementation validates that the plugin is initialized and not shut down. Subclasses overriding this method should typically register resources with <code>disposalScope()</code>.</p>
+
+<p>Raises:
+    IllegalStateException: when called before <code>init(PluginContext)</code> or after <code><a href="#AbstractTurboismPlugin.shutdown">shutdown()</a></code></p>
+</div>
+
 
                             </div>
                             <div id="AbstractTurboismPlugin.init" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">init</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PluginContext">PluginContext</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">init</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">context</span><span class="p">:</span> <span class="n"><a href="#PluginContext">PluginContext</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AbstractTurboismPlugin.init"></a>
     
-    
+            <div class="docstring"><p>Initializes this plugin with the provided context.</p>
+
+<p>Args:
+    context: the plugin's runtime view, never <code>null</code></p>
+
+<p>Raises:
+    NullPointerException: when <code><a href="#AbstractTurboismPlugin.context">context</a></code> is null
+    IllegalStateException: when this plugin is already initialized or has been shut down</p>
+</div>
+
 
                             </div>
                             <div id="AbstractTurboismPlugin.shutdown" class="classattr">
@@ -3443,7 +4229,14 @@
     </div>
     <a class="headerlink" href="#AbstractTurboismPlugin.shutdown"></a>
     
-    
+            <div class="docstring"><p>Called when the plugin is being unloaded.</p>
+
+<p>Closes all remaining resources in <code>disposalScope()</code> in reverse order, sets the stored context to <code>null</code>, and marks this plugin as shut down.</p>
+
+<p>Raises:
+    Exception: when closing registered resources fails</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -3467,7 +4260,9 @@
     </div>
     <a class="headerlink" href="#WorkBudget"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Public classification of how much host-side execution budget a plugin task may consume.</p>
+
+<p>The runtime owns the policy that maps a task to a budget; plugins see only the classification result. A <code><a href="#WorkBudget.REJECTED">REJECTED</a></code> budget means the runtime refused to schedule the task, usually because of backpressure, a missing permission, or a circuit breaker that is open.</p>
 </div>
 
 
@@ -3480,7 +4275,9 @@
     </div>
     <a class="headerlink" href="#WorkBudget.LIGHTWEIGHT"></a>
     
-    
+            <div class="docstring"><p>Lightweight option.</p>
+</div>
+
 
                             </div>
                             <div id="WorkBudget.HEAVY" class="classattr">
@@ -3492,7 +4289,9 @@
     </div>
     <a class="headerlink" href="#WorkBudget.HEAVY"></a>
     
-    
+            <div class="docstring"><p>Heavy option.</p>
+</div>
+
 
                             </div>
                             <div id="WorkBudget.SIDECAR" class="classattr">
@@ -3504,7 +4303,9 @@
     </div>
     <a class="headerlink" href="#WorkBudget.SIDECAR"></a>
     
-    
+            <div class="docstring"><p>Sidecar option.</p>
+</div>
+
 
                             </div>
                             <div id="WorkBudget.REJECTED" class="classattr">
@@ -3516,8 +4317,21 @@
     </div>
     <a class="headerlink" href="#WorkBudget.REJECTED"></a>
     
-    
+            <div class="docstring"><p>Rejected option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="WorkBudget.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="WorkBudget.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="WorkBudget.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Author">
@@ -3530,7 +4344,7 @@
     </div>
     <a class="headerlink" href="#Author"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>One declared plugin author.</p>
 </div>
 
 
@@ -3538,13 +4352,18 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">email</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">email</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Author.email"></a>
     
-    
+            <div class="docstring"><p>Returns the author's contact email, when declared.</p>
+
+<p>Returns:
+    an optional email</p>
+</div>
+
 
                             </div>
                             <div id="Author.name" class="classattr">
@@ -3557,7 +4376,12 @@
     </div>
     <a class="headerlink" href="#Author.name"></a>
     
-    
+            <div class="docstring"><p>Returns the author's display name.</p>
+
+<p>Returns:
+    the name</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -3581,7 +4405,7 @@
     </div>
     <a class="headerlink" href="#DependencyRef"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>One declared plugin dependency.</p>
 </div>
 
 
@@ -3595,7 +4419,12 @@
     </div>
     <a class="headerlink" href="#DependencyRef.id"></a>
     
-    
+            <div class="docstring"><p>Returns the dependency's plugin identifier.</p>
+
+<p>Returns:
+    the ID</p>
+</div>
+
 
                             </div>
                             <div id="DependencyRef.ordering" class="classattr">
@@ -3608,20 +4437,30 @@
     </div>
     <a class="headerlink" href="#DependencyRef.ordering"></a>
     
-    
+            <div class="docstring"><p>This plugin's load position relative to the dependency target: <code>before</code> loads this plugin first, <code>after</code> loads the target first, <code>none</code> declares no constraint. Only explicit values create ordering edges — a required <code>none</code> dependency may load after its dependents, so plugins needing a target's services at init must declare <code>after</code>.</p>
+
+<p>Returns:
+    the ordering</p>
+</div>
+
 
                             </div>
                             <div id="DependencyRef.reason" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">reason</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">reason</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DependencyRef.reason"></a>
     
-    
+            <div class="docstring"><p>Returns the declared justification for the dependency, when present.</p>
+
+<p>Returns:
+    an optional reason</p>
+</div>
+
 
                             </div>
                             <div id="DependencyRef.type" class="classattr">
@@ -3634,7 +4473,12 @@
     </div>
     <a class="headerlink" href="#DependencyRef.type"></a>
     
-    
+            <div class="docstring"><p><code>required</code> gates this plugin on the target being present, version-compatible, and successfully loaded; <code>optional</code> never disables this plugin and only applies when the target is present, resolvable, and version-compatible.</p>
+
+<p>Returns:
+    the type</p>
+</div>
+
 
                             </div>
                             <div id="DependencyRef.version" class="classattr">
@@ -3647,7 +4491,12 @@
     </div>
     <a class="headerlink" href="#DependencyRef.version"></a>
     
-    
+            <div class="docstring"><p>Version range the target must satisfy. Enforced for <code>required</code> dependencies; for <code>optional</code> ones it decides whether the reference applies at all.</p>
+
+<p>Returns:
+    the version</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -3671,7 +4520,7 @@
     </div>
     <a class="headerlink" href="#Environment"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Declared host environment requirements.</p>
 </div>
 
 
@@ -3685,7 +4534,12 @@
     </div>
     <a class="headerlink" href="#Environment.requires_cubism"></a>
     
-    
+            <div class="docstring"><p>Returns whether the plugin requires a Cubism host to run.</p>
+
+<p>Returns:
+    <code>true</code> if the operation succeeded, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                             <div id="Environment.ui" class="classattr">
@@ -3698,7 +4552,12 @@
     </div>
     <a class="headerlink" href="#Environment.ui"></a>
     
-    
+            <div class="docstring"><p>Returns the declared UI mode the plugin uses.</p>
+
+<p>Returns:
+    the UI</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -3722,7 +4581,7 @@
     </div>
     <a class="headerlink" href="#EventContract"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>A published public event contract artifact embedded in the plugin JAR. The artifact is a class-only JAR under <code>META-INF/turboism/contracts/</code> carrying the event records and their closed payload API types; the declared <code><a href="#EventContract.sha256">sha256</a></code> pins the exact published bytes.</p>
 </div>
 
 
@@ -3736,7 +4595,12 @@
     </div>
     <a class="headerlink" href="#EventContract.artifact"></a>
     
-    
+            <div class="docstring"><p>JAR entry path of the artifact, under <code>META-INF/turboism/contracts/</code>.</p>
+
+<p>Returns:
+    the artifact</p>
+</div>
+
 
                             </div>
                             <div id="EventContract.id" class="classattr">
@@ -3749,7 +4613,12 @@
     </div>
     <a class="headerlink" href="#EventContract.id"></a>
     
-    
+            <div class="docstring"><p>Returns the public event contract identifier used by event imports and exports.</p>
+
+<p>Returns:
+    the ID</p>
+</div>
+
 
                             </div>
                             <div id="EventContract.sha256" class="classattr">
@@ -3762,7 +4631,12 @@
     </div>
     <a class="headerlink" href="#EventContract.sha256"></a>
     
-    
+            <div class="docstring"><p>SHA-256 of the embedded artifact bytes, lowercase hexadecimal.</p>
+
+<p>Returns:
+    the sha 256</p>
+</div>
+
 
                             </div>
                             <div id="EventContract.version" class="classattr">
@@ -3775,7 +4649,12 @@
     </div>
     <a class="headerlink" href="#EventContract.version"></a>
     
-    
+            <div class="docstring"><p>Returns the published contract version checked against consumer version ranges.</p>
+
+<p>Returns:
+    the version</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -3799,7 +4678,7 @@
     </div>
     <a class="headerlink" href="#EventExport"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>One public event contract this plugin provides.</p>
 </div>
 
 
@@ -3813,7 +4692,12 @@
     </div>
     <a class="headerlink" href="#EventExport.contract_version"></a>
     
-    
+            <div class="docstring"><p>Returns the declared contract version governing the payload ABI.</p>
+
+<p>Returns:
+    the contract version</p>
+</div>
+
 
                             </div>
                             <div id="EventExport.event_type" class="classattr">
@@ -3826,7 +4710,12 @@
     </div>
     <a class="headerlink" href="#EventExport.event_type"></a>
     
-    
+            <div class="docstring"><p>Returns the event payload's fully qualified type name.</p>
+
+<p>Returns:
+    the event type</p>
+</div>
+
 
                             </div>
                             <div id="EventExport.id" class="classattr">
@@ -3839,7 +4728,12 @@
     </div>
     <a class="headerlink" href="#EventExport.id"></a>
     
-    
+            <div class="docstring"><p>Returns the event's stable identifier within the providing plugin.</p>
+
+<p>Returns:
+    the ID</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -3863,7 +4757,7 @@
     </div>
     <a class="headerlink" href="#EventImport"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>One public event contract this plugin consumes.</p>
 </div>
 
 
@@ -3877,7 +4771,12 @@
     </div>
     <a class="headerlink" href="#EventImport.contract_version"></a>
     
-    
+            <div class="docstring"><p>Returns the contract version this plugin was built against.</p>
+
+<p>Returns:
+    the contract version</p>
+</div>
+
 
                             </div>
                             <div id="EventImport.event_id" class="classattr">
@@ -3890,7 +4789,12 @@
     </div>
     <a class="headerlink" href="#EventImport.event_id"></a>
     
-    
+            <div class="docstring"><p>Returns the event identifier declared by the provider.</p>
+
+<p>Returns:
+    the event ID</p>
+</div>
+
 
                             </div>
                             <div id="EventImport.event_type" class="classattr">
@@ -3903,7 +4807,12 @@
     </div>
     <a class="headerlink" href="#EventImport.event_type"></a>
     
-    
+            <div class="docstring"><p>Returns the expected event payload type name.</p>
+
+<p>Returns:
+    the event type</p>
+</div>
+
 
                             </div>
                             <div id="EventImport.provider_id" class="classattr">
@@ -3916,7 +4825,12 @@
     </div>
     <a class="headerlink" href="#EventImport.provider_id"></a>
     
-    
+            <div class="docstring"><p>Returns the providing plugin's identifier.</p>
+
+<p>Returns:
+    the provider ID</p>
+</div>
+
 
                             </div>
                             <div id="EventImport.required" class="classattr">
@@ -3929,7 +4843,12 @@
     </div>
     <a class="headerlink" href="#EventImport.required"></a>
     
-    
+            <div class="docstring"><p>Returns whether an unsatisfied import fails route admission instead of being skipped.</p>
+
+<p>Returns:
+    <code>true</code> if the operation succeeded, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -3953,7 +4872,7 @@
     </div>
     <a class="headerlink" href="#I18n"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Declared localization catalog layout.</p>
 </div>
 
 
@@ -3967,20 +4886,30 @@
     </div>
     <a class="headerlink" href="#I18n.base_name"></a>
     
-    
+            <div class="docstring"><p>Resource base without locale suffix or extension.</p>
+
+<p>Returns:
+    the base name</p>
+</div>
+
 
                             </div>
                             <div id="I18n.locales" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">locales</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">locales</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#I18n.locales"></a>
     
-    
+            <div class="docstring"><p>Declared catalogs such as base, en, ja, or zh_Hans.</p>
+
+<p>Returns:
+    the locales</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -4004,7 +4933,7 @@
     </div>
     <a class="headerlink" href="#PermissionRef"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>One permission the plugin declares it needs.</p>
 </div>
 
 
@@ -4018,20 +4947,30 @@
     </div>
     <a class="headerlink" href="#PermissionRef.id"></a>
     
-    
+            <div class="docstring"><p>Returns the permission identifier.</p>
+
+<p>Returns:
+    the ID</p>
+</div>
+
 
                             </div>
                             <div id="PermissionRef.reason" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">reason</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">reason</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PermissionRef.reason"></a>
     
-    
+            <div class="docstring"><p>Returns the declared justification for the permission, when present.</p>
+
+<p>Returns:
+    an optional reason</p>
+</div>
+
 
                             </div>
                             <div id="PermissionRef.scope" class="classattr">
@@ -4044,7 +4983,12 @@
     </div>
     <a class="headerlink" href="#PermissionRef.scope"></a>
     
-    
+            <div class="docstring"><p>Returns the scope the permission is requested for.</p>
+
+<p>Returns:
+    the scope</p>
+</div>
+
 
                             </div>
                             <div class="inherited">

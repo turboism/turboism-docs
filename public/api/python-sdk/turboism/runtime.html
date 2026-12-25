@@ -136,27 +136,6 @@
 
                         </li>
                         <li>
-                                <a class="class" href="#CubismLogService.Unavailable">CubismLogService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#CubismLogService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#CubismLogService.Unavailable.filter">filter</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#CubismLogService.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#CubismLogService.Unavailable.set_filter">set_filter</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#CubismLogService.Unavailable.subscribe">subscribe</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#CubismLogService.filter">filter</a>
                         </li>
                         <li>
@@ -170,6 +149,27 @@
                         </li>
                         <li>
                                 <a class="function" href="#CubismLogService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#CubismLogService.Unavailable">CubismLogService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#CubismLogService.Unavailable.filter">filter</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#CubismLogService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#CubismLogService.Unavailable.set_filter">set_filter</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#CubismLogService.Unavailable.subscribe">subscribe</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#CubismLogService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -376,27 +376,6 @@
 
                         </li>
                         <li>
-                                <a class="class" href="#RuntimeSettingsService.Unavailable">RuntimeSettingsService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#RuntimeSettingsService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#RuntimeSettingsService.Unavailable.clean_empty_docks">clean_empty_docks</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#RuntimeSettingsService.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#RuntimeSettingsService.Unavailable.read">read</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#RuntimeSettingsService.Unavailable.save">save</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#RuntimeSettingsService.clean_empty_docks">clean_empty_docks</a>
                         </li>
                         <li>
@@ -410,6 +389,27 @@
                         </li>
                         <li>
                                 <a class="function" href="#RuntimeSettingsService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#RuntimeSettingsService.Unavailable">RuntimeSettingsService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#RuntimeSettingsService.Unavailable.clean_empty_docks">clean_empty_docks</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#RuntimeSettingsService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#RuntimeSettingsService.Unavailable.read">read</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#RuntimeSettingsService.Unavailable.save">save</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#RuntimeSettingsService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -567,7 +567,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -581,7 +581,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.runtime    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Runtime settings, host log streaming, and plugin lifecycle event contracts.</p>
 </div>
 
                 
@@ -599,12 +599,20 @@
     </div>
     <a class="headerlink" href="#CubismLogBatchEvent"></a>
     
-    
+            <div class="docstring"><p>Runtime-owned, privacy-safe batch of Cubism log observations.</p>
+
+<p>The Runtime bounds and redacts messages before publication. A positive <code>droppedEntries()</code> value reports entries rejected since the preceding batch because the observation queue was full. The direct <code><a href="#CubismLogService">CubismLogService</a></code> stream remains the command-side source for host log filtering and exact in-process inspection.</p>
+
+<p>Attributes:
+    entries: the entries
+    dropped_entries: the dropped entries</p>
+</div>
+
 
                             <div id="CubismLogBatchEvent.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">CubismLogBatchEvent</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">entries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">dropped_entries</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">CubismLogBatchEvent</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">entries</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">dropped_entries</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -615,7 +623,7 @@
                             </div>
                             <div id="CubismLogBatchEvent.entries" class="classattr">
                                 <div class="attr variable">
-            <span class="name">entries</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">entries</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -627,7 +635,7 @@
                             </div>
                             <div id="CubismLogBatchEvent.dropped_entries" class="classattr">
                                 <div class="attr variable">
-            <span class="name">dropped_entries</span><span class="annotation">: int</span>        =
+            <span class="name">dropped_entries</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -649,12 +657,19 @@
     </div>
     <a class="headerlink" href="#CubismLogBatchEvent.Entry"></a>
     
-    
+            <div class="docstring"><p>One detached entry with no host logger object, throwable, or file handle.</p>
+
+<p>Attributes:
+    level: the level
+    message: the detail message
+    timestamp_nanos: the timestamp nanos</p>
+</div>
+
 
                             <div id="CubismLogBatchEvent.Entry.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">CubismLogBatchEvent.Entry</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">level</span><span class="p">:</span> <span class="n"><a href="#LogLevel">LogLevel</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">timestamp_nanos</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">CubismLogBatchEvent.Entry</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">level</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">message</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">timestamp_nanos</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -665,7 +680,7 @@
                             </div>
                             <div id="CubismLogBatchEvent.Entry.level" class="classattr">
                                 <div class="attr variable">
-            <span class="name">level</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">level</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -677,7 +692,7 @@
                             </div>
                             <div id="CubismLogBatchEvent.Entry.message" class="classattr">
                                 <div class="attr variable">
-            <span class="name">message</span><span class="annotation">: str</span>        =
+            <span class="name">message</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -689,7 +704,7 @@
                             </div>
                             <div id="CubismLogBatchEvent.Entry.timestamp_nanos" class="classattr">
                                 <div class="attr variable">
-            <span class="name">timestamp_nanos</span><span class="annotation">: int</span>        =
+            <span class="name">timestamp_nanos</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -710,7 +725,9 @@
     </div>
     <a class="headerlink" href="#CubismLogService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Framework access to Cubism's own log stream.</p>
+
+<p>Subscribers receive every log entry produced by Cubism (the same stream the editor's log palette renders). <code>setFilter(LogFilter)</code> publishes the framework's pre-render filter so host adapters can stop non-matching entries before they reach the log palette, while subscribers always see the unfiltered stream (they apply their own matching when needed).</p>
 </div>
 
 
@@ -718,52 +735,75 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">filter</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#LogFilter">LogFilter</a></span>:</span></span>
+        <span class="name">filter</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#CubismLogService.filter"></a>
     
-    
+            <div class="docstring"><p>Returns the currently published filter.</p>
+
+<p>Returns:
+    the filter</p>
+</div>
+
 
                             </div>
                             <div id="CubismLogService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#CubismLogService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#CubismLogService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="CubismLogService.set_filter" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">set_filter</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#LogFilter">LogFilter</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">set_filter</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">filter</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#CubismLogService.set_filter"></a>
     
-    
+            <div class="docstring"><p>Publishes the pre-render filter for the Cubism log palette.</p>
+
+<p>Args:
+    filter: the filter</p>
+</div>
+
 
                             </div>
                             <div id="CubismLogService.subscribe" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">subscribe</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+        <span class="name">subscribe</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">listener</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#CubismLogService.subscribe"></a>
     
-    
+            <div class="docstring"><p>Subscribes to Cubism log entries. The stream is unfiltered.</p>
+
+<p>Args:
+    listener: the listener</p>
+
+<p>Returns:
+    the subscribe</p>
+</div>
+
 
                             </div>
                             <div id="CubismLogService.unavailable" class="classattr">
@@ -771,13 +811,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#CubismLogService">CubismLogService</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#CubismLogService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns a fail-closed instance: subscriptions deliver nothing and the filter is kept locally without reaching the host.</p>
+
+<p>Returns:
+    the unavailable</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -802,12 +847,19 @@
     </div>
     <a class="headerlink" href="#CubismLogService.LogEntry"></a>
     
-    
+            <div class="docstring"><p>One Cubism log entry.</p>
+
+<p>Attributes:
+    level: the level
+    message: the detail message
+    timestamp_nanos: the timestamp nanos</p>
+</div>
+
 
                             <div id="CubismLogService.LogEntry.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">CubismLogService.LogEntry</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">level</span><span class="p">:</span> <span class="n"><a href="#LogLevel">LogLevel</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">timestamp_nanos</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">CubismLogService.LogEntry</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">level</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">message</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">timestamp_nanos</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -818,7 +870,7 @@
                             </div>
                             <div id="CubismLogService.LogEntry.level" class="classattr">
                                 <div class="attr variable">
-            <span class="name">level</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">level</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -830,7 +882,7 @@
                             </div>
                             <div id="CubismLogService.LogEntry.message" class="classattr">
                                 <div class="attr variable">
-            <span class="name">message</span><span class="annotation">: str</span>        =
+            <span class="name">message</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -842,7 +894,7 @@
                             </div>
                             <div id="CubismLogService.LogEntry.timestamp_nanos" class="classattr">
                                 <div class="attr variable">
-            <span class="name">timestamp_nanos</span><span class="annotation">: int</span>        =
+            <span class="name">timestamp_nanos</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -864,12 +916,20 @@
     </div>
     <a class="headerlink" href="#CubismLogService.LogFilter"></a>
     
-    
+            <div class="docstring"><p>Pre-render filter for the Cubism log palette (level visibility + keyword).</p>
+
+<p>Attributes:
+    show_info: the show info
+    show_warn: the show warn
+    show_error: the show error
+    keyword: the keyword</p>
+</div>
+
 
                             <div id="CubismLogService.LogFilter.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">CubismLogService.LogFilter</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">show_info</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">show_warn</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">show_error</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">keyword</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">CubismLogService.LogFilter</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">show_info</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">show_warn</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">show_error</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">keyword</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -880,7 +940,7 @@
                             </div>
                             <div id="CubismLogService.LogFilter.show_info" class="classattr">
                                 <div class="attr variable">
-            <span class="name">show_info</span><span class="annotation">: bool</span>        =
+            <span class="name">show_info</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -892,7 +952,7 @@
                             </div>
                             <div id="CubismLogService.LogFilter.show_warn" class="classattr">
                                 <div class="attr variable">
-            <span class="name">show_warn</span><span class="annotation">: bool</span>        =
+            <span class="name">show_warn</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -904,7 +964,7 @@
                             </div>
                             <div id="CubismLogService.LogFilter.show_error" class="classattr">
                                 <div class="attr variable">
-            <span class="name">show_error</span><span class="annotation">: bool</span>        =
+            <span class="name">show_error</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -916,7 +976,7 @@
                             </div>
                             <div id="CubismLogService.LogFilter.keyword" class="classattr">
                                 <div class="attr variable">
-            <span class="name">keyword</span><span class="annotation">: str</span>        =
+            <span class="name">keyword</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -931,26 +991,37 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">all</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#LogFilter">LogFilter</a></span>:</span></span>
+        <span class="name">all</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#CubismLogService.LogFilter.all"></a>
     
-    
+            <div class="docstring"><p>Returns:
+a filter that hides nothing: every level visible and no keyword restriction.</p>
+</div>
+
 
                             </div>
                             <div id="CubismLogService.LogFilter.matches" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">matches</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#LogEntry">LogEntry</a></span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">matches</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">entry</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#CubismLogService.LogFilter.matches"></a>
     
-    
+            <div class="docstring"><p>Applies this filter to one entry. DEBUG and TRACE are folded into the INFO toggle and FATAL into the ERROR toggle; the keyword is trimmed and matched case-insensitively as a substring of the message.</p>
+
+<p>Args:
+    entry: log entry to test</p>
+
+<p>Returns:
+    true when the entry's level is visible and the keyword (if any) occurs in its message</p>
+</div>
+
 
                             </div>
                 </section>
@@ -964,100 +1035,198 @@
     </div>
     <a class="headerlink" href="#CubismLogService.LogLevel"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Severity levels reported by the Cubism log stream.</p>
 </div>
 
 
                             <div id="CubismLogService.LogLevel.TRACE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">TRACE</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">TRACE</span><span class="annotation">: Any</span>        =
 <span class="default_value">CubismLogService$<a href="#LogLevel.TRACE">LogLevel.TRACE</a></span>
 
         
     </div>
     <a class="headerlink" href="#CubismLogService.LogLevel.TRACE"></a>
     
-    
+            <div class="docstring"><p>Trace option.</p>
+</div>
+
 
                             </div>
                             <div id="CubismLogService.LogLevel.DEBUG" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DEBUG</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">DEBUG</span><span class="annotation">: Any</span>        =
 <span class="default_value">CubismLogService$<a href="#LogLevel.DEBUG">LogLevel.DEBUG</a></span>
 
         
     </div>
     <a class="headerlink" href="#CubismLogService.LogLevel.DEBUG"></a>
     
-    
+            <div class="docstring"><p>Debug option.</p>
+</div>
+
 
                             </div>
                             <div id="CubismLogService.LogLevel.INFO" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INFO</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">INFO</span><span class="annotation">: Any</span>        =
 <span class="default_value">CubismLogService$<a href="#LogLevel.INFO">LogLevel.INFO</a></span>
 
         
     </div>
     <a class="headerlink" href="#CubismLogService.LogLevel.INFO"></a>
     
-    
+            <div class="docstring"><p>Info option.</p>
+</div>
+
 
                             </div>
                             <div id="CubismLogService.LogLevel.WARN" class="classattr">
                                 <div class="attr variable">
-            <span class="name">WARN</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">WARN</span><span class="annotation">: Any</span>        =
 <span class="default_value">CubismLogService$<a href="#LogLevel.WARN">LogLevel.WARN</a></span>
 
         
     </div>
     <a class="headerlink" href="#CubismLogService.LogLevel.WARN"></a>
     
-    
+            <div class="docstring"><p>Warn option.</p>
+</div>
+
 
                             </div>
                             <div id="CubismLogService.LogLevel.ERROR" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ERROR</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">ERROR</span><span class="annotation">: Any</span>        =
 <span class="default_value">CubismLogService$<a href="#LogLevel.ERROR">LogLevel.ERROR</a></span>
 
         
     </div>
     <a class="headerlink" href="#CubismLogService.LogLevel.ERROR"></a>
     
-    
+            <div class="docstring"><p>Error option.</p>
+</div>
+
 
                             </div>
                             <div id="CubismLogService.LogLevel.FATAL" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FATAL</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">FATAL</span><span class="annotation">: Any</span>        =
 <span class="default_value">CubismLogService$<a href="#LogLevel.FATAL">LogLevel.FATAL</a></span>
 
         
     </div>
     <a class="headerlink" href="#CubismLogService.LogLevel.FATAL"></a>
     
-    
+            <div class="docstring"><p>Fatal option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="CubismLogService.LogLevel.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="CubismLogService.LogLevel.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="CubismLogService.LogLevel.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="CubismLogService.Unavailable">
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">CubismLogService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">CubismLogService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#CubismLogService">CubismLogService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#CubismLogService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#CubismLogService.Unavailable.unavailable">unavailable()</a></code>: calls refuse work without reaching the host.</p>
 </div>
 
 
+                            <div id="CubismLogService.Unavailable.filter" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">filter</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#CubismLogService.Unavailable.filter"></a>
+    
+            <div class="docstring"><p>Returns the currently published filter.</p>
+
+<p>Returns:
+    the filter</p>
+</div>
+
+
+                            </div>
+                            <div id="CubismLogService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#CubismLogService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#CubismLogService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="CubismLogService.Unavailable.set_filter" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">set_filter</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">filter</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#CubismLogService.Unavailable.set_filter"></a>
+    
+            <div class="docstring"><p>Publishes the pre-render filter for the Cubism log palette.</p>
+
+<p>Args:
+    filter: the filter</p>
+</div>
+
+
+                            </div>
+                            <div id="CubismLogService.Unavailable.subscribe" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">subscribe</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">listener</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#CubismLogService.Unavailable.subscribe"></a>
+    
+            <div class="docstring"><p>Subscribes to Cubism log entries. The stream is unfiltered.</p>
+
+<p>Args:
+    listener: the listener</p>
+
+<p>Returns:
+    the subscribe</p>
+</div>
+
+
+                            </div>
                             <div id="CubismLogService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#CubismLogService.Unavailable">CubismLogService.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">CubismLogService$Unavailable.INSTANCE</span>
 
         
@@ -1067,57 +1236,28 @@
     
 
                             </div>
-                            <div id="CubismLogService.Unavailable.filter" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">filter</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#LogFilter">LogFilter</a></span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="CubismLogService.Unavailable.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="CubismLogService.Unavailable.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="CubismLogService.Unavailable.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#CubismLogService.Unavailable.filter"></a>
-    
-    
+            </div>
+            <div><dt><a href="#CubismLogService">CubismLogService</a></dt>
+                                <dd id="CubismLogService.Unavailable.LogEntry" class="class"><a href="#CubismLogService.LogEntry">LogEntry</a></dd>
+                <dd id="CubismLogService.Unavailable.LogFilter" class="class"><a href="#CubismLogService.LogFilter">LogFilter</a></dd>
+                <dd id="CubismLogService.Unavailable.LogLevel" class="class"><a href="#CubismLogService.LogLevel">LogLevel</a></dd>
+                <dd id="CubismLogService.Unavailable.unavailable" class="function"><a href="#CubismLogService.unavailable">unavailable</a></dd>
+                <dd id="CubismLogService.Unavailable.Unavailable" class="class"><a href="#CubismLogService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="CubismLogService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="CubismLogService.Unavailable.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#CubismLogService.Unavailable.is_available"></a>
-    
-    
-
-                            </div>
-                            <div id="CubismLogService.Unavailable.set_filter" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">set_filter</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#LogFilter">LogFilter</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#CubismLogService.Unavailable.set_filter"></a>
-    
-    
-
-                            </div>
-                            <div id="CubismLogService.Unavailable.subscribe" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">subscribe</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#CubismLogService.Unavailable.subscribe"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PluginLifecycleEvent">
@@ -1131,12 +1271,48 @@
     </div>
     <a class="headerlink" href="#PluginLifecycleEvent"></a>
     
-    
+            <div class="docstring"><p>Runtime-owned observation of one plugin lifecycle verdict.</p>
+
+<p>The runtime publishes this event when a plugin load or unload attempt settles. A <code><a href="#PluginLifecycleEvent.Phase.LOAD">Phase.LOAD</a></code> event reports the construct, init, enable, and commit verdict. A <code><a href="#PluginLifecycleEvent.Phase.UNLOAD">Phase.UNLOAD</a></code> event reports the fenced disable, shutdown, and cleanup verdict. The payload carries only the plugin id, admitted generation, phase, and outcome; it never exposes a <code>Throwable</code>, classloader, scope, or runtime handle.</p>
+
+<p>Guarantees for observers:</p>
+
+<ul>
+<li>The runtime publishes <code><a href="#PluginLifecycleEvent.Outcome.SUCCEEDED">Outcome.SUCCEEDED</a></code> for <code><a href="#PluginLifecycleEvent.Phase.LOAD">Phase.LOAD</a></code> only after</li>
+</ul>
+
+<p>the generation commits and activates. A timed-out load reports <code><a href="#PluginLifecycleEvent.Outcome.TIMED_OUT">Outcome.TIMED_OUT</a></code>, even if its fenced worker later finishes.</p>
+
+<ul>
+<li>The runtime publishes <code><a href="#PluginLifecycleEvent.Outcome.SUCCEEDED">Outcome.SUCCEEDED</a></code> for <code><a href="#PluginLifecycleEvent.Phase.UNLOAD">Phase.UNLOAD</a></code> only after</li>
+</ul>
+
+<p>cleanup completes. A close that exceeds its deadline reports <code><a href="#PluginLifecycleEvent.Outcome.TIMED_OUT">Outcome.TIMED_OUT</a></code>; if retained cleanup finishes later, a separate <code><a href="#PluginLifecycleEvent.Outcome.SUCCEEDED">Outcome.SUCCEEDED</a></code> event follows.</p>
+
+<ul>
+<li><code><a href="#PluginLifecycleEvent.generation">generation()</a></code> separates reloads of the same plugin id. A <code><a href="#PluginLifecycleEvent.Phase.LOAD">Phase.LOAD</a></code></li>
+</ul>
+
+<p>failure before generation admission reports <code><a href="#PluginLifecycleEvent.NO_ADMITTED_GENERATION">NO_ADMITTED_GENERATION</a></code>.</p>
+
+<ul>
+<li>The runtime delivers live observations only and does not replay prior verdicts.</li>
+</ul>
+
+<p>Subscription requires the <code>turboism.plugin.lifecycle.observe</code> permission.</p>
+
+<p>Attributes:
+    plugin_id: the plugin ID
+    generation: the generation
+    phase: the phase
+    outcome: the outcome</p>
+</div>
+
 
                             <div id="PluginLifecycleEvent.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PluginLifecycleEvent</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">plugin_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">generation</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">phase</span><span class="p">:</span> <span class="n"><a href="#Phase">Phase</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">outcome</span><span class="p">:</span> <span class="n"><a href="#Outcome">Outcome</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">PluginLifecycleEvent</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">plugin_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">generation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">phase</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">outcome</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1147,7 +1323,7 @@
                             </div>
                             <div id="PluginLifecycleEvent.plugin_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">plugin_id</span><span class="annotation">: str</span>        =
+            <span class="name">plugin_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1159,7 +1335,7 @@
                             </div>
                             <div id="PluginLifecycleEvent.generation" class="classattr">
                                 <div class="attr variable">
-            <span class="name">generation</span><span class="annotation">: int</span>        =
+            <span class="name">generation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1171,7 +1347,7 @@
                             </div>
                             <div id="PluginLifecycleEvent.phase" class="classattr">
                                 <div class="attr variable">
-            <span class="name">phase</span><span class="annotation">: <a href="#Phase">Phase</a></span>        =
+            <span class="name">phase</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1183,7 +1359,7 @@
                             </div>
                             <div id="PluginLifecycleEvent.outcome" class="classattr">
                                 <div class="attr variable">
-            <span class="name">outcome</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">outcome</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1202,7 +1378,9 @@
     </div>
     <a class="headerlink" href="#PluginLifecycleEvent.NO_ADMITTED_GENERATION"></a>
     
-    
+            <div class="docstring"><p><code><a href="#PluginLifecycleEvent.generation">generation()</a></code> value reported when a load failed before the runtime admitted an event-owner generation for the attempt.</p>
+</div>
+
 
                             </div>
                 </section>
@@ -1217,12 +1395,17 @@
     </div>
     <a class="headerlink" href="#PluginLifecycleEvent.After"></a>
     
-    
+            <div class="docstring"><p>State published after one lifecycle phase settled with <code><a href="#PluginLifecycleEvent.After.verdict">verdict</a></code>.</p>
+
+<p>Attributes:
+    verdict: the settled verdict this state reports</p>
+</div>
+
 
                             <div id="PluginLifecycleEvent.After.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PluginLifecycleEvent.After</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">verdict</span><span class="p">:</span> <span class="n"><a href="#PluginLifecycleEvent">PluginLifecycleEvent</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">PluginLifecycleEvent.After</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">verdict</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1233,7 +1416,7 @@
                             </div>
                             <div id="PluginLifecycleEvent.After.verdict" class="classattr">
                                 <div class="attr variable">
-            <span class="name">verdict</span><span class="annotation">: <a href="#PluginLifecycleEvent">PluginLifecycleEvent</a></span>        =
+            <span class="name">verdict</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1255,12 +1438,19 @@
     </div>
     <a class="headerlink" href="#PluginLifecycleEvent.Before"></a>
     
-    
+            <div class="docstring"><p>State published when the runtime starts one lifecycle phase.</p>
+
+<p>Attributes:
+    plugin_id: the admitted plugin id, never blank
+    admitted_generation: the event-owner generation the phase belongs to
+    phase: the phase that is starting</p>
+</div>
+
 
                             <div id="PluginLifecycleEvent.Before.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PluginLifecycleEvent.Before</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">plugin_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">admitted_generation</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">phase</span><span class="p">:</span> <span class="n"><a href="#Phase">Phase</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">PluginLifecycleEvent.Before</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">plugin_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">admitted_generation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">phase</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1271,7 +1461,7 @@
                             </div>
                             <div id="PluginLifecycleEvent.Before.plugin_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">plugin_id</span><span class="annotation">: str</span>        =
+            <span class="name">plugin_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1283,7 +1473,7 @@
                             </div>
                             <div id="PluginLifecycleEvent.Before.admitted_generation" class="classattr">
                                 <div class="attr variable">
-            <span class="name">admitted_generation</span><span class="annotation">: int</span>        =
+            <span class="name">admitted_generation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1295,7 +1485,7 @@
                             </div>
                             <div id="PluginLifecycleEvent.Before.phase" class="classattr">
                                 <div class="attr variable">
-            <span class="name">phase</span><span class="annotation">: <a href="#Phase">Phase</a></span>        =
+            <span class="name">phase</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1317,12 +1507,19 @@
     </div>
     <a class="headerlink" href="#PluginLifecycleEvent.On"></a>
     
-    
+            <div class="docstring"><p>State published when a lifecycle phase reaches its intermediate success point, such as completed entrypoint callbacks for <code><a href="#PluginLifecycleEvent.Phase.ENABLE">Phase.ENABLE</a></code> and <code><a href="#PluginLifecycleEvent.Phase.DISABLE">Phase.DISABLE</a></code>.</p>
+
+<p>Attributes:
+    plugin_id: the admitted plugin id, never blank
+    admitted_generation: the event-owner generation the phase belongs to
+    phase: the phase that reached its success point</p>
+</div>
+
 
                             <div id="PluginLifecycleEvent.On.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PluginLifecycleEvent.On</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">plugin_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">admitted_generation</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">phase</span><span class="p">:</span> <span class="n"><a href="#Phase">Phase</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">PluginLifecycleEvent.On</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">plugin_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">admitted_generation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">phase</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1333,7 +1530,7 @@
                             </div>
                             <div id="PluginLifecycleEvent.On.plugin_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">plugin_id</span><span class="annotation">: str</span>        =
+            <span class="name">plugin_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1345,7 +1542,7 @@
                             </div>
                             <div id="PluginLifecycleEvent.On.admitted_generation" class="classattr">
                                 <div class="attr variable">
-            <span class="name">admitted_generation</span><span class="annotation">: int</span>        =
+            <span class="name">admitted_generation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1357,7 +1554,7 @@
                             </div>
                             <div id="PluginLifecycleEvent.On.phase" class="classattr">
                                 <div class="attr variable">
-            <span class="name">phase</span><span class="annotation">: <a href="#Phase">Phase</a></span>        =
+            <span class="name">phase</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1378,45 +1575,62 @@
     </div>
     <a class="headerlink" href="#PluginLifecycleEvent.Outcome"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>The verdict the phase reached.</p>
 </div>
 
 
                             <div id="PluginLifecycleEvent.Outcome.SUCCEEDED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SUCCEEDED</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">SUCCEEDED</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginLifecycleEvent$<a href="#Outcome.SUCCEEDED">Outcome.SUCCEEDED</a></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLifecycleEvent.Outcome.SUCCEEDED"></a>
     
-    
+            <div class="docstring"><p>The phase committed; for UNLOAD this includes completed cleanup.</p>
+</div>
+
 
                             </div>
                             <div id="PluginLifecycleEvent.Outcome.FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FAILED</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">FAILED</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginLifecycleEvent$<a href="#Outcome.FAILED">Outcome.FAILED</a></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLifecycleEvent.Outcome.FAILED"></a>
     
-    
+            <div class="docstring"><p>The phase failed with a terminal verdict.</p>
+</div>
+
 
                             </div>
                             <div id="PluginLifecycleEvent.Outcome.TIMED_OUT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">TIMED_OUT</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">TIMED_OUT</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginLifecycleEvent$<a href="#Outcome.TIMED_OUT">Outcome.TIMED_OUT</a></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLifecycleEvent.Outcome.TIMED_OUT"></a>
     
-    
+            <div class="docstring"><p>The phase exceeded its bounded deadline; the fenced generation may be retained until its in-flight work actually settles.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PluginLifecycleEvent.Outcome.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PluginLifecycleEvent.Outcome.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PluginLifecycleEvent.Outcome.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PluginLifecycleEvent.Phase">
@@ -1429,57 +1643,78 @@
     </div>
     <a class="headerlink" href="#PluginLifecycleEvent.Phase"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>The lifecycle transition whose verdict this event reports.</p>
+
+<p><code><a href="#PluginLifecycleEvent.Phase.LOAD">LOAD</a></code> covers the whole construct/init/enable/commit sequence and <code><a href="#PluginLifecycleEvent.Phase.UNLOAD">UNLOAD</a></code> the whole fenced disable/shutdown/scope/classloader cleanup. <code><a href="#PluginLifecycleEvent.Phase.ENABLE">ENABLE</a></code> and <code><a href="#PluginLifecycleEvent.Phase.DISABLE">DISABLE</a></code> report the entrypoint callbacks alone, so an observer can separate "the entrypoint enabled" from "the generation committed".</p>
 </div>
 
 
                             <div id="PluginLifecycleEvent.Phase.LOAD" class="classattr">
                                 <div class="attr variable">
-            <span class="name">LOAD</span><span class="annotation">: <a href="#Phase">Phase</a></span>        =
+            <span class="name">LOAD</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginLifecycleEvent$<a href="#Phase.LOAD">Phase.LOAD</a></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLifecycleEvent.Phase.LOAD"></a>
     
-    
+            <div class="docstring"><p>Plugin construct/init/enable/commit.</p>
+</div>
+
 
                             </div>
                             <div id="PluginLifecycleEvent.Phase.ENABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ENABLE</span><span class="annotation">: <a href="#Phase">Phase</a></span>        =
+            <span class="name">ENABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginLifecycleEvent$<a href="#Phase.ENABLE">Phase.ENABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLifecycleEvent.Phase.ENABLE"></a>
     
-    
+            <div class="docstring"><p>Plugin entrypoint enable callbacks alone, before the generation commits.</p>
+</div>
+
 
                             </div>
                             <div id="PluginLifecycleEvent.Phase.DISABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DISABLE</span><span class="annotation">: <a href="#Phase">Phase</a></span>        =
+            <span class="name">DISABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginLifecycleEvent$<a href="#Phase.DISABLE">Phase.DISABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLifecycleEvent.Phase.DISABLE"></a>
     
-    
+            <div class="docstring"><p>Plugin entrypoint disable callbacks alone, before shutdown and scope close.</p>
+</div>
+
 
                             </div>
                             <div id="PluginLifecycleEvent.Phase.UNLOAD" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNLOAD</span><span class="annotation">: <a href="#Phase">Phase</a></span>        =
+            <span class="name">UNLOAD</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginLifecycleEvent$<a href="#Phase.UNLOAD">Phase.UNLOAD</a></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLifecycleEvent.Phase.UNLOAD"></a>
     
-    
+            <div class="docstring"><p>Plugin fenced disable/shutdown/scope/classloader cleanup.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PluginLifecycleEvent.Phase.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PluginLifecycleEvent.Phase.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PluginLifecycleEvent.Phase.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="RuntimeLogReader">
@@ -1492,7 +1727,7 @@
     </div>
     <a class="headerlink" href="#RuntimeLogReader"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Read-only framework log view supplied to Turboism's runtime-owned shell.</p>
 </div>
 
 
@@ -1500,13 +1735,18 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">snapshot</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#Snapshot">Snapshot</a></span>:</span></span>
+        <span class="name">snapshot</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RuntimeLogReader.snapshot"></a>
     
-    
+            <div class="docstring"><p>Returns a point-in-time view of the runtime log location and buffered lines.</p>
+
+<p>Returns:
+    the snapshot</p>
+</div>
+
 
                             </div>
                             <div id="RuntimeLogReader.unavailable" class="classattr">
@@ -1514,13 +1754,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#RuntimeLogReader">RuntimeLogReader</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RuntimeLogReader.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns a fail-closed reader that always reports an empty snapshot.</p>
+
+<p>Returns:
+    the unavailable</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1545,12 +1790,19 @@
     </div>
     <a class="headerlink" href="#RuntimeLogReader.Snapshot"></a>
     
-    
+            <div class="docstring"><p>Point-in-time view of the runtime log directory, active file, and buffered lines.</p>
+
+<p>Attributes:
+    directory: the directory
+    current_file: the current file
+    lines: the lines</p>
+</div>
+
 
                             <div id="RuntimeLogReader.Snapshot.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">RuntimeLogReader.Snapshot</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">directory</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">current_file</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">lines</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">RuntimeLogReader.Snapshot</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">directory</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">current_file</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">lines</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1561,7 +1813,7 @@
                             </div>
                             <div id="RuntimeLogReader.Snapshot.directory" class="classattr">
                                 <div class="attr variable">
-            <span class="name">directory</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">directory</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1573,7 +1825,7 @@
                             </div>
                             <div id="RuntimeLogReader.Snapshot.current_file" class="classattr">
                                 <div class="attr variable">
-            <span class="name">current_file</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">current_file</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1585,7 +1837,7 @@
                             </div>
                             <div id="RuntimeLogReader.Snapshot.lines" class="classattr">
                                 <div class="attr variable">
-            <span class="name">lines</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">lines</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1607,12 +1859,25 @@
     </div>
     <a class="headerlink" href="#RuntimeSettings"></a>
     
-    
+            <div class="docstring"><p>Immutable global runtime settings edited by Turboism's built-in settings panel.</p>
+
+<p>Attributes:
+    safe_mode: the safe mode
+    log_level: the log level
+    max_log_storage_mi_b: the max log storage mi b
+    skip_startup_update_check: the skip startup update check
+    skip_startup_splash: the skip startup splash
+    skip_startup_information: the skip startup information
+    separate_export_save_directory: the separate export save directory
+    locale: the locale
+    use_text_icon: the use text icon</p>
+</div>
+
 
                             <div id="RuntimeSettings.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">RuntimeSettings</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">safe_mode</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">log_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">max_log_storage_mi_b</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">skip_startup_update_check</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">skip_startup_splash</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">skip_startup_information</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">separate_export_save_directory</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">locale</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">use_text_icon</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">RuntimeSettings</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">safe_mode</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">log_level</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">max_log_storage_mi_b</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">skip_startup_update_check</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">skip_startup_splash</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">skip_startup_information</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">separate_export_save_directory</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">locale</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">use_text_icon</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1623,7 +1888,7 @@
                             </div>
                             <div id="RuntimeSettings.safe_mode" class="classattr">
                                 <div class="attr variable">
-            <span class="name">safe_mode</span><span class="annotation">: bool</span>        =
+            <span class="name">safe_mode</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1635,7 +1900,7 @@
                             </div>
                             <div id="RuntimeSettings.log_level" class="classattr">
                                 <div class="attr variable">
-            <span class="name">log_level</span><span class="annotation">: str</span>        =
+            <span class="name">log_level</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1647,7 +1912,7 @@
                             </div>
                             <div id="RuntimeSettings.max_log_storage_mi_b" class="classattr">
                                 <div class="attr variable">
-            <span class="name">max_log_storage_mi_b</span><span class="annotation">: int</span>        =
+            <span class="name">max_log_storage_mi_b</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1659,7 +1924,7 @@
                             </div>
                             <div id="RuntimeSettings.skip_startup_update_check" class="classattr">
                                 <div class="attr variable">
-            <span class="name">skip_startup_update_check</span><span class="annotation">: bool</span>        =
+            <span class="name">skip_startup_update_check</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1671,7 +1936,7 @@
                             </div>
                             <div id="RuntimeSettings.skip_startup_splash" class="classattr">
                                 <div class="attr variable">
-            <span class="name">skip_startup_splash</span><span class="annotation">: bool</span>        =
+            <span class="name">skip_startup_splash</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1683,7 +1948,7 @@
                             </div>
                             <div id="RuntimeSettings.skip_startup_information" class="classattr">
                                 <div class="attr variable">
-            <span class="name">skip_startup_information</span><span class="annotation">: bool</span>        =
+            <span class="name">skip_startup_information</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1695,7 +1960,7 @@
                             </div>
                             <div id="RuntimeSettings.separate_export_save_directory" class="classattr">
                                 <div class="attr variable">
-            <span class="name">separate_export_save_directory</span><span class="annotation">: bool</span>        =
+            <span class="name">separate_export_save_directory</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1707,7 +1972,7 @@
                             </div>
                             <div id="RuntimeSettings.locale" class="classattr">
                                 <div class="attr variable">
-            <span class="name">locale</span><span class="annotation">: str</span>        =
+            <span class="name">locale</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1719,7 +1984,7 @@
                             </div>
                             <div id="RuntimeSettings.use_text_icon" class="classattr">
                                 <div class="attr variable">
-            <span class="name">use_text_icon</span><span class="annotation">: bool</span>        =
+            <span class="name">use_text_icon</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1738,7 +2003,9 @@
     </div>
     <a class="headerlink" href="#RuntimeSettings.DEFAULT_MAX_LOG_STORAGE_MIB"></a>
     
-    
+            <div class="docstring"><p>Constant for default max log storage mib.</p>
+</div>
+
 
                             </div>
                             <div id="RuntimeSettings.MIN_MAX_LOG_STORAGE_MIB" class="classattr">
@@ -1750,7 +2017,9 @@
     </div>
     <a class="headerlink" href="#RuntimeSettings.MIN_MAX_LOG_STORAGE_MIB"></a>
     
-    
+            <div class="docstring"><p>Constant for min max log storage mib.</p>
+</div>
+
 
                             </div>
                             <div id="RuntimeSettings.MAX_MAX_LOG_STORAGE_MIB" class="classattr">
@@ -1762,7 +2031,9 @@
     </div>
     <a class="headerlink" href="#RuntimeSettings.MAX_MAX_LOG_STORAGE_MIB"></a>
     
-    
+            <div class="docstring"><p>Constant for max max log storage mib.</p>
+</div>
+
 
                             </div>
                             <div id="RuntimeSettings.DEFAULT_LOCALE" class="classattr">
@@ -1774,7 +2045,9 @@
     </div>
     <a class="headerlink" href="#RuntimeSettings.DEFAULT_LOCALE"></a>
     
-    
+            <div class="docstring"><p>Constant for default locale.</p>
+</div>
+
 
                             </div>
                             <div id="RuntimeSettings.LOCALE_OPTIONS" class="classattr">
@@ -1787,7 +2060,7 @@
     </div>
     <a class="headerlink" href="#RuntimeSettings.LOCALE_OPTIONS"></a>
     
-            <div class="docstring"><p>Class-level descriptor that reads a runtime-initialized public static final SDK field.</p>
+            <div class="docstring"><p>Constant for locale options.</p>
 </div>
 
 
@@ -1803,7 +2076,7 @@
     </div>
     <a class="headerlink" href="#RuntimeSettingsService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Bounded access to Turboism's canonical global runtime configuration.</p>
 </div>
 
 
@@ -1811,52 +2084,75 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">clean_empty_docks</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#DockCleanupResult">DockCleanupResult</a></span>:</span></span>
+        <span class="name">clean_empty_docks</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RuntimeSettingsService.clean_empty_docks"></a>
     
-    
+            <div class="docstring"><p>Prunes empty dock palette boxes from the host's live workspace split tree and reports what was done.</p>
+
+<p>Returns:
+    the clean empty docks</p>
+</div>
+
 
                             </div>
                             <div id="RuntimeSettingsService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RuntimeSettingsService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#RuntimeSettingsService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="RuntimeSettingsService.read" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">read</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#RuntimeSettings">RuntimeSettings</a></span>:</span></span>
+        <span class="name">read</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RuntimeSettingsService.read"></a>
     
-    
+            <div class="docstring"><p>Returns the current global runtime settings.</p>
+
+<p>Returns:
+    the read</p>
+</div>
+
 
                             </div>
                             <div id="RuntimeSettingsService.save" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">save</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#RuntimeSettings">RuntimeSettings</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#RuntimeSettings">RuntimeSettings</a></span>:</span></span>
+        <span class="name">save</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">settings</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RuntimeSettingsService.save"></a>
     
-    
+            <div class="docstring"><p>Persists <code>settings</code> and returns the stored result.</p>
+
+<p>Args:
+    settings: the settings</p>
+
+<p>Returns:
+    the save</p>
+</div>
+
 
                             </div>
                             <div id="RuntimeSettingsService.unavailable" class="classattr">
@@ -1864,13 +2160,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#RuntimeSettingsService">RuntimeSettingsService</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RuntimeSettingsService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#RuntimeSettingsService.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1895,12 +2196,17 @@
     </div>
     <a class="headerlink" href="#RuntimeSettingsService.DockCleanupResult"></a>
     
-    
+            <div class="docstring"><p>Result of <code>cleanEmptyDocks()</code>; <code><a href="#RuntimeSettingsService.DockCleanupResult.message">message</a></code> is a non-blank summary.</p>
+
+<p>Attributes:
+    message: the detail message</p>
+</div>
+
 
                             <div id="RuntimeSettingsService.DockCleanupResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">RuntimeSettingsService.DockCleanupResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">RuntimeSettingsService.DockCleanupResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">message</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1911,7 +2217,7 @@
                             </div>
                             <div id="RuntimeSettingsService.DockCleanupResult.message" class="classattr">
                                 <div class="attr variable">
-            <span class="name">message</span><span class="annotation">: str</span>        =
+            <span class="name">message</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1926,19 +2232,94 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">RuntimeSettingsService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">RuntimeSettingsService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#RuntimeSettingsService">RuntimeSettingsService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#RuntimeSettingsService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#RuntimeSettingsService.Unavailable.unavailable">unavailable()</a></code>: unsupported calls throw a stable <code>UnsupportedOperationException</code>.</p>
 </div>
 
 
+                            <div id="RuntimeSettingsService.Unavailable.clean_empty_docks" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">clean_empty_docks</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#RuntimeSettingsService.Unavailable.clean_empty_docks"></a>
+    
+            <div class="docstring"><p>Prunes empty dock palette boxes from the host's live workspace split tree and reports what was done.</p>
+
+<p>Returns:
+    the clean empty docks</p>
+</div>
+
+
+                            </div>
+                            <div id="RuntimeSettingsService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#RuntimeSettingsService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#RuntimeSettingsService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="RuntimeSettingsService.Unavailable.read" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">read</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#RuntimeSettingsService.Unavailable.read"></a>
+    
+            <div class="docstring"><p>Returns the current global runtime settings.</p>
+
+<p>Returns:
+    the read</p>
+</div>
+
+
+                            </div>
+                            <div id="RuntimeSettingsService.Unavailable.save" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">save</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">settings</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#RuntimeSettingsService.Unavailable.save"></a>
+    
+            <div class="docstring"><p>Persists <code>settings</code> and returns the stored result.</p>
+
+<p>Args:
+    settings: the settings</p>
+
+<p>Returns:
+    the save</p>
+</div>
+
+
+                            </div>
                             <div id="RuntimeSettingsService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#RuntimeSettingsService.Unavailable">RuntimeSettingsService.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">RuntimeSettingsService$Unavailable.INSTANCE</span>
 
         
@@ -1948,57 +2329,26 @@
     
 
                             </div>
-                            <div id="RuntimeSettingsService.Unavailable.clean_empty_docks" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">clean_empty_docks</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#DockCleanupResult">DockCleanupResult</a></span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="RuntimeSettingsService.Unavailable.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="RuntimeSettingsService.Unavailable.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="RuntimeSettingsService.Unavailable.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#RuntimeSettingsService.Unavailable.clean_empty_docks"></a>
-    
-    
+            </div>
+            <div><dt><a href="#RuntimeSettingsService">RuntimeSettingsService</a></dt>
+                                <dd id="RuntimeSettingsService.Unavailable.DockCleanupResult" class="class"><a href="#RuntimeSettingsService.DockCleanupResult">DockCleanupResult</a></dd>
+                <dd id="RuntimeSettingsService.Unavailable.unavailable" class="function"><a href="#RuntimeSettingsService.unavailable">unavailable</a></dd>
+                <dd id="RuntimeSettingsService.Unavailable.Unavailable" class="class"><a href="#RuntimeSettingsService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="RuntimeSettingsService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="RuntimeSettingsService.Unavailable.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#RuntimeSettingsService.Unavailable.is_available"></a>
-    
-    
-
-                            </div>
-                            <div id="RuntimeSettingsService.Unavailable.read" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">read</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#RuntimeSettings">RuntimeSettings</a></span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#RuntimeSettingsService.Unavailable.read"></a>
-    
-    
-
-                            </div>
-                            <div id="RuntimeSettingsService.Unavailable.save" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">save</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#RuntimeSettings">RuntimeSettings</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#RuntimeSettings">RuntimeSettings</a></span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#RuntimeSettingsService.Unavailable.save"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="DockCleanupResult">
@@ -2012,12 +2362,17 @@
     </div>
     <a class="headerlink" href="#DockCleanupResult"></a>
     
-    
+            <div class="docstring"><p>Result of <code>cleanEmptyDocks()</code>; <code><a href="#DockCleanupResult.message">message</a></code> is a non-blank summary.</p>
+
+<p>Attributes:
+    message: the detail message</p>
+</div>
+
 
                             <div id="DockCleanupResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">DockCleanupResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">DockCleanupResult</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">message</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -2028,7 +2383,7 @@
                             </div>
                             <div id="DockCleanupResult.message" class="classattr">
                                 <div class="attr variable">
-            <span class="name">message</span><span class="annotation">: str</span>        =
+            <span class="name">message</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2050,12 +2405,19 @@
     </div>
     <a class="headerlink" href="#Entry"></a>
     
-    
+            <div class="docstring"><p>One detached entry with no host logger object, throwable, or file handle.</p>
+
+<p>Attributes:
+    level: the level
+    message: the detail message
+    timestamp_nanos: the timestamp nanos</p>
+</div>
+
 
                             <div id="Entry.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">Entry</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">level</span><span class="p">:</span> <span class="n"><a href="#LogLevel">LogLevel</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">timestamp_nanos</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">Entry</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">level</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">message</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">timestamp_nanos</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -2066,7 +2428,7 @@
                             </div>
                             <div id="Entry.level" class="classattr">
                                 <div class="attr variable">
-            <span class="name">level</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">level</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2078,7 +2440,7 @@
                             </div>
                             <div id="Entry.message" class="classattr">
                                 <div class="attr variable">
-            <span class="name">message</span><span class="annotation">: str</span>        =
+            <span class="name">message</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2090,7 +2452,7 @@
                             </div>
                             <div id="Entry.timestamp_nanos" class="classattr">
                                 <div class="attr variable">
-            <span class="name">timestamp_nanos</span><span class="annotation">: int</span>        =
+            <span class="name">timestamp_nanos</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2112,12 +2474,19 @@
     </div>
     <a class="headerlink" href="#LogEntry"></a>
     
-    
+            <div class="docstring"><p>One Cubism log entry.</p>
+
+<p>Attributes:
+    level: the level
+    message: the detail message
+    timestamp_nanos: the timestamp nanos</p>
+</div>
+
 
                             <div id="LogEntry.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">LogEntry</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">level</span><span class="p">:</span> <span class="n"><a href="#LogLevel">LogLevel</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">timestamp_nanos</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">LogEntry</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">level</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">message</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">timestamp_nanos</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -2128,7 +2497,7 @@
                             </div>
                             <div id="LogEntry.level" class="classattr">
                                 <div class="attr variable">
-            <span class="name">level</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">level</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2140,7 +2509,7 @@
                             </div>
                             <div id="LogEntry.message" class="classattr">
                                 <div class="attr variable">
-            <span class="name">message</span><span class="annotation">: str</span>        =
+            <span class="name">message</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2152,7 +2521,7 @@
                             </div>
                             <div id="LogEntry.timestamp_nanos" class="classattr">
                                 <div class="attr variable">
-            <span class="name">timestamp_nanos</span><span class="annotation">: int</span>        =
+            <span class="name">timestamp_nanos</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2174,12 +2543,20 @@
     </div>
     <a class="headerlink" href="#LogFilter"></a>
     
-    
+            <div class="docstring"><p>Pre-render filter for the Cubism log palette (level visibility + keyword).</p>
+
+<p>Attributes:
+    show_info: the show info
+    show_warn: the show warn
+    show_error: the show error
+    keyword: the keyword</p>
+</div>
+
 
                             <div id="LogFilter.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">LogFilter</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">show_info</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">show_warn</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">show_error</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">keyword</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">LogFilter</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">show_info</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">show_warn</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">show_error</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">keyword</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -2190,7 +2567,7 @@
                             </div>
                             <div id="LogFilter.show_info" class="classattr">
                                 <div class="attr variable">
-            <span class="name">show_info</span><span class="annotation">: bool</span>        =
+            <span class="name">show_info</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2202,7 +2579,7 @@
                             </div>
                             <div id="LogFilter.show_warn" class="classattr">
                                 <div class="attr variable">
-            <span class="name">show_warn</span><span class="annotation">: bool</span>        =
+            <span class="name">show_warn</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2214,7 +2591,7 @@
                             </div>
                             <div id="LogFilter.show_error" class="classattr">
                                 <div class="attr variable">
-            <span class="name">show_error</span><span class="annotation">: bool</span>        =
+            <span class="name">show_error</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2226,7 +2603,7 @@
                             </div>
                             <div id="LogFilter.keyword" class="classattr">
                                 <div class="attr variable">
-            <span class="name">keyword</span><span class="annotation">: str</span>        =
+            <span class="name">keyword</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2241,26 +2618,37 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">all</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#LogFilter">LogFilter</a></span>:</span></span>
+        <span class="name">all</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#LogFilter.all"></a>
     
-    
+            <div class="docstring"><p>Returns:
+a filter that hides nothing: every level visible and no keyword restriction.</p>
+</div>
+
 
                             </div>
                             <div id="LogFilter.matches" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">matches</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#LogEntry">LogEntry</a></span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">matches</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">entry</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#LogFilter.matches"></a>
     
-    
+            <div class="docstring"><p>Applies this filter to one entry. DEBUG and TRACE are folded into the INFO toggle and FATAL into the ERROR toggle; the keyword is trimmed and matched case-insensitively as a substring of the message.</p>
+
+<p>Args:
+    entry: log entry to test</p>
+
+<p>Returns:
+    true when the entry's level is visible and the keyword (if any) occurs in its message</p>
+</div>
+
 
                             </div>
                 </section>
@@ -2274,81 +2662,104 @@
     </div>
     <a class="headerlink" href="#LogLevel"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Severity levels reported by the Cubism log stream.</p>
 </div>
 
 
                             <div id="LogLevel.TRACE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">TRACE</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">TRACE</span><span class="annotation">: Any</span>        =
 <span class="default_value">CubismLogService$<a href="#LogLevel.TRACE">LogLevel.TRACE</a></span>
 
         
     </div>
     <a class="headerlink" href="#LogLevel.TRACE"></a>
     
-    
+            <div class="docstring"><p>Trace option.</p>
+</div>
+
 
                             </div>
                             <div id="LogLevel.DEBUG" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DEBUG</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">DEBUG</span><span class="annotation">: Any</span>        =
 <span class="default_value">CubismLogService$<a href="#LogLevel.DEBUG">LogLevel.DEBUG</a></span>
 
         
     </div>
     <a class="headerlink" href="#LogLevel.DEBUG"></a>
     
-    
+            <div class="docstring"><p>Debug option.</p>
+</div>
+
 
                             </div>
                             <div id="LogLevel.INFO" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INFO</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">INFO</span><span class="annotation">: Any</span>        =
 <span class="default_value">CubismLogService$<a href="#LogLevel.INFO">LogLevel.INFO</a></span>
 
         
     </div>
     <a class="headerlink" href="#LogLevel.INFO"></a>
     
-    
+            <div class="docstring"><p>Info option.</p>
+</div>
+
 
                             </div>
                             <div id="LogLevel.WARN" class="classattr">
                                 <div class="attr variable">
-            <span class="name">WARN</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">WARN</span><span class="annotation">: Any</span>        =
 <span class="default_value">CubismLogService$<a href="#LogLevel.WARN">LogLevel.WARN</a></span>
 
         
     </div>
     <a class="headerlink" href="#LogLevel.WARN"></a>
     
-    
+            <div class="docstring"><p>Warn option.</p>
+</div>
+
 
                             </div>
                             <div id="LogLevel.ERROR" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ERROR</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">ERROR</span><span class="annotation">: Any</span>        =
 <span class="default_value">CubismLogService$<a href="#LogLevel.ERROR">LogLevel.ERROR</a></span>
 
         
     </div>
     <a class="headerlink" href="#LogLevel.ERROR"></a>
     
-    
+            <div class="docstring"><p>Error option.</p>
+</div>
+
 
                             </div>
                             <div id="LogLevel.FATAL" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FATAL</span><span class="annotation">: <a href="#LogLevel">LogLevel</a></span>        =
+            <span class="name">FATAL</span><span class="annotation">: Any</span>        =
 <span class="default_value">CubismLogService$<a href="#LogLevel.FATAL">LogLevel.FATAL</a></span>
 
         
     </div>
     <a class="headerlink" href="#LogLevel.FATAL"></a>
     
-    
+            <div class="docstring"><p>Fatal option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="LogLevel.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="LogLevel.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="LogLevel.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Outcome">
@@ -2361,45 +2772,62 @@
     </div>
     <a class="headerlink" href="#Outcome"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>The verdict the phase reached.</p>
 </div>
 
 
                             <div id="Outcome.SUCCEEDED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SUCCEEDED</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">SUCCEEDED</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginLifecycleEvent$<a href="#Outcome.SUCCEEDED">Outcome.SUCCEEDED</a></span>
 
         
     </div>
     <a class="headerlink" href="#Outcome.SUCCEEDED"></a>
     
-    
+            <div class="docstring"><p>The phase committed; for UNLOAD this includes completed cleanup.</p>
+</div>
+
 
                             </div>
                             <div id="Outcome.FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FAILED</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">FAILED</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginLifecycleEvent$<a href="#Outcome.FAILED">Outcome.FAILED</a></span>
 
         
     </div>
     <a class="headerlink" href="#Outcome.FAILED"></a>
     
-    
+            <div class="docstring"><p>The phase failed with a terminal verdict.</p>
+</div>
+
 
                             </div>
                             <div id="Outcome.TIMED_OUT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">TIMED_OUT</span><span class="annotation">: <a href="#Outcome">Outcome</a></span>        =
+            <span class="name">TIMED_OUT</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginLifecycleEvent$<a href="#Outcome.TIMED_OUT">Outcome.TIMED_OUT</a></span>
 
         
     </div>
     <a class="headerlink" href="#Outcome.TIMED_OUT"></a>
     
-    
+            <div class="docstring"><p>The phase exceeded its bounded deadline; the fenced generation may be retained until its in-flight work actually settles.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="Outcome.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="Outcome.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="Outcome.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Phase">
@@ -2412,57 +2840,78 @@
     </div>
     <a class="headerlink" href="#Phase"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>The lifecycle transition whose verdict this event reports.</p>
+
+<p><code><a href="#Phase.LOAD">LOAD</a></code> covers the whole construct/init/enable/commit sequence and <code><a href="#Phase.UNLOAD">UNLOAD</a></code> the whole fenced disable/shutdown/scope/classloader cleanup. <code><a href="#Phase.ENABLE">ENABLE</a></code> and <code><a href="#Phase.DISABLE">DISABLE</a></code> report the entrypoint callbacks alone, so an observer can separate "the entrypoint enabled" from "the generation committed".</p>
 </div>
 
 
                             <div id="Phase.LOAD" class="classattr">
                                 <div class="attr variable">
-            <span class="name">LOAD</span><span class="annotation">: <a href="#Phase">Phase</a></span>        =
+            <span class="name">LOAD</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginLifecycleEvent$<a href="#Phase.LOAD">Phase.LOAD</a></span>
 
         
     </div>
     <a class="headerlink" href="#Phase.LOAD"></a>
     
-    
+            <div class="docstring"><p>Plugin construct/init/enable/commit.</p>
+</div>
+
 
                             </div>
                             <div id="Phase.ENABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ENABLE</span><span class="annotation">: <a href="#Phase">Phase</a></span>        =
+            <span class="name">ENABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginLifecycleEvent$<a href="#Phase.ENABLE">Phase.ENABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#Phase.ENABLE"></a>
     
-    
+            <div class="docstring"><p>Plugin entrypoint enable callbacks alone, before the generation commits.</p>
+</div>
+
 
                             </div>
                             <div id="Phase.DISABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DISABLE</span><span class="annotation">: <a href="#Phase">Phase</a></span>        =
+            <span class="name">DISABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginLifecycleEvent$<a href="#Phase.DISABLE">Phase.DISABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#Phase.DISABLE"></a>
     
-    
+            <div class="docstring"><p>Plugin entrypoint disable callbacks alone, before shutdown and scope close.</p>
+</div>
+
 
                             </div>
                             <div id="Phase.UNLOAD" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNLOAD</span><span class="annotation">: <a href="#Phase">Phase</a></span>        =
+            <span class="name">UNLOAD</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginLifecycleEvent$<a href="#Phase.UNLOAD">Phase.UNLOAD</a></span>
 
         
     </div>
     <a class="headerlink" href="#Phase.UNLOAD"></a>
     
-    
+            <div class="docstring"><p>Plugin fenced disable/shutdown/scope/classloader cleanup.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="Phase.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="Phase.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="Phase.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Snapshot">
@@ -2476,12 +2925,19 @@
     </div>
     <a class="headerlink" href="#Snapshot"></a>
     
-    
+            <div class="docstring"><p>Point-in-time view of the runtime log directory, active file, and buffered lines.</p>
+
+<p>Attributes:
+    directory: the directory
+    current_file: the current file
+    lines: the lines</p>
+</div>
+
 
                             <div id="Snapshot.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">Snapshot</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">directory</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">current_file</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">lines</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">Snapshot</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">directory</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">current_file</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">lines</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -2492,7 +2948,7 @@
                             </div>
                             <div id="Snapshot.directory" class="classattr">
                                 <div class="attr variable">
-            <span class="name">directory</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">directory</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2504,7 +2960,7 @@
                             </div>
                             <div id="Snapshot.current_file" class="classattr">
                                 <div class="attr variable">
-            <span class="name">current_file</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">current_file</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2516,7 +2972,7 @@
                             </div>
                             <div id="Snapshot.lines" class="classattr">
                                 <div class="attr variable">
-            <span class="name">lines</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">lines</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         

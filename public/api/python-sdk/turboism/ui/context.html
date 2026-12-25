@@ -253,21 +253,6 @@
 
                         </li>
                         <li>
-                                <a class="class" href="#ContextMenuRegistry.Unavailable">ContextMenuRegistry.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#ContextMenuRegistry.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ContextMenuRegistry.Unavailable.contribute">contribute</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ContextMenuRegistry.Unavailable.is_available">is_available</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#ContextMenuRegistry.contribute">contribute</a>
                         </li>
                         <li>
@@ -275,6 +260,21 @@
                         </li>
                         <li>
                                 <a class="function" href="#ContextMenuRegistry.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#ContextMenuRegistry.Unavailable">ContextMenuRegistry.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#ContextMenuRegistry.Unavailable.contribute">contribute</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ContextMenuRegistry.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ContextMenuRegistry.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -597,7 +597,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -611,7 +611,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../ui.html">ui</a><wbr>.context    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Context menu registration, selection snapshots, and panel tab context contracts.</p>
 </div>
 
                 
@@ -628,7 +628,11 @@
     </div>
     <a class="headerlink" href="#ContextMenuRegistry"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Registry for plugin-contributed Cubism context-menu entries.</p>
+
+<p>Contributions are declarative: a plugin describes where an entry belongs and which action it invokes, and the runtime owns attachment, ordering, reconciliation and removal. Plugins never touch host menu widgets.</p>
+
+<p>A contribution is validated when it is constructed, not when the menu opens, so an entry that is impossible for its location fails at registration rather than silently never appearing.</p>
 </div>
 
 
@@ -636,26 +640,39 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">contribute</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#ContextMenuContribution">ContextMenuContribution</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+        <span class="name">contribute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">contribution</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.contribute"></a>
     
-    
+            <div class="docstring"><p>Contributes one context-menu entry.</p>
+
+<p>Args:
+    contribution: the entry to attach</p>
+
+<p>Returns:
+    a registration whose closure removes the entry; closing it is the only supported way to withdraw a contribution, and plugin disable closes it automatically</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#ContextMenuRegistry.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.unavailable" class="classattr">
@@ -663,13 +680,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#ContextMenuRegistry">ContextMenuRegistry</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#ContextMenuRegistry.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -694,12 +716,29 @@
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.ContextMenuContribution"></a>
     
-    
+            <div class="docstring"><p>One validated context-menu entry descriptor.</p>
+
+<p>Attributes:
+    id: the ID
+    action_id: the action ID
+    label: the label
+    icon: the icon
+    context: the context
+    location: the location
+    object_kinds: the object kinds
+    priority: the priority
+    target: the target
+    operation: the operation
+    entry: the entry
+    placement: the placement
+    visible_when: the visible when</p>
+</div>
+
 
                             <div id="ContextMenuRegistry.ContextMenuContribution.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ContextMenuRegistry.ContextMenuContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">icon</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">context</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">location</span><span class="p">:</span> <span class="n"><a href="#Location">Location</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">object_kinds</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">priority</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">target</span><span class="p">:</span> <span class="n"><a href="#Target">Target</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">operation</span><span class="p">:</span> <span class="n"><a href="#Operation">Operation</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">entry</span><span class="p">:</span> <span class="n"><a href="#ContextMenuEntry">ContextMenuEntry</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">placement</span><span class="p">:</span> <span class="n"><a href="#Placement">Placement</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">visible_when</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ContextMenuRegistry.ContextMenuContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">icon</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">context</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">location</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">object_kinds</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">priority</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">target</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">operation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">entry</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">placement</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">visible_when</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -710,7 +749,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuContribution.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: str</span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -722,7 +761,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuContribution.action_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">action_id</span><span class="annotation">: str</span>        =
+            <span class="name">action_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -734,7 +773,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuContribution.label" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label</span><span class="annotation">: str</span>        =
+            <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -746,7 +785,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuContribution.icon" class="classattr">
                                 <div class="attr variable">
-            <span class="name">icon</span><span class="annotation">: str</span>        =
+            <span class="name">icon</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -758,7 +797,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuContribution.context" class="classattr">
                                 <div class="attr variable">
-            <span class="name">context</span><span class="annotation">: str</span>        =
+            <span class="name">context</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -770,7 +809,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuContribution.location" class="classattr">
                                 <div class="attr variable">
-            <span class="name">location</span><span class="annotation">: <a href="#Location">Location</a></span>        =
+            <span class="name">location</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -782,7 +821,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuContribution.object_kinds" class="classattr">
                                 <div class="attr variable">
-            <span class="name">object_kinds</span><span class="annotation">: set[typing.Any] | list[typing.Any]</span>        =
+            <span class="name">object_kinds</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -794,7 +833,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuContribution.priority" class="classattr">
                                 <div class="attr variable">
-            <span class="name">priority</span><span class="annotation">: int</span>        =
+            <span class="name">priority</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -806,7 +845,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuContribution.target" class="classattr">
                                 <div class="attr variable">
-            <span class="name">target</span><span class="annotation">: <a href="#Target">Target</a></span>        =
+            <span class="name">target</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -818,7 +857,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuContribution.operation" class="classattr">
                                 <div class="attr variable">
-            <span class="name">operation</span><span class="annotation">: <a href="#Operation">Operation</a></span>        =
+            <span class="name">operation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -830,7 +869,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuContribution.entry" class="classattr">
                                 <div class="attr variable">
-            <span class="name">entry</span><span class="annotation">: <a href="#ContextMenuEntry">ContextMenuEntry</a></span>        =
+            <span class="name">entry</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -842,7 +881,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuContribution.placement" class="classattr">
                                 <div class="attr variable">
-            <span class="name">placement</span><span class="annotation">: <a href="#Placement">Placement</a></span>        =
+            <span class="name">placement</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -854,7 +893,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuContribution.visible_when" class="classattr">
                                 <div class="attr variable">
-            <span class="name">visible_when</span><span class="annotation">: Callable[[Any], bool]</span>        =
+            <span class="name">visible_when</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -876,12 +915,22 @@
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.ContextMenuEntry"></a>
     
-    
+            <div class="docstring"><p>One entry in a contributed context menu.</p>
+
+<p>Attributes:
+    kind: item, separator or submenu
+    id: plugin-scoped entry identity
+    label: display text, empty for separators
+    action_id: action invoked on click, empty for separators and submenus
+    children: nested entries, non-empty only for submenus
+    placement: position within the host menu</p>
+</div>
+
 
                             <div id="ContextMenuRegistry.ContextMenuEntry.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ContextMenuRegistry.ContextMenuEntry</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n"><a href="#EntryKind">EntryKind</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">children</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">placement</span><span class="p">:</span> <span class="n"><a href="#Placement">Placement</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ContextMenuRegistry.ContextMenuEntry</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">children</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">placement</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -892,7 +941,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuEntry.kind" class="classattr">
                                 <div class="attr variable">
-            <span class="name">kind</span><span class="annotation">: <a href="#EntryKind">EntryKind</a></span>        =
+            <span class="name">kind</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -904,7 +953,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuEntry.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: str</span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -916,7 +965,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuEntry.label" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label</span><span class="annotation">: str</span>        =
+            <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -928,7 +977,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuEntry.action_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">action_id</span><span class="annotation">: str</span>        =
+            <span class="name">action_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -940,7 +989,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuEntry.children" class="classattr">
                                 <div class="attr variable">
-            <span class="name">children</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">children</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -952,7 +1001,7 @@
                             </div>
                             <div id="ContextMenuRegistry.ContextMenuEntry.placement" class="classattr">
                                 <div class="attr variable">
-            <span class="name">placement</span><span class="annotation">: <a href="#Placement">Placement</a></span>        =
+            <span class="name">placement</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -967,13 +1016,32 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">item</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span>, </span><span class="param"><span class="o">**</span><span class="n">kwds</span></span><span class="return-annotation">):</span></span>
+        <span class="name">item</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.ContextMenuEntry.item"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Creates a clickable entry placed last.</p>
+
+<p>Args:
+    id: plugin-scoped entry identity
+    label: display text
+    action_id: action invoked on click</p>
+
+<p>Returns:
+    the entry</p>
+
+<p>Creates a clickable entry at an explicit position.</p>
+
+<p>Args:
+    id: plugin-scoped entry identity
+    label: display text
+    action_id: action invoked on click
+    placement: position within the host menu</p>
+
+<p>Returns:
+    the entry</p>
 </div>
 
 
@@ -983,13 +1051,28 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">separator</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span>, </span><span class="param"><span class="o">**</span><span class="n">kwds</span></span><span class="return-annotation">):</span></span>
+        <span class="name">separator</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.ContextMenuEntry.separator"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Creates a divider placed last.</p>
+
+<p>Args:
+    id: plugin-scoped entry identity</p>
+
+<p>Returns:
+    the separator</p>
+
+<p>Creates a divider at an explicit position.</p>
+
+<p>Args:
+    id: plugin-scoped entry identity
+    placement: position within the host menu</p>
+
+<p>Returns:
+    the separator</p>
 </div>
 
 
@@ -999,13 +1082,32 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">submenu</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span>, </span><span class="param"><span class="o">**</span><span class="n">kwds</span></span><span class="return-annotation">):</span></span>
+        <span class="name">submenu</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.ContextMenuEntry.submenu"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Creates a nested menu placed last.</p>
+
+<p>Args:
+    id: plugin-scoped entry identity
+    label: display text
+    children: nested entries, must not be empty</p>
+
+<p>Returns:
+    the submenu</p>
+
+<p>Creates a nested menu at an explicit position.</p>
+
+<p>Args:
+    id: plugin-scoped entry identity
+    label: display text
+    children: nested entries, must not be empty
+    placement: position within the host menu</p>
+
+<p>Returns:
+    the submenu</p>
 </div>
 
 
@@ -1021,45 +1123,62 @@
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.EntryKind"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Kind of a single menu entry.</p>
 </div>
 
 
                             <div id="ContextMenuRegistry.EntryKind.ITEM" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ITEM</span><span class="annotation">: <a href="#EntryKind">EntryKind</a></span>        =
+            <span class="name">ITEM</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#EntryKind.ITEM">EntryKind.ITEM</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.EntryKind.ITEM"></a>
     
-    
+            <div class="docstring"><p>A clickable entry bound to an action.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.EntryKind.SEPARATOR" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SEPARATOR</span><span class="annotation">: <a href="#EntryKind">EntryKind</a></span>        =
+            <span class="name">SEPARATOR</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#EntryKind.SEPARATOR">EntryKind.SEPARATOR</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.EntryKind.SEPARATOR"></a>
     
-    
+            <div class="docstring"><p>A visual divider carrying no label or action.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.EntryKind.SUBMENU" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SUBMENU</span><span class="annotation">: <a href="#EntryKind">EntryKind</a></span>        =
+            <span class="name">SUBMENU</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#EntryKind.SUBMENU">EntryKind.SUBMENU</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.EntryKind.SUBMENU"></a>
     
-    
+            <div class="docstring"><p>A nested menu carrying children and no action of its own.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ContextMenuRegistry.EntryKind.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ContextMenuRegistry.EntryKind.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ContextMenuRegistry.EntryKind.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ContextMenuRegistry.Location">
@@ -1072,70 +1191,94 @@
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Location"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Host menu a contribution attaches to, and the object kinds that menu can carry.</p>
 </div>
 
 
                             <div id="ContextMenuRegistry.Location.DEFORMER_TAB" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DEFORMER_TAB</span><span class="annotation">: <a href="#Location">Location</a></span>        =
+            <span class="name">DEFORMER_TAB</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Location.DEFORMER_TAB">Location.DEFORMER_TAB</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Location.DEFORMER_TAB"></a>
     
-    
+            <div class="docstring"><p>Deformer tab option.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.Location.PARAMETER_TAB" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PARAMETER_TAB</span><span class="annotation">: <a href="#Location">Location</a></span>        =
+            <span class="name">PARAMETER_TAB</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Location.PARAMETER_TAB">Location.PARAMETER_TAB</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Location.PARAMETER_TAB"></a>
     
-    
+            <div class="docstring"><p>Parameter tab option.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.Location.PART_TAB" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PART_TAB</span><span class="annotation">: <a href="#Location">Location</a></span>        =
+            <span class="name">PART_TAB</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Location.PART_TAB">Location.PART_TAB</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Location.PART_TAB"></a>
     
-    
+            <div class="docstring"><p>Part tab option.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.Location.WORKSPACE_OBJECT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">WORKSPACE_OBJECT</span><span class="annotation">: <a href="#Location">Location</a></span>        =
+            <span class="name">WORKSPACE_OBJECT</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Location.WORKSPACE_OBJECT">Location.WORKSPACE_OBJECT</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Location.WORKSPACE_OBJECT"></a>
     
-    
+            <div class="docstring"><p>Workspace object option.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.Location.supported_kinds" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">supported_kinds</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">set</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">supported_kinds</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Location.supported_kinds"></a>
     
-    
+            <div class="docstring"><p>Returns the object kinds this location's menu can select.</p>
 
+<p>Returns:
+    an immutable set; a selection contribution naming any other kind is rejected</p>
+</div>
+
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ContextMenuRegistry.Location.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ContextMenuRegistry.Location.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ContextMenuRegistry.Location.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ContextMenuRegistry.ObjectKind">
@@ -1148,105 +1291,132 @@
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.ObjectKind"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Category of model object a context-menu selection can contain.</p>
 </div>
 
 
                             <div id="ContextMenuRegistry.ObjectKind.WARP_DEFORMER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">WARP_DEFORMER</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">WARP_DEFORMER</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.WARP_DEFORMER">ObjectKind.WARP_DEFORMER</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.ObjectKind.WARP_DEFORMER"></a>
     
-    
+            <div class="docstring"><p>Warp deformer option.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.ObjectKind.ROTATION_DEFORMER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ROTATION_DEFORMER</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">ROTATION_DEFORMER</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.ROTATION_DEFORMER">ObjectKind.ROTATION_DEFORMER</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.ObjectKind.ROTATION_DEFORMER"></a>
     
-    
+            <div class="docstring"><p>Rotation deformer option.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.ObjectKind.ART_MESH" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ART_MESH</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">ART_MESH</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.ART_MESH">ObjectKind.ART_MESH</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.ObjectKind.ART_MESH"></a>
     
-    
+            <div class="docstring"><p>Art mesh option.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.ObjectKind.PART" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PART</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">PART</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.PART">ObjectKind.PART</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.ObjectKind.PART"></a>
     
-    
+            <div class="docstring"><p>Part option.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.ObjectKind.PART_FOLDER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PART_FOLDER</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">PART_FOLDER</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.PART_FOLDER">ObjectKind.PART_FOLDER</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.ObjectKind.PART_FOLDER"></a>
     
-    
+            <div class="docstring"><p>Part folder option.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.ObjectKind.GLUE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">GLUE</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">GLUE</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.GLUE">ObjectKind.GLUE</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.ObjectKind.GLUE"></a>
     
-    
+            <div class="docstring"><p>Glue option.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.ObjectKind.PARAMETER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PARAMETER</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">PARAMETER</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.PARAMETER">ObjectKind.PARAMETER</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.ObjectKind.PARAMETER"></a>
     
-    
+            <div class="docstring"><p>Parameter option.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.ObjectKind.PARAMETER_FOLDER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PARAMETER_FOLDER</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">PARAMETER_FOLDER</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.PARAMETER_FOLDER">ObjectKind.PARAMETER_FOLDER</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.ObjectKind.PARAMETER_FOLDER"></a>
     
-    
+            <div class="docstring"><p>Parameter folder option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ContextMenuRegistry.ObjectKind.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ContextMenuRegistry.ObjectKind.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ContextMenuRegistry.ObjectKind.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ContextMenuRegistry.Operation">
@@ -1259,33 +1429,48 @@
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Operation"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>What a contributed entry does: invoke a registered action or toggle the panel's floating state.</p>
 </div>
 
 
                             <div id="ContextMenuRegistry.Operation.ACTION" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ACTION</span><span class="annotation">: <a href="#Operation">Operation</a></span>        =
+            <span class="name">ACTION</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Operation.ACTION">Operation.ACTION</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Operation.ACTION"></a>
     
-    
+            <div class="docstring"><p>Action option.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.Operation.TOGGLE_PANEL_FLOATING" class="classattr">
                                 <div class="attr variable">
-            <span class="name">TOGGLE_PANEL_FLOATING</span><span class="annotation">: <a href="#Operation">Operation</a></span>        =
+            <span class="name">TOGGLE_PANEL_FLOATING</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Operation.TOGGLE_PANEL_FLOATING">Operation.TOGGLE_PANEL_FLOATING</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Operation.TOGGLE_PANEL_FLOATING"></a>
     
-    
+            <div class="docstring"><p>Toggle panel floating option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ContextMenuRegistry.Operation.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ContextMenuRegistry.Operation.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ContextMenuRegistry.Operation.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ContextMenuRegistry.Placement">
@@ -1299,12 +1484,18 @@
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Placement"></a>
     
-    
+            <div class="docstring"><p>Where an entry sits in its host menu.</p>
+
+<p>Attributes:
+    kind: absolute or anchor-relative placement
+    anchor_id: the entry to anchor against, empty for absolute placement</p>
+</div>
+
 
                             <div id="ContextMenuRegistry.Placement.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ContextMenuRegistry.Placement</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n"><a href="#PlacementKind">PlacementKind</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">anchor_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ContextMenuRegistry.Placement</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">kind</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">anchor_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1315,7 +1506,7 @@
                             </div>
                             <div id="ContextMenuRegistry.Placement.kind" class="classattr">
                                 <div class="attr variable">
-            <span class="name">kind</span><span class="annotation">: <a href="#PlacementKind">PlacementKind</a></span>        =
+            <span class="name">kind</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1327,7 +1518,7 @@
                             </div>
                             <div id="ContextMenuRegistry.Placement.anchor_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">anchor_id</span><span class="annotation">: str</span>        =
+            <span class="name">anchor_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1342,13 +1533,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">after</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">after</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">anchor_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Placement.after"></a>
     
-    
+            <div class="docstring"><p>Places the entry immediately after an anchor.</p>
+
+<p>Args:
+    anchor_id: the entry to anchor against</p>
+
+<p>Returns:
+    a relative placement</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.Placement.before" class="classattr">
@@ -1356,13 +1555,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">before</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">before</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">anchor_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Placement.before"></a>
     
-    
+            <div class="docstring"><p>Places the entry immediately before an anchor.</p>
+
+<p>Args:
+    anchor_id: the entry to anchor against</p>
+
+<p>Returns:
+    a relative placement</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.Placement.first" class="classattr">
@@ -1370,13 +1577,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">first</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">first</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Placement.first"></a>
     
-    
+            <div class="docstring"><p>Places the entry before every existing entry.</p>
+
+<p>Returns:
+    an absolute first placement</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.Placement.last" class="classattr">
@@ -1384,13 +1596,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">last</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">last</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Placement.last"></a>
     
-    
+            <div class="docstring"><p>Places the entry after every existing entry.</p>
+
+<p>Returns:
+    an absolute last placement</p>
+</div>
+
 
                             </div>
                 </section>
@@ -1404,57 +1621,76 @@
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.PlacementKind"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>How an entry is positioned relative to the host menu's existing entries.</p>
 </div>
 
 
                             <div id="ContextMenuRegistry.PlacementKind.FIRST" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FIRST</span><span class="annotation">: <a href="#PlacementKind">PlacementKind</a></span>        =
+            <span class="name">FIRST</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#PlacementKind.FIRST">PlacementKind.FIRST</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.PlacementKind.FIRST"></a>
     
-    
+            <div class="docstring"><p>Before every existing entry.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.PlacementKind.LAST" class="classattr">
                                 <div class="attr variable">
-            <span class="name">LAST</span><span class="annotation">: <a href="#PlacementKind">PlacementKind</a></span>        =
+            <span class="name">LAST</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#PlacementKind.LAST">PlacementKind.LAST</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.PlacementKind.LAST"></a>
     
-    
+            <div class="docstring"><p>After every existing entry.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.PlacementKind.BEFORE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">BEFORE</span><span class="annotation">: <a href="#PlacementKind">PlacementKind</a></span>        =
+            <span class="name">BEFORE</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#PlacementKind.BEFORE">PlacementKind.BEFORE</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.PlacementKind.BEFORE"></a>
     
-    
+            <div class="docstring"><p>Immediately before the anchor entry.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.PlacementKind.AFTER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">AFTER</span><span class="annotation">: <a href="#PlacementKind">PlacementKind</a></span>        =
+            <span class="name">AFTER</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#PlacementKind.AFTER">PlacementKind.AFTER</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.PlacementKind.AFTER"></a>
     
-    
+            <div class="docstring"><p>Immediately after the anchor entry.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ContextMenuRegistry.PlacementKind.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ContextMenuRegistry.PlacementKind.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ContextMenuRegistry.PlacementKind.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ContextMenuRegistry.Target">
@@ -1467,52 +1703,106 @@
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Target"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>What a contributed entry operates on: the current selection or the panel tab itself.</p>
 </div>
 
 
                             <div id="ContextMenuRegistry.Target.SELECTION" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SELECTION</span><span class="annotation">: <a href="#Target">Target</a></span>        =
+            <span class="name">SELECTION</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Target.SELECTION">Target.SELECTION</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Target.SELECTION"></a>
     
-    
+            <div class="docstring"><p>Selection option.</p>
+</div>
+
 
                             </div>
                             <div id="ContextMenuRegistry.Target.PANEL_TAB" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PANEL_TAB</span><span class="annotation">: <a href="#Target">Target</a></span>        =
+            <span class="name">PANEL_TAB</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Target.PANEL_TAB">Target.PANEL_TAB</a></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Target.PANEL_TAB"></a>
     
-    
+            <div class="docstring"><p>Panel tab option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ContextMenuRegistry.Target.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ContextMenuRegistry.Target.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ContextMenuRegistry.Target.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ContextMenuRegistry.Unavailable">
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">ContextMenuRegistry.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">ContextMenuRegistry.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#ContextMenuRegistry">ContextMenuRegistry</a></span>):
 
         
     </div>
     <a class="headerlink" href="#ContextMenuRegistry.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#ContextMenuRegistry.Unavailable.unavailable">unavailable()</a></code>: unsupported calls throw a stable <code>UnsupportedOperationException</code>.</p>
 </div>
 
 
+                            <div id="ContextMenuRegistry.Unavailable.contribute" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">contribute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">contribution</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ContextMenuRegistry.Unavailable.contribute"></a>
+    
+            <div class="docstring"><p>Contributes one context-menu entry.</p>
+
+<p>Args:
+    contribution: the entry to attach</p>
+
+<p>Returns:
+    a registration whose closure removes the entry; closing it is the only supported way to withdraw a contribution, and plugin disable closes it automatically</p>
+</div>
+
+
+                            </div>
+                            <div id="ContextMenuRegistry.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ContextMenuRegistry.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#ContextMenuRegistry.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
                             <div id="ContextMenuRegistry.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#ContextMenuRegistry.Unavailable">ContextMenuRegistry.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$Unavailable.INSTANCE</span>
 
         
@@ -1522,31 +1812,34 @@
     
 
                             </div>
-                            <div id="ContextMenuRegistry.Unavailable.contribute" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">contribute</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#ContextMenuContribution">ContextMenuContribution</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ContextMenuRegistry.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ContextMenuRegistry.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ContextMenuRegistry.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#ContextMenuRegistry.Unavailable.contribute"></a>
-    
-    
+            </div>
+            <div><dt><a href="#ContextMenuRegistry">ContextMenuRegistry</a></dt>
+                                <dd id="ContextMenuRegistry.Unavailable.ContextMenuContribution" class="class"><a href="#ContextMenuRegistry.ContextMenuContribution">ContextMenuContribution</a></dd>
+                <dd id="ContextMenuRegistry.Unavailable.ContextMenuEntry" class="class"><a href="#ContextMenuRegistry.ContextMenuEntry">ContextMenuEntry</a></dd>
+                <dd id="ContextMenuRegistry.Unavailable.EntryKind" class="class"><a href="#ContextMenuRegistry.EntryKind">EntryKind</a></dd>
+                <dd id="ContextMenuRegistry.Unavailable.Location" class="class"><a href="#ContextMenuRegistry.Location">Location</a></dd>
+                <dd id="ContextMenuRegistry.Unavailable.ObjectKind" class="class"><a href="#ContextMenuRegistry.ObjectKind">ObjectKind</a></dd>
+                <dd id="ContextMenuRegistry.Unavailable.Operation" class="class"><a href="#ContextMenuRegistry.Operation">Operation</a></dd>
+                <dd id="ContextMenuRegistry.Unavailable.Placement" class="class"><a href="#ContextMenuRegistry.Placement">Placement</a></dd>
+                <dd id="ContextMenuRegistry.Unavailable.PlacementKind" class="class"><a href="#ContextMenuRegistry.PlacementKind">PlacementKind</a></dd>
+                <dd id="ContextMenuRegistry.Unavailable.Target" class="class"><a href="#ContextMenuRegistry.Target">Target</a></dd>
+                <dd id="ContextMenuRegistry.Unavailable.unavailable" class="function"><a href="#ContextMenuRegistry.unavailable">unavailable</a></dd>
+                <dd id="ContextMenuRegistry.Unavailable.Unavailable" class="class"><a href="#ContextMenuRegistry.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="ContextMenuRegistry.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="ContextMenuRegistry.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#ContextMenuRegistry.Unavailable.is_available"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ContextMenuSelection">
@@ -1560,12 +1853,20 @@
     </div>
     <a class="headerlink" href="#ContextMenuSelection"></a>
     
-    
+            <div class="docstring"><p>Immutable, generation-bound selection supplied to an object context-menu action.</p>
+
+<p>Attributes:
+    host_generation: the host generation
+    document_id: the document ID
+    location: the location
+    items: the items</p>
+</div>
+
 
                             <div id="ContextMenuSelection.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ContextMenuSelection</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">host_generation</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">document_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">location</span><span class="p">:</span> <span class="n"><a href="#Location">Location</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">items</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ContextMenuSelection</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">host_generation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">document_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">location</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">items</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1576,7 +1877,7 @@
                             </div>
                             <div id="ContextMenuSelection.host_generation" class="classattr">
                                 <div class="attr variable">
-            <span class="name">host_generation</span><span class="annotation">: int</span>        =
+            <span class="name">host_generation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1588,7 +1889,7 @@
                             </div>
                             <div id="ContextMenuSelection.document_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">document_id</span><span class="annotation">: str</span>        =
+            <span class="name">document_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1600,7 +1901,7 @@
                             </div>
                             <div id="ContextMenuSelection.location" class="classattr">
                                 <div class="attr variable">
-            <span class="name">location</span><span class="annotation">: <a href="#Location">Location</a></span>        =
+            <span class="name">location</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1612,7 +1913,7 @@
                             </div>
                             <div id="ContextMenuSelection.items" class="classattr">
                                 <div class="attr variable">
-            <span class="name">items</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">items</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1634,12 +1935,18 @@
     </div>
     <a class="headerlink" href="#ContextMenuSelection.Item"></a>
     
-    
+            <div class="docstring"><p>One selected Editor object, identified by kind and id rather than by a native handle.</p>
+
+<p>Attributes:
+    kind: what sort of object was selected
+    id: the host's identifier for it; never blank</p>
+</div>
+
 
                             <div id="ContextMenuSelection.Item.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ContextMenuSelection.Item</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n"><a href="#ObjectKind">ObjectKind</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ContextMenuSelection.Item</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">kind</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1650,7 +1957,7 @@
                             </div>
                             <div id="ContextMenuSelection.Item.kind" class="classattr">
                                 <div class="attr variable">
-            <span class="name">kind</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">kind</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1662,7 +1969,7 @@
                             </div>
                             <div id="ContextMenuSelection.Item.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: str</span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1684,12 +1991,24 @@
     </div>
     <a class="headerlink" href="#ContextSourceSnapshot"></a>
     
-    
+            <div class="docstring"><p>Typed source context for a host context-menu or UI invocation.</p>
+
+<p>It intentionally exposes only Turboism-owned IDs and semantic context kinds, never native menu/source objects.</p>
+
+<p>Attributes:
+    source_id: the source ID
+    context_kind: the context kind
+    model_object_id: the model object ID
+    parameter_id: the parameter ID
+    art_mesh_id: the art mesh ID
+    deformer_id: the deformer ID</p>
+</div>
+
 
                             <div id="ContextSourceSnapshot.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ContextSourceSnapshot</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">source_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">context_kind</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">model_object_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">parameter_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">art_mesh_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">deformer_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ContextSourceSnapshot</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">source_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">context_kind</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">model_object_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">parameter_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">art_mesh_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">deformer_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1700,7 +2019,7 @@
                             </div>
                             <div id="ContextSourceSnapshot.source_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">source_id</span><span class="annotation">: str</span>        =
+            <span class="name">source_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1712,7 +2031,7 @@
                             </div>
                             <div id="ContextSourceSnapshot.context_kind" class="classattr">
                                 <div class="attr variable">
-            <span class="name">context_kind</span><span class="annotation">: str</span>        =
+            <span class="name">context_kind</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1724,7 +2043,7 @@
                             </div>
                             <div id="ContextSourceSnapshot.model_object_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">model_object_id</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">model_object_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1736,7 +2055,7 @@
                             </div>
                             <div id="ContextSourceSnapshot.parameter_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">parameter_id</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">parameter_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1748,7 +2067,7 @@
                             </div>
                             <div id="ContextSourceSnapshot.art_mesh_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">art_mesh_id</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">art_mesh_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1760,7 +2079,7 @@
                             </div>
                             <div id="ContextSourceSnapshot.deformer_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">deformer_id</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">deformer_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1782,12 +2101,19 @@
     </div>
     <a class="headerlink" href="#PanelTabSelection"></a>
     
-    
+            <div class="docstring"><p>Immutable, generation-bound panel-tab context supplied to a Tab action.</p>
+
+<p>Attributes:
+    host_generation: the host generation
+    panel_id: the panel ID
+    floating: the floating</p>
+</div>
+
 
                             <div id="PanelTabSelection.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PanelTabSelection</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">host_generation</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">panel_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">floating</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">PanelTabSelection</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">host_generation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">panel_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">floating</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1798,7 +2124,7 @@
                             </div>
                             <div id="PanelTabSelection.host_generation" class="classattr">
                                 <div class="attr variable">
-            <span class="name">host_generation</span><span class="annotation">: int</span>        =
+            <span class="name">host_generation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1810,7 +2136,7 @@
                             </div>
                             <div id="PanelTabSelection.panel_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">panel_id</span><span class="annotation">: str</span>        =
+            <span class="name">panel_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1822,7 +2148,7 @@
                             </div>
                             <div id="PanelTabSelection.floating" class="classattr">
                                 <div class="attr variable">
-            <span class="name">floating</span><span class="annotation">: bool</span>        =
+            <span class="name">floating</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1844,12 +2170,29 @@
     </div>
     <a class="headerlink" href="#ContextMenuContribution"></a>
     
-    
+            <div class="docstring"><p>One validated context-menu entry descriptor.</p>
+
+<p>Attributes:
+    id: the ID
+    action_id: the action ID
+    label: the label
+    icon: the icon
+    context: the context
+    location: the location
+    object_kinds: the object kinds
+    priority: the priority
+    target: the target
+    operation: the operation
+    entry: the entry
+    placement: the placement
+    visible_when: the visible when</p>
+</div>
+
 
                             <div id="ContextMenuContribution.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ContextMenuContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">icon</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">context</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">location</span><span class="p">:</span> <span class="n"><a href="#Location">Location</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">object_kinds</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">priority</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">target</span><span class="p">:</span> <span class="n"><a href="#Target">Target</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">operation</span><span class="p">:</span> <span class="n"><a href="#Operation">Operation</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">entry</span><span class="p">:</span> <span class="n"><a href="#ContextMenuEntry">ContextMenuEntry</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">placement</span><span class="p">:</span> <span class="n"><a href="#Placement">Placement</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">visible_when</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ContextMenuContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">icon</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">context</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">location</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">object_kinds</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">priority</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">target</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">operation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">entry</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">placement</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">visible_when</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1860,7 +2203,7 @@
                             </div>
                             <div id="ContextMenuContribution.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: str</span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1872,7 +2215,7 @@
                             </div>
                             <div id="ContextMenuContribution.action_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">action_id</span><span class="annotation">: str</span>        =
+            <span class="name">action_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1884,7 +2227,7 @@
                             </div>
                             <div id="ContextMenuContribution.label" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label</span><span class="annotation">: str</span>        =
+            <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1896,7 +2239,7 @@
                             </div>
                             <div id="ContextMenuContribution.icon" class="classattr">
                                 <div class="attr variable">
-            <span class="name">icon</span><span class="annotation">: str</span>        =
+            <span class="name">icon</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1908,7 +2251,7 @@
                             </div>
                             <div id="ContextMenuContribution.context" class="classattr">
                                 <div class="attr variable">
-            <span class="name">context</span><span class="annotation">: str</span>        =
+            <span class="name">context</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1920,7 +2263,7 @@
                             </div>
                             <div id="ContextMenuContribution.location" class="classattr">
                                 <div class="attr variable">
-            <span class="name">location</span><span class="annotation">: <a href="#Location">Location</a></span>        =
+            <span class="name">location</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1932,7 +2275,7 @@
                             </div>
                             <div id="ContextMenuContribution.object_kinds" class="classattr">
                                 <div class="attr variable">
-            <span class="name">object_kinds</span><span class="annotation">: set[typing.Any] | list[typing.Any]</span>        =
+            <span class="name">object_kinds</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1944,7 +2287,7 @@
                             </div>
                             <div id="ContextMenuContribution.priority" class="classattr">
                                 <div class="attr variable">
-            <span class="name">priority</span><span class="annotation">: int</span>        =
+            <span class="name">priority</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1956,7 +2299,7 @@
                             </div>
                             <div id="ContextMenuContribution.target" class="classattr">
                                 <div class="attr variable">
-            <span class="name">target</span><span class="annotation">: <a href="#Target">Target</a></span>        =
+            <span class="name">target</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1968,7 +2311,7 @@
                             </div>
                             <div id="ContextMenuContribution.operation" class="classattr">
                                 <div class="attr variable">
-            <span class="name">operation</span><span class="annotation">: <a href="#Operation">Operation</a></span>        =
+            <span class="name">operation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1980,7 +2323,7 @@
                             </div>
                             <div id="ContextMenuContribution.entry" class="classattr">
                                 <div class="attr variable">
-            <span class="name">entry</span><span class="annotation">: <a href="#ContextMenuEntry">ContextMenuEntry</a></span>        =
+            <span class="name">entry</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1992,7 +2335,7 @@
                             </div>
                             <div id="ContextMenuContribution.placement" class="classattr">
                                 <div class="attr variable">
-            <span class="name">placement</span><span class="annotation">: <a href="#Placement">Placement</a></span>        =
+            <span class="name">placement</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2004,7 +2347,7 @@
                             </div>
                             <div id="ContextMenuContribution.visible_when" class="classattr">
                                 <div class="attr variable">
-            <span class="name">visible_when</span><span class="annotation">: Callable[[Any], bool]</span>        =
+            <span class="name">visible_when</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2026,12 +2369,22 @@
     </div>
     <a class="headerlink" href="#ContextMenuEntry"></a>
     
-    
+            <div class="docstring"><p>One entry in a contributed context menu.</p>
+
+<p>Attributes:
+    kind: item, separator or submenu
+    id: plugin-scoped entry identity
+    label: display text, empty for separators
+    action_id: action invoked on click, empty for separators and submenus
+    children: nested entries, non-empty only for submenus
+    placement: position within the host menu</p>
+</div>
+
 
                             <div id="ContextMenuEntry.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ContextMenuEntry</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n"><a href="#EntryKind">EntryKind</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">children</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">placement</span><span class="p">:</span> <span class="n"><a href="#Placement">Placement</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ContextMenuEntry</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">children</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">placement</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -2042,7 +2395,7 @@
                             </div>
                             <div id="ContextMenuEntry.kind" class="classattr">
                                 <div class="attr variable">
-            <span class="name">kind</span><span class="annotation">: <a href="#EntryKind">EntryKind</a></span>        =
+            <span class="name">kind</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2054,7 +2407,7 @@
                             </div>
                             <div id="ContextMenuEntry.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: str</span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2066,7 +2419,7 @@
                             </div>
                             <div id="ContextMenuEntry.label" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label</span><span class="annotation">: str</span>        =
+            <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2078,7 +2431,7 @@
                             </div>
                             <div id="ContextMenuEntry.action_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">action_id</span><span class="annotation">: str</span>        =
+            <span class="name">action_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2090,7 +2443,7 @@
                             </div>
                             <div id="ContextMenuEntry.children" class="classattr">
                                 <div class="attr variable">
-            <span class="name">children</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">children</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2102,7 +2455,7 @@
                             </div>
                             <div id="ContextMenuEntry.placement" class="classattr">
                                 <div class="attr variable">
-            <span class="name">placement</span><span class="annotation">: <a href="#Placement">Placement</a></span>        =
+            <span class="name">placement</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2117,13 +2470,32 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">item</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span>, </span><span class="param"><span class="o">**</span><span class="n">kwds</span></span><span class="return-annotation">):</span></span>
+        <span class="name">item</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuEntry.item"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Creates a clickable entry placed last.</p>
+
+<p>Args:
+    id: plugin-scoped entry identity
+    label: display text
+    action_id: action invoked on click</p>
+
+<p>Returns:
+    the entry</p>
+
+<p>Creates a clickable entry at an explicit position.</p>
+
+<p>Args:
+    id: plugin-scoped entry identity
+    label: display text
+    action_id: action invoked on click
+    placement: position within the host menu</p>
+
+<p>Returns:
+    the entry</p>
 </div>
 
 
@@ -2133,13 +2505,28 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">separator</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span>, </span><span class="param"><span class="o">**</span><span class="n">kwds</span></span><span class="return-annotation">):</span></span>
+        <span class="name">separator</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuEntry.separator"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Creates a divider placed last.</p>
+
+<p>Args:
+    id: plugin-scoped entry identity</p>
+
+<p>Returns:
+    the separator</p>
+
+<p>Creates a divider at an explicit position.</p>
+
+<p>Args:
+    id: plugin-scoped entry identity
+    placement: position within the host menu</p>
+
+<p>Returns:
+    the separator</p>
 </div>
 
 
@@ -2149,13 +2536,32 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">submenu</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span>, </span><span class="param"><span class="o">**</span><span class="n">kwds</span></span><span class="return-annotation">):</span></span>
+        <span class="name">submenu</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ContextMenuEntry.submenu"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Creates a nested menu placed last.</p>
+
+<p>Args:
+    id: plugin-scoped entry identity
+    label: display text
+    children: nested entries, must not be empty</p>
+
+<p>Returns:
+    the submenu</p>
+
+<p>Creates a nested menu at an explicit position.</p>
+
+<p>Args:
+    id: plugin-scoped entry identity
+    label: display text
+    children: nested entries, must not be empty
+    placement: position within the host menu</p>
+
+<p>Returns:
+    the submenu</p>
 </div>
 
 
@@ -2171,45 +2577,62 @@
     </div>
     <a class="headerlink" href="#EntryKind"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Kind of a single menu entry.</p>
 </div>
 
 
                             <div id="EntryKind.ITEM" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ITEM</span><span class="annotation">: <a href="#EntryKind">EntryKind</a></span>        =
+            <span class="name">ITEM</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#EntryKind.ITEM">EntryKind.ITEM</a></span>
 
         
     </div>
     <a class="headerlink" href="#EntryKind.ITEM"></a>
     
-    
+            <div class="docstring"><p>A clickable entry bound to an action.</p>
+</div>
+
 
                             </div>
                             <div id="EntryKind.SEPARATOR" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SEPARATOR</span><span class="annotation">: <a href="#EntryKind">EntryKind</a></span>        =
+            <span class="name">SEPARATOR</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#EntryKind.SEPARATOR">EntryKind.SEPARATOR</a></span>
 
         
     </div>
     <a class="headerlink" href="#EntryKind.SEPARATOR"></a>
     
-    
+            <div class="docstring"><p>A visual divider carrying no label or action.</p>
+</div>
+
 
                             </div>
                             <div id="EntryKind.SUBMENU" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SUBMENU</span><span class="annotation">: <a href="#EntryKind">EntryKind</a></span>        =
+            <span class="name">SUBMENU</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#EntryKind.SUBMENU">EntryKind.SUBMENU</a></span>
 
         
     </div>
     <a class="headerlink" href="#EntryKind.SUBMENU"></a>
     
-    
+            <div class="docstring"><p>A nested menu carrying children and no action of its own.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="EntryKind.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="EntryKind.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="EntryKind.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Item">
@@ -2223,12 +2646,18 @@
     </div>
     <a class="headerlink" href="#Item"></a>
     
-    
+            <div class="docstring"><p>One selected Editor object, identified by kind and id rather than by a native handle.</p>
+
+<p>Attributes:
+    kind: what sort of object was selected
+    id: the host's identifier for it; never blank</p>
+</div>
+
 
                             <div id="Item.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">Item</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n"><a href="#ObjectKind">ObjectKind</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">Item</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">kind</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -2239,7 +2668,7 @@
                             </div>
                             <div id="Item.kind" class="classattr">
                                 <div class="attr variable">
-            <span class="name">kind</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">kind</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2251,7 +2680,7 @@
                             </div>
                             <div id="Item.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: str</span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2272,70 +2701,94 @@
     </div>
     <a class="headerlink" href="#Location"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Host menu a contribution attaches to, and the object kinds that menu can carry.</p>
 </div>
 
 
                             <div id="Location.DEFORMER_TAB" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DEFORMER_TAB</span><span class="annotation">: <a href="#Location">Location</a></span>        =
+            <span class="name">DEFORMER_TAB</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Location.DEFORMER_TAB">Location.DEFORMER_TAB</a></span>
 
         
     </div>
     <a class="headerlink" href="#Location.DEFORMER_TAB"></a>
     
-    
+            <div class="docstring"><p>Deformer tab option.</p>
+</div>
+
 
                             </div>
                             <div id="Location.PARAMETER_TAB" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PARAMETER_TAB</span><span class="annotation">: <a href="#Location">Location</a></span>        =
+            <span class="name">PARAMETER_TAB</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Location.PARAMETER_TAB">Location.PARAMETER_TAB</a></span>
 
         
     </div>
     <a class="headerlink" href="#Location.PARAMETER_TAB"></a>
     
-    
+            <div class="docstring"><p>Parameter tab option.</p>
+</div>
+
 
                             </div>
                             <div id="Location.PART_TAB" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PART_TAB</span><span class="annotation">: <a href="#Location">Location</a></span>        =
+            <span class="name">PART_TAB</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Location.PART_TAB">Location.PART_TAB</a></span>
 
         
     </div>
     <a class="headerlink" href="#Location.PART_TAB"></a>
     
-    
+            <div class="docstring"><p>Part tab option.</p>
+</div>
+
 
                             </div>
                             <div id="Location.WORKSPACE_OBJECT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">WORKSPACE_OBJECT</span><span class="annotation">: <a href="#Location">Location</a></span>        =
+            <span class="name">WORKSPACE_OBJECT</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Location.WORKSPACE_OBJECT">Location.WORKSPACE_OBJECT</a></span>
 
         
     </div>
     <a class="headerlink" href="#Location.WORKSPACE_OBJECT"></a>
     
-    
+            <div class="docstring"><p>Workspace object option.</p>
+</div>
+
 
                             </div>
                             <div id="Location.supported_kinds" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">supported_kinds</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">set</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">supported_kinds</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Location.supported_kinds"></a>
     
-    
+            <div class="docstring"><p>Returns the object kinds this location's menu can select.</p>
 
+<p>Returns:
+    an immutable set; a selection contribution naming any other kind is rejected</p>
+</div>
+
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="Location.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="Location.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="Location.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ObjectKind">
@@ -2348,105 +2801,132 @@
     </div>
     <a class="headerlink" href="#ObjectKind"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Category of model object a context-menu selection can contain.</p>
 </div>
 
 
                             <div id="ObjectKind.WARP_DEFORMER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">WARP_DEFORMER</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">WARP_DEFORMER</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.WARP_DEFORMER">ObjectKind.WARP_DEFORMER</a></span>
 
         
     </div>
     <a class="headerlink" href="#ObjectKind.WARP_DEFORMER"></a>
     
-    
+            <div class="docstring"><p>Warp deformer option.</p>
+</div>
+
 
                             </div>
                             <div id="ObjectKind.ROTATION_DEFORMER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ROTATION_DEFORMER</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">ROTATION_DEFORMER</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.ROTATION_DEFORMER">ObjectKind.ROTATION_DEFORMER</a></span>
 
         
     </div>
     <a class="headerlink" href="#ObjectKind.ROTATION_DEFORMER"></a>
     
-    
+            <div class="docstring"><p>Rotation deformer option.</p>
+</div>
+
 
                             </div>
                             <div id="ObjectKind.ART_MESH" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ART_MESH</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">ART_MESH</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.ART_MESH">ObjectKind.ART_MESH</a></span>
 
         
     </div>
     <a class="headerlink" href="#ObjectKind.ART_MESH"></a>
     
-    
+            <div class="docstring"><p>Art mesh option.</p>
+</div>
+
 
                             </div>
                             <div id="ObjectKind.PART" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PART</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">PART</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.PART">ObjectKind.PART</a></span>
 
         
     </div>
     <a class="headerlink" href="#ObjectKind.PART"></a>
     
-    
+            <div class="docstring"><p>Part option.</p>
+</div>
+
 
                             </div>
                             <div id="ObjectKind.PART_FOLDER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PART_FOLDER</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">PART_FOLDER</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.PART_FOLDER">ObjectKind.PART_FOLDER</a></span>
 
         
     </div>
     <a class="headerlink" href="#ObjectKind.PART_FOLDER"></a>
     
-    
+            <div class="docstring"><p>Part folder option.</p>
+</div>
+
 
                             </div>
                             <div id="ObjectKind.GLUE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">GLUE</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">GLUE</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.GLUE">ObjectKind.GLUE</a></span>
 
         
     </div>
     <a class="headerlink" href="#ObjectKind.GLUE"></a>
     
-    
+            <div class="docstring"><p>Glue option.</p>
+</div>
+
 
                             </div>
                             <div id="ObjectKind.PARAMETER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PARAMETER</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">PARAMETER</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.PARAMETER">ObjectKind.PARAMETER</a></span>
 
         
     </div>
     <a class="headerlink" href="#ObjectKind.PARAMETER"></a>
     
-    
+            <div class="docstring"><p>Parameter option.</p>
+</div>
+
 
                             </div>
                             <div id="ObjectKind.PARAMETER_FOLDER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PARAMETER_FOLDER</span><span class="annotation">: <a href="#ObjectKind">ObjectKind</a></span>        =
+            <span class="name">PARAMETER_FOLDER</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#ObjectKind.PARAMETER_FOLDER">ObjectKind.PARAMETER_FOLDER</a></span>
 
         
     </div>
     <a class="headerlink" href="#ObjectKind.PARAMETER_FOLDER"></a>
     
-    
+            <div class="docstring"><p>Parameter folder option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ObjectKind.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ObjectKind.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ObjectKind.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Operation">
@@ -2459,33 +2939,48 @@
     </div>
     <a class="headerlink" href="#Operation"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>What a contributed entry does: invoke a registered action or toggle the panel's floating state.</p>
 </div>
 
 
                             <div id="Operation.ACTION" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ACTION</span><span class="annotation">: <a href="#Operation">Operation</a></span>        =
+            <span class="name">ACTION</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Operation.ACTION">Operation.ACTION</a></span>
 
         
     </div>
     <a class="headerlink" href="#Operation.ACTION"></a>
     
-    
+            <div class="docstring"><p>Action option.</p>
+</div>
+
 
                             </div>
                             <div id="Operation.TOGGLE_PANEL_FLOATING" class="classattr">
                                 <div class="attr variable">
-            <span class="name">TOGGLE_PANEL_FLOATING</span><span class="annotation">: <a href="#Operation">Operation</a></span>        =
+            <span class="name">TOGGLE_PANEL_FLOATING</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Operation.TOGGLE_PANEL_FLOATING">Operation.TOGGLE_PANEL_FLOATING</a></span>
 
         
     </div>
     <a class="headerlink" href="#Operation.TOGGLE_PANEL_FLOATING"></a>
     
-    
+            <div class="docstring"><p>Toggle panel floating option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="Operation.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="Operation.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="Operation.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Placement">
@@ -2499,12 +2994,18 @@
     </div>
     <a class="headerlink" href="#Placement"></a>
     
-    
+            <div class="docstring"><p>Where an entry sits in its host menu.</p>
+
+<p>Attributes:
+    kind: absolute or anchor-relative placement
+    anchor_id: the entry to anchor against, empty for absolute placement</p>
+</div>
+
 
                             <div id="Placement.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">Placement</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n"><a href="#PlacementKind">PlacementKind</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">anchor_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">Placement</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">kind</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">anchor_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -2515,7 +3016,7 @@
                             </div>
                             <div id="Placement.kind" class="classattr">
                                 <div class="attr variable">
-            <span class="name">kind</span><span class="annotation">: <a href="#PlacementKind">PlacementKind</a></span>        =
+            <span class="name">kind</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2527,7 +3028,7 @@
                             </div>
                             <div id="Placement.anchor_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">anchor_id</span><span class="annotation">: str</span>        =
+            <span class="name">anchor_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -2542,13 +3043,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">after</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">after</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">anchor_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Placement.after"></a>
     
-    
+            <div class="docstring"><p>Places the entry immediately after an anchor.</p>
+
+<p>Args:
+    anchor_id: the entry to anchor against</p>
+
+<p>Returns:
+    a relative placement</p>
+</div>
+
 
                             </div>
                             <div id="Placement.before" class="classattr">
@@ -2556,13 +3065,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">before</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">before</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">anchor_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Placement.before"></a>
     
-    
+            <div class="docstring"><p>Places the entry immediately before an anchor.</p>
+
+<p>Args:
+    anchor_id: the entry to anchor against</p>
+
+<p>Returns:
+    a relative placement</p>
+</div>
+
 
                             </div>
                             <div id="Placement.first" class="classattr">
@@ -2570,13 +3087,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">first</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">first</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Placement.first"></a>
     
-    
+            <div class="docstring"><p>Places the entry before every existing entry.</p>
+
+<p>Returns:
+    an absolute first placement</p>
+</div>
+
 
                             </div>
                             <div id="Placement.last" class="classattr">
@@ -2584,13 +3106,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">last</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">last</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Placement.last"></a>
     
-    
+            <div class="docstring"><p>Places the entry after every existing entry.</p>
+
+<p>Returns:
+    an absolute last placement</p>
+</div>
+
 
                             </div>
                 </section>
@@ -2604,57 +3131,76 @@
     </div>
     <a class="headerlink" href="#PlacementKind"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>How an entry is positioned relative to the host menu's existing entries.</p>
 </div>
 
 
                             <div id="PlacementKind.FIRST" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FIRST</span><span class="annotation">: <a href="#PlacementKind">PlacementKind</a></span>        =
+            <span class="name">FIRST</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#PlacementKind.FIRST">PlacementKind.FIRST</a></span>
 
         
     </div>
     <a class="headerlink" href="#PlacementKind.FIRST"></a>
     
-    
+            <div class="docstring"><p>Before every existing entry.</p>
+</div>
+
 
                             </div>
                             <div id="PlacementKind.LAST" class="classattr">
                                 <div class="attr variable">
-            <span class="name">LAST</span><span class="annotation">: <a href="#PlacementKind">PlacementKind</a></span>        =
+            <span class="name">LAST</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#PlacementKind.LAST">PlacementKind.LAST</a></span>
 
         
     </div>
     <a class="headerlink" href="#PlacementKind.LAST"></a>
     
-    
+            <div class="docstring"><p>After every existing entry.</p>
+</div>
+
 
                             </div>
                             <div id="PlacementKind.BEFORE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">BEFORE</span><span class="annotation">: <a href="#PlacementKind">PlacementKind</a></span>        =
+            <span class="name">BEFORE</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#PlacementKind.BEFORE">PlacementKind.BEFORE</a></span>
 
         
     </div>
     <a class="headerlink" href="#PlacementKind.BEFORE"></a>
     
-    
+            <div class="docstring"><p>Immediately before the anchor entry.</p>
+</div>
+
 
                             </div>
                             <div id="PlacementKind.AFTER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">AFTER</span><span class="annotation">: <a href="#PlacementKind">PlacementKind</a></span>        =
+            <span class="name">AFTER</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#PlacementKind.AFTER">PlacementKind.AFTER</a></span>
 
         
     </div>
     <a class="headerlink" href="#PlacementKind.AFTER"></a>
     
-    
+            <div class="docstring"><p>Immediately after the anchor entry.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PlacementKind.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PlacementKind.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PlacementKind.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Target">
@@ -2667,33 +3213,48 @@
     </div>
     <a class="headerlink" href="#Target"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>What a contributed entry operates on: the current selection or the panel tab itself.</p>
 </div>
 
 
                             <div id="Target.SELECTION" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SELECTION</span><span class="annotation">: <a href="#Target">Target</a></span>        =
+            <span class="name">SELECTION</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Target.SELECTION">Target.SELECTION</a></span>
 
         
     </div>
     <a class="headerlink" href="#Target.SELECTION"></a>
     
-    
+            <div class="docstring"><p>Selection option.</p>
+</div>
+
 
                             </div>
                             <div id="Target.PANEL_TAB" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PANEL_TAB</span><span class="annotation">: <a href="#Target">Target</a></span>        =
+            <span class="name">PANEL_TAB</span><span class="annotation">: Any</span>        =
 <span class="default_value">ContextMenuRegistry$<a href="#Target.PANEL_TAB">Target.PANEL_TAB</a></span>
 
         
     </div>
     <a class="headerlink" href="#Target.PANEL_TAB"></a>
     
-    
+            <div class="docstring"><p>Panel tab option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="Target.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="Target.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="Target.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
     </main>

@@ -88,36 +88,6 @@
                     <a class="class" href="#ModelingGuideService">ModelingGuideService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#ModelingGuideService.Unavailable">ModelingGuideService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#ModelingGuideService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ModelingGuideService.Unavailable.guides">guides</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ModelingGuideService.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ModelingGuideService.Unavailable.is_direction_constraint_enabled">is_direction_constraint_enabled</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ModelingGuideService.Unavailable.observe">observe</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ModelingGuideService.Unavailable.reset_guide_angles">reset_guide_angles</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ModelingGuideService.Unavailable.set_direction_constraint_enabled">set_direction_constraint_enabled</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ModelingGuideService.Unavailable.set_guide_angle">set_guide_angle</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#ModelingGuideService.guides">guides</a>
                         </li>
                         <li>
@@ -141,13 +111,43 @@
                         <li>
                                 <a class="function" href="#ModelingGuideService.unavailable">unavailable</a>
                         </li>
+                        <li>
+                                <a class="class" href="#ModelingGuideService.Unavailable">ModelingGuideService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#ModelingGuideService.Unavailable.guides">guides</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ModelingGuideService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ModelingGuideService.Unavailable.is_direction_constraint_enabled">is_direction_constraint_enabled</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ModelingGuideService.Unavailable.observe">observe</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ModelingGuideService.Unavailable.reset_guide_angles">reset_guide_angles</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ModelingGuideService.Unavailable.set_direction_constraint_enabled">set_direction_constraint_enabled</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ModelingGuideService.Unavailable.set_guide_angle">set_guide_angle</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ModelingGuideService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
+                        </li>
                 </ul>
 
             </li>
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -161,7 +161,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../cubism.html">cubism</a><wbr>.guide    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Native modeling-guide snapshots, free-angle state and movement direction constraint.</p>
 </div>
 
                 
@@ -179,12 +179,19 @@
     </div>
     <a class="headerlink" href="#GuideId"></a>
     
-    
+            <div class="docstring"><p>Stable identity of one native modeling guide.</p>
+
+<p>The value is the guide GUID stored in the Cubism model source. It stays valid across document saves and plugin re-enables.</p>
+
+<p>Attributes:
+    value: the non-blank guide GUID text</p>
+</div>
+
 
                             <div id="GuideId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">GuideId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">GuideId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -195,7 +202,7 @@
                             </div>
                             <div id="GuideId.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: str</span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -210,13 +217,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">of</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#GuideId">GuideId</a></span>:</span></span>
+        <span class="name">of</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#GuideId.of"></a>
     
-    
+            <div class="docstring"><p>Wraps guide GUID text.</p>
+
+<p>Args:
+    value: non-blank guide GUID text</p>
+
+<p>Returns:
+    the guide identity</p>
+</div>
+
 
                             </div>
                 </section>
@@ -230,46 +245,66 @@
     </div>
     <a class="headerlink" href="#GuideOrientation"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Native modeling-guide orientation.</p>
 </div>
 
 
                             <div id="GuideOrientation.HORIZONTAL" class="classattr">
                                 <div class="attr variable">
-            <span class="name">HORIZONTAL</span><span class="annotation">: <a href="#GuideOrientation">GuideOrientation</a></span>        =
+            <span class="name">HORIZONTAL</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#GuideOrientation.HORIZONTAL">GuideOrientation.HORIZONTAL</a></span>
 
         
     </div>
     <a class="headerlink" href="#GuideOrientation.HORIZONTAL"></a>
     
-    
+            <div class="docstring"><p>A horizontal native guide whose position is its document Y coordinate.</p>
+</div>
+
 
                             </div>
                             <div id="GuideOrientation.VERTICAL" class="classattr">
                                 <div class="attr variable">
-            <span class="name">VERTICAL</span><span class="annotation">: <a href="#GuideOrientation">GuideOrientation</a></span>        =
+            <span class="name">VERTICAL</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#GuideOrientation.VERTICAL">GuideOrientation.VERTICAL</a></span>
 
         
     </div>
     <a class="headerlink" href="#GuideOrientation.VERTICAL"></a>
     
-    
+            <div class="docstring"><p>A vertical native guide whose position is its document X coordinate.</p>
+</div>
+
 
                             </div>
                             <div id="GuideOrientation.base_angle_degrees" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">base_angle_degrees</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">float</span>:</span></span>
+        <span class="name">base_angle_degrees</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#GuideOrientation.base_angle_degrees"></a>
     
-    
+            <div class="docstring"><p>Returns the unrotated guide direction in degrees.</p>
 
+<p>Returns:
+    zero for horizontal guides and ninety for vertical guides</p>
+</div>
+
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="GuideOrientation.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="GuideOrientation.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="GuideOrientation.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ModelingGuide">
@@ -283,12 +318,22 @@
     </div>
     <a class="headerlink" href="#ModelingGuide"></a>
     
-    
+            <div class="docstring"><p>Immutable snapshot of one native modeling guide and its runtime angle.</p>
+
+<p><code>angleDegrees()</code> is the absolute line direction measured from the document +X axis. A horizontal native guide starts at 0 degrees. A vertical native guide starts at 90 degrees. The angle is normalized to the half-open interval [0, 180) because an infinite line has no direction sign.</p>
+
+<p>Attributes:
+    id: stable native guide identity
+    orientation: native guide orientation
+    position: native guide position on the axis perpendicular to its orientation
+    angle_degrees: absolute direction angle in degrees, normalized to [0, 180)</p>
+</div>
+
 
                             <div id="ModelingGuide.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ModelingGuide</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n"><a href="#GuideId">GuideId</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">orientation</span><span class="p">:</span> <span class="n"><a href="#GuideOrientation">GuideOrientation</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">position</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">angle_degrees</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ModelingGuide</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">orientation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">position</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">angle_degrees</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -299,7 +344,7 @@
                             </div>
                             <div id="ModelingGuide.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: <a href="#GuideId">GuideId</a></span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -311,7 +356,7 @@
                             </div>
                             <div id="ModelingGuide.orientation" class="classattr">
                                 <div class="attr variable">
-            <span class="name">orientation</span><span class="annotation">: <a href="#GuideOrientation">GuideOrientation</a></span>        =
+            <span class="name">orientation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -323,7 +368,7 @@
                             </div>
                             <div id="ModelingGuide.position" class="classattr">
                                 <div class="attr variable">
-            <span class="name">position</span><span class="annotation">: float</span>        =
+            <span class="name">position</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -335,7 +380,7 @@
                             </div>
                             <div id="ModelingGuide.angle_degrees" class="classattr">
                                 <div class="attr variable">
-            <span class="name">angle_degrees</span><span class="annotation">: float</span>        =
+            <span class="name">angle_degrees</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -350,13 +395,24 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">normalize_angle_degrees</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">float</span>:</span></span>
+        <span class="name">normalize_angle_degrees</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">angle_degrees</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingGuide.normalize_angle_degrees"></a>
     
-    
+            <div class="docstring"><p>Normalizes a line direction to the half-open interval [0, 180).</p>
+
+<p>Args:
+    angle_degrees: the input direction in degrees</p>
+
+<p>Returns:
+    the equivalent direction in [0, 180)</p>
+
+<p>Raises:
+    IllegalArgumentException: when <code>angleDegrees</code> is not finite</p>
+</div>
+
 
                             </div>
                 </section>
@@ -370,7 +426,9 @@
     </div>
     <a class="headerlink" href="#ModelingGuideService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Runtime surface for native modeling guides.</p>
+
+<p>Native guides keep their host orientation, position, color and memo. This service adds a runtime line angle per guide, angled rendering and snapping, and an optional direction constraint for object movement. The runtime does not write guide angles into the host document; plugins own persistence for that state.</p>
 </div>
 
 
@@ -378,91 +436,139 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">guides</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">guides</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingGuideService.guides"></a>
     
-    
+            <div class="docstring"><p>Returns the active model's native guides with their current runtime angles.</p>
+
+<p>Returns:
+    an immutable snapshot; empty when no modeling document is active or the host bridge is unavailable</p>
+</div>
+
 
                             </div>
                             <div id="ModelingGuideService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingGuideService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#ModelingGuideService.unavailable">unavailable()</a></code> sentinel or an unbound host hook</p>
+</div>
+
 
                             </div>
                             <div id="ModelingGuideService.is_direction_constraint_enabled" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_direction_constraint_enabled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_direction_constraint_enabled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingGuideService.is_direction_constraint_enabled"></a>
     
-    
+            <div class="docstring"><p>Returns whether the direction constraint currently applies to native drag movement.</p>
+
+<p>Returns:
+    <code>true</code> while movement is constrained</p>
+</div>
+
 
                             </div>
                             <div id="ModelingGuideService.observe" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">observe</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+        <span class="name">observe</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">listener</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingGuideService.observe"></a>
     
-    
+            <div class="docstring"><p>Subscribes to guide snapshot and angle changes.</p>
+
+<p>Callbacks may run on the host UI thread. Listeners must return quickly and must not call blocking IO.</p>
+
+<p>Args:
+    listener: receives each changed immutable guide snapshot</p>
+
+<p>Returns:
+    a registration whose closure removes the listener</p>
+</div>
+
 
                             </div>
                             <div id="ModelingGuideService.reset_guide_angles" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">reset_guide_angles</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">reset_guide_angles</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingGuideService.reset_guide_angles"></a>
     
-    
+            <div class="docstring"><p>Clears every runtime angle override and restores native guide directions.</p>
+
+<p>Plugins call this when they disable so the session returns to native host guides.</p>
+</div>
+
 
                             </div>
                             <div id="ModelingGuideService.set_direction_constraint_enabled" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">set_direction_constraint_enabled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">set_direction_constraint_enabled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">enabled</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingGuideService.set_direction_constraint_enabled"></a>
     
-    
+            <div class="docstring"><p>Enables or disables the direction constraint for object movement.</p>
+
+<p>While enabled, a drag delta projects onto the guide direction closest to it.</p>
+
+<p>Args:
+    enabled: whether the constraint applies to native drag movement</p>
+</div>
+
 
                             </div>
                             <div id="ModelingGuideService.set_guide_angle" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">set_guide_angle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#GuideId">GuideId</a></span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">set_guide_angle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span>, </span><span class="param"><span class="n">angle_degrees</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingGuideService.set_guide_angle"></a>
     
-    
+            <div class="docstring"><p>Sets one guide's absolute line direction and repaints the modeling canvas.</p>
+
+<p>Args:
+    id: the guide identity from <code><a href="#ModelingGuideService.guides">guides()</a></code>
+    angle_degrees: the absolute direction angle in degrees; normalized to [0, 180)</p>
+
+<p>Returns:
+    <code>true</code> when the active model owns the guide and the angle was applied</p>
+
+<p>Raises:
+    IllegalArgumentException: when <code>angleDegrees</code> is not finite</p>
+</div>
+
 
                             </div>
                             <div id="ModelingGuideService.unavailable" class="classattr">
@@ -470,13 +576,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#ModelingGuideService">ModelingGuideService</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelingGuideService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns the shared fail-closed sentinel.</p>
+
+<p>Returns:
+    the unavailable</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -494,19 +605,158 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">ModelingGuideService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">ModelingGuideService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#ModelingGuideService">ModelingGuideService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#ModelingGuideService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#ModelingGuideService.Unavailable.unavailable">unavailable()</a></code>: every host operation fails closed.</p>
 </div>
 
 
+                            <div id="ModelingGuideService.Unavailable.guides" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">guides</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelingGuideService.Unavailable.guides"></a>
+    
+            <div class="docstring"><p>Returns the active model's native guides with their current runtime angles.</p>
+
+<p>Returns:
+    an immutable snapshot; empty when no modeling document is active or the host bridge is unavailable</p>
+</div>
+
+
+                            </div>
+                            <div id="ModelingGuideService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelingGuideService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#ModelingGuideService.Unavailable.unavailable">unavailable()</a></code> sentinel or an unbound host hook</p>
+</div>
+
+
+                            </div>
+                            <div id="ModelingGuideService.Unavailable.is_direction_constraint_enabled" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_direction_constraint_enabled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelingGuideService.Unavailable.is_direction_constraint_enabled"></a>
+    
+            <div class="docstring"><p>Returns whether the direction constraint currently applies to native drag movement.</p>
+
+<p>Returns:
+    <code>true</code> while movement is constrained</p>
+</div>
+
+
+                            </div>
+                            <div id="ModelingGuideService.Unavailable.observe" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">observe</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">listener</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelingGuideService.Unavailable.observe"></a>
+    
+            <div class="docstring"><p>Subscribes to guide snapshot and angle changes.</p>
+
+<p>Callbacks may run on the host UI thread. Listeners must return quickly and must not call blocking IO.</p>
+
+<p>Args:
+    listener: receives each changed immutable guide snapshot</p>
+
+<p>Returns:
+    a registration whose closure removes the listener</p>
+</div>
+
+
+                            </div>
+                            <div id="ModelingGuideService.Unavailable.reset_guide_angles" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">reset_guide_angles</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelingGuideService.Unavailable.reset_guide_angles"></a>
+    
+            <div class="docstring"><p>Clears every runtime angle override and restores native guide directions.</p>
+
+<p>Plugins call this when they disable so the session returns to native host guides.</p>
+</div>
+
+
+                            </div>
+                            <div id="ModelingGuideService.Unavailable.set_direction_constraint_enabled" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">set_direction_constraint_enabled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">enabled</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelingGuideService.Unavailable.set_direction_constraint_enabled"></a>
+    
+            <div class="docstring"><p>Enables or disables the direction constraint for object movement.</p>
+
+<p>While enabled, a drag delta projects onto the guide direction closest to it.</p>
+
+<p>Args:
+    enabled: whether the constraint applies to native drag movement</p>
+</div>
+
+
+                            </div>
+                            <div id="ModelingGuideService.Unavailable.set_guide_angle" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">set_guide_angle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span>, </span><span class="param"><span class="n">angle_degrees</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelingGuideService.Unavailable.set_guide_angle"></a>
+    
+            <div class="docstring"><p>Sets one guide's absolute line direction and repaints the modeling canvas.</p>
+
+<p>Args:
+    id: the guide identity from <code><a href="#ModelingGuideService.Unavailable.guides">guides()</a></code>
+    angle_degrees: the absolute direction angle in degrees; normalized to [0, 180)</p>
+
+<p>Returns:
+    <code>true</code> when the active model owns the guide and the angle was applied</p>
+
+<p>Raises:
+    IllegalArgumentException: when <code>angleDegrees</code> is not finite</p>
+</div>
+
+
+                            </div>
                             <div id="ModelingGuideService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#ModelingGuideService.Unavailable">ModelingGuideService.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">ModelingGuideService$Unavailable.INSTANCE</span>
 
         
@@ -516,96 +766,25 @@
     
 
                             </div>
-                            <div id="ModelingGuideService.Unavailable.guides" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">guides</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ModelingGuideService.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ModelingGuideService.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ModelingGuideService.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#ModelingGuideService.Unavailable.guides"></a>
-    
-    
+            </div>
+            <div><dt><a href="#ModelingGuideService">ModelingGuideService</a></dt>
+                                <dd id="ModelingGuideService.Unavailable.unavailable" class="function"><a href="#ModelingGuideService.unavailable">unavailable</a></dd>
+                <dd id="ModelingGuideService.Unavailable.Unavailable" class="class"><a href="#ModelingGuideService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="ModelingGuideService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="ModelingGuideService.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#ModelingGuideService.Unavailable.is_available"></a>
-    
-    
-
-                            </div>
-                            <div id="ModelingGuideService.Unavailable.is_direction_constraint_enabled" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_direction_constraint_enabled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#ModelingGuideService.Unavailable.is_direction_constraint_enabled"></a>
-    
-    
-
-                            </div>
-                            <div id="ModelingGuideService.Unavailable.observe" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">observe</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#ModelingGuideService.Unavailable.observe"></a>
-    
-    
-
-                            </div>
-                            <div id="ModelingGuideService.Unavailable.reset_guide_angles" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">reset_guide_angles</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#ModelingGuideService.Unavailable.reset_guide_angles"></a>
-    
-    
-
-                            </div>
-                            <div id="ModelingGuideService.Unavailable.set_direction_constraint_enabled" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">set_direction_constraint_enabled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">bool</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#ModelingGuideService.Unavailable.set_direction_constraint_enabled"></a>
-    
-    
-
-                            </div>
-                            <div id="ModelingGuideService.Unavailable.set_guide_angle" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">set_guide_angle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#GuideId">GuideId</a></span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#ModelingGuideService.Unavailable.set_guide_angle"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
     </main>

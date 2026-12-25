@@ -46,21 +46,6 @@
                     <a class="class" href="#RecentFileService">RecentFileService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#RecentFileService.Unavailable">RecentFileService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#RecentFileService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#RecentFileService.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#RecentFileService.Unavailable.list">list</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#RecentFileService.is_available">is_available</a>
                         </li>
                         <li>
@@ -71,6 +56,21 @@
                         </li>
                         <li>
                                 <a class="function" href="#RecentFileService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#RecentFileService.Unavailable">RecentFileService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#RecentFileService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#RecentFileService.Unavailable.list">list</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#RecentFileService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -99,7 +99,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -113,7 +113,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../cubism.html">cubism</a><wbr>.recentfile    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Recent Cubism project file summaries, identifiers, and query services.</p>
 </div>
 
                 
@@ -131,12 +131,17 @@
     </div>
     <a class="headerlink" href="#RecentFileId"></a>
     
-    
+            <div class="docstring"><p>Opaque, cross-session-stable identity of a recently opened Cubism project file.</p>
+
+<p>Attributes:
+    value: the value</p>
+</div>
+
 
                             <div id="RecentFileId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">RecentFileId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">RecentFileId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -147,7 +152,7 @@
                             </div>
                             <div id="RecentFileId.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: str</span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -168,7 +173,7 @@
     </div>
     <a class="headerlink" href="#RecentFileService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Read-only projection of the host's Recent Files menu (merged with the current project).</p>
 </div>
 
 
@@ -176,39 +181,62 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RecentFileService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#RecentFileService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="RecentFileService.list" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">list</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="s1">'list[Any]'</span>:</span></span>
+        <span class="name">list</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RecentFileService.list"></a>
     
-    
+            <div class="docstring"><p>Returns the recent project files in host menu order. The currently open project is merged ahead of the menu entries and deduplicated against them. A menu entry whose file no longer exists is omitted (fail closed).</p>
+
+<p>Returns:
+    the list</p>
+</div>
+
 
                             </div>
                             <div id="RecentFileService.open" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">open</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#RecentFileId">RecentFileId</a></span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">open</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RecentFileService.open"></a>
     
-    
+            <div class="docstring"><p>Opens the recent project identified by <code>id</code> as if the user picked it from the host's Recent Files menu.</p>
+
+<p>The request is only dispatched: the host reports the actual open through the normal model-file lifecycle hooks and events. Implementations fail closed and return <code>false</code> for an unknown, stale, or unavailable entry.</p>
+
+<p>Args:
+    id: the opaque recent-file identity returned by <code><a href="#RecentFileService.list">list()</a></code></p>
+
+<p>Returns:
+    <code>true</code> when the host received an open request; <code>false</code> when nothing was dispatched</p>
+
+<p>Raises:
+    NullPointerException: when <code>id</code> is <code>null</code></p>
+</div>
+
 
                             </div>
                             <div id="RecentFileService.unavailable" class="classattr">
@@ -216,13 +244,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#RecentFileService">RecentFileService</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#RecentFileService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Safe-mode instance: never touches the host and returns no fabricated files.</p>
+
+<p>Returns:
+    the unavailable</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -240,19 +273,55 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">RecentFileService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">RecentFileService.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#RecentFileService">RecentFileService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#RecentFileService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Fail-closed implementation returned by <code><a href="#RecentFileService.Unavailable.unavailable">unavailable()</a></code>.</p>
 </div>
 
 
+                            <div id="RecentFileService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#RecentFileService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#RecentFileService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="RecentFileService.Unavailable.list" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">list</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#RecentFileService.Unavailable.list"></a>
+    
+            <div class="docstring"><p>Returns the recent project files in host menu order. The currently open project is merged ahead of the menu entries and deduplicated against them. A menu entry whose file no longer exists is omitted (fail closed).</p>
+
+<p>Returns:
+    the list</p>
+</div>
+
+
+                            </div>
                             <div id="RecentFileService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#RecentFileService.Unavailable">RecentFileService.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">RecentFileService$Unavailable.INSTANCE</span>
 
         
@@ -262,31 +331,26 @@
     
 
                             </div>
-                            <div id="RecentFileService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="RecentFileService.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="RecentFileService.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="RecentFileService.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#RecentFileService.Unavailable.is_available"></a>
-    
-    
+            </div>
+            <div><dt><a href="#RecentFileService">RecentFileService</a></dt>
+                                <dd id="RecentFileService.Unavailable.open" class="function"><a href="#RecentFileService.open">open</a></dd>
+                <dd id="RecentFileService.Unavailable.unavailable" class="function"><a href="#RecentFileService.unavailable">unavailable</a></dd>
+                <dd id="RecentFileService.Unavailable.Unavailable" class="class"><a href="#RecentFileService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="RecentFileService.Unavailable.list" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">list</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="s1">'list[Any]'</span>:</span></span>
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="RecentFileService.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#RecentFileService.Unavailable.list"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="RecentFileSummary">
@@ -300,12 +364,24 @@
     </div>
     <a class="headerlink" href="#RecentFileSummary"></a>
     
-    
+            <div class="docstring"><p>Immutable summary of one recently opened Cubism project file.</p>
+
+<p>Deliberate deviation from the snapshot-path convention: unlike <code>dev.turboism.sdk.cubism.DocumentSnapshot</code>, <code>AnimationSnapshot</code>, and <code>ProjectContentSnapshot</code> (which never carry absolute paths), this record intentionally exposes <code><a href="#RecentFileSummary.path">path()</a></code> as the full normalized absolute path of the project file. The recent-files projection is a host-menu read surface (permission <code>turboism.cubism.recent-file.read</code>) whose consumers need the path to key plugin-local caches and to derive stable file identities; hiding it would force plugins to re-derive paths from opaque ids, which the menu itself does not provide. The id remains the opaque cross-session key (<code><a href="#RecentFileId">RecentFileId</a></code>); the path is a supplementary display/cache key only.</p>
+
+<p><code>lastModified()</code> and <code><a href="#RecentFileSummary.path">path()</a></code> are <code>Optional</code> because a menu entry may reference a file that no longer exists on disk; in that case both are <code>Optional.empty()</code> and the summary carries no fabricated data.</p>
+
+<p>Attributes:
+    id: the ID
+    display_name: the display name
+    last_modified: the last modified
+    path: the path</p>
+</div>
+
 
                             <div id="RecentFileSummary.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">RecentFileSummary</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n"><a href="#RecentFileId">RecentFileId</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">display_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">last_modified</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">path</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">RecentFileSummary</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">display_name</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">last_modified</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">path</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -316,7 +392,7 @@
                             </div>
                             <div id="RecentFileSummary.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: <a href="#RecentFileId">RecentFileId</a></span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -328,7 +404,7 @@
                             </div>
                             <div id="RecentFileSummary.display_name" class="classattr">
                                 <div class="attr variable">
-            <span class="name">display_name</span><span class="annotation">: str</span>        =
+            <span class="name">display_name</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -340,7 +416,7 @@
                             </div>
                             <div id="RecentFileSummary.last_modified" class="classattr">
                                 <div class="attr variable">
-            <span class="name">last_modified</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">last_modified</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -352,7 +428,7 @@
                             </div>
                             <div id="RecentFileSummary.path" class="classattr">
                                 <div class="attr variable">
-            <span class="name">path</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">path</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         

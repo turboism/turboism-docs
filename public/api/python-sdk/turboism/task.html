@@ -118,24 +118,6 @@
                     <a class="class" href="#PluginTaskScheduler">PluginTaskScheduler</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#PluginTaskScheduler.Unavailable">PluginTaskScheduler.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#PluginTaskScheduler.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginTaskScheduler.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginTaskScheduler.Unavailable.schedule_with_fixed_delay">schedule_with_fixed_delay</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginTaskScheduler.Unavailable.submit">submit</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#PluginTaskScheduler.is_available">is_available</a>
                         </li>
                         <li>
@@ -146,6 +128,24 @@
                         </li>
                         <li>
                                 <a class="function" href="#PluginTaskScheduler.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#PluginTaskScheduler.Unavailable">PluginTaskScheduler.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#PluginTaskScheduler.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginTaskScheduler.Unavailable.schedule_with_fixed_delay">schedule_with_fixed_delay</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginTaskScheduler.Unavailable.submit">submit</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginTaskScheduler.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -354,7 +354,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -368,7 +368,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.task    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Plugin background and EDT task scheduling, priorities, handles, and failure contracts.</p>
 </div>
 
                 
@@ -386,12 +386,24 @@
     </div>
     <a class="headerlink" href="#FixedDelayTaskRequest"></a>
     
-    
+            <div class="docstring"><p>A request to run a plugin action repeatedly, each run starting <code><a href="#FixedDelayTaskRequest.delay">delay</a></code> after the previous run finished.</p>
+
+<p>The compact constructor rejects null components, a negative <code>initialDelay</code> and a <code><a href="#FixedDelayTaskRequest.delay">delay</a></code> that is not strictly positive, so a constructed request always describes a repetition that can make progress.</p>
+
+<p>Attributes:
+    id: caller-chosen identity of the repeating task; the scheduler rejects a submission whose id is already active
+    kind: workload class the scheduler uses to pick an execution lane
+    priority: relative ordering hint within that lane
+    initial_delay: wait before the first run; may be <code>java.time.Duration.ZERO</code>
+    delay: wait between the end of one run and the start of the next; must be positive
+    action: the work to run on each repetition</p>
+</div>
+
 
                             <div id="FixedDelayTaskRequest.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">FixedDelayTaskRequest</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n"><a href="#TaskId">TaskId</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n"><a href="#PluginTaskKind">PluginTaskKind</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">priority</span><span class="p">:</span> <span class="n"><a href="#PluginTaskPriority">PluginTaskPriority</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">initial_delay</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">delay</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">action</span><span class="p">:</span> <span class="n"><a href="#PluginTaskAction">PluginTaskAction</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">FixedDelayTaskRequest</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">priority</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">initial_delay</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">delay</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -402,7 +414,7 @@
                             </div>
                             <div id="FixedDelayTaskRequest.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: <a href="#TaskId">TaskId</a></span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -414,7 +426,7 @@
                             </div>
                             <div id="FixedDelayTaskRequest.kind" class="classattr">
                                 <div class="attr variable">
-            <span class="name">kind</span><span class="annotation">: <a href="#PluginTaskKind">PluginTaskKind</a></span>        =
+            <span class="name">kind</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -426,7 +438,7 @@
                             </div>
                             <div id="FixedDelayTaskRequest.priority" class="classattr">
                                 <div class="attr variable">
-            <span class="name">priority</span><span class="annotation">: <a href="#PluginTaskPriority">PluginTaskPriority</a></span>        =
+            <span class="name">priority</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -438,7 +450,7 @@
                             </div>
                             <div id="FixedDelayTaskRequest.initial_delay" class="classattr">
                                 <div class="attr variable">
-            <span class="name">initial_delay</span><span class="annotation">: float</span>        =
+            <span class="name">initial_delay</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -450,7 +462,7 @@
                             </div>
                             <div id="FixedDelayTaskRequest.delay" class="classattr">
                                 <div class="attr variable">
-            <span class="name">delay</span><span class="annotation">: float</span>        =
+            <span class="name">delay</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -462,7 +474,7 @@
                             </div>
                             <div id="FixedDelayTaskRequest.action" class="classattr">
                                 <div class="attr variable">
-            <span class="name">action</span><span class="annotation">: <a href="#PluginTaskAction">PluginTaskAction</a></span>        =
+            <span class="name">action</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -483,7 +495,9 @@
     </div>
     <a class="headerlink" href="#PluginTaskAction"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>The unit of work a plugin hands to the task scheduler.</p>
+
+<p>Runs on a scheduler-owned worker thread, never on the Cubism host thread; an implementation that needs to touch Editor state must hop back to the host thread itself. Implementations are expected to poll the supplied token and return early once cancellation is requested, since the scheduler cannot interrupt work that ignores it.</p>
 </div>
 
 
@@ -491,13 +505,21 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">run</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="plugin.html#CancellationToken">turboism.plugin.CancellationToken</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">run</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">cancellation_token</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginTaskAction.run"></a>
     
-    
+            <div class="docstring"><p>Performs the work.</p>
+
+<p>Args:
+    cancellation_token: token the action should poll so a cancelled task stops promptly</p>
+
+<p>Raises:
+    Exception: any failure; the scheduler records it as a failed run rather than propagating it to the caller that submitted the task</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -521,45 +543,62 @@
     </div>
     <a class="headerlink" href="#PluginTaskKind"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Workload class of a plugin task, used by the scheduler to choose an execution lane.</p>
 </div>
 
 
                             <div id="PluginTaskKind.COMPUTE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">COMPUTE</span><span class="annotation">: <a href="#PluginTaskKind">PluginTaskKind</a></span>        =
+            <span class="name">COMPUTE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PluginTaskKind.COMPUTE">PluginTaskKind.COMPUTE</a></span>
 
         
     </div>
     <a class="headerlink" href="#PluginTaskKind.COMPUTE"></a>
     
-    
+            <div class="docstring"><p>CPU-bound work that should run once and finish.</p>
+</div>
+
 
                             </div>
                             <div id="PluginTaskKind.LOW_FREQUENCY_REFRESH" class="classattr">
                                 <div class="attr variable">
-            <span class="name">LOW_FREQUENCY_REFRESH</span><span class="annotation">: <a href="#PluginTaskKind">PluginTaskKind</a></span>        =
+            <span class="name">LOW_FREQUENCY_REFRESH</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PluginTaskKind.LOW_FREQUENCY_REFRESH">PluginTaskKind.LOW_FREQUENCY_REFRESH</a></span>
 
         
     </div>
     <a class="headerlink" href="#PluginTaskKind.LOW_FREQUENCY_REFRESH"></a>
     
-    
+            <div class="docstring"><p>Periodic housekeeping or refresh work that tolerates being run rarely and late.</p>
+</div>
+
 
                             </div>
                             <div id="PluginTaskKind.LONG_RUNNING" class="classattr">
                                 <div class="attr variable">
-            <span class="name">LONG_RUNNING</span><span class="annotation">: <a href="#PluginTaskKind">PluginTaskKind</a></span>        =
+            <span class="name">LONG_RUNNING</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PluginTaskKind.LONG_RUNNING">PluginTaskKind.LONG_RUNNING</a></span>
 
         
     </div>
     <a class="headerlink" href="#PluginTaskKind.LONG_RUNNING"></a>
     
-    
+            <div class="docstring"><p>Long-running work dispatched to the plugin's dedicated long-task lane, which applies no wall-clock time limit and never interrupts the worker thread. Cancellation is cooperative: the runtime only sets the cancellation token, so the action must observe <code>dev.turboism.sdk.plugin.CancellationToken.isCancellationRequested()</code> (or call <code>checkCanceled()</code>) itself to stop.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PluginTaskKind.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PluginTaskKind.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PluginTaskKind.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PluginTaskPriority">
@@ -572,33 +611,48 @@
     </div>
     <a class="headerlink" href="#PluginTaskPriority"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Relative ordering hint applied among tasks competing for the same lane.</p>
 </div>
 
 
                             <div id="PluginTaskPriority.NORMAL" class="classattr">
                                 <div class="attr variable">
-            <span class="name">NORMAL</span><span class="annotation">: <a href="#PluginTaskPriority">PluginTaskPriority</a></span>        =
+            <span class="name">NORMAL</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PluginTaskPriority.NORMAL">PluginTaskPriority.NORMAL</a></span>
 
         
     </div>
     <a class="headerlink" href="#PluginTaskPriority.NORMAL"></a>
     
-    
+            <div class="docstring"><p>Default priority.</p>
+</div>
+
 
                             </div>
                             <div id="PluginTaskPriority.LOW" class="classattr">
                                 <div class="attr variable">
-            <span class="name">LOW</span><span class="annotation">: <a href="#PluginTaskPriority">PluginTaskPriority</a></span>        =
+            <span class="name">LOW</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PluginTaskPriority.LOW">PluginTaskPriority.LOW</a></span>
 
         
     </div>
     <a class="headerlink" href="#PluginTaskPriority.LOW"></a>
     
-    
+            <div class="docstring"><p>Yields to <code><a href="#PluginTaskPriority.NORMAL">NORMAL</a></code> work; suitable for background refresh.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PluginTaskPriority.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PluginTaskPriority.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PluginTaskPriority.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PluginTaskRequest">
@@ -612,12 +666,20 @@
     </div>
     <a class="headerlink" href="#PluginTaskRequest"></a>
     
-    
+            <div class="docstring"><p>A request to run a plugin action exactly once.</p>
+
+<p>Attributes:
+    id: caller-chosen identity of the task; the scheduler rejects a submission whose id is already active
+    kind: workload class the scheduler uses to pick an execution lane
+    priority: relative ordering hint within that lane
+    action: the work to run</p>
+</div>
+
 
                             <div id="PluginTaskRequest.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PluginTaskRequest</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n"><a href="#TaskId">TaskId</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n"><a href="#PluginTaskKind">PluginTaskKind</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">priority</span><span class="p">:</span> <span class="n"><a href="#PluginTaskPriority">PluginTaskPriority</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">action</span><span class="p">:</span> <span class="n"><a href="#PluginTaskAction">PluginTaskAction</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">PluginTaskRequest</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">priority</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -628,7 +690,7 @@
                             </div>
                             <div id="PluginTaskRequest.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: <a href="#TaskId">TaskId</a></span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -640,7 +702,7 @@
                             </div>
                             <div id="PluginTaskRequest.kind" class="classattr">
                                 <div class="attr variable">
-            <span class="name">kind</span><span class="annotation">: <a href="#PluginTaskKind">PluginTaskKind</a></span>        =
+            <span class="name">kind</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -652,7 +714,7 @@
                             </div>
                             <div id="PluginTaskRequest.priority" class="classattr">
                                 <div class="attr variable">
-            <span class="name">priority</span><span class="annotation">: <a href="#PluginTaskPriority">PluginTaskPriority</a></span>        =
+            <span class="name">priority</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -664,7 +726,7 @@
                             </div>
                             <div id="PluginTaskRequest.action" class="classattr">
                                 <div class="attr variable">
-            <span class="name">action</span><span class="annotation">: <a href="#PluginTaskAction">PluginTaskAction</a></span>        =
+            <span class="name">action</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -685,7 +747,9 @@
     </div>
     <a class="headerlink" href="#PluginTaskScheduler"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>The task-submission surface a plugin sees.</p>
+
+<p>Submission never blocks on the work itself: both methods return immediately with a <code><a href="#TaskSubmission">TaskSubmission</a></code> that either carries a live handle or reports why the task was refused. Work runs on scheduler-owned threads, not the Cubism host thread.</p>
 </div>
 
 
@@ -693,39 +757,62 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginTaskScheduler.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#PluginTaskScheduler.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="PluginTaskScheduler.schedule_with_fixed_delay" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">schedule_with_fixed_delay</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#FixedDelayTaskRequest">FixedDelayTaskRequest</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#TaskSubmission">TaskSubmission</a></span>:</span></span>
+        <span class="name">schedule_with_fixed_delay</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">request</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginTaskScheduler.schedule_with_fixed_delay"></a>
     
-    
+            <div class="docstring"><p>Submits a task that repeats with a fixed gap between runs.</p>
+
+<p>Repetition continues until the returned handle is cancelled or closed, or the plugin is deactivated.</p>
+
+<p>Args:
+    request: the work, its identity and its timing</p>
+
+<p>Returns:
+    an accepted submission carrying a handle, or a rejected one carrying a <code><a href="#TaskRejectionReason">TaskRejectionReason</a></code>; never <code>null</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginTaskScheduler.submit" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">submit</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PluginTaskRequest">PluginTaskRequest</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#TaskSubmission">TaskSubmission</a></span>:</span></span>
+        <span class="name">submit</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">request</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginTaskScheduler.submit"></a>
     
-    
+            <div class="docstring"><p>Submits a one-shot task.</p>
+
+<p>Args:
+    request: the work and its identity</p>
+
+<p>Returns:
+    an accepted submission carrying a handle, or a rejected one carrying a <code><a href="#TaskRejectionReason">TaskRejectionReason</a></code>; never <code>null</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginTaskScheduler.unavailable" class="classattr">
@@ -733,13 +820,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#PluginTaskScheduler">PluginTaskScheduler</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginTaskScheduler.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#PluginTaskScheduler.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -757,19 +849,81 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">PluginTaskScheduler.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">PluginTaskScheduler.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#PluginTaskScheduler">PluginTaskScheduler</a></span>):
 
         
     </div>
     <a class="headerlink" href="#PluginTaskScheduler.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#PluginTaskScheduler.Unavailable.unavailable">unavailable()</a></code>: calls that report outcomes complete with the structured unavailability result; and queries report empty results.</p>
 </div>
 
 
+                            <div id="PluginTaskScheduler.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginTaskScheduler.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#PluginTaskScheduler.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="PluginTaskScheduler.Unavailable.schedule_with_fixed_delay" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">schedule_with_fixed_delay</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">request</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginTaskScheduler.Unavailable.schedule_with_fixed_delay"></a>
+    
+            <div class="docstring"><p>Submits a task that repeats with a fixed gap between runs.</p>
+
+<p>Repetition continues until the returned handle is cancelled or closed, or the plugin is deactivated.</p>
+
+<p>Args:
+    request: the work, its identity and its timing</p>
+
+<p>Returns:
+    an accepted submission carrying a handle, or a rejected one carrying a <code><a href="#TaskRejectionReason">TaskRejectionReason</a></code>; never <code>null</code></p>
+</div>
+
+
+                            </div>
+                            <div id="PluginTaskScheduler.Unavailable.submit" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">submit</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">request</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginTaskScheduler.Unavailable.submit"></a>
+    
+            <div class="docstring"><p>Submits a one-shot task.</p>
+
+<p>Args:
+    request: the work and its identity</p>
+
+<p>Returns:
+    an accepted submission carrying a handle, or a rejected one carrying a <code><a href="#TaskRejectionReason">TaskRejectionReason</a></code>; never <code>null</code></p>
+</div>
+
+
+                            </div>
                             <div id="PluginTaskScheduler.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#PluginTaskScheduler.Unavailable">PluginTaskScheduler.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginTaskScheduler$Unavailable.INSTANCE</span>
 
         
@@ -779,44 +933,25 @@
     
 
                             </div>
-                            <div id="PluginTaskScheduler.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PluginTaskScheduler.Unavailable.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PluginTaskScheduler.Unavailable.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PluginTaskScheduler.Unavailable.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#PluginTaskScheduler.Unavailable.is_available"></a>
-    
-    
+            </div>
+            <div><dt><a href="#PluginTaskScheduler">PluginTaskScheduler</a></dt>
+                                <dd id="PluginTaskScheduler.Unavailable.unavailable" class="function"><a href="#PluginTaskScheduler.unavailable">unavailable</a></dd>
+                <dd id="PluginTaskScheduler.Unavailable.Unavailable" class="class"><a href="#PluginTaskScheduler.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="PluginTaskScheduler.Unavailable.schedule_with_fixed_delay" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">schedule_with_fixed_delay</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#FixedDelayTaskRequest">FixedDelayTaskRequest</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#TaskSubmission">TaskSubmission</a></span>:</span></span>
+            </div>
+            <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="PluginTaskScheduler.Unavailable.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#PluginTaskScheduler.Unavailable.schedule_with_fixed_delay"></a>
-    
-    
-
-                            </div>
-                            <div id="PluginTaskScheduler.Unavailable.submit" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">submit</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PluginTaskRequest">PluginTaskRequest</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#TaskSubmission">TaskSubmission</a></span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginTaskScheduler.Unavailable.submit"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="TaskFailure">
@@ -830,12 +965,20 @@
     </div>
     <a class="headerlink" href="#TaskFailure"></a>
     
-    
+            <div class="docstring"><p>The reportable detail of a task that did not succeed.</p>
+
+<p>Carries no throwable: the failure is reduced to text at the boundary so a plugin failure cannot leak host classes or stack state to observers.</p>
+
+<p>Attributes:
+    code: stable, machine-comparable failure identifier; non-blank, at most 128 characters
+    message: human-readable explanation; non-blank, at most 1024 characters</p>
+</div>
+
 
                             <div id="TaskFailure.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">TaskFailure</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>, </span><span class="param"><span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">TaskFailure</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">code</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">message</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -846,7 +989,7 @@
                             </div>
                             <div id="TaskFailure.code" class="classattr">
                                 <div class="attr variable">
-            <span class="name">code</span><span class="annotation">: str</span>        =
+            <span class="name">code</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -858,7 +1001,7 @@
                             </div>
                             <div id="TaskFailure.message" class="classattr">
                                 <div class="attr variable">
-            <span class="name">message</span><span class="annotation">: str</span>        =
+            <span class="name">message</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -879,7 +1022,9 @@
     </div>
     <a class="headerlink" href="#TaskHandle"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>A live reference to a submitted task, returned inside every <code><a href="#TaskSubmission">TaskSubmission</a></code> — including a rejected one, where the handle is already terminal.</p>
+
+<p>Closing the handle releases the caller's interest in the task; for a repeating task that also stops further runs.</p>
 </div>
 
 
@@ -887,20 +1032,25 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">cancel</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">cancel</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#TaskHandle.cancel"></a>
     
-    
+            <div class="docstring"><p>Requests cancellation. The running action is not interrupted; it stops only when it observes its <code>dev.turboism.sdk.plugin.CancellationToken</code>.</p>
+
+<p>Returns:
+    <code>true</code> if this call moved the task towards cancellation, <code>false</code> if it had already reached a terminal state</p>
+</div>
+
 
                             </div>
                             <div id="TaskHandle.close" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
@@ -915,39 +1065,48 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">completion</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span>:</span></span>
+        <span class="name">completion</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#TaskHandle.completion"></a>
     
-    
+            <div class="docstring"><p>Returns:
+a stage that completes when the task reaches a terminal state, carrying the final <code><a href="#TaskOutcome">TaskOutcome</a></code>; a failed task completes the stage normally with a failed outcome rather than completing it exceptionally</p>
+</div>
+
 
                             </div>
                             <div id="TaskHandle.id" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#TaskId">TaskId</a></span>:</span></span>
+        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#TaskHandle.id"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the identity the task was submitted under</p>
+</div>
+
 
                             </div>
                             <div id="TaskHandle.progress" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">progress</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#TaskProgress">TaskProgress</a></span>:</span></span>
+        <span class="name">progress</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#TaskHandle.progress"></a>
     
-    
+            <div class="docstring"><p>Returns:
+a snapshot of how many runs have completed and how the last one ended; taken at call time and not updated afterwards</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -971,12 +1130,17 @@
     </div>
     <a class="headerlink" href="#TaskId"></a>
     
-    
+            <div class="docstring"><p>Identity of a task within its plugin's scheduler; two active tasks may not share one.</p>
+
+<p>Attributes:
+    value: non-blank identifier, at most 128 characters</p>
+</div>
+
 
                             <div id="TaskId.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">TaskId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">TaskId</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -987,7 +1151,7 @@
                             </div>
                             <div id="TaskId.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: str</span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1009,12 +1173,23 @@
     </div>
     <a class="headerlink" href="#TaskOutcome"></a>
     
-    
+            <div class="docstring"><p>The frozen, terminal result of a submitted task.</p>
+
+<p>The compact constructor enforces the invariants that make the record self-consistent: a failure detail is present exactly when the status is <code>FAILED</code>, <code>TIMED_OUT</code> or <code>REJECTED</code>; a rejected task shows no progress at all; and a succeeded task shows exactly one run, itself successful. A repeating task therefore never reports <code>SUCCEEDED</code>.</p>
+
+<p>Attributes:
+    id: identity the task was submitted under
+    status: how the task ended
+    run_count: number of runs that completed before the task became terminal; never negative
+    last_run_outcome: outcome of the most recent run, empty when no run ever completed; its run number may not exceed <code>runCount</code>
+    failure: failure detail, present exactly for the failing statuses above</p>
+</div>
+
 
                             <div id="TaskOutcome.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">TaskOutcome</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n"><a href="#TaskId">TaskId</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n"><a href="#TaskOutcomeStatus">TaskOutcomeStatus</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">run_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">last_run_outcome</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">failure</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">TaskOutcome</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">run_count</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">last_run_outcome</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">failure</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1025,7 +1200,7 @@
                             </div>
                             <div id="TaskOutcome.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: <a href="#TaskId">TaskId</a></span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1037,7 +1212,7 @@
                             </div>
                             <div id="TaskOutcome.status" class="classattr">
                                 <div class="attr variable">
-            <span class="name">status</span><span class="annotation">: <a href="#TaskOutcomeStatus">TaskOutcomeStatus</a></span>        =
+            <span class="name">status</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1049,7 +1224,7 @@
                             </div>
                             <div id="TaskOutcome.run_count" class="classattr">
                                 <div class="attr variable">
-            <span class="name">run_count</span><span class="annotation">: int</span>        =
+            <span class="name">run_count</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1061,7 +1236,7 @@
                             </div>
                             <div id="TaskOutcome.last_run_outcome" class="classattr">
                                 <div class="attr variable">
-            <span class="name">last_run_outcome</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">last_run_outcome</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1073,7 +1248,7 @@
                             </div>
                             <div id="TaskOutcome.failure" class="classattr">
                                 <div class="attr variable">
-            <span class="name">failure</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">failure</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1094,69 +1269,90 @@
     </div>
     <a class="headerlink" href="#TaskOutcomeStatus"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>How a task ended, overall. Distinct from <code><a href="#TaskRunOutcomeStatus">TaskRunOutcomeStatus</a></code>, which describes a single run of a possibly repeating task.</p>
 </div>
 
 
                             <div id="TaskOutcomeStatus.SUCCEEDED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SUCCEEDED</span><span class="annotation">: <a href="#TaskOutcomeStatus">TaskOutcomeStatus</a></span>        =
+            <span class="name">SUCCEEDED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskOutcomeStatus.SUCCEEDED">TaskOutcomeStatus.SUCCEEDED</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskOutcomeStatus.SUCCEEDED"></a>
     
-    
+            <div class="docstring"><p>Ran once and completed normally; only a one-shot task can reach this.</p>
+</div>
+
 
                             </div>
                             <div id="TaskOutcomeStatus.FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FAILED</span><span class="annotation">: <a href="#TaskOutcomeStatus">TaskOutcomeStatus</a></span>        =
+            <span class="name">FAILED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskOutcomeStatus.FAILED">TaskOutcomeStatus.FAILED</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskOutcomeStatus.FAILED"></a>
     
-    
+            <div class="docstring"><p>Ended because the action threw; a <code><a href="#TaskFailure">TaskFailure</a></code> is attached.</p>
+</div>
+
 
                             </div>
                             <div id="TaskOutcomeStatus.TIMED_OUT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">TIMED_OUT</span><span class="annotation">: <a href="#TaskOutcomeStatus">TaskOutcomeStatus</a></span>        =
+            <span class="name">TIMED_OUT</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskOutcomeStatus.TIMED_OUT">TaskOutcomeStatus.TIMED_OUT</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskOutcomeStatus.TIMED_OUT"></a>
     
-    
+            <div class="docstring"><p>Ended because a run exceeded its allowed time; a <code><a href="#TaskFailure">TaskFailure</a></code> is attached.</p>
+</div>
+
 
                             </div>
                             <div id="TaskOutcomeStatus.CANCELED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CANCELED</span><span class="annotation">: <a href="#TaskOutcomeStatus">TaskOutcomeStatus</a></span>        =
+            <span class="name">CANCELED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskOutcomeStatus.CANCELED">TaskOutcomeStatus.CANCELED</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskOutcomeStatus.CANCELED"></a>
     
-    
+            <div class="docstring"><p>Ended because cancellation was requested and observed.</p>
+</div>
+
 
                             </div>
                             <div id="TaskOutcomeStatus.REJECTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">REJECTED</span><span class="annotation">: <a href="#TaskOutcomeStatus">TaskOutcomeStatus</a></span>        =
+            <span class="name">REJECTED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskOutcomeStatus.REJECTED">TaskOutcomeStatus.REJECTED</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskOutcomeStatus.REJECTED"></a>
     
-    
+            <div class="docstring"><p>Never ran: the scheduler refused the submission. Carries a <code><a href="#TaskFailure">TaskFailure</a></code> and no progress.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="TaskOutcomeStatus.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="TaskOutcomeStatus.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="TaskOutcomeStatus.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="TaskProgress">
@@ -1170,12 +1366,18 @@
     </div>
     <a class="headerlink" href="#TaskProgress"></a>
     
-    
+            <div class="docstring"><p>A point-in-time snapshot of how far a task has got. Not live: a later call to <code><a href="#TaskHandle.progress">TaskHandle.progress()</a></code> returns a different instance.</p>
+
+<p>Attributes:
+    run_count: number of completed runs; never negative
+    last_run_outcome: outcome of the most recent completed run, empty before the first one completes; its run number may not exceed <code>runCount</code></p>
+</div>
+
 
                             <div id="TaskProgress.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">TaskProgress</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">run_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">last_run_outcome</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">TaskProgress</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">run_count</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">last_run_outcome</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1186,7 +1388,7 @@
                             </div>
                             <div id="TaskProgress.run_count" class="classattr">
                                 <div class="attr variable">
-            <span class="name">run_count</span><span class="annotation">: int</span>        =
+            <span class="name">run_count</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1198,7 +1400,7 @@
                             </div>
                             <div id="TaskProgress.last_run_outcome" class="classattr">
                                 <div class="attr variable">
-            <span class="name">last_run_outcome</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">last_run_outcome</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1219,81 +1421,104 @@
     </div>
     <a class="headerlink" href="#TaskRejectionReason"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Why the scheduler refused a submission. Present exactly on a <code><a href="#TaskSubmissionStatus.REJECTED">TaskSubmissionStatus.REJECTED</a></code> submission.</p>
 </div>
 
 
                             <div id="TaskRejectionReason.DUPLICATE_ACTIVE_ID" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DUPLICATE_ACTIVE_ID</span><span class="annotation">: <a href="#TaskRejectionReason">TaskRejectionReason</a></span>        =
+            <span class="name">DUPLICATE_ACTIVE_ID</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskRejectionReason.DUPLICATE_ACTIVE_ID">TaskRejectionReason.DUPLICATE_ACTIVE_ID</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskRejectionReason.DUPLICATE_ACTIVE_ID"></a>
     
-    
+            <div class="docstring"><p>A task with the same <code><a href="#TaskId">TaskId</a></code> is already active.</p>
+</div>
+
 
                             </div>
                             <div id="TaskRejectionReason.PLUGIN_INACTIVE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PLUGIN_INACTIVE</span><span class="annotation">: <a href="#TaskRejectionReason">TaskRejectionReason</a></span>        =
+            <span class="name">PLUGIN_INACTIVE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskRejectionReason.PLUGIN_INACTIVE">TaskRejectionReason.PLUGIN_INACTIVE</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskRejectionReason.PLUGIN_INACTIVE"></a>
     
-    
+            <div class="docstring"><p>The submitting plugin is not currently enabled.</p>
+</div>
+
 
                             </div>
                             <div id="TaskRejectionReason.BACKPRESSURE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">BACKPRESSURE</span><span class="annotation">: <a href="#TaskRejectionReason">TaskRejectionReason</a></span>        =
+            <span class="name">BACKPRESSURE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskRejectionReason.BACKPRESSURE">TaskRejectionReason.BACKPRESSURE</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskRejectionReason.BACKPRESSURE"></a>
     
-    
+            <div class="docstring"><p>The plugin's queue or concurrency allowance is already saturated.</p>
+</div>
+
 
                             </div>
                             <div id="TaskRejectionReason.CIRCUIT_OPEN" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CIRCUIT_OPEN</span><span class="annotation">: <a href="#TaskRejectionReason">TaskRejectionReason</a></span>        =
+            <span class="name">CIRCUIT_OPEN</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskRejectionReason.CIRCUIT_OPEN">TaskRejectionReason.CIRCUIT_OPEN</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskRejectionReason.CIRCUIT_OPEN"></a>
     
-    
+            <div class="docstring"><p>Submissions from this plugin are suspended after repeated failures.</p>
+</div>
+
 
                             </div>
                             <div id="TaskRejectionReason.RUNTIME_UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">RUNTIME_UNAVAILABLE</span><span class="annotation">: <a href="#TaskRejectionReason">TaskRejectionReason</a></span>        =
+            <span class="name">RUNTIME_UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskRejectionReason.RUNTIME_UNAVAILABLE">TaskRejectionReason.RUNTIME_UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskRejectionReason.RUNTIME_UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>The runtime scheduler is shutting down or already closed.</p>
+</div>
+
 
                             </div>
                             <div id="TaskRejectionReason.POLICY_REJECTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">POLICY_REJECTED</span><span class="annotation">: <a href="#TaskRejectionReason">TaskRejectionReason</a></span>        =
+            <span class="name">POLICY_REJECTED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskRejectionReason.POLICY_REJECTED">TaskRejectionReason.POLICY_REJECTED</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskRejectionReason.POLICY_REJECTED"></a>
     
-    
+            <div class="docstring"><p>A host policy disallowed the request independently of load.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="TaskRejectionReason.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="TaskRejectionReason.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="TaskRejectionReason.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="TaskRunOutcome">
@@ -1307,12 +1532,19 @@
     </div>
     <a class="headerlink" href="#TaskRunOutcome"></a>
     
-    
+            <div class="docstring"><p>How one individual run of a task ended. A repeating task produces one of these per repetition.</p>
+
+<p>Attributes:
+    run_number: one-based index of this run within the task
+    status: how this run ended
+    failure: failure detail, present exactly when <code><a href="#TaskRunOutcome.status">status</a></code> is <code>FAILED</code> or <code>TIMED_OUT</code></p>
+</div>
+
 
                             <div id="TaskRunOutcome.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">TaskRunOutcome</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">run_number</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n"><a href="#TaskRunOutcomeStatus">TaskRunOutcomeStatus</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">failure</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">TaskRunOutcome</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">run_number</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">status</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">failure</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1323,7 +1555,7 @@
                             </div>
                             <div id="TaskRunOutcome.run_number" class="classattr">
                                 <div class="attr variable">
-            <span class="name">run_number</span><span class="annotation">: int</span>        =
+            <span class="name">run_number</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1335,7 +1567,7 @@
                             </div>
                             <div id="TaskRunOutcome.status" class="classattr">
                                 <div class="attr variable">
-            <span class="name">status</span><span class="annotation">: <a href="#TaskRunOutcomeStatus">TaskRunOutcomeStatus</a></span>        =
+            <span class="name">status</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1347,7 +1579,7 @@
                             </div>
                             <div id="TaskRunOutcome.failure" class="classattr">
                                 <div class="attr variable">
-            <span class="name">failure</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">failure</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1368,57 +1600,76 @@
     </div>
     <a class="headerlink" href="#TaskRunOutcomeStatus"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>How a single run ended. Has no <code>REJECTED</code> constant: rejection prevents any run from happening and is reported only on <code><a href="#TaskOutcomeStatus">TaskOutcomeStatus</a></code>.</p>
 </div>
 
 
                             <div id="TaskRunOutcomeStatus.SUCCEEDED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SUCCEEDED</span><span class="annotation">: <a href="#TaskRunOutcomeStatus">TaskRunOutcomeStatus</a></span>        =
+            <span class="name">SUCCEEDED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskRunOutcomeStatus.SUCCEEDED">TaskRunOutcomeStatus.SUCCEEDED</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskRunOutcomeStatus.SUCCEEDED"></a>
     
-    
+            <div class="docstring"><p>The action returned normally.</p>
+</div>
+
 
                             </div>
                             <div id="TaskRunOutcomeStatus.FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FAILED</span><span class="annotation">: <a href="#TaskRunOutcomeStatus">TaskRunOutcomeStatus</a></span>        =
+            <span class="name">FAILED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskRunOutcomeStatus.FAILED">TaskRunOutcomeStatus.FAILED</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskRunOutcomeStatus.FAILED"></a>
     
-    
+            <div class="docstring"><p>The action threw; a <code><a href="#TaskFailure">TaskFailure</a></code> is attached.</p>
+</div>
+
 
                             </div>
                             <div id="TaskRunOutcomeStatus.TIMED_OUT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">TIMED_OUT</span><span class="annotation">: <a href="#TaskRunOutcomeStatus">TaskRunOutcomeStatus</a></span>        =
+            <span class="name">TIMED_OUT</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskRunOutcomeStatus.TIMED_OUT">TaskRunOutcomeStatus.TIMED_OUT</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskRunOutcomeStatus.TIMED_OUT"></a>
     
-    
+            <div class="docstring"><p>The run exceeded its allowed time; a <code><a href="#TaskFailure">TaskFailure</a></code> is attached.</p>
+</div>
+
 
                             </div>
                             <div id="TaskRunOutcomeStatus.CANCELED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CANCELED</span><span class="annotation">: <a href="#TaskRunOutcomeStatus">TaskRunOutcomeStatus</a></span>        =
+            <span class="name">CANCELED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskRunOutcomeStatus.CANCELED">TaskRunOutcomeStatus.CANCELED</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskRunOutcomeStatus.CANCELED"></a>
     
-    
+            <div class="docstring"><p>The run stopped because cancellation was observed.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="TaskRunOutcomeStatus.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="TaskRunOutcomeStatus.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="TaskRunOutcomeStatus.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="TaskSubmission">
@@ -1432,12 +1683,21 @@
     </div>
     <a class="headerlink" href="#TaskSubmission"></a>
     
-    
+            <div class="docstring"><p>The immediate answer to a submission: accepted with a live handle, or rejected with a reason.</p>
+
+<p>A handle is always present, even on rejection, so callers need not branch before observing the outcome; a rejected submission's handle is already terminal.</p>
+
+<p>Attributes:
+    status: whether the scheduler took the task
+    handle: handle for the submitted task; never <code>null</code>
+    rejection_reason: why the task was refused; present exactly when <code><a href="#TaskSubmission.status">status</a></code> is <code><a href="#TaskSubmissionStatus.REJECTED">TaskSubmissionStatus.REJECTED</a></code></p>
+</div>
+
 
                             <div id="TaskSubmission.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">TaskSubmission</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n"><a href="#TaskSubmissionStatus">TaskSubmissionStatus</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">handle</span><span class="p">:</span> <span class="n"><a href="#TaskHandle">TaskHandle</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">rejection_reason</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">TaskSubmission</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">status</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">handle</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">rejection_reason</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1448,7 +1708,7 @@
                             </div>
                             <div id="TaskSubmission.status" class="classattr">
                                 <div class="attr variable">
-            <span class="name">status</span><span class="annotation">: <a href="#TaskSubmissionStatus">TaskSubmissionStatus</a></span>        =
+            <span class="name">status</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1460,7 +1720,7 @@
                             </div>
                             <div id="TaskSubmission.handle" class="classattr">
                                 <div class="attr variable">
-            <span class="name">handle</span><span class="annotation">: <a href="#TaskHandle">TaskHandle</a></span>        =
+            <span class="name">handle</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1472,7 +1732,7 @@
                             </div>
                             <div id="TaskSubmission.rejection_reason" class="classattr">
                                 <div class="attr variable">
-            <span class="name">rejection_reason</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">rejection_reason</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1486,13 +1746,16 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">accepted</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">accepted</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#TaskSubmission.accepted"></a>
     
-    
+            <div class="docstring"><p>Returns:
+<code>true</code> when the scheduler took the task, so the handle will eventually reach a terminal outcome from real execution</p>
+</div>
+
 
                             </div>
                 </section>
@@ -1506,33 +1769,48 @@
     </div>
     <a class="headerlink" href="#TaskSubmissionStatus"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Whether the scheduler took a submitted task.</p>
 </div>
 
 
                             <div id="TaskSubmissionStatus.ACCEPTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ACCEPTED</span><span class="annotation">: <a href="#TaskSubmissionStatus">TaskSubmissionStatus</a></span>        =
+            <span class="name">ACCEPTED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskSubmissionStatus.ACCEPTED">TaskSubmissionStatus.ACCEPTED</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskSubmissionStatus.ACCEPTED"></a>
     
-    
+            <div class="docstring"><p>The task was queued and will run.</p>
+</div>
+
 
                             </div>
                             <div id="TaskSubmissionStatus.REJECTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">REJECTED</span><span class="annotation">: <a href="#TaskSubmissionStatus">TaskSubmissionStatus</a></span>        =
+            <span class="name">REJECTED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TaskSubmissionStatus.REJECTED">TaskSubmissionStatus.REJECTED</a></span>
 
         
     </div>
     <a class="headerlink" href="#TaskSubmissionStatus.REJECTED"></a>
     
-    
+            <div class="docstring"><p>The task will never run; a <code><a href="#TaskRejectionReason">TaskRejectionReason</a></code> explains why.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="TaskSubmissionStatus.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="TaskSubmissionStatus.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="TaskSubmissionStatus.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
     </main>

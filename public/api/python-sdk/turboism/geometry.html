@@ -222,7 +222,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -236,7 +236,9 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.geometry    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Pure-Java 2D mesh geometry algorithms for triangulation and incremental refinement.</p>
+
+<p>All types in this package operate on value coordinates with zero host, UI, or external library dependencies.</p>
 </div>
 
                 
@@ -253,7 +255,9 @@
     </div>
     <a class="headerlink" href="#ConstrainedDelaunay"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Pure-Java 2D constrained Delaunay triangulator with sliver repair and domain filtering.</p>
+
+<p>Preserves caller site indices in the returned point list and enforces requested constraint segments without injecting synthetic vertices. Collinear zero-area slivers are repaired or dropped before optional ring-domain and predicate filters run. Neither filter drops the last triangle carrying a constrained edge.</p>
 </div>
 
 
@@ -268,7 +272,33 @@
     </div>
     <a class="headerlink" href="#ConstrainedDelaunay.triangulate"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Computes an unconstrained Delaunay triangulation for <code>points</code>.</p>
+
+<p>Args:
+    points: 2D sites to triangulate</p>
+
+<p>Returns:
+    triangulation result, or empty triangle indices when fewer than three non-collinear sites exist</p>
+
+<p>Computes a constrained Delaunay triangulation for <code>points</code> and <code>constraints</code>.</p>
+
+<p>Args:
+    points: 2D sites to triangulate
+    constraints: pairs of site indices that must appear as edges</p>
+
+<p>Returns:
+    triangulation result, or empty triangle indices when no non-degenerate triangle forms</p>
+
+<p>Computes a constrained Delaunay triangulation with optional domain-ring and centroid filters.</p>
+
+<p>Args:
+    points: 2D sites to triangulate
+    constraints: pairs of site indices that must appear as edges
+    filter: optional centroid predicate, or <code>null</code> to keep all domain triangles
+    domain_rings: closed site-index loops bounding silhouettes and holes; may be empty</p>
+
+<p>Returns:
+    triangulation result preserving caller site order and counter-clockwise triangles</p>
 </div>
 
 
@@ -294,7 +324,7 @@
     </div>
     <a class="headerlink" href="#ConstrainedDelaunay.DomainFilter"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Predicate that decides whether a triangle centroid lies inside the caller's target domain.</p>
 </div>
 
 
@@ -302,13 +332,22 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">accepts</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">float</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">accepts</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">x</span><span class="p">:</span> <span class="nb">float</span>, </span><span class="param"><span class="n">y</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ConstrainedDelaunay.DomainFilter.accepts"></a>
     
-    
+            <div class="docstring"><p>Reports whether the domain accepts the point <code>(x, y)</code>.</p>
+
+<p>Args:
+    x: horizontal coordinate
+    y: vertical coordinate</p>
+
+<p>Returns:
+    <code>true</code> when the domain retains a triangle with this centroid</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -333,12 +372,18 @@
     </div>
     <a class="headerlink" href="#ConstrainedDelaunay.Result"></a>
     
-    
+            <div class="docstring"><p>Triangulation output preserving caller point indices and counter-clockwise winding.</p>
+
+<p>Attributes:
+    points: immutable site list in caller order
+    triangle_indices: flat counter-clockwise vertex index triples into <code><a href="#ConstrainedDelaunay.Result.points">points</a></code></p>
+</div>
+
 
                             <div id="ConstrainedDelaunay.Result.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ConstrainedDelaunay.Result</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">points</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">triangle_indices</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ConstrainedDelaunay.Result</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">points</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="cubism/model.html#Point2">turboism.cubism.model.Point2</a></span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">triangle_indices</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -349,7 +394,7 @@
                             </div>
                             <div id="ConstrainedDelaunay.Result.points" class="classattr">
                                 <div class="attr variable">
-            <span class="name">points</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">points</span><span class="annotation">: list[<a href="cubism/model.html#Point2">turboism.cubism.model.Point2</a>]</span>        =
 <span class="default_value">None</span>
 
         
@@ -361,7 +406,7 @@
                             </div>
                             <div id="ConstrainedDelaunay.Result.triangle_indices" class="classattr">
                                 <div class="attr variable">
-            <span class="name">triangle_indices</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">triangle_indices</span><span class="annotation">: list[int]</span>        =
 <span class="default_value">None</span>
 
         
@@ -382,7 +427,9 @@
     </div>
     <a class="headerlink" href="#MeshRefiner"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Pure-Java incremental 2D mesh refiner that subdivides interior triangles with Lawson flips.</p>
+
+<p>Preserves all existing vertices, boundary edges, and manifold connectivity by performing strictly 1-to-3 interior splits and constrained Delaunay edge flips. Records barycentric coordinates for each inserted vertex so callers can interpolate secondary attribute spaces.</p>
 </div>
 
 
@@ -391,13 +438,25 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">refine</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>,</span><span class="param">	<span class="n">arg_2</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>,</span><span class="param">	<span class="n">arg_3</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>,</span><span class="param">	<span class="n">arg_4</span><span class="p">:</span> <span class="n"><a href="#Options">Options</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#MeshRefiner.Result">MeshRefiner.Result</a></span>:</span></span>
+        <span class="name">refine</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">source_uvs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="cubism/model.html#Point2">turboism.cubism.model.Point2</a></span><span class="p">]</span>,</span><span class="param">	<span class="n">source_positions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="cubism/model.html#Point2">turboism.cubism.model.Point2</a></span><span class="p">]</span>,</span><span class="param">	<span class="n">source_triangle_indices</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>,</span><span class="param">	<span class="n">target_triangles</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>,</span><span class="param">	<span class="n">options</span><span class="p">:</span> <span class="n"><a href="#Options">Options</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#MeshRefiner.Result">MeshRefiner.Result</a></span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MeshRefiner.refine"></a>
     
-    
+            <div class="docstring"><p>Incrementally refines a 2D triangle mesh in UV space and interpolates paired positions.</p>
+
+<p>Args:
+    source_uvs: input vertex UV coordinates
+    source_positions: input vertex positions paired with <code>sourceUvs</code>
+    source_triangle_indices: flat triangle vertex index triples
+    target_triangles: optional triangle indices restricting refinement, or <code>null</code>/empty for the full mesh
+    options: refinement thresholds and point budget</p>
+
+<p>Returns:
+    refined vertices, triangles, and barycentric weights for inserted vertices</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -422,7 +481,17 @@
     </div>
     <a class="headerlink" href="#MeshRefiner.BarycentricWeight"></a>
     
-    
+            <div class="docstring"><p>Barycentric weights of an inserted vertex inside its parent triangle.</p>
+
+<p>Attributes:
+    vertex_a: first parent vertex index
+    vertex_b: second parent vertex index
+    vertex_c: third parent vertex index
+    weight_a: barycentric weight of <code>vertexA</code>
+    weight_b: barycentric weight of <code>vertexB</code>
+    weight_c: barycentric weight of <code>vertexC</code></p>
+</div>
+
 
                             <div id="MeshRefiner.BarycentricWeight.__init__" class="classattr">
                                 <div class="attr function">
@@ -512,13 +581,21 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">interpolate</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="cubism/model.html#Point2">turboism.cubism.model.Point2</a></span>:</span></span>
+        <span class="name">interpolate</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">positions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="cubism/model.html#Point2">turboism.cubism.model.Point2</a></span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="cubism/model.html#Point2">turboism.cubism.model.Point2</a></span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MeshRefiner.BarycentricWeight.interpolate"></a>
     
-    
+            <div class="docstring"><p>Interpolates a 2D point from <code>positions</code> using these barycentric weights.</p>
+
+<p>Args:
+    positions: vertex coordinate list indexed by parent vertex indices</p>
+
+<p>Returns:
+    interpolated 2D point</p>
+</div>
+
 
                             </div>
                 </section>
@@ -533,7 +610,15 @@
     </div>
     <a class="headerlink" href="#MeshRefiner.Options"></a>
     
-    
+            <div class="docstring"><p>Tunable quality thresholds and point budget for one refinement pass.</p>
+
+<p>Attributes:
+    area_fraction: fraction of mean target area above which triangles qualify for splitting
+    max_aspect_ratio: aspect-ratio threshold above which distorted triangles qualify
+    min_spacing: minimum spacing between an inserted vertex and any existing vertex
+    max_added_points: maximum number of vertices inserted in one pass</p>
+</div>
+
 
                             <div id="MeshRefiner.Options.__init__" class="classattr">
                                 <div class="attr function">
@@ -606,7 +691,12 @@
     </div>
     <a class="headerlink" href="#MeshRefiner.Options.defaults"></a>
     
-    
+            <div class="docstring"><p>Returns balanced default thresholds for interactive mesh refinement.</p>
+
+<p>Returns:
+    the defaults</p>
+</div>
+
 
                             </div>
                 </section>
@@ -621,12 +711,23 @@
     </div>
     <a class="headerlink" href="#MeshRefiner.Result"></a>
     
-    
+            <div class="docstring"><p>Output of one incremental refinement pass.</p>
+
+<p>Attributes:
+    uvs: refined UV coordinates
+    positions: refined interpolated positions
+    triangle_indices: flat counter-clockwise triangle index triples
+    new_vertex_weights: barycentric interpolation weights for each appended vertex
+    original_vertex_count: vertex count before refinement
+    added_points: number of vertices inserted
+    added_triangles: net triangle count increase</p>
+</div>
+
 
                             <div id="MeshRefiner.Result.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">MeshRefiner.Result</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">uvs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">positions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">triangle_indices</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">new_vertex_weights</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">original_vertex_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">added_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">added_triangles</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">MeshRefiner.Result</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">uvs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="cubism/model.html#Point2">turboism.cubism.model.Point2</a></span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">positions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="cubism/model.html#Point2">turboism.cubism.model.Point2</a></span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">triangle_indices</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">new_vertex_weights</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="#BarycentricWeight">BarycentricWeight</a></span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">original_vertex_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">added_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">added_triangles</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
@@ -637,7 +738,7 @@
                             </div>
                             <div id="MeshRefiner.Result.uvs" class="classattr">
                                 <div class="attr variable">
-            <span class="name">uvs</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">uvs</span><span class="annotation">: list[<a href="cubism/model.html#Point2">turboism.cubism.model.Point2</a>]</span>        =
 <span class="default_value">None</span>
 
         
@@ -649,7 +750,7 @@
                             </div>
                             <div id="MeshRefiner.Result.positions" class="classattr">
                                 <div class="attr variable">
-            <span class="name">positions</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">positions</span><span class="annotation">: list[<a href="cubism/model.html#Point2">turboism.cubism.model.Point2</a>]</span>        =
 <span class="default_value">None</span>
 
         
@@ -661,7 +762,7 @@
                             </div>
                             <div id="MeshRefiner.Result.triangle_indices" class="classattr">
                                 <div class="attr variable">
-            <span class="name">triangle_indices</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">triangle_indices</span><span class="annotation">: list[int]</span>        =
 <span class="default_value">None</span>
 
         
@@ -673,7 +774,7 @@
                             </div>
                             <div id="MeshRefiner.Result.new_vertex_weights" class="classattr">
                                 <div class="attr variable">
-            <span class="name">new_vertex_weights</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">new_vertex_weights</span><span class="annotation">: list[<a href="#BarycentricWeight">BarycentricWeight</a>]</span>        =
 <span class="default_value">None</span>
 
         
@@ -731,7 +832,17 @@
     </div>
     <a class="headerlink" href="#BarycentricWeight"></a>
     
-    
+            <div class="docstring"><p>Barycentric weights of an inserted vertex inside its parent triangle.</p>
+
+<p>Attributes:
+    vertex_a: first parent vertex index
+    vertex_b: second parent vertex index
+    vertex_c: third parent vertex index
+    weight_a: barycentric weight of <code>vertexA</code>
+    weight_b: barycentric weight of <code>vertexB</code>
+    weight_c: barycentric weight of <code>vertexC</code></p>
+</div>
+
 
                             <div id="BarycentricWeight.__init__" class="classattr">
                                 <div class="attr function">
@@ -821,13 +932,21 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">interpolate</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="cubism/model.html#Point2">turboism.cubism.model.Point2</a></span>:</span></span>
+        <span class="name">interpolate</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">positions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n"><a href="cubism/model.html#Point2">turboism.cubism.model.Point2</a></span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="cubism/model.html#Point2">turboism.cubism.model.Point2</a></span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#BarycentricWeight.interpolate"></a>
     
-    
+            <div class="docstring"><p>Interpolates a 2D point from <code>positions</code> using these barycentric weights.</p>
+
+<p>Args:
+    positions: vertex coordinate list indexed by parent vertex indices</p>
+
+<p>Returns:
+    interpolated 2D point</p>
+</div>
+
 
                             </div>
                 </section>
@@ -841,7 +960,7 @@
     </div>
     <a class="headerlink" href="#DomainFilter"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Predicate that decides whether a triangle centroid lies inside the caller's target domain.</p>
 </div>
 
 
@@ -849,13 +968,22 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">accepts</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">float</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">accepts</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">x</span><span class="p">:</span> <span class="nb">float</span>, </span><span class="param"><span class="n">y</span><span class="p">:</span> <span class="nb">float</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#DomainFilter.accepts"></a>
     
-    
+            <div class="docstring"><p>Reports whether the domain accepts the point <code>(x, y)</code>.</p>
+
+<p>Args:
+    x: horizontal coordinate
+    y: vertical coordinate</p>
+
+<p>Returns:
+    <code>true</code> when the domain retains a triangle with this centroid</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -880,7 +1008,15 @@
     </div>
     <a class="headerlink" href="#Options"></a>
     
-    
+            <div class="docstring"><p>Tunable quality thresholds and point budget for one refinement pass.</p>
+
+<p>Attributes:
+    area_fraction: fraction of mean target area above which triangles qualify for splitting
+    max_aspect_ratio: aspect-ratio threshold above which distorted triangles qualify
+    min_spacing: minimum spacing between an inserted vertex and any existing vertex
+    max_added_points: maximum number of vertices inserted in one pass</p>
+</div>
+
 
                             <div id="Options.__init__" class="classattr">
                                 <div class="attr function">
@@ -953,7 +1089,12 @@
     </div>
     <a class="headerlink" href="#Options.defaults"></a>
     
-    
+            <div class="docstring"><p>Returns balanced default thresholds for interactive mesh refinement.</p>
+
+<p>Returns:
+    the defaults</p>
+</div>
+
 
                             </div>
                 </section>

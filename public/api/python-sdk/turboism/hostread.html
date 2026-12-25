@@ -154,21 +154,6 @@
                     <a class="class" href="#AsyncHostReadService">AsyncHostReadService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#AsyncHostReadService.Unavailable">AsyncHostReadService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#AsyncHostReadService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#AsyncHostReadService.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#AsyncHostReadService.Unavailable.submit">submit</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#AsyncHostReadService.is_available">is_available</a>
                         </li>
                         <li>
@@ -176,6 +161,21 @@
                         </li>
                         <li>
                                 <a class="function" href="#AsyncHostReadService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#AsyncHostReadService.Unavailable">AsyncHostReadService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#AsyncHostReadService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#AsyncHostReadService.Unavailable.submit">submit</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#AsyncHostReadService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -258,7 +258,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -272,7 +272,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.hostread    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Asynchronous host-read request, handle, status, and error contracts for non-blocking host queries.</p>
 </div>
 
                 
@@ -290,12 +290,20 @@
     </div>
     <a class="headerlink" href="#AsyncHostReadError"></a>
     
-    
+            <div class="docstring"><p>Terminal failure detail attached to a rejected submission or a non-successful <code><a href="#AsyncHostReadResult">AsyncHostReadResult</a></code>.</p>
+
+<p>The message is intended for diagnostics and logs, not for end-user display; it is bounded to 256 characters so a misbehaving host cannot flood a report or a log sink.</p>
+
+<p>Attributes:
+    code: machine-readable classification the caller is expected to branch on
+    message: human-readable detail, never blank and never longer than 256 characters</p>
+</div>
+
 
                             <div id="AsyncHostReadError.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AsyncHostReadError</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">code</span><span class="p">:</span> <span class="n"><a href="#AsyncHostReadErrorCode">AsyncHostReadErrorCode</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">AsyncHostReadError</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">code</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">message</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -306,7 +314,7 @@
                             </div>
                             <div id="AsyncHostReadError.code" class="classattr">
                                 <div class="attr variable">
-            <span class="name">code</span><span class="annotation">: <a href="#AsyncHostReadErrorCode">AsyncHostReadErrorCode</a></span>        =
+            <span class="name">code</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -318,7 +326,7 @@
                             </div>
                             <div id="AsyncHostReadError.message" class="classattr">
                                 <div class="attr variable">
-            <span class="name">message</span><span class="annotation">: str</span>        =
+            <span class="name">message</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -339,129 +347,162 @@
     </div>
     <a class="headerlink" href="#AsyncHostReadErrorCode"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Classification of why an asynchronous host read was rejected at submission time or did not complete successfully.</p>
+
+<p>The set is closed: callers may switch over it exhaustively. <code><a href="#AsyncHostReadErrorCode.CANCELED">CANCELED</a></code> is reserved — <code><a href="#AsyncHostReadResult">AsyncHostReadResult</a></code> requires it for, and only for, a <code><a href="#AsyncHostReadErrorCode.CANCELED">CANCELED</a></code> status.</p>
 </div>
 
 
                             <div id="AsyncHostReadErrorCode.CAPABILITY_UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CAPABILITY_UNAVAILABLE</span><span class="annotation">: <a href="#AsyncHostReadErrorCode">AsyncHostReadErrorCode</a></span>        =
+            <span class="name">CAPABILITY_UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadErrorCode.CAPABILITY_UNAVAILABLE">AsyncHostReadErrorCode.CAPABILITY_UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadErrorCode.CAPABILITY_UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Capability unavailable option.</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadErrorCode.PERMISSION_DENIED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PERMISSION_DENIED</span><span class="annotation">: <a href="#AsyncHostReadErrorCode">AsyncHostReadErrorCode</a></span>        =
+            <span class="name">PERMISSION_DENIED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadErrorCode.PERMISSION_DENIED">AsyncHostReadErrorCode.PERMISSION_DENIED</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadErrorCode.PERMISSION_DENIED"></a>
     
-    
+            <div class="docstring"><p>Permission denied option.</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadErrorCode.HOST_VERSION_UNSUPPORTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">HOST_VERSION_UNSUPPORTED</span><span class="annotation">: <a href="#AsyncHostReadErrorCode">AsyncHostReadErrorCode</a></span>        =
+            <span class="name">HOST_VERSION_UNSUPPORTED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadErrorCode.HOST_VERSION_UNSUPPORTED">AsyncHostReadErrorCode.HOST_VERSION_UNSUPPORTED</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadErrorCode.HOST_VERSION_UNSUPPORTED"></a>
     
-    
+            <div class="docstring"><p>Host version unsupported option.</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadErrorCode.MAPPING_NOT_VERIFIED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">MAPPING_NOT_VERIFIED</span><span class="annotation">: <a href="#AsyncHostReadErrorCode">AsyncHostReadErrorCode</a></span>        =
+            <span class="name">MAPPING_NOT_VERIFIED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadErrorCode.MAPPING_NOT_VERIFIED">AsyncHostReadErrorCode.MAPPING_NOT_VERIFIED</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadErrorCode.MAPPING_NOT_VERIFIED"></a>
     
-    
+            <div class="docstring"><p>Mapping not verified option.</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadErrorCode.VALIDATION_FAILURE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">VALIDATION_FAILURE</span><span class="annotation">: <a href="#AsyncHostReadErrorCode">AsyncHostReadErrorCode</a></span>        =
+            <span class="name">VALIDATION_FAILURE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadErrorCode.VALIDATION_FAILURE">AsyncHostReadErrorCode.VALIDATION_FAILURE</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadErrorCode.VALIDATION_FAILURE"></a>
     
-    
+            <div class="docstring"><p>Validation failure option.</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadErrorCode.TIMEOUT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">TIMEOUT</span><span class="annotation">: <a href="#AsyncHostReadErrorCode">AsyncHostReadErrorCode</a></span>        =
+            <span class="name">TIMEOUT</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadErrorCode.TIMEOUT">AsyncHostReadErrorCode.TIMEOUT</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadErrorCode.TIMEOUT"></a>
     
-    
+            <div class="docstring"><p>Timeout option.</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadErrorCode.CANCELED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CANCELED</span><span class="annotation">: <a href="#AsyncHostReadErrorCode">AsyncHostReadErrorCode</a></span>        =
+            <span class="name">CANCELED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadErrorCode.CANCELED">AsyncHostReadErrorCode.CANCELED</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadErrorCode.CANCELED"></a>
     
-    
+            <div class="docstring"><p>Canceled option.</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadErrorCode.BACKPRESSURE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">BACKPRESSURE</span><span class="annotation">: <a href="#AsyncHostReadErrorCode">AsyncHostReadErrorCode</a></span>        =
+            <span class="name">BACKPRESSURE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadErrorCode.BACKPRESSURE">AsyncHostReadErrorCode.BACKPRESSURE</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadErrorCode.BACKPRESSURE"></a>
     
-    
+            <div class="docstring"><p>Backpressure option.</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadErrorCode.RUNTIME_UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">RUNTIME_UNAVAILABLE</span><span class="annotation">: <a href="#AsyncHostReadErrorCode">AsyncHostReadErrorCode</a></span>        =
+            <span class="name">RUNTIME_UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadErrorCode.RUNTIME_UNAVAILABLE">AsyncHostReadErrorCode.RUNTIME_UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadErrorCode.RUNTIME_UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Runtime unavailable option.</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadErrorCode.RUNTIME_FAILURE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">RUNTIME_FAILURE</span><span class="annotation">: <a href="#AsyncHostReadErrorCode">AsyncHostReadErrorCode</a></span>        =
+            <span class="name">RUNTIME_FAILURE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadErrorCode.RUNTIME_FAILURE">AsyncHostReadErrorCode.RUNTIME_FAILURE</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadErrorCode.RUNTIME_FAILURE"></a>
     
-    
+            <div class="docstring"><p>Runtime failure option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="AsyncHostReadErrorCode.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="AsyncHostReadErrorCode.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="AsyncHostReadErrorCode.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="AsyncHostReadHandle">
@@ -474,7 +515,11 @@
     </div>
     <a class="headerlink" href="#AsyncHostReadHandle"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Caller-side control surface for one in-flight asynchronous host read, handed out by an accepted or coalesced <code><a href="#AsyncHostReadSubmission">AsyncHostReadSubmission</a></code>.</p>
+
+<p>A handle carries no result value itself: the outcome arrives through <code><a href="#AsyncHostReadHandle.completion">completion()</a></code>, which always settles with an <code><a href="#AsyncHostReadResult">AsyncHostReadResult</a></code> describing success, failure, or cancellation rather than by completing exceptionally in the ordinary case. Because a coalesced submission may share the underlying read with other callers, <code><a href="#AsyncHostReadHandle.cancel">cancel()</a></code> expresses this caller's intent and is not guaranteed to stop the work.</p>
+
+<p>The handle is <code>AutoCloseable</code> so callers can release their interest deterministically; <code><a href="#AsyncHostReadHandle.close">close()</a></code> does not throw a checked exception.</p>
 </div>
 
 
@@ -482,20 +527,25 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">cancel</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">cancel</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadHandle.cancel"></a>
     
-    
+            <div class="docstring"><p>Requests cancellation of this read.</p>
+
+<p>Returns:
+    whether the cancellation request took effect for this handle; <code>false</code> when the read had already settled or could not be stopped</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadHandle.close" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
@@ -510,39 +560,48 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">completion</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="_runtime.html#SdkFuture">turboism._runtime.SdkFuture</a></span>:</span></span>
+        <span class="name">completion</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadHandle.completion"></a>
     
-    
+            <div class="docstring"><p>Returns:
+a stage that settles once the read reaches a terminal state, carrying the success, failure, or cancellation outcome as an <code><a href="#AsyncHostReadResult">AsyncHostReadResult</a></code></p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadHandle.intent" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">intent</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#AsyncHostReadIntent">AsyncHostReadIntent</a></span>:</span></span>
+        <span class="name">intent</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadHandle.intent"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the intent this read was submitted for, unchanged from the originating request</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadHandle.status" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">status</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#AsyncHostReadStatus">AsyncHostReadStatus</a></span>:</span></span>
+        <span class="name">status</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadHandle.status"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the read's lifecycle state at the moment of the call; may still advance afterwards</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -565,21 +624,36 @@
     </div>
     <a class="headerlink" href="#AsyncHostReadIntent"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>The kind of host state an asynchronous read asks for.</p>
+
+<p>Each constant is bound to exactly one <code><a href="#AsyncHostReadValue">AsyncHostReadValue</a></code> implementation, and <code><a href="#AsyncHostReadResult">AsyncHostReadResult</a></code> rejects a successful result whose value does not match its intent. Only project/workspace snapshot reads are admitted today.</p>
 </div>
 
 
                             <div id="AsyncHostReadIntent.PROJECT_WORKSPACE_SNAPSHOT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PROJECT_WORKSPACE_SNAPSHOT</span><span class="annotation">: <a href="#AsyncHostReadIntent">AsyncHostReadIntent</a></span>        =
+            <span class="name">PROJECT_WORKSPACE_SNAPSHOT</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadIntent.PROJECT_WORKSPACE_SNAPSHOT">AsyncHostReadIntent.PROJECT_WORKSPACE_SNAPSHOT</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadIntent.PROJECT_WORKSPACE_SNAPSHOT"></a>
     
-    
+            <div class="docstring"><p>Project workspace snapshot option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="AsyncHostReadIntent.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="AsyncHostReadIntent.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="AsyncHostReadIntent.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="AsyncHostReadRequest">
@@ -593,12 +667,20 @@
     </div>
     <a class="headerlink" href="#AsyncHostReadRequest"></a>
     
-    
+            <div class="docstring"><p>A caller's request for one asynchronous read of host state.</p>
+
+<p>The timeout is validated at construction and clamped to a closed range of 100 milliseconds to 10 seconds, so no plugin can pin a host read open indefinitely or busy-spin the service with a near-zero deadline.</p>
+
+<p>Attributes:
+    intent: the kind of host state being asked for
+    timeout: the caller's deadline for the read; must be between 100 milliseconds and 10 seconds inclusive</p>
+</div>
+
 
                             <div id="AsyncHostReadRequest.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AsyncHostReadRequest</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">intent</span><span class="p">:</span> <span class="n"><a href="#AsyncHostReadIntent">AsyncHostReadIntent</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">AsyncHostReadRequest</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">intent</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">timeout</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -609,7 +691,7 @@
                             </div>
                             <div id="AsyncHostReadRequest.intent" class="classattr">
                                 <div class="attr variable">
-            <span class="name">intent</span><span class="annotation">: <a href="#AsyncHostReadIntent">AsyncHostReadIntent</a></span>        =
+            <span class="name">intent</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -621,7 +703,7 @@
                             </div>
                             <div id="AsyncHostReadRequest.timeout" class="classattr">
                                 <div class="attr variable">
-            <span class="name">timeout</span><span class="annotation">: float</span>        =
+            <span class="name">timeout</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -643,12 +725,22 @@
     </div>
     <a class="headerlink" href="#AsyncHostReadResult"></a>
     
-    
+            <div class="docstring"><p>The terminal outcome of one asynchronous host read.</p>
+
+<p>The compact constructor enforces that the shape matches the status, so callers never have to defend against a contradictory result: <code>SUCCEEDED</code> carries a value whose type matches the intent and no error, <code>FAILED</code> carries an error whose code is not <code>CANCELED</code> and no value, and <code>CANCELED</code> carries an error whose code is exactly <code>CANCELED</code>. The non-terminal statuses <code>QUEUED</code> and <code>RUNNING</code> are rejected outright — a result only ever describes a settled read.</p>
+
+<p>Attributes:
+    intent: the intent the read was submitted for
+    status: the terminal status; never <code>QUEUED</code> or <code>RUNNING</code>
+    value: the read value, present only when the status is <code>SUCCEEDED</code>
+    error: the failure detail, present for every status other than <code>SUCCEEDED</code></p>
+</div>
+
 
                             <div id="AsyncHostReadResult.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AsyncHostReadResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">intent</span><span class="p">:</span> <span class="n"><a href="#AsyncHostReadIntent">AsyncHostReadIntent</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n"><a href="#AsyncHostReadStatus">AsyncHostReadStatus</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">value</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">error</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">AsyncHostReadResult</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">intent</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">error</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -659,7 +751,7 @@
                             </div>
                             <div id="AsyncHostReadResult.intent" class="classattr">
                                 <div class="attr variable">
-            <span class="name">intent</span><span class="annotation">: <a href="#AsyncHostReadIntent">AsyncHostReadIntent</a></span>        =
+            <span class="name">intent</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -671,7 +763,7 @@
                             </div>
                             <div id="AsyncHostReadResult.status" class="classattr">
                                 <div class="attr variable">
-            <span class="name">status</span><span class="annotation">: <a href="#AsyncHostReadStatus">AsyncHostReadStatus</a></span>        =
+            <span class="name">status</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -683,7 +775,7 @@
                             </div>
                             <div id="AsyncHostReadResult.value" class="classattr">
                                 <div class="attr variable">
-            <span class="name">value</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -695,7 +787,7 @@
                             </div>
                             <div id="AsyncHostReadResult.error" class="classattr">
                                 <div class="attr variable">
-            <span class="name">error</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">error</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -710,13 +802,26 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">success</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#AsyncHostReadIntent">AsyncHostReadIntent</a></span>,</span><span class="param">	<span class="n">arg_1</span><span class="p">:</span> <span class="n"><a href="#AsyncHostReadValue">AsyncHostReadValue</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#AsyncHostReadResult">AsyncHostReadResult</a></span>:</span></span>
+        <span class="name">success</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">intent</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadResult.success"></a>
     
-    
+            <div class="docstring"><p>Builds the successful outcome for a completed read.</p>
+
+<p>Args:
+    intent: the intent the read was submitted for
+    value: the value produced; its concrete type must be the one the intent admits</p>
+
+<p>Returns:
+    a <code>SUCCEEDED</code> result carrying the value and no error</p>
+
+<p>Raises:
+    NullPointerException: if either argument is <code>null</code>
+    IllegalArgumentException: if the value's type does not match the intent</p>
+</div>
+
 
                             </div>
                 </section>
@@ -730,7 +835,9 @@
     </div>
     <a class="headerlink" href="#AsyncHostReadService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Entry point through which a plugin asks for host state without blocking the caller's thread.</p>
+
+<p>Submission is the only operation: it returns immediately with an <code><a href="#AsyncHostReadSubmission">AsyncHostReadSubmission</a></code> describing whether the read was accepted, coalesced into an identical in-flight read, or rejected. A rejection is reported as data on the submission, not as a thrown exception, so backpressure and unavailable capabilities are ordinary control flow.</p>
 </div>
 
 
@@ -738,26 +845,39 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#AsyncHostReadService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadService.submit" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">submit</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#AsyncHostReadRequest">AsyncHostReadRequest</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#AsyncHostReadSubmission">AsyncHostReadSubmission</a></span>:</span></span>
+        <span class="name">submit</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">request</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadService.submit"></a>
     
-    
+            <div class="docstring"><p>Offers a read request to the service.</p>
+
+<p>Args:
+    request: the read to perform, including the caller's timeout</p>
+
+<p>Returns:
+    the submission outcome: a handle when accepted or coalesced, an error when rejected</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadService.unavailable" class="classattr">
@@ -765,13 +885,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#AsyncHostReadService">AsyncHostReadService</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#AsyncHostReadService.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -789,19 +914,58 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">AsyncHostReadService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">AsyncHostReadService.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#AsyncHostReadService">AsyncHostReadService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#AsyncHostReadService.Unavailable.unavailable">unavailable()</a></code>: queries report empty results.</p>
 </div>
 
 
+                            <div id="AsyncHostReadService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#AsyncHostReadService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#AsyncHostReadService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="AsyncHostReadService.Unavailable.submit" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">submit</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">request</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#AsyncHostReadService.Unavailable.submit"></a>
+    
+            <div class="docstring"><p>Offers a read request to the service.</p>
+
+<p>Args:
+    request: the read to perform, including the caller's timeout</p>
+
+<p>Returns:
+    the submission outcome: a handle when accepted or coalesced, an error when rejected</p>
+</div>
+
+
+                            </div>
                             <div id="AsyncHostReadService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#AsyncHostReadService.Unavailable">AsyncHostReadService.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">AsyncHostReadService$Unavailable.INSTANCE</span>
 
         
@@ -811,31 +975,25 @@
     
 
                             </div>
-                            <div id="AsyncHostReadService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="AsyncHostReadService.Unavailable.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="AsyncHostReadService.Unavailable.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="AsyncHostReadService.Unavailable.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#AsyncHostReadService.Unavailable.is_available"></a>
-    
-    
+            </div>
+            <div><dt><a href="#AsyncHostReadService">AsyncHostReadService</a></dt>
+                                <dd id="AsyncHostReadService.Unavailable.unavailable" class="function"><a href="#AsyncHostReadService.unavailable">unavailable</a></dd>
+                <dd id="AsyncHostReadService.Unavailable.Unavailable" class="class"><a href="#AsyncHostReadService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="AsyncHostReadService.Unavailable.submit" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">submit</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#AsyncHostReadRequest">AsyncHostReadRequest</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#AsyncHostReadSubmission">AsyncHostReadSubmission</a></span>:</span></span>
+            </div>
+            <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="AsyncHostReadService.Unavailable.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#AsyncHostReadService.Unavailable.submit"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="AsyncHostReadStatus">
@@ -848,69 +1006,92 @@
     </div>
     <a class="headerlink" href="#AsyncHostReadStatus"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Lifecycle state of an accepted asynchronous host read.</p>
+
+<p><code><a href="#AsyncHostReadStatus.QUEUED">QUEUED</a></code> and <code><a href="#AsyncHostReadStatus.RUNNING">RUNNING</a></code> are transient and only ever observed through <code><a href="#AsyncHostReadHandle.status">AsyncHostReadHandle.status()</a></code>; the remaining three are terminal and are the only values an <code><a href="#AsyncHostReadResult">AsyncHostReadResult</a></code> may carry.</p>
 </div>
 
 
                             <div id="AsyncHostReadStatus.QUEUED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">QUEUED</span><span class="annotation">: <a href="#AsyncHostReadStatus">AsyncHostReadStatus</a></span>        =
+            <span class="name">QUEUED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadStatus.QUEUED">AsyncHostReadStatus.QUEUED</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadStatus.QUEUED"></a>
     
-    
+            <div class="docstring"><p>Queued option.</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadStatus.RUNNING" class="classattr">
                                 <div class="attr variable">
-            <span class="name">RUNNING</span><span class="annotation">: <a href="#AsyncHostReadStatus">AsyncHostReadStatus</a></span>        =
+            <span class="name">RUNNING</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadStatus.RUNNING">AsyncHostReadStatus.RUNNING</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadStatus.RUNNING"></a>
     
-    
+            <div class="docstring"><p>Running option.</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadStatus.SUCCEEDED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SUCCEEDED</span><span class="annotation">: <a href="#AsyncHostReadStatus">AsyncHostReadStatus</a></span>        =
+            <span class="name">SUCCEEDED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadStatus.SUCCEEDED">AsyncHostReadStatus.SUCCEEDED</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadStatus.SUCCEEDED"></a>
     
-    
+            <div class="docstring"><p>Succeeded option.</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadStatus.FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FAILED</span><span class="annotation">: <a href="#AsyncHostReadStatus">AsyncHostReadStatus</a></span>        =
+            <span class="name">FAILED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadStatus.FAILED">AsyncHostReadStatus.FAILED</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadStatus.FAILED"></a>
     
-    
+            <div class="docstring"><p>Failed option.</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadStatus.CANCELED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">CANCELED</span><span class="annotation">: <a href="#AsyncHostReadStatus">AsyncHostReadStatus</a></span>        =
+            <span class="name">CANCELED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadStatus.CANCELED">AsyncHostReadStatus.CANCELED</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadStatus.CANCELED"></a>
     
-    
+            <div class="docstring"><p>Canceled option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="AsyncHostReadStatus.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="AsyncHostReadStatus.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="AsyncHostReadStatus.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="AsyncHostReadSubmission">
@@ -924,12 +1105,21 @@
     </div>
     <a class="headerlink" href="#AsyncHostReadSubmission"></a>
     
-    
+            <div class="docstring"><p>The immediate answer to <code><a href="#AsyncHostReadService.submit">AsyncHostReadService.submit</a>(AsyncHostReadRequest)</code>.</p>
+
+<p>The compact constructor enforces that the shape matches the status: <code>ACCEPTED</code> and <code>COALESCED</code> carry a handle and no error, <code>REJECTED</code> carries an error and no handle. A rejection therefore always explains itself, and an accepted submission always yields something the caller can await.</p>
+
+<p>Attributes:
+    status: whether the read was accepted, joined to an equivalent in-flight read, or refused
+    handle: the control surface for the read, present unless the submission was rejected
+    error: the reason for refusal, present only when the submission was rejected</p>
+</div>
+
 
                             <div id="AsyncHostReadSubmission.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">AsyncHostReadSubmission</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n"><a href="#AsyncHostReadSubmissionStatus">AsyncHostReadSubmissionStatus</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">handle</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">error</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">AsyncHostReadSubmission</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">status</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">handle</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">error</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -940,7 +1130,7 @@
                             </div>
                             <div id="AsyncHostReadSubmission.status" class="classattr">
                                 <div class="attr variable">
-            <span class="name">status</span><span class="annotation">: <a href="#AsyncHostReadSubmissionStatus">AsyncHostReadSubmissionStatus</a></span>        =
+            <span class="name">status</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -952,7 +1142,7 @@
                             </div>
                             <div id="AsyncHostReadSubmission.handle" class="classattr">
                                 <div class="attr variable">
-            <span class="name">handle</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">handle</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -964,7 +1154,7 @@
                             </div>
                             <div id="AsyncHostReadSubmission.error" class="classattr">
                                 <div class="attr variable">
-            <span class="name">error</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">error</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -985,45 +1175,64 @@
     </div>
     <a class="headerlink" href="#AsyncHostReadSubmissionStatus"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Disposition of a read request at the moment it was offered to the service.</p>
+
+<p><code><a href="#AsyncHostReadSubmissionStatus.COALESCED">COALESCED</a></code> means the request was satisfied by joining an equivalent read already in flight rather than starting new work; from the caller's side it behaves exactly like <code><a href="#AsyncHostReadSubmissionStatus.ACCEPTED">ACCEPTED</a></code> and still yields a handle.</p>
 </div>
 
 
                             <div id="AsyncHostReadSubmissionStatus.ACCEPTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ACCEPTED</span><span class="annotation">: <a href="#AsyncHostReadSubmissionStatus">AsyncHostReadSubmissionStatus</a></span>        =
+            <span class="name">ACCEPTED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadSubmissionStatus.ACCEPTED">AsyncHostReadSubmissionStatus.ACCEPTED</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadSubmissionStatus.ACCEPTED"></a>
     
-    
+            <div class="docstring"><p>Accepted option.</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadSubmissionStatus.COALESCED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">COALESCED</span><span class="annotation">: <a href="#AsyncHostReadSubmissionStatus">AsyncHostReadSubmissionStatus</a></span>        =
+            <span class="name">COALESCED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadSubmissionStatus.COALESCED">AsyncHostReadSubmissionStatus.COALESCED</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadSubmissionStatus.COALESCED"></a>
     
-    
+            <div class="docstring"><p>Coalesced option.</p>
+</div>
+
 
                             </div>
                             <div id="AsyncHostReadSubmissionStatus.REJECTED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">REJECTED</span><span class="annotation">: <a href="#AsyncHostReadSubmissionStatus">AsyncHostReadSubmissionStatus</a></span>        =
+            <span class="name">REJECTED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#AsyncHostReadSubmissionStatus.REJECTED">AsyncHostReadSubmissionStatus.REJECTED</a></span>
 
         
     </div>
     <a class="headerlink" href="#AsyncHostReadSubmissionStatus.REJECTED"></a>
     
-    
+            <div class="docstring"><p>Rejected option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="AsyncHostReadSubmissionStatus.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="AsyncHostReadSubmissionStatus.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="AsyncHostReadSubmissionStatus.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="AsyncHostReadValue">
@@ -1036,7 +1245,9 @@
     </div>
     <a class="headerlink" href="#AsyncHostReadValue"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Marker for the payloads an asynchronous host read may deliver.</p>
+
+<p>The hierarchy is sealed so every <code><a href="#AsyncHostReadIntent">AsyncHostReadIntent</a></code> maps to exactly one permitted implementation and callers can switch over the results exhaustively.</p>
 </div>
 
 
@@ -1062,12 +1273,20 @@
     </div>
     <a class="headerlink" href="#ProjectWorkspaceSnapshot"></a>
     
-    
+            <div class="docstring"><p>The value delivered by a <code><a href="#AsyncHostReadIntent.PROJECT_WORKSPACE_SNAPSHOT">AsyncHostReadIntent.PROJECT_WORKSPACE_SNAPSHOT</a></code> read: a point-in-time view of the host's open project and workspace.</p>
+
+<p>Both components are optional and independently so — the host may have a workspace open with no project, or expose neither. An empty component means the host did not report that state at the moment of the read, not that the read failed; failures are reported through <code><a href="#AsyncHostReadResult">AsyncHostReadResult</a></code> instead.</p>
+
+<p>Attributes:
+    project: the open project's snapshot, empty when the host reported no project
+    workspace: the workspace snapshot, empty when the host reported no workspace</p>
+</div>
+
 
                             <div id="ProjectWorkspaceSnapshot.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ProjectWorkspaceSnapshot</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">project</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">workspace</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ProjectWorkspaceSnapshot</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">project</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">workspace</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1078,7 +1297,7 @@
                             </div>
                             <div id="ProjectWorkspaceSnapshot.project" class="classattr">
                                 <div class="attr variable">
-            <span class="name">project</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">project</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1090,7 +1309,7 @@
                             </div>
                             <div id="ProjectWorkspaceSnapshot.workspace" class="classattr">
                                 <div class="attr variable">
-            <span class="name">workspace</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">workspace</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         

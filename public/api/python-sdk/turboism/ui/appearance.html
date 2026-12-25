@@ -298,7 +298,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -312,7 +312,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../ui.html">ui</a><wbr>.appearance    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Palette row appearance, native label colors, preset colors, and row actions.</p>
 </div>
 
                 
@@ -329,7 +329,7 @@
     </div>
     <a class="headerlink" href="#NativeLabelColor"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Exact Cubism Editor native label-color value.</p>
 </div>
 
 
@@ -355,7 +355,12 @@
     </div>
     <a class="headerlink" href="#NativeLabelColor.Custom"></a>
     
-    
+            <div class="docstring"><p>One canonical custom RGBA label color.</p>
+
+<p>Attributes:
+    color: the color</p>
+</div>
+
 
                             <div id="NativeLabelColor.Custom.__init__" class="classattr">
                                 <div class="attr function">
@@ -393,7 +398,12 @@
     </div>
     <a class="headerlink" href="#NativeLabelColor.Preset"></a>
     
-    
+            <div class="docstring"><p>Preserve one exact host label-color preset.</p>
+
+<p>Attributes:
+    color: the color</p>
+</div>
+
 
                             <div id="NativeLabelColor.Preset.__init__" class="classattr">
                                 <div class="attr function">
@@ -430,7 +440,7 @@
     </div>
     <a class="headerlink" href="#NativeLabelColor.Default"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Restore the host's default/undefined label color.</p>
 </div>
 
 
@@ -438,7 +448,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">equals</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">equals</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">o</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
@@ -500,7 +510,13 @@
     </div>
     <a class="headerlink" href="#NativeLabelColorState"></a>
     
-    
+            <div class="docstring"><p>Native label-color value plus the host-rendered color when the host exposes one.</p>
+
+<p>Attributes:
+    label_color: the label color
+    actual_color: the actual color</p>
+</div>
+
 
                             <div id="NativeLabelColorState.__init__" class="classattr">
                                 <div class="attr function">
@@ -549,7 +565,7 @@
     </div>
     <a class="headerlink" href="#PaletteEntry"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>One model-owned projection of a verified Cubism palette entry.</p>
 </div>
 
 
@@ -563,85 +579,138 @@
     </div>
     <a class="headerlink" href="#PaletteEntry.actual"></a>
     
-    
+            <div class="docstring"><p>Renderer state observed when a verified renderer exposes this entry.</p>
+
+<p>Returns:
+    an optional actual</p>
+</div>
+
 
                             </div>
                             <div id="PaletteEntry.override_background_color" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">override_background_color</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">override_background_color</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">color</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PaletteEntry.override_background_color"></a>
     
-    
+            <div class="docstring"><p>Applies a background-color override. Closing the returned <code>Registration</code> removes the override.</p>
+
+<p>Args:
+    color: the color</p>
+
+<p>Returns:
+    the override background color</p>
+</div>
+
 
                             </div>
                             <div id="PaletteEntry.override_bold" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">override_bold</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">override_bold</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">bold</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PaletteEntry.override_bold"></a>
     
-    
+            <div class="docstring"><p>Applies a bold override. Closing the returned <code>Registration</code> removes the override.</p>
+
+<p>Args:
+    bold: the bold</p>
+
+<p>Returns:
+    the override bold</p>
+</div>
+
 
                             </div>
                             <div id="PaletteEntry.override_font_size" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">override_font_size</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">override_font_size</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">points</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PaletteEntry.override_font_size"></a>
     
-    
+            <div class="docstring"><p>Applies a font-size override, in points. Closing the returned <code>Registration</code> removes the override.</p>
+
+<p>Args:
+    points: the points</p>
+
+<p>Returns:
+    the override font size</p>
+</div>
+
 
                             </div>
                             <div id="PaletteEntry.override_italic" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">override_italic</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">override_italic</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">italic</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PaletteEntry.override_italic"></a>
     
-    
+            <div class="docstring"><p>Applies an italic override. Closing the returned <code>Registration</code> removes the override.</p>
+
+<p>Args:
+    italic: the italic</p>
+
+<p>Returns:
+    the override italic</p>
+</div>
+
 
                             </div>
                             <div id="PaletteEntry.override_leading_action" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">override_leading_action</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">override_leading_action</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">action</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PaletteEntry.override_leading_action"></a>
     
-    
+            <div class="docstring"><p>Installs a leading icon action on this parameter or parameter-group row. The action is scoped to the live model and plugin; closing the registration restores the original native label. Other palettes may reject this operation.</p>
+
+<p>Args:
+    action: the action</p>
+
+<p>Returns:
+    the override leading action</p>
+</div>
+
 
                             </div>
                             <div id="PaletteEntry.override_text_color" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">override_text_color</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">override_text_color</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">color</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PaletteEntry.override_text_color"></a>
     
-    
+            <div class="docstring"><p>Applies a text-color override. Closing the returned <code>Registration</code> removes the override.</p>
+
+<p>Args:
+    color: the color</p>
+
+<p>Returns:
+    the override text color</p>
+</div>
+
 
                             </div>
                             <div id="PaletteEntry.resolved" class="classattr">
@@ -654,7 +723,12 @@
     </div>
     <a class="headerlink" href="#PaletteEntry.resolved"></a>
     
-    
+            <div class="docstring"><p>Framework-resolved transient overrides, independent of renderer state.</p>
+
+<p>Returns:
+    the resolved</p>
+</div>
+
 
                             </div>
                             <div id="PaletteEntry.unavailable" class="classattr">
@@ -668,7 +742,12 @@
     </div>
     <a class="headerlink" href="#PaletteEntry.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns a fail-closed entry: overrides throw and no state is reported.</p>
+
+<p>Returns:
+    the unavailable</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -693,7 +772,16 @@
     </div>
     <a class="headerlink" href="#PaletteEntryState"></a>
     
-    
+            <div class="docstring"><p>Five independent properties of one Cubism palette entry.</p>
+
+<p>Attributes:
+    font_size: the font size
+    bold: the bold
+    italic: the italic
+    text_color: the text color
+    background_color: the background color</p>
+</div>
+
 
                             <div id="PaletteEntryState.__init__" class="classattr">
                                 <div class="attr function">
@@ -778,7 +866,10 @@
     </div>
     <a class="headerlink" href="#PaletteEntryState.empty"></a>
     
-    
+            <div class="docstring"><p>Returns:
+a state that asserts nothing: every property is absent, so applying it leaves the palette entry as the Editor styled it</p>
+</div>
+
 
                             </div>
                 </section>
@@ -793,7 +884,16 @@
     </div>
     <a class="headerlink" href="#PaletteRowAction"></a>
     
-    
+            <div class="docstring"><p>Declarative leading action for one model-owned parameter or parameter-group row.</p>
+
+<p>Attributes:
+    icon: the icon
+    state: the state
+    tooltip: the tooltip
+    on_click: the on click
+    editing_disabled: whether this parameter's value editor and drag surface reject user input; the leading action remains usable. A combined row shares its drag surface between axes, while each axis retains its own numeric editor. Group rows do not have value editors.</p>
+</div>
+
 
                             <div id="PaletteRowAction.__init__" class="classattr">
                                 <div class="attr function">
@@ -878,45 +978,62 @@
     </div>
     <a class="headerlink" href="#PaletteRowAction.State"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Visual state; mixed groups remain distinct from fully locked and unlocked rows.</p>
 </div>
 
 
                             <div id="PaletteRowAction.State.UNLOCKED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNLOCKED</span>        =
+            <span class="name">UNLOCKED</span><span class="annotation">: Any</span>        =
 <span class="default_value">PaletteRowAction$<a href="#State.UNLOCKED">State.UNLOCKED</a></span>
 
         
     </div>
     <a class="headerlink" href="#PaletteRowAction.State.UNLOCKED"></a>
     
-    
+            <div class="docstring"><p>Unlocked option.</p>
+</div>
+
 
                             </div>
                             <div id="PaletteRowAction.State.LOCKED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">LOCKED</span>        =
+            <span class="name">LOCKED</span><span class="annotation">: Any</span>        =
 <span class="default_value">PaletteRowAction$<a href="#State.LOCKED">State.LOCKED</a></span>
 
         
     </div>
     <a class="headerlink" href="#PaletteRowAction.State.LOCKED"></a>
     
-    
+            <div class="docstring"><p>Locked option.</p>
+</div>
+
 
                             </div>
                             <div id="PaletteRowAction.State.MIXED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">MIXED</span>        =
+            <span class="name">MIXED</span><span class="annotation">: Any</span>        =
 <span class="default_value">PaletteRowAction$<a href="#State.MIXED">State.MIXED</a></span>
 
         
     </div>
     <a class="headerlink" href="#PaletteRowAction.State.MIXED"></a>
     
-    
+            <div class="docstring"><p>Mixed option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PaletteRowAction.State.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PaletteRowAction.State.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PaletteRowAction.State.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PresetColor">
@@ -929,93 +1046,118 @@
     </div>
     <a class="headerlink" href="#PresetColor"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Exact Cubism Editor label-background presets, mirroring <code>CLabelColorType</code>.</p>
 </div>
 
 
                             <div id="PresetColor.RED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">RED</span>        =
+            <span class="name">RED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PresetColor.RED">PresetColor.RED</a></span>
 
         
     </div>
     <a class="headerlink" href="#PresetColor.RED"></a>
     
-    
+            <div class="docstring"><p>Red option.</p>
+</div>
+
 
                             </div>
                             <div id="PresetColor.ORANGE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ORANGE</span>        =
+            <span class="name">ORANGE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PresetColor.ORANGE">PresetColor.ORANGE</a></span>
 
         
     </div>
     <a class="headerlink" href="#PresetColor.ORANGE"></a>
     
-    
+            <div class="docstring"><p>Orange option.</p>
+</div>
+
 
                             </div>
                             <div id="PresetColor.YELLOW" class="classattr">
                                 <div class="attr variable">
-            <span class="name">YELLOW</span>        =
+            <span class="name">YELLOW</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PresetColor.YELLOW">PresetColor.YELLOW</a></span>
 
         
     </div>
     <a class="headerlink" href="#PresetColor.YELLOW"></a>
     
-    
+            <div class="docstring"><p>Yellow option.</p>
+</div>
+
 
                             </div>
                             <div id="PresetColor.GREEN" class="classattr">
                                 <div class="attr variable">
-            <span class="name">GREEN</span>        =
+            <span class="name">GREEN</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PresetColor.GREEN">PresetColor.GREEN</a></span>
 
         
     </div>
     <a class="headerlink" href="#PresetColor.GREEN"></a>
     
-    
+            <div class="docstring"><p>Green option.</p>
+</div>
+
 
                             </div>
                             <div id="PresetColor.BLUE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">BLUE</span>        =
+            <span class="name">BLUE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PresetColor.BLUE">PresetColor.BLUE</a></span>
 
         
     </div>
     <a class="headerlink" href="#PresetColor.BLUE"></a>
     
-    
+            <div class="docstring"><p>Blue option.</p>
+</div>
+
 
                             </div>
                             <div id="PresetColor.PURPLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PURPLE</span>        =
+            <span class="name">PURPLE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PresetColor.PURPLE">PresetColor.PURPLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#PresetColor.PURPLE"></a>
     
-    
+            <div class="docstring"><p>Purple option.</p>
+</div>
+
 
                             </div>
                             <div id="PresetColor.GRAY" class="classattr">
                                 <div class="attr variable">
-            <span class="name">GRAY</span>        =
+            <span class="name">GRAY</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PresetColor.GRAY">PresetColor.GRAY</a></span>
 
         
     </div>
     <a class="headerlink" href="#PresetColor.GRAY"></a>
     
-    
+            <div class="docstring"><p>Gray option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PresetColor.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PresetColor.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PresetColor.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="UiColor">
@@ -1029,7 +1171,15 @@
     </div>
     <a class="headerlink" href="#UiColor"></a>
     
-    
+            <div class="docstring"><p>UI color value. It is deliberately separate from Cubism model colors.</p>
+
+<p>Attributes:
+    red: the red
+    green: the green
+    blue: the blue
+    alpha: the alpha</p>
+</div>
+
 
                             <div id="UiColor.__init__" class="classattr">
                                 <div class="attr function">
@@ -1103,7 +1253,12 @@
     </div>
     <a class="headerlink" href="#Custom"></a>
     
-    
+            <div class="docstring"><p>One canonical custom RGBA label color.</p>
+
+<p>Attributes:
+    color: the color</p>
+</div>
+
 
                             <div id="Custom.__init__" class="classattr">
                                 <div class="attr function">
@@ -1140,7 +1295,7 @@
     </div>
     <a class="headerlink" href="#Default"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Restore the host's default/undefined label color.</p>
 </div>
 
 
@@ -1148,7 +1303,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">equals</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">equals</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">o</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
@@ -1210,7 +1365,12 @@
     </div>
     <a class="headerlink" href="#Preset"></a>
     
-    
+            <div class="docstring"><p>Preserve one exact host label-color preset.</p>
+
+<p>Attributes:
+    color: the color</p>
+</div>
+
 
                             <div id="Preset.__init__" class="classattr">
                                 <div class="attr function">
@@ -1247,45 +1407,62 @@
     </div>
     <a class="headerlink" href="#State"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Visual state; mixed groups remain distinct from fully locked and unlocked rows.</p>
 </div>
 
 
                             <div id="State.UNLOCKED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNLOCKED</span>        =
+            <span class="name">UNLOCKED</span><span class="annotation">: Any</span>        =
 <span class="default_value">PaletteRowAction$<a href="#State.UNLOCKED">State.UNLOCKED</a></span>
 
         
     </div>
     <a class="headerlink" href="#State.UNLOCKED"></a>
     
-    
+            <div class="docstring"><p>Unlocked option.</p>
+</div>
+
 
                             </div>
                             <div id="State.LOCKED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">LOCKED</span>        =
+            <span class="name">LOCKED</span><span class="annotation">: Any</span>        =
 <span class="default_value">PaletteRowAction$<a href="#State.LOCKED">State.LOCKED</a></span>
 
         
     </div>
     <a class="headerlink" href="#State.LOCKED"></a>
     
-    
+            <div class="docstring"><p>Locked option.</p>
+</div>
+
 
                             </div>
                             <div id="State.MIXED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">MIXED</span>        =
+            <span class="name">MIXED</span><span class="annotation">: Any</span>        =
 <span class="default_value">PaletteRowAction$<a href="#State.MIXED">State.MIXED</a></span>
 
         
     </div>
     <a class="headerlink" href="#State.MIXED"></a>
     
-    
+            <div class="docstring"><p>Mixed option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="State.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="State.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="State.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
     </main>

@@ -184,21 +184,6 @@
 
                         </li>
                         <li>
-                                <a class="class" href="#MainToolbarRegistry.Unavailable">MainToolbarRegistry.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#MainToolbarRegistry.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#MainToolbarRegistry.Unavailable.contribute">contribute</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#MainToolbarRegistry.Unavailable.is_available">is_available</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#MainToolbarRegistry.contribute">contribute</a>
                         </li>
                         <li>
@@ -209,6 +194,21 @@
                         </li>
                         <li>
                                 <a class="function" href="#MainToolbarRegistry.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#MainToolbarRegistry.Unavailable">MainToolbarRegistry.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#MainToolbarRegistry.Unavailable.contribute">contribute</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#MainToolbarRegistry.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#MainToolbarRegistry.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -250,21 +250,6 @@
 
                         </li>
                         <li>
-                                <a class="class" href="#PaletteToolbarRegistry.Unavailable">PaletteToolbarRegistry.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#PaletteToolbarRegistry.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PaletteToolbarRegistry.Unavailable.contribute">contribute</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PaletteToolbarRegistry.Unavailable.is_available">is_available</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#PaletteToolbarRegistry.contribute">contribute</a>
                         </li>
                         <li>
@@ -272,6 +257,21 @@
                         </li>
                         <li>
                                 <a class="function" href="#PaletteToolbarRegistry.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#PaletteToolbarRegistry.Unavailable">PaletteToolbarRegistry.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#PaletteToolbarRegistry.Unavailable.contribute">contribute</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PaletteToolbarRegistry.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PaletteToolbarRegistry.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -462,7 +462,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -476,7 +476,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../ui.html">ui</a><wbr>.toolbar    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Main and palette toolbar contribution registries.</p>
 </div>
 
                 
@@ -493,7 +493,9 @@
     </div>
     <a class="headerlink" href="#MainToolbarRegistry"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Registry for plugin-contributed buttons on the Cubism main toolbar.</p>
+
+<p>Contributions are declarative: a plugin supplies identity, localisation keys, icon variants and a semantic placement, and the runtime owns attachment, ordering, reconciliation and removal. Plugins never touch host toolbar widgets.</p>
 </div>
 
 
@@ -501,39 +503,63 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">contribute</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#MainToolbarContribution">MainToolbarContribution</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+        <span class="name">contribute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">contribution</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.contribute"></a>
     
-    
+            <div class="docstring"><p>Contributes one toolbar entry in the original anchor-string shape.</p>
+
+<p>Args:
+    contribution: the entry to attach</p>
+
+<p>Returns:
+    a registration whose closure removes the entry</p>
+</div>
+
 
                             </div>
                             <div id="MainToolbarRegistry.contribute_button" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">contribute_button</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#MainToolbarButtonContribution">MainToolbarButtonContribution</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+        <span class="name">contribute_button</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">contribution</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.contribute_button"></a>
     
-    
+            <div class="docstring"><p>Contributes one toolbar button using the typed icon and placement model.</p>
+
+<p>Args:
+    contribution: the button to attach</p>
+
+<p>Returns:
+    a registration whose closure removes the button</p>
+
+<p>Raises:
+    NullPointerException: when <code>contribution</code> is null</p>
+</div>
+
 
                             </div>
                             <div id="MainToolbarRegistry.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#MainToolbarRegistry.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="MainToolbarRegistry.unavailable" class="classattr">
@@ -541,13 +567,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#MainToolbarRegistry">MainToolbarRegistry</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#MainToolbarRegistry.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -571,46 +602,66 @@
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.Anchor"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Host toolbar entries a plugin may anchor against by name rather than by index.</p>
 </div>
 
 
                             <div id="MainToolbarRegistry.Anchor.HOST_HOME_ENTRY" class="classattr">
                                 <div class="attr variable">
-            <span class="name">HOST_HOME_ENTRY</span><span class="annotation">: <a href="#Anchor">Anchor</a></span>        =
+            <span class="name">HOST_HOME_ENTRY</span><span class="annotation">: Any</span>        =
 <span class="default_value">MainToolbarRegistry$<a href="#Anchor.HOST_HOME_ENTRY">Anchor.HOST_HOME_ENTRY</a></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.Anchor.HOST_HOME_ENTRY"></a>
     
-    
+            <div class="docstring"><p>The host's home entry.</p>
+</div>
+
 
                             </div>
                             <div id="MainToolbarRegistry.Anchor.HOST_BRUSH_SELECTION_TOOL" class="classattr">
                                 <div class="attr variable">
-            <span class="name">HOST_BRUSH_SELECTION_TOOL</span><span class="annotation">: <a href="#Anchor">Anchor</a></span>        =
+            <span class="name">HOST_BRUSH_SELECTION_TOOL</span><span class="annotation">: Any</span>        =
 <span class="default_value">MainToolbarRegistry$<a href="#Anchor.HOST_BRUSH_SELECTION_TOOL">Anchor.HOST_BRUSH_SELECTION_TOOL</a></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.Anchor.HOST_BRUSH_SELECTION_TOOL"></a>
     
-    
+            <div class="docstring"><p>Native brush selection tool. AFTER inserts before its following separator.</p>
+</div>
+
 
                             </div>
                             <div id="MainToolbarRegistry.Anchor.id" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.Anchor.id"></a>
     
-    
+            <div class="docstring"><p>Returns the anchor's stable wire identity.</p>
 
+<p>Returns:
+    the anchor id used in the legacy anchor string</p>
+</div>
+
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="MainToolbarRegistry.Anchor.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="MainToolbarRegistry.Anchor.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="MainToolbarRegistry.Anchor.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="MainToolbarRegistry.IconVariants">
@@ -624,12 +675,24 @@
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.IconVariants"></a>
     
-    
+            <div class="docstring"><p>Icon resource paths for a button's visual states.</p>
+
+<p>Only <code><a href="#MainToolbarRegistry.IconVariants.normal">normal</a></code> is required; the host falls back to it for any variant left empty.</p>
+
+<p>Attributes:
+    normal: the default icon
+    hover: icon shown on hover
+    selected: icon shown while selected
+    disabled: icon shown while disabled
+    light: icon for light themes
+    dark: icon for dark themes</p>
+</div>
+
 
                             <div id="MainToolbarRegistry.IconVariants.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">MainToolbarRegistry.IconVariants</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">normal</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">hover</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">selected</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">disabled</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">light</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">dark</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">MainToolbarRegistry.IconVariants</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">normal</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">hover</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">selected</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">disabled</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">light</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">dark</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -640,7 +703,7 @@
                             </div>
                             <div id="MainToolbarRegistry.IconVariants.normal" class="classattr">
                                 <div class="attr variable">
-            <span class="name">normal</span><span class="annotation">: str</span>        =
+            <span class="name">normal</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -652,7 +715,7 @@
                             </div>
                             <div id="MainToolbarRegistry.IconVariants.hover" class="classattr">
                                 <div class="attr variable">
-            <span class="name">hover</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">hover</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -664,7 +727,7 @@
                             </div>
                             <div id="MainToolbarRegistry.IconVariants.selected" class="classattr">
                                 <div class="attr variable">
-            <span class="name">selected</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">selected</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -676,7 +739,7 @@
                             </div>
                             <div id="MainToolbarRegistry.IconVariants.disabled" class="classattr">
                                 <div class="attr variable">
-            <span class="name">disabled</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">disabled</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -688,7 +751,7 @@
                             </div>
                             <div id="MainToolbarRegistry.IconVariants.light" class="classattr">
                                 <div class="attr variable">
-            <span class="name">light</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">light</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -700,7 +763,7 @@
                             </div>
                             <div id="MainToolbarRegistry.IconVariants.dark" class="classattr">
                                 <div class="attr variable">
-            <span class="name">dark</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">dark</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -715,13 +778,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">normal_factory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#IconVariants">IconVariants</a></span>:</span></span>
+        <span class="name">normal_factory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">resource_path</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.IconVariants.normal_factory"></a>
     
-    
+            <div class="docstring"><p>Creates variants with only the default icon supplied.</p>
+
+<p>Args:
+    resource_path: the default icon's plugin resource path</p>
+
+<p>Returns:
+    variants where every other state falls back to the default</p>
+</div>
+
 
                             </div>
                 </section>
@@ -736,12 +807,23 @@
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.MainToolbarButtonContribution"></a>
     
-    
+            <div class="docstring"><p>A toolbar button described with typed icon variants and semantic placement.</p>
+
+<p>Attributes:
+    contribution_id: plugin-scoped entry identity
+    action_id: action invoked on click
+    label_key: localisation key for the label
+    tooltip_key: localisation key for the tooltip
+    icons: icon variants for the button's visual states
+    placement: semantic position on the toolbar
+    order: tie-breaker among entries sharing a placement</p>
+</div>
+
 
                             <div id="MainToolbarRegistry.MainToolbarButtonContribution.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">MainToolbarRegistry.MainToolbarButtonContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">tooltip_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">icons</span><span class="p">:</span> <span class="n"><a href="#IconVariants">IconVariants</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">placement</span><span class="p">:</span> <span class="n"><a href="#Placement">Placement</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">MainToolbarRegistry.MainToolbarButtonContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label_key</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">tooltip_key</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">icons</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">placement</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -752,7 +834,7 @@
                             </div>
                             <div id="MainToolbarRegistry.MainToolbarButtonContribution.contribution_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">contribution_id</span><span class="annotation">: str</span>        =
+            <span class="name">contribution_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -764,7 +846,7 @@
                             </div>
                             <div id="MainToolbarRegistry.MainToolbarButtonContribution.action_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">action_id</span><span class="annotation">: str</span>        =
+            <span class="name">action_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -776,7 +858,7 @@
                             </div>
                             <div id="MainToolbarRegistry.MainToolbarButtonContribution.label_key" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label_key</span><span class="annotation">: str</span>        =
+            <span class="name">label_key</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -788,7 +870,7 @@
                             </div>
                             <div id="MainToolbarRegistry.MainToolbarButtonContribution.tooltip_key" class="classattr">
                                 <div class="attr variable">
-            <span class="name">tooltip_key</span><span class="annotation">: str</span>        =
+            <span class="name">tooltip_key</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -800,7 +882,7 @@
                             </div>
                             <div id="MainToolbarRegistry.MainToolbarButtonContribution.icons" class="classattr">
                                 <div class="attr variable">
-            <span class="name">icons</span><span class="annotation">: <a href="#IconVariants">IconVariants</a></span>        =
+            <span class="name">icons</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -812,7 +894,7 @@
                             </div>
                             <div id="MainToolbarRegistry.MainToolbarButtonContribution.placement" class="classattr">
                                 <div class="attr variable">
-            <span class="name">placement</span><span class="annotation">: <a href="#Placement">Placement</a></span>        =
+            <span class="name">placement</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -824,7 +906,7 @@
                             </div>
                             <div id="MainToolbarRegistry.MainToolbarButtonContribution.order" class="classattr">
                                 <div class="attr variable">
-            <span class="name">order</span><span class="annotation">: int</span>        =
+            <span class="name">order</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -838,13 +920,18 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">to_legacy_contribution</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#MainToolbarContribution">MainToolbarContribution</a></span>:</span></span>
+        <span class="name">to_legacy_contribution</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.MainToolbarButtonContribution.to_legacy_contribution"></a>
     
-    
+            <div class="docstring"><p>Projects this button onto the original anchor-string contribution shape.</p>
+
+<p>Returns:
+    an equivalent contribution using the normal icon and the legacy anchor form</p>
+</div>
+
 
                             </div>
                 </section>
@@ -859,12 +946,22 @@
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.MainToolbarContribution"></a>
     
-    
+            <div class="docstring"><p>A toolbar entry described with a raw anchor string.</p>
+
+<p>Attributes:
+    contribution_id: plugin-scoped entry identity
+    action_id: action invoked on click
+    label_key: localisation key for the label
+    icon_resource_path: plugin resource path of the icon
+    anchor: raw placement anchor
+    order: tie-breaker among entries sharing an anchor</p>
+</div>
+
 
                             <div id="MainToolbarRegistry.MainToolbarContribution.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">MainToolbarRegistry.MainToolbarContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">icon_resource_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">anchor</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">MainToolbarRegistry.MainToolbarContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label_key</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">icon_resource_path</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">anchor</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -875,7 +972,7 @@
                             </div>
                             <div id="MainToolbarRegistry.MainToolbarContribution.contribution_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">contribution_id</span><span class="annotation">: str</span>        =
+            <span class="name">contribution_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -887,7 +984,7 @@
                             </div>
                             <div id="MainToolbarRegistry.MainToolbarContribution.action_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">action_id</span><span class="annotation">: str</span>        =
+            <span class="name">action_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -899,7 +996,7 @@
                             </div>
                             <div id="MainToolbarRegistry.MainToolbarContribution.label_key" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label_key</span><span class="annotation">: str</span>        =
+            <span class="name">label_key</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -911,7 +1008,7 @@
                             </div>
                             <div id="MainToolbarRegistry.MainToolbarContribution.icon_resource_path" class="classattr">
                                 <div class="attr variable">
-            <span class="name">icon_resource_path</span><span class="annotation">: str</span>        =
+            <span class="name">icon_resource_path</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -923,7 +1020,7 @@
                             </div>
                             <div id="MainToolbarRegistry.MainToolbarContribution.anchor" class="classattr">
                                 <div class="attr variable">
-            <span class="name">anchor</span><span class="annotation">: str</span>        =
+            <span class="name">anchor</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -935,7 +1032,7 @@
                             </div>
                             <div id="MainToolbarRegistry.MainToolbarContribution.order" class="classattr">
                                 <div class="attr variable">
-            <span class="name">order</span><span class="annotation">: int</span>        =
+            <span class="name">order</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -957,12 +1054,18 @@
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.Placement"></a>
     
-    
+            <div class="docstring"><p>Semantic position of a button on the toolbar.</p>
+
+<p>Attributes:
+    position: absolute or anchor-relative position
+    anchor: the semantic anchor, present only for relative positions</p>
+</div>
+
 
                             <div id="MainToolbarRegistry.Placement.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">MainToolbarRegistry.Placement</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">position</span><span class="p">:</span> <span class="n"><a href="#Position">Position</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">anchor</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">MainToolbarRegistry.Placement</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">position</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">anchor</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -973,7 +1076,7 @@
                             </div>
                             <div id="MainToolbarRegistry.Placement.position" class="classattr">
                                 <div class="attr variable">
-            <span class="name">position</span><span class="annotation">: <a href="#Position">Position</a></span>        =
+            <span class="name">position</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -985,7 +1088,7 @@
                             </div>
                             <div id="MainToolbarRegistry.Placement.anchor" class="classattr">
                                 <div class="attr variable">
-            <span class="name">anchor</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">anchor</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1000,13 +1103,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">after</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#Anchor">Anchor</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">after</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">anchor</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.Placement.after"></a>
     
-    
+            <div class="docstring"><p>Places the button immediately after a semantic anchor.</p>
+
+<p>Args:
+    anchor: the host entry to anchor against</p>
+
+<p>Returns:
+    a relative placement</p>
+</div>
+
 
                             </div>
                             <div id="MainToolbarRegistry.Placement.before" class="classattr">
@@ -1014,13 +1125,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">before</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#Anchor">Anchor</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">before</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">anchor</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.Placement.before"></a>
     
-    
+            <div class="docstring"><p>Places the button immediately before a semantic anchor.</p>
+
+<p>Args:
+    anchor: the host entry to anchor against</p>
+
+<p>Returns:
+    a relative placement</p>
+</div>
+
 
                             </div>
                             <div id="MainToolbarRegistry.Placement.first" class="classattr">
@@ -1028,13 +1147,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">first</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">first</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.Placement.first"></a>
     
-    
+            <div class="docstring"><p>Places the button before every existing entry.</p>
+
+<p>Returns:
+    an absolute first placement</p>
+</div>
+
 
                             </div>
                             <div id="MainToolbarRegistry.Placement.last" class="classattr">
@@ -1042,13 +1166,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">last</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">last</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.Placement.last"></a>
     
-    
+            <div class="docstring"><p>Places the button after every existing entry.</p>
+
+<p>Returns:
+    an absolute last placement</p>
+</div>
+
 
                             </div>
                 </section>
@@ -1062,76 +1191,134 @@
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.Position"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Where a button sits relative to the toolbar's existing entries.</p>
 </div>
 
 
                             <div id="MainToolbarRegistry.Position.FIRST" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FIRST</span><span class="annotation">: <a href="#Position">Position</a></span>        =
+            <span class="name">FIRST</span><span class="annotation">: Any</span>        =
 <span class="default_value">MainToolbarRegistry$<a href="#Position.FIRST">Position.FIRST</a></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.Position.FIRST"></a>
     
-    
+            <div class="docstring"><p>Before every existing entry.</p>
+</div>
+
 
                             </div>
                             <div id="MainToolbarRegistry.Position.LAST" class="classattr">
                                 <div class="attr variable">
-            <span class="name">LAST</span><span class="annotation">: <a href="#Position">Position</a></span>        =
+            <span class="name">LAST</span><span class="annotation">: Any</span>        =
 <span class="default_value">MainToolbarRegistry$<a href="#Position.LAST">Position.LAST</a></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.Position.LAST"></a>
     
-    
+            <div class="docstring"><p>After every existing entry.</p>
+</div>
+
 
                             </div>
                             <div id="MainToolbarRegistry.Position.BEFORE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">BEFORE</span><span class="annotation">: <a href="#Position">Position</a></span>        =
+            <span class="name">BEFORE</span><span class="annotation">: Any</span>        =
 <span class="default_value">MainToolbarRegistry$<a href="#Position.BEFORE">Position.BEFORE</a></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.Position.BEFORE"></a>
     
-    
+            <div class="docstring"><p>Immediately before the anchor.</p>
+</div>
+
 
                             </div>
                             <div id="MainToolbarRegistry.Position.AFTER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">AFTER</span><span class="annotation">: <a href="#Position">Position</a></span>        =
+            <span class="name">AFTER</span><span class="annotation">: Any</span>        =
 <span class="default_value">MainToolbarRegistry$<a href="#Position.AFTER">Position.AFTER</a></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.Position.AFTER"></a>
     
-    
+            <div class="docstring"><p>Immediately after the anchor.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="MainToolbarRegistry.Position.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="MainToolbarRegistry.Position.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="MainToolbarRegistry.Position.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="MainToolbarRegistry.Unavailable">
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">MainToolbarRegistry.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">MainToolbarRegistry.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#MainToolbarRegistry">MainToolbarRegistry</a></span>):
 
         
     </div>
     <a class="headerlink" href="#MainToolbarRegistry.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#MainToolbarRegistry.Unavailable.unavailable">unavailable()</a></code>: unsupported calls throw a stable <code>UnsupportedOperationException</code>.</p>
 </div>
 
 
+                            <div id="MainToolbarRegistry.Unavailable.contribute" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">contribute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">contribution</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#MainToolbarRegistry.Unavailable.contribute"></a>
+    
+            <div class="docstring"><p>Contributes one toolbar entry in the original anchor-string shape.</p>
+
+<p>Args:
+    contribution: the entry to attach</p>
+
+<p>Returns:
+    a registration whose closure removes the entry</p>
+</div>
+
+
+                            </div>
+                            <div id="MainToolbarRegistry.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#MainToolbarRegistry.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#MainToolbarRegistry.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
                             <div id="MainToolbarRegistry.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#MainToolbarRegistry.Unavailable">MainToolbarRegistry.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">MainToolbarRegistry$Unavailable.INSTANCE</span>
 
         
@@ -1141,31 +1328,32 @@
     
 
                             </div>
-                            <div id="MainToolbarRegistry.Unavailable.contribute" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">contribute</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#MainToolbarContribution">MainToolbarContribution</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="MainToolbarRegistry.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="MainToolbarRegistry.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="MainToolbarRegistry.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#MainToolbarRegistry.Unavailable.contribute"></a>
-    
-    
+            </div>
+            <div><dt><a href="#MainToolbarRegistry">MainToolbarRegistry</a></dt>
+                                <dd id="MainToolbarRegistry.Unavailable.Anchor" class="class"><a href="#MainToolbarRegistry.Anchor">Anchor</a></dd>
+                <dd id="MainToolbarRegistry.Unavailable.IconVariants" class="class"><a href="#MainToolbarRegistry.IconVariants">IconVariants</a></dd>
+                <dd id="MainToolbarRegistry.Unavailable.MainToolbarButtonContribution" class="class"><a href="#MainToolbarRegistry.MainToolbarButtonContribution">MainToolbarButtonContribution</a></dd>
+                <dd id="MainToolbarRegistry.Unavailable.MainToolbarContribution" class="class"><a href="#MainToolbarRegistry.MainToolbarContribution">MainToolbarContribution</a></dd>
+                <dd id="MainToolbarRegistry.Unavailable.Placement" class="class"><a href="#MainToolbarRegistry.Placement">Placement</a></dd>
+                <dd id="MainToolbarRegistry.Unavailable.Position" class="class"><a href="#MainToolbarRegistry.Position">Position</a></dd>
+                <dd id="MainToolbarRegistry.Unavailable.contribute_button" class="function"><a href="#MainToolbarRegistry.contribute_button">contribute_button</a></dd>
+                <dd id="MainToolbarRegistry.Unavailable.unavailable" class="function"><a href="#MainToolbarRegistry.unavailable">unavailable</a></dd>
+                <dd id="MainToolbarRegistry.Unavailable.Unavailable" class="class"><a href="#MainToolbarRegistry.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="MainToolbarRegistry.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="MainToolbarRegistry.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#MainToolbarRegistry.Unavailable.is_available"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PaletteToolbarRegistry">
@@ -1178,7 +1366,9 @@
     </div>
     <a class="headerlink" href="#PaletteToolbarRegistry"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Host-side registry through which a plugin adds buttons to an Editor palette's toolbar.</p>
+
+<p>Implementations are supplied by the runtime; plugins never construct one. Contributions are owned by the returned <code>Registration</code>, which is the only way to take a button away again — there is no remove-by-id operation.</p>
 </div>
 
 
@@ -1186,26 +1376,39 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">contribute</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PaletteToolbarContribution">PaletteToolbarContribution</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+        <span class="name">contribute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">contribution</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PaletteToolbarRegistry.contribute"></a>
     
-    
+            <div class="docstring"><p>Adds one toolbar button to the palette named by the contribution.</p>
+
+<p>Args:
+    contribution: what to add, and where</p>
+
+<p>Returns:
+    a handle whose closure removes the contributed button</p>
+</div>
+
 
                             </div>
                             <div id="PaletteToolbarRegistry.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PaletteToolbarRegistry.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#PaletteToolbarRegistry.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="PaletteToolbarRegistry.unavailable" class="classattr">
@@ -1213,13 +1416,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#PaletteToolbarRegistry">PaletteToolbarRegistry</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PaletteToolbarRegistry.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#PaletteToolbarRegistry.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1244,12 +1452,24 @@
     </div>
     <a class="headerlink" href="#PaletteToolbarRegistry.PaletteToolbarContribution"></a>
     
-    
+            <div class="docstring"><p>A single toolbar button a plugin wants shown in a palette.</p>
+
+<p>Attributes:
+    contribution_id: identifier the plugin gives this contribution, used to tell its own contributions apart
+    action_id: identifier of the action invoked when the button is pressed
+    label_key: i18n key resolved against the plugin's message bundle for the button label
+    icon_resource_path: path of the icon resource within the plugin
+    palette_id: identifier of the Editor palette whose toolbar receives the button
+    anchor: placement hint relative to existing toolbar content
+    order: sort key among contributions sharing the same anchor; lower sorts earlier
+    native_icon: optional native icon reference; when present it takes precedence over the resource path</p>
+</div>
+
 
                             <div id="PaletteToolbarRegistry.PaletteToolbarContribution.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PaletteToolbarRegistry.PaletteToolbarContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">icon_resource_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">palette_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">anchor</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">native_icon</span><span class="p">:</span> <span class="n"><a href="resource.html#UiIconRef">turboism.ui.resource.UiIconRef</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">PaletteToolbarRegistry.PaletteToolbarContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label_key</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">icon_resource_path</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">palette_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">anchor</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">native_icon</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1260,7 +1480,7 @@
                             </div>
                             <div id="PaletteToolbarRegistry.PaletteToolbarContribution.contribution_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">contribution_id</span><span class="annotation">: str</span>        =
+            <span class="name">contribution_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1272,7 +1492,7 @@
                             </div>
                             <div id="PaletteToolbarRegistry.PaletteToolbarContribution.action_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">action_id</span><span class="annotation">: str</span>        =
+            <span class="name">action_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1284,7 +1504,7 @@
                             </div>
                             <div id="PaletteToolbarRegistry.PaletteToolbarContribution.label_key" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label_key</span><span class="annotation">: str</span>        =
+            <span class="name">label_key</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1296,7 +1516,7 @@
                             </div>
                             <div id="PaletteToolbarRegistry.PaletteToolbarContribution.icon_resource_path" class="classattr">
                                 <div class="attr variable">
-            <span class="name">icon_resource_path</span><span class="annotation">: str</span>        =
+            <span class="name">icon_resource_path</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1308,7 +1528,7 @@
                             </div>
                             <div id="PaletteToolbarRegistry.PaletteToolbarContribution.palette_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">palette_id</span><span class="annotation">: str</span>        =
+            <span class="name">palette_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1320,7 +1540,7 @@
                             </div>
                             <div id="PaletteToolbarRegistry.PaletteToolbarContribution.anchor" class="classattr">
                                 <div class="attr variable">
-            <span class="name">anchor</span><span class="annotation">: str</span>        =
+            <span class="name">anchor</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1332,7 +1552,7 @@
                             </div>
                             <div id="PaletteToolbarRegistry.PaletteToolbarContribution.order" class="classattr">
                                 <div class="attr variable">
-            <span class="name">order</span><span class="annotation">: int</span>        =
+            <span class="name">order</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1344,7 +1564,7 @@
                             </div>
                             <div id="PaletteToolbarRegistry.PaletteToolbarContribution.native_icon" class="classattr">
                                 <div class="attr variable">
-            <span class="name">native_icon</span><span class="annotation">: <a href="resource.html#UiIconRef">turboism.ui.resource.UiIconRef</a></span>        =
+            <span class="name">native_icon</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1359,19 +1579,58 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">PaletteToolbarRegistry.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">PaletteToolbarRegistry.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#PaletteToolbarRegistry">PaletteToolbarRegistry</a></span>):
 
         
     </div>
     <a class="headerlink" href="#PaletteToolbarRegistry.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#PaletteToolbarRegistry.Unavailable.unavailable">unavailable()</a></code>: unsupported calls throw a stable <code>UnsupportedOperationException</code>.</p>
 </div>
 
 
+                            <div id="PaletteToolbarRegistry.Unavailable.contribute" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">contribute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">contribution</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PaletteToolbarRegistry.Unavailable.contribute"></a>
+    
+            <div class="docstring"><p>Adds one toolbar button to the palette named by the contribution.</p>
+
+<p>Args:
+    contribution: what to add, and where</p>
+
+<p>Returns:
+    a handle whose closure removes the contributed button</p>
+</div>
+
+
+                            </div>
+                            <div id="PaletteToolbarRegistry.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PaletteToolbarRegistry.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#PaletteToolbarRegistry.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
                             <div id="PaletteToolbarRegistry.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#PaletteToolbarRegistry.Unavailable">PaletteToolbarRegistry.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">PaletteToolbarRegistry$Unavailable.INSTANCE</span>
 
         
@@ -1381,31 +1640,26 @@
     
 
                             </div>
-                            <div id="PaletteToolbarRegistry.Unavailable.contribute" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">contribute</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PaletteToolbarContribution">PaletteToolbarContribution</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PaletteToolbarRegistry.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PaletteToolbarRegistry.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PaletteToolbarRegistry.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#PaletteToolbarRegistry.Unavailable.contribute"></a>
-    
-    
+            </div>
+            <div><dt><a href="#PaletteToolbarRegistry">PaletteToolbarRegistry</a></dt>
+                                <dd id="PaletteToolbarRegistry.Unavailable.PaletteToolbarContribution" class="class"><a href="#PaletteToolbarRegistry.PaletteToolbarContribution">PaletteToolbarContribution</a></dd>
+                <dd id="PaletteToolbarRegistry.Unavailable.unavailable" class="function"><a href="#PaletteToolbarRegistry.unavailable">unavailable</a></dd>
+                <dd id="PaletteToolbarRegistry.Unavailable.Unavailable" class="class"><a href="#PaletteToolbarRegistry.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="PaletteToolbarRegistry.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="PaletteToolbarRegistry.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#PaletteToolbarRegistry.Unavailable.is_available"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Anchor">
@@ -1418,46 +1672,66 @@
     </div>
     <a class="headerlink" href="#Anchor"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Host toolbar entries a plugin may anchor against by name rather than by index.</p>
 </div>
 
 
                             <div id="Anchor.HOST_HOME_ENTRY" class="classattr">
                                 <div class="attr variable">
-            <span class="name">HOST_HOME_ENTRY</span><span class="annotation">: <a href="#Anchor">Anchor</a></span>        =
+            <span class="name">HOST_HOME_ENTRY</span><span class="annotation">: Any</span>        =
 <span class="default_value">MainToolbarRegistry$<a href="#Anchor.HOST_HOME_ENTRY">Anchor.HOST_HOME_ENTRY</a></span>
 
         
     </div>
     <a class="headerlink" href="#Anchor.HOST_HOME_ENTRY"></a>
     
-    
+            <div class="docstring"><p>The host's home entry.</p>
+</div>
+
 
                             </div>
                             <div id="Anchor.HOST_BRUSH_SELECTION_TOOL" class="classattr">
                                 <div class="attr variable">
-            <span class="name">HOST_BRUSH_SELECTION_TOOL</span><span class="annotation">: <a href="#Anchor">Anchor</a></span>        =
+            <span class="name">HOST_BRUSH_SELECTION_TOOL</span><span class="annotation">: Any</span>        =
 <span class="default_value">MainToolbarRegistry$<a href="#Anchor.HOST_BRUSH_SELECTION_TOOL">Anchor.HOST_BRUSH_SELECTION_TOOL</a></span>
 
         
     </div>
     <a class="headerlink" href="#Anchor.HOST_BRUSH_SELECTION_TOOL"></a>
     
-    
+            <div class="docstring"><p>Native brush selection tool. AFTER inserts before its following separator.</p>
+</div>
+
 
                             </div>
                             <div id="Anchor.id" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Anchor.id"></a>
     
-    
+            <div class="docstring"><p>Returns the anchor's stable wire identity.</p>
 
+<p>Returns:
+    the anchor id used in the legacy anchor string</p>
+</div>
+
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="Anchor.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="Anchor.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="Anchor.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="IconVariants">
@@ -1471,12 +1745,24 @@
     </div>
     <a class="headerlink" href="#IconVariants"></a>
     
-    
+            <div class="docstring"><p>Icon resource paths for a button's visual states.</p>
+
+<p>Only <code><a href="#IconVariants.normal">normal</a></code> is required; the host falls back to it for any variant left empty.</p>
+
+<p>Attributes:
+    normal: the default icon
+    hover: icon shown on hover
+    selected: icon shown while selected
+    disabled: icon shown while disabled
+    light: icon for light themes
+    dark: icon for dark themes</p>
+</div>
+
 
                             <div id="IconVariants.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">IconVariants</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">normal</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">hover</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">selected</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">disabled</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">light</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">dark</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">IconVariants</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">normal</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">hover</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">selected</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">disabled</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">light</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">dark</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1487,7 +1773,7 @@
                             </div>
                             <div id="IconVariants.normal" class="classattr">
                                 <div class="attr variable">
-            <span class="name">normal</span><span class="annotation">: str</span>        =
+            <span class="name">normal</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1499,7 +1785,7 @@
                             </div>
                             <div id="IconVariants.hover" class="classattr">
                                 <div class="attr variable">
-            <span class="name">hover</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">hover</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1511,7 +1797,7 @@
                             </div>
                             <div id="IconVariants.selected" class="classattr">
                                 <div class="attr variable">
-            <span class="name">selected</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">selected</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1523,7 +1809,7 @@
                             </div>
                             <div id="IconVariants.disabled" class="classattr">
                                 <div class="attr variable">
-            <span class="name">disabled</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">disabled</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1535,7 +1821,7 @@
                             </div>
                             <div id="IconVariants.light" class="classattr">
                                 <div class="attr variable">
-            <span class="name">light</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">light</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1547,7 +1833,7 @@
                             </div>
                             <div id="IconVariants.dark" class="classattr">
                                 <div class="attr variable">
-            <span class="name">dark</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">dark</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1562,13 +1848,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">normal_factory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n"><a href="#IconVariants">IconVariants</a></span>:</span></span>
+        <span class="name">normal_factory</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">resource_path</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#IconVariants.normal_factory"></a>
     
-    
+            <div class="docstring"><p>Creates variants with only the default icon supplied.</p>
+
+<p>Args:
+    resource_path: the default icon's plugin resource path</p>
+
+<p>Returns:
+    variants where every other state falls back to the default</p>
+</div>
+
 
                             </div>
                 </section>
@@ -1583,12 +1877,23 @@
     </div>
     <a class="headerlink" href="#MainToolbarButtonContribution"></a>
     
-    
+            <div class="docstring"><p>A toolbar button described with typed icon variants and semantic placement.</p>
+
+<p>Attributes:
+    contribution_id: plugin-scoped entry identity
+    action_id: action invoked on click
+    label_key: localisation key for the label
+    tooltip_key: localisation key for the tooltip
+    icons: icon variants for the button's visual states
+    placement: semantic position on the toolbar
+    order: tie-breaker among entries sharing a placement</p>
+</div>
+
 
                             <div id="MainToolbarButtonContribution.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">MainToolbarButtonContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">tooltip_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">icons</span><span class="p">:</span> <span class="n"><a href="#IconVariants">IconVariants</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">placement</span><span class="p">:</span> <span class="n"><a href="#Placement">Placement</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">MainToolbarButtonContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label_key</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">tooltip_key</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">icons</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">placement</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1599,7 +1904,7 @@
                             </div>
                             <div id="MainToolbarButtonContribution.contribution_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">contribution_id</span><span class="annotation">: str</span>        =
+            <span class="name">contribution_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1611,7 +1916,7 @@
                             </div>
                             <div id="MainToolbarButtonContribution.action_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">action_id</span><span class="annotation">: str</span>        =
+            <span class="name">action_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1623,7 +1928,7 @@
                             </div>
                             <div id="MainToolbarButtonContribution.label_key" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label_key</span><span class="annotation">: str</span>        =
+            <span class="name">label_key</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1635,7 +1940,7 @@
                             </div>
                             <div id="MainToolbarButtonContribution.tooltip_key" class="classattr">
                                 <div class="attr variable">
-            <span class="name">tooltip_key</span><span class="annotation">: str</span>        =
+            <span class="name">tooltip_key</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1647,7 +1952,7 @@
                             </div>
                             <div id="MainToolbarButtonContribution.icons" class="classattr">
                                 <div class="attr variable">
-            <span class="name">icons</span><span class="annotation">: <a href="#IconVariants">IconVariants</a></span>        =
+            <span class="name">icons</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1659,7 +1964,7 @@
                             </div>
                             <div id="MainToolbarButtonContribution.placement" class="classattr">
                                 <div class="attr variable">
-            <span class="name">placement</span><span class="annotation">: <a href="#Placement">Placement</a></span>        =
+            <span class="name">placement</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1671,7 +1976,7 @@
                             </div>
                             <div id="MainToolbarButtonContribution.order" class="classattr">
                                 <div class="attr variable">
-            <span class="name">order</span><span class="annotation">: int</span>        =
+            <span class="name">order</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1685,13 +1990,18 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">to_legacy_contribution</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#MainToolbarContribution">MainToolbarContribution</a></span>:</span></span>
+        <span class="name">to_legacy_contribution</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#MainToolbarButtonContribution.to_legacy_contribution"></a>
     
-    
+            <div class="docstring"><p>Projects this button onto the original anchor-string contribution shape.</p>
+
+<p>Returns:
+    an equivalent contribution using the normal icon and the legacy anchor form</p>
+</div>
+
 
                             </div>
                 </section>
@@ -1706,12 +2016,22 @@
     </div>
     <a class="headerlink" href="#MainToolbarContribution"></a>
     
-    
+            <div class="docstring"><p>A toolbar entry described with a raw anchor string.</p>
+
+<p>Attributes:
+    contribution_id: plugin-scoped entry identity
+    action_id: action invoked on click
+    label_key: localisation key for the label
+    icon_resource_path: plugin resource path of the icon
+    anchor: raw placement anchor
+    order: tie-breaker among entries sharing an anchor</p>
+</div>
+
 
                             <div id="MainToolbarContribution.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">MainToolbarContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">icon_resource_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">anchor</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">MainToolbarContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label_key</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">icon_resource_path</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">anchor</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1722,7 +2042,7 @@
                             </div>
                             <div id="MainToolbarContribution.contribution_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">contribution_id</span><span class="annotation">: str</span>        =
+            <span class="name">contribution_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1734,7 +2054,7 @@
                             </div>
                             <div id="MainToolbarContribution.action_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">action_id</span><span class="annotation">: str</span>        =
+            <span class="name">action_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1746,7 +2066,7 @@
                             </div>
                             <div id="MainToolbarContribution.label_key" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label_key</span><span class="annotation">: str</span>        =
+            <span class="name">label_key</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1758,7 +2078,7 @@
                             </div>
                             <div id="MainToolbarContribution.icon_resource_path" class="classattr">
                                 <div class="attr variable">
-            <span class="name">icon_resource_path</span><span class="annotation">: str</span>        =
+            <span class="name">icon_resource_path</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1770,7 +2090,7 @@
                             </div>
                             <div id="MainToolbarContribution.anchor" class="classattr">
                                 <div class="attr variable">
-            <span class="name">anchor</span><span class="annotation">: str</span>        =
+            <span class="name">anchor</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1782,7 +2102,7 @@
                             </div>
                             <div id="MainToolbarContribution.order" class="classattr">
                                 <div class="attr variable">
-            <span class="name">order</span><span class="annotation">: int</span>        =
+            <span class="name">order</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1804,12 +2124,24 @@
     </div>
     <a class="headerlink" href="#PaletteToolbarContribution"></a>
     
-    
+            <div class="docstring"><p>A single toolbar button a plugin wants shown in a palette.</p>
+
+<p>Attributes:
+    contribution_id: identifier the plugin gives this contribution, used to tell its own contributions apart
+    action_id: identifier of the action invoked when the button is pressed
+    label_key: i18n key resolved against the plugin's message bundle for the button label
+    icon_resource_path: path of the icon resource within the plugin
+    palette_id: identifier of the Editor palette whose toolbar receives the button
+    anchor: placement hint relative to existing toolbar content
+    order: sort key among contributions sharing the same anchor; lower sorts earlier
+    native_icon: optional native icon reference; when present it takes precedence over the resource path</p>
+</div>
+
 
                             <div id="PaletteToolbarContribution.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PaletteToolbarContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">label_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">icon_resource_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">palette_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">anchor</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">native_icon</span><span class="p">:</span> <span class="n"><a href="resource.html#UiIconRef">turboism.ui.resource.UiIconRef</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">PaletteToolbarContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label_key</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">icon_resource_path</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">palette_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">anchor</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">native_icon</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1820,7 +2152,7 @@
                             </div>
                             <div id="PaletteToolbarContribution.contribution_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">contribution_id</span><span class="annotation">: str</span>        =
+            <span class="name">contribution_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1832,7 +2164,7 @@
                             </div>
                             <div id="PaletteToolbarContribution.action_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">action_id</span><span class="annotation">: str</span>        =
+            <span class="name">action_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1844,7 +2176,7 @@
                             </div>
                             <div id="PaletteToolbarContribution.label_key" class="classattr">
                                 <div class="attr variable">
-            <span class="name">label_key</span><span class="annotation">: str</span>        =
+            <span class="name">label_key</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1856,7 +2188,7 @@
                             </div>
                             <div id="PaletteToolbarContribution.icon_resource_path" class="classattr">
                                 <div class="attr variable">
-            <span class="name">icon_resource_path</span><span class="annotation">: str</span>        =
+            <span class="name">icon_resource_path</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1868,7 +2200,7 @@
                             </div>
                             <div id="PaletteToolbarContribution.palette_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">palette_id</span><span class="annotation">: str</span>        =
+            <span class="name">palette_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1880,7 +2212,7 @@
                             </div>
                             <div id="PaletteToolbarContribution.anchor" class="classattr">
                                 <div class="attr variable">
-            <span class="name">anchor</span><span class="annotation">: str</span>        =
+            <span class="name">anchor</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1892,7 +2224,7 @@
                             </div>
                             <div id="PaletteToolbarContribution.order" class="classattr">
                                 <div class="attr variable">
-            <span class="name">order</span><span class="annotation">: int</span>        =
+            <span class="name">order</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1904,7 +2236,7 @@
                             </div>
                             <div id="PaletteToolbarContribution.native_icon" class="classattr">
                                 <div class="attr variable">
-            <span class="name">native_icon</span><span class="annotation">: <a href="resource.html#UiIconRef">turboism.ui.resource.UiIconRef</a></span>        =
+            <span class="name">native_icon</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1926,12 +2258,18 @@
     </div>
     <a class="headerlink" href="#Placement"></a>
     
-    
+            <div class="docstring"><p>Semantic position of a button on the toolbar.</p>
+
+<p>Attributes:
+    position: absolute or anchor-relative position
+    anchor: the semantic anchor, present only for relative positions</p>
+</div>
+
 
                             <div id="Placement.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">Placement</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">position</span><span class="p">:</span> <span class="n"><a href="#Position">Position</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">anchor</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">Placement</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">position</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">anchor</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1942,7 +2280,7 @@
                             </div>
                             <div id="Placement.position" class="classattr">
                                 <div class="attr variable">
-            <span class="name">position</span><span class="annotation">: <a href="#Position">Position</a></span>        =
+            <span class="name">position</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1954,7 +2292,7 @@
                             </div>
                             <div id="Placement.anchor" class="classattr">
                                 <div class="attr variable">
-            <span class="name">anchor</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">anchor</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -1969,13 +2307,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">after</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#Anchor">Anchor</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">after</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">anchor</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Placement.after"></a>
     
-    
+            <div class="docstring"><p>Places the button immediately after a semantic anchor.</p>
+
+<p>Args:
+    anchor: the host entry to anchor against</p>
+
+<p>Returns:
+    a relative placement</p>
+</div>
+
 
                             </div>
                             <div id="Placement.before" class="classattr">
@@ -1983,13 +2329,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">before</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#Anchor">Anchor</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">before</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">anchor</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Placement.before"></a>
     
-    
+            <div class="docstring"><p>Places the button immediately before a semantic anchor.</p>
+
+<p>Args:
+    anchor: the host entry to anchor against</p>
+
+<p>Returns:
+    a relative placement</p>
+</div>
+
 
                             </div>
                             <div id="Placement.first" class="classattr">
@@ -1997,13 +2351,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">first</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">first</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Placement.first"></a>
     
-    
+            <div class="docstring"><p>Places the button before every existing entry.</p>
+
+<p>Returns:
+    an absolute first placement</p>
+</div>
+
 
                             </div>
                             <div id="Placement.last" class="classattr">
@@ -2011,13 +2370,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">last</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#Placement">Placement</a></span>:</span></span>
+        <span class="name">last</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Placement.last"></a>
     
-    
+            <div class="docstring"><p>Places the button after every existing entry.</p>
+
+<p>Returns:
+    an absolute last placement</p>
+</div>
+
 
                             </div>
                 </section>
@@ -2031,57 +2395,76 @@
     </div>
     <a class="headerlink" href="#Position"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Where a button sits relative to the toolbar's existing entries.</p>
 </div>
 
 
                             <div id="Position.FIRST" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FIRST</span><span class="annotation">: <a href="#Position">Position</a></span>        =
+            <span class="name">FIRST</span><span class="annotation">: Any</span>        =
 <span class="default_value">MainToolbarRegistry$<a href="#Position.FIRST">Position.FIRST</a></span>
 
         
     </div>
     <a class="headerlink" href="#Position.FIRST"></a>
     
-    
+            <div class="docstring"><p>Before every existing entry.</p>
+</div>
+
 
                             </div>
                             <div id="Position.LAST" class="classattr">
                                 <div class="attr variable">
-            <span class="name">LAST</span><span class="annotation">: <a href="#Position">Position</a></span>        =
+            <span class="name">LAST</span><span class="annotation">: Any</span>        =
 <span class="default_value">MainToolbarRegistry$<a href="#Position.LAST">Position.LAST</a></span>
 
         
     </div>
     <a class="headerlink" href="#Position.LAST"></a>
     
-    
+            <div class="docstring"><p>After every existing entry.</p>
+</div>
+
 
                             </div>
                             <div id="Position.BEFORE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">BEFORE</span><span class="annotation">: <a href="#Position">Position</a></span>        =
+            <span class="name">BEFORE</span><span class="annotation">: Any</span>        =
 <span class="default_value">MainToolbarRegistry$<a href="#Position.BEFORE">Position.BEFORE</a></span>
 
         
     </div>
     <a class="headerlink" href="#Position.BEFORE"></a>
     
-    
+            <div class="docstring"><p>Immediately before the anchor.</p>
+</div>
+
 
                             </div>
                             <div id="Position.AFTER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">AFTER</span><span class="annotation">: <a href="#Position">Position</a></span>        =
+            <span class="name">AFTER</span><span class="annotation">: Any</span>        =
 <span class="default_value">MainToolbarRegistry$<a href="#Position.AFTER">Position.AFTER</a></span>
 
         
     </div>
     <a class="headerlink" href="#Position.AFTER"></a>
     
-    
+            <div class="docstring"><p>Immediately after the anchor.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="Position.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="Position.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="Position.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
     </main>

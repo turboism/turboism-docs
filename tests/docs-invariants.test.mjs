@@ -19,12 +19,14 @@ import {
   checkChannelManifest,
   checkContentLinks,
   checkContentStructureParity,
+  checkGeneratedApiVersionParity,
   checkInstallerContractDocs,
   checkKnownExceptionsDocumented,
   checkLocaleParity,
   checkPythonSdkSnippets,
   checkRepoConfigInvariants,
   checkRuntimeIndependence,
+  checkSourceSdkLinks,
   extractHeadingSlugs,
 } from "../scripts/docs-guards.mjs";
 import { KNOWN_EXCEPTIONS } from "../scripts/sync-sdk-api.mjs";
@@ -276,6 +278,8 @@ test("repository passes all live documentation, runtime, exception, channel, ins
   }
   assert.deepEqual(checkChannelManifest(REPO_ROOT), []);
   assert.deepEqual(checkChannelContentGuards(REPO_ROOT), []);
+  assert.deepEqual(checkSourceSdkLinks(REPO_ROOT), []);
+  assert.deepEqual(checkGeneratedApiVersionParity(REPO_ROOT), []);
   assert.deepEqual(checkRuntimeIndependence(REPO_ROOT), []);
   assert.deepEqual(checkKnownExceptionsDocumented(REPO_ROOT, KNOWN_EXCEPTIONS), []);
   assert.deepEqual(checkRepoConfigInvariants(REPO_ROOT), []);
@@ -2082,7 +2086,7 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
   });
 });
 
-test("checkPythonSdkSnippets accepts verified 0.70.19 pending exports while rejecting unknown symbols", () => {
+test("checkPythonSdkSnippets resolves 0.70.19 Python SDK exports from generated HTML while rejecting unknown symbols", () => {
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "beta");
     writeFixtureFile(
@@ -2093,12 +2097,12 @@ test("checkPythonSdkSnippets accepts verified 0.70.19 pending exports while reje
     writeFixtureFile(
       dir,
       "public/api/python-sdk/turboism/_runtime.html",
-      '<section id="subscribe_event"></section><section id="register_event_subscribers"></section>',
+      '<section id="SdkInputStream"></section><section id="subscribe_event"></section><section id="register_event_subscribers"></section>',
     );
     writeFixtureFile(
       dir,
       "public/api/python-sdk/turboism/event.html",
-      '<section id="EventBus"></section>',
+      '<section id="EventBus"></section><section id="PluginCustomEvent"></section>',
     );
     writeFixtureFile(
       contentRoot,
@@ -2416,5 +2420,144 @@ test("checkContentLinks validates same-page, relative, internal, CJK, duplicate,
     assert.ok(
       errors.some((msg) => msg.includes("Broken in-page anchor") && msg.includes("#%E0%A4%A")),
     );
+  });
+});
+
+test("checkContentLinks fails when public/api/sdk-beta, public/api/sdk, or public/api/python-sdk directory is missing", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs", "beta");
+    writeFixtureFile(
+      contentRoot,
+      "api-links.mdx",
+      [
+        "---",
+        "title: API Links",
+        "description: API Links",
+        "---",
+        "[Beta Javadoc](/docs/sdk-beta/index.html)",
+        "[Stable Javadoc](/docs/sdk/index.html)",
+        "[Python SDK](/docs/python-sdk/index.html)",
+      ].join("\n"),
+    );
+
+    const errors = checkContentLinks(dir, contentRoot, undefined, { channel: "beta" });
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Beta SDK directory") && msg.includes("/docs/sdk-beta/index.html"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Missing SDK directory") && msg.includes("/docs/sdk/index.html"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Python SDK directory") &&
+          msg.includes("/docs/python-sdk/index.html"),
+      ),
+    );
+  });
+});
+
+test("checkSourceSdkLinks validates static <a> and <Link> SDK links in components/ and app/ and flags missing dirs or files", () => {
+  withTempDir((dir) => {
+    writeFixtureFile(dir, "public/api/sdk/index.html", "<html></html>");
+    writeFixtureFile(dir, "public/api/python-sdk/index.html", "<html></html>");
+    writeFixtureFile(
+      dir,
+      "components/sdk-api-channel-notice.tsx",
+      [
+        "export function Notice() {",
+        '  return (<><a href="/docs/sdk-beta/index.html">Beta</a><a href="/docs/sdk/index.html">Stable</a><a href="/docs/python-sdk/index.html">Py</a></>);',
+        "}",
+      ].join("\n"),
+    );
+
+    // Missing public/api/sdk-beta directory must fail
+    const missingDirErrors = checkSourceSdkLinks(dir);
+    assert.ok(
+      missingDirErrors.some(
+        (msg) =>
+          msg.includes("Missing Beta SDK directory") &&
+          msg.includes("components/sdk-api-channel-notice.tsx"),
+      ),
+    );
+
+    // Once public/api/sdk-beta/index.html exists, valid links pass
+    writeFixtureFile(dir, "public/api/sdk-beta/index.html", "<html></html>");
+    assert.deepEqual(checkSourceSdkLinks(dir), []);
+
+    // Broken /docs/sdk-beta target in JSX <Link> or <a> must fail
+    writeFixtureFile(
+      dir,
+      "app/broken-link.tsx",
+      'import Link from "next/link";\nexport const C = () => <Link href="/docs/sdk-beta/nonexistent.html">Broken</Link>;\n',
+    );
+    const brokenLinkErrors = checkSourceSdkLinks(dir);
+    assert.ok(
+      brokenLinkErrors.some(
+        (msg) =>
+          msg.includes("Broken Beta SDK link") &&
+          msg.includes("app/broken-link.tsx") &&
+          msg.includes("/docs/sdk-beta/nonexistent.html"),
+      ),
+    );
+  });
+});
+
+test("checkGeneratedApiVersionParity flags 4-locale generated-api version drift against python-sdk publication.json", () => {
+  withTempDir((dir) => {
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/publication.json",
+      JSON.stringify({ version: "0.70.19-beta.1", tag: "v0.70.19-beta.1" }),
+    );
+    writeFixtureFile(
+      dir,
+      "public/api/sdk-beta/publication.json",
+      JSON.stringify({ version: "0.70.19-beta.1", tag: "v0.70.19-beta.1" }),
+    );
+    writeFixtureFile(
+      dir,
+      "docs-channels.json",
+      JSON.stringify({
+        channels: { beta: { version: "0.70.19-beta.1", sdkVersion: "0.70.19-beta.1" } },
+      }),
+    );
+
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        dir,
+        `content/docs/beta/reference/generated-api${suffix}.mdx`,
+        "## Python SDK API reference\n\nBuilt from `0.70.19-beta.1`.\n",
+      );
+    }
+    assert.deepEqual(checkGeneratedApiVersionParity(dir), []);
+
+    // Introduce drift across all 4 locales
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        dir,
+        `content/docs/beta/reference/generated-api${suffix}.mdx`,
+        "## Python SDK API reference\n\nBuilt from `0.70.17-beta.3`.\n",
+      );
+    }
+    const errors = checkGeneratedApiVersionParity(dir);
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      const file = `content/docs/beta/reference/generated-api${suffix}.mdx`;
+      assert.ok(
+        errors.some(
+          (msg) =>
+            msg.includes("Python SDK version drift") &&
+            msg.includes(file) &&
+            msg.includes("0.70.19-beta.1") &&
+            msg.includes("0.70.17-beta.3"),
+        ),
+        `Expected version drift violation for ${file}`,
+      );
+    }
   });
 });

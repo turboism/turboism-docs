@@ -67,21 +67,6 @@
 
                         </li>
                         <li>
-                                <a class="class" href="#PaletteFilterRegistry.Unavailable">PaletteFilterRegistry.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#PaletteFilterRegistry.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PaletteFilterRegistry.Unavailable.contribute">contribute</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PaletteFilterRegistry.Unavailable.is_available">is_available</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#PaletteFilterRegistry.contribute">contribute</a>
                         </li>
                         <li>
@@ -89,6 +74,21 @@
                         </li>
                         <li>
                                 <a class="function" href="#PaletteFilterRegistry.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#PaletteFilterRegistry.Unavailable">PaletteFilterRegistry.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#PaletteFilterRegistry.Unavailable.contribute">contribute</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PaletteFilterRegistry.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PaletteFilterRegistry.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -117,7 +117,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -131,7 +131,7 @@
                     <h1 class="modulename">
 <a href="./../../turboism.html">turboism</a><wbr>.<a href="./../ui.html">ui</a><wbr>.filter    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Palette filter registration contracts for Cubism Editor lists and trees.</p>
 </div>
 
                 
@@ -148,7 +148,9 @@
     </div>
     <a class="headerlink" href="#PaletteFilterRegistry"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Registry for palette tab filter-box contributions.</p>
+
+<p>A contribution asks the runtime to attach a keyword filter box (text field with a clear button) to the toolbar of a named Cubism palette tab. The runtime owns host UI adaptation, row filtering, placement, and disposal; plugins submit descriptors only and never receive host widgets.</p>
 </div>
 
 
@@ -161,7 +163,9 @@
     </div>
     <a class="headerlink" href="#PaletteFilterRegistry.PALETTE_PARAMETER"></a>
     
-    
+            <div class="docstring"><p>Palette tab identifiers understood by the runtime palette filter host.</p>
+</div>
+
 
                             </div>
                             <div id="PaletteFilterRegistry.PALETTE_DEFORMER" class="classattr">
@@ -173,7 +177,9 @@
     </div>
     <a class="headerlink" href="#PaletteFilterRegistry.PALETTE_DEFORMER"></a>
     
-    
+            <div class="docstring"><p>Constant for palette deformer.</p>
+</div>
+
 
                             </div>
                             <div id="PaletteFilterRegistry.PALETTE_SCENE" class="classattr">
@@ -185,7 +191,9 @@
     </div>
     <a class="headerlink" href="#PaletteFilterRegistry.PALETTE_SCENE"></a>
     
-    
+            <div class="docstring"><p>Constant for palette scene.</p>
+</div>
+
 
                             </div>
                             <div id="PaletteFilterRegistry.PALETTE_LOG" class="classattr">
@@ -197,33 +205,48 @@
     </div>
     <a class="headerlink" href="#PaletteFilterRegistry.PALETTE_LOG"></a>
     
-    
+            <div class="docstring"><p>Constant for palette log.</p>
+</div>
+
 
                             </div>
                             <div id="PaletteFilterRegistry.contribute" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">contribute</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PaletteFilterContribution">PaletteFilterContribution</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+        <span class="name">contribute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">contribution</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PaletteFilterRegistry.contribute"></a>
     
-    
+            <div class="docstring"><p>Registers a palette filter-box contribution.</p>
+
+<p>Args:
+    contribution: descriptor; must not be <code>null</code></p>
+
+<p>Returns:
+    handle whose <code>Registration.close()</code> removes the filter box</p>
+</div>
+
 
                             </div>
                             <div id="PaletteFilterRegistry.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PaletteFilterRegistry.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#PaletteFilterRegistry.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="PaletteFilterRegistry.unavailable" class="classattr">
@@ -231,13 +254,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#PaletteFilterRegistry">PaletteFilterRegistry</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PaletteFilterRegistry.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#PaletteFilterRegistry.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -262,12 +290,20 @@
     </div>
     <a class="headerlink" href="#PaletteFilterRegistry.PaletteFilterContribution"></a>
     
-    
+            <div class="docstring"><p>Descriptor of one palette filter-box contribution.</p>
+
+<p>Attributes:
+    contribution_id: stable identifier of this contribution
+    palette_id: the <code>PALETTE_*</code> identifier of the palette tab to attach to
+    placeholder_key: localization key for the filter box's placeholder text
+    order: ordering position relative to other contributions on the same tab</p>
+</div>
+
 
                             <div id="PaletteFilterRegistry.PaletteFilterContribution.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PaletteFilterRegistry.PaletteFilterContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">palette_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">placeholder_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">PaletteFilterRegistry.PaletteFilterContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">palette_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">placeholder_key</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -278,7 +314,7 @@
                             </div>
                             <div id="PaletteFilterRegistry.PaletteFilterContribution.contribution_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">contribution_id</span><span class="annotation">: str</span>        =
+            <span class="name">contribution_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -290,7 +326,7 @@
                             </div>
                             <div id="PaletteFilterRegistry.PaletteFilterContribution.palette_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">palette_id</span><span class="annotation">: str</span>        =
+            <span class="name">palette_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -302,7 +338,7 @@
                             </div>
                             <div id="PaletteFilterRegistry.PaletteFilterContribution.placeholder_key" class="classattr">
                                 <div class="attr variable">
-            <span class="name">placeholder_key</span><span class="annotation">: str</span>        =
+            <span class="name">placeholder_key</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -314,7 +350,7 @@
                             </div>
                             <div id="PaletteFilterRegistry.PaletteFilterContribution.order" class="classattr">
                                 <div class="attr variable">
-            <span class="name">order</span><span class="annotation">: int</span>        =
+            <span class="name">order</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -329,19 +365,58 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">PaletteFilterRegistry.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">PaletteFilterRegistry.Unavailable</span><wbr>(<span class="base"><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#PaletteFilterRegistry">PaletteFilterRegistry</a></span>):
 
         
     </div>
     <a class="headerlink" href="#PaletteFilterRegistry.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#PaletteFilterRegistry.Unavailable.unavailable">unavailable()</a></code>: unsupported calls throw a stable <code>UnsupportedOperationException</code>.</p>
 </div>
 
 
+                            <div id="PaletteFilterRegistry.Unavailable.contribute" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">contribute</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">contribution</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PaletteFilterRegistry.Unavailable.contribute"></a>
+    
+            <div class="docstring"><p>Registers a palette filter-box contribution.</p>
+
+<p>Args:
+    contribution: descriptor; must not be <code>null</code></p>
+
+<p>Returns:
+    handle whose <code>Registration.close()</code> removes the filter box</p>
+</div>
+
+
+                            </div>
+                            <div id="PaletteFilterRegistry.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PaletteFilterRegistry.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#PaletteFilterRegistry.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
                             <div id="PaletteFilterRegistry.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#PaletteFilterRegistry.Unavailable">PaletteFilterRegistry.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">PaletteFilterRegistry$Unavailable.INSTANCE</span>
 
         
@@ -351,31 +426,30 @@
     
 
                             </div>
-                            <div id="PaletteFilterRegistry.Unavailable.contribute" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">contribute</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#PaletteFilterContribution">PaletteFilterContribution</a></span></span><span class="return-annotation">) -> <span class="n"><a href="../plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PaletteFilterRegistry.Unavailable.__init__" class="function"><a href="../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PaletteFilterRegistry.Unavailable.enum_type" class="variable"><a href="../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PaletteFilterRegistry.Unavailable.name" class="variable"><a href="../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#PaletteFilterRegistry.Unavailable.contribute"></a>
-    
-    
+            </div>
+            <div><dt><a href="#PaletteFilterRegistry">PaletteFilterRegistry</a></dt>
+                                <dd id="PaletteFilterRegistry.Unavailable.PALETTE_PARAMETER" class="variable"><a href="#PaletteFilterRegistry.PALETTE_PARAMETER">PALETTE_PARAMETER</a></dd>
+                <dd id="PaletteFilterRegistry.Unavailable.PALETTE_DEFORMER" class="variable"><a href="#PaletteFilterRegistry.PALETTE_DEFORMER">PALETTE_DEFORMER</a></dd>
+                <dd id="PaletteFilterRegistry.Unavailable.PALETTE_SCENE" class="variable"><a href="#PaletteFilterRegistry.PALETTE_SCENE">PALETTE_SCENE</a></dd>
+                <dd id="PaletteFilterRegistry.Unavailable.PALETTE_LOG" class="variable"><a href="#PaletteFilterRegistry.PALETTE_LOG">PALETTE_LOG</a></dd>
+                <dd id="PaletteFilterRegistry.Unavailable.PaletteFilterContribution" class="class"><a href="#PaletteFilterRegistry.PaletteFilterContribution">PaletteFilterContribution</a></dd>
+                <dd id="PaletteFilterRegistry.Unavailable.unavailable" class="function"><a href="#PaletteFilterRegistry.unavailable">unavailable</a></dd>
+                <dd id="PaletteFilterRegistry.Unavailable.Unavailable" class="class"><a href="#PaletteFilterRegistry.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="PaletteFilterRegistry.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="PaletteFilterRegistry.Unavailable.close" class="function"><a href="../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#PaletteFilterRegistry.Unavailable.is_available"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PaletteFilterContribution">
@@ -389,12 +463,20 @@
     </div>
     <a class="headerlink" href="#PaletteFilterContribution"></a>
     
-    
+            <div class="docstring"><p>Descriptor of one palette filter-box contribution.</p>
+
+<p>Attributes:
+    contribution_id: stable identifier of this contribution
+    palette_id: the <code>PALETTE_*</code> identifier of the palette tab to attach to
+    placeholder_key: localization key for the filter box's placeholder text
+    order: ordering position relative to other contributions on the same tab</p>
+</div>
+
 
                             <div id="PaletteFilterContribution.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PaletteFilterContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">palette_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">placeholder_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">PaletteFilterContribution</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">contribution_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">palette_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">placeholder_key</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -405,7 +487,7 @@
                             </div>
                             <div id="PaletteFilterContribution.contribution_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">contribution_id</span><span class="annotation">: str</span>        =
+            <span class="name">contribution_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -417,7 +499,7 @@
                             </div>
                             <div id="PaletteFilterContribution.palette_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">palette_id</span><span class="annotation">: str</span>        =
+            <span class="name">palette_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -429,7 +511,7 @@
                             </div>
                             <div id="PaletteFilterContribution.placeholder_key" class="classattr">
                                 <div class="attr variable">
-            <span class="name">placeholder_key</span><span class="annotation">: str</span>        =
+            <span class="name">placeholder_key</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -441,7 +523,7 @@
                             </div>
                             <div id="PaletteFilterContribution.order" class="classattr">
                                 <div class="attr variable">
-            <span class="name">order</span><span class="annotation">: int</span>        =
+            <span class="name">order</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         

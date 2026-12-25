@@ -117,7 +117,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -131,7 +131,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.io    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Bounded input stream and line-reading utilities for safe resource ingestion.</p>
 </div>
 
                 
@@ -148,7 +148,9 @@
     </div>
     <a class="headerlink" href="#BoundedInput"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Fail-closed bounded byte reads for untrusted streams.</p>
+
+<p><code>readNBytes(InputStream, long)</code> materializes the remainder of a stream while never holding more than <code>maximumBytes + 1</code> bytes, and reports overflow as an exception rather than a flag a caller can forget to check. The <code>readNBytes(InputStream, long, Supplier)</code> variant lets a domain reader surface overflow under its own failure code.</p>
 </div>
 
 
@@ -163,7 +165,33 @@
     </div>
     <a class="headerlink" href="#BoundedInput.read_n_bytes"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Reads the remainder of the stream into one array, bounded by <code>maximumBytes</code>.</p>
+
+<p>Args:
+    input: the stream to drain; it is not closed by this method
+    maximum_bytes: maximum accepted content size in bytes, in <code>[0, Integer.MAX_VALUE)</code></p>
+
+<p>Returns:
+    the stream bytes, at most <code>maximumBytes</code> long</p>
+
+<p>Raises:
+    InputSizeLimitException: when the stream supplies more than <code>maximumBytes</code>
+    IOException: on a read failure
+    IllegalArgumentException: when <code>maximumBytes</code> is out of range</p>
+
+<p>Bounded read whose overflow is reported as a caller-chosen exception, so a domain reader keeps its own failure code instead of losing it to a generic limit error.</p>
+
+<p>Args:
+    input: the stream to drain; it is not closed by this method
+    maximum_bytes: maximum accepted content size in bytes
+    oversized: produces the exception thrown when the stream exceeds the bound</p>
+
+<p>Returns:
+    the stream bytes, at most <code>maximumBytes</code> long</p>
+
+<p>Raises:
+    X: the supplied exception when the stream supplies more than <code>maximumBytes</code>
+    IOException: on a read failure</p>
 </div>
 
 
@@ -189,7 +217,7 @@
     </div>
     <a class="headerlink" href="#BoundedInput.InputSizeLimitException"></a>
     
-            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+            <div class="docstring"><p>A stream supplied more bytes than the caller's configured ceiling.</p>
 </div>
 
 
@@ -198,8 +226,8 @@
                                 <dl>
                                     <div><dt><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
                                 <dd id="BoundedInput.InputSizeLimitException.__init__" class="function"><a href="_runtime.html#SdkException.__init__">SdkException</a></dd>
-                <dd id="BoundedInput.InputSizeLimitException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
                 <dd id="BoundedInput.InputSizeLimitException.java_type" class="variable"><a href="_runtime.html#SdkException.java_type">java_type</a></dd>
+                <dd id="BoundedInput.InputSizeLimitException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
 
             </div>
                                 </dl>
@@ -215,20 +243,28 @@
     </div>
     <a class="headerlink" href="#BoundedLineReader"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Reads newline-delimited character streams without allocating past a caller-supplied line limit.</p>
+
+<p><code>readLine()</code> accepts a line of at most <code>maximumChars</code> characters and reports an overrun as soon as the <code>maximumChars + 1</code> character is observed. <code>readLineTruncated()</code> is for non-protocol text: it drains the complete line while retaining at most the limit.</p>
 </div>
 
 
                             <div id="BoundedLineReader.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">BoundedLineReader</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">int</span></span>)</span>
+        <span class="name">BoundedLineReader</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bytes</span>, </span><span class="param"><span class="n">maximum_chars</span><span class="p">:</span> <span class="nb">int</span></span>)</span>
 
         
     </div>
     <a class="headerlink" href="#BoundedLineReader.__init__"></a>
     
-    
+            <div class="docstring"><p>Creates a new <code><a href="#BoundedLineReader">BoundedLineReader</a></code> instance.</p>
+
+<p>Args:
+    source: the source
+    maximum_chars: the maximum chars</p>
+</div>
+
 
                             </div>
                             <div id="BoundedLineReader.close" class="classattr">
@@ -256,7 +292,12 @@
     </div>
     <a class="headerlink" href="#BoundedLineReader.discard_line"></a>
     
-    
+            <div class="docstring"><p>Drains the remainder of the current line without materializing it.</p>
+
+<p>Raises:
+    IOException: if the operation fails with <code>IOException</code></p>
+</div>
+
 
                             </div>
                             <div id="BoundedLineReader.read_line" class="classattr">
@@ -269,7 +310,16 @@
     </div>
     <a class="headerlink" href="#BoundedLineReader.read_line"></a>
     
-    
+            <div class="docstring"><p>Returns the next complete line without its line terminator, or <code>null</code> at EOF.</p>
+
+<p>Returns:
+    the read line</p>
+
+<p>Raises:
+    LineTooLongException: when a line exceeds the configured maximum. The reader remains positioned immediately after the first character beyond the allowed materialized prefix; call <code>discardLine()</code> before reading the next line.
+    IOException: if the operation fails with <code>IOException</code></p>
+</div>
+
 
                             </div>
                             <div id="BoundedLineReader.read_line_truncated" class="classattr">
@@ -282,7 +332,15 @@
     </div>
     <a class="headerlink" href="#BoundedLineReader.read_line_truncated"></a>
     
-    
+            <div class="docstring"><p>Returns the next line while retaining no more than the configured maximum, or <code>null</code> at EOF. The returned flag records whether the complete line was larger.</p>
+
+<p>Returns:
+    the read line truncated</p>
+
+<p>Raises:
+    IOException: if the operation fails with <code>IOException</code></p>
+</div>
+
 
                             </div>
                 </section>
@@ -297,7 +355,13 @@
     </div>
     <a class="headerlink" href="#BoundedLineReader.Line"></a>
     
-    
+            <div class="docstring"><p>A bounded representation of a drained line.</p>
+
+<p>Attributes:
+    text: the text
+    truncated: the truncated</p>
+</div>
+
 
                             <div id="BoundedLineReader.Line.__init__" class="classattr">
                                 <div class="attr function">
@@ -346,7 +410,7 @@
     </div>
     <a class="headerlink" href="#BoundedLineReader.LineTooLongException"></a>
     
-            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+            <div class="docstring"><p>A materialized protocol line exceeded its configured maximum length.</p>
 </div>
 
 
@@ -355,8 +419,8 @@
                                 <dl>
                                     <div><dt><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
                                 <dd id="BoundedLineReader.LineTooLongException.__init__" class="function"><a href="_runtime.html#SdkException.__init__">SdkException</a></dd>
-                <dd id="BoundedLineReader.LineTooLongException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
                 <dd id="BoundedLineReader.LineTooLongException.java_type" class="variable"><a href="_runtime.html#SdkException.java_type">java_type</a></dd>
+                <dd id="BoundedLineReader.LineTooLongException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
 
             </div>
                                 </dl>
@@ -372,7 +436,7 @@
     </div>
     <a class="headerlink" href="#InputSizeLimitException"></a>
     
-            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+            <div class="docstring"><p>A stream supplied more bytes than the caller's configured ceiling.</p>
 </div>
 
 
@@ -381,8 +445,8 @@
                                 <dl>
                                     <div><dt><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
                                 <dd id="InputSizeLimitException.__init__" class="function"><a href="_runtime.html#SdkException.__init__">SdkException</a></dd>
-                <dd id="InputSizeLimitException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
                 <dd id="InputSizeLimitException.java_type" class="variable"><a href="_runtime.html#SdkException.java_type">java_type</a></dd>
+                <dd id="InputSizeLimitException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
 
             </div>
                                 </dl>
@@ -399,7 +463,13 @@
     </div>
     <a class="headerlink" href="#Line"></a>
     
-    
+            <div class="docstring"><p>A bounded representation of a drained line.</p>
+
+<p>Attributes:
+    text: the text
+    truncated: the truncated</p>
+</div>
+
 
                             <div id="Line.__init__" class="classattr">
                                 <div class="attr function">
@@ -448,7 +518,7 @@
     </div>
     <a class="headerlink" href="#LineTooLongException"></a>
     
-            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+            <div class="docstring"><p>A materialized protocol line exceeded its configured maximum length.</p>
 </div>
 
 
@@ -457,8 +527,8 @@
                                 <dl>
                                     <div><dt><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
                                 <dd id="LineTooLongException.__init__" class="function"><a href="_runtime.html#SdkException.__init__">SdkException</a></dd>
-                <dd id="LineTooLongException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
                 <dd id="LineTooLongException.java_type" class="variable"><a href="_runtime.html#SdkException.java_type">java_type</a></dd>
+                <dd id="LineTooLongException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
 
             </div>
                                 </dl>

@@ -54,7 +54,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -68,7 +68,9 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.json    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Strict JSON codec for plugin protocol, settings, and diagnostic payloads.</p>
+
+<p>The single <code>dev.turboism.sdk.json.Json</code> entry point is the only JSON surface plugins need; it keeps wire handling dependency-free and rejects ambiguous documents instead of recovering from them.</p>
 </div>
 
                 
@@ -85,7 +87,24 @@
     </div>
     <a class="headerlink" href="#Json"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Dependency-free strict JSON codec for plugin protocol and settings payloads.</p>
+
+<p>The parser accepts exactly one complete JSON document. It rejects malformed UTF-8, UTF-8 byte-order marks, empty input, trailing content after the document, duplicate object keys, unpaired surrogates (literal or escaped), unescaped control characters, invalid escapes, leading zeros, non-ASCII digits, malformed exponents such as <code>1e+-2</code>, and nesting deeper than 64 levels.</p>
+
+<p>Decoded values use only these Java shapes:</p>
+
+<ul>
+<li><code>Map&lt;String, Object&gt;</code> (insertion-ordered <code>LinkedHashMap</code>) for objects</li>
+<li><code>List&lt;Object&gt;</code> for arrays</li>
+<li><code>String</code>, <code>Boolean</code>, <code>null</code></li>
+<li><code>Long</code> for integral numbers that fit in 64 bits, <code>BigDecimal</code> for all</li>
+</ul>
+
+<p>other numbers</p>
+
+<p>The public surface is typed by root shape: <code>parseObject</code> and <code>parseArray</code> decode object and array documents, and <code><a href="#Json.stringify">stringify</a></code>/<code><a href="#Json.bytes">bytes</a></code> accept <code>Map</code> and <code>List</code> roots. Top-level scalars are not part of the typed surface. Nested values still accept only the JSON-native shapes above (maps with <code>String</code> keys, <code>Iterable</code>s, and <code>Object[]</code> arrays for collections; <code>Byte</code>, <code>Short</code>, <code>Integer</code>, <code>Long</code>, <code>BigDecimal</code>, <code>Float</code>, and <code>Double</code> for numbers). Non-finite floating-point numbers, unpaired surrogates, non-string map keys, and nesting deeper than 64 levels are rejected. Object members are written in map iteration order.</p>
+
+<p>All failures surface as <code>IllegalArgumentException</code>.</p>
 </div>
 
 
@@ -100,7 +119,27 @@
     </div>
     <a class="headerlink" href="#Json.bytes"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Encodes a JSON array document as strict UTF-8 JSON.</p>
+
+<p>Args:
+    value: a list whose elements are JSON-native shapes; see the class contract</p>
+
+<p>Returns:
+    the UTF-8 bytes of <code>stringify(List)</code></p>
+
+<p>Raises:
+    IllegalArgumentException: when <code>value</code> cannot be encoded as strict JSON</p>
+
+<p>Encodes a JSON object document as strict UTF-8 JSON.</p>
+
+<p>Args:
+    value: a map whose values are JSON-native shapes; see the class contract</p>
+
+<p>Returns:
+    the UTF-8 bytes of <code>stringify(Map)</code></p>
+
+<p>Raises:
+    IllegalArgumentException: when <code>value</code> cannot be encoded as strict JSON</p>
 </div>
 
 
@@ -116,7 +155,27 @@
     </div>
     <a class="headerlink" href="#Json.parse_array"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Parses one complete JSON <code>String</code> whose root must be an array.</p>
+
+<p>Args:
+    text: complete document text</p>
+
+<p>Returns:
+    the decoded <code>List&lt;?&gt;</code> in document order</p>
+
+<p>Raises:
+    IllegalArgumentException: when the document is not strict JSON or its root is not an array</p>
+
+<p>Parses one complete UTF-8 JSON document whose root must be an array.</p>
+
+<p>Args:
+    bytes: complete document bytes</p>
+
+<p>Returns:
+    the decoded <code>List&lt;?&gt;</code> in document order</p>
+
+<p>Raises:
+    IllegalArgumentException: when the document is not strict JSON or its root is not an array</p>
 </div>
 
 
@@ -132,7 +191,27 @@
     </div>
     <a class="headerlink" href="#Json.parse_object"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Parses one complete JSON <code>String</code> whose root must be an object.</p>
+
+<p>Args:
+    text: complete document text</p>
+
+<p>Returns:
+    the decoded <code>Map&lt;String, ?&gt;</code> in document order</p>
+
+<p>Raises:
+    IllegalArgumentException: when the document is not strict JSON or its root is not an object</p>
+
+<p>Parses one complete UTF-8 JSON document whose root must be an object.</p>
+
+<p>Args:
+    bytes: complete document bytes</p>
+
+<p>Returns:
+    the decoded <code>Map&lt;String, ?&gt;</code> in document order</p>
+
+<p>Raises:
+    IllegalArgumentException: when the document is not strict JSON or its root is not an object</p>
 </div>
 
 
@@ -142,13 +221,21 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">sanitize</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">sanitize</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#Json.sanitize"></a>
     
-    
+            <div class="docstring"><p>Returns <code>value</code>, or a sanitized copy, replacing unpaired surrogates in strings with U+FFFD and non-finite <code>Float</code> or <code>Double</code> values with <code>null</code>. Map keys undergo the same sanitization. The input is never mutated; when no rewrite is needed, this method returns <code>value</code> unchanged.</p>
+
+<p>Args:
+    value: object or tree to sanitize</p>
+
+<p>Returns:
+    sanitized value, or <code>value</code> when no rewrite is needed</p>
+</div>
+
 
                             </div>
                             <div id="Json.stringify" class="classattr">
@@ -162,7 +249,27 @@
     </div>
     <a class="headerlink" href="#Json.stringify"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Encodes a JSON array document as strict JSON text.</p>
+
+<p>Args:
+    value: a list whose elements are JSON-native shapes; see the class contract</p>
+
+<p>Returns:
+    the JSON encoding of <code>value</code></p>
+
+<p>Raises:
+    IllegalArgumentException: when <code>value</code> cannot be encoded as strict JSON</p>
+
+<p>Encodes a JSON object document as strict JSON text.</p>
+
+<p>Args:
+    value: a map whose values are JSON-native shapes; see the class contract</p>
+
+<p>Returns:
+    the JSON encoding of <code>value</code></p>
+
+<p>Raises:
+    IllegalArgumentException: when <code>value</code> cannot be encoded as strict JSON</p>
 </div>
 
 

@@ -34,30 +34,6 @@
                     <a class="class" href="#PluginLocalization">PluginLocalization</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#PluginLocalization.Unavailable">PluginLocalization.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#PluginLocalization.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginLocalization.Unavailable.contains">contains</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginLocalization.Unavailable.format">format</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginLocalization.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginLocalization.Unavailable.locale">locale</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginLocalization.Unavailable.text">text</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#PluginLocalization.contains">contains</a>
                         </li>
                         <li>
@@ -75,13 +51,37 @@
                         <li>
                                 <a class="function" href="#PluginLocalization.unavailable">unavailable</a>
                         </li>
+                        <li>
+                                <a class="class" href="#PluginLocalization.Unavailable">PluginLocalization.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#PluginLocalization.Unavailable.contains">contains</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginLocalization.Unavailable.format">format</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginLocalization.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginLocalization.Unavailable.locale">locale</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginLocalization.Unavailable.text">text</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginLocalization.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
+                        </li>
                 </ul>
 
             </li>
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -95,7 +95,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.i18n    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Plugin localization and message bundle lookup contracts.</p>
 </div>
 
                 
@@ -112,7 +112,9 @@
     </div>
     <a class="headerlink" href="#PluginLocalization"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Plugin-scoped localization catalog.</p>
+
+<p>The runtime owns locale selection, catalog isolation, fallback, formatting, and diagnostics. Implementations must not expose resource-bundle or runtime implementation types through this API.</p>
 </div>
 
 
@@ -120,65 +122,107 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">contains</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">contains</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">key</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLocalization.contains"></a>
     
-    
+            <div class="docstring"><p>Returns whether <code>key</code> is present in this catalog.</p>
+
+<p>Args:
+    key: the key</p>
+
+<p>Returns:
+    <code>true</code> if contains, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginLocalization.format" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">format</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">format</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">key</span>, </span><span class="param"><span class="n">arguments</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLocalization.format"></a>
     
-    
+            <div class="docstring"><p>Returns the localized text for <code>key</code> with <code>arguments</code> applied.</p>
+
+<p>Args:
+    key: the key
+    arguments: the arguments</p>
+
+<p>Returns:
+    the format</p>
+</div>
+
 
                             </div>
                             <div id="PluginLocalization.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLocalization.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#PluginLocalization.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="PluginLocalization.locale" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">locale</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+        <span class="name">locale</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLocalization.locale"></a>
     
-    
+            <div class="docstring"><p>Returns the locale this catalog resolved to.</p>
+
+<p>Returns:
+    the locale</p>
+</div>
+
 
                             </div>
                             <div id="PluginLocalization.text" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">text</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span>, </span><span class="param"><span class="o">**</span><span class="n">kwds</span></span><span class="return-annotation">):</span></span>
+        <span class="name">text</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLocalization.text"></a>
     
-            <div class="docstring"><p>Helper for @overload to raise when called.</p>
+            <div class="docstring"><p>Returns the localized text for <code>key</code>, falling back according to the runtime's catalog fallback rules.</p>
+
+<p>Args:
+    key: the key</p>
+
+<p>Returns:
+    the text</p>
+
+<p>Returns the localized text for <code>key</code>, or <code>fallback</code> when the key is absent, resolves to a blank value, or this catalog is the <code><a href="#PluginLocalization.unavailable">unavailable()</a></code> sentinel. This member never throws for a missing catalog or key: a <code>null</code> or blank <code>key</code> has no translation and yields <code>fallback</code>. A <code>null</code> <code>fallback</code> is permitted and simply makes the fallback value <code>null</code>.</p>
+
+<p>Args:
+    key: the catalog key to resolve; <code>null</code> or blank yields <code>fallback</code>
+    fallback: the value returned when no usable translation exists; may be <code>null</code></p>
+
+<p>Returns:
+    the localized text, or <code>fallback</code></p>
 </div>
 
 
@@ -188,13 +232,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#PluginLocalization">PluginLocalization</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginLocalization.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#PluginLocalization.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -212,19 +261,119 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">PluginLocalization.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">PluginLocalization.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#PluginLocalization">PluginLocalization</a></span>):
 
         
     </div>
     <a class="headerlink" href="#PluginLocalization.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#PluginLocalization.Unavailable.unavailable">unavailable()</a></code>: unsupported calls throw a stable <code>UnsupportedOperationException</code>.</p>
 </div>
 
 
+                            <div id="PluginLocalization.Unavailable.contains" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">contains</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">key</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginLocalization.Unavailable.contains"></a>
+    
+            <div class="docstring"><p>Returns whether <code>key</code> is present in this catalog.</p>
+
+<p>Args:
+    key: the key</p>
+
+<p>Returns:
+    <code>true</code> if contains, otherwise <code>false</code></p>
+</div>
+
+
+                            </div>
+                            <div id="PluginLocalization.Unavailable.format" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">format</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">key</span>, </span><span class="param"><span class="n">arguments</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginLocalization.Unavailable.format"></a>
+    
+            <div class="docstring"><p>Returns the localized text for <code>key</code> with <code>arguments</code> applied.</p>
+
+<p>Args:
+    key: the key
+    arguments: the arguments</p>
+
+<p>Returns:
+    the format</p>
+</div>
+
+
+                            </div>
+                            <div id="PluginLocalization.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginLocalization.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#PluginLocalization.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="PluginLocalization.Unavailable.locale" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">locale</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginLocalization.Unavailable.locale"></a>
+    
+            <div class="docstring"><p>Returns the locale this catalog resolved to.</p>
+
+<p>Returns:
+    the locale</p>
+</div>
+
+
+                            </div>
+                            <div id="PluginLocalization.Unavailable.text" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">text</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">key</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginLocalization.Unavailable.text"></a>
+    
+            <div class="docstring"><p>Returns the localized text for <code>key</code>, falling back according to the runtime's catalog fallback rules.</p>
+
+<p>Args:
+    key: the key</p>
+
+<p>Returns:
+    the text</p>
+</div>
+
+
+                            </div>
                             <div id="PluginLocalization.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#PluginLocalization.Unavailable">PluginLocalization.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginLocalization$Unavailable.INSTANCE</span>
 
         
@@ -234,70 +383,25 @@
     
 
                             </div>
-                            <div id="PluginLocalization.Unavailable.contains" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">contains</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PluginLocalization.Unavailable.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PluginLocalization.Unavailable.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PluginLocalization.Unavailable.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#PluginLocalization.Unavailable.contains"></a>
-    
-    
+            </div>
+            <div><dt><a href="#PluginLocalization">PluginLocalization</a></dt>
+                                <dd id="PluginLocalization.Unavailable.unavailable" class="function"><a href="#PluginLocalization.unavailable">unavailable</a></dd>
+                <dd id="PluginLocalization.Unavailable.Unavailable" class="class"><a href="#PluginLocalization.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="PluginLocalization.Unavailable.format" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">format</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">arg_1</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
+            </div>
+            <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="PluginLocalization.Unavailable.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#PluginLocalization.Unavailable.format"></a>
-    
-    
-
-                            </div>
-                            <div id="PluginLocalization.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginLocalization.Unavailable.is_available"></a>
-    
-    
-
-                            </div>
-                            <div id="PluginLocalization.Unavailable.locale" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">locale</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginLocalization.Unavailable.locale"></a>
-    
-    
-
-                            </div>
-                            <div id="PluginLocalization.Unavailable.text" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">text</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="nb">str</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginLocalization.Unavailable.text"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
     </main>

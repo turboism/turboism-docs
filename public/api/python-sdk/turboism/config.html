@@ -547,30 +547,6 @@
 
                         </li>
                         <li>
-                                <a class="class" href="#PluginConfigRegistry.Unavailable">PluginConfigRegistry.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#PluginConfigRegistry.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginConfigRegistry.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginConfigRegistry.Unavailable.read_scope">read_scope</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginConfigRegistry.Unavailable.read_string">read_string</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginConfigRegistry.Unavailable.write_scope">write_scope</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#PluginConfigRegistry.Unavailable.write_string">write_string</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#PluginConfigRegistry.is_available">is_available</a>
                         </li>
                         <li>
@@ -599,6 +575,30 @@
                         </li>
                         <li>
                                 <a class="function" href="#PluginConfigRegistry.write_string">write_string</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#PluginConfigRegistry.Unavailable">PluginConfigRegistry.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#PluginConfigRegistry.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigRegistry.Unavailable.read_scope">read_scope</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigRegistry.Unavailable.read_string">read_string</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigRegistry.Unavailable.write_scope">write_scope</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigRegistry.Unavailable.write_string">write_string</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginConfigRegistry.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -759,7 +759,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -773,7 +773,7 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>.config    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Typed plugin configuration keys, schemas, codecs, migrations, and change notifications.</p>
 </div>
 
                 
@@ -790,7 +790,9 @@
     </div>
     <a class="headerlink" href="#ConfigCodec"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Converts a typed config value to and from the string form stored in a <code><a href="#ConfigDocument">ConfigDocument</a></code>.</p>
+
+<p>Only the codec identity is exposed on this SDK-facing interface; the encode/decode work is performed by the runtime that owns the persisted document.</p>
 </div>
 
 
@@ -804,7 +806,12 @@
     </div>
     <a class="headerlink" href="#ConfigCodec.type_id"></a>
     
-    
+            <div class="docstring"><p>Returns the stable type identifier this codec is registered under.</p>
+
+<p>Returns:
+    the type ID</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -828,7 +835,9 @@
     </div>
     <a class="headerlink" href="#ConfigCodecs"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Factories for the bounded value types a plugin may store in typed configuration.</p>
+
+<p>Every codec carries a type id that encodes its bounds, so the runtime can validate stored values against the exact shape the plugin declared instead of trusting whatever is on disk. Bounds are checked when the codec is created, so an impossible declaration fails at registration rather than at first read.</p>
 </div>
 
 
@@ -843,7 +852,12 @@
     </div>
     <a class="headerlink" href="#ConfigCodecs.boolean_value"></a>
     
-    
+            <div class="docstring"><p>Codec for a boolean setting.</p>
+
+<p>Returns:
+    the shared boolean codec</p>
+</div>
+
 
                             </div>
                             <div id="ConfigCodecs.bounded_int" class="classattr">
@@ -851,13 +865,25 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">bounded_int</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span>, </span><span class="param"><span class="n">arg_1</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">bounded_int</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">minimum</span>, </span><span class="param"><span class="n">maximum</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigCodecs.bounded_int"></a>
     
-    
+            <div class="docstring"><p>Codec for an integer constrained to an inclusive range.</p>
+
+<p>Args:
+    minimum: lowest accepted value
+    maximum: highest accepted value</p>
+
+<p>Returns:
+    a codec bounded to that range</p>
+
+<p>Raises:
+    IllegalArgumentException: when <code>minimum</code> exceeds <code>maximum</code></p>
+</div>
+
 
                             </div>
                             <div id="ConfigCodecs.bounded_string_list" class="classattr">
@@ -865,13 +891,25 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">bounded_string_list</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span>, </span><span class="param"><span class="n">arg_1</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">bounded_string_list</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">maximum_entries</span>, </span><span class="param"><span class="n">maximum_entry_length</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigCodecs.bounded_string_list"></a>
     
-    
+            <div class="docstring"><p>Codec for a string list bounded in both entry count and entry length.</p>
+
+<p>Args:
+    maximum_entries: the most entries accepted, must not be negative
+    maximum_entry_length: the longest accepted entry, must be positive</p>
+
+<p>Returns:
+    a codec bounded to those limits</p>
+
+<p>Raises:
+    IllegalArgumentException: when either bound is out of range</p>
+</div>
+
 
                             </div>
                             <div id="ConfigCodecs.enum_value" class="classattr">
@@ -879,13 +917,24 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">enum_value</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">enum_value</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">enum_type</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigCodecs.enum_value"></a>
     
-    
+            <div class="docstring"><p>Codec for one constant of an enum type.</p>
+
+<p>Args:
+    enum_type: the enum class whose constants are accepted</p>
+
+<p>Returns:
+    a codec bounded to that enum</p>
+
+<p>Raises:
+    NullPointerException: when <code>enumType</code> is null</p>
+</div>
+
 
                             </div>
                             <div id="ConfigCodecs.string_value" class="classattr">
@@ -893,13 +942,24 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">string_value</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">string_value</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">maximum_length</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigCodecs.string_value"></a>
     
-    
+            <div class="docstring"><p>Plain-text value codec (bounded length), e.g. algorithm ids.</p>
+
+<p>Args:
+    maximum_length: the longest accepted value, must be positive</p>
+
+<p>Returns:
+    a codec bounded to that length</p>
+
+<p>Raises:
+    IllegalArgumentException: when <code>maximumLength</code> is not positive</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -924,7 +984,15 @@
     </div>
     <a class="headerlink" href="#ConfigDocument"></a>
     
-    
+            <div class="docstring"><p>A persisted config file as read from disk: a schema version plus the raw encoded values.</p>
+
+<p>The compact constructor defensively copies <code>encodedValues</code> into an unmodifiable <code>java.util.LinkedHashMap</code> so declaration order is preserved and the record cannot be mutated through the caller's map. A <code>null</code> map is passed through unchanged rather than rejected, so migrations may observe <code>null</code> for a document that carries no values.</p>
+
+<p>Attributes:
+    schema_version: the version the stored document was written under, used to select migrations
+    encoded_values: encoded value per key name, unmodifiable and insertion-ordered when non-null</p>
+</div>
+
 
                             <div id="ConfigDocument.__init__" class="classattr">
                                 <div class="attr function">
@@ -974,7 +1042,16 @@
     </div>
     <a class="headerlink" href="#ConfigError"></a>
     
-    
+            <div class="docstring"><p>A single config failure, reported alongside a fallback value rather than thrown.</p>
+
+<p>All three components are mandatory: the compact constructor rejects <code>null</code> and rejects blank text for <code><a href="#ConfigError.message">message</a></code> and <code><a href="#ConfigError.key">key</a></code>.</p>
+
+<p>Attributes:
+    code: the machine-readable classification callers should branch on
+    message: human-readable detail, never blank
+    key: the config key the failure is attributed to, never blank</p>
+</div>
+
 
                             <div id="ConfigError.__init__" class="classattr">
                                 <div class="attr function">
@@ -1035,117 +1112,148 @@
     </div>
     <a class="headerlink" href="#ConfigErrorCode"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Classification of a config read or write failure.</p>
+
+<p>Which codes are legal is constrained by context: <code><a href="#ConfigReadResult">ConfigReadResult</a></code> accepts only the codes matching its <code><a href="#ConfigValueSource">ConfigValueSource</a></code>, and <code><a href="#ConfigWriteResult">ConfigWriteResult</a></code> accepts only the write-side subset (schema, validation, revision conflict, permission, persistence, runtime).</p>
 </div>
 
 
                             <div id="ConfigErrorCode.SCHEMA_NOT_REGISTERED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">SCHEMA_NOT_REGISTERED</span>        =
+            <span class="name">SCHEMA_NOT_REGISTERED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigErrorCode.SCHEMA_NOT_REGISTERED">ConfigErrorCode.SCHEMA_NOT_REGISTERED</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigErrorCode.SCHEMA_NOT_REGISTERED"></a>
     
-    
+            <div class="docstring"><p>Schema not registered option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigErrorCode.INVALID_VALUE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INVALID_VALUE</span>        =
+            <span class="name">INVALID_VALUE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigErrorCode.INVALID_VALUE">ConfigErrorCode.INVALID_VALUE</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigErrorCode.INVALID_VALUE"></a>
     
-    
+            <div class="docstring"><p>Invalid value option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigErrorCode.FUTURE_SCHEMA_VERSION" class="classattr">
                                 <div class="attr variable">
-            <span class="name">FUTURE_SCHEMA_VERSION</span>        =
+            <span class="name">FUTURE_SCHEMA_VERSION</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigErrorCode.FUTURE_SCHEMA_VERSION">ConfigErrorCode.FUTURE_SCHEMA_VERSION</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigErrorCode.FUTURE_SCHEMA_VERSION"></a>
     
-    
+            <div class="docstring"><p>Future schema version option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigErrorCode.MIGRATION_GAP" class="classattr">
                                 <div class="attr variable">
-            <span class="name">MIGRATION_GAP</span>        =
+            <span class="name">MIGRATION_GAP</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigErrorCode.MIGRATION_GAP">ConfigErrorCode.MIGRATION_GAP</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigErrorCode.MIGRATION_GAP"></a>
     
-    
+            <div class="docstring"><p>Migration gap option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigErrorCode.MIGRATION_FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">MIGRATION_FAILED</span>        =
+            <span class="name">MIGRATION_FAILED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigErrorCode.MIGRATION_FAILED">ConfigErrorCode.MIGRATION_FAILED</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigErrorCode.MIGRATION_FAILED"></a>
     
-    
+            <div class="docstring"><p>Migration failed option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigErrorCode.REVISION_CONFLICT" class="classattr">
                                 <div class="attr variable">
-            <span class="name">REVISION_CONFLICT</span>        =
+            <span class="name">REVISION_CONFLICT</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigErrorCode.REVISION_CONFLICT">ConfigErrorCode.REVISION_CONFLICT</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigErrorCode.REVISION_CONFLICT"></a>
     
-    
+            <div class="docstring"><p>Revision conflict option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigErrorCode.PERMISSION_DENIED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PERMISSION_DENIED</span>        =
+            <span class="name">PERMISSION_DENIED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigErrorCode.PERMISSION_DENIED">ConfigErrorCode.PERMISSION_DENIED</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigErrorCode.PERMISSION_DENIED"></a>
     
-    
+            <div class="docstring"><p>Permission denied option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigErrorCode.PERSISTENCE_FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PERSISTENCE_FAILED</span>        =
+            <span class="name">PERSISTENCE_FAILED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigErrorCode.PERSISTENCE_FAILED">ConfigErrorCode.PERSISTENCE_FAILED</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigErrorCode.PERSISTENCE_FAILED"></a>
     
-    
+            <div class="docstring"><p>Persistence failed option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigErrorCode.RUNTIME_UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">RUNTIME_UNAVAILABLE</span>        =
+            <span class="name">RUNTIME_UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigErrorCode.RUNTIME_UNAVAILABLE">ConfigErrorCode.RUNTIME_UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigErrorCode.RUNTIME_UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Runtime unavailable option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ConfigErrorCode.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ConfigErrorCode.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ConfigErrorCode.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ConfigKey">
@@ -1159,7 +1267,17 @@
     </div>
     <a class="headerlink" href="#ConfigKey"></a>
     
-    
+            <div class="docstring"><p>Identifies one typed config entry within a registered <code><a href="#ConfigSchema">ConfigSchema</a></code>.</p>
+
+<p>This is a plain carrier: it performs no validation of its own. Legality of the identifiers, codec and default value is checked when the owning schema is registered.</p>
+
+<p>Attributes:
+    config_id: the schema this key belongs to
+    name: the key name as it appears in the persisted document
+    default_value: the value returned when no usable stored value exists
+    codec: the codec describing how the value is encoded</p>
+</div>
+
 
                             <div id="ConfigKey.__init__" class="classattr">
                                 <div class="attr function">
@@ -1232,7 +1350,9 @@
     </div>
     <a class="headerlink" href="#ConfigMigration"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Upgrades a persisted <code><a href="#ConfigDocument">ConfigDocument</a></code> across exactly one schema version step.</p>
+
+<p>Registered migrations must form an unbroken, non-branching chain; gaps, branches and cycles are rejected at schema registration time.</p>
 </div>
 
 
@@ -1246,20 +1366,36 @@
     </div>
     <a class="headerlink" href="#ConfigMigration.from_version"></a>
     
-    
+            <div class="docstring"><p>Returns the schema version this migration upgrades from.</p>
+
+<p>Returns:
+    the resulting <code>int</code></p>
+</div>
+
 
                             </div>
                             <div id="ConfigMigration.migrate" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">migrate</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">migrate</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">input</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigMigration.migrate"></a>
     
-    
+            <div class="docstring"><p>Produces the <code>toVersion()</code> form of a persisted document.</p>
+
+<p>Args:
+    input: the document stored at <code>fromVersion()</code></p>
+
+<p>Returns:
+    the migrated document; never <code>null</code></p>
+
+<p>Raises:
+    ConfigMigrationException: when the input cannot be upgraded</p>
+</div>
+
 
                             </div>
                             <div id="ConfigMigration.to_version" class="classattr">
@@ -1272,7 +1408,12 @@
     </div>
     <a class="headerlink" href="#ConfigMigration.to_version"></a>
     
-    
+            <div class="docstring"><p>Returns the schema version this migration upgrades to; <code>fromVersion() + 1</code>.</p>
+
+<p>Returns:
+    the to version</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1296,7 +1437,9 @@
     </div>
     <a class="headerlink" href="#ConfigMigrationException"></a>
     
-            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+            <div class="docstring"><p>Thrown by a <code><a href="#ConfigMigration">ConfigMigration</a></code> that cannot upgrade the document it was given.</p>
+
+<p>The runtime turns this into a fallback read carrying <code><a href="#ConfigErrorCode.MIGRATION_FAILED">ConfigErrorCode.MIGRATION_FAILED</a></code>; it is not propagated to the calling plugin.</p>
 </div>
 
 
@@ -1305,8 +1448,8 @@
                                 <dl>
                                     <div><dt><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
                                 <dd id="ConfigMigrationException.__init__" class="function"><a href="_runtime.html#SdkException.__init__">SdkException</a></dd>
-                <dd id="ConfigMigrationException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
                 <dd id="ConfigMigrationException.java_type" class="variable"><a href="_runtime.html#SdkException.java_type">java_type</a></dd>
+                <dd id="ConfigMigrationException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
 
             </div>
                                 </dl>
@@ -1323,7 +1466,15 @@
     </div>
     <a class="headerlink" href="#ConfigReadResult"></a>
     
-    
+            <div class="docstring"><p>Outcome of a typed config read: always a usable value, plus the error that explains a fallback.</p>
+
+<p>The compact constructor enforces the source/error matrix. <code>STORED</code> and <code>DEFAULT_MISSING</code> must carry no error; every other <code><a href="#ConfigValueSource">ConfigValueSource</a></code> must carry exactly one error whose code is legal for that source. A mismatch throws <code>IllegalArgumentException</code>.</p>
+
+<p>Attributes:
+    value: the value to use, defaulted when the stored value was unusable
+    error: empty for a clean read, otherwise the reason the default was substituted</p>
+</div>
+
 
                             <div id="ConfigReadResult.__init__" class="classattr">
                                 <div class="attr function">
@@ -1372,45 +1523,64 @@
     </div>
     <a class="headerlink" href="#ConfigRegistrationError"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Why a typed config schema registration was refused by the runtime.</p>
+
+<p>Distinct from <code><a href="#ConfigSchemaValidationError">ConfigSchemaValidationError</a></code>, which covers schemas that are malformed in themselves rather than rejected by the host.</p>
 </div>
 
 
                             <div id="ConfigRegistrationError.PERMISSION_DENIED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PERMISSION_DENIED</span>        =
+            <span class="name">PERMISSION_DENIED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigRegistrationError.PERMISSION_DENIED">ConfigRegistrationError.PERMISSION_DENIED</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigRegistrationError.PERMISSION_DENIED"></a>
     
-    
+            <div class="docstring"><p>Permission denied option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigRegistrationError.RUNTIME_UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">RUNTIME_UNAVAILABLE</span>        =
+            <span class="name">RUNTIME_UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigRegistrationError.RUNTIME_UNAVAILABLE">ConfigRegistrationError.RUNTIME_UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigRegistrationError.RUNTIME_UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Runtime unavailable option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigRegistrationError.REGISTRATION_FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">REGISTRATION_FAILED</span>        =
+            <span class="name">REGISTRATION_FAILED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigRegistrationError.REGISTRATION_FAILED">ConfigRegistrationError.REGISTRATION_FAILED</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigRegistrationError.REGISTRATION_FAILED"></a>
     
-    
+            <div class="docstring"><p>Registration failed option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ConfigRegistrationError.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ConfigRegistrationError.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ConfigRegistrationError.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ConfigRegistrationException">
@@ -1423,7 +1593,9 @@
     </div>
     <a class="headerlink" href="#ConfigRegistrationException"></a>
     
-            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+            <div class="docstring"><p>Unchecked failure of <code>PluginConfigRegistry.registerSchema</code>, carrying the refusal reason.</p>
+
+<p>The detail message is derived from the error name; callers should branch on <code><a href="#ConfigRegistrationException.error">error()</a></code> rather than parse it.</p>
 </div>
 
 
@@ -1437,7 +1609,10 @@
     </div>
     <a class="headerlink" href="#ConfigRegistrationException.error"></a>
     
-    
+            <div class="docstring"><p>Returns:
+why registration was refused, never <code>null</code></p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1445,8 +1620,8 @@
                                 <dl>
                                     <div><dt><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
                                 <dd id="ConfigRegistrationException.__init__" class="function"><a href="_runtime.html#SdkException.__init__">SdkException</a></dd>
-                <dd id="ConfigRegistrationException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
                 <dd id="ConfigRegistrationException.java_type" class="variable"><a href="_runtime.html#SdkException.java_type">java_type</a></dd>
+                <dd id="ConfigRegistrationException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
 
             </div>
                                 </dl>
@@ -1463,7 +1638,17 @@
     </div>
     <a class="headerlink" href="#ConfigSchema"></a>
     
-    
+            <div class="docstring"><p>Declares one typed config file: its identity, location, current version and keys.</p>
+
+<p>The compact constructor defensively copies <code><a href="#ConfigSchema.keys">keys</a></code> into an unmodifiable list, so later mutation of the caller's list cannot alter a registered schema. A <code>null</code> key list is passed through unchanged; validity is enforced at registration, not here.</p>
+
+<p>Attributes:
+    config_id: stable identifier used by <code>ConfigKey.configId()</code> to bind keys to this schema
+    relative_path: the config file location relative to the plugin's config root
+    version: the schema version documents are written under
+    keys: the declared keys, unmodifiable when non-null</p>
+</div>
+
 
                             <div id="ConfigSchema.__init__" class="classattr">
                                 <div class="attr function">
@@ -1537,7 +1722,14 @@
     </div>
     <a class="headerlink" href="#ConfigSchemaEditor"></a>
     
-    
+            <div class="docstring"><p>Explicit presentation metadata for exposing selected typed-config keys in the shared settings UI.</p>
+
+<p>The editor is deliberately opt-in and carries no secret/inferred-field behavior. Every field names one key in the accompanying <code><a href="#ConfigSchema">ConfigSchema</a></code>; the runtime validates that reference and its codec compatibility before registering the schema.</p>
+
+<p>Attributes:
+    fields: non-empty editor fields in declaration order</p>
+</div>
+
 
                             <div id="ConfigSchemaEditor.__init__" class="classattr">
                                 <div class="attr function">
@@ -1575,7 +1767,15 @@
     </div>
     <a class="headerlink" href="#ConfigSchemaEditor.Choice"></a>
     
-    
+            <div class="docstring"><p>String or enum key rendered as an explicitly-labelled choice.</p>
+
+<p>Attributes:
+    key: the key
+    label: the label
+    options: the options
+    index: the index</p>
+</div>
+
 
                             <div id="ConfigSchemaEditor.Choice.__init__" class="classattr">
                                 <div class="attr function">
@@ -1648,7 +1848,7 @@
     </div>
     <a class="headerlink" href="#ConfigSchemaEditor.Field"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Presentation metadata common to each supported scalar settings control.</p>
 </div>
 
 
@@ -1662,7 +1862,12 @@
     </div>
     <a class="headerlink" href="#ConfigSchemaEditor.Field.index"></a>
     
-    
+            <div class="docstring"><p>Returns the optional ordering hint among sibling fields; empty keeps declaration order.</p>
+
+<p>Returns:
+    the index</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaEditor.Field.key" class="classattr">
@@ -1675,7 +1880,12 @@
     </div>
     <a class="headerlink" href="#ConfigSchemaEditor.Field.key"></a>
     
-    
+            <div class="docstring"><p>Returns the schema key this control edits; lowercase <code>[a-z0-9._-]</code> form.</p>
+
+<p>Returns:
+    the key</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaEditor.Field.label" class="classattr">
@@ -1688,7 +1898,12 @@
     </div>
     <a class="headerlink" href="#ConfigSchemaEditor.Field.label"></a>
     
-    
+            <div class="docstring"><p>Returns the user-facing control label, 1-256 characters.</p>
+
+<p>Returns:
+    the label</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -1713,7 +1928,13 @@
     </div>
     <a class="headerlink" href="#ConfigSchemaEditor.Option"></a>
     
-    
+            <div class="docstring"><p>One stored choice value and its localized display label.</p>
+
+<p>Attributes:
+    value: the value
+    label: the label</p>
+</div>
+
 
                             <div id="ConfigSchemaEditor.Option.__init__" class="classattr">
                                 <div class="attr function">
@@ -1763,7 +1984,15 @@
     </div>
     <a class="headerlink" href="#ConfigSchemaEditor.Text"></a>
     
-    
+            <div class="docstring"><p>String or bounded-integer key rendered as a text field.</p>
+
+<p>Attributes:
+    key: the key
+    label: the label
+    columns: the columns
+    index: the index</p>
+</div>
+
 
                             <div id="ConfigSchemaEditor.Text.__init__" class="classattr">
                                 <div class="attr function">
@@ -1837,7 +2066,14 @@
     </div>
     <a class="headerlink" href="#ConfigSchemaEditor.Toggle"></a>
     
-    
+            <div class="docstring"><p>Boolean key rendered as a toggle.</p>
+
+<p>Attributes:
+    key: the key
+    label: the label
+    index: the index</p>
+</div>
+
 
                             <div id="ConfigSchemaEditor.Toggle.__init__" class="classattr">
                                 <div class="attr function">
@@ -1898,177 +2134,218 @@
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationError"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Why a declared <code><a href="#ConfigSchema">ConfigSchema</a></code> (or its migration chain) is itself malformed.</p>
+
+<p>Covers identity and path collisions across schemas, per-key defects, and migration chains that are incomplete (<code><a href="#ConfigSchemaValidationError.MIGRATION_GAP">MIGRATION_GAP</a></code>), ambiguous (<code><a href="#ConfigSchemaValidationError.MIGRATION_BRANCH">MIGRATION_BRANCH</a></code>) or looping (<code><a href="#ConfigSchemaValidationError.MIGRATION_CYCLE">MIGRATION_CYCLE</a></code>).</p>
 </div>
 
 
                             <div id="ConfigSchemaValidationError.INVALID_SCHEMA" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INVALID_SCHEMA</span>        =
+            <span class="name">INVALID_SCHEMA</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_SCHEMA">ConfigSchemaValidationError.INVALID_SCHEMA</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_SCHEMA"></a>
     
-    
+            <div class="docstring"><p>Invalid schema option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaValidationError.INVALID_CONFIG_ID" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INVALID_CONFIG_ID</span>        =
+            <span class="name">INVALID_CONFIG_ID</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_CONFIG_ID">ConfigSchemaValidationError.INVALID_CONFIG_ID</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_CONFIG_ID"></a>
     
-    
+            <div class="docstring"><p>Invalid config ID option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaValidationError.INVALID_PATH" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INVALID_PATH</span>        =
+            <span class="name">INVALID_PATH</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_PATH">ConfigSchemaValidationError.INVALID_PATH</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_PATH"></a>
     
-    
+            <div class="docstring"><p>Invalid path option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaValidationError.INVALID_VERSION" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INVALID_VERSION</span>        =
+            <span class="name">INVALID_VERSION</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_VERSION">ConfigSchemaValidationError.INVALID_VERSION</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_VERSION"></a>
     
-    
+            <div class="docstring"><p>Invalid version option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaValidationError.DUPLICATE_CONFIG_ID" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DUPLICATE_CONFIG_ID</span>        =
+            <span class="name">DUPLICATE_CONFIG_ID</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigSchemaValidationError.DUPLICATE_CONFIG_ID">ConfigSchemaValidationError.DUPLICATE_CONFIG_ID</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationError.DUPLICATE_CONFIG_ID"></a>
     
-    
+            <div class="docstring"><p>Duplicate config ID option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaValidationError.DUPLICATE_PATH" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DUPLICATE_PATH</span>        =
+            <span class="name">DUPLICATE_PATH</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigSchemaValidationError.DUPLICATE_PATH">ConfigSchemaValidationError.DUPLICATE_PATH</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationError.DUPLICATE_PATH"></a>
     
-    
+            <div class="docstring"><p>Duplicate path option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaValidationError.INVALID_KEY" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INVALID_KEY</span>        =
+            <span class="name">INVALID_KEY</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_KEY">ConfigSchemaValidationError.INVALID_KEY</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_KEY"></a>
     
-    
+            <div class="docstring"><p>Invalid key option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaValidationError.DUPLICATE_KEY" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DUPLICATE_KEY</span>        =
+            <span class="name">DUPLICATE_KEY</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigSchemaValidationError.DUPLICATE_KEY">ConfigSchemaValidationError.DUPLICATE_KEY</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationError.DUPLICATE_KEY"></a>
     
-    
+            <div class="docstring"><p>Duplicate key option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaValidationError.INVALID_CODEC" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INVALID_CODEC</span>        =
+            <span class="name">INVALID_CODEC</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_CODEC">ConfigSchemaValidationError.INVALID_CODEC</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_CODEC"></a>
     
-    
+            <div class="docstring"><p>Invalid codec option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaValidationError.INVALID_DEFAULT_VALUE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INVALID_DEFAULT_VALUE</span>        =
+            <span class="name">INVALID_DEFAULT_VALUE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_DEFAULT_VALUE">ConfigSchemaValidationError.INVALID_DEFAULT_VALUE</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_DEFAULT_VALUE"></a>
     
-    
+            <div class="docstring"><p>Invalid default value option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaValidationError.INVALID_MIGRATION" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INVALID_MIGRATION</span>        =
+            <span class="name">INVALID_MIGRATION</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigSchemaValidationError.INVALID_MIGRATION">ConfigSchemaValidationError.INVALID_MIGRATION</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationError.INVALID_MIGRATION"></a>
     
-    
+            <div class="docstring"><p>Invalid migration option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaValidationError.MIGRATION_GAP" class="classattr">
                                 <div class="attr variable">
-            <span class="name">MIGRATION_GAP</span>        =
+            <span class="name">MIGRATION_GAP</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigSchemaValidationError.MIGRATION_GAP">ConfigSchemaValidationError.MIGRATION_GAP</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationError.MIGRATION_GAP"></a>
     
-    
+            <div class="docstring"><p>Migration gap option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaValidationError.MIGRATION_BRANCH" class="classattr">
                                 <div class="attr variable">
-            <span class="name">MIGRATION_BRANCH</span>        =
+            <span class="name">MIGRATION_BRANCH</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigSchemaValidationError.MIGRATION_BRANCH">ConfigSchemaValidationError.MIGRATION_BRANCH</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationError.MIGRATION_BRANCH"></a>
     
-    
+            <div class="docstring"><p>Migration branch option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaValidationError.MIGRATION_CYCLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">MIGRATION_CYCLE</span>        =
+            <span class="name">MIGRATION_CYCLE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigSchemaValidationError.MIGRATION_CYCLE">ConfigSchemaValidationError.MIGRATION_CYCLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationError.MIGRATION_CYCLE"></a>
     
-    
+            <div class="docstring"><p>Migration cycle option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ConfigSchemaValidationError.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ConfigSchemaValidationError.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ConfigSchemaValidationError.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ConfigSchemaValidationException">
@@ -2081,7 +2358,9 @@
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationException"></a>
     
-            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+            <div class="docstring"><p>Unchecked failure raised when a schema or migration chain fails validation before registration.</p>
+
+<p>This signals a programming error in the declaring plugin, not a runtime or host condition; callers should branch on <code><a href="#ConfigSchemaValidationException.error">error()</a></code> rather than parse the detail message.</p>
 </div>
 
 
@@ -2095,7 +2374,10 @@
     </div>
     <a class="headerlink" href="#ConfigSchemaValidationException.error"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the specific defect found in the schema or migration chain, never <code>null</code></p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -2103,8 +2385,8 @@
                                 <dl>
                                     <div><dt><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
                                 <dd id="ConfigSchemaValidationException.__init__" class="function"><a href="_runtime.html#SdkException.__init__">SdkException</a></dd>
-                <dd id="ConfigSchemaValidationException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
                 <dd id="ConfigSchemaValidationException.java_type" class="variable"><a href="_runtime.html#SdkException.java_type">java_type</a></dd>
+                <dd id="ConfigSchemaValidationException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
 
             </div>
                                 </dl>
@@ -2121,7 +2403,16 @@
     </div>
     <a class="headerlink" href="#ConfigValue"></a>
     
-    
+            <div class="docstring"><p>A config value together with where it came from and the revision it was observed at.</p>
+
+<p>The value is never <code>null</code>: when no usable stored value exists the schema default is carried instead, and <code><a href="#ConfigValue.source">source</a></code> says why. A negative revision is rejected.</p>
+
+<p>Attributes:
+    value: the effective value, never <code>null</code>
+    source: whether the value was stored or defaulted, and why it was defaulted
+    revision: the store revision this value was read at, for optimistic-concurrency writes</p>
+</div>
+
 
                             <div id="ConfigValue.__init__" class="classattr">
                                 <div class="attr function">
@@ -2182,81 +2473,106 @@
     </div>
     <a class="headerlink" href="#ConfigValueSource"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Where a <code><a href="#ConfigValue">ConfigValue</a></code> came from: the store, or a default and the reason it was substituted.</p>
+
+<p><code><a href="#ConfigValueSource.STORED">STORED</a></code> and <code><a href="#ConfigValueSource.DEFAULT_MISSING">DEFAULT_MISSING</a></code> are clean outcomes with no accompanying error; the remaining constants each admit a specific set of <code><a href="#ConfigErrorCode">ConfigErrorCode</a></code> values, enforced by <code><a href="#ConfigReadResult">ConfigReadResult</a></code>.</p>
 </div>
 
 
                             <div id="ConfigValueSource.STORED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">STORED</span>        =
+            <span class="name">STORED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigValueSource.STORED">ConfigValueSource.STORED</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigValueSource.STORED"></a>
     
-    
+            <div class="docstring"><p>Stored option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigValueSource.DEFAULT_MISSING" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DEFAULT_MISSING</span>        =
+            <span class="name">DEFAULT_MISSING</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigValueSource.DEFAULT_MISSING">ConfigValueSource.DEFAULT_MISSING</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigValueSource.DEFAULT_MISSING"></a>
     
-    
+            <div class="docstring"><p>Default missing option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigValueSource.DEFAULT_INVALID" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DEFAULT_INVALID</span>        =
+            <span class="name">DEFAULT_INVALID</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigValueSource.DEFAULT_INVALID">ConfigValueSource.DEFAULT_INVALID</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigValueSource.DEFAULT_INVALID"></a>
     
-    
+            <div class="docstring"><p>Default invalid option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigValueSource.DEFAULT_FUTURE_VERSION" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DEFAULT_FUTURE_VERSION</span>        =
+            <span class="name">DEFAULT_FUTURE_VERSION</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigValueSource.DEFAULT_FUTURE_VERSION">ConfigValueSource.DEFAULT_FUTURE_VERSION</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigValueSource.DEFAULT_FUTURE_VERSION"></a>
     
-    
+            <div class="docstring"><p>Default future version option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigValueSource.DEFAULT_MIGRATION_FAILED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DEFAULT_MIGRATION_FAILED</span>        =
+            <span class="name">DEFAULT_MIGRATION_FAILED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigValueSource.DEFAULT_MIGRATION_FAILED">ConfigValueSource.DEFAULT_MIGRATION_FAILED</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigValueSource.DEFAULT_MIGRATION_FAILED"></a>
     
-    
+            <div class="docstring"><p>Default migration failed option.</p>
+</div>
+
 
                             </div>
                             <div id="ConfigValueSource.DEFAULT_UNAVAILABLE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DEFAULT_UNAVAILABLE</span>        =
+            <span class="name">DEFAULT_UNAVAILABLE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#ConfigValueSource.DEFAULT_UNAVAILABLE">ConfigValueSource.DEFAULT_UNAVAILABLE</a></span>
 
         
     </div>
     <a class="headerlink" href="#ConfigValueSource.DEFAULT_UNAVAILABLE"></a>
     
-    
+            <div class="docstring"><p>Default unavailable option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ConfigValueSource.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ConfigValueSource.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ConfigValueSource.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ConfigWriteResult">
@@ -2270,7 +2586,16 @@
     </div>
     <a class="headerlink" href="#ConfigWriteResult"></a>
     
-    
+            <div class="docstring"><p>Outcome of a typed config write.</p>
+
+<p>The compact constructor enforces the two legal shapes: a successful write carries a positive revision and no error, and a failed write carries an error whose code is one of the write-side codes (schema not registered, invalid value, revision conflict, permission denied, persistence failed, runtime unavailable). Anything else throws <code>IllegalArgumentException</code>.</p>
+
+<p>Attributes:
+    written: whether the value was persisted
+    revision: the new store revision on success; not meaningful when <code><a href="#ConfigWriteResult.written">written</a></code> is false
+    error: empty on success, otherwise the reason the write was rejected</p>
+</div>
+
 
                             <div id="ConfigWriteResult.__init__" class="classattr">
                                 <div class="attr function">
@@ -2331,7 +2656,11 @@
     </div>
     <a class="headerlink" href="#PluginConfigChangedEvent"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Typed lifecycle states of one plugin configuration write.</p>
+
+<p><code><a href="#PluginConfigChangedEvent.Before">Before</a></code> runs synchronously on the writing thread inside a callback scope; a subscriber that calls <code>CancellableEvent.cancel(String)</code> aborts the write before any byte reaches storage. <code><a href="#PluginConfigChangedEvent.On">On</a></code> and <code><a href="#PluginConfigChangedEvent.After">After</a></code> are asynchronous observations delivered after the write attempt resolved.</p>
+
+<p>Every state names the owning plugin, the document-relative path and the written key when the write targets one key. Host paths never cross this contract.</p>
 </div>
 
 
@@ -2345,7 +2674,12 @@
     </div>
     <a class="headerlink" href="#PluginConfigChangedEvent.plugin_id"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin whose configuration this state describes.</p>
+
+<p>Returns:
+    the plugin ID</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -2370,7 +2704,15 @@
     </div>
     <a class="headerlink" href="#PluginConfigChangedEvent.After"></a>
     
-    
+            <div class="docstring"><p>State published after a configuration write attempt settled.</p>
+
+<p>Attributes:
+    plugin_id: the plugin whose configuration was written, never blank
+    document_path: the document-relative configuration path, never blank
+    key: the written key, empty for a whole-document write
+    succeeded: whether the write committed</p>
+</div>
+
 
                             <div id="PluginConfigChangedEvent.After.__init__" class="classattr">
                                 <div class="attr function">
@@ -2444,7 +2786,14 @@
     </div>
     <a class="headerlink" href="#PluginConfigChangedEvent.On"></a>
     
-    
+            <div class="docstring"><p>State published when a configuration write committed.</p>
+
+<p>Attributes:
+    plugin_id: the plugin whose configuration was written, never blank
+    document_path: the document-relative configuration path, never blank
+    key: the written key, empty for a whole-document write</p>
+</div>
+
 
                             <div id="PluginConfigChangedEvent.On.__init__" class="classattr">
                                 <div class="attr function">
@@ -2505,20 +2854,25 @@
     </div>
     <a class="headerlink" href="#PluginConfigChangedEvent.Before"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Synchronous pre-write state. A subscriber may veto the write through <code>cancel(String)</code>; the first supplied reason is retained.</p>
 </div>
 
 
                             <div id="PluginConfigChangedEvent.Before.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PluginConfigChangedEvent.Before</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span>, </span><span class="param"><span class="n">arg_1</span>, </span><span class="param"><span class="n">arg_2</span></span>)</span>
+        <span class="name">PluginConfigChangedEvent.Before</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">plugin_id</span>, </span><span class="param"><span class="n">document_path</span>, </span><span class="param"><span class="n">key</span></span>)</span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigChangedEvent.Before.__init__"></a>
     
-    
+            <div class="docstring"><p>Args:
+plugin_id: the plugin whose configuration is being written, never blank
+document_path: the document-relative configuration path, never blank
+key: the written key, empty for a whole-document write</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigChangedEvent.Before.plugin_id" class="classattr">
@@ -2531,20 +2885,30 @@
     </div>
     <a class="headerlink" href="#PluginConfigChangedEvent.Before.plugin_id"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin whose configuration this state describes.</p>
+
+<p>Returns:
+    the plugin ID</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigChangedEvent.Before.cancel" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">cancel</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">cancel</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">reason</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigChangedEvent.Before.cancel"></a>
     
-    
+            <div class="docstring"><p>Rejects the announced operation.</p>
+
+<p>Args:
+    reason: the operator-facing explanation, never blank; only the first call is retained</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigChangedEvent.Before.cancellation_reason" class="classattr">
@@ -2557,7 +2921,12 @@
     </div>
     <a class="headerlink" href="#PluginConfigChangedEvent.Before.cancellation_reason"></a>
     
-    
+            <div class="docstring"><p>Returns the retained cancellation reason, or empty while the event is not cancelled.</p>
+
+<p>Returns:
+    an optional cancellation reason</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigChangedEvent.Before.is_cancelled" class="classattr">
@@ -2570,7 +2939,12 @@
     </div>
     <a class="headerlink" href="#PluginConfigChangedEvent.Before.is_cancelled"></a>
     
-    
+            <div class="docstring"><p>Returns whether any subscriber vetoed the announced operation.</p>
+
+<p>Returns:
+    <code>true</code> if is cancelled, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigChangedEvent.Before.document_path" class="classattr">
@@ -2583,7 +2957,10 @@
     </div>
     <a class="headerlink" href="#PluginConfigChangedEvent.Before.document_path"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the document-relative configuration path of the pending write</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigChangedEvent.Before.key" class="classattr">
@@ -2596,7 +2973,10 @@
     </div>
     <a class="headerlink" href="#PluginConfigChangedEvent.Before.key"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the written key, empty for a whole-document write</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -2625,7 +3005,9 @@
     </div>
     <a class="headerlink" href="#PluginConfigException"></a>
     
-            <div class="docstring"><p>Base exception representing a typed host SDK failure.</p>
+            <div class="docstring"><p>Checked failure of an untyped string config operation, such as a rejected write.</p>
+
+<p>The typed API reports failures as <code><a href="#ConfigWriteResult">ConfigWriteResult</a></code>/<code><a href="#ConfigReadResult">ConfigReadResult</a></code> values instead of throwing this.</p>
 </div>
 
 
@@ -2634,8 +3016,8 @@
                                 <dl>
                                     <div><dt><a href="_runtime.html#SdkException">turboism._runtime.SdkException</a></dt>
                                 <dd id="PluginConfigException.__init__" class="function"><a href="_runtime.html#SdkException.__init__">SdkException</a></dd>
-                <dd id="PluginConfigException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
                 <dd id="PluginConfigException.java_type" class="variable"><a href="_runtime.html#SdkException.java_type">java_type</a></dd>
+                <dd id="PluginConfigException.code" class="variable"><a href="_runtime.html#SdkException.code">code</a></dd>
 
             </div>
                                 </dl>
@@ -2651,7 +3033,9 @@
     </div>
     <a class="headerlink" href="#PluginConfigRegistry"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>A plugin's access to its own configuration, both the untyped string API and the typed schema API.</p>
+
+<p>Reads and writes are permission-scoped: <code>readScope</code> and <code>writeScope</code> declare the paths a plugin intends to touch. The typed methods (<code>registerSchema</code>, <code><a href="#PluginConfigRegistry.read">read</a></code>, <code><a href="#PluginConfigRegistry.write">write</a></code>) are optional and default to throwing <code>UnsupportedOperationException</code>, so an implementation that predates the typed config feature remains valid.</p>
 </div>
 
 
@@ -2665,72 +3049,135 @@
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#PluginConfigRegistry.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigRegistry.read" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">read</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">read</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">key</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.read"></a>
     
-    
+            <div class="docstring"><p>Reads the typed value bound to <code>key</code>.</p>
+
+<p>Args:
+    key: a key declared by a registered schema</p>
+
+<p>Returns:
+    the read result; misses and failures arrive as values, not exceptions</p>
+
+<p>Raises:
+    UnsupportedOperationException: on implementations that predate typed config</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigRegistry.read_scope" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">read_scope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">read_scope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">relative_path</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.read_scope"></a>
     
-    
+            <div class="docstring"><p>Declares intent to read the config document at <code>relativePath</code> and returns the scope registration; closing it releases the declaration.</p>
+
+<p>Args:
+    relative_path: plugin-owned config document path</p>
+
+<p>Returns:
+    the scope registration; reads require it to stay open</p>
+
+<p>Raises:
+    dev.turboism.sdk.permission.CubismPermissionException: when the plugin lacks the config-read permission</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigRegistry.read_string" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">read_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span>, </span><span class="param"><span class="n">arg_1</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">read_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">relative_path</span>, </span><span class="param"><span class="n">key</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.read_string"></a>
     
-    
+            <div class="docstring"><p>Reads one string value from a previously read-scoped document.</p>
+
+<p>Args:
+    relative_path: config document path covered by an open read scope
+    key: key inside the document</p>
+
+<p>Returns:
+    the stored value, or empty when unset</p>
+
+<p>Raises:
+    IllegalStateException: when no read scope covers <code>relativePath</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigRegistry.register_schema" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">register_schema</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span>, </span><span class="param"><span class="n">arg_1</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">register_schema</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">schema</span>, </span><span class="param"><span class="n">migrations</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.register_schema"></a>
     
-    
+            <div class="docstring"><p>Registers a typed configuration schema and its complete migration chain.</p>
+
+<p>Args:
+    schema: typed configuration schema
+    migrations: complete, unbroken migration chain for the schema</p>
+
+<p>Returns:
+    completion of schema registration</p>
+
+<p>Raises:
+    UnsupportedOperationException: on implementations that predate typed config</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigRegistry.register_user_editable_schema" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">register_user_editable_schema</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span>, </span><span class="param"><span class="n">arg_1</span>, </span><span class="param"><span class="n">arg_2</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">register_user_editable_schema</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">schema</span>, </span><span class="param"><span class="n">migrations</span>, </span><span class="param"><span class="n">editor</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.register_user_editable_schema"></a>
     
-    
+            <div class="docstring"><p>Registers a typed schema and explicitly opts selected scalar keys into the shared settings UI.</p>
+
+<p>The default preserves compatibility with hosts that support typed configuration but do not yet render config editors: the schema is still registered, while the presentation metadata is ignored. Runtimes with editor support validate the metadata before publishing either surface.</p>
+
+<p>Args:
+    schema: typed configuration schema
+    migrations: complete migration chain for the schema
+    editor: explicit user-editable field metadata</p>
+
+<p>Returns:
+    completion of schema registration and, when supported, settings publication</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigRegistry.unavailable" class="classattr">
@@ -2744,46 +3191,85 @@
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#PluginConfigRegistry.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigRegistry.write" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">write</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span>, </span><span class="param"><span class="n">arg_1</span>, </span><span class="param"><span class="n">arg_2</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">write</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">key</span>, </span><span class="param"><span class="n">value</span>, </span><span class="param"><span class="n">expected_revision</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.write"></a>
     
-    
+            <div class="docstring"><p>Writes the typed value bound to <code>key</code> under optimistic concurrency.</p>
+
+<p>Args:
+    key: a key declared by a registered schema
+    value: value to store
+    expected_revision: revision observed by an earlier read; a stale token is rejected</p>
+
+<p>Returns:
+    the write result; rejection and failure arrive as values, not exceptions</p>
+
+<p>Raises:
+    UnsupportedOperationException: on implementations that predate typed config</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigRegistry.write_scope" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">write_scope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">write_scope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">relative_path</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.write_scope"></a>
     
-    
+            <div class="docstring"><p>Declares intent to write the config document at <code>relativePath</code> and returns the scope registration; closing it releases the declaration.</p>
+
+<p>Args:
+    relative_path: plugin-owned config document path</p>
+
+<p>Returns:
+    the scope registration; writes require it to stay open</p>
+
+<p>Raises:
+    dev.turboism.sdk.permission.CubismPermissionException: when the plugin lacks the config-write permission</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigRegistry.write_string" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">write_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span>, </span><span class="param"><span class="n">arg_1</span>, </span><span class="param"><span class="n">arg_2</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">write_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">relative_path</span>, </span><span class="param"><span class="n">key</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.write_string"></a>
     
-    
+            <div class="docstring"><p>Stores one string value in a previously write-scoped document.</p>
+
+<p>Args:
+    relative_path: config document path covered by an open write scope
+    key: key inside the document
+    value: value to store</p>
+
+<p>Raises:
+    PluginConfigException: when the write is refused or fails</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -2808,7 +3294,13 @@
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.ConfigScope"></a>
     
-    
+            <div class="docstring"><p>A declared config scope: the document path and the permission that authorized it.</p>
+
+<p>Attributes:
+    relative_path: the relative path
+    permission_id: the permission ID</p>
+</div>
+
 
                             <div id="PluginConfigRegistry.ConfigScope.__init__" class="classattr">
                                 <div class="attr function">
@@ -2851,28 +3343,16 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">PluginConfigRegistry.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">PluginConfigRegistry.Unavailable</span><wbr>(<span class="base"><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#PluginConfigRegistry">PluginConfigRegistry</a></span>):
 
         
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#PluginConfigRegistry.Unavailable.unavailable">unavailable()</a></code>: unsupported calls throw a stable <code>UnsupportedOperationException</code>; and queries report empty results.</p>
 </div>
 
 
-                            <div id="PluginConfigRegistry.Unavailable.INSTANCE" class="classattr">
-                                <div class="attr variable">
-            <span class="name">INSTANCE</span>        =
-<span class="default_value">PluginConfigRegistry$Unavailable.INSTANCE</span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginConfigRegistry.Unavailable.INSTANCE"></a>
-    
-    
-
-                            </div>
                             <div id="PluginConfigRegistry.Unavailable.is_available" class="classattr">
                                 <div class="attr function">
             
@@ -2883,60 +3363,146 @@
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.Unavailable.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> only for the <code><a href="#PluginConfigRegistry.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigRegistry.Unavailable.read_scope" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">read_scope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">read_scope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">relative_path</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.Unavailable.read_scope"></a>
     
-    
+            <div class="docstring"><p>Declares intent to read the config document at <code>relativePath</code> and returns the scope registration; closing it releases the declaration.</p>
+
+<p>Args:
+    relative_path: plugin-owned config document path</p>
+
+<p>Returns:
+    the scope registration; reads require it to stay open</p>
+
+<p>Raises:
+    dev.turboism.sdk.permission.CubismPermissionException: when the plugin lacks the config-read permission</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigRegistry.Unavailable.read_string" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">read_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span>, </span><span class="param"><span class="n">arg_1</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">read_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">relative_path</span>, </span><span class="param"><span class="n">key</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.Unavailable.read_string"></a>
     
-    
+            <div class="docstring"><p>Reads one string value from a previously read-scoped document.</p>
+
+<p>Args:
+    relative_path: config document path covered by an open read scope
+    key: key inside the document</p>
+
+<p>Returns:
+    the stored value, or empty when unset</p>
+
+<p>Raises:
+    IllegalStateException: when no read scope covers <code>relativePath</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigRegistry.Unavailable.write_scope" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">write_scope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">write_scope</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">relative_path</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.Unavailable.write_scope"></a>
     
-    
+            <div class="docstring"><p>Declares intent to write the config document at <code>relativePath</code> and returns the scope registration; closing it releases the declaration.</p>
+
+<p>Args:
+    relative_path: plugin-owned config document path</p>
+
+<p>Returns:
+    the scope registration; writes require it to stay open</p>
+
+<p>Raises:
+    dev.turboism.sdk.permission.CubismPermissionException: when the plugin lacks the config-write permission</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigRegistry.Unavailable.write_string" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">write_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span>, </span><span class="param"><span class="n">arg_1</span>, </span><span class="param"><span class="n">arg_2</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">write_string</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">relative_path</span>, </span><span class="param"><span class="n">key</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigRegistry.Unavailable.write_string"></a>
     
+            <div class="docstring"><p>Stores one string value in a previously write-scoped document.</p>
+
+<p>Args:
+    relative_path: config document path covered by an open write scope
+    key: key inside the document
+    value: value to store</p>
+
+<p>Raises:
+    PluginConfigException: when the write is refused or fails</p>
+</div>
+
+
+                            </div>
+                            <div id="PluginConfigRegistry.Unavailable.INSTANCE" class="classattr">
+                                <div class="attr variable">
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
+<span class="default_value">PluginConfigRegistry$Unavailable.INSTANCE</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigRegistry.Unavailable.INSTANCE"></a>
+    
     
 
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PluginConfigRegistry.Unavailable.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PluginConfigRegistry.Unavailable.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PluginConfigRegistry.Unavailable.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+            <div><dt><a href="#PluginConfigRegistry">PluginConfigRegistry</a></dt>
+                                <dd id="PluginConfigRegistry.Unavailable.ConfigScope" class="class"><a href="#PluginConfigRegistry.ConfigScope">ConfigScope</a></dd>
+                <dd id="PluginConfigRegistry.Unavailable.read" class="function"><a href="#PluginConfigRegistry.read">read</a></dd>
+                <dd id="PluginConfigRegistry.Unavailable.register_schema" class="function"><a href="#PluginConfigRegistry.register_schema">register_schema</a></dd>
+                <dd id="PluginConfigRegistry.Unavailable.register_user_editable_schema" class="function"><a href="#PluginConfigRegistry.register_user_editable_schema">register_user_editable_schema</a></dd>
+                <dd id="PluginConfigRegistry.Unavailable.unavailable" class="function"><a href="#PluginConfigRegistry.unavailable">unavailable</a></dd>
+                <dd id="PluginConfigRegistry.Unavailable.write" class="function"><a href="#PluginConfigRegistry.write">write</a></dd>
+                <dd id="PluginConfigRegistry.Unavailable.Unavailable" class="class"><a href="#PluginConfigRegistry.Unavailable">Unavailable</a></dd>
+
+            </div>
+            <div><dt><a href="_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="PluginConfigRegistry.Unavailable.close" class="function"><a href="_runtime.html#SdkObject.close">close</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PluginConfigStore">
@@ -2949,20 +3515,30 @@
     </div>
     <a class="headerlink" href="#PluginConfigStore"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Caches a small set of plugin options. Keep enum names stable across releases. Use one instance per document and serialize access on the owning thread. Use a separate disposal scope for each project.</p>
 </div>
 
 
                             <div id="PluginConfigStore.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">PluginConfigStore</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span>, </span><span class="param"><span class="n">arg_1</span>, </span><span class="param"><span class="n">arg_2</span>, </span><span class="param"><span class="n">arg_3</span>, </span><span class="param"><span class="n">arg_4</span>, </span><span class="param"><span class="n">arg_5</span></span>)</span>
+        <span class="name">PluginConfigStore</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">keys</span>, </span><span class="param"><span class="n">config</span>, </span><span class="param"><span class="n">scope</span>, </span><span class="param"><span class="n">path</span>, </span><span class="param"><span class="n">policy</span>, </span><span class="param"><span class="n">warning</span></span>)</span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigStore.__init__"></a>
     
-    
+            <div class="docstring"><p>Loads options once. Missing permissions leave the in-memory cache available.</p>
+
+<p>Args:
+    keys: the keys
+    config: the config
+    scope: the scope
+    path: the path
+    policy: the policy
+    warning: the warning</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigStore.flush" class="classattr">
@@ -2975,33 +3551,55 @@
     </div>
     <a class="headerlink" href="#PluginConfigStore.flush"></a>
     
-    
+            <div class="docstring"><p>Persists pending changes and retains failures for retry.</p>
+
+<p>Returns:
+    <code>true</code> if the operation succeeded, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigStore.flush_after_model_save" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">flush_after_model_save</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span>, </span><span class="param"><span class="n">arg_1</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">flush_after_model_save</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">content_id</span>, </span><span class="param"><span class="n">result</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigStore.flush_after_model_save"></a>
     
-    
+            <div class="docstring"><p>Call this from afterSaveModel. Failed saves and saves of other documents must preserve pending edits.</p>
+
+<p>Args:
+    content_id: the content ID
+    result: the result</p>
+
+<p>Returns:
+    <code>true</code> if the operation succeeded, otherwise <code>false</code></p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigStore.get" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">get</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">get</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">key</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigStore.get"></a>
     
-    
+            <div class="docstring"><p>Returns the latest value, including pending edits.</p>
+
+<p>Args:
+    key: the key</p>
+
+<p>Returns:
+    an optional get</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigStore.project_path" class="classattr">
@@ -3009,26 +3607,40 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">project_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">arg_0</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">project_path</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">project_key</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigStore.project_path"></a>
     
-    
+            <div class="docstring"><p>Supply a stable plugin-specific project key. Host session IDs expire when the project closes.</p>
+
+<p>Args:
+    project_key: the project key</p>
+
+<p>Returns:
+    the project path</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigStore.put" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">put</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span>, </span><span class="param"><span class="n">arg_1</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+        <span class="name">put</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">key</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigStore.put"></a>
     
-    
+            <div class="docstring"><p>Updates a preference. Immediate writes wait for the registry to confirm the change.</p>
+
+<p>Args:
+    key: the key
+    value: the value</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -3051,33 +3663,48 @@
     </div>
     <a class="headerlink" href="#PluginConfigStore.WritePolicy"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Controls whether each edit reaches storage immediately or waits for an explicit flush.</p>
 </div>
 
 
                             <div id="PluginConfigStore.WritePolicy.IMMEDIATE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">IMMEDIATE</span>        =
+            <span class="name">IMMEDIATE</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginConfigStore$<a href="#WritePolicy.IMMEDIATE">WritePolicy.IMMEDIATE</a></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigStore.WritePolicy.IMMEDIATE"></a>
     
-    
+            <div class="docstring"><p>Immediate option.</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigStore.WritePolicy.DEFERRED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DEFERRED</span>        =
+            <span class="name">DEFERRED</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginConfigStore$<a href="#WritePolicy.DEFERRED">WritePolicy.DEFERRED</a></span>
 
         
     </div>
     <a class="headerlink" href="#PluginConfigStore.WritePolicy.DEFERRED"></a>
     
-    
+            <div class="docstring"><p>Deferred option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="PluginConfigStore.WritePolicy.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="PluginConfigStore.WritePolicy.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="PluginConfigStore.WritePolicy.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="Choice">
@@ -3091,7 +3718,15 @@
     </div>
     <a class="headerlink" href="#Choice"></a>
     
-    
+            <div class="docstring"><p>String or enum key rendered as an explicitly-labelled choice.</p>
+
+<p>Attributes:
+    key: the key
+    label: the label
+    options: the options
+    index: the index</p>
+</div>
+
 
                             <div id="Choice.__init__" class="classattr">
                                 <div class="attr function">
@@ -3165,7 +3800,13 @@
     </div>
     <a class="headerlink" href="#ConfigScope"></a>
     
-    
+            <div class="docstring"><p>A declared config scope: the document path and the permission that authorized it.</p>
+
+<p>Attributes:
+    relative_path: the relative path
+    permission_id: the permission ID</p>
+</div>
+
 
                             <div id="ConfigScope.__init__" class="classattr">
                                 <div class="attr function">
@@ -3214,7 +3855,7 @@
     </div>
     <a class="headerlink" href="#Field"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Presentation metadata common to each supported scalar settings control.</p>
 </div>
 
 
@@ -3228,7 +3869,12 @@
     </div>
     <a class="headerlink" href="#Field.index"></a>
     
-    
+            <div class="docstring"><p>Returns the optional ordering hint among sibling fields; empty keeps declaration order.</p>
+
+<p>Returns:
+    the index</p>
+</div>
+
 
                             </div>
                             <div id="Field.key" class="classattr">
@@ -3241,7 +3887,12 @@
     </div>
     <a class="headerlink" href="#Field.key"></a>
     
-    
+            <div class="docstring"><p>Returns the schema key this control edits; lowercase <code>[a-z0-9._-]</code> form.</p>
+
+<p>Returns:
+    the key</p>
+</div>
+
 
                             </div>
                             <div id="Field.label" class="classattr">
@@ -3254,7 +3905,12 @@
     </div>
     <a class="headerlink" href="#Field.label"></a>
     
-    
+            <div class="docstring"><p>Returns the user-facing control label, 1-256 characters.</p>
+
+<p>Returns:
+    the label</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -3279,7 +3935,13 @@
     </div>
     <a class="headerlink" href="#Option"></a>
     
-    
+            <div class="docstring"><p>One stored choice value and its localized display label.</p>
+
+<p>Attributes:
+    value: the value
+    label: the label</p>
+</div>
+
 
                             <div id="Option.__init__" class="classattr">
                                 <div class="attr function">
@@ -3329,7 +3991,15 @@
     </div>
     <a class="headerlink" href="#Text"></a>
     
-    
+            <div class="docstring"><p>String or bounded-integer key rendered as a text field.</p>
+
+<p>Attributes:
+    key: the key
+    label: the label
+    columns: the columns
+    index: the index</p>
+</div>
+
 
                             <div id="Text.__init__" class="classattr">
                                 <div class="attr function">
@@ -3403,7 +4073,14 @@
     </div>
     <a class="headerlink" href="#Toggle"></a>
     
-    
+            <div class="docstring"><p>Boolean key rendered as a toggle.</p>
+
+<p>Attributes:
+    key: the key
+    label: the label
+    index: the index</p>
+</div>
+
 
                             <div id="Toggle.__init__" class="classattr">
                                 <div class="attr function">
@@ -3464,33 +4141,48 @@
     </div>
     <a class="headerlink" href="#WritePolicy"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Controls whether each edit reaches storage immediately or waits for an explicit flush.</p>
 </div>
 
 
                             <div id="WritePolicy.IMMEDIATE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">IMMEDIATE</span>        =
+            <span class="name">IMMEDIATE</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginConfigStore$<a href="#WritePolicy.IMMEDIATE">WritePolicy.IMMEDIATE</a></span>
 
         
     </div>
     <a class="headerlink" href="#WritePolicy.IMMEDIATE"></a>
     
-    
+            <div class="docstring"><p>Immediate option.</p>
+</div>
+
 
                             </div>
                             <div id="WritePolicy.DEFERRED" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DEFERRED</span>        =
+            <span class="name">DEFERRED</span><span class="annotation">: Any</span>        =
 <span class="default_value">PluginConfigStore$<a href="#WritePolicy.DEFERRED">WritePolicy.DEFERRED</a></span>
 
         
     </div>
     <a class="headerlink" href="#WritePolicy.DEFERRED"></a>
     
-    
+            <div class="docstring"><p>Deferred option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="WritePolicy.__init__" class="function"><a href="_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="WritePolicy.enum_type" class="variable"><a href="_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="WritePolicy.name" class="variable"><a href="_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
     </main>

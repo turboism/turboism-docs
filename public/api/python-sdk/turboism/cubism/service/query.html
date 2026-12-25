@@ -109,27 +109,6 @@
                     <a class="class" href="#ModelHierarchyQueryService">ModelHierarchyQueryService</a>
                             <ul class="memberlist">
                         <li>
-                                <a class="class" href="#ModelHierarchyQueryService.Unavailable">ModelHierarchyQueryService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#ModelHierarchyQueryService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ModelHierarchyQueryService.Unavailable.children_of">children_of</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ModelHierarchyQueryService.Unavailable.current_hierarchy">current_hierarchy</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ModelHierarchyQueryService.Unavailable.find_node">find_node</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ModelHierarchyQueryService.Unavailable.is_available">is_available</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
                                 <a class="function" href="#ModelHierarchyQueryService.children_of">children_of</a>
                         </li>
                         <li>
@@ -144,30 +123,33 @@
                         <li>
                                 <a class="function" href="#ModelHierarchyQueryService.unavailable">unavailable</a>
                         </li>
+                        <li>
+                                <a class="class" href="#ModelHierarchyQueryService.Unavailable">ModelHierarchyQueryService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#ModelHierarchyQueryService.Unavailable.children_of">children_of</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ModelHierarchyQueryService.Unavailable.current_hierarchy">current_hierarchy</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ModelHierarchyQueryService.Unavailable.find_node">find_node</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ModelHierarchyQueryService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#ModelHierarchyQueryService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
+                        </li>
                 </ul>
 
             </li>
             <li>
                     <a class="class" href="#SelectionQueryService">SelectionQueryService</a>
                             <ul class="memberlist">
-                        <li>
-                                <a class="class" href="#SelectionQueryService.Unavailable">SelectionQueryService.Unavailable</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="variable" href="#SelectionQueryService.Unavailable.INSTANCE">INSTANCE</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#SelectionQueryService.Unavailable.current_selection">current_selection</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#SelectionQueryService.Unavailable.is_available">is_available</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#SelectionQueryService.Unavailable.selected_ids">selected_ids</a>
-                                    </li>
-                            </ul>
-
-                        </li>
                         <li>
                                 <a class="function" href="#SelectionQueryService.current_selection">current_selection</a>
                         </li>
@@ -179,6 +161,24 @@
                         </li>
                         <li>
                                 <a class="function" href="#SelectionQueryService.unavailable">unavailable</a>
+                        </li>
+                        <li>
+                                <a class="class" href="#SelectionQueryService.Unavailable">SelectionQueryService.Unavailable</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#SelectionQueryService.Unavailable.current_selection">current_selection</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#SelectionQueryService.Unavailable.is_available">is_available</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#SelectionQueryService.Unavailable.selected_ids">selected_ids</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#SelectionQueryService.Unavailable.INSTANCE">INSTANCE</a>
+                                    </li>
+                            </ul>
+
                         </li>
                 </ul>
 
@@ -246,7 +246,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -260,7 +260,7 @@
                     <h1 class="modulename">
 <a href="./../../../turboism.html">turboism</a><wbr>.<a href="./../../cubism.html">cubism</a><wbr>.<a href="./../service.html">service</a><wbr>.query    </h1>
 
-                        <div class="docstring"><p>Generated Pythonic Turboism SDK bindings.</p>
+                        <div class="docstring"><p>Read-only query services for Cubism model hierarchy trees and active editor selections.</p>
 </div>
 
                 
@@ -278,12 +278,23 @@
     </div>
     <a class="headerlink" href="#HierarchyNode"></a>
     
-    
+            <div class="docstring"><p>One node in a snapshot of the Editor's model tree.</p>
+
+<p>A node is a value, not a live handle: it records the parent and child links as they stood when the hierarchy was captured and does not track later Editor edits. <code>childIds</code> is defensively copied and unmodifiable, and a child id may refer to a node absent from the snapshot.</p>
+
+<p>Attributes:
+    id: stable identifier of the model object this node stands for
+    name: the Editor-assigned display name; may be empty but never <code>null</code>
+    kind: what sort of model object this is, <code><a href="#HierarchyNode.Kind.UNKNOWN">Kind.UNKNOWN</a></code> when the host reported a type this SDK does not model
+    parent_id: the containing node, empty for the root
+    child_ids: ids of the node's direct children in Editor order; unmodifiable, possibly empty</p>
+</div>
+
 
                             <div id="HierarchyNode.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">HierarchyNode</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n"><a href="../id.html#ModelObjectId">turboism.cubism.id.ModelObjectId</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n"><a href="#Kind">Kind</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">parent_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">child_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">HierarchyNode</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">name</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">kind</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">parent_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">child_ids</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -294,7 +305,7 @@
                             </div>
                             <div id="HierarchyNode.id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">id</span><span class="annotation">: <a href="../id.html#ModelObjectId">turboism.cubism.id.ModelObjectId</a></span>        =
+            <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -306,7 +317,7 @@
                             </div>
                             <div id="HierarchyNode.name" class="classattr">
                                 <div class="attr variable">
-            <span class="name">name</span><span class="annotation">: str</span>        =
+            <span class="name">name</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -318,7 +329,7 @@
                             </div>
                             <div id="HierarchyNode.kind" class="classattr">
                                 <div class="attr variable">
-            <span class="name">kind</span><span class="annotation">: <a href="#Kind">Kind</a></span>        =
+            <span class="name">kind</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -330,7 +341,7 @@
                             </div>
                             <div id="HierarchyNode.parent_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">parent_id</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">parent_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -342,7 +353,7 @@
                             </div>
                             <div id="HierarchyNode.child_ids" class="classattr">
                                 <div class="attr variable">
-            <span class="name">child_ids</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">child_ids</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -363,93 +374,118 @@
     </div>
     <a class="headerlink" href="#HierarchyNode.Kind"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>The category of model object a hierarchy node stands for.</p>
 </div>
 
 
                             <div id="HierarchyNode.Kind.MODEL" class="classattr">
                                 <div class="attr variable">
-            <span class="name">MODEL</span><span class="annotation">: <a href="#Kind">Kind</a></span>        =
+            <span class="name">MODEL</span><span class="annotation">: Any</span>        =
 <span class="default_value">HierarchyNode$<a href="#Kind.MODEL">Kind.MODEL</a></span>
 
         
     </div>
     <a class="headerlink" href="#HierarchyNode.Kind.MODEL"></a>
     
-    
+            <div class="docstring"><p>Model option.</p>
+</div>
+
 
                             </div>
                             <div id="HierarchyNode.Kind.PARAMETER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PARAMETER</span><span class="annotation">: <a href="#Kind">Kind</a></span>        =
+            <span class="name">PARAMETER</span><span class="annotation">: Any</span>        =
 <span class="default_value">HierarchyNode$<a href="#Kind.PARAMETER">Kind.PARAMETER</a></span>
 
         
     </div>
     <a class="headerlink" href="#HierarchyNode.Kind.PARAMETER"></a>
     
-    
+            <div class="docstring"><p>Parameter option.</p>
+</div>
+
 
                             </div>
                             <div id="HierarchyNode.Kind.ART_MESH" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ART_MESH</span><span class="annotation">: <a href="#Kind">Kind</a></span>        =
+            <span class="name">ART_MESH</span><span class="annotation">: Any</span>        =
 <span class="default_value">HierarchyNode$<a href="#Kind.ART_MESH">Kind.ART_MESH</a></span>
 
         
     </div>
     <a class="headerlink" href="#HierarchyNode.Kind.ART_MESH"></a>
     
-    
+            <div class="docstring"><p>Art mesh option.</p>
+</div>
+
 
                             </div>
                             <div id="HierarchyNode.Kind.DEFORMER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DEFORMER</span><span class="annotation">: <a href="#Kind">Kind</a></span>        =
+            <span class="name">DEFORMER</span><span class="annotation">: Any</span>        =
 <span class="default_value">HierarchyNode$<a href="#Kind.DEFORMER">Kind.DEFORMER</a></span>
 
         
     </div>
     <a class="headerlink" href="#HierarchyNode.Kind.DEFORMER"></a>
     
-    
+            <div class="docstring"><p>Deformer option.</p>
+</div>
+
 
                             </div>
                             <div id="HierarchyNode.Kind.GROUP" class="classattr">
                                 <div class="attr variable">
-            <span class="name">GROUP</span><span class="annotation">: <a href="#Kind">Kind</a></span>        =
+            <span class="name">GROUP</span><span class="annotation">: Any</span>        =
 <span class="default_value">HierarchyNode$<a href="#Kind.GROUP">Kind.GROUP</a></span>
 
         
     </div>
     <a class="headerlink" href="#HierarchyNode.Kind.GROUP"></a>
     
-    
+            <div class="docstring"><p>Group option.</p>
+</div>
+
 
                             </div>
                             <div id="HierarchyNode.Kind.PART" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PART</span><span class="annotation">: <a href="#Kind">Kind</a></span>        =
+            <span class="name">PART</span><span class="annotation">: Any</span>        =
 <span class="default_value">HierarchyNode$<a href="#Kind.PART">Kind.PART</a></span>
 
         
     </div>
     <a class="headerlink" href="#HierarchyNode.Kind.PART"></a>
     
-    
+            <div class="docstring"><p>Part option.</p>
+</div>
+
 
                             </div>
                             <div id="HierarchyNode.Kind.UNKNOWN" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNKNOWN</span><span class="annotation">: <a href="#Kind">Kind</a></span>        =
+            <span class="name">UNKNOWN</span><span class="annotation">: Any</span>        =
 <span class="default_value">HierarchyNode$<a href="#Kind.UNKNOWN">Kind.UNKNOWN</a></span>
 
         
     </div>
     <a class="headerlink" href="#HierarchyNode.Kind.UNKNOWN"></a>
     
-    
+            <div class="docstring"><p>Unknown option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="HierarchyNode.Kind.__init__" class="function"><a href="../../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="HierarchyNode.Kind.enum_type" class="variable"><a href="../../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="HierarchyNode.Kind.name" class="variable"><a href="../../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="ModelHierarchy">
@@ -463,12 +499,21 @@
     </div>
     <a class="headerlink" href="#ModelHierarchy"></a>
     
-    
+            <div class="docstring"><p>An immutable snapshot of a model's object tree, indexed for lookup by id.</p>
+
+<p>All three components are defensively copied at construction, so the snapshot is unaffected by later Editor edits and by mutation of the collections passed in. Nothing guarantees that every id referenced by a node is present in <code>nodesById</code>; the lookup methods are total and simply return nothing for ids the snapshot does not contain.</p>
+
+<p>Attributes:
+    root_node: the tree's root, usually the model itself
+    nodes: every node in the snapshot, in capture order; unmodifiable
+    nodes_by_id: lookup index over <code><a href="#ModelHierarchy.nodes">nodes</a></code>; unmodifiable. When built by the two-argument constructor, later nodes sharing an id win.</p>
+</div>
+
 
                             <div id="ModelHierarchy.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ModelHierarchy</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">root_node</span><span class="p">:</span> <span class="n"><a href="#HierarchyNode">HierarchyNode</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">nodes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">nodes_by_id</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">ModelHierarchy</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">root_node</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">nodes</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">nodes_by_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -479,7 +524,7 @@
                             </div>
                             <div id="ModelHierarchy.root_node" class="classattr">
                                 <div class="attr variable">
-            <span class="name">root_node</span><span class="annotation">: <a href="#HierarchyNode">HierarchyNode</a></span>        =
+            <span class="name">root_node</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -491,7 +536,7 @@
                             </div>
                             <div id="ModelHierarchy.nodes" class="classattr">
                                 <div class="attr variable">
-            <span class="name">nodes</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">nodes</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -503,7 +548,7 @@
                             </div>
                             <div id="ModelHierarchy.nodes_by_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">nodes_by_id</span><span class="annotation">: dict[typing.Any, typing.Any]</span>        =
+            <span class="name">nodes_by_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -517,26 +562,50 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">children_of</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="../id.html#ModelObjectId">turboism.cubism.id.ModelObjectId</a></span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">children_of</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelHierarchy.children_of"></a>
     
-    
+            <div class="docstring"><p>Resolves a node's direct children to the node objects held by this snapshot.</p>
+
+<p>Child ids that this snapshot does not contain are silently skipped, so the result may be shorter than the node's <code>childIds</code>. An unknown <code>id</code> yields an empty list rather than an error.</p>
+
+<p>Args:
+    id: the parent to expand</p>
+
+<p>Returns:
+    the resolvable children in Editor order; empty if the id is unknown or has no children</p>
+
+<p>Raises:
+    NullPointerException: if <code>id</code> is <code>null</code></p>
+</div>
+
 
                             </div>
                             <div id="ModelHierarchy.find_node" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">find_node</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="../id.html#ModelObjectId">turboism.cubism.id.ModelObjectId</a></span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">find_node</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelHierarchy.find_node"></a>
     
-    
+            <div class="docstring"><p>Looks a node up by id within this snapshot.</p>
+
+<p>Args:
+    id: the model object to find</p>
+
+<p>Returns:
+    the node, or empty if this snapshot contains no node with that id</p>
+
+<p>Raises:
+    NullPointerException: if <code>id</code> is <code>null</code></p>
+</div>
+
 
                             </div>
                 </section>
@@ -550,7 +619,9 @@
     </div>
     <a class="headerlink" href="#ModelHierarchyQueryService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Read-only access to the Editor's model object tree.</p>
+
+<p>Every method returns a snapshot taken at the moment of the call; nothing returned stays in sync with subsequent Editor edits. Implementations bridge to the Cubism host, so calls may need to be made from the host thread and may fail with <code>CubismServiceException</code> when the host is unavailable or the bound Editor build does not expose the required internals.</p>
 </div>
 
 
@@ -558,52 +629,81 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">children_of</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="../id.html#ModelObjectId">turboism.cubism.id.ModelObjectId</a></span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">children_of</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelHierarchyQueryService.children_of"></a>
     
-    
+            <div class="docstring"><p>Args:
+    id: the model object to expand</p>
+
+<p>Returns:
+    that object's direct children, empty if it has none or is not present in the current model</p>
+
+<p>Raises:
+    CubismServiceException: if the host could not be queried</p>
+</div>
+
 
                             </div>
                             <div id="ModelHierarchyQueryService.current_hierarchy" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">current_hierarchy</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">current_hierarchy</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelHierarchyQueryService.current_hierarchy"></a>
     
-    
+            <div class="docstring"><p>Returns:
+    a snapshot of the currently open model's tree, or empty when no model is open</p>
+
+<p>Raises:
+    CubismServiceException: if the host could not be queried</p>
+</div>
+
 
                             </div>
                             <div id="ModelHierarchyQueryService.find_node" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">find_node</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="../id.html#ModelObjectId">turboism.cubism.id.ModelObjectId</a></span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+        <span class="name">find_node</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelHierarchyQueryService.find_node"></a>
     
-    
+            <div class="docstring"><p>Args:
+    id: the model object to look up</p>
+
+<p>Returns:
+    that object as a node, or empty when the current model contains no such object</p>
+
+<p>Raises:
+    CubismServiceException: if the host could not be queried</p>
+</div>
+
 
                             </div>
                             <div id="ModelHierarchyQueryService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelHierarchyQueryService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#ModelHierarchyQueryService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="ModelHierarchyQueryService.unavailable" class="classattr">
@@ -611,13 +711,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#ModelHierarchyQueryService">ModelHierarchyQueryService</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#ModelHierarchyQueryService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#ModelHierarchyQueryService.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -635,19 +740,100 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">ModelHierarchyQueryService.Unavailable</span><wbr>(<span class="base"><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">ModelHierarchyQueryService.Unavailable</span><wbr>(<span class="base"><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#ModelHierarchyQueryService">ModelHierarchyQueryService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#ModelHierarchyQueryService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#ModelHierarchyQueryService.Unavailable.unavailable">unavailable()</a></code>: calls refuse work without reaching the host.</p>
 </div>
 
 
+                            <div id="ModelHierarchyQueryService.Unavailable.children_of" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">children_of</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelHierarchyQueryService.Unavailable.children_of"></a>
+    
+            <div class="docstring"><p>Args:
+    id: the model object to expand</p>
+
+<p>Returns:
+    that object's direct children, empty if it has none or is not present in the current model</p>
+
+<p>Raises:
+    CubismServiceException: if the host could not be queried</p>
+</div>
+
+
+                            </div>
+                            <div id="ModelHierarchyQueryService.Unavailable.current_hierarchy" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">current_hierarchy</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelHierarchyQueryService.Unavailable.current_hierarchy"></a>
+    
+            <div class="docstring"><p>Returns:
+    a snapshot of the currently open model's tree, or empty when no model is open</p>
+
+<p>Raises:
+    CubismServiceException: if the host could not be queried</p>
+</div>
+
+
+                            </div>
+                            <div id="ModelHierarchyQueryService.Unavailable.find_node" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">find_node</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelHierarchyQueryService.Unavailable.find_node"></a>
+    
+            <div class="docstring"><p>Args:
+    id: the model object to look up</p>
+
+<p>Returns:
+    that object as a node, or empty when the current model contains no such object</p>
+
+<p>Raises:
+    CubismServiceException: if the host could not be queried</p>
+</div>
+
+
+                            </div>
+                            <div id="ModelHierarchyQueryService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#ModelHierarchyQueryService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#ModelHierarchyQueryService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
                             <div id="ModelHierarchyQueryService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#ModelHierarchyQueryService.Unavailable">ModelHierarchyQueryService.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">ModelHierarchyQueryService$Unavailable.INSTANCE</span>
 
         
@@ -657,57 +843,25 @@
     
 
                             </div>
-                            <div id="ModelHierarchyQueryService.Unavailable.children_of" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">children_of</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="../id.html#ModelObjectId">turboism.cubism.id.ModelObjectId</a></span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="ModelHierarchyQueryService.Unavailable.__init__" class="function"><a href="../../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="ModelHierarchyQueryService.Unavailable.enum_type" class="variable"><a href="../../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="ModelHierarchyQueryService.Unavailable.name" class="variable"><a href="../../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#ModelHierarchyQueryService.Unavailable.children_of"></a>
-    
-    
+            </div>
+            <div><dt><a href="#ModelHierarchyQueryService">ModelHierarchyQueryService</a></dt>
+                                <dd id="ModelHierarchyQueryService.Unavailable.unavailable" class="function"><a href="#ModelHierarchyQueryService.unavailable">unavailable</a></dd>
+                <dd id="ModelHierarchyQueryService.Unavailable.Unavailable" class="class"><a href="#ModelHierarchyQueryService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="ModelHierarchyQueryService.Unavailable.current_hierarchy" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">current_hierarchy</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+            </div>
+            <div><dt><a href="../../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="ModelHierarchyQueryService.Unavailable.close" class="function"><a href="../../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#ModelHierarchyQueryService.Unavailable.current_hierarchy"></a>
-    
-    
-
-                            </div>
-                            <div id="ModelHierarchyQueryService.Unavailable.find_node" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">find_node</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="../id.html#ModelObjectId">turboism.cubism.id.ModelObjectId</a></span></span><span class="return-annotation">) -> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#ModelHierarchyQueryService.Unavailable.find_node"></a>
-    
-    
-
-                            </div>
-                            <div id="ModelHierarchyQueryService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#ModelHierarchyQueryService.Unavailable.is_available"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="SelectionQueryService">
@@ -720,7 +874,9 @@
     </div>
     <a class="headerlink" href="#SelectionQueryService"></a>
     
-            <div class="docstring"><p>Remote proxy to a stateful Java SDK object owned by a host handle bucket.</p>
+            <div class="docstring"><p>Read-only access to what the user currently has selected in the Editor.</p>
+
+<p>Queries return snapshots taken at call time. Implementations bridge to the Cubism host, so calls may need to be made from the host thread and fail with <code>CubismServiceException</code> when the host is unavailable.</p>
 </div>
 
 
@@ -728,39 +884,59 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">current_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#SelectionSummary">SelectionSummary</a></span>:</span></span>
+        <span class="name">current_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#SelectionQueryService.current_selection"></a>
     
-    
+            <div class="docstring"><p>Returns:
+    the current selection; <code><a href="#SelectionSummary.empty">SelectionSummary.empty()</a></code> rather than <code>null</code> when nothing is selected</p>
+
+<p>Raises:
+    CubismServiceException: if the host could not be queried</p>
+</div>
+
 
                             </div>
                             <div id="SelectionQueryService.is_available" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#SelectionQueryService.is_available"></a>
     
-    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#SelectionQueryService.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
 
                             </div>
                             <div id="SelectionQueryService.selected_ids" class="classattr">
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">selected_ids</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#Kind">Kind</a></span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
+        <span class="name">selected_ids</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">kind</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#SelectionQueryService.selected_ids"></a>
     
-    
+            <div class="docstring"><p>Args:
+    kind: restricts the result to selected objects of this kind</p>
+
+<p>Returns:
+    ids of the selected objects of that kind, empty when none are selected</p>
+
+<p>Raises:
+    CubismServiceException: if the host could not be queried</p>
+</div>
+
 
                             </div>
                             <div id="SelectionQueryService.unavailable" class="classattr">
@@ -768,13 +944,18 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#SelectionQueryService">SelectionQueryService</a></span>:</span></span>
+        <span class="name">unavailable</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#SelectionQueryService.unavailable"></a>
     
-    
+            <div class="docstring"><p>Returns this service's fail-closed <code><a href="#SelectionQueryService.Unavailable">Unavailable</a></code> sentinel.</p>
+
+<p>Returns:
+    the shared singleton; <code>isAvailable()</code> is <code>false</code> only for it</p>
+</div>
+
 
                             </div>
                             <div class="inherited">
@@ -792,19 +973,78 @@
                     <div class="attr class">
             
     <span class="def">class</span>
-    <span class="name">SelectionQueryService.Unavailable</span><wbr>(<span class="base"><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>):
+    <span class="name">SelectionQueryService.Unavailable</span><wbr>(<span class="base"><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></span>, <span class="base"><a href="#SelectionQueryService">SelectionQueryService</a></span>):
 
         
     </div>
     <a class="headerlink" href="#SelectionQueryService.Unavailable"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>Sentinel returned by <code><a href="#SelectionQueryService.Unavailable.unavailable">unavailable()</a></code>: calls refuse work without reaching the host.</p>
 </div>
 
 
+                            <div id="SelectionQueryService.Unavailable.current_selection" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">current_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#SelectionQueryService.Unavailable.current_selection"></a>
+    
+            <div class="docstring"><p>Returns:
+    the current selection; <code><a href="#SelectionSummary.empty">SelectionSummary.empty()</a></code> rather than <code>null</code> when nothing is selected</p>
+
+<p>Raises:
+    CubismServiceException: if the host could not be queried</p>
+</div>
+
+
+                            </div>
+                            <div id="SelectionQueryService.Unavailable.is_available" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#SelectionQueryService.Unavailable.is_available"></a>
+    
+            <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
+
+<p>Returns:
+    <code>false</code> when the backend backing this instance is unavailable, including the <code><a href="#SelectionQueryService.Unavailable.unavailable">unavailable()</a></code> sentinel</p>
+</div>
+
+
+                            </div>
+                            <div id="SelectionQueryService.Unavailable.selected_ids" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">selected_ids</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">kind</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#SelectionQueryService.Unavailable.selected_ids"></a>
+    
+            <div class="docstring"><p>Args:
+    kind: restricts the result to selected objects of this kind</p>
+
+<p>Returns:
+    ids of the selected objects of that kind, empty when none are selected</p>
+
+<p>Raises:
+    CubismServiceException: if the host could not be queried</p>
+</div>
+
+
+                            </div>
                             <div id="SelectionQueryService.Unavailable.INSTANCE" class="classattr">
                                 <div class="attr variable">
-            <span class="name">INSTANCE</span><span class="annotation">: <a href="#SelectionQueryService.Unavailable">SelectionQueryService.Unavailable</a></span>        =
+            <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">SelectionQueryService$Unavailable.INSTANCE</span>
 
         
@@ -814,44 +1054,25 @@
     
 
                             </div>
-                            <div id="SelectionQueryService.Unavailable.current_selection" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">current_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n"><a href="#SelectionSummary">SelectionSummary</a></span>:</span></span>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="SelectionQueryService.Unavailable.__init__" class="function"><a href="../../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="SelectionQueryService.Unavailable.enum_type" class="variable"><a href="../../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="SelectionQueryService.Unavailable.name" class="variable"><a href="../../_runtime.html#SdkEnum.name">name</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#SelectionQueryService.Unavailable.current_selection"></a>
-    
-    
+            </div>
+            <div><dt><a href="#SelectionQueryService">SelectionQueryService</a></dt>
+                                <dd id="SelectionQueryService.Unavailable.unavailable" class="function"><a href="#SelectionQueryService.unavailable">unavailable</a></dd>
+                <dd id="SelectionQueryService.Unavailable.Unavailable" class="class"><a href="#SelectionQueryService.Unavailable">Unavailable</a></dd>
 
-                            </div>
-                            <div id="SelectionQueryService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+            </div>
+            <div><dt><a href="../../_runtime.html#SdkObject">turboism._runtime.SdkObject</a></dt>
+                                <dd id="SelectionQueryService.Unavailable.close" class="function"><a href="../../_runtime.html#SdkObject.close">close</a></dd>
 
-        
-    </div>
-    <a class="headerlink" href="#SelectionQueryService.Unavailable.is_available"></a>
-    
-    
-
-                            </div>
-                            <div id="SelectionQueryService.Unavailable.selected_ids" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">selected_ids</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">arg_0</span><span class="p">:</span> <span class="n"><a href="#Kind">Kind</a></span></span><span class="return-annotation">) -> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#SelectionQueryService.Unavailable.selected_ids"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="SelectionSummary">
@@ -865,12 +1086,25 @@
     </div>
     <a class="headerlink" href="#SelectionSummary"></a>
     
-    
+            <div class="docstring"><p>An immutable snapshot of the Editor's selection and active context.</p>
+
+<p>Every list is defensively copied and unmodifiable, so the summary is unaffected by later selection changes. The typed lists and <code>selectedModelObjectIds</code> are separate views supplied by the host; this type does not derive one from another or guarantee they agree.</p>
+
+<p>Attributes:
+    active_project_id: the project in focus, empty when no project is open
+    active_document_id: the document in focus, empty when none is open
+    active_model_id: the model in focus, empty when none is open
+    selected_parameter_ids: selected parameters; unmodifiable
+    selected_art_mesh_ids: selected art meshes; unmodifiable
+    selected_deformer_ids: selected deformers; unmodifiable
+    selected_model_object_ids: selected model objects irrespective of kind; unmodifiable</p>
+</div>
+
 
                             <div id="SelectionSummary.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">SelectionSummary</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">active_project_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">active_document_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">active_model_id</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">selected_parameter_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">selected_art_mesh_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">selected_deformer_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">selected_model_object_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
+        <span class="name">SelectionSummary</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">active_project_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">active_document_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">active_model_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">selected_parameter_ids</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">selected_art_mesh_ids</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">selected_deformer_ids</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">selected_model_object_ids</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -881,7 +1115,7 @@
                             </div>
                             <div id="SelectionSummary.active_project_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">active_project_id</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">active_project_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -893,7 +1127,7 @@
                             </div>
                             <div id="SelectionSummary.active_document_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">active_document_id</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">active_document_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -905,7 +1139,7 @@
                             </div>
                             <div id="SelectionSummary.active_model_id" class="classattr">
                                 <div class="attr variable">
-            <span class="name">active_model_id</span><span class="annotation">: typing.Any | None</span>        =
+            <span class="name">active_model_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -917,7 +1151,7 @@
                             </div>
                             <div id="SelectionSummary.selected_parameter_ids" class="classattr">
                                 <div class="attr variable">
-            <span class="name">selected_parameter_ids</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">selected_parameter_ids</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -929,7 +1163,7 @@
                             </div>
                             <div id="SelectionSummary.selected_art_mesh_ids" class="classattr">
                                 <div class="attr variable">
-            <span class="name">selected_art_mesh_ids</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">selected_art_mesh_ids</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -941,7 +1175,7 @@
                             </div>
                             <div id="SelectionSummary.selected_deformer_ids" class="classattr">
                                 <div class="attr variable">
-            <span class="name">selected_deformer_ids</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">selected_deformer_ids</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -953,7 +1187,7 @@
                             </div>
                             <div id="SelectionSummary.selected_model_object_ids" class="classattr">
                                 <div class="attr variable">
-            <span class="name">selected_model_object_ids</span><span class="annotation">: list[typing.Any]</span>        =
+            <span class="name">selected_model_object_ids</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
@@ -968,13 +1202,16 @@
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
-        <span class="name">empty</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n"><a href="#SelectionSummary">SelectionSummary</a></span>:</span></span>
+        <span class="name">empty</span><span class="signature pdoc-code condensed">(<span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#SelectionSummary.empty"></a>
     
-    
+            <div class="docstring"><p>Returns:
+the canonical "nothing selected, nothing open" summary - every optional empty and every list empty. Use this instead of <code>null</code> to represent absence of selection.</p>
+</div>
+
 
                             </div>
                 </section>
@@ -988,93 +1225,118 @@
     </div>
     <a class="headerlink" href="#Kind"></a>
     
-            <div class="docstring"><p>Base marker for generated SDK enum types.</p>
+            <div class="docstring"><p>The category of model object a hierarchy node stands for.</p>
 </div>
 
 
                             <div id="Kind.MODEL" class="classattr">
                                 <div class="attr variable">
-            <span class="name">MODEL</span><span class="annotation">: <a href="#Kind">Kind</a></span>        =
+            <span class="name">MODEL</span><span class="annotation">: Any</span>        =
 <span class="default_value">HierarchyNode$<a href="#Kind.MODEL">Kind.MODEL</a></span>
 
         
     </div>
     <a class="headerlink" href="#Kind.MODEL"></a>
     
-    
+            <div class="docstring"><p>Model option.</p>
+</div>
+
 
                             </div>
                             <div id="Kind.PARAMETER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PARAMETER</span><span class="annotation">: <a href="#Kind">Kind</a></span>        =
+            <span class="name">PARAMETER</span><span class="annotation">: Any</span>        =
 <span class="default_value">HierarchyNode$<a href="#Kind.PARAMETER">Kind.PARAMETER</a></span>
 
         
     </div>
     <a class="headerlink" href="#Kind.PARAMETER"></a>
     
-    
+            <div class="docstring"><p>Parameter option.</p>
+</div>
+
 
                             </div>
                             <div id="Kind.ART_MESH" class="classattr">
                                 <div class="attr variable">
-            <span class="name">ART_MESH</span><span class="annotation">: <a href="#Kind">Kind</a></span>        =
+            <span class="name">ART_MESH</span><span class="annotation">: Any</span>        =
 <span class="default_value">HierarchyNode$<a href="#Kind.ART_MESH">Kind.ART_MESH</a></span>
 
         
     </div>
     <a class="headerlink" href="#Kind.ART_MESH"></a>
     
-    
+            <div class="docstring"><p>Art mesh option.</p>
+</div>
+
 
                             </div>
                             <div id="Kind.DEFORMER" class="classattr">
                                 <div class="attr variable">
-            <span class="name">DEFORMER</span><span class="annotation">: <a href="#Kind">Kind</a></span>        =
+            <span class="name">DEFORMER</span><span class="annotation">: Any</span>        =
 <span class="default_value">HierarchyNode$<a href="#Kind.DEFORMER">Kind.DEFORMER</a></span>
 
         
     </div>
     <a class="headerlink" href="#Kind.DEFORMER"></a>
     
-    
+            <div class="docstring"><p>Deformer option.</p>
+</div>
+
 
                             </div>
                             <div id="Kind.GROUP" class="classattr">
                                 <div class="attr variable">
-            <span class="name">GROUP</span><span class="annotation">: <a href="#Kind">Kind</a></span>        =
+            <span class="name">GROUP</span><span class="annotation">: Any</span>        =
 <span class="default_value">HierarchyNode$<a href="#Kind.GROUP">Kind.GROUP</a></span>
 
         
     </div>
     <a class="headerlink" href="#Kind.GROUP"></a>
     
-    
+            <div class="docstring"><p>Group option.</p>
+</div>
+
 
                             </div>
                             <div id="Kind.PART" class="classattr">
                                 <div class="attr variable">
-            <span class="name">PART</span><span class="annotation">: <a href="#Kind">Kind</a></span>        =
+            <span class="name">PART</span><span class="annotation">: Any</span>        =
 <span class="default_value">HierarchyNode$<a href="#Kind.PART">Kind.PART</a></span>
 
         
     </div>
     <a class="headerlink" href="#Kind.PART"></a>
     
-    
+            <div class="docstring"><p>Part option.</p>
+</div>
+
 
                             </div>
                             <div id="Kind.UNKNOWN" class="classattr">
                                 <div class="attr variable">
-            <span class="name">UNKNOWN</span><span class="annotation">: <a href="#Kind">Kind</a></span>        =
+            <span class="name">UNKNOWN</span><span class="annotation">: Any</span>        =
 <span class="default_value">HierarchyNode$<a href="#Kind.UNKNOWN">Kind.UNKNOWN</a></span>
 
         
     </div>
     <a class="headerlink" href="#Kind.UNKNOWN"></a>
     
-    
+            <div class="docstring"><p>Unknown option.</p>
+</div>
 
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="../../_runtime.html#SdkEnum">turboism._runtime.SdkEnum</a></dt>
+                                <dd id="Kind.__init__" class="function"><a href="../../_runtime.html#SdkEnum.__init__">SdkEnum</a></dd>
+                <dd id="Kind.enum_type" class="variable"><a href="../../_runtime.html#SdkEnum.enum_type">enum_type</a></dd>
+                <dd id="Kind.name" class="variable"><a href="../../_runtime.html#SdkEnum.name">name</a></dd>
+
+            </div>
+                                </dl>
                             </div>
                 </section>
     </main>
