@@ -21,7 +21,7 @@ function DocsMainContainer({ className, children, ...props }: ComponentProps<"ar
     .join(" ");
 
   return (
-    <main className={mainClasses}>
+    <main id="main-content" tabIndex={-1} className={mainClasses}>
       <article id="nd-page" data-full={full} {...props} className={articleClasses}>
         {children}
       </article>
