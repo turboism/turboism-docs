@@ -1,10 +1,14 @@
 import { notFound } from "next/navigation";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import type { ReactNode } from "react";
-import { ChannelSwitcher, ChannelSwitcherProvider } from "@/components/channel-switcher";
+import {
+  ChannelSwitcher,
+  ChannelSwitcherProvider,
+  type ChannelSwitcherLabels,
+} from "@/components/channel-switcher";
 import type { DocChannel } from "@/lib/channels";
 import { getMissingChannelSlugs, getSourceByChannel } from "@/lib/source";
-import { baseOptions } from "@/lib/layout.shared";
+import { baseOptions, channelUiLabels } from "@/lib/layout.shared";
 import { isLanguage } from "@/lib/i18n";
 
 export async function DocsChannelLayout({
@@ -21,9 +25,31 @@ export async function DocsChannelLayout({
 
   const activeSource = getSourceByChannel(channel);
   const missingTargetSlugs = getMissingChannelSlugs(channel, lang);
+  const {
+    switcherLabel,
+    stableTitle,
+    stableBadge,
+    stableSummary,
+    betaTitle,
+    betaBadge,
+    betaSummary,
+    fallbackToStableRoot,
+    fallbackToBetaRoot,
+  } = channelUiLabels[lang];
+  const switcherLabels: ChannelSwitcherLabels = {
+    switcherLabel,
+    stableTitle,
+    stableBadge,
+    stableSummary,
+    betaTitle,
+    betaBadge,
+    betaSummary,
+    fallbackToStableRoot,
+    fallbackToBetaRoot,
+  };
 
   return (
-    <ChannelSwitcherProvider missingTargetSlugs={missingTargetSlugs}>
+    <ChannelSwitcherProvider missingTargetSlugs={missingTargetSlugs} labels={switcherLabels}>
       <DocsLayout
         {...baseOptions(lang)}
         tree={activeSource.getPageTree(lang)}

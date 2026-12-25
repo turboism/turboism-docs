@@ -71,15 +71,75 @@ function parseMdxRecord(contentRoot, basePrefix) {
   };
 }
 
-test("RootProvider configures /docs/api/search matching basePath with ChannelSearchDialog", () => {
+function collectSourceFiles(dir) {
+  const files = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectSourceFiles(fullPath));
+    } else if (entry.isFile() && /\.(?:[cm]?[jt]sx?)$/.test(entry.name)) {
+      files.push(fullPath);
+    }
+  }
+  return files;
+}
+
+test("RootProvider configures /docs/api/search matching basePath with lazy ChannelSearchDialog and preload: false", () => {
   const nextConfig = readFileSync(path.join(REPO_ROOT, "next.config.ts"), "utf8");
   const langLayout = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "layout.tsx"), "utf8");
+  const lazyWrapper = readFileSync(
+    path.join(REPO_ROOT, "components", "lazy-channel-search-dialog.tsx"),
+    "utf8",
+  );
 
   assert.match(nextConfig, /basePath:\s*["']\/docs["']/);
+  assert.doesNotMatch(
+    langLayout,
+    /^import\s+\{[^}]*ChannelSearchDialog[^}]*\}\s+from\s+["']@\/components\/channel-search-dialog["']/m,
+    "app/[lang]/layout.tsx must not statically import ChannelSearchDialog",
+  );
   assert.match(
     langLayout,
-    /<RootProvider[^>]*search=\{\{[\s\S]*SearchDialog:\s*ChannelSearchDialog[\s\S]*options:\s*\{\s*api:\s*["']\/docs\/api\/search["']\s*\}[\s\S]*\}\}/,
-    "RootProvider must wire ChannelSearchDialog and set search.options.api to /docs/api/search",
+    /<RootProvider[^>]*search=\{\{[\s\S]*SearchDialog:\s*LazyChannelSearchDialog[\s\S]*preload:\s*false[\s\S]*options:\s*\{[\s\S]*api:\s*["']\/docs\/api\/search["'][\s\S]*tags:\s*searchTags[\s\S]*\}[\s\S]*\}\}/,
+    "RootProvider must wire LazyChannelSearchDialog, set preload: false, and pass search.options.api=/docs/api/search with localized tags",
+  );
+  assert.match(
+    lazyWrapper,
+    /^\s*["']use client["'];/m,
+    "components/lazy-channel-search-dialog.tsx must be a Client Component",
+  );
+  assert.match(
+    lazyWrapper,
+    /import\(["']@\/components\/channel-search-dialog["']\)/,
+    "components/lazy-channel-search-dialog.tsx must dynamically import ChannelSearchDialog",
+  );
+  assert.match(
+    lazyWrapper,
+    /ssr:\s*false|React\.lazy|\blazy\(/,
+    "components/lazy-channel-search-dialog.tsx must disable SSR or use React.lazy",
+  );
+});
+
+test("client components never import server-only @/lib/layout.shared", () => {
+  const dirsToCheck = ["app", "components", "lib"].map((dir) => path.join(REPO_ROOT, dir));
+  const offenders = [];
+
+  for (const dir of dirsToCheck) {
+    for (const filePath of collectSourceFiles(dir)) {
+      const source = readFileSync(filePath, "utf8");
+      if (!/^\s*["']use client["'];?/m.test(source)) continue;
+      if (
+        /from\s+["'](?:@\/lib\/layout\.shared|(?:\.\.?\/)+lib\/layout\.shared)["']/.test(source)
+      ) {
+        offenders.push(path.relative(REPO_ROOT, filePath));
+      }
+    }
+  }
+
+  assert.deepEqual(
+    offenders,
+    [],
+    `Client components must not import @/lib/layout.shared: ${offenders.join(", ")}`,
   );
 });
 

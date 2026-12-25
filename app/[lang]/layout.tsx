@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { brandFontVariables } from "@/brand/fonts";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { LanguageProvider } from "@/components/language-provider";
-import { ChannelSearchDialog } from "@/components/channel-search-dialog";
+import { LazyChannelSearchDialog } from "@/components/lazy-channel-search-dialog";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { AnnouncementBanner } from "@/components/announcement-banner";
+import { CHANNEL_BETA, CHANNEL_STABLE } from "@/lib/channels";
 import { languages, isLanguage } from "@/lib/i18n";
-import { providerOptions } from "@/lib/layout.shared";
+import { channelUiLabels, providerOptions } from "@/lib/layout.shared";
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_ROBOTS,
@@ -48,13 +49,31 @@ export default async function LanguageLayout({
 }: Readonly<{ children: React.ReactNode; params: Promise<{ lang: string }> }>) {
   const { lang } = await params;
   if (!isLanguage(lang)) notFound();
+  const channelLabels = channelUiLabels[lang];
+  const searchTags = [
+    {
+      name: `${channelLabels.stableTitle} (${channelLabels.stableBadge})`,
+      value: CHANNEL_STABLE,
+    },
+    {
+      name: `${channelLabels.betaTitle} (${channelLabels.betaBadge})`,
+      value: CHANNEL_BETA,
+    },
+  ];
   return (
     <html lang={lang} className={brandFontVariables} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
         <LanguageProvider language={lang}>
           <RootProvider
             i18n={providerOptions(lang)}
-            search={{ SearchDialog: ChannelSearchDialog, options: { api: "/docs/api/search" } }}
+            search={{
+              SearchDialog: LazyChannelSearchDialog,
+              preload: false,
+              options: {
+                api: "/docs/api/search",
+                tags: searchTags,
+              },
+            }}
             theme={{ enabled: false }}
           >
             <SiteHeader />
