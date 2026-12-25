@@ -11,6 +11,8 @@ export default defineConfig([
     ".next/**",
     ".source/**",
     ".sdk-source/**",
+    ".beta-sdk-source/**",
+    ".python-sdk-source/**",
     ".vercel/**",
     "out/**",
     "build/**",
