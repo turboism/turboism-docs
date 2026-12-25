@@ -4,7 +4,9 @@
   "sourceCommitFull": "4125271d55697b08de4c23dd714da771626c4c77",
   "sourceFiles": {
     "nsis": "packaging/windows-installer/installer.nsi",
-    "launcher": "packaging/windows-installer/launch-cubism-turboism.ps1"
+    "launcher": "packaging/windows-installer/launch-cubism-turboism.ps1",
+    "configure": "packaging/windows-installer/configure_turboism.ps1",
+    "launchCommon": "packaging/windows-installer/cubism-launch-common.ps1"
   },
   "wizardPages": [
     {
@@ -71,6 +73,14 @@
     "abortsOnNonZeroCleanup": true,
     "abortsIfStateFileRemains": true,
     "stateFile": "cubism-installations.json"
+  },
+  "batIntegration": {
+    "attentionExitCode": 6,
+    "attentionDoesNotFailInstall": true,
+    "blockScopedUninstall": true,
+    "restoreFunction": "Restore-CubismBatIntegrations",
+    "managedBlockBegin": "rem TURBOISM MANAGED BEGIN",
+    "managedBlockEnd": "rem TURBOISM MANAGED END"
   },
   "launcherParameters": [
     {

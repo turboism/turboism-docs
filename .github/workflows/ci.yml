@@ -44,6 +44,9 @@ jobs:
       - name: Audit GitHub Actions workflows
         run: python3 scripts/check-workflows.py
 
+      - name: Check documentation channel manifest
+        run: npm run check:channels
+
       - name: Run release checks
         run: |
           set -euo pipefail

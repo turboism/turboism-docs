@@ -40,6 +40,18 @@
                     <a class="variable" href="#ENV_AUTH_TOKEN">ENV_AUTH_TOKEN</a>
             </li>
             <li>
+                    <a class="variable" href="#ENV_SANDBOX_MODE">ENV_SANDBOX_MODE</a>
+            </li>
+            <li>
+                    <a class="variable" href="#ENV_ALLOWED_WRITE_ROOTS">ENV_ALLOWED_WRITE_ROOTS</a>
+            </li>
+            <li>
+                    <a class="variable" href="#ENV_OS_SANDBOX_BACKEND">ENV_OS_SANDBOX_BACKEND</a>
+            </li>
+            <li>
+                    <a class="variable" href="#ENV_SANDBOX_FAIL_CLOSED">ENV_SANDBOX_FAIL_CLOSED</a>
+            </li>
+            <li>
                     <a class="function" href="#msgpack_encode">msgpack_encode</a>
             </li>
             <li>
@@ -107,6 +119,33 @@
                         </li>
                         <li>
                                 <a class="function" href="#SdkObject.close">close</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#SdkFuture">SdkFuture</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#SdkFuture.__init__">SdkFuture</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#SdkFuture.done">done</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#SdkFuture.cancelled">cancelled</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#SdkFuture.result">result</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#SdkFuture.exception">exception</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#SdkFuture.cancel">cancel</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#SdkFuture.add_done_callback">add_done_callback</a>
                         </li>
                 </ul>
 
@@ -196,6 +235,9 @@
                                 <a class="function" href="#BridgeConnection.register_callback">register_callback</a>
                         </li>
                         <li>
+                                <a class="function" href="#BridgeConnection.release_owner_callbacks">release_owner_callbacks</a>
+                        </li>
+                        <li>
                                 <a class="function" href="#BridgeConnection.send_frame">send_frame</a>
                         </li>
                         <li>
@@ -215,6 +257,9 @@
                         </li>
                         <li>
                                 <a class="function" href="#BridgeConnection.commit_transaction_batch">commit_transaction_batch</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#BridgeConnection.cancel_future">cancel_future</a>
                         </li>
                         <li>
                                 <a class="function" href="#BridgeConnection.to_wire">to_wire</a>
@@ -237,7 +282,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.17-beta.3</footer>
+            <footer>Turboism Python SDK 0.70.18-beta.1</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -251,7 +296,19 @@
                     <h1 class="modulename">
 <a href="./../turboism.html">turboism</a><wbr>._runtime    </h1>
 
-                        <div class="docstring"><p>Pure-Python core runtime, MessagePack codec, shared-memory views, and deferred transactions.</p>
+                        <div class="docstring"><p>Pure-Python core runtime, MessagePack codec, shared-memory views, live transactions, and async futures.</p>
+
+<p>Bridge Protocol v2 Wire Envelopes &amp; Frames:</p>
+
+<ul>
+<li><code>{"$h": id, "$t": type}</code>: Remote host SDK object handle.</li>
+<li><code>{"$tx_ref": op_index}</code>: Symbolic reference to a prior mutation result inside a <code>TXB</code> batch.</li>
+<li><code>{"$map": [[k, v], ...]}</code>: Typed map entry-pair envelope preserving non-string keys (int, bool, enum, record).</li>
+<li><code>{"$err": type, "msg": text, ...}</code>: Marshaled <code>Throwable</code> / <code><a href="#SdkException">SdkException</a></code> envelope.</li>
+<li><code>{"$fut": handle_id, "done": bool, ...}</code>: Non-blocking handle-backed <code>CompletionStage</code> future.</li>
+<li><code>FUT_DONE</code> (host -> worker): Asynchronous completion notification for a pending <code>$fut</code> handle.</li>
+<li><code>FUT_CANCEL</code> (worker -> host): Request to cancel a pending <code>$fut</code> handle on the host.</li>
+</ul>
 </div>
 
                 
@@ -261,7 +318,7 @@
                 <section id="PROTOCOL_VERSION">
                     <div class="attr variable">
             <span class="name">PROTOCOL_VERSION</span>        =
-<span class="default_value">1</span>
+<span class="default_value">2</span>
 
         
     </div>
@@ -290,6 +347,54 @@
         
     </div>
     <a class="headerlink" href="#ENV_AUTH_TOKEN"></a>
+    
+    
+
+                </section>
+                <section id="ENV_SANDBOX_MODE">
+                    <div class="attr variable">
+            <span class="name">ENV_SANDBOX_MODE</span>        =
+<span class="default_value">&#39;TURBOISM_PYTHON_SANDBOX_MODE&#39;</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ENV_SANDBOX_MODE"></a>
+    
+    
+
+                </section>
+                <section id="ENV_ALLOWED_WRITE_ROOTS">
+                    <div class="attr variable">
+            <span class="name">ENV_ALLOWED_WRITE_ROOTS</span>        =
+<span class="default_value">&#39;TURBOISM_PYTHON_ALLOWED_WRITE_ROOTS&#39;</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ENV_ALLOWED_WRITE_ROOTS"></a>
+    
+    
+
+                </section>
+                <section id="ENV_OS_SANDBOX_BACKEND">
+                    <div class="attr variable">
+            <span class="name">ENV_OS_SANDBOX_BACKEND</span>        =
+<span class="default_value">&#39;TURBOISM_PYTHON_OS_SANDBOX&#39;</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ENV_OS_SANDBOX_BACKEND"></a>
+    
+    
+
+                </section>
+                <section id="ENV_SANDBOX_FAIL_CLOSED">
+                    <div class="attr variable">
+            <span class="name">ENV_SANDBOX_FAIL_CLOSED</span>        =
+<span class="default_value">&#39;TURBOISM_PYTHON_SANDBOX_FAIL_CLOSED&#39;</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ENV_SANDBOX_FAIL_CLOSED"></a>
     
     
 
@@ -540,6 +645,123 @@
 
                             </div>
                 </section>
+                <section id="SdkFuture">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">SdkFuture</span>:
+
+        
+    </div>
+    <a class="headerlink" href="#SdkFuture"></a>
+    
+            <div class="docstring"><p>Non-blocking handle-backed proxy for an asynchronous Java <code>CompletionStage</code>.</p>
+</div>
+
+
+                            <div id="SdkFuture.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">SdkFuture</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">handle_id</span><span class="p">:</span> <span class="nb">int</span>, </span><span class="param"><span class="n">connection</span><span class="p">:</span> <span class="n"><a href="#BridgeConnection">BridgeConnection</a></span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#SdkFuture.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="SdkFuture.done" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">done</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#SdkFuture.done"></a>
+    
+            <div class="docstring"><p>Returns <code>True</code> if the future completed normally, failed, or was cancelled.</p>
+</div>
+
+
+                            </div>
+                            <div id="SdkFuture.cancelled" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">cancelled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#SdkFuture.cancelled"></a>
+    
+            <div class="docstring"><p>Returns <code>True</code> if the future was cancelled.</p>
+</div>
+
+
+                            </div>
+                            <div id="SdkFuture.result" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">result</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#SdkFuture.result"></a>
+    
+            <div class="docstring"><p>Waits up to <code>timeout</code> seconds for completion and returns the decoded result.</p>
+</div>
+
+
+                            </div>
+                            <div id="SdkFuture.exception" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">exception</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span></span><span class="return-annotation">) -> <span class="ne">BaseException</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#SdkFuture.exception"></a>
+    
+            <div class="docstring"><p>Waits up to <code>timeout</code> seconds and returns the raised exception, or <code>None</code>.</p>
+</div>
+
+
+                            </div>
+                            <div id="SdkFuture.cancel" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">cancel</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#SdkFuture.cancel"></a>
+    
+            <div class="docstring"><p>Requests cancellation of the underlying Java <code>CompletableFuture</code>.</p>
+</div>
+
+
+                            </div>
+                            <div id="SdkFuture.add_done_callback" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">add_done_callback</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n"><a href="#SdkFuture">SdkFuture</a></span><span class="p">],</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#SdkFuture.add_done_callback"></a>
+    
+            <div class="docstring"><p>Registers a callback invoked with this <code><a href="#SdkFuture">SdkFuture</a></code> when it completes.</p>
+</div>
+
+
+                            </div>
+                </section>
                 <section id="SharedArrayView">
                     <div class="attr class">
             
@@ -688,8 +910,9 @@
     </div>
     <a class="headerlink" href="#DeferredAuthoringTransaction"></a>
     
-            <div class="docstring"><p>Records SDK mutation operations locally in Python and flushes them atomically in a single
-host <code>AuthoringTransactionService.execute</code> UI-thread turn upon context exit.</p>
+            <div class="docstring"><p>Executes read-only calls live while recording mutating SDK operations locally in Python,
+returning typed symbolic <code>$tx_ref</code> handles for chained writes, and flushing the recorded
+batch atomically in a single host <code>AuthoringTransactionService.execute</code> UI-thread turn.</p>
 </div>
 
 
@@ -731,7 +954,7 @@ host <code>AuthoringTransactionService.execute</code> UI-thread turn upon contex
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">record_call</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">method_id</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">handle_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">record_call</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">method_id</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">handle_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>,</span><span class="param">	<span class="o">*</span>,</span><span class="param">	<span class="n">return_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
@@ -744,7 +967,7 @@ host <code>AuthoringTransactionService.execute</code> UI-thread turn upon contex
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">record_overload</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">owner</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">member</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">handle_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">record_overload</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">owner</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">member</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">handle_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>,</span><span class="param">	<span class="o">*</span>,</span><span class="param">	<span class="n">return_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
@@ -773,13 +996,13 @@ host <code>AuthoringTransactionService.execute</code> UI-thread turn upon contex
                     <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">subscribe_event</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">event_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="n">Callable</span><span class="p">[[</span><span class="n">Callable</span><span class="p">[[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">],</span> <span class="kc">None</span><span class="p">]],</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">],</span> <span class="kc">None</span><span class="p">]]</span>:</span></span>
+        <span class="name">subscribe_event</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">event_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">priority</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span><span class="return-annotation">) -> <span class="n">Callable</span><span class="p">[[</span><span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">]],</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">]]</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#subscribe_event"></a>
     
-            <div class="docstring"><p>Decorator marking a plugin method as an asynchronous EventBus subscriber.</p>
+            <div class="docstring"><p>Decorator marking a plugin method as an EventBus subscriber with optional <code>EventPriority</code>.</p>
 </div>
 
 
@@ -872,11 +1095,24 @@ host <code>AuthoringTransactionService.execute</code> UI-thread turn upon contex
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">register_callback</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="nb">int</span>:</span></span>
+        <span class="name">register_callback</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">fn</span><span class="p">:</span> <span class="n">Any</span>, </span><span class="param"><span class="n">owner_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span></span><span class="return-annotation">) -> <span class="nb">int</span>:</span></span>
 
         
     </div>
     <a class="headerlink" href="#BridgeConnection.register_callback"></a>
+    
+    
+
+                            </div>
+                            <div id="BridgeConnection.release_owner_callbacks" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">release_owner_callbacks</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">owner_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span></span><span class="return-annotation">) -> <span class="nb">int</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#BridgeConnection.release_owner_callbacks"></a>
     
     
 
@@ -968,6 +1204,19 @@ host <code>AuthoringTransactionService.execute</code> UI-thread turn upon contex
         
     </div>
     <a class="headerlink" href="#BridgeConnection.commit_transaction_batch"></a>
+    
+    
+
+                            </div>
+                            <div id="BridgeConnection.cancel_future" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">cancel_future</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">handle_id</span><span class="p">:</span> <span class="nb">int</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#BridgeConnection.cancel_future"></a>
     
     
 
