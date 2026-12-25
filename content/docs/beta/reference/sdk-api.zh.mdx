@@ -322,24 +322,19 @@ UI API 使用 SDK DTO，而不是 Swing/AWT 或主机小部件。当前族包括
 - **工具包无关的 UI 宿主能力（`UiHostCapabilityService`）**：`openProgressDialog(ProgressDialogRequest)` 和 `openCardWindow(CardWindowRequest)`（两者均需要 `turboism.ui.dialog.contribute` 权限），以及用于获取语义化宿主主题配色令牌的 `themeTokens()` 和 `themeTokens(UiHostColorMode)`。
 - **`ActiveReadProjections`**：`dev.turboism.sdk.cubism.ActiveReadProjections` 现已纳入已审查的 SDK 表面，作为 `CubismFacade` 和 `CubismReadCapabilityService` 的共享投影辅助类。
 
-## 0.70.18-beta.1 的 SDK 新增内容
+## 0.70.19-beta.1 的 SDK 新增内容
 
-在 Beta `0.70.18-beta.1`（包含 `0.70.17` 和 `0.70.18` SDK 新增项）中，Java SDK 新增了以下能力：
-
-- **设置控件**（`dev.turboism.sdk.ui.settings`）：用于掩码密钥输入的 `SettingsControl.Password`，以及用于在插件设置页内触发交互操作的 `SettingsControl.Action`。
-- **建模参考线**（`dev.turboism.sdk.cubism.guide`）：`ModelingGuideService`、`ModelingGuide`、`GuideId`、`GuideOrientation` 和 `PluginService.MODELING_GUIDES`，用于读取和管理原生建模参考线。
-- **运行时动画导出与时间轴编辑**（`dev.turboism.sdk.cubism.export`、`dev.turboism.sdk.cubism.model`）：`RuntimeAnimationExporter`、`RuntimeAnimationExportSettings`（`ExpressionParameter`、`PosePart`、`UserDataEntry`）、`RuntimeAnimationAsset`、`RuntimeAnimationAssetKind`，以及 `AnimationAttribute` 的贝塞尔手柄设置方法（`setBezierHandles`、`setInHandle`、`setOutHandle`）。
-- **旋转变形器变形与评估、变形路径、物理与自动网格**：`RotationMorphSnapshot`、`RotationEvaluationSnapshot` 以及 `RotationDeformer` 的变形与评估 API（`createMorphKeyform`、`createOpacityMorphKeyform`、`morphSnapshot`、`evaluationSnapshot`）；`CubismOperation` 常量（`CREATE_ROTATION_MORPH_KEYFORM`、`CREATE_ROTATION_OPACITY_MORPH_KEYFORM`、`UPDATE_PHYSICS_SETTINGS`）；`DeformPathService.updatePoints`（`UpdatePointsRequest`、`UpdatedCurve`）；`AlgorithmParameterDescriptor` 的结构化嵌套参数（`ArrayParameter`、`MapParameter`、`ObjectParameter`、`AutoMeshNestedValues`）；`CubismModel` 上的 `ModelTargetVersion`；以及 `ScriptLanguage.PYTHON`。
-
-## 0.70.19 的 SDK 新增内容
-
-在 Beta `0.70.19`（新增 2 个公共包以及 Wave 1–3 编辑、命令、UI 面板与跨插件事件能力）中，SDK 新增了以下内容：
+在 Beta `0.70.19-beta.1`（延续自 Stable `0.70.16` 以来的 Beta 新增能力，并扩展了 2 个公共包以及 Wave 1–3 编辑、命令、UI 面板与跨插件事件能力）中，SDK 新增了以下内容：
 
 - **原生表情与姿态**（`dev.turboism.sdk.cubism.expressionpose`）：用于原生表情与姿态编辑工作流的 `NativeExpressionPoseService`。
 - **宿主面板与表格表面**（`dev.turboism.sdk.ui.surface`、`dev.turboism.sdk.ui.table`）：`HostPanelSurfaceService`、`HostPanelSurface`、`HostPanelSection`、`HostPanelItem`、`HostPanelSurfaceEvent`、`PhysicsSimulatorParameterState`、`SectionTone`、`SlotPosition`、`HostTableSurfaceService`、`HostTableSurface`、`PluginService.HOST_PANEL_SURFACES` 和 `PluginService.HOST_TABLE_SURFACES`。
 - **类型化编辑器命令与导出/重新导入选项**（`dev.turboism.sdk.cubism.command`）：包括 `EditorAutoBlend4CornerRequest`、`EditorAutoCreateDeformersRequest`、`EditorBlendShapeRequest`、`EditorGenerateMeshInModelingModeRequest`、`EditorTextureAtlasRequest`、`EditorMotionExportOptions`、`EditorVideoExportOptions` 和 `EditorPsdReimportOptions` 等类型化请求与选项记录。
 - **ArtPath、部件、别名、形状动画与物理**（`dev.turboism.sdk.cubism.model`、`dev.turboism.sdk.cubism.id`、`dev.turboism.sdk.cubism.edit`、`dev.turboism.sdk.cubism.physics`）：`ArtPath`、`ArtPaths`、`ArtPathId`、`EditArtPathData`、`ArtPathBrushSpec`、`ArtPathBrushPreset`、`PartAuthoringSnapshot`、`PartKeyform`、`Alias`、`Aliases`、`AliasId`、`AliasAuthoringSnapshot`、`AnimationFormAnimation`、`AnimationFormObjectTrack`、`AnimationFormKeyframe`、`ParameterControllers`、`AutoFace`、`Rotate3D`、`DeformerContainmentValidator`、`MotionSyncSettings`、`PhysicsSimulatorService` 场景组混合（`SceneGroupBlendMode`、`SceneGroupItemEntry`），以及 `CubismModel.bakePhysicsAsync` / `bakeMotionSyncAsync`。
 - **跨插件事件与诊断**（`dev.turboism.sdk.event`、`dev.turboism.sdk.cubism.history`、`dev.turboism.sdk.cubism.preview`、`dev.turboism.sdk.cubism.worktime`）：`PluginCustomEvent`、`HistoryVocabulary`、`HistoryVocabularyParser`、`PreviewFocusEvent`、`ProjectWorkTimeChangedEvent` 和 `EditorClipboardLifecycleEvent`。
+- **设置控件**（`dev.turboism.sdk.ui.settings`）：用于掩码密钥输入的 `SettingsControl.Password`，以及用于在插件设置页内触发交互操作的 `SettingsControl.Action`。
+- **建模参考线**（`dev.turboism.sdk.cubism.guide`）：`ModelingGuideService`、`ModelingGuide`、`GuideId`、`GuideOrientation` 和 `PluginService.MODELING_GUIDES`，用于读取和管理原生建模参考线。
+- **运行时动画导出与时间轴编辑**（`dev.turboism.sdk.cubism.export`、`dev.turboism.sdk.cubism.model`）：`RuntimeAnimationExporter`、`RuntimeAnimationExportSettings`（`ExpressionParameter`、`PosePart`、`UserDataEntry`）、`RuntimeAnimationAsset`、`RuntimeAnimationAssetKind`，以及 `AnimationAttribute` 的贝塞尔手柄设置方法（`setBezierHandles`、`setInHandle`、`setOutHandle`）。
+- **旋转变形器变形与评估、变形路径、物理与自动网格**：`RotationMorphSnapshot`、`RotationEvaluationSnapshot` 以及 `RotationDeformer` 的变形与评估 API（`createMorphKeyform`、`createOpacityMorphKeyform`、`morphSnapshot`、`evaluationSnapshot`）；`CubismOperation` 常量（`CREATE_ROTATION_MORPH_KEYFORM`、`CREATE_ROTATION_OPACITY_MORPH_KEYFORM`、`UPDATE_PHYSICS_SETTINGS`）；`DeformPathService.updatePoints`（`UpdatePointsRequest`、`UpdatedCurve`）；`AlgorithmParameterDescriptor` 的结构化嵌套参数（`ArrayParameter`、`MapParameter`、`ObjectParameter`、`AutoMeshNestedValues`）；`CubismModel` 上的 `ModelTargetVersion`；以及 `ScriptLanguage.PYTHON`。
 
 ## 版本与就绪状态说明
 
