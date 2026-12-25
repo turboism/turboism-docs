@@ -483,8 +483,8 @@ test("beta compatibility data covers Beta prerelease alongside current Stable an
   assert.ok(betaData.releases.some((r) => r.version === "0.44.0" && r.channel === "stable"));
   assert.equal(
     betaData.plugins.filter((p) => p.bundled).length,
-    40,
-    "expected 40 bundled first-party plugins in beta compatibility data",
+    42,
+    "expected 42 bundled first-party plugins in beta compatibility data",
   );
   assert.match(tablesSource, /getCompatibilityData\(channel\)/);
   assert.match(tablesSource, /getReleaseChannelName/);
