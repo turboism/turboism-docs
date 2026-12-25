@@ -1697,50 +1697,66 @@ test("checkPythonSdkSnippets validates turboism.* imports against generated HTML
   });
 });
 
-test("checkBetaPublishDocs flags stale Python ZIP limits, skipped audits, and .jar-only GitHub Release claims across all locales", () => {
+test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only claims, skipped audits, and .jar-only GitHub Release claims across all locales", () => {
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "beta");
-    const validPages = {
+    const validPublishPages = {
       "": [
         "## Prepare a Java plugin JAR",
         "- Keep the JAR at or below 16 MiB.",
         "## Prepare a Python plugin ZIP",
-        "- Local runtime accepts 32 MiB / 128 MiB / 2,048 entries; Plugin Directory accepts 100 MiB / 400 MiB / 65,536 entries.",
+        '- Put `plugin.json` (`schemaVersion` `2`–`5`, `language: "py"` or `"python"`, at most 64 KiB) at root.',
+        "- Both local runtime and Plugin Directory enforce 32 MiB / 128 MiB / 2,048 entries.",
         "- Preflight validates environment.requiresCubism with cubism-versions.json and runs scanPythonZip.",
         "## Submit through the Plugin Directory wizard",
-        "- **GitHub Release Import** links one `.jar` or `.zip` asset of at most 100 MiB.",
+        "- **GitHub Release Import** links one Java `.jar` (100 MiB) or Python `.zip` (32 MiB) asset.",
       ].join("\n"),
       ".zh": [
         "## 准备 Java 插件 JAR",
         "- JAR 大小不得超过 16 MiB。",
         "## 准备 Python 插件 ZIP",
-        "- 本地运行时限制 32 MiB / 128 MiB / 2,048；插件目录限制 100 MiB / 400 MiB / 65,536。",
+        "- 将 `plugin.json`（`schemaVersion` `2`–`5`）放在根目录。",
+        "- 本地运行时与插件目录均限制 32 MiB / 128 MiB / 2,048。",
         "- 预检结合 cubism-versions.json 校验 environment.requiresCubism 并运行 scanPythonZip。",
         "## 通过插件目录向导提交",
-        "- **GitHub Release 导入** 关联不超过 100 MiB 的 `.jar` 或 `.zip` 资产。",
+        "- **GitHub Release 导入** 关联 Java `.jar`（100 MiB）或 Python `.zip`（32 MiB）资产。",
       ].join("\n"),
       ".ja": [
         "## Java プラグイン JAR を準備する",
         "- JAR は 16 MiB 以下に保ちます。",
         "## Python プラグイン ZIP を準備する",
-        "- ローカルは 32 MiB / 128 MiB / 2,048、Plugin Directory は 100 MiB / 400 MiB / 65,536。",
+        "- `plugin.json`（`schemaVersion` `2`–`5`）をルートに置きます。",
+        "- ローカルと Plugin Directory はどちらも 32 MiB / 128 MiB / 2,048。",
         "- プリフライトは cubism-versions.json で environment.requiresCubism を検証し scanPythonZip を実行します。",
         "## Plugin Directory ウィザードで提出する",
-        "- **GitHub Release Import** は 100 MiB 以下の `.jar` または `.zip` アセットをリンクします。",
+        "- **GitHub Release Import** は Java `.jar`（100 MiB）または Python `.zip`（32 MiB）アセットをリンクします。",
       ].join("\n"),
       ".ko": [
         "## Java 플러그인 JAR 준비",
         "- JAR은 16 MiB 이하여야 합니다.",
         "## Python 플러그인 ZIP 준비",
-        "- 로컬은 32 MiB / 128 MiB / 2,048, 플러그인 디렉터리는 100 MiB / 400 MiB / 65,536.",
+        "- `plugin.json`(`schemaVersion` `2`–`5`)을 루트에 둡니다.",
+        "- 로컬과 플러그인 디렉터리 모두 32 MiB / 128 MiB / 2,048.",
         "- 사전 검사는 cubism-versions.json으로 environment.requiresCubism을 검증하고 scanPythonZip을 실행합니다.",
         "## 플러그인 디렉터리 마법사로 제출",
-        "- **GitHub Release 가져오기**는 100 MiB 이하의 `.jar` 또는 `.zip` 자산을 연결합니다.",
+        "- **GitHub Release 가져오기**는 Java `.jar`(100 MiB) 또는 Python `.zip`(32 MiB) 자산을 연결합니다.",
       ].join("\n"),
     };
+    const validPythonSdkPages = {
+      "": "Both runtime and Plugin Directory preflight accept `schemaVersion` `2` through `5`, and enforce **32 MiB** compressed (128 MiB uncompressed, 2,048 entries).",
+      ".zh":
+        "运行时与插件目录预检均接受 `schemaVersion` `2` 至 `5`，并执行 **32 MiB** 压缩（128 MiB 解压、2,048 个条目）上限。",
+      ".ja":
+        "ランタイムと Plugin Directory プリフライトはどちらも `schemaVersion` `2`〜`5` を受理し、**32 MiB**（展開後 128 MiB、2,048 エントリ）を適用します。",
+      ".ko":
+        "런타임과 플러그인 디렉터리 사전 검사 모두 `schemaVersion` `2`–`5`를 허용하며 **32 MiB**(압축 해제 128 MiB, 항목 2,048개)를 적용합니다.",
+    };
 
-    for (const [suffix, body] of Object.entries(validPages)) {
+    for (const [suffix, body] of Object.entries(validPublishPages)) {
       writeFixtureFile(contentRoot, `build-a-plugin/publish${suffix}.mdx`, body);
+    }
+    for (const [suffix, body] of Object.entries(validPythonSdkPages)) {
+      writeFixtureFile(contentRoot, `build-a-plugin/python-sdk${suffix}.mdx`, body);
     }
     assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
 
@@ -1749,7 +1765,9 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, skipped audits, and .j
       "build-a-plugin/publish.mdx",
       [
         "## Prepare a Python plugin ZIP",
+        '- Put `plugin.json` (`schemaVersion: 2`, `language: "py"`) at root.',
         "- Keep the ZIP at or below 16 MiB, uncompressed content at or below 64 MiB, and entries at or below 512.",
+        "- Plugin Directory accepts up to 100 MiB compressed, 400 MiB uncompressed, and 65,536 entries.",
         "- Records requiresCubism: false and skips the JVM bytecode audit.",
         "## Submit through the Plugin Directory wizard",
         "- **GitHub Release Import** links one `.jar` asset of at most 16 MiB. The current picker lists `.jar` assets only.",
@@ -1760,6 +1778,7 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, skipped audits, and .j
       "build-a-plugin/publish.zh.mdx",
       [
         "## 准备 Python 插件 ZIP",
+        "- 将 `plugin.json`（`schemaVersion: 2`）放在根目录；插件目录允许 100 MiB / 400 MiB / 65,536。",
         "- 跳过 JVM 字节码审计。",
         "## 通过插件目录向导提交",
         "- 当前选择器只列出 `.jar` 资产。",
@@ -1770,6 +1789,7 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, skipped audits, and .j
       "build-a-plugin/publish.ja.mdx",
       [
         "## Python プラグイン ZIP を準備する",
+        "- `plugin.json`（`schemaVersion: 2`）、Plugin Directory では 100 MiB / 400 MiB / 65,536。",
         "- JVM バイトコード監査はスキップします。",
         "## Plugin Directory ウィザードで提出する",
         "- 現在の選択一覧は `.jar` アセットのみを表示します。",
@@ -1780,10 +1800,31 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, skipped audits, and .j
       "build-a-plugin/publish.ko.mdx",
       [
         "## Python 플러그인 ZIP 준비",
+        "- `plugin.json`(`schemaVersion: 2`), 플러그인 디렉터리는 100 MiB / 400 MiB / 65,536.",
         "- JVM 바이트코드 감사는 건너뜁니다.",
         "## 플러그인 디렉터리 마법사로 제출",
         "- 현재 선택기는 `.jar` 자산만 표시합니다.",
       ].join("\n"),
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/python-sdk.mdx",
+      "Plugin Directory preflight currently requires `schemaVersion` `2` and **100 MiB** for normalized Plugin Directory artifacts.",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/python-sdk.zh.mdx",
+      "插件目录预检目前要求 Python 提交使用 `schemaVersion` `2`，规范化插件目录产物为 **100 MiB**。",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/python-sdk.ja.mdx",
+      "Plugin Directory のプリフライトは現在 Python 提出に対して `schemaVersion` `2` を要求します。正規化済み Plugin Directory 成果物は **100 MiB**。",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/python-sdk.ko.mdx",
+      "플러그인 디렉터리 사전 검사는 현재 Python 제출에 `schemaVersion` `2`를 요구합니다. 정규화된 플러그인 디렉터리 아티팩트는 **100 MiB**.",
     );
 
     const errors = checkBetaPublishDocs(contentRoot);
@@ -1794,14 +1835,39 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, skipped audits, and .j
       errors.some((msg) => msg.includes("requiresCubism: false") && msg.includes("publish.mdx")),
     );
     for (const suffix of ["", ".zh", ".ja", ".ko"]) {
-      const file = `build-a-plugin/publish${suffix}.mdx`;
+      const pubFile = `build-a-plugin/publish${suffix}.mdx`;
+      const sdkFile = `build-a-plugin/python-sdk${suffix}.mdx`;
       assert.ok(
-        errors.some((msg) => msg.includes("skipped-audit") && msg.includes(file)),
-        `Expected skipped-audit violation in ${file}`,
+        errors.some((msg) => msg.includes("100 MiB") && msg.includes(pubFile)),
+        `Expected stale 100 MiB violation in ${pubFile}`,
       );
       assert.ok(
-        errors.some((msg) => msg.includes(".jar-only") && msg.includes(file)),
-        `Expected .jar-only violation in ${file}`,
+        errors.some((msg) => msg.includes("400 MiB") && msg.includes(pubFile)),
+        `Expected stale 400 MiB violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("65,536") && msg.includes(pubFile)),
+        `Expected stale 65,536 violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("schemaVersion: 2") && msg.includes(pubFile)),
+        `Expected stale schemaVersion: 2 violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("skipped-audit") && msg.includes(pubFile)),
+        `Expected skipped-audit violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes(".jar-only") && msg.includes(pubFile)),
+        `Expected .jar-only violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("100 MiB") && msg.includes(sdkFile)),
+        `Expected stale 100 MiB violation in ${sdkFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("schemaVersion 2 only") && msg.includes(sdkFile)),
+        `Expected stale schemaVersion 2 only violation in ${sdkFile}`,
       );
     }
   });

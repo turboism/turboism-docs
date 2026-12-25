@@ -1271,6 +1271,22 @@ const STALE_PYTHON_ZIP_LIMIT_PATTERNS = [
   { label: "stale 16 MiB Python ZIP limit", pattern: /\b16\s*MiB\b/i },
   { label: "stale 64 MiB uncompressed Python ZIP limit", pattern: /\b64\s*MiB\b/i },
   { label: "stale 512 entry Python ZIP limit", pattern: /\b512\b/ },
+  { label: "stale 100 MiB Python ZIP limit", pattern: /\b100\s*MiB\b/i },
+  { label: "stale 400 MiB uncompressed Python ZIP limit", pattern: /\b400\s*MiB\b/i },
+  { label: "stale 65,536 entry Python ZIP limit", pattern: /\b65,?536\b/ },
+];
+const STALE_PYTHON_SCHEMA_V2_ONLY_PATTERNS = [
+  { label: "stale schemaVersion: 2 only claim", pattern: /`?schemaVersion:\s*2`?/i },
+  {
+    label: "stale schemaVersion 2 only preflight claim",
+    pattern:
+      /preflight\s+currently\s+requires\s+`?(?:schemaVersion`?\s+)?`?2`?|预检目前要求\s*Python\s*提交使用\s*`?(?:schemaVersion`?\s+)?`?2`?|プリフライトは現在\s*Python\s*提出(?:に対して|で)\s*`?(?:schemaVersion`?\s+)?`?2`?\s*を要求|사전\s*검사는\s*현재\s*Python\s*제출에\s*`?(?:schemaVersion`?\s+)?`?2`?[를을]\s*요구/i,
+  },
+];
+const STALE_PYTHON_SDK_LIMIT_PATTERNS = [
+  { label: "stale 100 MiB Python ZIP limit", pattern: /\b100\s*MiB\b/i },
+  { label: "stale 400 MiB uncompressed Python ZIP limit", pattern: /\b400\s*MiB\b/i },
+  { label: "stale 65,536 entry Python ZIP limit", pattern: /\b65,?536\b/ },
 ];
 const STALE_PYTHON_PREFLIGHT_PATTERNS = [
   { label: "stale requiresCubism: false claim", pattern: /requiresCubism:\s*false/i },
@@ -1288,7 +1304,7 @@ const STALE_GITHUB_RELEASE_JAR_ONLY_PATTERNS = [
   /16\s*MiB\s*이하의\s*`?\.jar`?\s*자산|`?\.jar`?\s*자산만\s*표시/,
 ];
 
-/** Verifies Beta publishing docs across all locales stay aligned on Python ZIP limits, auditing, and GitHub Release imports. */
+/** Verifies Beta publishing and Python SDK docs across all locales stay aligned on Python ZIP limits, schemaVersion 2-5, auditing, and GitHub Release imports. */
 export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
   const errors = [];
 
@@ -1313,6 +1329,11 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
           errors.push(`Found ${label} in ${rel}`);
         }
       }
+      for (const { label, pattern } of STALE_PYTHON_SCHEMA_V2_ONLY_PATTERNS) {
+        if (pattern.test(pythonSection)) {
+          errors.push(`Found ${label} in ${rel}`);
+        }
+      }
       for (const { label, pattern } of STALE_PYTHON_PREFLIGHT_PATTERNS) {
         if (pattern.test(pythonSection)) {
           errors.push(`Found ${label} in ${rel}`);
@@ -1324,6 +1345,29 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       if (pattern.test(raw)) {
         errors.push(`Found stale .jar-only GitHub Release Import claim in ${rel}`);
         break;
+      }
+    }
+  }
+
+  for (const filePath of localizedGuidePaths(
+    contentRoot,
+    join("build-a-plugin", "python-sdk"),
+    requiredLocales,
+  )) {
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    if (!existsSync(filePath)) {
+      errors.push(`Missing Beta Python SDK guide: ${rel}`);
+      continue;
+    }
+    const raw = readFileSync(filePath, "utf8");
+    for (const { label, pattern } of STALE_PYTHON_SDK_LIMIT_PATTERNS) {
+      if (pattern.test(raw)) {
+        errors.push(`Found ${label} in ${rel}`);
+      }
+    }
+    for (const { label, pattern } of STALE_PYTHON_SCHEMA_V2_ONLY_PATTERNS) {
+      if (pattern.test(raw)) {
+        errors.push(`Found ${label} in ${rel}`);
       }
     }
   }
