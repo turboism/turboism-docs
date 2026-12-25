@@ -25,7 +25,7 @@ Turboism は、同じ SDK サービス、permission、公開経路を使う 2 �
 | package と導入     | **Install plugin…** で入れる Gradle ビルドの `.jar`                                | **Install plugin…** で入れる `.zip` またはプラグインフォルダー                                                                          |
 | SDK アクセス       | プロセス内の Java SDK                                                              | 呼び出しごとの permission 検証付き IPC 上の生成 Pythonic `turboism` パッケージ                                                          |
 | UI と性能          | 生の Swing/AWT component、フレームごとの hook、プロセス内呼び出しを含む完全な SDK  | gateway 経由の SDK action、menu、設定、service。大量データは共有メモリ array。生の host widget やサブマイクロ秒のフレーム処理には不向き |
-| ホットリロード     | descriptor の `lifecycle.hotReload`                                                | `plugin.json` の `hotReload`                                                                                                            |
+| ホットリロード     | descriptor の `lifecycle.hotReload`                                                | `lifecycle.hotReload`（schema 3〜5）またはレガシーのトップレベル `hotReload`（schema 2 のみ）                                           |
 | ディレクトリ公開   | `.jar` の直接 upload、または GitHub Release からの `.jar` import                   | `.zip` の直接 upload、または GitHub Release からの `.zip` import                                                                        |
 
 プロセス内 integration、ネイティブ Swing/AWT UI、フレームごとの hook、高頻度な host operation、または Stable 0.70.16 との互換性が必要な場合は Java プラグインを選んでください。Python での素早い反復、automation、SDK service を使う callback、編集してソースとして再配布しやすい package が必要な場合は Python プラグインを選んでください。Python script は `ScriptService` で明示呼び出しする独立した単発 automation 経路であり、フルライフサイクル plugin ではありません。
@@ -36,7 +36,7 @@ Turboism は、同じ SDK サービス、permission、公開経路を使う 2 �
 
 ## Python SDK とプラグイン
 
-プロセス外 Python 3.10+ のフルライフサイクルプラグイン（`plugins/<dir>/plugin.json`）と、Java の呼び出し元が `ScriptService` で明示実行するスクリプト（`scripts/<dir>/script.json`）については [Python SDK とプラグイン](./python-sdk)を確認してください。検出だけでは自動実行されません。
+プロセス外 Python 3.10+ のフルライフサイクルプラグイン（`plugins/<dir>/plugin.json`）と、Java の呼び出し元が `ScriptService` で明示実行するスクリプト（`scripts/<dir>/script.json`）については [Python SDK とプラグイン](./python-sdk)を確認してください。テンプレート初期化からパッケージ化・検証までのエンドツーエンド実践ガイドは[最初の Python プラグインを作る](./python-first-plugin)を参照してください。検出だけでは自動実行されません。
 
 ## ローカル開発とコード補完
 

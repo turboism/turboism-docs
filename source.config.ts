@@ -54,6 +54,11 @@ export default defineConfig({
         light: "github-light",
         dark: "github-dark",
       },
+      colorReplacements: {
+        "github-dark": {
+          "#6a737d": "#94a3b8",
+        },
+      },
     },
   },
 });

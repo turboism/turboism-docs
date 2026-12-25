@@ -1,7 +1,5 @@
 import { cache } from "react";
-import { defineDocs } from "fumadocs-mdx/macro";
-import { loader } from "fumadocs-core/source";
-import { i18n, type Language } from "@/lib/i18n";
+import type { Language } from "@/lib/i18n";
 import {
   CHANNEL_BETA,
   CHANNEL_STABLE,
@@ -9,26 +7,10 @@ import {
   type ChannelTargets,
   type DocChannel,
 } from "@/lib/channels";
+import { betaSource } from "@/lib/source-beta";
+import { stableSource } from "@/lib/source-stable";
 
-const stableDocs = defineDocs({
-  dir: "content/docs/stable",
-});
-
-const betaDocs = defineDocs({
-  dir: "content/docs/.channels/beta",
-});
-
-export const stableSource = loader({
-  baseUrl: "/",
-  i18n,
-  source: stableDocs.toFumadocsSource(),
-});
-
-export const betaSource = loader({
-  baseUrl: "/beta",
-  i18n,
-  source: betaDocs.toFumadocsSource(),
-});
+export { betaSource, stableSource };
 
 export const source = stableSource;
 

@@ -1,0 +1,216 @@
+---
+title: 最初の Python プラグイン
+description: schema v4 マニフェスト、PluginPaths ストレージ、PluginCustomEvent、SdkInputStream、非同期ベイクを用いたフルライフサイクル Python プラグインの構築・パッケージ化・検証手順。
+---
+
+このウォークスルーでは、公式スターターテンプレートからプロセス外 Python プラグインを構築し、正規の `schemaVersion: 4` マニフェストを設定し、`PluginPaths` 内で安全に状態を保存し、`PluginCustomEvent` を送受信し、`SdkInputStream` でホストストリームを読み取り、Cubism Editor へそのままインストールできる `.zip` を作成します。
+
+フルライフサイクル Python プラグインには Turboism 0.70.17 Beta 以降、`PluginCustomEvent` および非同期ベイクヘルパーには `0.70.19` 以降が必要です。
+
+## 1. スターターテンプレートから初期化する
+
+[`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template) をクローンしてセットアップスクリプトを実行し、エディターが `turboism-sdk` の `.pyi` スタブを解決できるようにします：
+
+```bash
+git clone https://github.com/turboism/turboism-python-plugin-template.git angle-buddy
+cd angle-buddy
+
+# macOS / Linux: .venv を作成し Beta 版 turboism-sdk wheel をインストール
+./scripts/setup.sh --channel beta
+
+# Windows（PowerShell）:
+# .\scripts\setup.ps1 -Channel beta
+
+# または仮想環境に PyPI から直接インストール:
+# pip install turboism-sdk
+```
+
+## 2. 正規の schema v4 マニフェストを作成する
+
+リポジトリルートの `plugin.json` を正規の `schemaVersion: 4` マニフェストに置き換えます。schema `3`–`5` では `PluginDescriptorParser` が正規オブジェクト形式（`lifecycle.hotReload`、`authors` の `{ "name" }` オブジェクト、`permissions` の `{ "id", "scope", "reason" }` オブジェクト）を要求し、旧 schema `2` の省略記法を拒否します：
+
+```json title="plugin.json"
+{
+  "format": "turboism.plugin.meta",
+  "schemaVersion": 4,
+  "id": "dev.example.angle-buddy",
+  "name": "Angle Buddy",
+  "version": "1.0.0",
+  "description": "Nudge ParamAngleX, persist last state, and broadcast PluginCustomEvent updates.",
+  "category": "workflow",
+  "tags": ["python", "parameters"],
+  "language": "py",
+  "entry": "main.py:AngleBuddyPlugin",
+  "turboismApi": "[0.70.19,)",
+  "authors": [{ "name": "Your Name" }],
+  "license": "MIT",
+  "lifecycle": { "hotReload": true },
+  "environment": { "requiresCubism": true, "ui": "swing" },
+  "python": {
+    "requiresPython": ">=3.10",
+    "vendorDir": "vendor"
+  },
+  "permissions": [
+    {
+      "id": "turboism.cubism.model.read",
+      "scope": "application",
+      "reason": "Reads active model parameters."
+    },
+    {
+      "id": "turboism.cubism.model.write",
+      "scope": "application",
+      "reason": "Updates ParamAngleX inside an authoring transaction."
+    },
+    {
+      "id": "turboism.cubism.parameter.read",
+      "scope": "application",
+      "reason": "Looks up ParamAngleX by ID."
+    },
+    {
+      "id": "turboism.action.register",
+      "scope": "application",
+      "reason": "Registers the Nudge Angle X action."
+    }
+  ],
+  "eventExports": [
+    {
+      "id": "dev.example.angle-updated",
+      "contractVersion": "1.0.0",
+      "eventType": "dev.turboism.sdk.event.PluginCustomEvent"
+    }
+  ],
+  "eventImports": [
+    {
+      "provider": "dev.example.angle-buddy",
+      "eventId": "dev.example.angle-updated",
+      "contractVersion": "1.0.0",
+      "eventType": "dev.turboism.sdk.event.PluginCustomEvent",
+      "required": false
+    }
+  ]
+}
+```
+
+ローカルランタイムと Plugin Directory プリフライトはどちらも `schemaVersion` `2`–`5` を受け入れます（v2 の旧省略記法と v3–v5 の正規フィールド規約は [Python SDK とプラグイン](./python-sdk)を参照してください）。
+
+## 3. ライフサイクル、ストレージ境界、カスタムイベントを実装する
+
+4 つのライフサイクルフック（`init`、`enable`、`disable`、`shutdown`）、リードスルー遅延コミットの `authoring_transaction`、`ctx.storage()` によるアトミック状態保存、および `PluginCustomEvent` 用 `@subscribe_event` ハンドラーを `main.py` に実装します：
+
+```python title="main.py"
+from turboism import authoring_transaction, register_event_subscribers, subscribe_event
+from turboism.action import ActionRegistry
+from turboism.cubism.id import ParameterId
+from turboism.event import PluginCustomEvent
+from turboism.storage import StoragePath, StorageRoot
+
+
+class AngleBuddyPlugin:
+    def init(self, ctx):
+        self.ctx = ctx
+
+    @subscribe_event(
+        PluginCustomEvent,
+        provider_id="dev.example.angle-buddy",
+        event_id="dev.example.angle-updated",
+    )
+    def on_angle_updated(self, event):
+        self.ctx.logger().info(f"Observed angle event: {event.payload()}")
+
+    def enable(self):
+        scope = self.ctx.disposable_scope()
+
+        for reg in register_event_subscribers(self.ctx, self):
+            scope.register(reg)
+
+        def nudge(_action_context):
+            model = self.ctx.cubism().model().active()
+            parameter = model.parameters().find_by_id(ParameterId("ParamAngleX"))
+            if parameter is None:
+                return
+
+            next_value = parameter.get_value() + 5.0
+            with authoring_transaction("Nudge ParamAngleX"):
+                parameter.set_value(next_value)
+
+            # 書き込み先は PluginPaths / PluginStorage に限定（main.py 隣や vendor/ は不可）
+            state_path = StoragePath(StorageRoot.STATE, "last-angle.txt")
+            self.ctx.storage().write_utf8_atomic(state_path, f"{next_value:.2f}\n")
+
+            self.ctx.event_bus().publish(
+                PluginCustomEvent(
+                    "dev.example.angle-buddy",
+                    "dev.example.angle-updated",
+                    "1.0.0",
+                    {"angle": next_value},
+                )
+            )
+
+        action_reg = self.ctx.actions().register(
+            "example.angle-buddy.nudge",
+            ActionRegistry.Action.of("example.angle-buddy.nudge", "Nudge Angle X", nudge),
+        )
+        scope.register(action_reg)
+
+    def disable(self):
+        # DisposableScope は disable 時にすべての登録を逆順でクローズします。
+        pass
+
+    def shutdown(self):
+        self.ctx = None
+```
+
+ファイル書き込みは必ず `ctx.storage()` または実体化された 4 つの `PluginPaths` ルート（`configDir`、`dataDir`、`cacheDir`、`stateDir`）に限定してください。`turboism.file.write` を宣言していても、`PythonHostManager` と `PythonWorkerSandbox` はプラグインインストールディレクトリ、`vendorDir`、内蔵 SDK を読み取り専用として保護します。
+
+## 4. ホストストリームの読み取りと EDT 外での非同期ベイク
+
+Python コールバックは専用 CPython ワーカー内の Swing EDT 外で実行され、IPC が必要に応じてホスト SDK 呼び出しを EDT へマーシャリングします。ホストの `SdkInputStream` は必ず `with stream:` で閉じ、EDT 上で `IllegalStateException` を発生させないよう `SdkFuture` を返す非同期ベイクメソッド（`bake_physics_async` / `bake_motion_sync_async`）を優先してください：
+
+```python title="async_and_streams.py"
+from turboism._runtime import SdkInputStream
+
+
+def read_stream_chunks(stream: SdkInputStream, chunk_size: int = 64 * 1024) -> bytes:
+    parts: list[bytes] = []
+    with stream:
+        while True:
+            chunk = stream.read(chunk_size)
+            if not chunk:
+                break
+            parts.append(chunk)
+    return b"".join(parts)
+
+
+def trigger_async_physics_bake(ctx, options):
+    model = ctx.cubism().model().active()
+    future = model.bake_physics_async(options)
+    future.add_done_callback(
+        lambda done: ctx.logger().info(f"Physics bake finished: cancelled={done.cancelled()}")
+    )
+    return future
+```
+
+## 5. パッケージ化・インストール・Cubism Editor での検証
+
+スターターテンプレートのパッケージャーで配布用 `.zip` をビルドします（`requirements.txt` の依存を `vendor/` に同梱し、`.git`・`.venv`・`__pycache__` を除外します）：
+
+```bash
+.venv/bin/python scripts/build.py
+```
+
+アーカイブをインストールして確認します：
+
+1. Cubism Editor で **Turboism → Manage Plugins…** を開き、**Install plugin…** を選択します。
+2. 生成された `.zip` を選び、ローカルソースの確認プロンプトを承認します。`lifecycle.hotReload` が `true` のため、ホットリロードコーディネーターが有効であれば Runtime が即時適用します（それ以外は同じ Turboism home で Cubism を再起動します）。
+3. **Nudge Angle X** を実行し、**Manage Plugins…** と Runtime ログでプラグイン状態とイベント配信を確認します：
+
+```text
+Plugin: dev.example.angle-buddy (1.0.0) [Python] — ENABLED
+INFO Observed angle event: {'angle': 5.0}
+```
+
+## 次のステップ
+
+- 全 25 個のマニフェストフィールドと schema `2` 対 `3`–`5` のルールは [Python SDK とプラグイン](./python-sdk) を確認してください。
+- エディター補完と wheel 検証の設定は [ローカル開発とコード補完](./local-development) を参照してください。
+- `0.70.19` SDK サーフェスは [SDK API ガイド](../reference/sdk-api) を、公開手順は [プラグインの公開](./publish) を参照してください。

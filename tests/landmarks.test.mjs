@@ -55,10 +55,23 @@ test("split channel optional catch-all documentation routes handle locale roots 
   assert.match(page, /title:\s*page\.data\.title/);
 });
 
-test("404 route owns a single top-level main landmark and h1", () => {
+test("404 routes own a single top-level main landmark, h1, and localized Violet V4 shell", () => {
   const notFound = readRepoFile("app/not-found.tsx");
   assert.equal(countMatches(notFound, /<main\b/g), 1);
   assert.equal(countMatches(notFound, /<h1\b/g), 1);
+  assert.match(notFound, /<html\b/);
+  assert.match(notFound, /<body\b/);
+  assert.match(notFound, /brandFontVariables/);
+  assert.match(notFound, /<BrandHeader\b/);
+  assert.match(notFound, /<BrandFooter\b/);
+
+  const localeNotFound = readRepoFile("app/[lang]/not-found.tsx");
+  assert.equal(countMatches(localeNotFound, /<main\b/g), 1);
+  assert.equal(countMatches(localeNotFound, /<h1\b/g), 1);
+  assert.doesNotMatch(localeNotFound, /<html\b|<body\b/);
+
+  const footer = readRepoFile("components/site-footer.tsx");
+  assert.match(footer, /<BrandFooter\s+locale=\{language\}\s*\/>/);
 });
 
 test("MDX table override wraps Markdown tables in a keyboard-focusable, focus-visible scroll container with localized label", () => {

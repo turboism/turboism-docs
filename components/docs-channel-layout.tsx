@@ -28,7 +28,7 @@ export async function DocsChannelLayout({
         {...baseOptions(lang)}
         tree={activeSource.getPageTree(lang)}
         sidebar={{
-          className: "bg-white/60 backdrop-blur-md",
+          className: "bg-white/95 lg:bg-white/60 backdrop-blur-md",
           banner: (
             <ChannelSwitcher
               language={lang}

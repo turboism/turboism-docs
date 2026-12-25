@@ -946,7 +946,7 @@ function isBetaHistoricalVersionContext(line, start, end) {
 
   // Explicit Beta historical/minimum-version phrases after the version
   if (
-    /^\s+Beta\s*(?:or\s+later\b|或更高版本|之前|起|开始|引入|以降|以前|から|で導入|부터|이상|이전|에서\s*도입)/i.test(
+    /^`?\s+Beta\s*(?:or\s+later\b|或更高版本|之前|起|开始|引入|以降|以前|から|で導入|부터|이상|이전|에서\s*도입)/i.test(
       after,
     )
   ) {
@@ -1629,6 +1629,90 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
     for (const { label, pattern } of STALE_PYTHON_SCHEMA_V2_ONLY_PATTERNS) {
       if (pattern.test(raw)) {
         errors.push(`Found ${label} in ${rel}`);
+      }
+    }
+  }
+
+  return errors;
+}
+
+const BETA_PYTHON_PARITY_RULES = [
+  {
+    baseName: join("build-a-plugin", "python-sdk"),
+    requiredTokens: [
+      "format",
+      "category",
+      "tags",
+      "resources",
+      "i18n",
+      "capabilities",
+      "lifecycle",
+      "eventExports",
+      "eventImports",
+      "eventContracts",
+      "normalizeLegacyV2",
+      "PluginCustomEvent",
+      "SdkInputStream",
+      "PluginPaths",
+      "configDir",
+      "dataDir",
+      "cacheDir",
+      "stateDir",
+      "bake_physics_async",
+      "bake_motion_sync_async",
+      "IllegalStateException",
+    ],
+  },
+  {
+    baseName: join("build-a-plugin", "python-first-plugin"),
+    requiredTokens: [
+      "schemaVersion",
+      "lifecycle",
+      "PluginPaths",
+      "PluginCustomEvent",
+      "SdkInputStream",
+      "bake_physics_async",
+      "scripts/build.py",
+    ],
+  },
+  {
+    baseName: join("build-a-plugin", "overview"),
+    requiredTokens: ["lifecycle.hotReload", "./python-first-plugin"],
+  },
+  {
+    baseName: join("build-a-plugin", "local-development"),
+    requiredTokens: ["lifecycle.hotReload", "schemaVersion"],
+  },
+  {
+    baseName: join("reference", "sdk-api"),
+    requiredTokens: [
+      "PluginCustomEvent",
+      "SdkInputStream",
+      "PluginPaths",
+      "bakePhysicsAsync",
+      "0.70.19",
+      "dev.turboism.sdk.cubism.expressionpose",
+      "dev.turboism.sdk.ui.surface",
+    ],
+  },
+];
+
+/** Verifies Beta Python SDK, tutorial, overview, local-development, and SDK API docs maintain parity across all locales. */
+export function checkBetaPythonParityDocs(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
+  const errors = [];
+
+  for (const { baseName, requiredTokens } of BETA_PYTHON_PARITY_RULES) {
+    for (const filePath of localizedGuidePaths(contentRoot, baseName, requiredLocales)) {
+      const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+      if (!existsSync(filePath)) {
+        errors.push(`Missing Beta Python parity guide: ${rel}`);
+        continue;
+      }
+      const raw = readFileSync(filePath, "utf8");
+      for (const token of requiredTokens) {
+        if (!raw.includes(token)) {
+          errors.push(`Missing required Python parity term "${token}" in ${rel}`);
+        }
       }
     }
   }

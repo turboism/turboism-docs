@@ -1,11 +1,20 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { checkChannelDeletions, findOverlayDuplicates } from "../scripts/compose-channels.mjs";
 import {
   checkBetaPublishDocs,
+  checkBetaPythonParityDocs,
   checkChannelContentGuards,
   checkChannelManifest,
   checkContentLinks,
@@ -264,6 +273,7 @@ test("repository passes all live documentation, runtime, exception, channel, ins
     if (channel === "beta") {
       assert.deepEqual(checkPythonSdkSnippets(REPO_ROOT, contentRoot), []);
       assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
+      assert.deepEqual(checkBetaPythonParityDocs(contentRoot), []);
     }
   }
   assert.deepEqual(checkChannelManifest(REPO_ROOT), []);
@@ -1720,6 +1730,37 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
   assert.doesNotMatch(switcher, /outline-blue-600|bg-blue-600|backdrop-blur/);
   assert.doesNotMatch(banner, /outline-blue-600/);
 
+  const docsLayout = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "docs", "layout.tsx"),
+    "utf8",
+  );
+  for (const [label, source] of [
+    ["lib/docs-page.tsx", docsPage],
+    ["components/docs-channel-layout.tsx", channelLayout],
+    ["app/[lang]/docs/layout.tsx", docsLayout],
+  ]) {
+    assert.doesNotMatch(
+      source,
+      /\b(?:text|bg|border|ring|outline)-blue-\d+/,
+      `${label} must use Violet V4 tokens instead of legacy blue-* classes`,
+    );
+    // A blurred sidebar is only acceptable behind the opaque mobile drawer surface that
+    // keeps WCAG AA contrast for active links (see tests/contrast.test.mjs).
+    if (source.includes("backdrop-blur")) {
+      assert.match(
+        source,
+        /bg-white\/95 lg:bg-white\/60 backdrop-blur-md/,
+        `${label} may only blur the sidebar behind the opaque mobile drawer surface`,
+      );
+    }
+  }
+  assert.equal(
+    existsSync(path.join(REPO_ROOT, "components", "thanks-star-link.tsx")),
+    false,
+    "unused components/thanks-star-link.tsx must be removed",
+  );
+  assert.match(docsPage, /<TranslationFallbackCallout\b/);
+
   assert.match(channelLayout, /<ChannelSwitcher\b/);
   assert.match(docsPage, /<ChannelSwitcher\b[\s\S]*variant="compact"/);
 
@@ -2042,6 +2083,119 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
         `Expected stale schemaVersion 2 only violation in ${sdkFile}`,
       );
     }
+  });
+});
+
+test("checkPythonSdkSnippets resolves 0.70.19 Python SDK exports from generated HTML while rejecting unknown symbols", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs", "beta");
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism.html",
+      '<section id="SdkFuture"></section>',
+    );
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism/_runtime.html",
+      '<section id="SdkInputStream"></section><section id="subscribe_event"></section><section id="register_event_subscribers"></section>',
+    );
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism/event.html",
+      '<section id="EventBus"></section><section id="PluginCustomEvent"></section>',
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/python-sdk.mdx",
+      [
+        "---",
+        "title: Python SDK",
+        "description: Python SDK",
+        "---",
+        "```python",
+        "from turboism import SdkInputStream, register_event_subscribers, subscribe_event",
+        "from turboism._runtime import SdkInputStream as RuntimeStream",
+        "from turboism.event import PluginCustomEvent",
+        "```",
+        "",
+      ].join("\n"),
+    );
+
+    assert.deepEqual(checkPythonSdkSnippets(dir, contentRoot), []);
+
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/bad-pending.mdx",
+      [
+        "---",
+        "title: Bad",
+        "description: Bad",
+        "---",
+        "```python",
+        "from turboism.event import TotallyUnknownEvent",
+        "```",
+        "",
+      ].join("\n"),
+    );
+
+    const errors = checkPythonSdkSnippets(dir, contentRoot);
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Unknown Python SDK symbol "TotallyUnknownEvent"') &&
+          msg.includes("build-a-plugin/bad-pending.mdx"),
+      ),
+    );
+  });
+});
+
+test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial, and 0.70.19 SDK coverage across locales", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs", "beta");
+    const validContent = {
+      "build-a-plugin/python-sdk":
+        "format category tags resources i18n capabilities lifecycle eventExports eventImports eventContracts normalizeLegacyV2 PluginCustomEvent SdkInputStream PluginPaths configDir dataDir cacheDir stateDir bake_physics_async bake_motion_sync_async IllegalStateException",
+      "build-a-plugin/python-first-plugin":
+        "schemaVersion lifecycle PluginPaths PluginCustomEvent SdkInputStream bake_physics_async scripts/build.py",
+      "build-a-plugin/overview": "lifecycle.hotReload ./python-first-plugin",
+      "build-a-plugin/local-development": "lifecycle.hotReload schemaVersion",
+      "reference/sdk-api":
+        "PluginCustomEvent SdkInputStream PluginPaths bakePhysicsAsync 0.70.19 dev.turboism.sdk.cubism.expressionpose dev.turboism.sdk.ui.surface",
+    };
+
+    for (const [base, body] of Object.entries(validContent)) {
+      for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+        writeFixtureFile(contentRoot, `${base}${suffix}.mdx`, body);
+      }
+    }
+    assert.deepEqual(checkBetaPythonParityDocs(contentRoot), []);
+
+    writeFixtureFile(contentRoot, "build-a-plugin/python-sdk.ko.mdx", "incomplete");
+    writeFixtureFile(contentRoot, "reference/sdk-api.ja.mdx", "0.70.18-beta.1 only");
+    rmSync(path.join(contentRoot, "build-a-plugin/python-first-plugin.zh.mdx"));
+
+    const errors = checkBetaPythonParityDocs(contentRoot);
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "SdkInputStream"') &&
+          msg.includes("build-a-plugin/python-sdk.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "dev.turboism.sdk.ui.surface"') &&
+          msg.includes("reference/sdk-api.ja.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Beta Python parity guide") &&
+          msg.includes("build-a-plugin/python-first-plugin.zh.mdx"),
+      ),
+    );
   });
 });
 
