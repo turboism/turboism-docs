@@ -11,5 +11,5 @@ export function ChannelSearchDialog(props: DefaultSearchDialogProps) {
   const pathname = usePathname() ?? "";
   const activeChannel = getChannelFromPathname(pathname);
 
-  return <DefaultSearchDialog {...props} defaultTag={activeChannel} />;
+  return <DefaultSearchDialog key={activeChannel} {...props} defaultTag={activeChannel} />;
 }

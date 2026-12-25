@@ -17,6 +17,7 @@ import {
   createChannelSearchHandler,
   normalizeSearchLocale,
 } from "../lib/search-route.mjs";
+import { CHANNEL_BETA, CHANNEL_STABLE, getChannelFromPathname } from "../lib/channel-routing.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const STABLE_CONTENT_ROOT = path.join(REPO_ROOT, "content", "docs", "stable");
@@ -641,4 +642,25 @@ test("createCjkTokenizer bounds normalizationCache size to prevent unbounded mem
     tokenizer.normalizationCache.get(`key-${totalWrites - 1}`),
     `val-${totalWrites - 1}`,
   );
+});
+
+test("ChannelSearchDialog resets DefaultSearchDialog defaultTag when pathname switches between Stable and Beta", () => {
+  const dialog = readFileSync(
+    path.join(REPO_ROOT, "components", "channel-search-dialog.tsx"),
+    "utf8",
+  );
+
+  assert.match(dialog, /getChannelFromPathname\(pathname\)/);
+  assert.match(
+    dialog,
+    /<DefaultSearchDialog\b[^>]*key=\{activeChannel\}[^>]*defaultTag=\{activeChannel\}/,
+    "ChannelSearchDialog must key DefaultSearchDialog by activeChannel so client-side channel switches reset the active tag",
+  );
+
+  assert.equal(getChannelFromPathname("/en"), CHANNEL_STABLE);
+  assert.equal(getChannelFromPathname("/en/build-a-plugin/graaljs-scripts"), CHANNEL_STABLE);
+  assert.equal(getChannelFromPathname("/docs/zh/use/overview"), CHANNEL_STABLE);
+  assert.equal(getChannelFromPathname("/en/beta"), CHANNEL_BETA);
+  assert.equal(getChannelFromPathname("/zh/beta/build-a-plugin/python-sdk"), CHANNEL_BETA);
+  assert.equal(getChannelFromPathname("/docs/ja/beta/does-not-exist"), CHANNEL_BETA);
 });

@@ -109,8 +109,8 @@ const PANEL_POSITION_BY_VARIANT: Record<SwitcherVariant, string> = {
 };
 
 const CONTAINER_CLASS_BY_VARIANT: Record<SwitcherVariant, string> = {
-  [VARIANT_SIDEBAR]: "relative mb-3",
-  [VARIANT_COMPACT]: "relative",
+  [VARIANT_SIDEBAR]: "mb-3",
+  [VARIANT_COMPACT]: "flex min-w-0 flex-col items-end",
 };
 
 const TRIGGER_BASE_CLASS =
@@ -297,111 +297,121 @@ export function ChannelSwitcher({
         </p>
       )}
 
-      <button
-        ref={triggerRef}
-        id={triggerId}
-        type="button"
-        data-channel-trigger=""
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
-        onClick={toggleMenu}
-        onKeyDown={handleTriggerKeyDown}
-        className={`${TRIGGER_BASE_CLASS} ${TRIGGER_SIZE_BY_VARIANT[variant]}`}
-      >
-        <span className="flex min-w-0 items-center gap-2">
-          <span
-            aria-hidden="true"
-            className={`size-2 shrink-0 rounded-full ${activeAppearance.dotClass}`}
-          />
-          <span className="truncate text-xs font-semibold leading-tight text-[var(--tb-ink)]">
-            {activeMeta.title}
-          </span>{" "}
-          <span
-            className={`shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none ${activeAppearance.badgeClass}`}
-          >
-            {activeMeta.badge}
-          </span>
-          <span className="sr-only">, {labels.switcherLabel}</span>
-        </span>
-        <ChevronDown
-          aria-hidden="true"
-          className={`size-4 shrink-0 text-[var(--tb-muted)] transition-transform duration-150 ${
-            open ? "rotate-180 text-[var(--tb-violet)]" : ""
-          }`}
-        />
-      </button>
-
-      {open && (
-        <div
-          id={panelId}
-          data-channel-menu=""
-          onKeyDown={handlePanelKeyDown}
-          className={`absolute z-40 rounded-xl border border-[var(--tb-border)] bg-white p-1.5 shadow-lg ${PANEL_POSITION_BY_VARIANT[variant]}`}
+      <div className="relative">
+        <button
+          ref={triggerRef}
+          id={triggerId}
+          type="button"
+          data-channel-trigger=""
+          aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
+          onClick={toggleMenu}
+          onKeyDown={handleTriggerKeyDown}
+          className={`${TRIGGER_BASE_CLASS} ${TRIGGER_SIZE_BY_VARIANT[variant]}`}
         >
-          <nav aria-label={labels.switcherLabel} className="flex flex-col gap-1">
-            {DOC_CHANNELS.map((channel) => {
-              const meta = channelMeta[channel];
-              const appearance = CHANNEL_APPEARANCE[channel];
-              const isActive = channel === activeChannel;
-              const target = targets[channel];
-              const itemClass = `${OPTION_BASE_CLASS} ${
-                isActive
-                  ? appearance.activeItemClass
-                  : "text-[var(--tb-ink)] hover:bg-[var(--tb-soft)]/60"
-              }`;
+          <span className="flex min-w-0 items-center gap-2">
+            <span
+              aria-hidden="true"
+              className={`size-2 shrink-0 rounded-full ${activeAppearance.dotClass}`}
+            />
+            <span className="truncate text-xs font-semibold leading-tight text-[var(--tb-ink)]">
+              {activeMeta.title}
+            </span>{" "}
+            <span
+              className={`shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none ${activeAppearance.badgeClass}`}
+            >
+              {activeMeta.badge}
+            </span>
+            <span className="sr-only">, {labels.switcherLabel}</span>
+          </span>
+          <ChevronDown
+            aria-hidden="true"
+            className={`size-4 shrink-0 text-[var(--tb-muted)] transition-transform duration-150 ${
+              open ? "rotate-180 text-[var(--tb-violet)]" : ""
+            }`}
+          />
+        </button>
 
-              return (
-                <Link
-                  key={channel}
-                  href={target.href}
-                  data-channel-option={channel}
-                  data-channel-fallback={target.isFallback ? "true" : "false"}
-                  aria-current={isActive ? "page" : undefined}
-                  onClick={(event) => {
-                    if (isActive) {
-                      event.preventDefault();
+        {open && (
+          <div
+            id={panelId}
+            data-channel-menu=""
+            onKeyDown={handlePanelKeyDown}
+            className={`absolute z-40 rounded-xl border border-[var(--tb-border)] bg-white p-1.5 shadow-lg ${PANEL_POSITION_BY_VARIANT[variant]}`}
+          >
+            <nav aria-label={labels.switcherLabel} className="flex flex-col gap-1">
+              {DOC_CHANNELS.map((channel) => {
+                const meta = channelMeta[channel];
+                const appearance = CHANNEL_APPEARANCE[channel];
+                const isActive = channel === activeChannel;
+                const target = targets[channel];
+                const itemClass = `${OPTION_BASE_CLASS} ${
+                  isActive
+                    ? appearance.activeItemClass
+                    : "text-[var(--tb-ink)] hover:bg-[var(--tb-soft)]/60"
+                }`;
+
+                return (
+                  <Link
+                    key={channel}
+                    href={target.href}
+                    data-channel-option={channel}
+                    data-channel-fallback={target.isFallback ? "true" : "false"}
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={(event) => {
+                      if (isActive) {
+                        event.preventDefault();
+                        closeMenu();
+                        triggerRef.current?.focus();
+                        return;
+                      }
                       closeMenu();
-                      triggerRef.current?.focus();
-                      return;
-                    }
-                    closeMenu();
-                  }}
-                  className={itemClass}
-                >
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="flex items-center gap-2">
-                      <span
-                        aria-hidden="true"
-                        className={`size-2 shrink-0 rounded-full ${appearance.dotClass}`}
-                      />
-                      <span className="text-xs font-semibold leading-tight">{meta.title}</span>{" "}
-                      <span
-                        className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none ${appearance.badgeClass}`}
-                      >
-                        {meta.badge}
+                    }}
+                    className={itemClass}
+                  >
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="flex items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className={`size-2 shrink-0 rounded-full ${appearance.dotClass}`}
+                        />
+                        <span className="text-xs font-semibold leading-tight">{meta.title}</span>{" "}
+                        <span
+                          className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none ${appearance.badgeClass}`}
+                        >
+                          {meta.badge}
+                        </span>
+                      </span>
+                      <span className="pl-4 text-[11px] leading-snug text-[var(--tb-muted-on-soft)]">
+                        {target.isFallback ? meta.fallbackNote : meta.summary}
                       </span>
                     </span>
-                    <span className="pl-4 text-[11px] leading-snug text-[var(--tb-muted-on-soft)]">
-                      {target.isFallback ? meta.fallbackNote : meta.summary}
-                    </span>
-                  </span>
-                  {isActive && (
-                    <Check
-                      aria-hidden="true"
-                      className={`mt-0.5 size-4 shrink-0 ${appearance.checkClass}`}
-                    />
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-      )}
+                    {isActive && (
+                      <Check
+                        aria-hidden="true"
+                        className={`mt-0.5 size-4 shrink-0 ${appearance.checkClass}`}
+                      />
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+        )}
+      </div>
 
-      {variant === VARIANT_SIDEBAR && inactiveFallbackNote && (
+      {inactiveFallbackNote && (
         <p
           data-channel-fallback-notice=""
-          className="mt-1.5 px-1 text-[11px] leading-snug text-[var(--tb-muted-on-soft)]"
+          className={
+            variant === VARIANT_COMPACT
+              ? `mt-1.5 max-w-[260px] rounded-lg border px-2.5 py-1 text-right text-[11px] leading-snug ${
+                  activeChannel === CHANNEL_BETA
+                    ? "border-amber-300/90 bg-amber-50/90 text-amber-950"
+                    : "border-[var(--tb-border)] bg-[var(--tb-soft)] text-[var(--tb-muted-on-soft)]"
+                }`
+              : "mt-1.5 px-1 text-[11px] leading-snug text-[var(--tb-muted-on-soft)]"
+          }
         >
           {inactiveFallbackNote}
         </p>

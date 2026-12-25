@@ -1,7 +1,10 @@
 import { uiTranslations, i18nProvider } from "fumadocs-ui/i18n";
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
+import { docsNotFoundCopy, type DocsNotFoundCopy } from "@/components/docs-not-found-copy";
 import { CHANNEL_MANIFEST } from "@/lib/channels";
 import { i18n, type Language } from "@/lib/i18n";
+
+export { docsNotFoundCopy, type DocsNotFoundCopy };
 
 const STABLE_VERSION = CHANNEL_MANIFEST.channels.stable.version;
 const BETA_VERSION = CHANNEL_MANIFEST.channels.beta.version;
@@ -33,6 +36,19 @@ export interface ChannelUiLabels {
   prereleaseTitle: string;
   prereleaseBody: string;
   prereleaseAction: string;
+  prereleaseFallbackAction: string;
+  recoveryEyebrowToBeta: string;
+  recoveryEyebrowToStable: string;
+  recoveryTitleToBeta: string;
+  recoveryTitleToStable: string;
+  recoveryBodyToBeta: string;
+  recoveryBodyToStable: string;
+  recoveryTargetLabel: string;
+  recoveryPrimaryToBeta: string;
+  recoveryPrimaryToStable: string;
+  recoveryReturnStableHome: string;
+  recoveryReturnBetaHome: string;
+  recoverySearchAction: string;
 }
 
 export const channelUiLabels: Record<Language, ChannelUiLabels> = {
@@ -49,6 +65,19 @@ export const channelUiLabels: Record<Language, ChannelUiLabels> = {
     prereleaseTitle: `Beta prerelease documentation (${BETA_VERSION})`,
     prereleaseBody: `You are reading prerelease documentation for Turboism ${BETA_VERSION}. Behavior and APIs may differ from Stable ${STABLE_VERSION}.`,
     prereleaseAction: `Switch to Stable ${STABLE_VERSION}`,
+    prereleaseFallbackAction: `Go to Stable ${STABLE_VERSION} home`,
+    recoveryEyebrowToBeta: `Available in Beta ${BETA_VERSION}`,
+    recoveryEyebrowToStable: `Available in Stable ${STABLE_VERSION}`,
+    recoveryTitleToBeta: `This document is only in Beta ${BETA_VERSION}`,
+    recoveryTitleToStable: `This document is only in Stable ${STABLE_VERSION}`,
+    recoveryBodyToBeta: `The page you requested is not part of Stable ${STABLE_VERSION}, but it is published in the Beta ${BETA_VERSION} channel.`,
+    recoveryBodyToStable: `The page you requested is not part of Beta ${BETA_VERSION}, but it is still published in the Stable ${STABLE_VERSION} channel.`,
+    recoveryTargetLabel: "Matching document",
+    recoveryPrimaryToBeta: `Open in Beta ${BETA_VERSION}`,
+    recoveryPrimaryToStable: `Open in Stable ${STABLE_VERSION}`,
+    recoveryReturnStableHome: `Return to Stable ${STABLE_VERSION} home`,
+    recoveryReturnBetaHome: `Return to Beta ${BETA_VERSION} home`,
+    recoverySearchAction: "Search documentation",
   },
   zh: {
     switcherLabel: "文档通道",
@@ -63,6 +92,19 @@ export const channelUiLabels: Record<Language, ChannelUiLabels> = {
     prereleaseTitle: `Beta 预发布文档（${BETA_VERSION}）`,
     prereleaseBody: `您正在阅读 Turboism ${BETA_VERSION} 预发布文档。部分行为与 API 可能与稳定版 ${STABLE_VERSION} 不同。`,
     prereleaseAction: `切换到稳定版 ${STABLE_VERSION}`,
+    prereleaseFallbackAction: `前往稳定版 ${STABLE_VERSION} 首页`,
+    recoveryEyebrowToBeta: `仅存在于 Beta ${BETA_VERSION}`,
+    recoveryEyebrowToStable: `仅存在于稳定版 ${STABLE_VERSION}`,
+    recoveryTitleToBeta: `该文档仅存在于 Beta ${BETA_VERSION} 通道`,
+    recoveryTitleToStable: `该文档仅存在于稳定版 ${STABLE_VERSION} 通道`,
+    recoveryBodyToBeta: `您访问的页面不在稳定版 ${STABLE_VERSION} 文档中，但已在 Beta ${BETA_VERSION} 通道发布。`,
+    recoveryBodyToStable: `您访问的页面不在 Beta ${BETA_VERSION} 文档中，但仍保留在稳定版 ${STABLE_VERSION} 通道。`,
+    recoveryTargetLabel: "对应文档",
+    recoveryPrimaryToBeta: `前往 Beta ${BETA_VERSION} 阅读`,
+    recoveryPrimaryToStable: `前往稳定版 ${STABLE_VERSION} 阅读`,
+    recoveryReturnStableHome: `返回稳定版 ${STABLE_VERSION} 首页`,
+    recoveryReturnBetaHome: `返回 Beta ${BETA_VERSION} 首页`,
+    recoverySearchAction: "搜索文档",
   },
   ja: {
     switcherLabel: "ドキュメントチャンネル",
@@ -79,6 +121,19 @@ export const channelUiLabels: Record<Language, ChannelUiLabels> = {
     prereleaseTitle: `ベータ先行公開ドキュメント（${BETA_VERSION}）`,
     prereleaseBody: `現在 Turboism ${BETA_VERSION} のプレリリースドキュメントを閲覧しています。動作や API は安定版 ${STABLE_VERSION} と異なる場合があります。`,
     prereleaseAction: `安定版 ${STABLE_VERSION} に切り替える`,
+    prereleaseFallbackAction: `安定版 ${STABLE_VERSION} トップへ`,
+    recoveryEyebrowToBeta: `ベータ版 ${BETA_VERSION} 専用`,
+    recoveryEyebrowToStable: `安定版 ${STABLE_VERSION} 専用`,
+    recoveryTitleToBeta: `このドキュメントはベータ版 ${BETA_VERSION} にのみ存在します`,
+    recoveryTitleToStable: `このドキュメントは安定版 ${STABLE_VERSION} にのみ存在します`,
+    recoveryBodyToBeta: `リクエストされたページは安定版 ${STABLE_VERSION} には含まれていませんが、ベータ版 ${BETA_VERSION} チャンネルで公開されています。`,
+    recoveryBodyToStable: `リクエストされたページはベータ版 ${BETA_VERSION} には含まれていませんが、安定版 ${STABLE_VERSION} チャンネルで引き続き公開されています。`,
+    recoveryTargetLabel: "該当ドキュメント",
+    recoveryPrimaryToBeta: `ベータ版 ${BETA_VERSION} で開く`,
+    recoveryPrimaryToStable: `安定版 ${STABLE_VERSION} で開く`,
+    recoveryReturnStableHome: `安定版 ${STABLE_VERSION} トップへ戻る`,
+    recoveryReturnBetaHome: `ベータ版 ${BETA_VERSION} トップへ戻る`,
+    recoverySearchAction: "ドキュメントを検索",
   },
   ko: {
     switcherLabel: "문서 채널",
@@ -93,6 +148,19 @@ export const channelUiLabels: Record<Language, ChannelUiLabels> = {
     prereleaseTitle: `베타 사전 릴리스 문서 (${BETA_VERSION})`,
     prereleaseBody: `현재 Turboism ${BETA_VERSION} 사전 릴리스 문서를 보고 있습니다. 동작과 API는 안정판 ${STABLE_VERSION}과 다를 수 있습니다.`,
     prereleaseAction: `안정판 ${STABLE_VERSION}으로 전환`,
+    prereleaseFallbackAction: `안정판 ${STABLE_VERSION} 홈으로 이동`,
+    recoveryEyebrowToBeta: `베타 ${BETA_VERSION} 전용`,
+    recoveryEyebrowToStable: `안정판 ${STABLE_VERSION} 전용`,
+    recoveryTitleToBeta: `이 문서는 베타 ${BETA_VERSION} 채널에만 있습니다`,
+    recoveryTitleToStable: `이 문서는 안정판 ${STABLE_VERSION} 채널에만 있습니다`,
+    recoveryBodyToBeta: `요청하신 페이지는 안정판 ${STABLE_VERSION} 문서에 없지만 베타 ${BETA_VERSION} 채널에 게시되어 있습니다.`,
+    recoveryBodyToStable: `요청하신 페이지는 베타 ${BETA_VERSION} 문서에 없지만 안정판 ${STABLE_VERSION} 채널에서 확인할 수 있습니다.`,
+    recoveryTargetLabel: "해당 문서",
+    recoveryPrimaryToBeta: `베타 ${BETA_VERSION}에서 열기`,
+    recoveryPrimaryToStable: `안정판 ${STABLE_VERSION}에서 열기`,
+    recoveryReturnStableHome: `안정판 ${STABLE_VERSION} 홈으로 돌아가기`,
+    recoveryReturnBetaHome: `베타 ${BETA_VERSION} 홈으로 돌아가기`,
+    recoverySearchAction: "문서 검색",
   },
 };
 
