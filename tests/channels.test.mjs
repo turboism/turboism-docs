@@ -389,3 +389,105 @@ test("generated sync JSON files keep canonical JSON.stringify formatting", () =>
     );
   }
 });
+
+test("docs-page probes opposite channel before notFound and outputs noindex metadata with CrossChannelRecovery", () => {
+  const docsPage = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
+  const recovery = readFileSync(
+    path.join(REPO_ROOT, "components", "cross-channel-recovery.tsx"),
+    "utf8",
+  );
+  const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
+
+  assert.match(docsPage, /import\s+\{\s*CrossChannelRecovery\s*\}/);
+  assert.match(docsPage, /if\s*\(!page\)\s*\{[\s\S]*resolveChannelTargets\(lang,\s*docSlug\)/);
+  assert.match(docsPage, /if\s*\(!otherPage\)\s*notFound\(\);/);
+  assert.match(docsPage, /<CrossChannelRecovery\b/);
+  assert.match(
+    docsPage,
+    /if\s*\(!page\)\s*\{[\s\S]*robots:\s*\{\s*index:\s*false,\s*follow:\s*false,?\s*\}/,
+    "cross-channel recovery metadata must set robots: { index: false, follow: false }",
+  );
+  assert.match(recovery, /data-cross-channel-recovery=/);
+  assert.match(recovery, /<DocsTitle\b/);
+  assert.match(recovery, /<OpenSearchButton\b/);
+
+  for (const key of [
+    "prereleaseFallbackAction",
+    "recoveryEyebrowToBeta",
+    "recoveryEyebrowToStable",
+    "recoveryTitleToBeta",
+    "recoveryTitleToStable",
+    "recoveryBodyToBeta",
+    "recoveryBodyToStable",
+    "recoveryPrimaryToBeta",
+    "recoveryPrimaryToStable",
+    "recoveryReturnStableHome",
+    "recoveryReturnBetaHome",
+    "recoverySearchAction",
+  ]) {
+    const matches = [...layoutShared.matchAll(new RegExp(`\\b${key}:`, "g"))];
+    assert.equal(matches.length, 5, `Expected interface + 4 localized entries for ${key}`);
+  }
+});
+
+test("BetaPrereleaseBanner and compact ChannelSwitcher expose fallback notices transparently", () => {
+  const docsPage = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
+  const banner = readFileSync(
+    path.join(REPO_ROOT, "components", "beta-prerelease-banner.tsx"),
+    "utf8",
+  );
+  const switcher = readFileSync(path.join(REPO_ROOT, "components", "channel-switcher.tsx"), "utf8");
+
+  assert.match(banner, /isFallback:\s*boolean/);
+  assert.match(banner, /labels\.prereleaseFallbackAction/);
+  assert.match(banner, /labels\.fallbackToStableRoot/);
+  assert.match(banner, /data-beta-fallback-note=/);
+  assert.match(
+    docsPage,
+    /<BetaPrereleaseBanner[\s\S]*isFallback=\{stableTarget\.isFallback\}/,
+    "lib/docs-page.tsx must pass isFallback to BetaPrereleaseBanner",
+  );
+
+  assert.doesNotMatch(
+    switcher,
+    /variant === VARIANT_SIDEBAR && inactiveFallbackNote/,
+    "ChannelSwitcher must render inactiveFallbackNote in compact mode as well as sidebar mode",
+  );
+  assert.match(switcher, /\{inactiveFallbackNote && \([\s\S]*data-channel-fallback-notice=/);
+});
+
+test("locale 404 boundary preserves active channel context and exposes home, search, and channel switch actions", () => {
+  const localeNotFound = readFileSync(
+    path.join(REPO_ROOT, "app", "[lang]", "not-found.tsx"),
+    "utf8",
+  );
+  const copyFile = readFileSync(
+    path.join(REPO_ROOT, "components", "docs-not-found-copy.ts"),
+    "utf8",
+  );
+  const openSearch = readFileSync(
+    path.join(REPO_ROOT, "components", "open-search-button.tsx"),
+    "utf8",
+  );
+
+  assert.match(localeNotFound, /getChannelFromPathname\(pathname\)/);
+  assert.match(localeNotFound, /\/\$\{language\}\/\$\{CHANNEL_BETA\}/);
+  assert.match(localeNotFound, /<OpenSearchButton\b/);
+  assert.match(localeNotFound, /data-not-found-home-action=/);
+  assert.match(localeNotFound, /data-not-found-switch-channel-action=/);
+  assert.match(openSearch, /useSearchContext\(\)/);
+  assert.match(openSearch, /setOpenSearch\(true\)/);
+
+  for (const key of [
+    "stableBadgeLabel",
+    "betaBadgeLabel",
+    "stableHomeAction",
+    "betaHomeAction",
+    "switchToStableAction",
+    "switchToBetaAction",
+    "searchAction",
+  ]) {
+    const matches = [...copyFile.matchAll(new RegExp(`\\b${key}:`, "g"))];
+    assert.equal(matches.length, 5, `Expected interface + 4 localized entries for ${key}`);
+  }
+});
