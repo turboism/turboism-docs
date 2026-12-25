@@ -9,13 +9,8 @@ import { BetaPrereleaseBanner } from "@/components/beta-prerelease-banner";
 import { ChannelSwitcher } from "@/components/channel-switcher";
 import { DocsArticlePage } from "@/components/docs-article-page";
 import { getMDXComponents } from "@/components/mdx";
-import {
-  CHANNEL_BETA,
-  CHANNEL_STABLE,
-  getChannelFromSlug,
-  stripChannelFromSlug,
-} from "@/lib/channels";
-import { betaSource, getSourceByChannel, resolveChannelTargets, stableSource } from "@/lib/source";
+import { CHANNEL_BETA, CHANNEL_STABLE, type DocChannel } from "@/lib/channels";
+import { getSourceByChannel, resolveChannelTargets } from "@/lib/source";
 import { isLanguage } from "@/lib/i18n";
 import { sidebarTriggerLabels } from "@/lib/layout.shared";
 import {
@@ -28,30 +23,28 @@ import {
   buildLocaleAlternates,
 } from "@/lib/seo";
 
-export function generateStaticParams() {
-  const stableParams = stableSource.generateParams().map((params) => ({
-    lang: params.lang,
-    slug: params.slug ?? [],
-  }));
-
-  const betaParams = betaSource.generateParams().map((params) => ({
-    lang: params.lang,
-    slug: [CHANNEL_BETA, ...(params.slug ?? [])],
-  }));
-
-  return [...stableParams, ...betaParams];
+export interface DocsPageParams {
+  lang: string;
+  slug?: string[];
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ lang: string; slug?: string[] }>;
-}): Promise<Metadata> {
+export function generateChannelStaticParams(channel: DocChannel) {
+  return getSourceByChannel(channel)
+    .generateParams()
+    .map((params) => ({
+      lang: params.lang,
+      slug: params.slug ?? [],
+    }));
+}
+
+export async function generateChannelPageMetadata(
+  channel: DocChannel,
+  params: Promise<DocsPageParams>,
+): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!isLanguage(lang)) return {};
 
-  const channel = getChannelFromSlug(slug);
-  const docSlug = stripChannelFromSlug(slug);
+  const docSlug = slug ?? [];
   const activeSource = getSourceByChannel(channel);
   const page = activeSource.getPage(docSlug, lang);
   if (!page) return {};
@@ -59,6 +52,7 @@ export async function generateMetadata({
   const canonicalPath = `${DOCS_BASE_PATH}${page.url}`;
   const canonicalUrl = `${DOCS_BASE_URL}${page.url}`;
   const description = page.data.description || DEFAULT_DESCRIPTION;
+  const alternatesSlug = channel === CHANNEL_BETA ? [CHANNEL_BETA, ...docSlug] : docSlug;
 
   return {
     title: page.data.title,
@@ -73,7 +67,7 @@ export async function generateMetadata({
       : {}),
     alternates: {
       canonical: canonicalPath,
-      languages: buildLocaleAlternates(slug ?? []),
+      languages: buildLocaleAlternates(alternatesSlug),
     },
     openGraph: {
       type: "article",
@@ -91,21 +85,23 @@ export async function generateMetadata({
   };
 }
 
-export default async function DocumentationPage({
+export async function DocsChannelPage({
+  channel,
   params,
 }: {
-  params: Promise<{ lang: string; slug?: string[] }>;
+  channel: DocChannel;
+  params: Promise<DocsPageParams>;
 }) {
   const { lang, slug } = await params;
   if (!isLanguage(lang)) notFound();
 
-  const channel = getChannelFromSlug(slug);
-  const docSlug = stripChannelFromSlug(slug);
+  const docSlug = slug ?? [];
   const activeSource = getSourceByChannel(channel);
   const page = activeSource.getPage(docSlug, lang);
   if (!page) notFound();
 
-  const channelTargets = resolveChannelTargets(lang, docSlug);
+  const stableFallbackHref =
+    channel === CHANNEL_BETA ? resolveChannelTargets(lang, docSlug)[CHANNEL_STABLE].href : null;
 
   const MDX = page.data._exports.default as ComponentType<{
     components?: MDXComponents;
@@ -141,15 +137,10 @@ export default async function DocumentationPage({
         >
           <PanelLeft className="size-5" aria-hidden="true" />
         </SidebarTrigger>
-        <ChannelSwitcher
-          variant="compact"
-          language={lang}
-          initialChannel={channel}
-          targets={channelTargets}
-        />
+        <ChannelSwitcher variant="compact" language={lang} initialChannel={channel} />
       </div>
-      {channel === CHANNEL_BETA && (
-        <BetaPrereleaseBanner language={lang} stableHref={channelTargets[CHANNEL_STABLE].href} />
+      {stableFallbackHref && (
+        <BetaPrereleaseBanner language={lang} stableHref={stableFallbackHref} />
       )}
       {lang === "ko" && !/\.ko\.mdx?$/.test(page.path) && (
         <p role="note" data-language-fallback="en" lang="ko">

@@ -75,7 +75,7 @@ test("brand/brand.css maps --color-fd-primary to --tb-deep (#5848B5) with WCAG A
 });
 
 test("docs layouts use bg-white/95 on mobile and bg-white/60 on desktop for sidebar contrast", () => {
-  for (const relPath of ["app/[lang]/[[...slug]]/layout.tsx", "app/[lang]/docs/layout.tsx"]) {
+  for (const relPath of ["components/docs-channel-layout.tsx", "app/[lang]/docs/layout.tsx"]) {
     const layout = readRepoFile(relPath);
     assert.ok(
       layout.includes("bg-white/95 lg:bg-white/60 backdrop-blur-md"),

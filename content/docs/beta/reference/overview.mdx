@@ -1,0 +1,28 @@
+---
+title: Reference
+description: Guided and generated references for the public Turboism Java and Python SDKs.
+---
+
+The Reference section documents the plugin-facing SDK boundary.
+
+## Start here
+
+- [SDK API Guide](./sdk-api) — lifecycle, `PluginContext`, object APIs, hooks, configuration, storage, tasks, UI, permissions, and readiness constraints.
+- [Generated API Reference](./generated-api) — source-generated JDK 17 Javadoc for the public Java SDK packages, the generated Python SDK HTML API reference, and their publication status.
+- [Compatibility Matrix](./compatibility-matrix) — capability group admission by Cubism Editor minor line, restricted capability IDs, and evidence-based version boundaries.
+- [Open the Stable Java HTML type index](https://turboism.dev/sdk/index.html) — browse Stable Java SDK packages, classes, records, interfaces, and methods directly.
+- [Open the Beta Java HTML type index](/docs/sdk-beta/index.html) — browse Beta Java SDK packages, classes, records, interfaces, and methods directly.
+- [Open the Python SDK HTML API reference](/docs/python-sdk/index.html) — browse the generated Pythonic `turboism` modules, classes, and signatures directly.
+
+## Contract status
+
+Turboism publishes one public SDK tier. The reviewed binary API baseline in the Turboism source repository (`sdk/api-contracts/baselines/`) is the compatibility gate: the current baseline is the live exact gate and earlier baselines remain historical audits.
+
+Availability still depends on separate facts, and passing one does not establish another:
+
+1. the API exists in the SDK;
+2. the plugin declares the required permission;
+3. Runtime has a matching capability Provider;
+4. the active Cubism Editor version and object generation are supported.
+
+Internal Runtime, Bootstrap, test-framework, mapping, Provider, and first-party plugin implementation packages are intentionally excluded from the public reference.

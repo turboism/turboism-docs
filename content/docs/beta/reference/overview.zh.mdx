@@ -1,0 +1,28 @@
+---
+title: 参考
+description: 公共 Turboism Java 与 Python SDK 的指南式参考和生成式参考。
+---
+
+参考部分记录面向插件的 SDK 边界。
+
+## 从这里开始
+
+- [SDK API 指南](./sdk-api) — 生命周期、`PluginContext`、对象 API、hooks、配置、存储、任务、UI、权限和就绪性限制。
+- [生成的 API 参考](./generated-api) — 面向公共 Java SDK 包、由源代码生成的 JDK 17 Javadoc，以及生成的 Python SDK HTML API 参考与其发布状态。
+- [兼容性矩阵](./compatibility-matrix) — 按 Cubism Editor 小版本线的能力组准入矩阵、受限能力 ID 与基于证据的版本边界。
+- [打开 Stable Java HTML 类型索引](https://turboism.dev/sdk/index.html) — 直接浏览 Stable Java SDK 的包、类、record、接口和方法。
+- [打开 Beta Java HTML 类型索引](/docs/sdk-beta/index.html) — 直接浏览 Beta Java SDK 的包、类、record、接口和方法。
+- [打开 Python SDK HTML API 参考](/docs/python-sdk/index.html) — 直接浏览生成的 Pythonic `turboism` 模块、类和签名。
+
+## 契约状态
+
+Turboism 发布单一的公共 SDK 层级。Turboism 源代码仓库中已审查的二进制 API 基线（`sdk/api-contracts/baselines/`）是兼容性门禁：当前基线是实时确切门禁，更早的基线保留为历史审计。
+
+可用性仍取决于若干相互独立的事实，通过其中一项并不能确立另一项：
+
+1. SDK 中存在该 API；
+2. 插件声明了所需权限；
+3. Runtime 具有匹配的能力 Provider；
+4. 当前活动的 Cubism Editor 版本和对象 generation 受支持。
+
+内部 Runtime、Bootstrap、test-framework、mapping、Provider 以及第一方插件实现包会被有意排除在公共参考之外。
