@@ -1,4 +1,4 @@
-import { execFileSync, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -12,6 +12,13 @@ import {
 import { dirname, extname, join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import {
+  assertExpectedFrameworkVersion,
+  parseRequiredOptionValue,
+  readGitCommit,
+  readTurboismFrameworkVersion,
+  resolveTurboismSourceRoot,
+} from "./sync-source-helpers.mjs";
 
 const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const EXACT_FILE_PREFIX = "(?:^|\\/)";
@@ -145,23 +152,11 @@ export function parseSyncArgs(argv) {
     } else if (argument === "--approved-known-exceptions") {
       options.approvedKnownExceptions = true;
     } else if (argument.startsWith("--expected-version=")) {
-      const value = argument.slice("--expected-version=".length).trim();
-      if (!value) {
-        throw new Error("--expected-version requires a non-empty value.");
-      }
-      options.expectedVersion = value;
+      options.expectedVersion = parseRequiredOptionValue(argument, "--expected-version");
     } else if (argument.startsWith("--output=")) {
-      const value = argument.slice("--output=".length).trim();
-      if (!value) {
-        throw new Error("--output requires a non-empty value.");
-      }
-      options.outputDir = value;
+      options.outputDir = parseRequiredOptionValue(argument, "--output");
     } else if (argument.startsWith("--metadata-output=")) {
-      const value = argument.slice("--metadata-output=".length).trim();
-      if (!value) {
-        throw new Error("--metadata-output requires a non-empty value.");
-      }
-      options.metadataOutput = value;
+      options.metadataOutput = parseRequiredOptionValue(argument, "--metadata-output");
     } else if (argument.startsWith("--")) {
       throw new Error(`Unknown option: ${argument}`);
     } else if (options.sourceArgument === undefined) {
@@ -305,58 +300,14 @@ async function runCli(argv) {
     noindex,
   } = parsed;
 
-  const conventionalSourceCandidates = [];
-  let currentDirectory = docsRoot;
-  while (true) {
-    conventionalSourceCandidates.push(
-      join(currentDirectory, "turboism"),
-      resolve(currentDirectory, "..", "turboism"),
-    );
-    const parent = dirname(currentDirectory);
-    if (parent === currentDirectory) {
-      break;
-    }
-    currentDirectory = parent;
-  }
-
-  const sourceCandidates = [
+  const sourceRoot = resolveTurboismSourceRoot({
     sourceArgument,
-    process.env.TURBOISM_SOURCE_ROOT,
-    ...conventionalSourceCandidates,
-  ].filter(Boolean);
-  const sourceRoot = sourceCandidates
-    .map((candidate) => resolve(candidate))
-    .find((candidate) => existsSync(join(candidate, "gradlew")));
-
-  if (!sourceRoot) {
-    throw new Error(
-      "Turboism source repository not found. Pass its directory or set TURBOISM_SOURCE_ROOT.",
-    );
-  }
+    docsRoot,
+  });
 
   const gradle = join(sourceRoot, "gradlew");
-  const versionFile = join(sourceRoot, "gradle", "common-java.gradle.kts");
-  if (!existsSync(versionFile)) {
-    throw new Error(`Turboism version source is missing: ${versionFile}`);
-  }
-
-  const versionSource = readFileSync(versionFile, "utf8");
-  const versionMatch = versionSource.match(
-    /rootProject\.extra\["turboismFrameworkVersion"\]\s*=\s*"([^"]+)"/,
-  );
-  if (!versionMatch) {
-    throw new Error("Unable to read turboismFrameworkVersion from the source tree.");
-  }
-
-  const sourceVersion = versionMatch[1];
-  if (expectedVersion) {
-    const expectedBase = expectedVersion.split("-", 1)[0];
-    if (expectedVersion !== sourceVersion && expectedBase !== sourceVersion) {
-      throw new Error(
-        `Expected version ${expectedVersion} does not match source version ${sourceVersion}.`,
-      );
-    }
-  }
+  const sourceVersion = readTurboismFrameworkVersion(sourceRoot);
+  assertExpectedFrameworkVersion(expectedVersion, sourceVersion);
   expectedVersion ??= sourceVersion;
   const javadocVersion = expectedVersion === sourceVersion ? expectedVersion : sourceVersion;
 
@@ -655,9 +606,7 @@ async function runCli(argv) {
 
   let commitSha = "";
   try {
-    commitSha = execFileSync("git", ["-C", sourceRoot, "rev-parse", "HEAD"], {
-      encoding: "utf8",
-    }).trim();
+    commitSha = readGitCommit(sourceRoot).full;
   } catch {
     commitSha = "";
   }

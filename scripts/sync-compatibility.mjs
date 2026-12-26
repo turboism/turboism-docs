@@ -1,7 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  readGitCommit,
+  resolveTurboismSourceRoot,
+  writeOrCheckJsonArtifact,
+} from "./sync-source-helpers.mjs";
 
 const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const defaultOutputPath = join(docsRoot, "lib", "compatibility", "data.json");
@@ -406,46 +411,25 @@ function isUsableSourceRoot(resolved) {
 }
 
 function resolveSourceRoot(sourceArgument) {
-  if (sourceArgument) {
-    const resolved = resolve(sourceArgument);
-    if (!existsSync(join(resolved, BOUNDARIES_REL))) {
-      throw new Error(
-        `Missing required version boundaries file: ${join(resolved, BOUNDARIES_REL)}`,
-      );
-    }
-    if (!isUsableSourceRoot(resolved)) {
-      throw new Error(
-        `Turboism source at ${resolved} is missing ${GENERATED_MATRIX_REL} and upstream generator scripts (${MATERIALIZE_SCRIPT_REL}, ${GENERATE_MATRIX_SCRIPT_REL}).`,
-      );
-    }
-    return resolved;
-  }
-
-  const conventionalCandidates = [join(docsRoot, ".sdk-source"), "/opt/dev/projects/turboism"];
-  let current = docsRoot;
-  while (true) {
-    conventionalCandidates.push(
-      join(current, "turboism"),
-      join(current, "Turboism"),
-      resolve(current, "..", "turboism"),
-      resolve(current, "..", "Turboism"),
-    );
-    const parent = dirname(current);
-    if (parent === current) break;
-    current = parent;
-  }
-  const candidates = [process.env.TURBOISM_SOURCE_ROOT, ...conventionalCandidates].filter(Boolean);
-
-  for (const candidate of candidates) {
-    const resolved = resolve(candidate);
-    if (isUsableSourceRoot(resolved)) {
-      return resolved;
-    }
-  }
-
-  throw new Error(
-    `Turboism source repository with ${BOUNDARIES_REL} and either ${GENERATED_MATRIX_REL} or upstream generator scripts not found. Pass --source=<dir> or set TURBOISM_SOURCE_ROOT.`,
-  );
+  return resolveTurboismSourceRoot({
+    sourceArgument,
+    docsRoot,
+    extraCandidates: [join(docsRoot, ".sdk-source")],
+    isValidRoot: isUsableSourceRoot,
+    validateExplicitRoot: (resolved) => {
+      if (!existsSync(join(resolved, BOUNDARIES_REL))) {
+        throw new Error(
+          `Missing required version boundaries file: ${join(resolved, BOUNDARIES_REL)}`,
+        );
+      }
+      if (!isUsableSourceRoot(resolved)) {
+        throw new Error(
+          `Turboism source at ${resolved} is missing ${GENERATED_MATRIX_REL} and upstream generator scripts (${MATERIALIZE_SCRIPT_REL}, ${GENERATE_MATRIX_SCRIPT_REL}).`,
+        );
+      }
+    },
+    notFoundMessage: `Turboism source repository with ${BOUNDARIES_REL} and either ${GENERATED_MATRIX_REL} or upstream generator scripts not found. Pass --source=<dir> or set TURBOISM_SOURCE_ROOT.`,
+  });
 }
 
 function readJsonFile(filePath, description) {
@@ -592,16 +576,6 @@ export function resolveReleaseVersion({
   throw new Error(
     `Missing ${channelTitle} release version. Pass --release-version=<${expectedFormat}>, provide --publication-target=<path>, or check out a ${channelTitle} release tag.`,
   );
-}
-
-function readGitCommit(sourceRoot) {
-  const full = execFileSync("git", ["-C", sourceRoot, "rev-parse", "HEAD"], {
-    encoding: "utf8",
-  }).trim();
-  const short = execFileSync("git", ["-C", sourceRoot, "rev-parse", "--short=9", "HEAD"], {
-    encoding: "utf8",
-  }).trim();
-  return { short, full };
 }
 
 export function readPluginTurboismApi(sourceRoot, directory) {
@@ -942,29 +916,16 @@ function main() {
     publicationTargetPath,
     channel,
   });
-  const serialized = `${JSON.stringify(data, null, 2)}\n`;
-
-  if (check) {
-    if (!existsSync(outputPath)) {
-      throw new Error(`Compatibility data file is missing: ${outputPath}`);
-    }
-    const existing = readFileSync(outputPath, "utf8");
-    if (existing !== serialized) {
-      throw new Error(
-        `Compatibility data is out of date: ${outputPath}. Run 'node scripts/sync-compatibility.mjs'.`,
-      );
-    }
-    console.log(
-      `OK: ${outputPath} matches Turboism ${data.sourceCommit} (${data.reviewedVersions.length} versions, ${data.plugins.length} plugins, ${data.capabilityGroups.length} capability groups).`,
-    );
-    return;
-  }
-
-  mkdirSync(dirname(outputPath), { recursive: true });
-  writeFileSync(outputPath, serialized, "utf8");
-  console.log(
-    `Wrote ${outputPath} from Turboism ${data.sourceCommit} (${data.reviewedVersions.length} versions, ${data.plugins.length} plugins, ${data.capabilityGroups.length} capability groups).`,
-  );
+  const summary = `(${data.reviewedVersions.length} versions, ${data.plugins.length} plugins, ${data.capabilityGroups.length} capability groups)`;
+  writeOrCheckJsonArtifact({
+    outputPath,
+    data,
+    check,
+    artifactLabel: "Compatibility data",
+    syncCommand: "node scripts/sync-compatibility.mjs",
+    okMessage: `OK: ${outputPath} matches Turboism ${data.sourceCommit} ${summary}.`,
+    wroteMessage: `Wrote ${outputPath} from Turboism ${data.sourceCommit} ${summary}.`,
+  });
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
