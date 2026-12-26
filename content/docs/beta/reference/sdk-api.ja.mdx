@@ -113,10 +113,10 @@ context.eventBus().publish(new MyEvent("changed"));
 
 Event は immutable な plugin- または SDK-owned value にしてください。raw host object、Swing widget、native handle、host ClassLoader を event に入れないでください。
 
-JVM バイトコードを共有せずに Java と Python プラグイン間で通信するには、schema 4–5 プラグインが `eventExports` と `eventImports` に論理 `(provider_id, event_id)` トピックを宣言し、`PluginCustomEvent` エンベロープを交換します。ペイロードはランタイム上限（最大深度 `16`、最大 `256` エントリ、最大 `256 KiB`）内の純粋データである必要があります：
+JVM バイトコードを共有せずに Java と Python プラグイン間で通信するには、schema 4–5 プラグインが `eventExports` と `eventImports` に論理 `(provider_id, event_id)` トピックを宣言し、`PluginCustomEvent` エンベロープを交換します。ペイロードはランタイム上限（最大深度 `16`、最大 `256` エントリ、最大 `256 KiB`）内の純粋データである必要があります。エントリポイント上の `@subscribe_event` メソッドはカーネルが自動的に事前検出し、無効化・アンロード時にクリーンアップするため、エントリポイントに対して `register_event_subscribers(self.ctx, self)` を呼び出さないでください（手動の `register_event_subscribers(ctx, helper)` はエントリポイント以外の独立ヘルパーオブジェクトにのみ使用し、返された登録を `ctx.disposable_scope()` に登録します）：
 
 ```python
-from turboism import register_event_subscribers, subscribe_event
+from turboism import subscribe_event
 from turboism.event import PluginCustomEvent
 
 
@@ -131,11 +131,9 @@ class AngleEventConsumer:
     )
     def on_angle_updated(self, event):
         self.ctx.logger().info(f"angle={event.payload().get('angle')}")
-
-    def enable(self):
-        for reg in register_event_subscribers(self.ctx, self):
-            self.ctx.disposable_scope().register(reg)
 ```
+
+`@subscribe_event` はオプションの `failure_boundary`（構造化障害レポートおよび集中障害アドバイス用の文字列境界 ID）と `no_failure_interception`（`bool`、既定値 `False`。`True` にすると構造化障害分離を維持したまま集中障害インターセプトアドバイスをバイパス）もサポートします。
 
 ## スナップショットとクエリ API
 

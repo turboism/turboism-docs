@@ -1567,6 +1567,10 @@ function parsePythonImportTargets(rawTargets) {
     .filter(Boolean);
 }
 
+const PYTHON_DECORATOR_SUBSCRIBE_EVENT = /@subscribe_event\b/;
+const PYTHON_SELF_REGISTER_SUBSCRIBERS =
+  /\bregister_event_subscribers\s*\([^)]*,\s*(?:target\s*=\s*)?self\s*\)/;
+
 /** Verifies fenced Python snippets importing turboism.* modules match generated Python SDK HTML docs. */
 export function checkPythonSdkSnippets(repoRoot, contentRoot, options = {}) {
   const { pythonSdkDir = join(repoRoot, PUBLIC_PYTHON_SDK_DIR) } = options;
@@ -1586,6 +1590,15 @@ export function checkPythonSdkSnippets(repoRoot, contentRoot, options = {}) {
     for (const fenceMatch of raw.matchAll(PYTHON_FENCED_BLOCK)) {
       const code = fenceMatch[2];
       const fromImports = [];
+
+      if (
+        PYTHON_DECORATOR_SUBSCRIBE_EVENT.test(code) &&
+        PYTHON_SELF_REGISTER_SUBSCRIBERS.test(code)
+      ) {
+        errors.push(
+          `Duplicate entrypoint event subscriber registration (@subscribe_event with register_event_subscribers(..., self)) in ${rel}`,
+        );
+      }
 
       for (const match of code.matchAll(PYTHON_FROM_PAREN_IMPORT)) {
         fromImports.push({ moduleName: match[1], symbols: parsePythonImportTargets(match[2]) });
@@ -1647,6 +1660,11 @@ const STALE_PYTHON_SCHEMA_V2_ONLY_PATTERNS = [
     label: "stale schemaVersion 2 only preflight claim",
     pattern:
       /preflight\s+currently\s+requires\s+`?(?:schemaVersion`?\s+)?`?2`?|预检目前要求\s*Python\s*提交使用\s*`?(?:schemaVersion`?\s+)?`?2`?|プリフライトは現在\s*Python\s*提出(?:に対して|で)\s*`?(?:schemaVersion`?\s+)?`?2`?\s*を要求|사전\s*검사는\s*현재\s*Python\s*제출에\s*`?(?:schemaVersion`?\s+)?`?2`?[를을]\s*요구/i,
+  },
+  {
+    label: "stale schemaVersion 2 only preflight claim",
+    pattern:
+      /`?2`?\s*required\s+by\s+Plugin\s+Directory\s+preflight|插件目录预检要求\s*`?2`?|Plugin\s+Directory\s+preflight\s*では\s*`?2`?\s*が必須|플러그인\s*디렉터리\s*사전\s*검사에서는\s*`?2`?\s*필수/i,
   },
 ];
 const STALE_PYTHON_SDK_LIMIT_PATTERNS = [
@@ -1738,6 +1756,25 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
     }
   }
 
+  for (const baseName of [
+    join("build-a-plugin", "overview"),
+    join("build-a-plugin", "llm-coding-context"),
+  ]) {
+    for (const filePath of localizedGuidePaths(contentRoot, baseName, requiredLocales)) {
+      const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+      if (!existsSync(filePath)) {
+        errors.push(`Missing Beta plugin guide: ${rel}`);
+        continue;
+      }
+      const raw = readFileSync(filePath, "utf8");
+      for (const { label, pattern } of STALE_PYTHON_SCHEMA_V2_ONLY_PATTERNS) {
+        if (pattern.test(raw)) {
+          errors.push(`Found ${label} in ${rel}`);
+        }
+      }
+    }
+  }
+
   return errors;
 }
 
@@ -1766,6 +1803,8 @@ const BETA_PYTHON_PARITY_RULES = [
       "bake_physics_async",
       "bake_motion_sync_async",
       "IllegalStateException",
+      "failure_boundary",
+      "no_failure_interception",
     ],
   },
   {
@@ -1789,6 +1828,38 @@ const BETA_PYTHON_PARITY_RULES = [
     requiredTokens: ["lifecycle.hotReload", "schemaVersion"],
   },
   {
+    baseName: join("build-a-plugin", "plugin-interfaces"),
+    requiredTokens: ["@subscribe_event", "PluginCustomEvent"],
+  },
+  {
+    baseName: join("build-a-plugin", "key-mechanisms", "lifecycle-and-cleanup"),
+    requiredTokens: [
+      "PythonHostManager",
+      "@subscribe_event",
+      "ctx.disposable_scope()",
+      "lifecycle.hotReload",
+    ],
+  },
+  {
+    baseName: join("build-a-plugin", "key-mechanisms", "permissions-and-availability"),
+    requiredTokens: [
+      "PythonWorkerSandbox",
+      "turboism.file.write",
+      "turboism.network.fetch",
+      "turboism.process.run",
+      "/docs/python-sdk/index.html",
+    ],
+  },
+  {
+    baseName: join("build-a-plugin", "key-mechanisms", "threads-and-tasks"),
+    requiredTokens: [
+      "submit(PluginTaskRequest)",
+      "SdkFuture",
+      "bake_physics_async",
+      "bake_motion_sync_async",
+    ],
+  },
+  {
     baseName: join("reference", "sdk-api"),
     requiredTokens: [
       "PluginCustomEvent",
@@ -1798,11 +1869,16 @@ const BETA_PYTHON_PARITY_RULES = [
       "0.70.19",
       "dev.turboism.sdk.cubism.expressionpose",
       "dev.turboism.sdk.ui.surface",
+      "failure_boundary",
+      "no_failure_interception",
     ],
   },
 ];
 
-/** Verifies Beta Python SDK, tutorial, overview, local-development, and SDK API docs maintain parity across all locales. */
+const DEPRECATION_CONTEXT_PATTERN =
+  /deprecated|avoid|do\s+not\s+use|legacy|已弃用|废弃|不要使用|旧式|非推奨|使用しないで|旧|지원\s*중단|사용하지\s*마세요|레거시/i;
+
+/** Verifies Beta Python SDK, tutorial, overview, local-development, key-mechanisms, and SDK API docs maintain parity across all locales. */
 export function checkBetaPythonParityDocs(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
   const errors = [];
 
@@ -1818,6 +1894,22 @@ export function checkBetaPythonParityDocs(contentRoot, requiredLocales = DEFAULT
         if (!raw.includes(token)) {
           errors.push(`Missing required Python parity term "${token}" in ${rel}`);
         }
+      }
+    }
+  }
+
+  for (const filePath of localizedGuidePaths(
+    contentRoot,
+    join("build-a-plugin", "key-mechanisms", "threads-and-tasks"),
+    requiredLocales,
+  )) {
+    if (!existsSync(filePath)) continue;
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    const raw = readFileSync(filePath, "utf8");
+    for (const line of raw.split("\n")) {
+      if (/\bscheduleWithFixedDelay\b/.test(line) && !DEPRECATION_CONTEXT_PATTERN.test(line)) {
+        errors.push(`Found non-deprecated scheduleWithFixedDelay recommendation in ${rel}`);
+        break;
       }
     }
   }

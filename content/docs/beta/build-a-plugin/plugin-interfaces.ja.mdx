@@ -84,6 +84,26 @@ public void onParameterChanged(final ParameterValueEvent.On event) {
 
 利用可能な優先度: `HIGHEST`, `HIGH`, `NORMAL`, `LOW`, `LOWEST`。
 
+Python プラグインのエントリポイントでも `@subscribe_event` は同じ自動検出・ライフサイクルクリーンアップセマンティクスを持ちます。カーネルがエントリポイントのハンドラーを自動的に事前検出し、無効化・アンロード時に解除するため、エントリポイントに対して `register_event_subscribers(self.ctx, self)` を呼び出す必要はありません（`register_event_subscribers(ctx, helper)` はエントリポイント以外の独立ヘルパーオブジェクトにのみ使用します）：
+
+```python
+from turboism import subscribe_event
+from turboism.event import PluginCustomEvent
+
+
+class AngleEventPlugin:
+    def init(self, ctx):
+        self.ctx = ctx
+
+    @subscribe_event(
+        PluginCustomEvent,
+        provider_id="dev.example.angle-tools",
+        event_id="dev.example.angle-updated",
+    )
+    def on_angle_updated(self, event):
+        self.ctx.logger().info(f"Angle updated: {event.payload()}")
+```
+
 ### 2. プログラミング的動的購読
 
 ```java
