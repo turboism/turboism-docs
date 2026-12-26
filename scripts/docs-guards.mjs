@@ -1887,6 +1887,7 @@ const BETA_PYTHON_PARITY_RULES = [
   {
     baseName: join("reference", "sdk-api"),
     requiredTokens: [
+      "/docs/python-sdk/index.html",
       "PluginCustomEvent",
       "SdkInputStream",
       "PluginPaths",
