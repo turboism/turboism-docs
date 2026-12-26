@@ -2066,6 +2066,118 @@ export function checkBetaPythonParityDocs(contentRoot, requiredLocales = DEFAULT
   return errors;
 }
 
+const JSON_PLUGIN_MANIFEST_FENCED_BLOCK =
+  /^(`{3,})json[ \t]+[^\n]*\btitle=(?:"plugin\.json"|'plugin\.json')[^\n]*\r?\n([\s\S]*?)^\1[ \t]*$/gm;
+const PYTHON_MAIN_FENCED_BLOCK =
+  /^(`{3,})(?:python|py)[ \t]+[^\n]*\btitle=(?:"main\.py"|'main\.py')[^\n]*\r?\n([\s\S]*?)^\1[ \t]*$/gm;
+const PYTHON_TUTORIAL_MENU_CONTRIBUTE_PATTERN = /\bmenus\s*\(\s*\)\s*\.\s*contribute\s*\(/;
+const PYTHON_TUTORIAL_PERMISSION_CALL_RULES = [
+  {
+    label: "@subscribe_event",
+    pattern: /@subscribe_event\b/,
+    permission: "turboism.event.subscribe",
+  },
+  {
+    label: "event_bus().publish(...)",
+    pattern: /\bevent_bus\s*\(\s*\)\s*\.\s*publish(?:_custom)?\s*\(/,
+    permission: "turboism.event.publish",
+  },
+  {
+    label: "storage().write_*(...)",
+    pattern: /\bstorage\s*\(\s*\)\s*\.\s*write_[A-Za-z0-9_]+\s*\(/,
+    permission: "turboism.file.write",
+  },
+  {
+    label: "actions().register(...)",
+    pattern: /\bactions\s*\(\s*\)\s*\.\s*register\s*\(/,
+    permission: "turboism.action.register",
+  },
+  {
+    label: "menus().contribute(...)",
+    pattern: PYTHON_TUTORIAL_MENU_CONTRIBUTE_PATTERN,
+    permission: "turboism.ui.menu.contribute",
+  },
+];
+
+/**
+ * Verifies Beta python-first-plugin*.mdx tutorials declare every permission required by
+ * permission-gated calls in their paired main.py snippet and register a menu contribution.
+ */
+export function checkBetaPythonTutorialManifestParity(
+  contentRoot,
+  requiredLocales = DEFAULT_REQUIRED_LOCALES,
+) {
+  const errors = [];
+
+  for (const filePath of localizedGuidePaths(
+    contentRoot,
+    join("build-a-plugin", "python-first-plugin"),
+    requiredLocales,
+  )) {
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    if (!existsSync(filePath)) {
+      errors.push(`Missing Beta Python tutorial guide: ${rel}`);
+      continue;
+    }
+
+    const raw = readFileSync(filePath, "utf8");
+    const manifestMatch = [...raw.matchAll(JSON_PLUGIN_MANIFEST_FENCED_BLOCK)][0];
+    const mainMatch = [...raw.matchAll(PYTHON_MAIN_FENCED_BLOCK)][0];
+
+    if (!manifestMatch) {
+      errors.push(`Missing fenced plugin.json manifest block in ${rel}`);
+    }
+    if (!mainMatch) {
+      errors.push(`Missing fenced main.py code block in ${rel}`);
+    }
+    if (!manifestMatch || !mainMatch) {
+      continue;
+    }
+
+    let manifest;
+    try {
+      manifest = JSON.parse(manifestMatch[2]);
+    } catch (error) {
+      errors.push(
+        `Invalid JSON in plugin.json block of ${rel}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      continue;
+    }
+
+    const declaredPermissions = new Set();
+    if (!Array.isArray(manifest?.permissions)) {
+      errors.push(`Missing permissions array in plugin.json block of ${rel}`);
+    } else {
+      for (const entry of manifest.permissions) {
+        if (typeof entry === "string" && entry.trim()) {
+          declaredPermissions.add(entry.trim());
+        } else if (entry && typeof entry.id === "string" && entry.id.trim()) {
+          declaredPermissions.add(entry.id.trim());
+        }
+      }
+    }
+
+    const mainCode = mainMatch[2]
+      .split(/\r?\n/)
+      .map((line) => line.replace(/#.*$/, ""))
+      .join("\n");
+
+    if (!PYTHON_TUTORIAL_MENU_CONTRIBUTE_PATTERN.test(mainCode)) {
+      errors.push(`Missing menus().contribute(...) menu registration in main.py block of ${rel}`);
+    }
+
+    for (const { label, pattern, permission } of PYTHON_TUTORIAL_PERMISSION_CALL_RULES) {
+      if (pattern.test(mainCode) && !declaredPermissions.has(permission)) {
+        errors.push(
+          `Missing required permission "${permission}" in plugin.json for ${label} call in ${rel}`,
+        );
+      }
+    }
+  }
+
+  return errors;
+}
+
 /** Verifies Beta core SDK guides link to the Beta Javadoc (/docs/sdk-beta/index.html) rather than Stable. */
 export function checkBetaJavadocLinks(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
   const errors = [];
