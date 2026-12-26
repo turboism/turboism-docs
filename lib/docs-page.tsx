@@ -9,12 +9,19 @@ import { BetaPrereleaseBanner } from "@/components/beta-prerelease-banner";
 import { ChannelSwitcher } from "@/components/channel-switcher";
 import { CrossChannelRecovery } from "@/components/cross-channel-recovery";
 import { DocsArticlePage } from "@/components/docs-article-page";
+import { DocsPageActions } from "@/components/docs-page-actions";
 import { getMDXComponents } from "@/components/mdx";
 import { TranslationFallbackCallout } from "@/components/translation-fallback-callout";
-import { CHANNEL_BETA, CHANNEL_STABLE, type DocChannel } from "@/lib/channels";
+import { CHANNEL_BETA, CHANNEL_MANIFEST, CHANNEL_STABLE, type DocChannel } from "@/lib/channels";
 import { getSourceByChannel, resolveChannelTargets } from "@/lib/source";
 import { isLanguage } from "@/lib/i18n";
-import { channelUiLabels, sidebarTriggerLabels } from "@/lib/layout.shared";
+import { channelUiLabels, pageActionLabels, sidebarTriggerLabels } from "@/lib/layout.shared";
+import {
+  buildDocIssueUrl,
+  buildEditOnGithubUrl,
+  buildPageMarkdownPath,
+  resolveTrackedDocSourcePath,
+} from "@/lib/page-actions.mjs";
 import {
   DEFAULT_DESCRIPTION,
   DOCS_BASE_PATH,
@@ -185,6 +192,25 @@ export async function DocsChannelPage({
 
   const fallbackLanguage =
     lang !== "en" && !new RegExp(`\\.${lang}\\.mdx?$`).test(page.path) ? lang : null;
+  const canonicalUrl = `${DOCS_BASE_URL}${page.url}`;
+  const trackedSourcePath = resolveTrackedDocSourcePath({
+    channel,
+    pagePath: page.path,
+  });
+  const editUrl = buildEditOnGithubUrl(trackedSourcePath);
+  const issueUrl = buildDocIssueUrl({
+    title: page.data.title,
+    canonicalUrl,
+    channelLabel: CHANNEL_MANIFEST.channels[channel].label,
+    language: lang,
+    sourcePath: trackedSourcePath,
+    fallbackLanguage,
+  });
+  const markdownUrl = `${DOCS_BASE_PATH}${buildPageMarkdownPath({
+    language: lang,
+    channel,
+    docSlug,
+  })}`;
 
   return (
     <DocsArticlePage
@@ -217,6 +243,12 @@ export async function DocsChannelPage({
       {fallbackLanguage && <TranslationFallbackCallout language={fallbackLanguage} />}
       <DocsTitle className="text-[var(--tb-ink)]">{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
+      <DocsPageActions
+        markdownUrl={markdownUrl}
+        editUrl={editUrl}
+        issueUrl={issueUrl}
+        labels={pageActionLabels[lang]}
+      />
       <DocsBody
         lang={fallbackLanguage ? "en" : lang}
         className="[&_a]:text-[var(--tb-violet)] [&_a:hover]:text-[var(--tb-deep)]"

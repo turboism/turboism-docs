@@ -1,11 +1,15 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import {
   DocsPage as FumadocsPage,
   useDocsPage,
   type DocsPageProps,
 } from "fumadocs-ui/layouts/docs/page";
+
+export interface DocsArticlePageProps extends DocsPageProps {
+  pageActions?: ReactNode;
+}
 
 function DocsMainContainer({ className, children, ...props }: ComponentProps<"article">) {
   const { full } = useDocsPage();
@@ -29,7 +33,7 @@ function DocsMainContainer({ className, children, ...props }: ComponentProps<"ar
   );
 }
 
-export function DocsArticlePage(props: DocsPageProps) {
+export function DocsArticlePage({ pageActions, children, ...props }: DocsArticlePageProps) {
   return (
     <FumadocsPage
       {...props}
@@ -37,6 +41,9 @@ export function DocsArticlePage(props: DocsPageProps) {
         ...props.slots,
         container: DocsMainContainer,
       }}
-    />
+    >
+      {children}
+      {pageActions}
+    </FumadocsPage>
   );
 }
