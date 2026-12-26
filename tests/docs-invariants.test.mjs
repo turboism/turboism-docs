@@ -13,6 +13,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { checkChannelDeletions, findOverlayDuplicates } from "../scripts/compose-channels.mjs";
 import {
+  checkBetaJavadocLinks,
   checkBetaPublishDocs,
   checkBetaPythonParityDocs,
   checkChannelContentGuards,
@@ -274,6 +275,7 @@ test("repository passes all live documentation, runtime, exception, channel, ins
       assert.deepEqual(checkPythonSdkSnippets(REPO_ROOT, contentRoot), []);
       assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
       assert.deepEqual(checkBetaPythonParityDocs(contentRoot), []);
+      assert.deepEqual(checkBetaJavadocLinks(contentRoot), []);
     }
   }
   assert.deepEqual(checkChannelManifest(REPO_ROOT), []);
@@ -2559,5 +2561,224 @@ test("checkGeneratedApiVersionParity flags 4-locale generated-api version drift 
         `Expected version drift violation for ${file}`,
       );
     }
+  });
+});
+
+test("checkKnownExceptionsDocumented enforces Stable and Beta generated-api pages across all 4 locales", () => {
+  withTempDir((dir) => {
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        dir,
+        `content/docs/stable/reference/generated-api${suffix}.mdx`,
+        "Documents ExampleType\n",
+      );
+      writeFixtureFile(
+        dir,
+        `content/docs/beta/reference/generated-api${suffix}.mdx`,
+        "Documents ExampleType\n",
+      );
+    }
+    const exceptions = [
+      {
+        id: "exact-beta-check",
+        label: "internal contract published as API",
+        file: /(?:^|\/)dev\/turboism\/sdk\/ExampleType\.html$/,
+        reason: "Reviewed.",
+      },
+    ];
+    assert.deepEqual(checkKnownExceptionsDocumented(dir, exceptions), []);
+
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/reference/generated-api.ja.mdx",
+      "Missing type mention\n",
+    );
+    const errors = checkKnownExceptionsDocumented(dir, exceptions);
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("not documented") &&
+          msg.includes("content/docs/beta/reference/generated-api.ja.mdx"),
+      ),
+    );
+  });
+});
+
+test("checkGeneratedApiVersionParity validates Beta Javadoc link, version, counts, and Stable metadata cross-check", () => {
+  withTempDir((dir) => {
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/publication.json",
+      JSON.stringify({ version: "0.70.19-beta.1", tag: "v0.70.19-beta.1" }),
+    );
+    writeFixtureFile(
+      dir,
+      "public/api/sdk-beta/publication.json",
+      JSON.stringify({
+        version: "0.70.19-beta.1",
+        tag: "v0.70.19-beta.1",
+        metadataFile: "sdk-beta-metadata.json",
+      }),
+    );
+    writeFixtureFile(
+      dir,
+      "sdk-beta-metadata.json",
+      JSON.stringify({
+        version: "0.70.19-beta.1",
+        packageCount: 73,
+        typeCount: 1478,
+      }),
+    );
+    writeFixtureFile(
+      dir,
+      "public/api/sdk/publication.json",
+      JSON.stringify({ version: "0.70.16", tag: "v0.70.16" }),
+    );
+    writeFixtureFile(
+      dir,
+      "docs-channels.json",
+      JSON.stringify({
+        channels: {
+          stable: { version: "0.70.16", sdkVersion: "0.70.16" },
+          beta: { version: "0.70.19-beta.1", sdkVersion: "0.70.19-beta.1" },
+        },
+      }),
+    );
+
+    const validBetaPage = [
+      "## Documented Beta snapshot: Beta 0.70.19-beta.1",
+      "73 public packages and 1,478 types at [/docs/sdk-beta/index.html](/docs/sdk-beta/index.html).",
+      "",
+      "## Python SDK API reference",
+      "Built from `0.70.19-beta.1`.",
+      "",
+    ].join("\n");
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        dir,
+        `content/docs/beta/reference/generated-api${suffix}.mdx`,
+        validBetaPage,
+      );
+    }
+    assert.deepEqual(checkGeneratedApiVersionParity(dir), []);
+
+    // Introduce Stable metadata drift and Beta Javadoc link/version/count drift in one locale
+    writeFixtureFile(
+      dir,
+      "docs-channels.json",
+      JSON.stringify({
+        channels: {
+          stable: { version: "0.70.15", sdkVersion: "0.70.15" },
+          beta: { version: "0.70.19-beta.1", sdkVersion: "0.70.19-beta.1" },
+        },
+      }),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/reference/generated-api.zh.mdx",
+      [
+        "## Documented baseline: Stable 0.70.16",
+        "70 packages and 1,183 types at [Stable](https://turboism.dev/sdk/index.html).",
+        "",
+        "## Python SDK API reference",
+        "Built from `0.70.19-beta.1`.",
+        "",
+      ].join("\n"),
+    );
+
+    const errors = checkGeneratedApiVersionParity(dir);
+    assert.ok(errors.some((msg) => msg.includes("docs-channels.json stable.version")));
+    assert.ok(errors.some((msg) => msg.includes("docs-channels.json stable.sdkVersion")));
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Beta Java Javadoc link (/docs/sdk-beta/index.html)") &&
+          msg.includes("generated-api.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing Beta Java Javadoc version "0.70.19-beta.1"') &&
+          msg.includes("generated-api.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Beta Java SDK packageCount (73)") &&
+          msg.includes("generated-api.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Beta Java SDK typeCount (1478)") &&
+          msg.includes("generated-api.zh.mdx"),
+      ),
+    );
+  });
+});
+
+test("checkBetaJavadocLinks requires /docs/sdk-beta/index.html in Beta core SDK guides while allowing Stable baseline comparison pages", () => {
+  withTempDir((dir) => {
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        dir,
+        `reference/sdk-api${suffix}.mdx`,
+        "Open [SDK HTML API reference](/docs/sdk-beta/index.html).\n",
+      );
+      writeFixtureFile(
+        dir,
+        `build-a-plugin/plugin-interfaces${suffix}.mdx`,
+        "See [generated HTML reference](/docs/sdk-beta/index.html).\n",
+      );
+      writeFixtureFile(
+        dir,
+        `reference/overview${suffix}.mdx`,
+        "- [Stable](https://turboism.dev/sdk/index.html)\n- [Beta](/docs/sdk-beta/index.html)\n",
+      );
+      writeFixtureFile(
+        dir,
+        `reference/generated-api${suffix}.mdx`,
+        "Stable at [Stable](https://turboism.dev/sdk/index.html), Beta at [Beta](/docs/sdk-beta/index.html).\n",
+      );
+    }
+    assert.deepEqual(checkBetaJavadocLinks(dir), []);
+
+    writeFixtureFile(
+      dir,
+      "reference/sdk-api.ko.mdx",
+      "Open [SDK HTML API reference](https://turboism.dev/sdk/index.html).\n",
+    );
+    writeFixtureFile(
+      dir,
+      "build-a-plugin/plugin-interfaces.ja.mdx",
+      "See the guide without Javadoc link.\n",
+    );
+
+    const errors = checkBetaJavadocLinks(dir);
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("links to Stable Javadoc") && msg.includes("reference/sdk-api.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Beta Javadoc link (/docs/sdk-beta/index.html)") &&
+          msg.includes("reference/sdk-api.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Beta Javadoc link (/docs/sdk-beta/index.html)") &&
+          msg.includes("build-a-plugin/plugin-interfaces.ja.mdx"),
+      ),
+    );
+    assert.ok(!errors.some((msg) => msg.includes("reference/overview")));
+    assert.ok(!errors.some((msg) => msg.includes("reference/generated-api")));
   });
 });
