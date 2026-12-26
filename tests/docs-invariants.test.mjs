@@ -13,6 +13,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { checkChannelDeletions, findOverlayDuplicates } from "../scripts/compose-channels.mjs";
 import {
+  checkBetaCompatibilityAndPluginDocs,
   checkBetaPublishDocs,
   checkBetaPythonParityDocs,
   checkChannelContentGuards,
@@ -274,6 +275,7 @@ test("repository passes all live documentation, runtime, exception, channel, ins
       assert.deepEqual(checkPythonSdkSnippets(REPO_ROOT, contentRoot), []);
       assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
       assert.deepEqual(checkBetaPythonParityDocs(contentRoot), []);
+      assert.deepEqual(checkBetaCompatibilityAndPluginDocs(REPO_ROOT, contentRoot), []);
     }
   }
   assert.deepEqual(checkChannelManifest(REPO_ROOT), []);
@@ -2559,5 +2561,222 @@ test("checkGeneratedApiVersionParity flags 4-locale generated-api version drift 
         `Expected version drift violation for ${file}`,
       );
     }
+  });
+});
+
+test("checkBetaCompatibilityAndPluginDocs passes on aligned fixtures and flags floor drift, missing plugins, missing overlays, stale boundaries, cross-channel links, and missing Python preflight", () => {
+  withTempDir((dir) => {
+    const betaData = {
+      format: "turboism-docs.compatibility/v1",
+      plugins: [
+        {
+          directory: "mcp",
+          id: "dev.turboism.plugin.mcp",
+          name: "MCP",
+          bundled: true,
+          turboismApi: "[0.70.19,)",
+        },
+        {
+          directory: "turbo-mesh",
+          id: "dev.turboism.plugin.turbomesh",
+          name: "Turbo Mesh",
+          bundled: true,
+          turboismApi: "[0.70.17,)",
+        },
+        {
+          directory: "demo",
+          id: "dev.turboism.plugin.demo",
+          name: "Demo",
+          bundled: false,
+          turboismApi: "[0.70.19,)",
+        },
+      ],
+      capabilityGroups: [
+        {
+          id: "autobackup",
+          minorCoverage: {
+            "5.0.x": { status: "full" },
+            "5.1.x": { status: "full" },
+            "5.2.x": { status: "full" },
+            "5.3.x": { status: "full" },
+          },
+        },
+        {
+          id: "protected-export",
+          minorCoverage: {
+            "5.0.x": { status: "full" },
+            "5.1.x": { status: "full" },
+            "5.2.x": { status: "full" },
+            "5.3.x": { status: "full" },
+          },
+        },
+        {
+          id: "animation",
+          minorCoverage: {
+            "5.0.x": { status: "full" },
+            "5.1.x": { status: "full" },
+            "5.2.x": { status: "full" },
+            "5.3.x": { status: "full" },
+          },
+        },
+        {
+          id: "modeling-tool",
+          minorCoverage: {
+            "5.0.x": { status: "full" },
+            "5.1.x": { status: "full" },
+            "5.2.x": { status: "full" },
+            "5.3.x": { status: "full" },
+          },
+        },
+        {
+          id: "texture-atlas",
+          minorCoverage: {
+            "5.0.x": { status: "full" },
+            "5.1.x": { status: "full" },
+            "5.2.x": { status: "full" },
+            "5.3.x": { status: "full" },
+          },
+        },
+        {
+          id: "texture",
+          minorCoverage: {
+            "5.0.x": { status: "full" },
+            "5.1.x": { status: "full" },
+            "5.2.x": { status: "full" },
+            "5.3.x": { status: "full" },
+          },
+        },
+      ],
+      restrictedCapabilities: [
+        { id: "cubism.integration.edit-api-bridge.dispatch", introducedIn: "5.1.00" },
+      ],
+    };
+    writeFixtureFile(dir, "lib/compatibility/beta-data.json", JSON.stringify(betaData));
+
+    const contentRoot = path.join(dir, "content", "docs", ".channels", "beta");
+    const overlayRoot = path.join(dir, "content", "docs", "beta");
+    const validPluginsDoc = [
+      "See [Compatibility](/docs/beta/use/compatibility).",
+      "| Turboism API Range | Plugins |",
+      "| --- | --- |",
+      "| `[0.70.19,)` | MCP (`mcp`) |",
+      "| `[0.70.17,)` | Turbo Mesh (`turbo-mesh`) |",
+    ].join("\n");
+    const validMatrixDoc = "Edit protocol starts at 5.1.00. Core geometry starts at 5.2.00.\n";
+    const validPythonDoc = "Checks `requiresPython` using `PythonInterpreterPreflight`.\n";
+
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(contentRoot, `use/first-party-plugins${suffix}.mdx`, validPluginsDoc);
+      writeFixtureFile(contentRoot, `reference/compatibility-matrix${suffix}.mdx`, validMatrixDoc);
+      writeFixtureFile(overlayRoot, `reference/compatibility-matrix${suffix}.mdx`, validMatrixDoc);
+      writeFixtureFile(contentRoot, `use/update-policy${suffix}.mdx`, validPythonDoc);
+      writeFixtureFile(contentRoot, `use/plugin-management${suffix}.mdx`, validPythonDoc);
+    }
+
+    assert.deepEqual(checkBetaCompatibilityAndPluginDocs(dir, contentRoot), []);
+
+    // Inject negative cases across locales
+    writeFixtureFile(
+      contentRoot,
+      "use/first-party-plugins.mdx",
+      [
+        "See [Compatibility](/docs/use/compatibility).",
+        "Bitmask Nesting uses rectangle packing on versions without the polygon service.",
+        "| Turboism API Range | Plugins |",
+        "| --- | --- |",
+        "| `[0.70.18,)` | MCP (`mcp`) |",
+      ].join("\n"),
+    );
+    rmSync(path.join(overlayRoot, "reference", "compatibility-matrix.ko.mdx"));
+    writeFixtureFile(
+      contentRoot,
+      "reference/compatibility-matrix.zh.mdx",
+      "5.0.x 无自动备份与受保护导出，编辑协议要求 5.1.02，TextureAtlasPolygonLayoutService 和 cubism.editor-model.animation-timeline.write 要求 5.2.00。\n",
+    );
+    writeFixtureFile(contentRoot, "use/update-policy.ja.mdx", "No python preflight mention.\n");
+
+    const errors = checkBetaCompatibilityAndPluginDocs(dir, contentRoot);
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('"/docs/use/compatibility"') && msg.includes("first-party-plugins.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Bitmask Nesting") && msg.includes("first-party-plugins.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Mismatched turboismApi floor for "mcp"') &&
+          msg.includes("[0.70.18,)") &&
+          msg.includes("[0.70.19,)"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing bundled plugin "turbo-mesh"') &&
+          msg.includes("first-party-plugins.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Beta compatibility-matrix overlay") &&
+          msg.includes("compatibility-matrix.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("stale 5.0.x missing auto-backup claim") &&
+          msg.includes("compatibility-matrix.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("stale 5.0.x missing protected-export claim") &&
+          msg.includes("compatibility-matrix.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("stale 5.1.02+ edit-api-bridge claim") &&
+          msg.includes("compatibility-matrix.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("stale 5.2.00+ polygon texture-atlas claim") &&
+          msg.includes("compatibility-matrix.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("stale 5.2.00+ animation timeline write/eval claim") &&
+          msg.includes("compatibility-matrix.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python preflight term "requiresPython"') &&
+          msg.includes("update-policy.ja.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python preflight term "PythonInterpreterPreflight"') &&
+          msg.includes("update-policy.ja.mdx"),
+      ),
+    );
   });
 });

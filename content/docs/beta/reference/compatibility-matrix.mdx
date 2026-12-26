@@ -1,0 +1,37 @@
+---
+title: Compatibility Matrix
+description: Capability group admission matrix by Cubism Editor minor line, restricted capability IDs, evidence-based version boundaries, and runtime availability checks.
+---
+
+This reference documents the capability-level compatibility matrix for Turboism <CompatibilityCurrentVersion /> across all reviewed Cubism Editor versions (<CompatibilityReviewedRange />). For release ranges and bundled first-party plugin compatibility, see the user-facing [Compatibility](../use/compatibility) guide.
+
+## Capability coverage by minor line
+
+<CompatibilityCoverageSummary locale="en" />
+
+<CompatibilityCapabilityTable locale="en" />
+
+## Evidence-based boundaries
+
+Turboism does not guess whether a feature works on a given Cubism Editor build. Runtime admission combines three layers of evidence:
+
+1. **Hash-pinned static verification records (`VERIFIED_STATIC`)** — every admitted version has reviewed bytecode selector records bound to the exact `Live2D_Cubism.jar` and `Live2DCubismCore.jar` artifact digests.
+2. **Selector contracts and class-pin gates** — runtime contracts narrow capabilities when a specific adapter or pin table is only wired for a subset of versions.
+3. **Proven host boundaries (`version-boundaries.json`)** — when a feature is absent from a Cubism Editor build, Turboism verifies the absence against both the official Live2D Cubism update history and the reviewed JAR bytecode before labeling it a host boundary. Unconfirmed gaps are never mislabeled as missing Editor features.
+
+Key version boundaries across the <CompatibilityReviewedRange /> range include:
+
+- **Full `5.0.00–5.3.05` coverage for core workflow families** — auto-backup (`autobackup`), protected export (`protected-export`), animation (`animation`), modeling tools (`modeling-tool`), texture-atlas layout (`texture-atlas`), and native texture operations (`texture`) are admitted with `full` coverage across every reviewed build from `5.0.x` through <CompatibilityMinorLineRange line="5.3.x" />.
+- **External-app edit protocol, Auto Sway, 3D rotation, and Motion Sync require `5.1.00` or later** — on `5.0.x` (`5.0.00–5.0.06`), the `com/live2d/cubism/doc/webSocket` package does not exist, so `CubismFacade#edit()`, `cubism.integration.edit-api-bridge.dispatch`, `cubism.integration.external-app-settings.edit-toggle`, and `cubism.integration.external-app.command` start at **5.1.00**. Auto Sway (`cubism.editor-model.auto-yure.read`, `cubism.editor-model.auto-yure.write`), 3D rotation (`cubism.editor-model.rotate-3d.read`, `cubism.editor-model.rotate-3d.write`), Motion Sync (`cubism.editor-model.motion-sync.read`, `cubism.editor-model.motion-sync.write`, `cubism.editor-model.motion-sync.bake`), and deformer auto-creation (`cubism.deformer.lifecycle.auto-create`) likewise require **5.1.00** or later.
+- **Core geometry read, Animation Parameter Controllers, and deformer original-shape require `5.2.00` or later** — Core deformer/glue geometry read (`cubism.geometry.read`), Animation Parameter Controllers (`cubism.editor-model.parameter-controller.read`, `cubism.editor-model.parameter-controller.write`), and deformer original-shape lifecycle (`cubism.deformer.lifecycle.original-shape`) are absent on `5.0.x` and `5.1.x` and start at **5.2.00**.
+- **Part opacity/keyform/inspector writes, smart-expand, alias writes, conflict polygons, and alpha composition require `5.3.00` or later** — part-form opacity accessors (`cubism.editor-model.part-opacity.write`), part keyform writes (`cubism.editor-model.part-keyform.write`), extended part-inspector mask and blend-mode writes (`cubism.editor-model.part-inspector.write`), deformer smart-expand (`cubism.deformer.lifecycle.smart-expand`), alias writes (`cubism.editor-model.alias.write`), host conflict polygons (`cubism.host-conflict-polygons.read`), and `AlphaComposition` exist only on <CompatibilityMinorLineRange line="5.3.x" />.
+
+### Querying availability at runtime
+
+Plugins should never branch on raw Cubism Editor version strings. Query capability readiness instead:
+
+- every `CubismFacade` accessor returns a sentinel whose `isAvailable()` method reports whether the active host admits the capability;
+- `EditorCommand#supports(String)` and `supportedVersions()` expose per-command version sets at runtime; and
+- `@CubismEditor`-annotated SDK surfaces fail closed with `CubismEditorApiUnavailableException` when called on a host that does not admit them.
+
+See [SDK API Guide](./sdk-api) and [Mapping Layer](../concepts/mapping-layer) for details on how Turboism isolates version-specific host access.

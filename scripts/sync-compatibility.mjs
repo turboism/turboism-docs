@@ -604,6 +604,33 @@ function readGitCommit(sourceRoot) {
   return { short, full };
 }
 
+export function readPluginTurboismApi(sourceRoot, directory) {
+  if (!directory || typeof directory !== "string") {
+    return null;
+  }
+  const manifestPath = join(
+    sourceRoot,
+    "plugins",
+    directory,
+    "src",
+    "main",
+    "resources",
+    "META-INF",
+    "turboism",
+    "plugin.json",
+  );
+  if (!existsSync(manifestPath)) {
+    return null;
+  }
+  const manifest = readJsonFile(manifestPath, `plugin manifest for ${directory}`);
+  const raw = manifest?.compatibility?.turboismApi ?? manifest?.turboismApi;
+  if (typeof raw !== "string") {
+    return null;
+  }
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
 export function buildCompatibilityData(sourceRoot, options = {}) {
   const boundariesPath = join(sourceRoot, BOUNDARIES_REL);
   const boundariesDoc = readJsonFile(boundariesPath, "version boundaries file");
@@ -767,12 +794,15 @@ export function buildCompatibilityData(sourceRoot, options = {}) {
       partialFeatures.push(item);
     }
 
+    const turboismApi = readPluginTurboismApi(sourceRoot, plugin.directory);
+
     return {
       directory: plugin.directory,
       id: plugin.id,
       name: plugin.name,
       bundled: bundledPlugins.has(plugin.directory),
       requiresCubism: Boolean(plugin.requiresCubism),
+      ...(turboismApi ? { turboismApi } : {}),
       supportedRange,
       supportedCount: supported.length,
       supportedBoundaryPrefix,

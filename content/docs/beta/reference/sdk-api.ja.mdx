@@ -16,7 +16,7 @@ Turboism SDK は plugin にとって唯一の public dependency です。Turbois
 
 ## SDK API 範囲と incubating API
 
-plugin は `"turboismApi": "[0.67.0,)"` を宣言します。下限は plugin が必要とする最小のフレームワーク基底バージョンで、Runtime が API バージョンを算出する際は beta、nightly、SNAPSHOT のサフィックスを無視します。無界形式 `[min,)` を推奨します。既知の非互換 API ラインを拒否する必要がある場合は、有界形式 `[min,max)` も有効です。旧来の `[0.1.0,0.2.0)` plugin は拒否されます。後のリリースで追加された SDK メンバーを使う場合は、意図的に下限を引き上げてください。新しい SDK でコンパイルしても、その追加分が古い Runtime で動くわけではありません。たとえば公式 plugin の `atlas-folder-layout`、`atlas-bitmask-nesting`、`atlas-dalsoo-polygon` は `[0.67.4,)`、`psd-clip-mask-import` は `[0.70.10,)`、`paste-in-place` は `[0.70.16,)`、`external-psd-edit` と `atlas-maxrects-bssf` は `[0.67.2,)` を宣言します。Python plugin は `plugin.json` で同じ範囲文法を使用し、Python ランタイムは少なくとも `0.70.17` の下限を必要とします。
+plugin は `"turboismApi": "[0.67.0,)"` を宣言します。下限は plugin が必要とする最小のフレームワーク基底バージョンで、Runtime が API バージョンを算出する際は beta、nightly、SNAPSHOT のサフィックスを無視します。無界形式 `[min,)` を推奨します。既知の非互換 API ラインを拒否する必要がある場合は、有界形式 `[min,max)` も有効です。旧来の `[0.1.0,0.2.0)` plugin は拒否されます。後のリリースで追加された SDK メンバーを使う場合は、意図的に下限を引き上げてください。新しい SDK でコンパイルしても、その追加分が古い Runtime で動くわけではありません。たとえば公式 plugin の `atlas-folder-layout`、`atlas-bitmask-nesting`、`atlas-dalsoo-polygon` は `[0.67.4,)`、`atlas-maxrects-bssf` は `[0.67.2,)`、`ui-theme` は `[0.70.10,)`、`turbo-mesh` は `[0.70.17,)`、そして `mcp`、`acp`、`paste-in-place`、`psd-clip-mask-import`、`external-psd-edit` は `[0.70.19,)` を宣言します。Python plugin は `plugin.json` で同じ範囲文法を使用し、Python ランタイムは少なくとも `0.70.17` の下限を必要とします。
 
 `@Incubating`（`dev.turboism.sdk.Incubating`）は、破壊的なシグネチャ変更を含め、変更または削除される可能性がある実験的 API を示します。厳密な互換性ベースラインからは除外され、型への付与はそのメンバー全体に及びます。incubating API への依存はビルドに使った SDK バージョンに固定されたものとして扱い、SDK を更新するたびに見直してください。最初の安定 SDK リリースまでは破壊的変更が許容されるため、アノテーションがないことは最初の安定 SDK リリースが行われた証拠にはなりません。
 

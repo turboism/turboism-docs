@@ -16,7 +16,7 @@ Turboism SDK는 플러그인의 유일한 공개 종속성입니다. Turboism은
 
 ## SDK API 범위와 인큐베이팅 API
 
-플러그인은 `"turboismApi": "[0.67.0,)"`을 선언합니다. 하한은 플러그인에 필요한 최소 프레임워크 기본 버전이며, 런타임이 API 버전을 계산할 때 beta, nightly, SNAPSHOT 접미사는 무시됩니다. 무계 형식 `[min,)`을 권장하며, 알려진 비호환 API 계열을 거부해야 할 때는 유계 형식 `[min,max)`도 유효합니다. 레거시 `[0.1.0,0.2.0)` 플러그인은 거부됩니다. 이후 릴리스에서 추가된 SDK 멤버를 사용할 때는 하한을 의도적으로 올리세요. 더 새로운 SDK로 컴파일한다고 해서 추가된 내용이 더 오래된 런타임에서 동작하지는 않습니다. 예를 들어 공식 플러그인 `atlas-folder-layout`, `atlas-bitmask-nesting`, `atlas-dalsoo-polygon`은 `[0.67.4,)`, `psd-clip-mask-import`는 `[0.70.10,)`, `paste-in-place`는 `[0.70.16,)`, `external-psd-edit`와 `atlas-maxrects-bssf`는 `[0.67.2,)`를 선언합니다. Python 플러그인은 `plugin.json`에서 동일한 범위 문법을 사용하며, Python 런타임은 최소 `0.70.17` 하한을 요구합니다.
+플러그인은 `"turboismApi": "[0.67.0,)"`을 선언합니다. 하한은 플러그인에 필요한 최소 프레임워크 기본 버전이며, 런타임이 API 버전을 계산할 때 beta, nightly, SNAPSHOT 접미사는 무시됩니다. 무계 형식 `[min,)`을 권장하며, 알려진 비호환 API 계열을 거부해야 할 때는 유계 형식 `[min,max)`도 유효합니다. 레거시 `[0.1.0,0.2.0)` 플러그인은 거부됩니다. 이후 릴리스에서 추가된 SDK 멤버를 사용할 때는 하한을 의도적으로 올리세요. 더 새로운 SDK로 컴파일한다고 해서 추가된 내용이 더 오래된 런타임에서 동작하지는 않습니다. 예를 들어 공식 플러그인 `atlas-folder-layout`, `atlas-bitmask-nesting`, `atlas-dalsoo-polygon`은 `[0.67.4,)`, `atlas-maxrects-bssf`는 `[0.67.2,)`, `ui-theme`은 `[0.70.10,)`, `turbo-mesh`는 `[0.70.17,)`, 그리고 `mcp`, `acp`, `paste-in-place`, `psd-clip-mask-import`, `external-psd-edit`은 `[0.70.19,)`를 선언합니다. Python 플러그인은 `plugin.json`에서 동일한 범위 문법을 사용하며, Python 런타임은 최소 `0.70.17` 하한을 요구합니다.
 
 `@Incubating`(`dev.turboism.sdk.Incubating`)은 파괴적인 시그니처 변경을 포함해 변경되거나 사라질 수 있는 실험적 API를 표시합니다. 정확한 호환성 기준선에서 제외되며, 타입에 붙은 어노테이션은 그 멤버 전체에 적용됩니다. 인큐베이팅 API에 대한 의존은 빌드에 사용한 SDK 버전에 고정된 것으로 취급하고 SDK를 업데이트할 때마다 검토하세요. 첫 안정 SDK 릴리스 전까지는 파괴적 변경이 허용되므로, 어노테이션이 없다는 사실이 첫 안정 SDK 릴리스가 이루어졌다는 증거는 아닙니다.
 
