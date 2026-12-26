@@ -19,6 +19,14 @@ const nextConfig: NextConfig = {
         source: "/python-sdk/:path*",
         destination: "/api/python-sdk/:path*",
       },
+      {
+        source: "/:lang(en|zh|ja|ko).mdx",
+        destination: "/llms.mdx/:lang",
+      },
+      {
+        source: "/:lang(en|zh|ja|ko)/:path*.mdx",
+        destination: "/llms.mdx/:lang/:path*",
+      },
     ];
   },
   async headers() {
@@ -43,6 +51,22 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/api/python-sdk/:path*",
+        headers: noindexHeaders,
+      },
+      {
+        source: "/:lang(en|zh|ja|ko)/beta.mdx",
+        headers: noindexHeaders,
+      },
+      {
+        source: "/:lang(en|zh|ja|ko)/beta/:path*.mdx",
+        headers: noindexHeaders,
+      },
+      {
+        source: "/llms.mdx/:lang(en|zh|ja|ko)/beta",
+        headers: noindexHeaders,
+      },
+      {
+        source: "/llms.mdx/:lang(en|zh|ja|ko)/beta/:path*",
         headers: noindexHeaders,
       },
     ];
