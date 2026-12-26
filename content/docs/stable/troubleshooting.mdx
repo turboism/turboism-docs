@@ -9,7 +9,7 @@ description: Diagnose startup, installer, plugin JAR, lifecycle, permission, and
 - Verify the SHA-256 checksum with the matching `.sha256` file. A mismatch means the download is incomplete or altered; download it again.
 - On Windows, use `TurboismInstaller-<version>.exe`, or extract the whole portable `turboism-<version>.zip` to a separate folder (not the Cubism directory) and run `configure_turboism.ps1`. On macOS and Linux, extract the portable ZIP archive. Since 0.67.0 these are the only two product downloads; files ending in `-full` or `-thin` come from the retired 0.67.0 Beta layout. The legacy Java `.jar` installer is no longer published (0.44.0 and earlier releases also shipped a `.jar` installer that required Java 17 or newer).
 - The installer requires all four acknowledgements and the full runtime declaration to be accepted before it changes any files.
-- Installers are unsigned, so Windows or macOS may show an unknown-publisher prompt. Do not disable operating-system protections; confirm the checksum instead.
+- Installers are unsigned, so Windows or macOS may show an unknown-publisher prompt. Do not disable operating-system protections; first verify the file's SHA-256 checksum with `Get-FileHash` against the published hash or `.sha256` file on [turboism.dev/download](https://turboism.dev/download). Once the hash matches, if Windows Defender SmartScreen displays a "Windows protected your PC" prompt, select **More info** and then **Run anyway** to continue.
 
 ## Turboism does not start
 

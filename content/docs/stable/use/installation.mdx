@@ -101,6 +101,8 @@ Get-FileHash ".\TurboismInstaller-<version>.exe" -Algorithm SHA256
 
 Compare the result with the published value. A SHA-256 checksum proves file integrity; it is not a code-signing certificate.
 
+Do not disable operating-system protections. After confirming the SHA-256 hash matches, if Windows Defender SmartScreen displays a "Windows protected your PC" prompt, select **More info** and then **Run anyway** to start the installer.
+
 ## After installation
 
 1. On Windows, use `configure_turboism.ps1` in the Turboism home (or the **Turboism_Configurator** Start-menu entry) to add or change Cubism installations. It creates one managed launch entry per selected root. Saving zero installations leaves a valid framework-only install.
