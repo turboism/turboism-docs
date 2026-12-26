@@ -3,7 +3,7 @@ title: 생성된 API 레퍼런스
 description: 현재 호스팅하는 Java 및 Python SDK API 레퍼런스 버전, 생성 방식, 그리고 검토 검사 규칙.
 ---
 
-호스팅된 Java SDK Javadoc은 최신 정식 Stable 릴리스를 자동으로 따르며 해당 릴리스의 정확한 소스 커밋에서 생성됩니다. [게시 메타데이터](https://turboism.dev/sdk/publication.json)에 현재 버전과 소스를 기록하며, 저장소의 `sdk-metadata.json`, `sdk-beta-metadata.json`, `python-sdk-metadata.json`에 동기화된 릴리스 태그, 커밋 SHA, 커버리지 통계, 공개 패키지 또는 모듈 목록을 기록합니다.
+호스팅된 Java SDK Javadoc은 최신 정식 Stable 릴리스와 현재 Beta 릴리스를 각각의 정확한 소스 커밋에서 생성해 함께 게시합니다. Stable [게시 메타데이터](https://turboism.dev/sdk/publication.json)와 Beta [게시 메타데이터](/docs/sdk-beta/publication.json)가 게시 중인 Java 버전과 소스를 기록하며, 저장소의 `sdk-metadata.json`, `sdk-beta-metadata.json`, `python-sdk-metadata.json`이 동기화된 릴리스 태그, 커밋 SHA, 커버리지 통계, 공개 패키지 또는 모듈 목록을 기록합니다.
 
 ## 문서화된 SDK 기준
 
@@ -12,6 +12,8 @@ description: 현재 호스팅하는 Java 및 Python SDK API 레퍼런스 버전,
 | Stable Java SDK (`0.70.16`)      | `sdk-metadata.json`        | `v0.70.16` (`4125271d5`)        | 공개 패키지 70개 / 검색 가능한 공개 타입 1,183개 | [turboism.dev/sdk/index.html](https://turboism.dev/sdk/index.html) |
 | Beta Java SDK (`0.70.19-beta.1`) | `sdk-beta-metadata.json`   | `v0.70.19-beta.1` (`2b4758247`) | 공개 패키지 73개 / 검색 가능한 공개 타입 1,478개 | [/docs/sdk-beta/index.html](/docs/sdk-beta/index.html)             |
 | Python SDK (`0.70.19-beta.1`)    | `python-sdk-metadata.json` | `v0.70.19-beta.1` (`2b4758247`) | 공개 모듈 73개 / 검색 가능한 공개 심볼 11,097개  | [/docs/python-sdk/index.html](/docs/python-sdk/index.html)         |
+
+Beta Java Javadoc 스냅샷은 [Beta `0.70.19-beta.1`](https://github.com/turboism/Turboism/releases/tag/v0.70.19-beta.1) 릴리스 태그(`2b4758247`, `sdk 0.70.19 API`)에서 생성되었습니다. Stable `0.70.16` 기준선(70개 패키지, 1,183개 타입)과 비교해 73개 공개 패키지와 1,478개 검색 가능한 공개 타입을 제공하며, `dev.turboism.sdk.cubism.expressionpose`, `dev.turboism.sdk.ui.surface`, `dev.turboism.sdk.cubism.guide`가 추가되었습니다.
 
 Stable Java 문서 스냅샷은 [Stable `0.70.16`](https://github.com/turboism/Turboism/releases/tag/v0.70.16) 릴리스 태그에서 생성되었습니다(`sdk 0.70.16 API`). Stable 대상 컴파일에는 해당 릴리스의 `turboism-sdk-0.70.16.jar`와 `turboism-event-processor-0.70.16.jar`를, Beta 대상에는 해당하는 `0.70.19-beta.1` 아티팩트를 사용하세요. 템플릿 설정 스크립트는 기본적으로 stable 채널을 사용합니다. `gradle.properties`와 파일명에서 실제로 컴파일하는 버전을 확인하세요.
 

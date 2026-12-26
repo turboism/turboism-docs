@@ -10,13 +10,13 @@ The Turboism SDK is the only public dependency for plugins. Turboism publishes o
 3. Runtime has a matching capability Provider;
 4. the active Cubism version and object generation are supported.
 
-For the generated type and method index, open the [Stable Java SDK HTML API reference](https://turboism.dev/sdk/index.html), the [Beta Java SDK HTML API reference](/docs/sdk-beta/index.html), or the [Python SDK HTML API reference](/docs/python-sdk/index.html).
+For the generated type and method index, open the [Beta Java SDK HTML API reference](/docs/sdk-beta/index.html) or the [Python SDK HTML API reference](/docs/python-sdk/index.html).
 
 <SdkApiChannelNotice locale="en" />
 
 ## SDK API range and incubating APIs
 
-Plugins declare `"turboismApi": "[0.67.0,)"`. The lower bound is the minimum framework base version the plugin needs; beta, nightly, and SNAPSHOT suffixes are ignored when Runtime computes its API version. Unbounded `[min,)` is recommended; bounded `[min,max)` remains valid when a plugin must reject a known-incompatible API line. Legacy `[0.1.0,0.2.0)` plugins are rejected. Raise the lower bound deliberately when you use SDK members added later: compiling against a newer SDK does not make its additions work on an older Runtime. For example, the official `atlas-folder-layout`, `atlas-bitmask-nesting`, and `atlas-dalsoo-polygon` plugins declare `[0.67.4,)`, `psd-clip-mask-import` declares `[0.70.10,)`, `paste-in-place` declares `[0.70.16,)`, and `external-psd-edit` and `atlas-maxrects-bssf` declare `[0.67.2,)`. Python plugins use the same range grammar in their `plugin.json`; the Python runtime requires a floor of at least `0.70.17`.
+Plugins declare `"turboismApi": "[0.67.0,)"`. The lower bound is the minimum framework base version the plugin needs; beta, nightly, and SNAPSHOT suffixes are ignored when Runtime computes its API version. Unbounded `[min,)` is recommended; bounded `[min,max)` remains valid when a plugin must reject a known-incompatible API line. Legacy `[0.1.0,0.2.0)` plugins are rejected. Raise the lower bound deliberately when you use SDK members added later: compiling against a newer SDK does not make its additions work on an older Runtime. For example, the official `atlas-folder-layout`, `atlas-bitmask-nesting`, and `atlas-dalsoo-polygon` plugins declare `[0.67.4,)`, `atlas-maxrects-bssf` declares `[0.67.2,)`, `ui-theme` declares `[0.70.10,)`, `turbo-mesh` declares `[0.70.17,)`, and `mcp`, `acp`, `paste-in-place`, `psd-clip-mask-import`, and `external-psd-edit` declare `[0.70.19,)`. Python plugins use the same range grammar in their `plugin.json`; the Python runtime requires a floor of at least `0.70.17`.
 
 `@Incubating` (`dev.turboism.sdk.Incubating`) marks experimental API that may change or disappear, including breaking signature changes. It is excluded from the exact compatibility baselines, and an annotation on a type covers its members. Treat any dependency on incubating API as pinned to the SDK version you built against and review it on every SDK update. Before the first stable SDK release, breaking changes are still allowed, so an unannotated API is not proof that the first stable SDK release has happened.
 
@@ -113,10 +113,10 @@ context.eventBus().publish(new MyEvent("changed"));
 
 Events should be immutable plugin- or SDK-owned values. Do not put raw host objects, Swing widgets, native handles, or host ClassLoaders in events.
 
-For cross-language Java/Python messaging without shared JVM bytecode, schema 4–5 plugins can exchange `PluginCustomEvent` envelopes on logical `(provider_id, event_id)` topics declared in `eventExports` and `eventImports`. Payloads must be pure data within runtime bounds (depth `16`, `256` entries, `256 KiB` max):
+For cross-language Java/Python messaging without shared JVM bytecode, schema 4–5 plugins can exchange `PluginCustomEvent` envelopes on logical `(provider_id, event_id)` topics declared in `eventExports` and `eventImports`. Payloads must be pure data within runtime bounds (depth `16`, `256` entries, `256 KiB` max). Entrypoint `@subscribe_event` methods are automatically pre-discovered by the kernel and cleaned up on disable/unload—do not call `register_event_subscribers(self.ctx, self)` on the entrypoint (use manual `register_event_subscribers(ctx, helper)` only for separate non-entrypoint helper objects, enrolling returned registrations in `ctx.disposable_scope()`):
 
 ```python
-from turboism import register_event_subscribers, subscribe_event
+from turboism import subscribe_event
 from turboism.event import PluginCustomEvent
 
 
@@ -131,11 +131,9 @@ class AngleEventConsumer:
     )
     def on_angle_updated(self, event):
         self.ctx.logger().info(f"angle={event.payload().get('angle')}")
-
-    def enable(self):
-        for reg in register_event_subscribers(self.ctx, self):
-            self.ctx.disposable_scope().register(reg)
 ```
+
+`@subscribe_event` also accepts optional `failure_boundary` (string boundary ID for structured failure reporting and centralized failure advice) and `no_failure_interception` (`bool`, default `False`; set to `True` to bypass centralized failure interception advice while preserving structured failure containment).
 
 ## Snapshot and query APIs
 
@@ -319,12 +317,13 @@ Through Stable `0.70.16` (70 public packages, 1,183 searchable public types), th
 - **Computational geometry** (`dev.turboism.sdk.geometry`): `ConstrainedDelaunay` and `MeshRefiner` for triangulation and mesh refinement utilities.
 - **Parts-tree custom objects** (`dev.turboism.sdk.ui.partstree`): `PartsTreeCustomObjectRegistry`, `PartsTreeCustomObject`, and `PartsTreeCustomObjectHandler` for contributing custom entries in the Parts tree.
 - **Earlier 0.67.x additions**: per-page `TextureAtlasPageSize`, `TextureAtlasPackingException`, `TextureAtlasPolygonLayoutPlanner` (`@Incubating`), `PsdEditFile.openInApplication(String)`, `SettingsControl.FilePath`, and `TurboismProgressDialog` remain part of the Stable surface.
-- **Toolkit-neutral UI host capabilities (`UiHostCapabilityService`)**: `openProgressDialog(ProgressDialogRequest)` and `openCardWindow(CardWindowRequest)` (both requiring `turboism.ui.dialog.contribute`), plus `themeTokens()` and `themeTokens(UiHostColorMode)` for semantic host color tokens.
 - **`ActiveReadProjections`**: `dev.turboism.sdk.cubism.ActiveReadProjections` is included in the reviewed SDK surface as shared projection helpers for `CubismFacade` and `CubismReadCapabilityService`.
 
 ## SDK additions in 0.70.19-beta.1
 
-In Beta `0.70.19-beta.1` (building on earlier Beta additions since Stable `0.70.16` and expanding the SDK with two new public packages and Wave 1–3 authoring, command, UI surface, and cross-plugin event capabilities), the SDK adds:
+In Beta `0.70.19-beta.1` (73 public packages, 1,478 searchable public types — building on earlier Beta additions since Stable `0.70.16` and expanding the SDK with three new public packages: `dev.turboism.sdk.cubism.expressionpose`, `dev.turboism.sdk.ui.surface`, and `dev.turboism.sdk.cubism.guide`, plus Wave 1–3 authoring, command, UI surface, and cross-plugin event capabilities), the SDK adds:
+
+- **Toolkit-neutral UI host capabilities (`UiHostCapabilityService`)**: `openProgressDialog(ProgressDialogRequest)` and `openCardWindow(CardWindowRequest)` (both requiring `turboism.ui.dialog.contribute`), plus `themeTokens()` and `themeTokens(UiHostColorMode)` for semantic host color tokens.
 
 - **Native expression & pose** (`dev.turboism.sdk.cubism.expressionpose`): `NativeExpressionPoseService` for native expression and pose authoring workflows.
 - **Host panel & table surfaces** (`dev.turboism.sdk.ui.surface`, `dev.turboism.sdk.ui.table`): `HostPanelSurfaceService`, `HostPanelSurface`, `HostPanelSection`, `HostPanelItem`, `HostPanelSurfaceEvent`, `PhysicsSimulatorParameterState`, `SectionTone`, `SlotPosition`, `HostTableSurfaceService`, `HostTableSurface`, `PluginService.HOST_PANEL_SURFACES`, and `PluginService.HOST_TABLE_SURFACES`.

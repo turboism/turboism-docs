@@ -210,10 +210,10 @@ Python callbacks run off the Swing event dispatch thread (EDT) inside the dedica
 
 ### Cross-plugin events with `PluginCustomEvent`
 
-Plugins using `schemaVersion` 4 or 5 can exchange pure-data messages across Java and Python plugins without sharing JVM bytecode by routing `PluginCustomEvent` envelopes on logical `(provider_id, event_id)` topics. Declare `eventExports` on the publisher and `eventImports` on the subscriber, decorate handlers with `@subscribe_event(PluginCustomEvent, provider_id=..., event_id=...)` (or omit the first argument when `provider_id` and `event_id` are supplied), and register them with `register_event_subscribers(ctx, self)`:
+Plugins using `schemaVersion` 4 or 5 can exchange pure-data messages across Java and Python plugins without sharing JVM bytecode by routing `PluginCustomEvent` envelopes on logical `(provider_id, event_id)` topics. Declare `eventExports` on the publisher and `eventImports` on the subscriber, and decorate handler methods on your plugin entrypoint with `@subscribe_event(PluginCustomEvent, provider_id=..., event_id=...)` (or omit the first argument when `provider_id` and `event_id` are supplied). The kernel automatically pre-discovers entrypoint `@subscribe_event` handlers during plugin loading and cleans them up when the plugin is disabled or unloaded—do **not** also call `register_event_subscribers(self.ctx, self)` on the entrypoint, or each event will fire twice:
 
 ```python title="custom_event_example.py"
-from turboism import register_event_subscribers, subscribe_event
+from turboism import subscribe_event
 from turboism.event import PluginCustomEvent
 
 
@@ -228,11 +228,11 @@ class SyncListenerPlugin:
     )
     def on_angle_updated(self, event):
         self.ctx.logger().info(f"Received angle update: {event.payload()}")
-
-    def enable(self):
-        for reg in register_event_subscribers(self.ctx, self):
-            self.ctx.disposable_scope().register(reg)
 ```
+
+Use manual `register_event_subscribers(ctx, helper)` only for separate non-entrypoint helper objects that declare `@subscribe_event` methods, and enroll each returned registration in `ctx.disposable_scope()` so it is closed on `disable()`.
+
+`@subscribe_event` also accepts optional keyword arguments `failure_boundary` (a string boundary identifier passed to structured failure reporting and centralized failure advice) and `no_failure_interception` (`bool`, default `False`; set to `True` to bypass centralized failure interception advice while preserving structured failure containment).
 
 `PluginCustomEvent(provider_id, event_id, contract_version, payload)` payloads must contain only pure data (`None`, booleans, numbers, strings, `bytes`, lists, and string-keyed dicts) within strict runtime bounds (maximum nesting depth `16`, maximum `256` total entries, maximum `256 KiB` estimated payload size).
 
@@ -378,7 +378,7 @@ The `turboism` package exports these runtime helpers:
 - `authoring_transaction(label)` — context manager for read-through, deferred-commit atomic authoring batches (supporting reads alongside queued writes); nested blocks are rejected.
 - `SdkFuture` — future wrapper returned by asynchronous SDK methods, supporting `done()`, `cancelled()`, `result(timeout)`, `exception(timeout)`, `cancel()`, `add_done_callback(...)`, and `await`.
 - `SdkInputStream` — chunked, lifecycle-managed proxy for host `java.io.InputStream` handles, supporting context-manager cleanup (`with stream:`), `read(size)`, `read_all_bytes()`, `close()`, and `closed`.
-- `@subscribe_event(event_type, priority=..., *, provider_id=..., event_id=...)` and `register_event_subscribers(ctx, target)` — subscribe Python callbacks to typed SDK events or logical `(provider_id, event_id)` `PluginCustomEvent` topics; close the returned registrations on teardown.
+- `@subscribe_event(event_type, priority=..., *, provider_id=..., event_id=..., failure_boundary=..., no_failure_interception=False)` and `register_event_subscribers(ctx, target)` — subscribe Python callbacks to typed SDK events or logical `(provider_id, event_id)` `PluginCustomEvent` topics, with optional `failure_boundary` and `no_failure_interception` failure-handling controls. Entrypoint `@subscribe_event` methods are auto-discovered and cleaned up by the kernel; call `register_event_subscribers(ctx, helper)` only for separate non-entrypoint helper objects and close the returned registrations on teardown.
 - `active_context()` — returns the `PluginContext` bound to the active plugin or script execution thread.
 - `script_args()` — returns the immutable argument dictionary passed through `ScriptRunRequest`.
 - `SharedArrayView` — shared-memory view returned by bulk numerical APIs.

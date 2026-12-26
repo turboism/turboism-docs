@@ -3,7 +3,7 @@ title: Generated API Reference
 description: The hosted Java and Python SDK API references, how they are generated, and which review checks apply.
 ---
 
-The hosted Java SDK Javadoc automatically follows the latest published Stable release and is generated from that release’s exact source commit. [Publication metadata](https://turboism.dev/sdk/publication.json) records the live version and source, and `sdk-metadata.json`, `sdk-beta-metadata.json`, and `python-sdk-metadata.json` record the synchronized release tags, commit SHAs, coverage counts, and public package or module lists in git.
+The hosted Java SDK Javadoc publishes both the latest Stable release and the current Beta release from each release’s exact source commit. Stable [publication metadata](https://turboism.dev/sdk/publication.json) and Beta [publication metadata](/docs/sdk-beta/publication.json) record the live Java versions and sources, while `sdk-metadata.json`, `sdk-beta-metadata.json`, and `python-sdk-metadata.json` record the synchronized release tags, commit SHAs, coverage counts, and public package or module lists in git.
 
 ## Documented SDK baselines
 
@@ -12,6 +12,8 @@ The hosted Java SDK Javadoc automatically follows the latest published Stable re
 | Stable Java SDK (`0.70.16`)      | `sdk-metadata.json`        | `v0.70.16` (`4125271d5`)        | 70 public packages / 1,183 searchable public types   | [turboism.dev/sdk/index.html](https://turboism.dev/sdk/index.html) |
 | Beta Java SDK (`0.70.19-beta.1`) | `sdk-beta-metadata.json`   | `v0.70.19-beta.1` (`2b4758247`) | 73 public packages / 1,478 searchable public types   | [/docs/sdk-beta/index.html](/docs/sdk-beta/index.html)             |
 | Python SDK (`0.70.19-beta.1`)    | `python-sdk-metadata.json` | `v0.70.19-beta.1` (`2b4758247`) | 73 public modules / 11,097 searchable public symbols | [/docs/python-sdk/index.html](/docs/python-sdk/index.html)         |
+
+The Beta Java Javadoc snapshot is generated from the [Beta `0.70.19-beta.1`](https://github.com/turboism/Turboism/releases/tag/v0.70.19-beta.1) release tag (`2b4758247`, `sdk 0.70.19 API`). Compared with the Stable `0.70.16` baseline (70 packages, 1,183 types), it exposes 73 public packages and 1,478 searchable public types, adding `dev.turboism.sdk.cubism.expressionpose`, `dev.turboism.sdk.ui.surface`, and `dev.turboism.sdk.cubism.guide`.
 
 The Stable Java snapshot is generated from the [Stable `0.70.16`](https://github.com/turboism/Turboism/releases/tag/v0.70.16) release tag (`sdk 0.70.16 API`). Use that release’s `turboism-sdk-0.70.16.jar` and `turboism-event-processor-0.70.16.jar` when targeting Stable, or the matching `0.70.19-beta.1` artifacts when targeting Beta. The template setup script defaults to the stable channel; check `gradle.properties` and the filenames to confirm the version you are compiling against.
 

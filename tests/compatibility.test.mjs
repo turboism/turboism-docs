@@ -8,6 +8,7 @@ import {
   localizeOfficialSourceUrl,
   normalizeOfficialSource,
   readBundledPlugins,
+  readPluginTurboismApi,
   resolveReleaseVersion,
 } from "../scripts/sync-compatibility.mjs";
 
@@ -486,8 +487,56 @@ test("beta compatibility data covers Beta prerelease alongside current Stable an
     42,
     "expected 42 bundled first-party plugins in beta compatibility data",
   );
+  for (const plugin of betaData.plugins.filter((p) => p.bundled)) {
+    assert.equal(
+      typeof plugin.turboismApi,
+      "string",
+      `bundled beta plugin ${plugin.directory} must declare turboismApi`,
+    );
+    assert.match(
+      plugin.turboismApi,
+      /^\[(\d+\.\d+\.\d+),(\d+\.\d+\.\d+)?\)$/,
+      `bundled beta plugin ${plugin.directory} must have a valid turboismApi range`,
+    );
+  }
   assert.match(tablesSource, /getCompatibilityData\(channel\)/);
   assert.match(tablesSource, /getReleaseChannelName/);
+});
+
+test("readPluginTurboismApi reads compatibility.turboismApi from plugin.json and rejects malformed JSON", () => {
+  const dir = mkdtempSync(join(tmpdir(), "turboism-plugin-api-test-"));
+  try {
+    assert.equal(readPluginTurboismApi(dir, "missing-plugin"), null);
+
+    const pluginMetaDir = join(
+      dir,
+      "plugins",
+      "mcp",
+      "src",
+      "main",
+      "resources",
+      "META-INF",
+      "turboism",
+    );
+    mkdirSync(pluginMetaDir, { recursive: true });
+    writeFileSync(
+      join(pluginMetaDir, "plugin.json"),
+      JSON.stringify({
+        id: "dev.turboism.plugin.mcp",
+        compatibility: { turboismApi: "[0.70.19,)" },
+      }),
+      "utf8",
+    );
+    assert.equal(readPluginTurboismApi(dir, "mcp"), "[0.70.19,)");
+
+    writeFileSync(join(pluginMetaDir, "plugin.json"), "{bad json", "utf8");
+    assert.throws(
+      () => readPluginTurboismApi(dir, "mcp"),
+      /Malformed JSON in plugin manifest for mcp/,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("CompatibilityPluginTable uses human-readable names, filters bundled plugins, and omits internal CI jargon", () => {

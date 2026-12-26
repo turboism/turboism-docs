@@ -1,0 +1,89 @@
+---
+title: 线程与任务
+description: Java 与 Python 插件代码在哪里运行，为什么插件状态必须容忍并发，以及如何在不自己持有线程的情况下使用事件驱动一次性任务、SdkFuture 与异步烘焙。
+---
+
+Parameter Peek 使用了 `AtomicInteger`，并说“请把你的插件视为并发的”。本页给出这条建议背后适用于 Java 与 Python 插件的规则。
+
+## 你的代码并不运行在同一个线程上
+
+有几类调用方会到达你的插件，它们并不共享线程：
+
+- **生命周期调用**（`init`、`enable`、`disable`、`shutdown`）运行在 Runtime 的 worker 通道（或 Python 插件的独立 CPython 工作进程）上，**而不是** Swing 的事件分派线程（EDT）。相继的转换可能使用不同的 worker。
+- **操作处理器和其他 UI 回调**由宿主 UI 调用，并可能与其他一切并发运行。
+- **普通事件观察**是异步投递的。
+- **后台任务**运行在 Runtime 管理的 worker 上。
+
+由于这些调用可能重叠，被多个调用方触及的插件状态必须对并发访问是安全的：使用原子类型、并发集合、不可变快照或显式同步。不要假定存在唯一的插件线程。
+
+## 同步的 `Before` 事件不同
+
+处于 `Before` 状态的事件（例如 `ParameterValueEvent.Before`）是同步的，其存在是为了让订阅者验证或改写某个值。它们的载荷只能在回调内、在打开它的线程上修改。不要保留该事件，不要把对它的修改交给任务或其他线程，并保持工作简短。观察类事件（`On`、`After`）是不可变且异步的。
+
+## 让 UI 工作留在 UI 调度器上
+
+宿主 UI 是单线程的。请通过 `UiScheduler` 显式调度 UI 更新，并保持 UI 回调简短：
+
+```java
+Registration pending = context.uiScheduler().runOnUiThread(() -> {
+    // Update UI state here. No blocking I/O, no waiting on futures.
+});
+context.disposableScope().register(pending);
+```
+
+在 EDT 上，永远不要等待 future 或执行阻塞 I/O。那会让所有人的 Editor 都卡住。
+
+## 使用事件驱动与一次性任务执行后台工作
+
+不要创建自己的线程、执行器或定时器。调度由 Runtime 掌管，这样它才能对你的工作设限、取消和清理。请以**事件**（`EventBus` / `@SubscribeEvent` / `@subscribe_event`、宿主生命周期钩子或 `UiHostCapabilityService.onUiHostReady`）驱动后台工作，并通过 `context.tasks()`（`PluginTaskScheduler`）提交有界的一次性任务：
+
+- `submit(PluginTaskRequest)` 用于有界的一次性后台工作。
+
+避免周期性轮询循环：`scheduleWithFixedDelay(FixedDelayTaskRequest)` 已弃用，不得用于新插件；请改用事件订阅配合一次性 `submit(PluginTaskRequest)` 任务。
+
+三个习惯能让任务更可靠：
+
+1. **检查提交结果。**提交可能被拒绝（例如在背压下），结果会告诉你。请把它当作正常结果处理。
+2. **选择合适的 `PluginTaskKind`。**它用于区分计算、低频刷新或长时间运行的工作。
+3. **协作式取消。**取消只是请求你的任务停止，并不会强杀它。请观察取消令牌并尽快返回。可能比当前方法存活更久的任务句柄应放入可处置作用域。
+
+与任何可选服务一样，当你的插件在没有它时也能运行，请探测 `context.tasks().isAvailable()`。
+
+## Python 工作进程线程、`SdkFuture` 与异步烘焙
+
+Python 插件回调在各自独立的伴生 CPython 工作进程内运行，位于 Swing EDT 之外，而二进制 IPC 网关会在需要时将宿主 SDK 调用自动切回 Swing EDT。请保持回调简短，避免在宿主回调中执行耗时阻塞计算。
+
+Python 中的异步 SDK 操作返回 `SdkFuture`（支持 `done()`、`cancelled()`、`result(timeout)`、`exception(timeout)`、`cancel()`、`add_done_callback(...)` 以及 `await`）。对于耗时的非对话框烘焙操作，应优先调用异步方法 `bake_physics_async`（`CubismModel.bakePhysicsAsync`）与 `bake_motion_sync_async`（`CubismModel.bakeMotionSyncAsync`），它们在非 EDT 线程完成仿真后再于单个原生 Undo 步中提交关键帧；在 Swing EDT 上同步调用 `bake_physics` 或 `bake_motion_sync` 会抛出 `IllegalStateException`。
+
+```python title="async_bake.py"
+def start_physics_bake(ctx, options):
+    model = ctx.cubism().model().active()
+    future = model.bake_physics_async(options)
+    future.add_done_callback(
+        lambda done: ctx.logger().info(f"Physics bake finished: cancelled={done.cancelled()}")
+    )
+    return future
+```
+
+## 任务 worker 不得触碰宿主对象
+
+在任务 worker 上运行，并不意味着你获准读取或修改 Cubism 对象。有界的异步宿主读取请用 `context.hostReads()`（`AsyncHostReadService`），写入则遵循相应编辑 API 文档中说明的线程与回调范围。异步工作完成后，请把任何 UI 更新通过 `UiScheduler` 调度回去。
+
+以 `CompletionStage` 形式到达的结果也是如此，例如类型化配置的读取。在 Parameter Peek 的 `report()` 中，`thenAccept` 回调运行在配置服务所拥有的线程上，不一定是 UI 线程。这就是状态栏提示被包在 `context.uiScheduler().runOnUiThread(...)` 中，而不是直接调用的原因。
+
+## 检查清单
+
+- [ ] 共享的插件状态是线程安全的。
+- [ ] 插件代码中没有出现 `new Thread`、`Executors`、`Timer` 或 `parallelStream`。
+- [ ] UI 回调上没有阻塞 I/O 或 `future.get()`。
+- [ ] 后台工作采用事件驱动并使用一次性 `context.tasks().submit(PluginTaskRequest)`；处理了提交被拒；观察了取消。
+- [ ] 耗时烘焙使用 `bake_physics_async` / `bake_motion_sync_async`（Python 中返回 `SdkFuture`），而非阻塞 EDT。
+- [ ] 每个返回的句柄都已关闭或放入可处置作用域。
+- [ ] 涉及 UI 的异步结果通过 `UiScheduler` 调度。
+
+## 另请参阅
+
+- [生命周期与清理](/docs/beta/build-a-plugin/key-mechanisms/lifecycle-and-cleanup)：作用域与句柄规则。
+- [Python SDK 与插件](/docs/beta/build-a-plugin/python-sdk)：Python 工作进程隔离、`SdkFuture` 与异步烘焙详情。
+- [SDK API 指南](/docs/beta/reference/sdk-api)：`PluginContext` 上的 `tasks()`、`hostReads()` 和 `uiScheduler()` 条目。
+- [Beta Java SDK API 参考](/docs/sdk-beta/index.html)与 [Python SDK API 参考](/docs/python-sdk/index.html)：`PluginTaskScheduler`、`PluginTaskKind` 与 `SdkFuture`。

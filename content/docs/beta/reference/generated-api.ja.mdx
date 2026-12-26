@@ -3,7 +3,7 @@ title: 生成された API リファレンス
 description: 現在ホストしている Java および Python SDK API リファレンスのバージョン、生成方法、レビュー検査ルール。
 ---
 
-公開 Java SDK Javadoc は最新の正式 Stable リリースに自動追従し、そのリリースの正確なソースコミットから生成します。[公開メタデータ](https://turboism.dev/sdk/publication.json) に現在のバージョンとソースを記録し、リポジトリの `sdk-metadata.json`、`sdk-beta-metadata.json`、`python-sdk-metadata.json` に同期済みのリリースタグ、コミット SHA、カバレッジ統計、公開パッケージ・モジュール一覧を記録します。
+公開 Java SDK Javadoc は、最新の正式 Stable リリースと現在の Beta リリースの双方をそれぞれの正確なソースコミットから生成して公開しています。Stable の[公開メタデータ](https://turboism.dev/sdk/publication.json)と Beta の[公開メタデータ](/docs/sdk-beta/publication.json)が公開中の Java バージョンとソースを記録し、リポジトリの `sdk-metadata.json`、`sdk-beta-metadata.json`、`python-sdk-metadata.json` が同期済みのリリースタグ、コミット SHA、カバレッジ統計、公開パッケージ・モジュール一覧を記録します。
 
 ## 文書化した SDK 基準
 
@@ -12,6 +12,8 @@ description: 現在ホストしている Java および Python SDK API リファ
 | Stable Java SDK（`0.70.16`）      | `sdk-metadata.json`        | `v0.70.16`（`4125271d5`）        | 公開パッケージ 70 / 検索可能な公開型 1,183        | [turboism.dev/sdk/index.html](https://turboism.dev/sdk/index.html) |
 | Beta Java SDK（`0.70.19-beta.1`） | `sdk-beta-metadata.json`   | `v0.70.19-beta.1`（`2b4758247`） | 公開パッケージ 73 / 検索可能な公開型 1,478        | [/docs/sdk-beta/index.html](/docs/sdk-beta/index.html)             |
 | Python SDK（`0.70.19-beta.1`）    | `python-sdk-metadata.json` | `v0.70.19-beta.1`（`2b4758247`） | 公開モジュール 73 / 検索可能な公開シンボル 11,097 | [/docs/python-sdk/index.html](/docs/python-sdk/index.html)         |
+
+Beta Java Javadoc スナップショットは [Beta `0.70.19-beta.1`](https://github.com/turboism/Turboism/releases/tag/v0.70.19-beta.1) リリースタグ（`2b4758247`、`sdk 0.70.19 API`）から生成されています。Stable `0.70.16` ベースライン（70 パッケージ、1,183 型）と比べて 73 の公開パッケージと 1,478 の検索可能な公開型を公開しており、`dev.turboism.sdk.cubism.expressionpose`、`dev.turboism.sdk.ui.surface`、`dev.turboism.sdk.cubism.guide` を追加しています。
 
 Stable Java の文書スナップショットは [Stable `0.70.16`](https://github.com/turboism/Turboism/releases/tag/v0.70.16) のリリースタグから生成されています（`sdk 0.70.16 API`）。Stable 向けのコンパイルには同リリースの `turboism-sdk-0.70.16.jar` と `turboism-event-processor-0.70.16.jar` を、Beta 向けには対応する `0.70.19-beta.1` アーティファクトを使用してください。テンプレートのセットアップスクリプトは既定で stable チャネルを使用します。`gradle.properties` とファイル名で実際にコンパイルするバージョンを確認してください。
 

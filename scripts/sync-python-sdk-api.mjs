@@ -14,6 +14,12 @@ import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { BLOCKED_CONTENT_RULES } from "./sync-sdk-api.mjs";
+import {
+  assertExpectedFrameworkVersion,
+  parseRequiredOptionValue,
+  readTurboismFrameworkVersion,
+  resolveTurboismSourceRoot,
+} from "./sync-source-helpers.mjs";
 
 const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -57,29 +63,13 @@ export function parsePythonSyncArgs(argv) {
     } else if (argument === "--approved-public-surface") {
       options.approvedPublicSurface = true;
     } else if (argument.startsWith("--expected-version=")) {
-      const value = argument.slice("--expected-version=".length).trim();
-      if (!value) {
-        throw new Error("--expected-version requires a non-empty value.");
-      }
-      options.expectedVersion = value;
+      options.expectedVersion = parseRequiredOptionValue(argument, "--expected-version");
     } else if (argument.startsWith("--output=")) {
-      const value = argument.slice("--output=".length).trim();
-      if (!value) {
-        throw new Error("--output requires a non-empty value.");
-      }
-      options.outputDir = value;
+      options.outputDir = parseRequiredOptionValue(argument, "--output");
     } else if (argument.startsWith("--metadata-output=")) {
-      const value = argument.slice("--metadata-output=".length).trim();
-      if (!value) {
-        throw new Error("--metadata-output requires a non-empty value.");
-      }
-      options.metadataOutput = value;
+      options.metadataOutput = parseRequiredOptionValue(argument, "--metadata-output");
     } else if (argument.startsWith("--python-src-dir=")) {
-      const value = argument.slice("--python-src-dir=".length).trim();
-      if (!value) {
-        throw new Error("--python-src-dir requires a non-empty value.");
-      }
-      options.pythonSrcDir = value;
+      options.pythonSrcDir = parseRequiredOptionValue(argument, "--python-src-dir");
     } else if (argument.startsWith("--")) {
       throw new Error(`Unknown option: ${argument}`);
     } else if (options.sourceArgument === undefined) {
@@ -485,55 +475,15 @@ async function runCli(argv) {
     pythonSrcDir: explicitPythonSrcDir,
   } = parsed;
 
-  const conventionalSourceCandidates = [];
-  let currentDirectory = docsRoot;
-  while (true) {
-    conventionalSourceCandidates.push(
-      join(currentDirectory, "turboism"),
-      resolve(currentDirectory, "..", "turboism"),
-      resolve(currentDirectory, "..", "Turboism"),
-    );
-    const parent = dirname(currentDirectory);
-    if (parent === currentDirectory) break;
-    currentDirectory = parent;
-  }
-
-  const sourceCandidates = [
+  const sourceRoot = resolveTurboismSourceRoot({
     sourceArgument,
-    process.env.TURBOISM_SOURCE_ROOT,
-    ...conventionalSourceCandidates,
-  ].filter(Boolean);
-  const sourceRoot = sourceCandidates
-    .map((candidate) => resolve(candidate))
-    .find((candidate) => existsSync(join(candidate, "gradlew")));
+    docsRoot,
+  });
 
-  if (!sourceRoot) {
-    throw new Error(
-      "Turboism source repository not found. Pass its directory or set TURBOISM_SOURCE_ROOT.",
-    );
-  }
-
-  const versionFile = join(sourceRoot, "gradle", "common-java.gradle.kts");
-  if (!existsSync(versionFile)) {
-    throw new Error(`Turboism version source is missing: ${versionFile}`);
-  }
-  const versionSource = readFileSync(versionFile, "utf8");
-  const versionMatch = versionSource.match(
-    /rootProject\.extra\["turboismFrameworkVersion"\]\s*=\s*"([^"]+)"/,
-  );
-  if (!versionMatch) {
-    throw new Error("Unable to read turboismFrameworkVersion from the source tree.");
-  }
-
-  const sourceVersion = versionMatch[1];
-  if (expectedVersion) {
-    const expectedBase = expectedVersion.split("-", 1)[0];
-    if (expectedVersion !== sourceVersion && expectedBase !== sourceVersion) {
-      throw new Error(
-        `Expected version ${expectedVersion} does not match source base version ${sourceVersion}.`,
-      );
-    }
-  }
+  const sourceVersion = readTurboismFrameworkVersion(sourceRoot);
+  assertExpectedFrameworkVersion(expectedVersion, sourceVersion, {
+    sourceVersionLabel: "source base version",
+  });
   const displayVersion = expectedVersion ?? sourceVersion;
 
   if (sync && !approvedPublicSurface) {

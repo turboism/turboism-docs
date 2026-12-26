@@ -95,10 +95,10 @@ cd angle-buddy
 
 ## 3. 수명 주기, 저장소 경계 및 사용자 정의 이벤트 구현
 
-4개 수명 주기 훅(`init`, `enable`, `disable`, `shutdown`), 읽기 통과 지연 커밋 `authoring_transaction`, `ctx.storage()` 기반 원자 상태 저장, `PluginCustomEvent`용 `@subscribe_event` 핸들러를 `main.py`에 작성합니다:
+4개 수명 주기 훅(`init`, `enable`, `disable`, `shutdown`), 읽기 통과 지연 커밋 `authoring_transaction`, `ctx.storage()` 기반 원자 상태 저장, `PluginCustomEvent`용 `@subscribe_event` 핸들러를 `main.py`에 작성합니다. 커널이 플러그인 진입점의 `@subscribe_event` 메서드를 자동으로 사전 검색하고 비활성화·언로드 시 자동 정리하므로 진입점에 `register_event_subscribers(self.ctx, self)`를 호출하지 마세요(수동 `register_event_subscribers(ctx, helper)`는 진입점 외의 별도 헬퍼 객체에만 사용합니다):
 
 ```python title="main.py"
-from turboism import authoring_transaction, register_event_subscribers, subscribe_event
+from turboism import authoring_transaction, subscribe_event
 from turboism.action import ActionRegistry
 from turboism.cubism.id import ParameterId
 from turboism.event import PluginCustomEvent
@@ -119,9 +119,6 @@ class AngleBuddyPlugin:
 
     def enable(self):
         scope = self.ctx.disposable_scope()
-
-        for reg in register_event_subscribers(self.ctx, self):
-            scope.register(reg)
 
         def nudge(_action_context):
             model = self.ctx.cubism().model().active()

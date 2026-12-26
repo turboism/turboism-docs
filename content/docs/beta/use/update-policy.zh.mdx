@@ -72,7 +72,8 @@ Turboism 内置由 `https://api.turboism.dev/v1/framework/` 支撑的经校验�
 - 标记为**热更新**（hot-reload）的插件会在当前会话中即刻生效，无需重启 Cubism。
 - 其他插件更新会在下一次重启 Cubism 时应用。
 - 用户可在框架设置中随时关闭官方插件自动更新（**自动更新官方插件**，`settings.plugins.automatic-updates`）。
-- 只有当更新声明的 Turboism API 范围包含当前运行的框架时才会安装该更新。部分官方插件要求更高的 API 下限，例如 `0.67.2`、`0.70.17` 或 `0.70.18`（参见[第一方插件](./first-party-plugins)）；请更新框架以获取这些插件。
+- 只有当更新声明的 Turboism API 范围包含当前运行的框架时才会安装该更新。部分官方插件要求更高的 API 下限，例如 `[0.67.2,)`、`[0.70.17,)` 或 `[0.70.19,)`（参见[第一方插件](./first-party-plugins)）；请更新框架以获取这些插件。
+- 对于在目录中声明了 `requiresPython` 的发布版本，自动更新规划（`PluginAutoUpdatePlanner`）与发布兼容性检查会通过 `PythonInterpreterPreflight` 校验本地 Python 环境，并跳过不满足 Python 版本要求的版本。在协调更新（`CoordinatedPluginUpdateService`）期间，下载的 Python 插件 ZIP 在暂存前同样会执行 `PythonInterpreterPreflight` 与归档预检。
 - 你也可以随时通过 **Turboism → 插件市场…** 或访问 [turboism.dev/plugins](https://turboism.dev/plugins) 手动浏览和更新插件。
 
 ### 本地与第三方插件

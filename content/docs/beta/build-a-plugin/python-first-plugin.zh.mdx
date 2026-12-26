@@ -95,10 +95,10 @@ cd angle-buddy
 
 ## 3. 实现生命周期、存储边界与自定义事件
 
-编写 `main.py`，包含四个生命周期钩子（`init`、`enable`、`disable`、`shutdown`）、支持读穿透延迟提交的 `authoring_transaction`、基于 `ctx.storage()` 的原子状态写入，以及监听 `PluginCustomEvent` 的 `@subscribe_event` 处理器：
+编写 `main.py`，包含四个生命周期钩子（`init`、`enable`、`disable`、`shutdown`）、支持读穿透延迟提交的 `authoring_transaction`、基于 `ctx.storage()` 的原子状态写入，以及监听 `PluginCustomEvent` 的 `@subscribe_event` 处理器。内核会自动预发现插件入口点上的 `@subscribe_event` 方法并在禁用或卸载时自动清理，因此无需对入口点调用 `register_event_subscribers(self.ctx, self)`（手动 `register_event_subscribers(ctx, helper)` 仅用于独立的非入口点辅助对象）：
 
 ```python title="main.py"
-from turboism import authoring_transaction, register_event_subscribers, subscribe_event
+from turboism import authoring_transaction, subscribe_event
 from turboism.action import ActionRegistry
 from turboism.cubism.id import ParameterId
 from turboism.event import PluginCustomEvent
@@ -119,9 +119,6 @@ class AngleBuddyPlugin:
 
     def enable(self):
         scope = self.ctx.disposable_scope()
-
-        for reg in register_event_subscribers(self.ctx, self):
-            scope.register(reg)
 
         def nudge(_action_context):
             model = self.ctx.cubism().model().active()

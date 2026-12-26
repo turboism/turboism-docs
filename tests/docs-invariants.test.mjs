@@ -13,6 +13,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { checkChannelDeletions, findOverlayDuplicates } from "../scripts/compose-channels.mjs";
 import {
+  checkBetaCompatibilityAndPluginDocs,
+  checkBetaJavadocLinks,
   checkBetaPublishDocs,
   checkBetaPythonParityDocs,
   checkChannelContentGuards,
@@ -274,6 +276,8 @@ test("repository passes all live documentation, runtime, exception, channel, ins
       assert.deepEqual(checkPythonSdkSnippets(REPO_ROOT, contentRoot), []);
       assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
       assert.deepEqual(checkBetaPythonParityDocs(contentRoot), []);
+      assert.deepEqual(checkBetaCompatibilityAndPluginDocs(REPO_ROOT, contentRoot), []);
+      assert.deepEqual(checkBetaJavadocLinks(contentRoot), []);
     }
   }
   assert.deepEqual(checkChannelManifest(REPO_ROOT), []);
@@ -1970,6 +1974,8 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
     }
     for (const [suffix, body] of Object.entries(validPythonSdkPages)) {
       writeFixtureFile(contentRoot, `build-a-plugin/python-sdk${suffix}.mdx`, body);
+      writeFixtureFile(contentRoot, `build-a-plugin/overview${suffix}.mdx`, body);
+      writeFixtureFile(contentRoot, `build-a-plugin/llm-coding-context${suffix}.mdx`, body);
     }
     assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
 
@@ -2039,6 +2045,33 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
       "build-a-plugin/python-sdk.ko.mdx",
       "플러그인 디렉터리 사전 검사는 현재 Python 제출에 `schemaVersion` `2`를 요구합니다. 정규화된 플러그인 디렉터리 아티팩트는 **100 MiB**.",
     );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/overview.mdx",
+      "| Manifest | `schemaVersion` `2`–`5` (`2` required by Plugin Directory preflight) |",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/overview.zh.mdx",
+      "| 清单 | `schemaVersion` `2`–`5`（插件目录预检要求 `2`） |",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/overview.ja.mdx",
+      "| マニフェスト | `schemaVersion` `2`–`5`（Plugin Directory preflight では `2` が必須） |",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/overview.ko.mdx",
+      "| 매니페스트 | `schemaVersion` `2`–`5`(플러그인 디렉터리 사전 검사에서는 `2` 필수) |",
+    );
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        contentRoot,
+        `build-a-plugin/llm-coding-context${suffix}.mdx`,
+        "Python plugins use `schemaVersion: 2`.",
+      );
+    }
 
     const errors = checkBetaPublishDocs(contentRoot);
     assert.ok(errors.some((msg) => msg.includes("16 MiB") && msg.includes("publish.mdx")));
@@ -2050,6 +2083,8 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
     for (const suffix of ["", ".zh", ".ja", ".ko"]) {
       const pubFile = `build-a-plugin/publish${suffix}.mdx`;
       const sdkFile = `build-a-plugin/python-sdk${suffix}.mdx`;
+      const overviewFile = `build-a-plugin/overview${suffix}.mdx`;
+      const llmFile = `build-a-plugin/llm-coding-context${suffix}.mdx`;
       assert.ok(
         errors.some((msg) => msg.includes("100 MiB") && msg.includes(pubFile)),
         `Expected stale 100 MiB violation in ${pubFile}`,
@@ -2082,11 +2117,19 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
         errors.some((msg) => msg.includes("schemaVersion 2 only") && msg.includes(sdkFile)),
         `Expected stale schemaVersion 2 only violation in ${sdkFile}`,
       );
+      assert.ok(
+        errors.some((msg) => msg.includes("schemaVersion 2 only") && msg.includes(overviewFile)),
+        `Expected stale schemaVersion 2 only violation in ${overviewFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("schemaVersion: 2") && msg.includes(llmFile)),
+        `Expected stale schemaVersion: 2 violation in ${llmFile}`,
+      );
     }
   });
 });
 
-test("checkPythonSdkSnippets resolves 0.70.19 Python SDK exports from generated HTML while rejecting unknown symbols", () => {
+test("checkPythonSdkSnippets resolves 0.70.19 Python SDK exports from generated HTML while rejecting unknown symbols and duplicate entrypoint registration", () => {
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "beta");
     writeFixtureFile(
@@ -2116,6 +2159,14 @@ test("checkPythonSdkSnippets resolves 0.70.19 Python SDK exports from generated 
         "from turboism import SdkInputStream, register_event_subscribers, subscribe_event",
         "from turboism._runtime import SdkInputStream as RuntimeStream",
         "from turboism.event import PluginCustomEvent",
+        "",
+        "class Helper:",
+        "    @subscribe_event(PluginCustomEvent)",
+        "    def on_custom(self, event):",
+        "        pass",
+        "",
+        "helper = Helper()",
+        "register_event_subscribers(ctx, helper)",
         "```",
         "",
       ].join("\n"),
@@ -2137,6 +2188,29 @@ test("checkPythonSdkSnippets resolves 0.70.19 Python SDK exports from generated 
         "",
       ].join("\n"),
     );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/bad-duplicate-subscriber.mdx",
+      [
+        "---",
+        "title: Bad Duplicate",
+        "description: Bad Duplicate",
+        "---",
+        "```python",
+        "from turboism import register_event_subscribers, subscribe_event",
+        "from turboism.event import PluginCustomEvent",
+        "",
+        "class MyPlugin:",
+        "    def start(self):",
+        "        register_event_subscribers(self.ctx, self)",
+        "",
+        "    @subscribe_event(PluginCustomEvent)",
+        "    def on_custom(self, event):",
+        "        pass",
+        "```",
+        "",
+      ].join("\n"),
+    );
 
     const errors = checkPythonSdkSnippets(dir, contentRoot);
     assert.ok(
@@ -2146,21 +2220,35 @@ test("checkPythonSdkSnippets resolves 0.70.19 Python SDK exports from generated 
           msg.includes("build-a-plugin/bad-pending.mdx"),
       ),
     );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Duplicate entrypoint event subscriber registration") &&
+          msg.includes("build-a-plugin/bad-duplicate-subscriber.mdx"),
+      ),
+    );
   });
 });
 
-test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial, and 0.70.19 SDK coverage across locales", () => {
+test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial, key-mechanisms, and 0.70.19 SDK coverage across locales", () => {
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "beta");
     const validContent = {
       "build-a-plugin/python-sdk":
-        "format category tags resources i18n capabilities lifecycle eventExports eventImports eventContracts normalizeLegacyV2 PluginCustomEvent SdkInputStream PluginPaths configDir dataDir cacheDir stateDir bake_physics_async bake_motion_sync_async IllegalStateException",
+        "format category tags resources i18n capabilities lifecycle eventExports eventImports eventContracts normalizeLegacyV2 PluginCustomEvent SdkInputStream PluginPaths configDir dataDir cacheDir stateDir bake_physics_async bake_motion_sync_async IllegalStateException failure_boundary no_failure_interception",
       "build-a-plugin/python-first-plugin":
         "schemaVersion lifecycle PluginPaths PluginCustomEvent SdkInputStream bake_physics_async scripts/build.py",
       "build-a-plugin/overview": "lifecycle.hotReload ./python-first-plugin",
       "build-a-plugin/local-development": "lifecycle.hotReload schemaVersion",
+      "build-a-plugin/plugin-interfaces": "@subscribe_event PluginCustomEvent",
+      "build-a-plugin/key-mechanisms/lifecycle-and-cleanup":
+        "PythonHostManager @subscribe_event ctx.disposable_scope() lifecycle.hotReload",
+      "build-a-plugin/key-mechanisms/permissions-and-availability":
+        "PythonWorkerSandbox turboism.file.write turboism.network.fetch turboism.process.run /docs/python-sdk/index.html",
+      "build-a-plugin/key-mechanisms/threads-and-tasks":
+        "submit(PluginTaskRequest) SdkFuture bake_physics_async bake_motion_sync_async\nNote: scheduleWithFixedDelay(FixedDelayTaskRequest) is deprecated; do not use it in new plugins.",
       "reference/sdk-api":
-        "PluginCustomEvent SdkInputStream PluginPaths bakePhysicsAsync 0.70.19 dev.turboism.sdk.cubism.expressionpose dev.turboism.sdk.ui.surface",
+        "PluginCustomEvent SdkInputStream PluginPaths bakePhysicsAsync 0.70.19 dev.turboism.sdk.cubism.expressionpose dev.turboism.sdk.ui.surface failure_boundary no_failure_interception",
     };
 
     for (const [base, body] of Object.entries(validContent)) {
@@ -2172,7 +2260,14 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
 
     writeFixtureFile(contentRoot, "build-a-plugin/python-sdk.ko.mdx", "incomplete");
     writeFixtureFile(contentRoot, "reference/sdk-api.ja.mdx", "0.70.18-beta.1 only");
+    writeFixtureFile(contentRoot, "build-a-plugin/plugin-interfaces.zh.mdx", "Java only");
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/key-mechanisms/threads-and-tasks.mdx",
+      "submit(PluginTaskRequest) SdkFuture bake_physics_async bake_motion_sync_async\nUse scheduleWithFixedDelay(FixedDelayTaskRequest) for periodic tasks.",
+    );
     rmSync(path.join(contentRoot, "build-a-plugin/python-first-plugin.zh.mdx"));
+    rmSync(path.join(contentRoot, "build-a-plugin/key-mechanisms/lifecycle-and-cleanup.ja.mdx"));
 
     const errors = checkBetaPythonParityDocs(contentRoot);
     assert.ok(
@@ -2192,8 +2287,29 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
     assert.ok(
       errors.some(
         (msg) =>
+          msg.includes('Missing required Python parity term "@subscribe_event"') &&
+          msg.includes("build-a-plugin/plugin-interfaces.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("non-deprecated scheduleWithFixedDelay recommendation") &&
+          msg.includes("build-a-plugin/key-mechanisms/threads-and-tasks.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
           msg.includes("Missing Beta Python parity guide") &&
           msg.includes("build-a-plugin/python-first-plugin.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Beta Python parity guide") &&
+          msg.includes("build-a-plugin/key-mechanisms/lifecycle-and-cleanup.ja.mdx"),
       ),
     );
   });
@@ -2559,5 +2675,441 @@ test("checkGeneratedApiVersionParity flags 4-locale generated-api version drift 
         `Expected version drift violation for ${file}`,
       );
     }
+  });
+});
+
+test("checkKnownExceptionsDocumented enforces Stable and Beta generated-api pages across all 4 locales", () => {
+  withTempDir((dir) => {
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        dir,
+        `content/docs/stable/reference/generated-api${suffix}.mdx`,
+        "Documents ExampleType\n",
+      );
+      writeFixtureFile(
+        dir,
+        `content/docs/beta/reference/generated-api${suffix}.mdx`,
+        "Documents ExampleType\n",
+      );
+    }
+    const exceptions = [
+      {
+        id: "exact-beta-check",
+        label: "internal contract published as API",
+        file: /(?:^|\/)dev\/turboism\/sdk\/ExampleType\.html$/,
+        reason: "Reviewed.",
+      },
+    ];
+    assert.deepEqual(checkKnownExceptionsDocumented(dir, exceptions), []);
+
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/reference/generated-api.ja.mdx",
+      "Missing type mention\n",
+    );
+    const errors = checkKnownExceptionsDocumented(dir, exceptions);
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("not documented") &&
+          msg.includes("content/docs/beta/reference/generated-api.ja.mdx"),
+      ),
+    );
+  });
+});
+
+test("checkGeneratedApiVersionParity validates Beta Javadoc link, version, counts, and Stable metadata cross-check", () => {
+  withTempDir((dir) => {
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/publication.json",
+      JSON.stringify({ version: "0.70.19-beta.1", tag: "v0.70.19-beta.1" }),
+    );
+    writeFixtureFile(
+      dir,
+      "public/api/sdk-beta/publication.json",
+      JSON.stringify({
+        version: "0.70.19-beta.1",
+        tag: "v0.70.19-beta.1",
+        metadataFile: "sdk-beta-metadata.json",
+      }),
+    );
+    writeFixtureFile(
+      dir,
+      "sdk-beta-metadata.json",
+      JSON.stringify({
+        version: "0.70.19-beta.1",
+        packageCount: 73,
+        typeCount: 1478,
+      }),
+    );
+    writeFixtureFile(
+      dir,
+      "public/api/sdk/publication.json",
+      JSON.stringify({ version: "0.70.16", tag: "v0.70.16" }),
+    );
+    writeFixtureFile(
+      dir,
+      "docs-channels.json",
+      JSON.stringify({
+        channels: {
+          stable: { version: "0.70.16", sdkVersion: "0.70.16" },
+          beta: { version: "0.70.19-beta.1", sdkVersion: "0.70.19-beta.1" },
+        },
+      }),
+    );
+
+    const validBetaPage = [
+      "## Documented Beta snapshot: Beta 0.70.19-beta.1",
+      "73 public packages and 1,478 types at [/docs/sdk-beta/index.html](/docs/sdk-beta/index.html).",
+      "",
+      "## Python SDK API reference",
+      "Built from `0.70.19-beta.1`.",
+      "",
+    ].join("\n");
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        dir,
+        `content/docs/beta/reference/generated-api${suffix}.mdx`,
+        validBetaPage,
+      );
+    }
+    assert.deepEqual(checkGeneratedApiVersionParity(dir), []);
+
+    // Introduce Stable metadata drift and Beta Javadoc link/version/count drift in one locale
+    writeFixtureFile(
+      dir,
+      "docs-channels.json",
+      JSON.stringify({
+        channels: {
+          stable: { version: "0.70.15", sdkVersion: "0.70.15" },
+          beta: { version: "0.70.19-beta.1", sdkVersion: "0.70.19-beta.1" },
+        },
+      }),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/reference/generated-api.zh.mdx",
+      [
+        "## Documented baseline: Stable 0.70.16",
+        "70 packages and 1,183 types at [Stable](https://turboism.dev/sdk/index.html).",
+        "",
+        "## Python SDK API reference",
+        "Built from `0.70.19-beta.1`.",
+        "",
+      ].join("\n"),
+    );
+
+    const errors = checkGeneratedApiVersionParity(dir);
+    assert.ok(errors.some((msg) => msg.includes("docs-channels.json stable.version")));
+    assert.ok(errors.some((msg) => msg.includes("docs-channels.json stable.sdkVersion")));
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Beta Java Javadoc link (/docs/sdk-beta/index.html)") &&
+          msg.includes("generated-api.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing Beta Java Javadoc version "0.70.19-beta.1"') &&
+          msg.includes("generated-api.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Beta Java SDK packageCount (73)") &&
+          msg.includes("generated-api.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Beta Java SDK typeCount (1478)") &&
+          msg.includes("generated-api.zh.mdx"),
+      ),
+    );
+  });
+});
+
+test("checkBetaJavadocLinks requires /docs/sdk-beta/index.html in Beta core SDK guides while allowing Stable baseline comparison pages", () => {
+  withTempDir((dir) => {
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        dir,
+        `reference/sdk-api${suffix}.mdx`,
+        "Open [SDK HTML API reference](/docs/sdk-beta/index.html).\n",
+      );
+      writeFixtureFile(
+        dir,
+        `build-a-plugin/plugin-interfaces${suffix}.mdx`,
+        "See [generated HTML reference](/docs/sdk-beta/index.html).\n",
+      );
+      writeFixtureFile(
+        dir,
+        `reference/overview${suffix}.mdx`,
+        "- [Stable](https://turboism.dev/sdk/index.html)\n- [Beta](/docs/sdk-beta/index.html)\n",
+      );
+      writeFixtureFile(
+        dir,
+        `reference/generated-api${suffix}.mdx`,
+        "Stable at [Stable](https://turboism.dev/sdk/index.html), Beta at [Beta](/docs/sdk-beta/index.html).\n",
+      );
+    }
+    assert.deepEqual(checkBetaJavadocLinks(dir), []);
+
+    writeFixtureFile(
+      dir,
+      "reference/sdk-api.ko.mdx",
+      "Open [SDK HTML API reference](https://turboism.dev/sdk/index.html).\n",
+    );
+    writeFixtureFile(
+      dir,
+      "build-a-plugin/plugin-interfaces.ja.mdx",
+      "See the guide without Javadoc link.\n",
+    );
+
+    const errors = checkBetaJavadocLinks(dir);
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("links to Stable Javadoc") && msg.includes("reference/sdk-api.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Beta Javadoc link (/docs/sdk-beta/index.html)") &&
+          msg.includes("reference/sdk-api.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Beta Javadoc link (/docs/sdk-beta/index.html)") &&
+          msg.includes("build-a-plugin/plugin-interfaces.ja.mdx"),
+      ),
+    );
+    assert.ok(!errors.some((msg) => msg.includes("reference/overview")));
+    assert.ok(!errors.some((msg) => msg.includes("reference/generated-api")));
+  });
+});
+
+test("checkBetaCompatibilityAndPluginDocs passes on aligned fixtures and flags floor drift, missing plugins, missing overlays, stale boundaries, cross-channel links, and missing Python preflight", () => {
+  withTempDir((dir) => {
+    const betaData = {
+      format: "turboism-docs.compatibility/v1",
+      plugins: [
+        {
+          directory: "mcp",
+          id: "dev.turboism.plugin.mcp",
+          name: "MCP",
+          bundled: true,
+          turboismApi: "[0.70.19,)",
+        },
+        {
+          directory: "turbo-mesh",
+          id: "dev.turboism.plugin.turbomesh",
+          name: "Turbo Mesh",
+          bundled: true,
+          turboismApi: "[0.70.17,)",
+        },
+        {
+          directory: "demo",
+          id: "dev.turboism.plugin.demo",
+          name: "Demo",
+          bundled: false,
+          turboismApi: "[0.70.19,)",
+        },
+      ],
+      capabilityGroups: [
+        {
+          id: "autobackup",
+          minorCoverage: {
+            "5.0.x": { status: "full" },
+            "5.1.x": { status: "full" },
+            "5.2.x": { status: "full" },
+            "5.3.x": { status: "full" },
+          },
+        },
+        {
+          id: "protected-export",
+          minorCoverage: {
+            "5.0.x": { status: "full" },
+            "5.1.x": { status: "full" },
+            "5.2.x": { status: "full" },
+            "5.3.x": { status: "full" },
+          },
+        },
+        {
+          id: "animation",
+          minorCoverage: {
+            "5.0.x": { status: "full" },
+            "5.1.x": { status: "full" },
+            "5.2.x": { status: "full" },
+            "5.3.x": { status: "full" },
+          },
+        },
+        {
+          id: "modeling-tool",
+          minorCoverage: {
+            "5.0.x": { status: "full" },
+            "5.1.x": { status: "full" },
+            "5.2.x": { status: "full" },
+            "5.3.x": { status: "full" },
+          },
+        },
+        {
+          id: "texture-atlas",
+          minorCoverage: {
+            "5.0.x": { status: "full" },
+            "5.1.x": { status: "full" },
+            "5.2.x": { status: "full" },
+            "5.3.x": { status: "full" },
+          },
+        },
+        {
+          id: "texture",
+          minorCoverage: {
+            "5.0.x": { status: "full" },
+            "5.1.x": { status: "full" },
+            "5.2.x": { status: "full" },
+            "5.3.x": { status: "full" },
+          },
+        },
+      ],
+      restrictedCapabilities: [
+        { id: "cubism.integration.edit-api-bridge.dispatch", introducedIn: "5.1.00" },
+      ],
+    };
+    writeFixtureFile(dir, "lib/compatibility/beta-data.json", JSON.stringify(betaData));
+
+    const contentRoot = path.join(dir, "content", "docs", ".channels", "beta");
+    const overlayRoot = path.join(dir, "content", "docs", "beta");
+    const validPluginsDoc = [
+      "See [Compatibility](/docs/beta/use/compatibility).",
+      "| Turboism API Range | Plugins |",
+      "| --- | --- |",
+      "| `[0.70.19,)` | MCP (`mcp`) |",
+      "| `[0.70.17,)` | Turbo Mesh (`turbo-mesh`) |",
+    ].join("\n");
+    const validMatrixDoc = "Edit protocol starts at 5.1.00. Core geometry starts at 5.2.00.\n";
+    const validPythonDoc = "Checks `requiresPython` using `PythonInterpreterPreflight`.\n";
+
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(contentRoot, `use/first-party-plugins${suffix}.mdx`, validPluginsDoc);
+      writeFixtureFile(contentRoot, `reference/compatibility-matrix${suffix}.mdx`, validMatrixDoc);
+      writeFixtureFile(overlayRoot, `reference/compatibility-matrix${suffix}.mdx`, validMatrixDoc);
+      writeFixtureFile(contentRoot, `use/update-policy${suffix}.mdx`, validPythonDoc);
+      writeFixtureFile(contentRoot, `use/plugin-management${suffix}.mdx`, validPythonDoc);
+    }
+
+    assert.deepEqual(checkBetaCompatibilityAndPluginDocs(dir, contentRoot), []);
+
+    // Inject negative cases across locales
+    writeFixtureFile(
+      contentRoot,
+      "use/first-party-plugins.mdx",
+      [
+        "See [Compatibility](/docs/use/compatibility).",
+        "Bitmask Nesting uses rectangle packing on versions without the polygon service.",
+        "| Turboism API Range | Plugins |",
+        "| --- | --- |",
+        "| `[0.70.18,)` | MCP (`mcp`) |",
+      ].join("\n"),
+    );
+    rmSync(path.join(overlayRoot, "reference", "compatibility-matrix.ko.mdx"));
+    writeFixtureFile(
+      contentRoot,
+      "reference/compatibility-matrix.zh.mdx",
+      "5.0.x 无自动备份与受保护导出，编辑协议要求 5.1.02，TextureAtlasPolygonLayoutService 和 cubism.editor-model.animation-timeline.write 要求 5.2.00。\n",
+    );
+    writeFixtureFile(contentRoot, "use/update-policy.ja.mdx", "No python preflight mention.\n");
+
+    const errors = checkBetaCompatibilityAndPluginDocs(dir, contentRoot);
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('"/docs/use/compatibility"') && msg.includes("first-party-plugins.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) => msg.includes("Bitmask Nesting") && msg.includes("first-party-plugins.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Mismatched turboismApi floor for "mcp"') &&
+          msg.includes("[0.70.18,)") &&
+          msg.includes("[0.70.19,)"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing bundled plugin "turbo-mesh"') &&
+          msg.includes("first-party-plugins.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing Beta compatibility-matrix overlay") &&
+          msg.includes("compatibility-matrix.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("stale 5.0.x missing auto-backup claim") &&
+          msg.includes("compatibility-matrix.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("stale 5.0.x missing protected-export claim") &&
+          msg.includes("compatibility-matrix.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("stale 5.1.02+ edit-api-bridge claim") &&
+          msg.includes("compatibility-matrix.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("stale 5.2.00+ polygon texture-atlas claim") &&
+          msg.includes("compatibility-matrix.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("stale 5.2.00+ animation timeline write/eval claim") &&
+          msg.includes("compatibility-matrix.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python preflight term "requiresPython"') &&
+          msg.includes("update-policy.ja.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python preflight term "PythonInterpreterPreflight"') &&
+          msg.includes("update-policy.ja.mdx"),
+      ),
+    );
   });
 });

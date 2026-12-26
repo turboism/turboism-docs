@@ -95,10 +95,10 @@ Both the local runtime and Plugin Directory preflight accept `schemaVersion` `2`
 
 ## 3. Implement lifecycle, storage boundaries, and custom events
 
-Write `main.py` with the four lifecycle hooks (`init`, `enable`, `disable`, `shutdown`), a read-through deferred-commit `authoring_transaction`, atomic state persistence via `ctx.storage()`, and a `@subscribe_event` handler for `PluginCustomEvent`:
+Write `main.py` with the four lifecycle hooks (`init`, `enable`, `disable`, `shutdown`), a read-through deferred-commit `authoring_transaction`, atomic state persistence via `ctx.storage()`, and a `@subscribe_event` handler for `PluginCustomEvent`. The kernel automatically pre-discovers `@subscribe_event` methods on the plugin entrypoint and cleans them up on disable/unload, so you do not call `register_event_subscribers(self.ctx, self)` on the entrypoint (manual `register_event_subscribers(ctx, helper)` is only for separate non-entrypoint helper objects):
 
 ```python title="main.py"
-from turboism import authoring_transaction, register_event_subscribers, subscribe_event
+from turboism import authoring_transaction, subscribe_event
 from turboism.action import ActionRegistry
 from turboism.cubism.id import ParameterId
 from turboism.event import PluginCustomEvent
@@ -119,9 +119,6 @@ class AngleBuddyPlugin:
 
     def enable(self):
         scope = self.ctx.disposable_scope()
-
-        for reg in register_event_subscribers(self.ctx, self):
-            scope.register(reg)
 
         def nudge(_action_context):
             model = self.ctx.cubism().model().active()
