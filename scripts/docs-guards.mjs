@@ -1669,6 +1669,45 @@ export function checkPythonSdkSnippets(repoRoot, contentRoot, options = {}) {
   return errors;
 }
 
+export const PUBLISH_CONTRACT_BASELINE = Object.freeze({
+  javaJar: Object.freeze({
+    maxCompressedMiB: 32,
+    maxUncompressedMiB: 128,
+    maxEntries: 65536,
+  }),
+  pythonZip: Object.freeze({
+    maxCompressedMiB: 32,
+    maxUncompressedMiB: 128,
+    maxEntries: 2048,
+    requiresCubismDefault: true,
+  }),
+  desktopCatalogVerifier: Object.freeze({
+    stableMaxMiB: 16,
+    stableMaxVersion: "0.70.16",
+    betaMaxMiB: 32,
+    betaMinVersion: "0.70.19-beta.1",
+  }),
+});
+
+const STALE_ARCHIVE_LIMIT_PATTERNS = [
+  { label: "stale 100 MiB normalized archive limit", pattern: /\b100\s*MiB\b/i },
+  { label: "stale 400 MiB uncompressed archive limit", pattern: /\b400\s*MiB\b/i },
+];
+const STALE_BETA_VERIFIER_CAP_PATTERNS = [
+  {
+    label: "stale unconditional 16 MiB Beta desktop verifier cap",
+    pattern:
+      /until\s+the\s+desktop\s+verifier\s+cap\s+rises|current\s+desktop\s+(?:catalog\s+)?verifier\b[^.\n]{0,80}\b16\s*MiB|\b16\s*MiB\b[^.\n]{0,80}for\s+the\s+current\s+desktop\s+(?:catalog\s+)?verifier|在桌面端校验器上限提高前|当前桌面端(?:目录)?校验器[^。\n]{0,60}16\s*MiB|デスクトップ検証器の上限が引き上げられるまで|現行デスクトップ(?:カタログ)?検証器[^。\n]{0,60}16\s*MiB|데스크톱\s*검증기\s*상한이\s*올라갈\s*때까지|현재\s*데스크톱\s*(?:카탈로그\s*)?검증기[^.\n]{0,60}16\s*MiB/i,
+  },
+];
+const STALE_PREFLIGHT_REQUIRES_CUBISM_FALSE_PATTERNS = [
+  {
+    label: "stale preflight requiresCubism default false claim",
+    pattern:
+      /defaults?\s+`?(?:environment\.)?requiresCubism`?\s+to\s+`?false`?|预检(?:缺省时)?[^。\n]{0,30}`?requiresCubism`?\s*默认设为\s*`?false`?|プリフライトは省略時に\s*`?requiresCubism`?\s*を\s*`?false`?|사전\s*검사는\s*생략\s*시\s*`?requiresCubism`?[을를]\s*`?false`?로\s*기본\s*설정/i,
+  },
+];
+
 const PYTHON_ZIP_SECTION_PATTERN =
   /^##\s+[^\n]*Python[^\n]*ZIP[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/im;
 const STALE_PYTHON_ZIP_LIMIT_PATTERNS = [
@@ -1713,9 +1752,49 @@ const STALE_GITHUB_RELEASE_JAR_ONLY_PATTERNS = [
   /16\s*MiB\s*이하의\s*`?\.jar`?\s*자산|`?\.jar`?\s*자산만\s*표시/,
 ];
 
-/** Verifies Beta publishing and Python SDK docs across all locales stay aligned on Python ZIP limits, schemaVersion 2-5, auditing, and GitHub Release imports. */
+/** Verifies Stable publishing docs across all locales stay aligned with the 32 MiB / 128 MiB directory contract and 16 MiB Stable desktop verifier cap. */
+export function checkStablePublishDocs(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
+  const errors = [];
+  const requiredTokens = [
+    `${PUBLISH_CONTRACT_BASELINE.javaJar.maxCompressedMiB} MiB`,
+    `${PUBLISH_CONTRACT_BASELINE.javaJar.maxUncompressedMiB} MiB`,
+    `${PUBLISH_CONTRACT_BASELINE.desktopCatalogVerifier.stableMaxMiB} MiB`,
+    PUBLISH_CONTRACT_BASELINE.desktopCatalogVerifier.stableMaxVersion,
+  ];
+
+  for (const filePath of localizedGuidePaths(
+    contentRoot,
+    join("build-a-plugin", "publish"),
+    requiredLocales,
+  )) {
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    if (!existsSync(filePath)) {
+      errors.push(`Missing Stable publishing guide: ${rel}`);
+      continue;
+    }
+    const raw = readFileSync(filePath, "utf8");
+    for (const { label, pattern } of STALE_ARCHIVE_LIMIT_PATTERNS) {
+      if (pattern.test(raw)) {
+        errors.push(`Found ${label} in ${rel}`);
+      }
+    }
+    for (const token of requiredTokens) {
+      if (!raw.includes(token)) {
+        errors.push(`Missing required Stable publish contract token "${token}" in ${rel}`);
+      }
+    }
+  }
+
+  return errors;
+}
+
+/** Verifies Beta publishing, Python SDK, and troubleshooting docs across all locales stay aligned on Java/Python archive limits, Beta 32 MiB verifier cap, requiresCubism default, schemaVersion 2-5, auditing, and GitHub Release imports. */
 export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
   const errors = [];
+  const betaMinVersion = PUBLISH_CONTRACT_BASELINE.desktopCatalogVerifier.betaMinVersion;
+  const stableMaxVersion = PUBLISH_CONTRACT_BASELINE.desktopCatalogVerifier.stableMaxVersion;
+  const compressedLimit = `${PUBLISH_CONTRACT_BASELINE.javaJar.maxCompressedMiB} MiB`;
+  const uncompressedLimit = `${PUBLISH_CONTRACT_BASELINE.javaJar.maxUncompressedMiB} MiB`;
 
   for (const filePath of localizedGuidePaths(
     contentRoot,
@@ -1728,6 +1807,21 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       continue;
     }
     const raw = readFileSync(filePath, "utf8");
+    for (const { label, pattern } of [
+      ...STALE_ARCHIVE_LIMIT_PATTERNS,
+      ...STALE_BETA_VERIFIER_CAP_PATTERNS,
+      ...STALE_PREFLIGHT_REQUIRES_CUBISM_FALSE_PATTERNS,
+    ]) {
+      if (pattern.test(raw)) {
+        errors.push(`Found ${label} in ${rel}`);
+      }
+    }
+    for (const token of [compressedLimit, uncompressedLimit, betaMinVersion, stableMaxVersion]) {
+      if (!raw.includes(token)) {
+        errors.push(`Missing required Beta publish contract token "${token}" in ${rel}`);
+      }
+    }
+
     const sectionMatch = raw.match(PYTHON_ZIP_SECTION_PATTERN);
     if (!sectionMatch) {
       errors.push(`Missing Python plugin ZIP section in ${rel}`);
@@ -1769,14 +1863,43 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       continue;
     }
     const raw = readFileSync(filePath, "utf8");
-    for (const { label, pattern } of STALE_PYTHON_SDK_LIMIT_PATTERNS) {
+    for (const { label, pattern } of [
+      ...STALE_PYTHON_SDK_LIMIT_PATTERNS,
+      ...STALE_PYTHON_SCHEMA_V2_ONLY_PATTERNS,
+      ...STALE_BETA_VERIFIER_CAP_PATTERNS,
+      ...STALE_PREFLIGHT_REQUIRES_CUBISM_FALSE_PATTERNS,
+    ]) {
       if (pattern.test(raw)) {
         errors.push(`Found ${label} in ${rel}`);
       }
     }
-    for (const { label, pattern } of STALE_PYTHON_SCHEMA_V2_ONLY_PATTERNS) {
+    for (const token of [compressedLimit, betaMinVersion]) {
+      if (!raw.includes(token)) {
+        errors.push(`Missing required Beta Python SDK publish contract token "${token}" in ${rel}`);
+      }
+    }
+  }
+
+  for (const filePath of localizedGuidePaths(contentRoot, "troubleshooting", requiredLocales)) {
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    if (!existsSync(filePath)) {
+      errors.push(`Missing Beta troubleshooting guide: ${rel}`);
+      continue;
+    }
+    const raw = readFileSync(filePath, "utf8");
+    for (const { label, pattern } of [
+      ...STALE_ARCHIVE_LIMIT_PATTERNS,
+      ...STALE_BETA_VERIFIER_CAP_PATTERNS,
+    ]) {
       if (pattern.test(raw)) {
         errors.push(`Found ${label} in ${rel}`);
+      }
+    }
+    for (const token of [compressedLimit, uncompressedLimit, betaMinVersion]) {
+      if (!raw.includes(token)) {
+        errors.push(
+          `Missing required Beta troubleshooting publish contract token "${token}" in ${rel}`,
+        );
       }
     }
   }

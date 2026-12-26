@@ -22,7 +22,7 @@ Plugin Directory はキュレーション方式です。`reviewed-third-party` �
 - `version` は厳密な `MAJOR.MINOR.PATCH` 形式にし、そのプラグインの公開済みすべてのバージョンより高くします。
 - プラグインが使うすべての permission を正確な `reason` 付きで宣言します。プリフライトはプロセス実行、ネットワークアクセス、ファイルシステムアクセス、ネイティブまたは unsafe API、動的ロードまたはリフレクションをバイトコード監査します。検出された各機密呼び出しには、一致する宣言済み permission が必要です。
 - `environment.requiresCubism` が `true` の場合は、テスト済みの Editor バージョンを `META-INF/turboism/cubism-versions.json` に宣言します。
-- SDK、Runtime、テストフレームワーク、Live2D のクラスを JAR に含めないでください。サードパーティ提出ではネストした JAR、agent クラス、`META-INF/turboism/hooks`、`META-INF/turboism/contracts/` を追加しません。現行のデスクトップカタログ検証器との互換性のため、カタログ配布する JAR は 16 MiB 以下に保ってください（[成果物サイズの上限](#成果物サイズの上限)を参照）。
+- SDK、Runtime、テストフレームワーク、Live2D のクラスを JAR に含めないでください。サードパーティ提出ではネストした JAR、agent クラス、`META-INF/turboism/hooks`、`META-INF/turboism/contracts/` を追加しません。Beta（`>= 0.70.19-beta.1`）向けカタログ配布 JAR は 32 MiB 以下に保ち、Stable（`<= 0.70.16`）も対象とする場合のみ 16 MiB 以下に保ってください（[成果物サイズの上限](#成果物サイズの上限)を参照）。
 - README ファイルを `META-INF/turboism/readme/` に配置します。英語は `README.md`、任意で `README_zh.md`、`README_ja.md`、`README_ko.md` です。各ファイルは 1 MiB 以下に保ちます。ウィザードはフォルダーまたは ZIP アップロードの外側にある `README*.md` もフォールバックとして読み取ります。
 
 ## Python プラグイン ZIP を準備する
@@ -30,10 +30,10 @@ Plugin Directory はキュレーション方式です。`reviewed-third-party` �
 フルライフサイクル Python プラグインには Turboism 0.70.17 Beta 以降が必要です。manifest とライフサイクルの契約は [Python SDK とプラグイン](./python-sdk) を参照してください。
 
 - `plugin.json`（`schemaVersion` `2`–`5`、`language: "py"` または `"python"`、最大 64 KiB）を ZIP のルートまたは単一のトップレベルフォルダーに置き、入口の `.py` ファイルと補助モジュールを含めます。
-- ローカルランタイムのインストールと Plugin Directory はどちらも同じ Python `.zip` 上限（圧縮後 32 MiB 以下・展開後 128 MiB 以下・エントリ数 2,048 以下）を適用します（ウィザードの生の分割アップロードは正規化前最大 128 MiB）。現行のデスクトップカタログ検証器（`PluginCatalogVerifier`）によるカタログ配布成果物の上限については、[成果物サイズの上限](#成果物サイズの上限)を参照してください。
+- ローカルランタイムのインストールと Plugin Directory はどちらも同じ Python `.zip` 上限（圧縮後 32 MiB 以下・展開後 128 MiB 以下・エントリ数 2,048 以下）を適用します（ウィザードの生の分割アップロードは正規化前最大 128 MiB）。Beta（`>= 0.70.19-beta.1`）のデスクトップカタログ検証器（`PluginCatalogVerifier`）も最大 32 MiB のカタログ配布パッケージに対応しています（[成果物サイズの上限](#成果物サイズの上限)を参照）。
 - 絶対パス、上位ディレクトリ参照、シンボリックリンクを含まない安全な相対パスを使用します。`.git`、`.venv`、`__pycache__`、エディター状態、ビルドキャッシュを除外します。
 - 文書化された Python manifest フィールド（任意の `python` オブジェクトと `requiresPython` / `vendorDir` を含む）のみを使用します。プリフライトは未知のフィールドを拒否し、`vendorDir` がアーカイブ内の安全な相対ディレクトリであり、上位参照やシンボリックリンクを含まないことを検証します。
-- プリフライトの既定値に注意してください。省略時、Python プリフライトは `environment.requiresCubism` を `false` に設定します（一方、ランタイムの既定値は `true` です）。また `turboismApi` の既定値は `[0.70.0,1.0.0)` です。Cubism を対象とする場合は `environment.requiresCubism` を明示し、正規の permission ID と Python ランタイム互換の下限 `0.70.17` 以上（例: `"[0.70.17,)"`）を指定してください。
+- プリフライトとランタイムの既定値に注意してください。`environment` または `environment.requiresCubism` が省略または `null` の場合、Plugin Directory プリフライトとランタイム（`PythonPluginManifestReader.normalize`）の双方が `environment.requiresCubism` を `true` として扱います（プリフライトでは `cubism-versions.json` の検証が必要になります）。Cubism に依存しない Python プラグインは `"environment": { "requiresCubism": false }` を明示する必要があります。`turboismApi` の既定値は `[0.70.0,1.0.0)` です。正規の permission ID と Python ランタイム互換の下限 `0.70.17` 以上（例: `"[0.70.17,)"`）を指定してください。
 - パッケージのルートまたは単一のトップレベルフォルダーに `README.md` を含め、任意で `README_zh.md`、`README_ja.md`、`README_ko.md` を含めます。各ファイルは 1 MiB 以下にします。
 - ディレクトリのプリフライトは `environment.requiresCubism` を `cubism-versions.json` と照合して検証し（`true` の場合）、後述の L2 Python AST 機能スキャンを実行します。正規化されたリリースは runtime `python`、別のカテゴリを選ばない限りカテゴリ `workflow`、タグ `python` として記録されます。
 
@@ -50,21 +50,22 @@ Plugin Directory はキュレーション方式です。`reviewed-third-party` �
 
 アップロード、ディレクトリ、ランタイムの各段階では異なるサイズ上限が適用されます。
 
-| 段階                                          | 上限    | 対象と補足                                                                                                                                               |
-| --------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 生の分割アップロード（ウィザード）            | 128 MiB | 正規化前にブラウザーの分割アップローダーが受け付ける生ペイロード合計の上限。                                                                             |
-| 正規化済み Java JAR（Plugin Directory）       | 100 MiB | ディレクトリプリフライトと Catalog v2 が受け付ける正規化済み Java `.jar` の上限（展開後 400 MiB、65,536 エントリ）。                                     |
-| Python ZIP（ローカルおよび Plugin Directory） | 32 MiB  | ローカルインストールと Plugin Directory の双方で適用される Python `.zip` の圧縮サイズ上限（展開後 128 MiB、2,048 エントリ、`plugin.json` 最大 64 KiB）。 |
-| デスクトップカタログ検証器（現行）            | 16 MiB  | 現行デスクトップクライアント検証器（`PluginCatalogVerifier`）が受け付けるカタログ成果物の上限。                                                          |
+| 段階                                                   | 上限    | 対象と補足                                                                                                                                               |
+| ------------------------------------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 生の分割アップロード（ウィザード）                     | 128 MiB | 正規化前にブラウザーの分割アップローダーが受け付ける生ペイロード合計の上限。                                                                             |
+| 正規化済み Java JAR（Plugin Directory）                | 32 MiB  | ディレクトリプリフライトと Catalog v2 が受け付ける正規化済み Java `.jar` の圧縮サイズ上限（展開後 128 MiB、65,536 エントリ）。                           |
+| Python ZIP（ローカルおよび Plugin Directory）          | 32 MiB  | ローカルインストールと Plugin Directory の双方で適用される Python `.zip` の圧縮サイズ上限（展開後 128 MiB、2,048 エントリ、`plugin.json` 最大 64 KiB）。 |
+| デスクトップカタログ検証器（Beta `>= 0.70.19-beta.1`） | 32 MiB  | Beta（`>= 0.70.19-beta.1`）デスクトップクライアント検証器（`PluginCatalogVerifier`）が受け付けるカタログ成果物の上限（Plugin Directory と一致）。        |
+| デスクトップカタログ検証器（Stable `<= 0.70.16`）      | 16 MiB  | Stable（`<= 0.70.16`）デスクトップクライアント検証器（`PluginCatalogVerifier`）が受け付けるカタログ成果物の上限。                                        |
 
-将来のランタイムリリースでデスクトップカタログ検証器の上限が引き上げられるまでは、カタログ経由で配布するすべての成果物を **16 MiB** 以下に保ってください。
+Beta（`>= 0.70.19-beta.1`）デスクトップクライアントは Plugin Directory と同じく最大 **32 MiB** のカタログ配布成果物を受け付けます。Stable（`<= 0.70.16`）デスクトップクライアントとの互換性が必要な場合のみ、成果物を **16 MiB** 以下に保ってください。
 
 ## Plugin Directory ウィザードで提出する
 
 1. [提出ページ](https://turboism.dev/plugins/submit) を開き、提示されたプロバイダーでサインインします。GitHub Release Import には GitHub サインインが必要です。
 2. **Direct Package Upload** または **GitHub Release Import** を選択します。
-   - **Direct Package Upload** は Java の `.jar`、Python の `.zip`、または展開済みのプラグインフォルダーを受け付けます（生の分割アップロードは最大 128 MiB。正規化後は Java `.jar` が最大 100 MiB、Python `.zip` が圧縮後最大 32 MiB・展開後 128 MiB・2,048 エントリ）。ウィザードは OS と IDE の不要ファイルを除去し、単一のトップレベルフォルダーを展開し、圧縮フォルダーから 1 つのプラグイン JAR を抽出し、決定的に再パッケージします。プラグインを再ビルドせずに slug、カテゴリ、タグ、表示ニックネーム、ホームページとサポート URL、ローカライズ概要を設定できます。
-   - **GitHub Release Import** は公開リポジトリの Release と Java `.jar`（100 MiB 以下）または Python `.zip`（圧縮後 32 MiB 以下・展開後 128 MiB・2,048 エントリ）のアセットを 1 つリンクします（現行のデスクトップ検証器向けにカタログ配布物は 16 MiB 以下に保ってください）。リポジトリの所有者、公開組織のメンバー、または `.github/turboism-publishers.json` に記載されたユーザーである必要があります。
+   - **Direct Package Upload** は Java の `.jar`、Python の `.zip`、または展開済みのプラグインフォルダーを受け付けます（生の分割アップロードは最大 128 MiB。正規化後は Java `.jar` が圧縮最大 32 MiB・展開後 128 MiB、Python `.zip` が圧縮後最大 32 MiB・展開後 128 MiB・2,048 エントリ）。ウィザードは OS と IDE の不要ファイルを除去し、単一のトップレベルフォルダーを展開し、圧縮フォルダーから 1 つのプラグイン JAR を抽出し、決定的に再パッケージします。プラグインを再ビルドせずに slug、カテゴリ、タグ、表示ニックネーム、ホームページとサポート URL、ローカライズ概要を設定できます。
+   - **GitHub Release Import** は公開リポジトリの Release と Java `.jar`（圧縮 32 MiB 以下・展開後 128 MiB）または Python `.zip`（圧縮後 32 MiB 以下・展開後 128 MiB・2,048 エントリ）のアセットを 1 つリンクします（Beta `>= 0.70.19-beta.1` デスクトップクライアントは 32 MiB 以下に対応；Stable `<= 0.70.16` 向けのみ 16 MiB 以下に保ってください）。リポジトリの所有者、公開組織のメンバー、または `.github/turboism-publishers.json` に記載されたユーザーである必要があります。
 3. プリフライトを実行し、すべての指摘を解消します。プリフライトは記述子、schema、ID と所有権ルール、バージョン増分、permission、互換性メタデータ、アーカイブ制限、README 上限、Java バイトコードまたは Python AST 監査を検証します。
 4. ディレクトリカードと README プレビューを確認し、パッケージの正当な公開権限を持つことを確認します。
 5. 提出します。直接アップロードはディレクトリリポジトリの不変なホスト Release としてステージされ、ディレクトリボットがレビュー Pull Request を作成します。自動検証に合格すると、ボットは Pull Request をマージして新しい署名済みカタログ世代を公開できます。

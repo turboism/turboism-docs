@@ -36,7 +36,7 @@ Check that:
 
 A managed Java JAR can be rejected for a symbolic link or non-regular source, an archive size, entry, expansion, or compression-ratio limit violation, malformed paths, duplicate entries, special files, or a missing or duplicate `META-INF/turboism/plugin.json`. Descriptor ID/version/API-range inconsistencies, copied SDK/Runtime/Live2D classes, native or installer payloads, nested JARs, missing entrypoints, undeclared resources, and undeclared i18n catalogs are also rejected.
 
-A Python plugin `.zip` can be rejected by preflight if it exceeds the local Python ZIP install limits (32 MiB compressed, 128 MiB uncompressed, or 2,048 entries) or Plugin Directory limits (100 MiB normalized; keep catalog-distributed artifacts at or below 16 MiB for the current desktop verifier), contains symlinks, reparse points, path traversal (`..`), or duplicate entries, omits a valid root `plugin.json`, fails the Python AST permission audit, or violates offline `vendor/` directory confinement rules.
+A Python plugin `.zip` can be rejected by preflight if it exceeds the local Python ZIP install, Plugin Directory, or Beta (`>= 0.70.19-beta.1`) desktop catalog verifier limits (32 MiB compressed, 128 MiB uncompressed, or 2,048 entries), contains symlinks, reparse points, path traversal (`..`), or duplicate entries, omits a valid root `plugin.json`, fails the Python AST permission audit, or violates offline `vendor/` directory confinement rules.
 
 Rebuild the JAR or Python ZIP from the current plugin source. Do not edit the archive manually or disable inspection. The reasons above describe managed preflight; manual copying skips it, and only violations enforced by startup validation appear in runtime startup diagnostics.
 

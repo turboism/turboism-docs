@@ -29,6 +29,7 @@ import {
   checkRepoConfigInvariants,
   checkRuntimeIndependence,
   checkSourceSdkLinks,
+  checkStablePublishDocs,
   extractHeadingSlugs,
 } from "../scripts/docs-guards.mjs";
 import { KNOWN_EXCEPTIONS } from "../scripts/sync-sdk-api.mjs";
@@ -272,6 +273,9 @@ test("repository passes all live documentation, runtime, exception, channel, ins
       checkInstallerContractDocs(REPO_ROOT, contentRoot, undefined, undefined, { channel }),
       [],
     );
+    if (channel === "stable") {
+      assert.deepEqual(checkStablePublishDocs(contentRoot), []);
+    }
     if (channel === "beta") {
       assert.deepEqual(checkPythonSdkSnippets(REPO_ROOT, contentRoot), []);
       assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
@@ -1914,59 +1918,103 @@ test("checkPythonSdkSnippets validates turboism.* imports against generated HTML
   });
 });
 
-test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only claims, skipped audits, and .jar-only GitHub Release claims across all locales", () => {
+test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits and 16 MiB Stable desktop verifier cap across all locales", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs", "stable");
+    const validPages = {
+      "": "Normalized Java `.jar` up to 32 MiB compressed / 128 MiB uncompressed. Stable (`<= 0.70.16`) desktop catalog verifier cap is 16 MiB.",
+      ".zh":
+        "规范化 Java `.jar` 压缩上限 32 MiB、解压上限 128 MiB。Stable（`<= 0.70.16`）桌面端目录校验器上限为 16 MiB。",
+      ".ja":
+        "正規化 Java `.jar` は圧縮後 32 MiB、展開後 128 MiB。Stable（`<= 0.70.16`）デスクトップカタログ検証器は 16 MiB。",
+      ".ko":
+        "정규화 Java `.jar` 압축 32 MiB, 비압축 128 MiB. Stable(`<= 0.70.16`) 데스크톱 카탈로그 검증기 상한은 16 MiB.",
+    };
+    for (const [suffix, body] of Object.entries(validPages)) {
+      writeFixtureFile(contentRoot, `build-a-plugin/publish${suffix}.mdx`, body);
+    }
+    assert.deepEqual(checkStablePublishDocs(contentRoot), []);
+
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        contentRoot,
+        `build-a-plugin/publish${suffix}.mdx`,
+        "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed.",
+      );
+    }
+    const errors = checkStablePublishDocs(contentRoot);
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      const pubFile = `build-a-plugin/publish${suffix}.mdx`;
+      assert.ok(errors.some((msg) => msg.includes("100 MiB") && msg.includes(pubFile)));
+      assert.ok(errors.some((msg) => msg.includes("400 MiB") && msg.includes(pubFile)));
+      assert.ok(errors.some((msg) => msg.includes('"32 MiB"') && msg.includes(pubFile)));
+      assert.ok(errors.some((msg) => msg.includes('"0.70.16"') && msg.includes(pubFile)));
+    }
+  });
+});
+
+test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB verifier caps, requiresCubism default false, schemaVersion 2-only claims, skipped audits, and .jar-only GitHub Release claims across all locales", () => {
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "beta");
     const validPublishPages = {
       "": [
         "## Prepare a Java plugin JAR",
-        "- Keep the JAR at or below 16 MiB.",
+        "- Normalized Java JAR up to 32 MiB compressed / 128 MiB uncompressed; Beta (`>= 0.70.19-beta.1`) desktop verifier accepts 32 MiB, Stable (`<= 0.70.16`) accepts 16 MiB.",
         "## Prepare a Python plugin ZIP",
         '- Put `plugin.json` (`schemaVersion` `2`–`5`, `language: "py"` or `"python"`, at most 64 KiB) at root.',
         "- Both local runtime and Plugin Directory enforce 32 MiB / 128 MiB / 2,048 entries.",
-        "- Preflight validates environment.requiresCubism with cubism-versions.json and runs scanPythonZip.",
+        '- Preflight and runtime default `environment.requiresCubism` to `true`; set `"environment": { "requiresCubism": false }` for non-Cubism plugins and run scanPythonZip.',
         "## Submit through the Plugin Directory wizard",
-        "- **GitHub Release Import** links one Java `.jar` (100 MiB) or Python `.zip` (32 MiB) asset.",
+        "- **GitHub Release Import** links one Java `.jar` (32 MiB) or Python `.zip` (32 MiB) asset.",
       ].join("\n"),
       ".zh": [
         "## 准备 Java 插件 JAR",
-        "- JAR 大小不得超过 16 MiB。",
+        "- 规范化 Java JAR 上限 32 MiB / 128 MiB；Beta（`>= 0.70.19-beta.1`）校验器为 32 MiB，Stable（`<= 0.70.16`）为 16 MiB。",
         "## 准备 Python 插件 ZIP",
         "- 将 `plugin.json`（`schemaVersion` `2`–`5`）放在根目录。",
         "- 本地运行时与插件目录均限制 32 MiB / 128 MiB / 2,048。",
-        "- 预检结合 cubism-versions.json 校验 environment.requiresCubism 并运行 scanPythonZip。",
+        "- 预检与运行时均将 `environment.requiresCubism` 默认设为 `true`，并运行 scanPythonZip。",
         "## 通过插件目录向导提交",
-        "- **GitHub Release 导入** 关联 Java `.jar`（100 MiB）或 Python `.zip`（32 MiB）资产。",
+        "- **GitHub Release 导入** 关联 Java `.jar`（32 MiB）或 Python `.zip`（32 MiB）资产。",
       ].join("\n"),
       ".ja": [
         "## Java プラグイン JAR を準備する",
-        "- JAR は 16 MiB 以下に保ちます。",
+        "- 正規化 Java JAR は 32 MiB / 128 MiB。Beta（`>= 0.70.19-beta.1`）検証器は 32 MiB、Stable（`<= 0.70.16`）は 16 MiB。",
         "## Python プラグイン ZIP を準備する",
         "- `plugin.json`（`schemaVersion` `2`–`5`）をルートに置きます。",
         "- ローカルと Plugin Directory はどちらも 32 MiB / 128 MiB / 2,048。",
-        "- プリフライトは cubism-versions.json で environment.requiresCubism を検証し scanPythonZip を実行します。",
+        "- プリフライトとランタイムは `environment.requiresCubism` を既定で `true` とし scanPythonZip を実行します。",
         "## Plugin Directory ウィザードで提出する",
-        "- **GitHub Release Import** は Java `.jar`（100 MiB）または Python `.zip`（32 MiB）アセットをリンクします。",
+        "- **GitHub Release Import** は Java `.jar`（32 MiB）または Python `.zip`（32 MiB）アセットをリンクします。",
       ].join("\n"),
       ".ko": [
         "## Java 플러그인 JAR 준비",
-        "- JAR은 16 MiB 이하여야 합니다.",
+        "- 정규화 Java JAR은 32 MiB / 128 MiB. Beta(`>= 0.70.19-beta.1`) 검증기는 32 MiB, Stable(`<= 0.70.16`)은 16 MiB.",
         "## Python 플러그인 ZIP 준비",
         "- `plugin.json`(`schemaVersion` `2`–`5`)을 루트에 둡니다.",
         "- 로컬과 플러그인 디렉터리 모두 32 MiB / 128 MiB / 2,048.",
-        "- 사전 검사는 cubism-versions.json으로 environment.requiresCubism을 검증하고 scanPythonZip을 실행합니다.",
+        "- 사전 검사와 런타임 모두 `environment.requiresCubism` 기본값을 `true`로 처리하며 scanPythonZip을 실행합니다.",
         "## 플러그인 디렉터리 마법사로 제출",
-        "- **GitHub Release 가져오기**는 Java `.jar`(100 MiB) 또는 Python `.zip`(32 MiB) 자산을 연결합니다.",
+        "- **GitHub Release 가져오기**는 Java `.jar`(32 MiB) 또는 Python `.zip`(32 MiB) 자산을 연결합니다.",
       ].join("\n"),
     };
     const validPythonSdkPages = {
-      "": "Both runtime and Plugin Directory preflight accept `schemaVersion` `2` through `5`, and enforce **32 MiB** compressed (128 MiB uncompressed, 2,048 entries).",
+      "": "Both runtime and Plugin Directory preflight accept `schemaVersion` `2` through `5`, default `environment.requiresCubism` to `true`, and enforce **32 MiB** compressed (128 MiB uncompressed, 2,048 entries) with Beta (`>= 0.70.19-beta.1`) desktop verifier.",
       ".zh":
-        "运行时与插件目录预检均接受 `schemaVersion` `2` 至 `5`，并执行 **32 MiB** 压缩（128 MiB 解压、2,048 个条目）上限。",
+        "运行时与插件目录预检均接受 `schemaVersion` `2` 至 `5`，默认 `environment.requiresCubism` 为 `true`，Beta（`>= 0.70.19-beta.1`）与目录均执行 **32 MiB** 压缩（128 MiB 解压、2,048 个条目）上限。",
       ".ja":
-        "ランタイムと Plugin Directory プリフライトはどちらも `schemaVersion` `2`〜`5` を受理し、**32 MiB**（展開後 128 MiB、2,048 エントリ）を適用します。",
+        "ランタイムと Plugin Directory プリフライトはどちらも `schemaVersion` `2`〜`5` を受理し、`environment.requiresCubism` を既定 `true` とし、Beta（`>= 0.70.19-beta.1`）を含め **32 MiB**（展開後 128 MiB、2,048 エントリ）を適用します。",
       ".ko":
-        "런타임과 플러그인 디렉터리 사전 검사 모두 `schemaVersion` `2`–`5`를 허용하며 **32 MiB**(압축 해제 128 MiB, 항목 2,048개)를 적용합니다.",
+        "런타임과 플러그인 디렉터리 사전 검사 모두 `schemaVersion` `2`–`5`를 허용하며 `environment.requiresCubism` 기본값은 `true`, Beta(`>= 0.70.19-beta.1`)를 포함해 **32 MiB**(압축 해제 128 MiB, 항목 2,048개)를 적용합니다.",
+    };
+    const validTroubleshootingPages = {
+      "": "Python `.zip` limits for local, Plugin Directory, and Beta (`>= 0.70.19-beta.1`) desktop verifier are 32 MiB compressed and 128 MiB uncompressed.",
+      ".zh":
+        "本地、插件目录与 Beta（`>= 0.70.19-beta.1`）桌面端目录校验器上限为压缩后 32 MiB、解压后 128 MiB。",
+      ".ja":
+        "ローカル、Plugin Directory、Beta（`>= 0.70.19-beta.1`）デスクトップカタログ検証器の上限は圧縮後 32 MiB、展開後 128 MiB。",
+      ".ko":
+        "로컬, 플러그인 디렉터리, Beta(`>= 0.70.19-beta.1`) 데스크톱 카탈로그 검증기 제한은 압축 32 MiB, 비압축 128 MiB.",
     };
 
     for (const [suffix, body] of Object.entries(validPublishPages)) {
@@ -1976,6 +2024,9 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
       writeFixtureFile(contentRoot, `build-a-plugin/python-sdk${suffix}.mdx`, body);
       writeFixtureFile(contentRoot, `build-a-plugin/overview${suffix}.mdx`, body);
       writeFixtureFile(contentRoot, `build-a-plugin/llm-coding-context${suffix}.mdx`, body);
+    }
+    for (const [suffix, body] of Object.entries(validTroubleshootingPages)) {
+      writeFixtureFile(contentRoot, `troubleshooting${suffix}.mdx`, body);
     }
     assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
 
@@ -1987,7 +2038,8 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
         '- Put `plugin.json` (`schemaVersion: 2`, `language: "py"`) at root.',
         "- Keep the ZIP at or below 16 MiB, uncompressed content at or below 64 MiB, and entries at or below 512.",
         "- Plugin Directory accepts up to 100 MiB compressed, 400 MiB uncompressed, and 65,536 entries.",
-        "- Records requiresCubism: false and skips the JVM bytecode audit.",
+        "- Records requiresCubism: false, preflight defaults `requiresCubism` to `false`, and skips the JVM bytecode audit.",
+        "- Keep catalog-distributed ZIPs at or below 16 MiB until the desktop verifier cap rises.",
         "## Submit through the Plugin Directory wizard",
         "- **GitHub Release Import** links one `.jar` asset of at most 16 MiB. The current picker lists `.jar` assets only.",
       ].join("\n"),
@@ -1998,7 +2050,8 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
       [
         "## 准备 Python 插件 ZIP",
         "- 将 `plugin.json`（`schemaVersion: 2`）放在根目录；插件目录允许 100 MiB / 400 MiB / 65,536。",
-        "- 跳过 JVM 字节码审计。",
+        "- 插件目录预检缺省时会将 `requiresCubism` 默认设为 `false`，并跳过 JVM 字节码审计。",
+        "- 在桌面端校验器上限提高前保持 16 MiB 以内。",
         "## 通过插件目录向导提交",
         "- 当前选择器只列出 `.jar` 资产。",
       ].join("\n"),
@@ -2009,7 +2062,8 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
       [
         "## Python プラグイン ZIP を準備する",
         "- `plugin.json`（`schemaVersion: 2`）、Plugin Directory では 100 MiB / 400 MiB / 65,536。",
-        "- JVM バイトコード監査はスキップします。",
+        "- Plugin Directory プリフライトは省略時に `requiresCubism` を `false` に設定し、JVM バイトコード監査はスキップします。",
+        "- デスクトップ検証器の上限が引き上げられるまで 16 MiB 以下。",
         "## Plugin Directory ウィザードで提出する",
         "- 現在の選択一覧は `.jar` アセットのみを表示します。",
       ].join("\n"),
@@ -2020,7 +2074,8 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
       [
         "## Python 플러그인 ZIP 준비",
         "- `plugin.json`(`schemaVersion: 2`), 플러그인 디렉터리는 100 MiB / 400 MiB / 65,536.",
-        "- JVM 바이트코드 감사는 건너뜁니다.",
+        "- 플러그인 디렉터리 사전 검사는 생략 시 `requiresCubism`을 `false`로 기본 설정하고 JVM 바이트코드 감사는 건너뜁니다.",
+        "- 데스크톱 검증기 상한이 올라갈 때까지 16 MiB 이하로 유지하세요.",
         "## 플러그인 디렉터리 마법사로 제출",
         "- 현재 선택기는 `.jar` 자산만 표시합니다.",
       ].join("\n"),
@@ -2028,22 +2083,42 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
     writeFixtureFile(
       contentRoot,
       "build-a-plugin/python-sdk.mdx",
-      "Plugin Directory preflight currently requires `schemaVersion` `2` and **100 MiB** for normalized Plugin Directory artifacts.",
+      "Plugin Directory preflight currently requires `schemaVersion` `2`, defaults `requiresCubism` to `false`, and enforces **100 MiB** and **16 MiB** until the desktop verifier cap rises.",
     );
     writeFixtureFile(
       contentRoot,
       "build-a-plugin/python-sdk.zh.mdx",
-      "插件目录预检目前要求 Python 提交使用 `schemaVersion` `2`，规范化插件目录产物为 **100 MiB**。",
+      "插件目录预检目前要求 Python 提交使用 `schemaVersion` `2`，预检缺省时会将 `requiresCubism` 默认设为 `false`，规范化插件目录产物为 **100 MiB**，在桌面端校验器上限提高前为 16 MiB。",
     );
     writeFixtureFile(
       contentRoot,
       "build-a-plugin/python-sdk.ja.mdx",
-      "Plugin Directory のプリフライトは現在 Python 提出に対して `schemaVersion` `2` を要求します。正規化済み Plugin Directory 成果物は **100 MiB**。",
+      "Plugin Directory のプリフライトは現在 Python 提出に対して `schemaVersion` `2` を要求し、プリフライトは省略時に `requiresCubism` を `false` に設定します。正規化済み Plugin Directory 成果物は **100 MiB**、デスクトップ検証器の上限が引き上げられるまで 16 MiB。",
     );
     writeFixtureFile(
       contentRoot,
       "build-a-plugin/python-sdk.ko.mdx",
-      "플러그인 디렉터리 사전 검사는 현재 Python 제출에 `schemaVersion` `2`를 요구합니다. 정규화된 플러그인 디렉터리 아티팩트는 **100 MiB**.",
+      "플러그인 디렉터리 사전 검사는 현재 Python 제출에 `schemaVersion` `2`를 요구하며 사전 검사는 생략 시 `requiresCubism`을 `false`로 기본 설정합니다. 정규화된 플러그인 디렉터리 아티팩트는 **100 MiB**, 데스크톱 검증기 상한이 올라갈 때까지 16 MiB.",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "troubleshooting.mdx",
+      "Plugin Directory limits (100 MiB normalized; keep catalog-distributed artifacts at or below 16 MiB for the current desktop verifier).",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "troubleshooting.zh.mdx",
+      "插件目录上限（归一化后 100 MiB；当前桌面端目录校验器上限为 16 MiB）。",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "troubleshooting.ja.mdx",
+      "Plugin Directory の上限（正規化後 100 MiB、現行デスクトップ検証器向けは 16 MiB 以下）。",
+    );
+    writeFixtureFile(
+      contentRoot,
+      "troubleshooting.ko.mdx",
+      "플러그인 디렉터리 제한(정규화 100 MiB, 현재 데스크톱 카탈로그 검증기 기준 16 MiB 이하).",
     );
     writeFixtureFile(
       contentRoot,
@@ -2083,6 +2158,7 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
     for (const suffix of ["", ".zh", ".ja", ".ko"]) {
       const pubFile = `build-a-plugin/publish${suffix}.mdx`;
       const sdkFile = `build-a-plugin/python-sdk${suffix}.mdx`;
+      const trbFile = `troubleshooting${suffix}.mdx`;
       const overviewFile = `build-a-plugin/overview${suffix}.mdx`;
       const llmFile = `build-a-plugin/llm-coding-context${suffix}.mdx`;
       assert.ok(
@@ -2110,12 +2186,36 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
         `Expected .jar-only violation in ${pubFile}`,
       );
       assert.ok(
+        errors.some((msg) => msg.includes("16 MiB Beta desktop verifier") && msg.includes(pubFile)),
+        `Expected stale Beta 16 MiB verifier violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("requiresCubism default false") && msg.includes(pubFile)),
+        `Expected stale preflight requiresCubism default false violation in ${pubFile}`,
+      );
+      assert.ok(
         errors.some((msg) => msg.includes("100 MiB") && msg.includes(sdkFile)),
         `Expected stale 100 MiB violation in ${sdkFile}`,
       );
       assert.ok(
         errors.some((msg) => msg.includes("schemaVersion 2 only") && msg.includes(sdkFile)),
         `Expected stale schemaVersion 2 only violation in ${sdkFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("16 MiB Beta desktop verifier") && msg.includes(sdkFile)),
+        `Expected stale Beta 16 MiB verifier violation in ${sdkFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("requiresCubism default false") && msg.includes(sdkFile)),
+        `Expected stale preflight requiresCubism default false violation in ${sdkFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("100 MiB") && msg.includes(trbFile)),
+        `Expected stale 100 MiB violation in ${trbFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("16 MiB Beta desktop verifier") && msg.includes(trbFile)),
+        `Expected stale Beta 16 MiB verifier violation in ${trbFile}`,
       );
       assert.ok(
         errors.some((msg) => msg.includes("schemaVersion 2 only") && msg.includes(overviewFile)),

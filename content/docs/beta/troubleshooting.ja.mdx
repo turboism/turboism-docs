@@ -36,7 +36,7 @@ description: 起動、インストーラー、Java JAR および Python プラ�
 
 マネージド Java JAR は、シンボリックリンクまたは通常ファイルでない source、アーカイブの size・entry・展開量・圧縮率の上限違反、壊れた path、duplicate entry、special file、`META-INF/turboism/plugin.json` の欠落または重複などを理由に拒否されることがあります。descriptor の ID/version/API range の不一致、コピーされた SDK/Runtime/Live2D class、native または installer payload、nested JAR、missing entrypoint、undeclared resource、undeclared i18n catalog も拒否されます。
 
-Python プラグイン `.zip` は、ローカル Python ZIP インストールの上限（圧縮後 32 MiB、展開後 128 MiB、または 2,048 エントリ）や Plugin Directory の上限（正規化後 100 MiB、現行デスクトップ検証器向けは 16 MiB 以下）を超過した場合、シンボリックリンク・再解析ポイント・パストラバーサル（`..`）・重複エントリを含む場合、有効なルート `plugin.json` が欠落している場合、Python AST 権限監査に失敗した場合、またはオフライン `vendor/` ディレクトリ隔離ルールに違反した場合に preflight で拒否されます。
+Python プラグイン `.zip` は、ローカル Python ZIP インストール、Plugin Directory、または Beta（`>= 0.70.19-beta.1`）のデスクトップカタログ検証器の上限（圧縮後 32 MiB、展開後 128 MiB、または 2,048 エントリ）を超過した場合、シンボリックリンク・再解析ポイント・パストラバーサル（`..`）・重複エントリを含む場合、有効なルート `plugin.json` が欠落している場合、Python AST 権限監査に失敗した場合、またはオフライン `vendor/` ディレクトリ隔離ルールに違反した場合に preflight で拒否されます。
 
 現在の plugin source から JAR または Python ZIP を再ビルドしてください。アーカイブを手動で編集したり、inspection を無効にしたりしないでください。上記の理由はマネージド preflight の説明です。手動コピーはこれをスキップし、startup validation で強制される違反のみがランタイムの startup diagnostics に現れます。
 
