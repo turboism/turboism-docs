@@ -72,6 +72,13 @@ const JSX_HREF_LINK = /<(?:a|Link)\b[^>]*\bhref\s*=\s*(["'])([^"']+)\1/g;
 const JSX_SOURCE_EXTENSIONS = new Set([".tsx", ".jsx"]);
 const DEFAULT_JSX_LINK_DIRS = ["components", "app"];
 const BETA_GENERATED_API_DIR = join("content", "docs", "beta", "reference");
+const BETA_SDK_METADATA_FILE = "sdk-beta-metadata.json";
+const BETA_JAVADOC_URL = "/docs/sdk-beta/index.html";
+const STABLE_JAVADOC_URL = "https://turboism.dev/sdk/index.html";
+const BETA_JAVADOC_CORE_GUIDES = [
+  join("reference", "sdk-api"),
+  join("build-a-plugin", "plugin-interfaces"),
+];
 const PYTHON_SDK_SECTION_PATTERN =
   /^##\s+[^\n]*Python\s+SDK[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/im;
 
@@ -285,16 +292,21 @@ export function checkKnownExceptionsDocumented(
   requiredLocales = DEFAULT_REQUIRED_LOCALES,
 ) {
   const errors = [];
-  const generatedApiDir =
+  const primaryGeneratedApiDir =
     GENERATED_API_DIRS.find((dir) =>
       existsSync(join(repoRoot, dir, `${GENERATED_API_BASE}.mdx`)),
     ) ?? GENERATED_API_DIRS[0];
-  const generatedApiPages = [
-    join(repoRoot, generatedApiDir, `${GENERATED_API_BASE}.mdx`),
-    ...requiredLocales.map((locale) =>
-      join(repoRoot, generatedApiDir, `${GENERATED_API_BASE}.${locale}.mdx`),
-    ),
-  ];
+  const generatedApiDirs = [primaryGeneratedApiDir];
+  if (
+    existsSync(join(repoRoot, BETA_GENERATED_API_DIR)) &&
+    !generatedApiDirs.includes(BETA_GENERATED_API_DIR)
+  ) {
+    generatedApiDirs.push(BETA_GENERATED_API_DIR);
+  }
+  const generatedApiPages = generatedApiDirs.flatMap((dir) => [
+    join(repoRoot, dir, `${GENERATED_API_BASE}.mdx`),
+    ...requiredLocales.map((locale) => join(repoRoot, dir, `${GENERATED_API_BASE}.${locale}.mdx`)),
+  ]);
 
   const pageContents = new Map();
   for (const pagePath of generatedApiPages) {
@@ -697,7 +709,15 @@ export function checkSourceSdkLinks(repoRoot, sourceDirs = DEFAULT_JSX_LINK_DIRS
   return errors;
 }
 
-/** Verifies Beta generated-api pages across all locales match public/api/python-sdk/publication.json. */
+function hasCountMention(source, count) {
+  const plain = String(count);
+  const formatted = count.toLocaleString("en-US");
+  const candidates = formatted === plain ? [plain] : [formatted, plain];
+  const pattern = new RegExp(`(?<![\\d,])(?:${candidates.join("|")})(?![\\d,])`);
+  return pattern.test(source);
+}
+
+/** Verifies Beta generated-api pages across all locales match Python/Beta SDK publication metadata and Stable channel metadata. */
 export function checkGeneratedApiVersionParity(
   repoRoot,
   requiredLocales = DEFAULT_REQUIRED_LOCALES,
@@ -722,10 +742,11 @@ export function checkGeneratedApiVersionParity(
     return [`Missing version in ${PUBLIC_PYTHON_SDK_DIR}/publication.json`];
   }
 
+  let betaPublication = null;
   const betaPubPath = join(repoRoot, PUBLIC_BETA_SDK_DIR, "publication.json");
   if (existsSync(betaPubPath)) {
     try {
-      const betaPublication = JSON.parse(readFileSync(betaPubPath, "utf8"));
+      betaPublication = JSON.parse(readFileSync(betaPubPath, "utf8"));
       if (betaPublication?.version !== expectedVersion) {
         errors.push(
           `Beta Java SDK publication version "${betaPublication?.version ?? "unknown"}" does not match Python SDK publication version "${expectedVersion}"`,
@@ -738,9 +759,10 @@ export function checkGeneratedApiVersionParity(
     }
   }
 
+  let manifest = null;
   const manifestPath = join(repoRoot, CHANNEL_MANIFEST_FILE);
   if (existsSync(manifestPath)) {
-    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
     const betaChannel = manifest.channels?.beta;
     if (betaChannel?.version && betaChannel.version !== expectedVersion) {
       errors.push(
@@ -752,6 +774,63 @@ export function checkGeneratedApiVersionParity(
         `docs-channels.json beta.sdkVersion "${betaChannel.sdkVersion}" does not match Python SDK publication version "${expectedVersion}"`,
       );
     }
+  }
+
+  const stablePubPath = join(repoRoot, PUBLIC_SDK_DIR, "publication.json");
+  if (existsSync(stablePubPath)) {
+    try {
+      const stablePublication = JSON.parse(readFileSync(stablePubPath, "utf8"));
+      const stableVersion = stablePublication?.version;
+      if (typeof stableVersion !== "string" || stableVersion.length === 0) {
+        errors.push(`Missing version in ${PUBLIC_SDK_DIR}/publication.json`);
+      } else {
+        const stableChannel = manifest?.channels?.stable;
+        if (stableChannel?.version && stableChannel.version !== stableVersion) {
+          errors.push(
+            `docs-channels.json stable.version "${stableChannel.version}" does not match Stable Java SDK publication version "${stableVersion}"`,
+          );
+        }
+        if (stableChannel?.sdkVersion && stableChannel.sdkVersion !== stableVersion) {
+          errors.push(
+            `docs-channels.json stable.sdkVersion "${stableChannel.sdkVersion}" does not match Stable Java SDK publication version "${stableVersion}"`,
+          );
+        }
+      }
+    } catch (error) {
+      errors.push(
+        `Invalid Stable Java SDK publication metadata JSON at ${PUBLIC_SDK_DIR}/publication.json: ${error.message}`,
+      );
+    }
+  }
+
+  const betaMetadataRel =
+    typeof betaPublication?.metadataFile === "string" && betaPublication.metadataFile.length > 0
+      ? betaPublication.metadataFile
+      : BETA_SDK_METADATA_FILE;
+  const betaMetadataPath = join(repoRoot, betaMetadataRel);
+  let betaMetadata = null;
+  if (existsSync(betaMetadataPath)) {
+    try {
+      const parsed = JSON.parse(readFileSync(betaMetadataPath, "utf8"));
+      if (typeof parsed?.version !== "string" || parsed.version.length === 0) {
+        errors.push(`Missing version in ${betaMetadataRel}`);
+      } else if (parsed.version !== expectedVersion) {
+        errors.push(
+          `${betaMetadataRel} version "${parsed.version}" does not match Beta SDK publication version "${expectedVersion}"`,
+        );
+      }
+      if (typeof parsed?.packageCount !== "number" || parsed.packageCount <= 0) {
+        errors.push(`Missing or invalid packageCount in ${betaMetadataRel}`);
+      }
+      if (typeof parsed?.typeCount !== "number" || parsed.typeCount <= 0) {
+        errors.push(`Missing or invalid typeCount in ${betaMetadataRel}`);
+      }
+      betaMetadata = parsed;
+    } catch (error) {
+      errors.push(`Invalid Beta Java SDK metadata JSON at ${betaMetadataRel}: ${error.message}`);
+    }
+  } else if (betaPublication?.metadataFile) {
+    errors.push(`Missing Beta Java SDK metadata: ${betaMetadataRel}`);
   }
 
   const generatedApiPages = [
@@ -771,13 +850,39 @@ export function checkGeneratedApiVersionParity(
     const sectionMatch = raw.match(PYTHON_SDK_SECTION_PATTERN);
     if (!sectionMatch) {
       errors.push(`Missing Python SDK section in ${rel}`);
-      continue;
+    } else {
+      const versions = extractVersionSet(sectionMatch[1]);
+      if (!versions.includes(expectedVersion) || versions.some((v) => v !== expectedVersion)) {
+        errors.push(
+          `Python SDK version drift in ${rel}: expected "${expectedVersion}", found ${versions.length > 0 ? versions.join(", ") : "none"}`,
+        );
+      }
     }
-    const versions = extractVersionSet(sectionMatch[1]);
-    if (!versions.includes(expectedVersion) || versions.some((v) => v !== expectedVersion)) {
-      errors.push(
-        `Python SDK version drift in ${rel}: expected "${expectedVersion}", found ${versions.length > 0 ? versions.join(", ") : "none"}`,
-      );
+
+    if (betaMetadata) {
+      if (!raw.includes(BETA_JAVADOC_URL)) {
+        errors.push(`Missing Beta Java Javadoc link (${BETA_JAVADOC_URL}) in ${rel}`);
+      }
+      if (typeof betaMetadata.version === "string" && betaMetadata.version.length > 0) {
+        const nonPythonBody = raw.replace(PYTHON_SDK_SECTION_PATTERN, "");
+        if (!nonPythonBody.includes(betaMetadata.version)) {
+          errors.push(`Missing Beta Java Javadoc version "${betaMetadata.version}" in ${rel}`);
+        }
+      }
+      if (
+        typeof betaMetadata.packageCount === "number" &&
+        betaMetadata.packageCount > 0 &&
+        !hasCountMention(raw, betaMetadata.packageCount)
+      ) {
+        errors.push(`Missing Beta Java SDK packageCount (${betaMetadata.packageCount}) in ${rel}`);
+      }
+      if (
+        typeof betaMetadata.typeCount === "number" &&
+        betaMetadata.typeCount > 0 &&
+        !hasCountMention(raw, betaMetadata.typeCount)
+      ) {
+        errors.push(`Missing Beta Java SDK typeCount (${betaMetadata.typeCount}) in ${rel}`);
+      }
     }
   }
 
@@ -1462,6 +1567,10 @@ function parsePythonImportTargets(rawTargets) {
     .filter(Boolean);
 }
 
+const PYTHON_DECORATOR_SUBSCRIBE_EVENT = /@subscribe_event\b/;
+const PYTHON_SELF_REGISTER_SUBSCRIBERS =
+  /\bregister_event_subscribers\s*\([^)]*,\s*(?:target\s*=\s*)?self\s*\)/;
+
 /** Verifies fenced Python snippets importing turboism.* modules match generated Python SDK HTML docs. */
 export function checkPythonSdkSnippets(repoRoot, contentRoot, options = {}) {
   const { pythonSdkDir = join(repoRoot, PUBLIC_PYTHON_SDK_DIR) } = options;
@@ -1481,6 +1590,15 @@ export function checkPythonSdkSnippets(repoRoot, contentRoot, options = {}) {
     for (const fenceMatch of raw.matchAll(PYTHON_FENCED_BLOCK)) {
       const code = fenceMatch[2];
       const fromImports = [];
+
+      if (
+        PYTHON_DECORATOR_SUBSCRIBE_EVENT.test(code) &&
+        PYTHON_SELF_REGISTER_SUBSCRIBERS.test(code)
+      ) {
+        errors.push(
+          `Duplicate entrypoint event subscriber registration (@subscribe_event with register_event_subscribers(..., self)) in ${rel}`,
+        );
+      }
 
       for (const match of code.matchAll(PYTHON_FROM_PAREN_IMPORT)) {
         fromImports.push({ moduleName: match[1], symbols: parsePythonImportTargets(match[2]) });
@@ -1581,6 +1699,11 @@ const STALE_PYTHON_SCHEMA_V2_ONLY_PATTERNS = [
     label: "stale schemaVersion 2 only preflight claim",
     pattern:
       /preflight\s+currently\s+requires\s+`?(?:schemaVersion`?\s+)?`?2`?|预检目前要求\s*Python\s*提交使用\s*`?(?:schemaVersion`?\s+)?`?2`?|プリフライトは現在\s*Python\s*提出(?:に対して|で)\s*`?(?:schemaVersion`?\s+)?`?2`?\s*を要求|사전\s*검사는\s*현재\s*Python\s*제출에\s*`?(?:schemaVersion`?\s+)?`?2`?[를을]\s*요구/i,
+  },
+  {
+    label: "stale schemaVersion 2 only preflight claim",
+    pattern:
+      /`?2`?\s*required\s+by\s+Plugin\s+Directory\s+preflight|插件目录预检要求\s*`?2`?|Plugin\s+Directory\s+preflight\s*では\s*`?2`?\s*が必須|플러그인\s*디렉터리\s*사전\s*검사에서는\s*`?2`?\s*필수/i,
   },
 ];
 const STALE_PYTHON_SDK_LIMIT_PATTERNS = [
@@ -1756,6 +1879,25 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
     }
   }
 
+  for (const baseName of [
+    join("build-a-plugin", "overview"),
+    join("build-a-plugin", "llm-coding-context"),
+  ]) {
+    for (const filePath of localizedGuidePaths(contentRoot, baseName, requiredLocales)) {
+      const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+      if (!existsSync(filePath)) {
+        errors.push(`Missing Beta plugin guide: ${rel}`);
+        continue;
+      }
+      const raw = readFileSync(filePath, "utf8");
+      for (const { label, pattern } of STALE_PYTHON_SCHEMA_V2_ONLY_PATTERNS) {
+        if (pattern.test(raw)) {
+          errors.push(`Found ${label} in ${rel}`);
+        }
+      }
+    }
+  }
+
   return errors;
 }
 
@@ -1784,6 +1926,8 @@ const BETA_PYTHON_PARITY_RULES = [
       "bake_physics_async",
       "bake_motion_sync_async",
       "IllegalStateException",
+      "failure_boundary",
+      "no_failure_interception",
     ],
   },
   {
@@ -1807,6 +1951,38 @@ const BETA_PYTHON_PARITY_RULES = [
     requiredTokens: ["lifecycle.hotReload", "schemaVersion"],
   },
   {
+    baseName: join("build-a-plugin", "plugin-interfaces"),
+    requiredTokens: ["@subscribe_event", "PluginCustomEvent"],
+  },
+  {
+    baseName: join("build-a-plugin", "key-mechanisms", "lifecycle-and-cleanup"),
+    requiredTokens: [
+      "PythonHostManager",
+      "@subscribe_event",
+      "ctx.disposable_scope()",
+      "lifecycle.hotReload",
+    ],
+  },
+  {
+    baseName: join("build-a-plugin", "key-mechanisms", "permissions-and-availability"),
+    requiredTokens: [
+      "PythonWorkerSandbox",
+      "turboism.file.write",
+      "turboism.network.fetch",
+      "turboism.process.run",
+      "/docs/python-sdk/index.html",
+    ],
+  },
+  {
+    baseName: join("build-a-plugin", "key-mechanisms", "threads-and-tasks"),
+    requiredTokens: [
+      "submit(PluginTaskRequest)",
+      "SdkFuture",
+      "bake_physics_async",
+      "bake_motion_sync_async",
+    ],
+  },
+  {
     baseName: join("reference", "sdk-api"),
     requiredTokens: [
       "PluginCustomEvent",
@@ -1816,11 +1992,16 @@ const BETA_PYTHON_PARITY_RULES = [
       "0.70.19",
       "dev.turboism.sdk.cubism.expressionpose",
       "dev.turboism.sdk.ui.surface",
+      "failure_boundary",
+      "no_failure_interception",
     ],
   },
 ];
 
-/** Verifies Beta Python SDK, tutorial, overview, local-development, and SDK API docs maintain parity across all locales. */
+const DEPRECATION_CONTEXT_PATTERN =
+  /deprecated|avoid|do\s+not\s+use|legacy|已弃用|废弃|不要使用|旧式|非推奨|使用しないで|旧|지원\s*중단|사용하지\s*마세요|레거시/i;
+
+/** Verifies Beta Python SDK, tutorial, overview, local-development, key-mechanisms, and SDK API docs maintain parity across all locales. */
 export function checkBetaPythonParityDocs(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
   const errors = [];
 
@@ -1836,6 +2017,48 @@ export function checkBetaPythonParityDocs(contentRoot, requiredLocales = DEFAULT
         if (!raw.includes(token)) {
           errors.push(`Missing required Python parity term "${token}" in ${rel}`);
         }
+      }
+    }
+  }
+
+  for (const filePath of localizedGuidePaths(
+    contentRoot,
+    join("build-a-plugin", "key-mechanisms", "threads-and-tasks"),
+    requiredLocales,
+  )) {
+    if (!existsSync(filePath)) continue;
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    const raw = readFileSync(filePath, "utf8");
+    for (const line of raw.split("\n")) {
+      if (/\bscheduleWithFixedDelay\b/.test(line) && !DEPRECATION_CONTEXT_PATTERN.test(line)) {
+        errors.push(`Found non-deprecated scheduleWithFixedDelay recommendation in ${rel}`);
+        break;
+      }
+    }
+  }
+
+  return errors;
+}
+
+/** Verifies Beta core SDK guides link to the Beta Javadoc (/docs/sdk-beta/index.html) rather than Stable. */
+export function checkBetaJavadocLinks(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
+  const errors = [];
+
+  for (const baseName of BETA_JAVADOC_CORE_GUIDES) {
+    for (const filePath of localizedGuidePaths(contentRoot, baseName, requiredLocales)) {
+      const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+      if (!existsSync(filePath)) {
+        errors.push(`Missing Beta SDK guide for Javadoc link check: ${rel}`);
+        continue;
+      }
+      const body = stripFencedCodeBlocks(readFileSync(filePath, "utf8"));
+      if (body.includes(STABLE_JAVADOC_URL)) {
+        errors.push(
+          `Beta SDK guide links to Stable Javadoc (${STABLE_JAVADOC_URL}) instead of ${BETA_JAVADOC_URL} in ${rel}`,
+        );
+      }
+      if (!body.includes(BETA_JAVADOC_URL)) {
+        errors.push(`Missing Beta Javadoc link (${BETA_JAVADOC_URL}) in ${rel}`);
       }
     }
   }

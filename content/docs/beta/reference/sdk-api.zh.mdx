@@ -10,7 +10,7 @@ Turboism SDK 是插件唯一的公开依赖项。Turboism 发布单一的公共 
 3. Runtime 具有匹配的能力 Provider；
 4. 支持当前启用的 Cubism 版本和对象世代。
 
-如需查看生成的类型和方法索引，请打开 [SDK HTML API 文档](https://turboism.dev/sdk/index.html)。
+如需查看生成的类型和方法索引，请打开 [SDK HTML API 文档](/docs/sdk-beta/index.html)。
 
 <SdkApiChannelNotice locale="zh" />
 
@@ -113,10 +113,10 @@ context.eventBus().publish(new MyEvent("changed"));
 
 事件应为不可变的、由插件或 SDK 拥有的值。请勿在事件中放入原始主机对象、Swing 小部件、原生句柄或主机 ClassLoader。
 
-若需在不共享 JVM 字节码的情况下跨 Java 与 Python 插件通信，使用 schema 4–5 的插件可在 `eventExports` 和 `eventImports` 中声明逻辑 `(provider_id, event_id)` 主题并通过 `PluginCustomEvent` 信封交换消息。载荷必须为纯数据并遵守运行时上限（最大深度 `16`、最多 `256` 项、最大 `256 KiB`）：
+若需在不共享 JVM 字节码的情况下跨 Java 与 Python 插件通信，使用 schema 4–5 的插件可在 `eventExports` 和 `eventImports` 中声明逻辑 `(provider_id, event_id)` 主题并通过 `PluginCustomEvent` 信封交换消息。载荷必须为纯数据并遵守运行时上限（最大深度 `16`、最多 `256` 项、最大 `256 KiB`）。入口点上的 `@subscribe_event` 方法由内核自动预发现并在禁用或卸载时自动清理——请勿再对入口点调用 `register_event_subscribers(self.ctx, self)`（仅在注册独立非入口点辅助对象时手动调用 `register_event_subscribers(ctx, helper)`，并将返回的注册项登记到 `ctx.disposable_scope()`）：
 
 ```python
-from turboism import register_event_subscribers, subscribe_event
+from turboism import subscribe_event
 from turboism.event import PluginCustomEvent
 
 
@@ -131,11 +131,9 @@ class AngleEventConsumer:
     )
     def on_angle_updated(self, event):
         self.ctx.logger().info(f"angle={event.payload().get('angle')}")
-
-    def enable(self):
-        for reg in register_event_subscribers(self.ctx, self):
-            self.ctx.disposable_scope().register(reg)
 ```
+
+`@subscribe_event` 还支持可选关键字参数 `failure_boundary`（用于结构化故障报告和集中式故障建议的字符串边界标识）与 `no_failure_interception`（`bool`，默认 `False`；设为 `True` 时跳过集中式故障拦截建议，同时保留结构化故障隔离）。
 
 ## 快照与查询 API
 
@@ -319,12 +317,13 @@ UI API 使用 SDK DTO，而不是 Swing/AWT 或主机小部件。当前族包括
 - **计算几何**（`dev.turboism.sdk.geometry`）：`ConstrainedDelaunay` 和 `MeshRefiner`，用于三角剖分和网格细化工具。
 - **部件树自定义对象**（`dev.turboism.sdk.ui.partstree`）：`PartsTreeCustomObjectRegistry`、`PartsTreeCustomObject` 和 `PartsTreeCustomObjectHandler`，用于在部件树中贡献自定义条目。
 - **早期 0.67.x 新增项**：逐页 `TextureAtlasPageSize`、`TextureAtlasPackingException`、`TextureAtlasPolygonLayoutPlanner`（`@Incubating`）、`PsdEditFile.openInApplication(String)`、`SettingsControl.FilePath` 和 `TurboismProgressDialog` 均继续保留在 Stable 表面中。
-- **工具包无关的 UI 宿主能力（`UiHostCapabilityService`）**：`openProgressDialog(ProgressDialogRequest)` 和 `openCardWindow(CardWindowRequest)`（两者均需要 `turboism.ui.dialog.contribute` 权限），以及用于获取语义化宿主主题配色令牌的 `themeTokens()` 和 `themeTokens(UiHostColorMode)`。
 - **`ActiveReadProjections`**：`dev.turboism.sdk.cubism.ActiveReadProjections` 现已纳入已审查的 SDK 表面，作为 `CubismFacade` 和 `CubismReadCapabilityService` 的共享投影辅助类。
 
 ## 0.70.19-beta.1 的 SDK 新增内容
 
-在 Beta `0.70.19-beta.1`（延续自 Stable `0.70.16` 以来的 Beta 新增能力，并扩展了 2 个公共包以及 Wave 1–3 编辑、命令、UI 面板与跨插件事件能力）中，SDK 新增了以下内容：
+在 Beta `0.70.19-beta.1`（73 个公共包、1,478 个可搜索公共类型——延续自 Stable `0.70.16` 以来的 Beta 新增能力，并扩展了 3 个公共包：`dev.turboism.sdk.cubism.expressionpose`、`dev.turboism.sdk.ui.surface` 与 `dev.turboism.sdk.cubism.guide`，以及 Wave 1–3 编辑、命令、UI 面板与跨插件事件能力）中，SDK 新增了以下内容：
+
+- **工具包无关的 UI 宿主能力（`UiHostCapabilityService`）**：`openProgressDialog(ProgressDialogRequest)` 和 `openCardWindow(CardWindowRequest)`（两者均需要 `turboism.ui.dialog.contribute` 权限），以及用于获取语义化宿主主题配色令牌的 `themeTokens()` 和 `themeTokens(UiHostColorMode)`。
 
 - **原生表情与姿态**（`dev.turboism.sdk.cubism.expressionpose`）：用于原生表情与姿态编辑工作流的 `NativeExpressionPoseService`。
 - **宿主面板与表格表面**（`dev.turboism.sdk.ui.surface`、`dev.turboism.sdk.ui.table`）：`HostPanelSurfaceService`、`HostPanelSurface`、`HostPanelSection`、`HostPanelItem`、`HostPanelSurfaceEvent`、`PhysicsSimulatorParameterState`、`SectionTone`、`SlotPosition`、`HostTableSurfaceService`、`HostTableSurface`、`PluginService.HOST_PANEL_SURFACES` 和 `PluginService.HOST_TABLE_SURFACES`。

@@ -5,7 +5,7 @@ description: PluginContext를 통해 사용할 수 있는 현재 공개 SDK 인�
 
 현재 Turboism Java 플러그인 경계는 소스에 근거합니다. 플러그인은 `TurboismPlugin` 또는 그 하위 인터페이스를 구현하고 런타임에서 `PluginContext`를 받습니다. Python 플러그인은 같은 SDK 서비스 위의 생성된 Pythonic 래퍼를 사용합니다. [Python SDK 및 플러그인](./python-sdk)을 참고하세요.
 
-시그니처와 자세한 의미는 [SDK API 가이드](../reference/sdk-api)와 [생성된 HTML 레퍼런스](https://turboism.dev/sdk/index.html)를 사용하세요.
+시그니처와 자세한 의미는 [SDK API 가이드](../reference/sdk-api)와 [생성된 HTML 레퍼런스](/docs/sdk-beta/index.html)를 사용하세요.
 
 ## 수명 주기
 
@@ -83,6 +83,26 @@ public void onParameterChanged(final ParameterValueEvent.On event) {
 ```
 
 사용 가능한 우선순위: `HIGHEST`, `HIGH`, `NORMAL`, `LOW`, `LOWEST`.
+
+Python 플러그인 진입점에서도 `@subscribe_event`는 동일한 자동 검색 및 수명 주기 정리 시맨틱을 따릅니다. 커널이 진입점 핸들러를 자동으로 사전 검색하고 비활성화·언로드 시 자동 해제하므로 진입점에 `register_event_subscribers(self.ctx, self)`를 호출하지 마세요(`register_event_subscribers(ctx, helper)`는 진입점이 아닌 별도 헬퍼 객체에만 사용합니다):
+
+```python
+from turboism import subscribe_event
+from turboism.event import PluginCustomEvent
+
+
+class AngleEventPlugin:
+    def init(self, ctx):
+        self.ctx = ctx
+
+    @subscribe_event(
+        PluginCustomEvent,
+        provider_id="dev.example.angle-tools",
+        event_id="dev.example.angle-updated",
+    )
+    def on_angle_updated(self, event):
+        self.ctx.logger().info(f"Angle updated: {event.payload()}")
+```
 
 ### 2. 프로그래밍 방식의 동적 구독
 

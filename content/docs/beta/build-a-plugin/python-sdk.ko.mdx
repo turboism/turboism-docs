@@ -210,10 +210,10 @@ Python 콜백은 전용 CPython 워커 내부의 Swing 이벤트 디스패치 �
 
 ### `PluginCustomEvent`로 플러그인 간 이벤트 교환
 
-`schemaVersion` 4 또는 5를 사용하는 플러그인은 논리 토픽 `(provider_id, event_id)`를 통해 `PluginCustomEvent` 엔벨로프를 라우팅하여 JVM 바이트코드를 공유하지 않고도 Java와 Python 플러그인 간에 순수 데이터 메시지를 주고받을 수 있습니다. 게시 측에서 `eventExports`, 구독 측에서 `eventImports`를 선언하고 핸들러에 `@subscribe_event(PluginCustomEvent, provider_id=..., event_id=...)`(`provider_id`와 `event_id`를 전달하면 첫 번째 인자 생략 가능)를 데코레이트한 뒤 `register_event_subscribers(ctx, self)`로 등록하세요:
+`schemaVersion` 4 또는 5를 사용하는 플러그인은 논리 토픽 `(provider_id, event_id)`를 통해 `PluginCustomEvent` 엔벨로프를 라우팅하여 JVM 바이트코드를 공유하지 않고도 Java와 Python 플러그인 간에 순수 데이터 메시지를 주고받을 수 있습니다. 게시 측에서 `eventExports`, 구독 측에서 `eventImports`를 선언하고 플러그인 진입점 클래스의 핸들러 메서드에 `@subscribe_event(PluginCustomEvent, provider_id=..., event_id=...)`(`provider_id`와 `event_id`를 전달하면 첫 번째 인자 생략 가능)를 데코레이트하세요. 커널이 플러그인 로드 시 진입점의 `@subscribe_event` 핸들러를 자동으로 사전 검색하고 비활성화 또는 언로드 시 자동 정리하므로, 진입점에 대해 `register_event_subscribers(self.ctx, self)`를 **함께 호출하지 마세요**(함께 호출하면 이벤트가 두 번 실행됩니다):
 
 ```python title="custom_event_example.py"
-from turboism import register_event_subscribers, subscribe_event
+from turboism import subscribe_event
 from turboism.event import PluginCustomEvent
 
 
@@ -228,11 +228,11 @@ class SyncListenerPlugin:
     )
     def on_angle_updated(self, event):
         self.ctx.logger().info(f"Received angle update: {event.payload()}")
-
-    def enable(self):
-        for reg in register_event_subscribers(self.ctx, self):
-            self.ctx.disposable_scope().register(reg)
 ```
+
+수동 `register_event_subscribers(ctx, helper)`는 `@subscribe_event` 메서드를 선언한 진입점 외의 별도 헬퍼 객체에만 사용하고, 반환된 각 등록을 `ctx.disposable_scope()`에 등록해 `disable()` 시 닫히도록 하세요.
+
+`@subscribe_event`는 선택적 키워드 인자로 `failure_boundary`(구조화 장애 보고 및 중앙 장애 어드바이스에 전달되는 문자열 경계 식별자)와 `no_failure_interception`(`bool`, 기본값 `False`; `True`로 설정하면 구조화 장애 격리는 유지하면서 중앙 장애 인터셉션 어드바이스를 우회)도 지원합니다.
 
 `PluginCustomEvent(provider_id, event_id, contract_version, payload)` 페이로드는 엄격한 런타임 상한(최대 중첩 깊이 `16`, 최대 총 항목 수 `256`, 최대 추정 페이로드 크기 `256 KiB`) 내의 순수 데이터(`None`, 불리언, 숫자, 문자열, `bytes`, 리스트, 문자열 키 딕셔너리)만 포함할 수 있습니다.
 
@@ -378,7 +378,7 @@ if parameter is not None:
 - `authoring_transaction(label)` — 읽기 통과(read-through) 및 지연 커밋 원자 작성 배치용 컨텍스트 관리자(대기 중인 쓰기와 함께 읽기 지원). 중첩 블록은 거부됩니다.
 - `SdkFuture` — 비동기 SDK 메서드가 반환하는 Future 래퍼로 `done()`, `cancelled()`, `result(timeout)`, `exception(timeout)`, `cancel()`, `add_done_callback(...)` 및 `await`를 지원합니다.
 - `SdkInputStream` — 호스트 `java.io.InputStream` 핸들을 위한 청크 읽기·수명 주기 관리 프록시로 컨텍스트 관리자 정리(`with stream:`), `read(size)`, `read_all_bytes()`, `close()`, `closed`를 지원합니다.
-- `@subscribe_event(event_type, priority=..., *, provider_id=..., event_id=...)` 및 `register_event_subscribers(ctx, target)` — Python 콜백을 형식화된 SDK 이벤트 또는 논리 `(provider_id, event_id)` `PluginCustomEvent` 토픽에 구독합니다. 반환된 등록은 해제 시 닫으세요.
+- `@subscribe_event(event_type, priority=..., *, provider_id=..., event_id=..., failure_boundary=..., no_failure_interception=False)` 및 `register_event_subscribers(ctx, target)` — Python 콜백을 형식화된 SDK 이벤트 또는 논리 `(provider_id, event_id)` `PluginCustomEvent` 토픽에 구독하며 선택적 `failure_boundary` 및 `no_failure_interception` 장애 경계 제어를 제공합니다. 진입점의 `@subscribe_event` 메서드는 커널이 자동 검색하고 정리하므로 진입점이 아닌 별도 헬퍼 객체에만 `register_event_subscribers(ctx, helper)`를 호출하고 반환된 등록을 해제 시 닫으세요.
 - `active_context()` — 현재 플러그인 또는 스크립트 실행 스레드에 바인딩된 `PluginContext`를 반환합니다.
 - `script_args()` — `ScriptRunRequest`로 전달된 불변 인자 사전을 반환합니다.
 - `SharedArrayView` — 대용량 수치 API가 반환하는 공유 메모리 뷰.

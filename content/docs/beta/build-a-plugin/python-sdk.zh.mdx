@@ -210,10 +210,10 @@ Python 回调在独立 CPython 工作进程内运行，位于 Swing 事件调度
 
 ### 使用 `PluginCustomEvent` 进行跨插件事件通信
 
-使用 `schemaVersion` 4 或 5 的插件可以通过按逻辑 `(provider_id, event_id)` 主题路由的 `PluginCustomEvent` 信封在 Java 与 Python 插件之间交换纯数据消息，无需共享 JVM 字节码。在发布方声明 `eventExports`，在订阅方声明 `eventImports`，使用 `@subscribe_event(PluginCustomEvent, provider_id=..., event_id=...)`（传入 `provider_id` 和 `event_id` 时也可省略首个位置参数）装饰处理器，并通过 `register_event_subscribers(ctx, self)` 完成注册：
+使用 `schemaVersion` 4 或 5 的插件可以通过按逻辑 `(provider_id, event_id)` 主题路由的 `PluginCustomEvent` 信封在 Java 与 Python 插件之间交换纯数据消息，无需共享 JVM 字节码。在发布方声明 `eventExports`，在订阅方声明 `eventImports`，并在插件入口点类的方法上使用 `@subscribe_event(PluginCustomEvent, provider_id=..., event_id=...)`（传入 `provider_id` 和 `event_id` 时也可省略首个位置参数）装饰处理器。内核会在插件加载阶段自动预发现入口点上的 `@subscribe_event` 处理器，并在插件禁用或卸载时自动清理——**切勿**再对入口点调用 `register_event_subscribers(self.ctx, self)`，否则每次事件发布都会重复触发两次回调：
 
 ```python title="custom_event_example.py"
-from turboism import register_event_subscribers, subscribe_event
+from turboism import subscribe_event
 from turboism.event import PluginCustomEvent
 
 
@@ -228,11 +228,11 @@ class SyncListenerPlugin:
     )
     def on_angle_updated(self, event):
         self.ctx.logger().info(f"Received angle update: {event.payload()}")
-
-    def enable(self):
-        for reg in register_event_subscribers(self.ctx, self):
-            self.ctx.disposable_scope().register(reg)
 ```
+
+仅当独立的非入口点辅助对象上声明了 `@subscribe_event` 方法时，才需要手动调用 `register_event_subscribers(ctx, helper)`，并将返回的每个注册项注册到 `ctx.disposable_scope()` 以便在 `disable()` 时关闭。
+
+`@subscribe_event` 还支持可选关键字参数 `failure_boundary`（传递给结构化故障报告和集中式故障建议的字符串边界标识）与 `no_failure_interception`（`bool`，默认 `False`；设为 `True` 时跳过集中式故障拦截建议，但仍保留运行时结构化故障隔离）。
 
 `PluginCustomEvent(provider_id, event_id, contract_version, payload)` 的载荷只能包含纯数据（`None`、布尔值、数值、字符串、`bytes`、列表以及字符串键字典），并受严格运行时边界约束（最大嵌套深度 `16`、最多 `256` 个总条目、估算字节大小不超过 `256 KiB`）。
 
@@ -378,7 +378,7 @@ if parameter is not None:
 - `authoring_transaction(label)` — 支持穿透读取与延迟提交的原子编辑批次上下文管理器（允许在排队写入的同时执行读取）；嵌套块会被拒绝。
 - `SdkFuture` — 异步 SDK 方法返回的 Future 包装，支持 `done()`、`cancelled()`、`result(timeout)`、`exception(timeout)`、`cancel()`、`add_done_callback(...)` 以及 `await`。
 - `SdkInputStream` — 宿主 `java.io.InputStream` 句柄的分块、带生命周期管理的流式代理，支持上下文管理器清理（`with stream:`）、`read(size)`、`read_all_bytes()`、`close()` 与 `closed`。
-- `@subscribe_event(event_type, priority=..., *, provider_id=..., event_id=...)` 与 `register_event_subscribers(ctx, target)` — 将 Python 回调订阅到类型化 SDK 事件或逻辑 `(provider_id, event_id)` `PluginCustomEvent` 主题；销毁时关闭返回的注册项。
+- `@subscribe_event(event_type, priority=..., *, provider_id=..., event_id=..., failure_boundary=..., no_failure_interception=False)` 与 `register_event_subscribers(ctx, target)` — 将 Python 回调订阅到类型化 SDK 事件或逻辑 `(provider_id, event_id)` `PluginCustomEvent` 主题，并支持可选的 `failure_boundary` 与 `no_failure_interception` 故障边界控制。入口点上的 `@subscribe_event` 方法由内核自动发现并随插件卸载自动清理；仅对独立非入口点辅助对象调用 `register_event_subscribers(ctx, helper)` 并在销毁时关闭返回的注册项。
 - `active_context()` — 返回绑定到当前插件或脚本执行线程的 `PluginContext`。
 - `script_args()` — 返回通过 `ScriptRunRequest` 传入的不可变参数字典。
 - `SharedArrayView` — 大块数值 API 返回的共享内存视图。

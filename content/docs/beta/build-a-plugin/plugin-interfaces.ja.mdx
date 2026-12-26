@@ -5,7 +5,7 @@ description: PluginContext を通じて利用できる、現在の public SDK in
 
 現在の Turboism Java plugin boundary は source-backed です。plugin は `TurboismPlugin` または subinterface を実装し、Runtime から `PluginContext` を受け取ります。Python plugin は同じ SDK サービス上の生成 Pythonic ラッパーを使用します。[Python SDK とプラグイン](./python-sdk)を参照してください。
 
-signature と詳細な semantics については、[SDK API ガイド](../reference/sdk-api) と [生成済み HTML reference](https://turboism.dev/sdk/index.html) を使用してください。
+signature と詳細な semantics については、[SDK API ガイド](../reference/sdk-api) と [生成済み HTML reference](/docs/sdk-beta/index.html) を使用してください。
 
 ## lifecycle
 
@@ -83,6 +83,26 @@ public void onParameterChanged(final ParameterValueEvent.On event) {
 ```
 
 利用可能な優先度: `HIGHEST`, `HIGH`, `NORMAL`, `LOW`, `LOWEST`。
+
+Python プラグインのエントリポイントでも `@subscribe_event` は同じ自動検出・ライフサイクルクリーンアップセマンティクスを持ちます。カーネルがエントリポイントのハンドラーを自動的に事前検出し、無効化・アンロード時に解除するため、エントリポイントに対して `register_event_subscribers(self.ctx, self)` を呼び出す必要はありません（`register_event_subscribers(ctx, helper)` はエントリポイント以外の独立ヘルパーオブジェクトにのみ使用します）：
+
+```python
+from turboism import subscribe_event
+from turboism.event import PluginCustomEvent
+
+
+class AngleEventPlugin:
+    def init(self, ctx):
+        self.ctx = ctx
+
+    @subscribe_event(
+        PluginCustomEvent,
+        provider_id="dev.example.angle-tools",
+        event_id="dev.example.angle-updated",
+    )
+    def on_angle_updated(self, event):
+        self.ctx.logger().info(f"Angle updated: {event.payload()}")
+```
 
 ### 2. プログラミング的動的購読
 
