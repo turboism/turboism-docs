@@ -142,6 +142,7 @@ jobs:
           GH_TOKEN: ${{ steps.app_token.outputs.token || secrets.SDK_SYNC_PR_TOKEN || github.token }}
           USING_APP_TOKEN: ${{ steps.app_token.outputs.token != '' }}
           HAS_SDK_SYNC_PR_TOKEN: ${{ secrets.SDK_SYNC_PR_TOKEN != '' }}
+          ALLOW_DEFAULT_TOKEN_PR: ${{ vars.SDK_SYNC_ALLOW_DEFAULT_TOKEN_PR }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           JAVA_VERSION: ${{ steps.targets.outputs.version }}
           BETA_ENABLED: ${{ steps.targets.outputs.beta_enabled }}
@@ -153,6 +154,7 @@ jobs:
             public/api/sdk
             public/api/python-sdk
             sdk-metadata.json
+            docs-channels.json
             lib/compatibility/data.json
             lib/compatibility/beta-data.json
             lib/installer-contract/data.json
@@ -169,14 +171,6 @@ jobs:
             exit 0
           fi
 
-          if [ "$USING_APP_TOKEN" = "true" ] || [ "$HAS_SDK_SYNC_PR_TOKEN" = "true" ]; then
-            auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-            git config --local --unset-all http.https://github.com/.extraheader || true
-            git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ${auth_header}"
-          else
-            echo "::notice::Neither GitHub App secrets (SDK_SYNC_APP_ID / SDK_SYNC_APP_PRIVATE_KEY) nor SDK_SYNC_PR_TOKEN are configured; falling back to github.token. If PR creation fails with a permission error, configure SDK_SYNC_PR_TOKEN, configure the GitHub App secrets, or enable 'Allow GitHub Actions to create and approve pull requests' in repository Settings -> Actions -> General."
-          fi
-
           branch="automation/sync-sdk-docs-${JAVA_VERSION}"
           if [ "$BETA_ENABLED" = "true" ] && [ -n "$BETA_VERSION" ]; then
             pr_title="docs(sdk): sync Java ${JAVA_VERSION}, Beta ${BETA_VERSION}, and Python ${PYTHON_TAG} API reference"
@@ -185,6 +179,38 @@ jobs:
             pr_title="docs(sdk): sync Java ${JAVA_VERSION} and Python ${PYTHON_TAG} API reference"
             pr_body="Automated sync of Java SDK Javadoc (\`v${JAVA_VERSION}\`), Python SDK HTML reference (\`${PYTHON_TAG}\`), compatibility data, installer contract, and \`sdk-metadata.json\`. Passed \`npm run release:check\`."
           fi
+
+          pr_number="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
+
+          if [ "$USING_APP_TOKEN" = "true" ] || [ "$HAS_SDK_SYNC_PR_TOKEN" = "true" ]; then
+            auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+            git config --local --unset-all http.https://github.com/.extraheader || true
+            git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ${auth_header}"
+          else
+            allow_default_token_pr="${ALLOW_DEFAULT_TOKEN_PR:-}"
+            allow_default_token_pr="${allow_default_token_pr,,}"
+            if [ -z "$pr_number" ] && [ "$allow_default_token_pr" != "true" ]; then
+              echo "::error::Cannot create pull request for branch '${branch}': neither GitHub App secrets (SDK_SYNC_APP_ID / SDK_SYNC_APP_PRIVATE_KEY) nor SDK_SYNC_PR_TOKEN are configured, and repository variable SDK_SYNC_ALLOW_DEFAULT_TOKEN_PR is not 'true'. Aborting before git commit and git push to avoid creating an orphaned branch."
+
+              if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+                {
+                  printf '### SDK Sync Aborted Before Push (Missing Pull Request Credentials)\n\n'
+                  printf -- '- **Repository**: `%s`\n' "$GITHUB_REPOSITORY"
+                  printf -- '- **Target branch**: `%s` (not pushed; aborted before `git commit` and `git push`)\n' "$branch"
+                  printf -- '- **Token source**: default `github.token` (fallback)\n'
+                  printf -- '- **Open PR**: none found\n\n'
+                  printf '#### How to fix\n'
+                  printf '1. **Configure a dedicated least-privilege token (recommended)**: Add GitHub App secrets `SDK_SYNC_APP_ID` and `SDK_SYNC_APP_PRIVATE_KEY` (or a fine-grained PAT `SDK_SYNC_PR_TOKEN`) scoped only to `%s` with `Contents: Read and write` and `Pull requests: Read and write` permissions.\n' "$GITHUB_REPOSITORY"
+                  printf '2. **Explicitly allow default Actions token**: Enable **Allow GitHub Actions to create and approve pull requests** in repository and organization **Settings -> Actions -> General -> Workflow permissions**, and set repository variable `SDK_SYNC_ALLOW_DEFAULT_TOKEN_PR=true`.\n'
+                } >> "$GITHUB_STEP_SUMMARY"
+              fi
+
+              exit 1
+            fi
+
+            echo "::notice::Neither GitHub App secrets (SDK_SYNC_APP_ID / SDK_SYNC_APP_PRIVATE_KEY) nor SDK_SYNC_PR_TOKEN are configured; falling back to github.token. If PR creation fails with a permission error, configure SDK_SYNC_PR_TOKEN, configure the GitHub App secrets, or enable 'Allow GitHub Actions to create and approve pull requests' in repository Settings -> Actions -> General."
+          fi
+
           remote_sha="$(git ls-remote --heads origin "refs/heads/${branch}" | awk 'NR == 1 { print $1 }')"
 
           git config user.name "github-actions[bot]"
@@ -194,7 +220,6 @@ jobs:
           git commit -m "$pr_title"
           git push --force-with-lease="refs/heads/${branch}:${remote_sha}" origin "$branch"
 
-          pr_number="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
           if [ -z "$pr_number" ]; then
             pr_create_err_file="$(mktemp)"
             trap 'rm -f "$pr_create_err_file"' EXIT
@@ -223,13 +248,23 @@ jobs:
                   token_source="default github.token (fallback)"
                 fi
 
+                branch_status="preserved pre-existing remote branch"
+                if [ -z "$remote_sha" ]; then
+                  if git push origin --delete "$branch"; then
+                    branch_status="deleted newly created remote branch to avoid leaving an orphan"
+                  else
+                    branch_status="failed to delete newly created remote branch; please delete it manually"
+                    echo "::warning::Failed to delete newly created remote branch '${branch}' after PR creation failure."
+                  fi
+                fi
+
                 echo "::error::Failed to create pull request for branch '${branch}': GitHub Actions is not permitted to create or approve pull requests (token source: ${token_source})."
 
                 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
                   {
                     printf '### SDK Sync Pull Request Blocked by GitHub Actions Permissions\n\n'
                     printf -- '- **Repository**: `%s`\n' "$GITHUB_REPOSITORY"
-                    printf -- '- **Pushed branch**: `%s` (pushed successfully, but no pull request could be created)\n' "$branch"
+                    printf -- '- **Branch**: `%s` (%s)\n' "$branch" "$branch_status"
                     printf -- '- **Token source**: %s\n' "$token_source"
                     printf -- '- **Error**: `GitHub Actions is not permitted to create or approve pull requests`\n\n'
                     printf '#### How to fix\n'
