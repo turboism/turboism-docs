@@ -20,10 +20,11 @@ Build the plugin from a clean tree with `./gradlew clean build`, and submit the 
 - Use descriptor schema version 3, 4, or 5. Directory preflight rejects schema version 2.
 - Use a lowercase reverse-domain `id`. Do not use the reserved `dev.turboism.*` namespace or `dev.turboism.core`.
 - Use a strict `MAJOR.MINOR.PATCH` `version` that is higher than every published version of the plugin.
-- Declare every permission the plugin uses with an accurate `reason`. Preflight runs a bytecode audit for process execution, network access, filesystem access, native or unsafe APIs, and dynamic loading or reflection. Each detected sensitive call needs a matching declared permission.
+- Declare every permission the plugin uses with an accurate `reason`. Directory preflight and catalog builds strictly enforce the **55** canonical SDK permission IDs (`isKnownPermissionId`) and reject unknown permission IDs. Preflight runs a bytecode audit for process execution, network access, filesystem access, native or unsafe APIs, and dynamic loading or reflection. Each detected sensitive call needs a matching declared permission.
 - When `environment.requiresCubism` is `true`, declare the tested Editor versions in `META-INF/turboism/cubism-versions.json`.
 - Keep SDK, Runtime, test-framework, and Live2D classes out of the JAR. Do not add nested JARs, agent classes, `META-INF/turboism/hooks`, or `META-INF/turboism/contracts/` to a third-party submission. Keep catalog-distributed JARs at or below 32 MiB for Beta (`>= 0.70.19-beta.1`), or at or below 16 MiB if you also target Stable (`<= 0.70.16`) (see [Artifact size limits](#artifact-size-limits)).
 - Bundle README files under `META-INF/turboism/readme/`: `README.md` for English, and optional `README_zh.md`, `README_ja.md`, and `README_ko.md` files. Keep each file at or below 1 MiB. The wizard also reads outer `README*.md` files from a folder or ZIP upload as a fallback.
+- Bundle versioned release notes at `META-INF/turboism/changelog/CHANGELOG.md` (English), with optional `CHANGELOG_zh.md`, `CHANGELOG_ja.md`, and `CHANGELOG_ko.md` files in the same directory. Keep each file at or below **64 KiB**. The submission wizard and plugin detail page render these localized changelogs per release.
 
 ## Prepare a Python plugin ZIP
 
@@ -32,9 +33,11 @@ Full-lifecycle Python plugins require Turboism 0.70.17 Beta or later. See [Pytho
 - Put `plugin.json` (`schemaVersion` `2`–`5`, `language: "py"` or `"python"`, at most 64 KiB) at the ZIP root or inside one top-level folder, together with the entry `.py` file and helper modules.
 - Both local runtime installation and Plugin Directory enforce the same Python `.zip` limits: up to 32 MiB compressed, 128 MiB uncompressed, and 2,048 entries (raw chunked upload in the wizard still accepts up to 128 MiB before normalization). Beta (`>= 0.70.19-beta.1`) desktop clients (`PluginCatalogVerifier`) also accept catalog-distributed packages up to 32 MiB (see [Artifact size limits](#artifact-size-limits)).
 - Use safe relative paths with no absolute paths, traversal segments, or symlinks. Exclude `.git`, `.venv`, `__pycache__`, editor state, and build caches.
-- Use only the documented Python manifest fields (including the optional `python` object with `requiresPython` and `vendorDir`); preflight rejects unknown fields and validates that `vendorDir` is a safe relative directory inside the archive with no traversal or symlinks.
+- Use only the documented Python manifest fields (including the optional `python` object with `requiresPython` and `vendorDir`); preflight rejects unknown fields and validates that `vendorDir` is a safe relative directory inside the archive with no traversal or symlinks. Legacy v2 shorthands (top-level `hotReload`, string `permissions`, string `authors`, optional `permissions[].reason`, and dependency `versionRange`/`optional`) are allowed only for `schemaVersion` `2`; `schemaVersion` `3`–`5` require canonical fields (`category`, `lifecycle.hotReload`, object permissions with non-empty `reason`, object authors, and dependency `version`/`type`) and validate the optional `i18n` object (`baseName` and `locales`). All declared permission IDs must belong to the **55** canonical SDK permission IDs (`isKnownPermissionId`).
+- When `i18n` is declared in `plugin.json`, preflight automatically extracts the matching `.properties` localization bundles (`<baseName>.properties` and `<baseName>_<locale>.properties`) from the ZIP to populate localized `plugin.name` and `plugin.description` entries.
 - Know the preflight and runtime defaults: when `environment` or `environment.requiresCubism` is omitted or `null`, both Plugin Directory preflight and the runtime (`PythonPluginManifestReader.normalize`) default `environment.requiresCubism` to `true` (requiring `cubism-versions.json` during preflight). Cubism-independent Python plugins must explicitly declare `"environment": { "requiresCubism": false }`. Omitted `turboismApi` defaults to `[0.70.0,1.0.0)`; declare canonical permission IDs plus a `turboismApi` range with a floor of at least `0.70.17` (for example `"[0.70.17,)"`) for Python runtime compatibility.
 - Include `README.md` at the package root or in the single top-level folder, and optional `README_zh.md`, `README_ja.md`, and `README_ko.md` files. Keep each file at or below 1 MiB.
+- Include versioned release notes as `CHANGELOG.md` (and optional `CHANGELOG_zh.md`, `CHANGELOG_ja.md`, and `CHANGELOG_ko.md`) at the ZIP root or inside the single top-level folder. Keep each file at or below **64 KiB**.
 - Directory preflight validates `environment.requiresCubism` against `cubism-versions.json` (when `true`) and runs the L2 Python AST capability scan described below. Normalized releases are recorded with runtime `python`, the `workflow` category unless you select another category, and a `python` tag.
 
 ## Python AST capability scan
@@ -70,6 +73,26 @@ Beta (`>= 0.70.19-beta.1`) desktop clients accept catalog-distributed artifacts 
 4. Review the directory card and README preview, then confirm that you hold lawful publishing authority for the package.
 5. Submit. Direct uploads are staged as an immutable hosted Release in the directory repository, and the directory bot opens a review pull request. After automated validation passes, the bot can merge the pull request and publish a new signed catalog generation.
 6. Track the submission on the directory dashboard or in the pull request.
+
+### Resumable chunked uploads and local drafts
+
+- Uploads larger than **3 MiB** automatically use **3 MiB** chunks with **4**-way concurrent transfers and automatic retries. Chunk upload receipts remain valid for **30 minutes**.
+- The wizard persists chunk upload progress and metadata override form drafts in browser `localStorage`, so interrupted transfers and form edits can be resumed without starting over.
+
+### Plugin media gallery
+
+- Upload optional listing visuals through `POST /api/media/upload` in the wizard or dashboard.
+- Supported formats: **PNG**, **WebP**, and **JPEG**, up to **2 MiB** per image, with dimensions from **64x64** to **4096x4096** pixels.
+- Each plugin supports up to **1** cover image and **6** screenshots (**7** media items total), with optional `altText` up to **200** characters.
+
+### PR auto-merge security gates
+
+After preflight and CI checks pass, `evaluateAutoMergeEligibility` decides whether the directory bot may auto-merge the review pull request or must hold it for manual maintainer security review with the `needs-security-review` label. Auto-merge is blocked when any of the following four conditions apply:
+
+- The static security audit reports a `high` risk level.
+- Undeclared sensitive capabilities are detected in the archive.
+- The package contains native extension binaries.
+- The Python static AST audit is skipped (`skipped-python`, recording `skipped_python_audit`).
 
 ## Naming, ownership, and URL rules
 

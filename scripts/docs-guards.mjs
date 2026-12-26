@@ -1752,7 +1752,33 @@ const STALE_GITHUB_RELEASE_JAR_ONLY_PATTERNS = [
   /16\s*MiB\s*이하의\s*`?\.jar`?\s*자산|`?\.jar`?\s*자산만\s*표시/,
 ];
 
-/** Verifies Stable publishing docs across all locales stay aligned with the 32 MiB / 128 MiB directory contract and 16 MiB Stable desktop verifier cap. */
+const SHARED_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
+  "POST /api/media/upload",
+  "2 MiB",
+  "64x64",
+  "4096x4096",
+  "altText",
+  "META-INF/turboism/changelog/CHANGELOG.md",
+  "64 KiB",
+  "55",
+  "isKnownPermissionId",
+  "needs-security-review",
+  "evaluateAutoMergeEligibility",
+  "3 MiB",
+  "localStorage",
+]);
+const BETA_ONLY_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
+  "skipped-python",
+  "skipped_python_audit",
+]);
+const BETA_PYTHON_SECTION_CAPABILITY_TOKENS = Object.freeze([
+  "CHANGELOG.md",
+  ".properties",
+  "i18n",
+]);
+const STABLE_FORBIDDEN_PUBLISH_TOKENS = Object.freeze(["skipped-python", "skipped_python_audit"]);
+
+/** Verifies Stable publishing docs across all locales stay aligned with the 32 MiB / 128 MiB directory contract, 16 MiB Stable desktop verifier cap, and shipped directory capabilities without leaking Beta-only Python rules. */
 export function checkStablePublishDocs(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
   const errors = [];
   const requiredTokens = [
@@ -1760,6 +1786,7 @@ export function checkStablePublishDocs(contentRoot, requiredLocales = DEFAULT_RE
     `${PUBLISH_CONTRACT_BASELINE.javaJar.maxUncompressedMiB} MiB`,
     `${PUBLISH_CONTRACT_BASELINE.desktopCatalogVerifier.stableMaxMiB} MiB`,
     PUBLISH_CONTRACT_BASELINE.desktopCatalogVerifier.stableMaxVersion,
+    ...SHARED_PUBLISH_CAPABILITY_TOKENS,
   ];
 
   for (const filePath of localizedGuidePaths(
@@ -1783,12 +1810,17 @@ export function checkStablePublishDocs(contentRoot, requiredLocales = DEFAULT_RE
         errors.push(`Missing required Stable publish contract token "${token}" in ${rel}`);
       }
     }
+    for (const forbidden of STABLE_FORBIDDEN_PUBLISH_TOKENS) {
+      if (raw.includes(forbidden)) {
+        errors.push(`Found Beta-only publish token "${forbidden}" in Stable guide ${rel}`);
+      }
+    }
   }
 
   return errors;
 }
 
-/** Verifies Beta publishing, Python SDK, and troubleshooting docs across all locales stay aligned on Java/Python archive limits, Beta 32 MiB verifier cap, requiresCubism default, schemaVersion 2-5, auditing, and GitHub Release imports. */
+/** Verifies Beta publishing, Python SDK, and troubleshooting docs across all locales stay aligned on Java/Python archive limits, Beta 32 MiB verifier cap, requiresCubism default, schemaVersion 2-5, auditing, shipped directory capabilities, and GitHub Release imports. */
 export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
   const errors = [];
   const betaMinVersion = PUBLISH_CONTRACT_BASELINE.desktopCatalogVerifier.betaMinVersion;
@@ -1816,7 +1848,14 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
         errors.push(`Found ${label} in ${rel}`);
       }
     }
-    for (const token of [compressedLimit, uncompressedLimit, betaMinVersion, stableMaxVersion]) {
+    for (const token of [
+      compressedLimit,
+      uncompressedLimit,
+      betaMinVersion,
+      stableMaxVersion,
+      ...SHARED_PUBLISH_CAPABILITY_TOKENS,
+      ...BETA_ONLY_PUBLISH_CAPABILITY_TOKENS,
+    ]) {
       if (!raw.includes(token)) {
         errors.push(`Missing required Beta publish contract token "${token}" in ${rel}`);
       }
@@ -1840,6 +1879,11 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       for (const { label, pattern } of STALE_PYTHON_PREFLIGHT_PATTERNS) {
         if (pattern.test(pythonSection)) {
           errors.push(`Found ${label} in ${rel}`);
+        }
+      }
+      for (const token of BETA_PYTHON_SECTION_CAPABILITY_TOKENS) {
+        if (!pythonSection.includes(token)) {
+          errors.push(`Missing required Beta Python ZIP capability token "${token}" in ${rel}`);
         }
       }
     }
