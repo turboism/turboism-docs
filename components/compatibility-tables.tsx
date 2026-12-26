@@ -30,6 +30,7 @@ type PluginEntry = {
   name: string;
   bundled: boolean;
   requiresCubism: boolean;
+  turboismApi?: string;
   supportedRange: string;
   supportedCount: number;
   supportedBoundaryPrefix: boolean;

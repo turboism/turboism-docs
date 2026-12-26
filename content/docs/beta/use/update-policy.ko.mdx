@@ -72,7 +72,8 @@ Turboism에는 `https://api.turboism.dev/v1/framework/`를 기반으로 하는 �
 - **핫 리로드**(hot-reload)로 표시된 플러그인은 Cubism을 재시작하지 않고도 현재 세션에 즉시 적용됩니다.
 - 기타 플러그인 업데이트는 다음 Cubism 재시작 시 적용됩니다.
 - 사용자는 프레임워크 설정(**공식 플러그인 자동 업데이트**, `settings.plugins.automatic-updates`)에서 공식 플러그인 자동 업데이트를 언제든지 끌 수 있습니다.
-- 업데이트는 선언된 Turboism API 범위에 실행 중인 프레임워크가 포함될 때만 설치됩니다. 일부 공식 플러그인은 `0.67.2`, `0.70.17`, 또는 `0.70.18` 같은 더 높은 API 하한을 요구하므로([퍼스트 파티 플러그인](./first-party-plugins) 참고), 이를 받으려면 프레임워크를 업데이트하세요.
+- 업데이트는 선언된 Turboism API 범위에 실행 중인 프레임워크가 포함될 때만 설치됩니다. 일부 공식 플러그인은 `[0.67.2,)`, `[0.70.17,)`, 또는 `[0.70.19,)` 같은 더 높은 API 하한을 요구하므로([퍼스트 파티 플러그인](./first-party-plugins) 참고), 이를 받으려면 프레임워크를 업데이트하세요.
+- 카탈로그에서 `requiresPython`을 선언한 릴리스의 경우, 자동 업데이트 계획(`PluginAutoUpdatePlanner`)과 릴리스 호환성 검사가 로컬 Python 환경에 대해 `PythonInterpreterPreflight`를 실행하여 Python 버전 요구 사항을 충족하지 않는 릴리스를 건너뜁니다. 조정 업데이트(`CoordinatedPluginUpdateService`) 중에도 다운로드한 Python 플러그인 ZIP은 스테이징 전에 `PythonInterpreterPreflight` 및 ZIP 사전 검사를 거칩니다.
 - **Turboism → 플러그인 마켓…** 또는 [turboism.dev/plugins](https://turboism.dev/plugins)에서 수동으로 플러그인을 탐색하고 업데이트할 수도 있습니다.
 
 ### 커스텀 및 서드파티 플러그인

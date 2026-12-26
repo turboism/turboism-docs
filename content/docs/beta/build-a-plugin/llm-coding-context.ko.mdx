@@ -32,7 +32,7 @@ LLM에게 Turboism 개발을 요청할 때에도 코드 품질, 검증, 최종 �
 다음 네 가지 확장 경로의 경계를 유지하고 서로 대체하지 마세요:
 
 1. **Java 플러그인** — Java SDK 수명 주기, manifest, 권한, 서비스를 사용하는 인프로세스 플러그인.
-2. **Python SDK 플러그인 및 스크립트** — 프로세스 외부 Python 3.10+ 플러그인(`plugins/<dir>/plugin.json`, `schemaVersion` 2–5) 및 Java 플러그인이 `PluginContext.scripts()`로 탐색하고 `ScriptService.run`으로 명시 실행하는 스크립트(`scripts/<dir>/script.json`). 탐색만으로는 실행되지 않습니다.
+2. **Python SDK 플러그인 및 스크립트** — 프로세스 외부 Python 3.10+ 플러그인(`plugins/<dir>/plugin.json`, 런타임과 플러그인 디렉터리 사전 검사 모두 `schemaVersion` 2–5 허용, 정규 3–5 권장 및 레거시 v2 축약 형식 호환 시에만 2 사용) 및 Java 플러그인이 `PluginContext.scripts()`로 탐색하고 `ScriptService.run`으로 명시 실행하는 스크립트(`scripts/<dir>/script.json`). 탐색만으로는 실행되지 않습니다.
 3. **MCP** — 신뢰할 수 있는 로컬 외부 클라이언트에 인증된 loopback Streamable HTTP를 제공하는 기본 제공 퍼스트파티 플러그인.
 4. **ACP Agent** — 로컬 stdio 브리지를 통해 사용자 설치 에이전트를 Turboism MCP에 연결합니다.
 

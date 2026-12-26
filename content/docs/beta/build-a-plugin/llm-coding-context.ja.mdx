@@ -32,7 +32,7 @@ Turboism の開発を LLM に依頼する場合も、コード品質、検証、
 次の 4 つの拡張経路の境界を維持し、互いに置き換えないでください：
 
 1. **Java プラグイン** — Java SDK のライフサイクル、manifest、権限、サービスを使うプロセス内プラグイン。
-2. **Python SDK プラグインとスクリプト** — プロセス外 Python 3.10+ プラグイン（`plugins/<dir>/plugin.json`、`schemaVersion` 2–5）および Java プラグインが `PluginContext.scripts()` で検出し `ScriptService.run` で明示実行するスクリプト（`scripts/<dir>/script.json`）。検出だけでは実行されません。
+2. **Python SDK プラグインとスクリプト** — プロセス外 Python 3.10+ プラグイン（`plugins/<dir>/plugin.json`、runtime と Plugin Directory preflight の両方で `schemaVersion` 2〜5 を受理、標準形式の 3〜5 を推奨し 2 はレガシー v2 省略記法のみ）および Java プラグインが `PluginContext.scripts()` で検出し `ScriptService.run` で明示実行するスクリプト（`scripts/<dir>/script.json`）。検出だけでは実行されません。
 3. **MCP** — 信頼できるローカル外部クライアントへ認証付き loopback Streamable HTTP を提供する同梱ファーストパーティプラグイン。
 4. **ACP Agent** — ローカル stdio ブリッジ経由でユーザー導入エージェントを Turboism MCP に接続します。
 

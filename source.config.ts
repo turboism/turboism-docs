@@ -4,10 +4,20 @@ import { extractLeadingCommentSummary } from "./lib/code-summary.mjs";
 
 export const stableDocs = defineDocs({
   dir: "content/docs/stable",
+  docs: {
+    postprocess: {
+      includeProcessedMarkdown: true,
+    },
+  },
 });
 
 export const betaDocs = defineDocs({
   dir: "content/docs/.channels/beta",
+  docs: {
+    postprocess: {
+      includeProcessedMarkdown: true,
+    },
+  },
 });
 
 export default defineConfig({

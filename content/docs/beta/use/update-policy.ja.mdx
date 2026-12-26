@@ -72,7 +72,8 @@ Turboism には `https://api.turboism.dev/v1/framework/` を使用する検証�
 - **ホットリロード**（hot-reload）対応プラグインは、Cubism を再起動することなく現在のセッションに即座に適用されます。
 - その他のプラグイン更新は次回の Cubism 再起動時に適用されます。
 - ユーザーはフレームワーク設定（**公式プラグインを自動的に更新する**、`settings.plugins.automatic-updates`）で公式プラグインの自動更新をいつでも無効化できます。
-- 更新がインストールされるのは、その更新が宣言する Turboism API 範囲に実行中のフレームワークが含まれる場合のみです。一部の公式プラグインは `0.67.2`、`0.70.17`、または `0.70.18` などのより新しい API 下限を必要とします（[ファーストパーティプラグイン](./first-party-plugins)を参照）。これらを受け取るにはフレームワークを更新してください。
+- 更新がインストールされるのは、その更新が宣言する Turboism API 範囲に実行中のフレームワークが含まれる場合のみです。一部の公式プラグインは `[0.67.2,)`、`[0.70.17,)`、または `[0.70.19,)` などのより新しい API 下限を必要とします（[ファーストパーティプラグイン](./first-party-plugins)を参照）。これらを受け取るにはフレームワークを更新してください。
+- カタログで `requiresPython` を宣言するリリースについては、自動更新計画（`PluginAutoUpdatePlanner`）およびリリース互換性チェックがローカルの Python 環境に対して `PythonInterpreterPreflight` を実行し、Python バージョン要件を満たさないリリースをスキップします。協調更新（`CoordinatedPluginUpdateService`）中も、ダウンロードされた Python プラグイン ZIP はステージング前に `PythonInterpreterPreflight` と ZIP プリフライト検証を受けます。
 - **Turboism → プラグインマーケット…** または [turboism.dev/plugins](https://turboism.dev/plugins) から手動で更新・確認することも可能です。
 
 ### カスタムおよびサードパーティプラグイン

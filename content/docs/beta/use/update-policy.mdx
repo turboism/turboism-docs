@@ -72,7 +72,8 @@ Since 0.67.0, first-party plugins auto-update in the background:
 - Plugins marked **hot-reload** apply immediately to the running session without restarting Cubism.
 - Other plugin updates apply the next time Cubism restarts.
 - Users can disable automatic first-party plugin updates anytime in framework settings (**Automatically update official plugins**, `settings.plugins.automatic-updates`).
-- An update is installed only if its declared Turboism API range includes the running framework. Several official plugins require newer API floors such as `0.67.2`, `0.70.17`, or `0.70.18` (see [First-Party Plugins](./first-party-plugins)); update the framework to receive them.
+- An update is installed only if its declared Turboism API range includes the running framework. Several official plugins require newer API floors such as `[0.67.2,)`, `[0.70.17,)`, or `[0.70.19,)` (see [First-Party Plugins](./first-party-plugins)); update the framework to receive them.
+- For catalog releases that declare `requiresPython`, automatic update planning (`PluginAutoUpdatePlanner`) and release compatibility checks run `PythonInterpreterPreflight` against the local Python environment and skip releases whose Python version requirement is not met. During coordinated updates (`CoordinatedPluginUpdateService`), downloaded Python plugin ZIPs also run `PythonInterpreterPreflight` and ZIP preflight validation before staging.
 - You can also manually browse, install, or update plugins via **Turboism → Plugin Market…** or [turboism.dev/plugins](https://turboism.dev/plugins).
 
 ### Custom and third-party plugins

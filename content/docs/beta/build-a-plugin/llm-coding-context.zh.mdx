@@ -32,7 +32,7 @@ description: 可复制给 LLM、供应商中立的 Turboism 开发上下文。
 严格保持以下四条扩展路径的边界，不得互相替代：
 
 1. **Java 插件**——使用 Java SDK 生命周期、manifest、权限与服务的进程内插件。
-2. **Python SDK 插件与脚本**——进程外 Python 3.10+ 全生命周期插件（`plugins/<dir>/plugin.json`，`schemaVersion` 2–5）以及由 Java 插件通过 `PluginContext.scripts()` 发现、并通过 `ScriptService.run` 显式运行的脚本（`scripts/<dir>/script.json`）；仅发现不会执行。
+2. **Python SDK 插件与脚本**——进程外 Python 3.10+ 全生命周期插件（`plugins/<dir>/plugin.json`，运行时与插件目录预检均接受 `schemaVersion` 2–5，推荐规范格式 3–5，仅兼容旧版 v2 简写时使用 2）以及由 Java 插件通过 `PluginContext.scripts()` 发现、并通过 `ScriptService.run` 显式运行的脚本（`scripts/<dir>/script.json`）；仅发现不会执行。
 3. **MCP**——内置第一方插件，向可信本地外部客户端提供经过认证的 loopback Streamable HTTP。
 4. **ACP Agent**——通过本地 stdio 桥接将用户安装的代理连接到 Turboism MCP。
 
