@@ -120,3 +120,12 @@ figure.shiki button[data-checked="true"] {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+/* Elevate the mobile navigation drawer and its backdrop above the fixed site header (z-index: 60). */
+#nd-sidebar-mobile,
+div[data-state]:has(+ #nd-sidebar-mobile) {
+  z-index: 70;
+}
+/* Keep Radix popovers (such as LanguageSelect) above the elevated mobile drawer. */
+[data-radix-popper-content-wrapper] {
+  z-index: 80 !important;
+}
