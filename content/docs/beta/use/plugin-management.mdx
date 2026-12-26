@@ -39,6 +39,7 @@ Since 0.67.0, first-party plugins can be installed and kept up-to-date without r
 - Users can disable automatic plugin updates anytime in framework settings.
 - Since 0.70.16, the plugin management windows show how many plugins are installed and how many are available in the market.
 - Plugins whose declared API range does not include the running Turboism API are marked as incompatible in the market.
+- Catalog releases declaring `requiresPython` are checked against the local Python interpreter via `PythonInterpreterPreflight`; releases whose Python requirement is not met are filtered out of automatic updates and rejected as incompatible in the market and during coordinated Python ZIP staging.
 - Plugin Management filters installed plugins by runtime (`All`, `Java`, or `Python`) and displays the runtime column, current state, post-restart state, pending operation, author, category, and tags.
 
 ## Plugin details: API range and Cubism versions
@@ -52,7 +53,7 @@ The details view also shows the runtime kind (`Java` or `Python`), author, licen
 
 First-party plugin JARs carry the Cubism version declarations in `META-INF/turboism/cubism-versions.json`, generated from reviewed capability requirements. See [Compatibility](./compatibility) for the per-plugin ranges.
 
-Plugin API ranges start at the minimum Turboism framework version the plugin needs. Unbounded ranges such as `[0.67.0,)` are recommended so later framework APIs stay admitted; bounded ranges such as `[0.67.0,1.0.0)` remain valid when a plugin must reject a specific API line. Most official plugins require `0.67.0`; some require `0.67.2` or `0.70.16` because they use newer SDK additions (see [First-Party Plugins](./first-party-plugins)). For Python plugins, the runtime and Plugin Directory preflight default `turboismApi` to `[0.70.0,1.0.0)`, while authors should declare `[0.70.17,)` to target the Python runtime introduced in that Beta release. Legacy plugins declaring `[0.1.0,0.2.0)` are rejected.
+Plugin API ranges start at the minimum Turboism framework version the plugin needs. Unbounded ranges such as `[0.67.0,)` are recommended so later framework APIs stay admitted; bounded ranges such as `[0.67.0,1.0.0)` remain valid when a plugin must reject a specific API line. Official plugins declare floors ranging from `0.67.0` up to `[0.70.19,)` (18 bundled plugins require `[0.70.19,)` in Beta `0.70.19-beta.1`; see [First-Party Plugins](./first-party-plugins)). For Python plugins, the runtime and Plugin Directory preflight default `turboismApi` to `[0.70.0,1.0.0)`, while authors should declare `[0.70.17,)` to target the Python runtime introduced in that Beta release. Legacy plugins declaring `[0.1.0,0.2.0)` are rejected.
 
 ## Plugin Settings
 

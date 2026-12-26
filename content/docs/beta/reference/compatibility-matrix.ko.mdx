@@ -1,0 +1,37 @@
+---
+title: 호환성 매트릭스
+description: Cubism Editor 마이너 라인별 capability 그룹 허용 매트릭스, 제한된 capability ID, 근거 기반 버전 경계 및 런타임 가용성 조회입니다.
+---
+
+이 레퍼런스는 검토된 모든 Cubism Editor 버전(<CompatibilityReviewedRange />)에 대한 Turboism <CompatibilityCurrentVersion />의 capability 단위 호환성 매트릭스를 문서화합니다. 릴리스별 지원 범위와 기본 제공 퍼스트파티 플러그인 호환성은 사용자용 [호환성](../use/compatibility) 가이드를 참고하세요.
+
+## 마이너 라인별 capability 커버리지
+
+<CompatibilityCoverageSummary locale="ko" />
+
+<CompatibilityCapabilityTable locale="ko" />
+
+## 근거 기반 버전 경계
+
+Turboism은 특정 Cubism Editor 빌드에서 기능이 동작하는지 추측하지 않습니다. 런타임 허용은 세 가지 근거 계층을 결합합니다:
+
+1. **해시 고정 정적 검증 레코드(`VERIFIED_STATIC`)** — 허용된 모든 버전은 정확한 `Live2D_Cubism.jar` 및 `Live2DCubismCore.jar` 아티팩트 다이제스트에 바인딩된 검토된 바이트코드 선택자 레코드를 가집니다.
+2. **선택자 계약 및 클래스 핀 게이트** — 특정 어댑터나 클래스 핀 테이블이 일부 버전에만 연결된 경우, 런타임 계약이 capability를 해당 버전 집합으로 좁힙니다.
+3. **확인된 호스트 경계(`version-boundaries.json`)** — Cubism Editor 자체에 기능이 없는 경우, Turboism은 공식 Live2D Cubism 업데이트 기록과 검토된 JAR 바이트코드를 모두 대조해 부재를 입증한 뒤에만 호스트 경계로 표시합니다. 확인되지 않은 공백을 편집기 기능 부재로 단정하지 않습니다.
+
+<CompatibilityReviewedRange /> 범위의 주요 버전 경계는 다음과 같습니다:
+
+- **핵심 워크플로 capability 그룹은 `5.0.00–5.3.05` 전 구간 `full` 커버리지** — 자동 백업(`autobackup`), 보호된 내보내기(`protected-export`), 애니메이션(`animation`), 모델링 도구(`modeling-tool`), 텍스처 아틀라스 레이아웃(`texture-atlas`), 네이티브 텍스처 작업(`texture`)은 `5.0.x`부터 <CompatibilityMinorLineRange line="5.3.x" />까지 검토된 모든 빌드에서 완전히 허용됩니다.
+- **외부 앱 편집 프로토콜, 자동 흔들림, 3D 회전 및 모션 싱크는 `5.1.00` 이상이 필요함** — `5.0.x`(`5.0.00–5.0.06`)에는 `com/live2d/cubism/doc/webSocket` 패키지가 존재하지 않으므로 `CubismFacade#edit()`, `cubism.integration.edit-api-bridge.dispatch`, `cubism.integration.external-app-settings.edit-toggle`, `cubism.integration.external-app.command`는 **5.1.00**부터 지원됩니다. 자동 흔들림(`cubism.editor-model.auto-yure.read`, `cubism.editor-model.auto-yure.write`), 3D 회전(`cubism.editor-model.rotate-3d.read`, `cubism.editor-model.rotate-3d.write`), 모션 싱크(`cubism.editor-model.motion-sync.read`, `cubism.editor-model.motion-sync.write`, `cubism.editor-model.motion-sync.bake`), 디포머 자동 생성(`cubism.deformer.lifecycle.auto-create`) 역시 **5.1.00** 이상이 필요합니다.
+- **Core 지오메트리 읽기, 애니메이션 파라미터 컨트롤러 및 디포머 원본 형태는 `5.2.00` 이상이 필요함** — Core 디포머/글루 지오메트리 읽기(`cubism.geometry.read`), 애니메이션 파라미터 컨트롤러(`cubism.editor-model.parameter-controller.read`, `cubism.editor-model.parameter-controller.write`), 디포머 원본 형태 라이프사이클(`cubism.deformer.lifecycle.original-shape`)은 `5.0.x`와 `5.1.x`에 존재하지 않으며 **5.2.00**부터 지원됩니다.
+- **파트 불투명도/키폼/인스펙터 쓰기, 스마트 확장, 별칭 쓰기, 충돌 폴리곤 및 알파 합성은 `5.3.00` 이상이 필요함** — 파트 폼 불투명도 접근자(`cubism.editor-model.part-opacity.write`), 파트 키폼 쓰기(`cubism.editor-model.part-keyform.write`), 확장 파트 인스펙터 마스크/블렌드 모드 쓰기(`cubism.editor-model.part-inspector.write`), 디포머 스마트 확장(`cubism.deformer.lifecycle.smart-expand`), 별칭 쓰기(`cubism.editor-model.alias.write`), 호스트 충돌 폴리곤 읽기(`cubism.host-conflict-polygons.read`), 그리고 `AlphaComposition`은 <CompatibilityMinorLineRange line="5.3.x" />에서만 존재합니다.
+
+### 런타임 capability 조회
+
+플러그인은 원시 Cubism Editor 버전 문자열로 분기하지 말고 capability 준비 상태를 조회해야 합니다:
+
+- 모든 `CubismFacade` 접근자는 현재 호스트가 해당 capability를 허용하는지 보고하는 `isAvailable()` 메서드를 가진 센티널을 반환합니다;
+- `EditorCommand#supports(String)`과 `supportedVersions()`는 명령별 지원 버전 집합을 런타임에 노출합니다;
+- `@CubismEditor` 어노테이션이 있는 SDK 표면은 호스트가 허용하지 않을 때 `CubismEditorApiUnavailableException`으로 안전하게 실패 차단됩니다.
+
+Turboism이 버전별 호스트 접근을 격리하는 방식에 대한 자세한 내용은 [SDK API 가이드](./sdk-api)와 [매핑 계층](../concepts/mapping-layer)을 참고하세요.

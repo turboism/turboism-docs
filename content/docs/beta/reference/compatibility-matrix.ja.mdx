@@ -1,0 +1,37 @@
+---
+title: 互換性マトリクス
+description: Cubism Editor マイナーライン別のケイパビリティグループ許可マトリクス、制限付きケイパビリティ ID、証拠に基づくバージョン境界、および実行時の利用可否照会。
+---
+
+このリファレンスでは、レビュー済みのすべての Cubism Editor バージョン（<CompatibilityReviewedRange />）に対する Turboism <CompatibilityCurrentVersion /> のケイパビリティ単位の互換性マトリクスをまとめています。リリース別の対応範囲や同梱ファーストパーティプラグインの互換性については、ユーザー向けの[互換性](../use/compatibility)ガイドを参照してください。
+
+## マイナーライン別のケイパビリティカバレッジ
+
+<CompatibilityCoverageSummary locale="ja" />
+
+<CompatibilityCapabilityTable locale="ja" />
+
+## 証拠に基づくバージョン境界
+
+Turboism は、特定の Cubism Editor ビルドで機能が動作するかどうかを推測しません。実行時の許可は 3 つの層の証拠を組み合わせて判定されます。
+
+1. **ハッシュ固定された静的検証レコード（`VERIFIED_STATIC`）** — 許可されたすべてのバージョンは、正確な `Live2D_Cubism.jar` および `Live2DCubismCore.jar` の成果物ダイジェストに紐付くレビュー済みバイトコードセレクタレコードを持ちます。
+2. **セレクタコントラクトとクラスピンゲート** — 特定の adapter やクラスピンテーブルが一部のバージョンにのみ配線されている場合、ランタイムコントラクトがケイパビリティを該当バージョン集合に絞り込みます。
+3. **確認済みホスト境界（`version-boundaries.json`）** — Cubism Editor のビルドに機能が存在しない場合、Turboism は Live2D Cubism の公式更新履歴とレビュー済み JAR バイトコードの両方で不在を検証したうえで確認済みホスト境界として記録します。未確認のギャップを「Editor 側に機能がない」と誤記することはありません。
+
+<CompatibilityReviewedRange /> における主なバージョン境界は次のとおりです。
+
+- **主要ワークフロー系ケイパビリティグループは `5.0.00–5.3.05` で全面 `full` カバレッジ** — 自動バックアップ（`autobackup`）、保護付きエクスポート（`protected-export`）、アニメーション（`animation`）、モデリングツール（`modeling-tool`）、テクスチャアトラス配置（`texture-atlas`）、ネイティブテクスチャ操作（`texture`）は、`5.0.x` から <CompatibilityMinorLineRange line="5.3.x" /> までのすべてのレビュー済みビルドで完全に許可されます。
+- **外部アプリ編集プロトコル、自動揺れ、3D 回転、モーションシンクには `5.1.00` 以降が必要** — `5.0.x`（`5.0.00–5.0.06`）には `com/live2d/cubism/doc/webSocket` パッケージが存在しないため、`CubismFacade#edit()`、`cubism.integration.edit-api-bridge.dispatch`、`cubism.integration.external-app-settings.edit-toggle`、および `cubism.integration.external-app.command` は **5.1.00** からサポートされます。自動揺れ（`cubism.editor-model.auto-yure.read`、`cubism.editor-model.auto-yure.write`）、3D 回転（`cubism.editor-model.rotate-3d.read`、`cubism.editor-model.rotate-3d.write`）、モーションシンク（`cubism.editor-model.motion-sync.read`、`cubism.editor-model.motion-sync.write`、`cubism.editor-model.motion-sync.bake`）、デフォーマ自動作成（`cubism.deformer.lifecycle.auto-create`）も同様に **5.1.00** 以降が必要です。
+- **Core ジオメトリ読み取り、アニメーションパラメータコントローラ、デフォーマ原形状には `5.2.00` 以降が必要** — Core のデフォーマ/グルージオメトリ読み取り（`cubism.geometry.read`）、アニメーションパラメータコントローラ（`cubism.editor-model.parameter-controller.read`、`cubism.editor-model.parameter-controller.write`）、およびデフォーマ原形状ライフサイクル（`cubism.deformer.lifecycle.original-shape`）は `5.0.x` と `5.1.x` に存在せず、**5.2.00** からサポートされます。
+- **パーツ不透明度/キーフォーム/インスペクタ書き込み、スマート拡張、エイリアス書き込み、競合ポリゴン、アルファ合成には `5.3.00` 以降が必要** — パーツフォームの不透明度アクセサ（`cubism.editor-model.part-opacity.write`）、パーツキーフォーム書き込み（`cubism.editor-model.part-keyform.write`）、拡張パーツインスペクタのマスク/ブレンドモード書き込み（`cubism.editor-model.part-inspector.write`）、デフォーマスマート拡張（`cubism.deformer.lifecycle.smart-expand`）、エイリアス書き込み（`cubism.editor-model.alias.write`）、ホスト競合ポリゴン読み取り（`cubism.host-conflict-polygons.read`）、および `AlphaComposition` は <CompatibilityMinorLineRange line="5.3.x" /> でのみ利用できます。
+
+### 実行時のケイパビリティ照会
+
+プラグインは Cubism Editor のバージョン文字列で直接分岐せず、ケイパビリティの利用可否を照会してください。
+
+- `CubismFacade` の各アクセサは `isAvailable()` を持つセンチネルを返し、現在のホストがそのケイパビリティを許可しているかを報告します。
+- `EditorCommand#supports(String)` と `supportedVersions()` は、コマンドごとの対応バージョン集合を実行時に公開します。
+- `@CubismEditor` 注釈付きの SDK サーフェスは、ホストが許可しない場合に `CubismEditorApiUnavailableException` で fail closed します。
+
+Turboism がバージョン固有のホストアクセスをどのように分離しているかについては、[SDK API ガイド](./sdk-api)および[マッピング層](../concepts/mapping-layer)を参照してください。
