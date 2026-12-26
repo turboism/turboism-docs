@@ -18,6 +18,12 @@ import {
   normalizeSearchLocale,
 } from "../lib/search-route.mjs";
 import { CHANNEL_BETA, CHANNEL_STABLE, getChannelFromPathname } from "../lib/channel-routing.mjs";
+import {
+  buildOppositeChannelSearchUrl,
+  getOppositeChannel,
+  probeOppositeChannel,
+  shouldProbeOppositeChannel,
+} from "../lib/search-fallback.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const STABLE_CONTENT_ROOT = path.join(REPO_ROOT, "content", "docs", "stable");
@@ -644,7 +650,7 @@ test("createCjkTokenizer bounds normalizationCache size to prevent unbounded mem
   );
 });
 
-test("ChannelSearchDialog resets DefaultSearchDialog defaultTag when pathname switches between Stable and Beta", () => {
+test("ChannelSearchDialog syncs channel tag on pathname switches and wires debounced opposite-channel probing", () => {
   const dialog = readFileSync(
     path.join(REPO_ROOT, "components", "channel-search-dialog.tsx"),
     "utf8",
@@ -653,9 +659,15 @@ test("ChannelSearchDialog resets DefaultSearchDialog defaultTag when pathname sw
   assert.match(dialog, /getChannelFromPathname\(pathname\)/);
   assert.match(
     dialog,
-    /<DefaultSearchDialog\b[^>]*key=\{activeChannel\}[^>]*defaultTag=\{activeChannel\}/,
-    "ChannelSearchDialog must key DefaultSearchDialog by activeChannel so client-side channel switches reset the active tag",
+    /useOnChange\(activeChannel,\s*\(nextChannel\)\s*=>\s*\{\s*setTag\(nextChannel\);?\s*\}\)/,
+    "ChannelSearchDialog must reset the selected channel tag when pathname switches between Stable and Beta",
   );
+  assert.match(dialog, /useDocsSearch\(/);
+  assert.match(dialog, /new AbortController\(\)/);
+  assert.match(dialog, /controller\.abort\(\)/);
+  assert.match(dialog, /shouldProbeOppositeChannel\(/);
+  assert.match(dialog, /probeOppositeChannel\(/);
+  assert.match(dialog, /onClick=\{\(\) => setTag\(oppositeChannel\)\}/);
 
   assert.equal(getChannelFromPathname("/en"), CHANNEL_STABLE);
   assert.equal(getChannelFromPathname("/en/build-a-plugin/graaljs-scripts"), CHANNEL_STABLE);
@@ -663,4 +675,246 @@ test("ChannelSearchDialog resets DefaultSearchDialog defaultTag when pathname sw
   assert.equal(getChannelFromPathname("/en/beta"), CHANNEL_BETA);
   assert.equal(getChannelFromPathname("/zh/beta/build-a-plugin/python-sdk"), CHANNEL_BETA);
   assert.equal(getChannelFromPathname("/docs/ja/beta/does-not-exist"), CHANNEL_BETA);
+});
+
+test("shouldProbeOppositeChannel only triggers on open dialog with non-empty query and completed zero results", () => {
+  assert.equal(getOppositeChannel(CHANNEL_STABLE), CHANNEL_BETA);
+  assert.equal(getOppositeChannel(CHANNEL_BETA), CHANNEL_STABLE);
+
+  assert.equal(
+    shouldProbeOppositeChannel({
+      open: true,
+      query: "Python",
+      isLoading: false,
+      results: [],
+      activeChannel: CHANNEL_STABLE,
+    }),
+    true,
+  );
+  assert.equal(
+    shouldProbeOppositeChannel({
+      open: true,
+      query: "GraalJS",
+      isLoading: false,
+      results: [],
+      activeChannel: CHANNEL_BETA,
+    }),
+    true,
+  );
+
+  // Must not trigger when closed, loading, empty/whitespace query, errored, or when results exist.
+  assert.equal(
+    shouldProbeOppositeChannel({
+      open: false,
+      query: "Python",
+      isLoading: false,
+      results: [],
+      activeChannel: CHANNEL_STABLE,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldProbeOppositeChannel({
+      open: true,
+      query: "   ",
+      isLoading: false,
+      results: [],
+      activeChannel: CHANNEL_STABLE,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldProbeOppositeChannel({
+      open: true,
+      query: "Python",
+      isLoading: true,
+      results: [],
+      activeChannel: CHANNEL_STABLE,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldProbeOppositeChannel({
+      open: true,
+      query: "Python",
+      isLoading: false,
+      results: "empty",
+      activeChannel: CHANNEL_STABLE,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldProbeOppositeChannel({
+      open: true,
+      query: "plugin",
+      isLoading: false,
+      results: [{ id: "1", url: "/en/use/overview" }],
+      activeChannel: CHANNEL_STABLE,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldProbeOppositeChannel({
+      open: true,
+      query: "Python",
+      isLoading: false,
+      results: [],
+      error: new Error("Primary search failed"),
+      activeChannel: CHANNEL_STABLE,
+    }),
+    false,
+  );
+});
+
+test("probeOppositeChannel fetches opposite channel hits, supports AbortController cancellation, and silently degrades on errors", async () => {
+  const betaUrl = buildOppositeChannelSearchUrl({
+    api: "/docs/api/search",
+    query: "Python",
+    locale: "zh",
+    targetChannel: CHANNEL_BETA,
+    origin: "https://turboism.dev",
+  });
+  assert.equal(betaUrl, "https://turboism.dev/docs/api/search?query=Python&locale=zh&tag=beta");
+
+  // 1. Stable -> Beta finds hits
+  const requestedUrls = [];
+  const foundResult = await probeOppositeChannel({
+    api: "/docs/api/search",
+    query: "ScriptService",
+    locale: "en",
+    targetChannel: CHANNEL_BETA,
+    origin: "https://turboism.dev",
+    fetchImpl: async (url) => {
+      requestedUrls.push(String(url));
+      return Response.json([
+        { id: "1", url: "/en/beta/build-a-plugin/python-sdk" },
+        { id: "2", url: "/en/beta/build-a-plugin/python-events" },
+      ]);
+    },
+  });
+  assert.deepEqual(foundResult, {
+    status: "found",
+    targetChannel: CHANNEL_BETA,
+    hitCount: 2,
+  });
+  assert.deepEqual(requestedUrls, [
+    "https://turboism.dev/docs/api/search?query=ScriptService&locale=en&tag=beta",
+  ]);
+
+  // 2. Beta -> Stable finds empty results
+  const emptyResult = await probeOppositeChannel({
+    api: "/docs/api/search",
+    query: "definitely-nonexistent-term",
+    locale: "ja",
+    targetChannel: CHANNEL_STABLE,
+    origin: "https://turboism.dev",
+    fetchImpl: async () => Response.json([]),
+  });
+  assert.deepEqual(emptyResult, {
+    status: "empty",
+    targetChannel: CHANNEL_STABLE,
+    hitCount: 0,
+  });
+
+  // 3. Aborted before fetch starts
+  const preAborted = new AbortController();
+  preAborted.abort();
+  let fetchCalledWhenPreAborted = false;
+  const preAbortedResult = await probeOppositeChannel({
+    query: "Python",
+    locale: "en",
+    targetChannel: CHANNEL_BETA,
+    signal: preAborted.signal,
+    origin: "https://turboism.dev",
+    fetchImpl: async () => {
+      fetchCalledWhenPreAborted = true;
+      return Response.json([]);
+    },
+  });
+  assert.equal(fetchCalledWhenPreAborted, false);
+  assert.deepEqual(preAbortedResult, {
+    status: "aborted",
+    targetChannel: CHANNEL_BETA,
+    hitCount: 0,
+  });
+
+  // 4. Aborted while in-flight
+  const midFlightController = new AbortController();
+  const midFlightPromise = probeOppositeChannel({
+    query: "Python",
+    locale: "en",
+    targetChannel: CHANNEL_BETA,
+    signal: midFlightController.signal,
+    origin: "https://turboism.dev",
+    fetchImpl: (_url, init) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => {
+          const err = new Error("Aborted");
+          err.name = "AbortError";
+          reject(err);
+        });
+      }),
+  });
+  midFlightController.abort();
+  const midFlightResult = await midFlightPromise;
+  assert.deepEqual(midFlightResult, {
+    status: "aborted",
+    targetChannel: CHANNEL_BETA,
+    hitCount: 0,
+  });
+
+  // 5. Non-200 HTTP response and network error silently degrade to error status without throwing
+  const httpErrorResult = await probeOppositeChannel({
+    query: "Python",
+    locale: "ko",
+    targetChannel: CHANNEL_BETA,
+    origin: "https://turboism.dev",
+    fetchImpl: async () => new Response("Service unavailable", { status: 503 }),
+  });
+  assert.deepEqual(httpErrorResult, {
+    status: "error",
+    targetChannel: CHANNEL_BETA,
+    hitCount: 0,
+  });
+
+  const networkErrorResult = await probeOppositeChannel({
+    query: "Python",
+    locale: "en",
+    targetChannel: CHANNEL_BETA,
+    origin: "https://turboism.dev",
+    fetchImpl: async () => {
+      throw new TypeError("Failed to fetch");
+    },
+  });
+  assert.deepEqual(networkErrorResult, {
+    status: "error",
+    targetChannel: CHANNEL_BETA,
+    hitCount: 0,
+  });
+});
+
+test("LazyChannelSearchDialog renders accessible dismissible skeleton only when open and channel-search-copy covers all four locales", () => {
+  const lazyWrapper = readFileSync(
+    path.join(REPO_ROOT, "components", "lazy-channel-search-dialog.tsx"),
+    "utf8",
+  );
+  assert.match(lazyWrapper, /loading:\s*LazySearchDialogFallback/);
+  assert.match(lazyWrapper, /role="dialog"/);
+  assert.match(lazyWrapper, /aria-modal="true"/);
+  assert.match(lazyWrapper, /aria-busy="true"/);
+  assert.match(lazyWrapper, /event\.key === "Escape"/);
+  assert.match(lazyWrapper, /if\s*\(!open\)\s*\{\s*return null;\s*\}/);
+
+  const searchCopy = readFileSync(
+    path.join(REPO_ROOT, "components", "channel-search-copy.ts"),
+    "utf8",
+  );
+  assert.doesNotMatch(searchCopy, /@\/lib\/layout\.shared/);
+  for (const locale of LOCALES) {
+    assert.match(
+      searchCopy,
+      new RegExp(`^\\s*${locale}:\\s*\\{`, "m"),
+      `components/channel-search-copy.ts must define localized copy for ${locale}`,
+    );
+  }
 });
