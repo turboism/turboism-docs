@@ -113,10 +113,10 @@ context.eventBus().publish(new MyEvent("changed"));
 
 이벤트는 변경 불가능한 플러그인 또는 SDK 소유 값이어야 합니다. 이벤트에 원시 호스트 오브젝트, Swing 위젯, 네이티브 핸들 또는 호스트 ClassLoader를 넣지 마세요.
 
-JVM 바이트코드를 공유하지 않고 Java와 Python 플러그인 간에 통신하려면 스키마 4–5 플러그인이 `eventExports`와 `eventImports`에 논리 `(provider_id, event_id)` 토픽을 선언하고 `PluginCustomEvent` 엔벨로프를 교환할 수 있습니다. 페이로드는 런타임 상한(최대 깊이 `16`, 최대 `256`개 항목, 최대 `256 KiB`) 내의 순수 데이터여야 합니다:
+JVM 바이트코드를 공유하지 않고 Java와 Python 플러그인 간에 통신하려면 스키마 4–5 플러그인이 `eventExports`와 `eventImports`에 논리 `(provider_id, event_id)` 토픽을 선언하고 `PluginCustomEvent` 엔벨로프를 교환할 수 있습니다. 페이로드는 런타임 상한(최대 깊이 `16`, 최대 `256`개 항목, 최대 `256 KiB`) 내의 순수 데이터여야 합니다. 진입점의 `@subscribe_event` 메서드는 커널이 자동으로 사전 검색하고 비활성화·언로드 시 자동 정리하므로 진입점에 `register_event_subscribers(self.ctx, self)`를 호출하지 마세요(수동 `register_event_subscribers(ctx, helper)`는 진입점이 아닌 별도 헬퍼 객체에만 사용하고 반환된 등록을 `ctx.disposable_scope()`에 등록합니다):
 
 ```python
-from turboism import register_event_subscribers, subscribe_event
+from turboism import subscribe_event
 from turboism.event import PluginCustomEvent
 
 
@@ -131,11 +131,9 @@ class AngleEventConsumer:
     )
     def on_angle_updated(self, event):
         self.ctx.logger().info(f"angle={event.payload().get('angle')}")
-
-    def enable(self):
-        for reg in register_event_subscribers(self.ctx, self):
-            self.ctx.disposable_scope().register(reg)
 ```
+
+`@subscribe_event`는 선택적 키워드 인자로 `failure_boundary`(구조화 장애 보고 및 중앙 장애 어드바이스용 문자열 경계 식별자)와 `no_failure_interception`(`bool`, 기본값 `False`; `True`로 설정하면 구조화 장애 격리를 유지하면서 중앙 장애 인터셉션 어드바이스를 우회)도 지원합니다.
 
 ## 스냅샷 및 쿼리 API
 

@@ -210,10 +210,10 @@ Python コールバックは専用 CPython ワーカー内の Swing イベント
 
 ### `PluginCustomEvent` によるクロスプラグインイベント
 
-`schemaVersion` 4 または 5 を使用するプラグインは、論理トピック `(provider_id, event_id)` 上で `PluginCustomEvent` エンベロープをルーティングすることにより、JVM バイトコードを共有せずに Java と Python プラグイン間で純粋データメッセージを交換できます。発行側で `eventExports`、購読側で `eventImports` を宣言し、ハンドラーに `@subscribe_event(PluginCustomEvent, provider_id=..., event_id=...)`（`provider_id` と `event_id` を渡す場合は第 1 引数を省略可能）を付与して、`register_event_subscribers(ctx, self)` で登録します：
+`schemaVersion` 4 または 5 を使用するプラグインは、論理トピック `(provider_id, event_id)` 上で `PluginCustomEvent` エンベロープをルーティングすることにより、JVM バイトコードを共有せずに Java と Python プラグイン間で純粋データメッセージを交換できます。発行側で `eventExports`、購読側で `eventImports` を宣言し、プラグインエントリポイントのハンドラーメソッドに `@subscribe_event(PluginCustomEvent, provider_id=..., event_id=...)`（`provider_id` と `event_id` を渡す場合は第 1 引数を省略可能）を付与します。カーネルはプラグイン読み込み時にエントリポイントの `@subscribe_event` ハンドラーを自動的に事前検出し、無効化またはアンロード時に自動クリーンアップするため、エントリポイントに対して `register_event_subscribers(self.ctx, self)` を**併用しないでください**（併用するとイベントが 2 回発火します）：
 
 ```python title="custom_event_example.py"
-from turboism import register_event_subscribers, subscribe_event
+from turboism import subscribe_event
 from turboism.event import PluginCustomEvent
 
 
@@ -228,11 +228,11 @@ class SyncListenerPlugin:
     )
     def on_angle_updated(self, event):
         self.ctx.logger().info(f"Received angle update: {event.payload()}")
-
-    def enable(self):
-        for reg in register_event_subscribers(self.ctx, self):
-            self.ctx.disposable_scope().register(reg)
 ```
+
+手動の `register_event_subscribers(ctx, helper)` は、`@subscribe_event` メソッドを持つエントリポイント以外の独立したヘルパーオブジェクトにのみ使用し、返された各登録を `ctx.disposable_scope()` に登録して `disable()` 時にクローズされるようにしてください。
+
+`@subscribe_event` はオプションのキーワード引数として `failure_boundary`（構造化障害レポートおよび集中障害アドバイスへ渡される文字列の境界 ID）と `no_failure_interception`（`bool`、既定値 `False`。`True` にすると構造化障害分離を維持したまま集中障害インターセプトアドバイスをバイパス）もサポートします。
 
 `PluginCustomEvent(provider_id, event_id, contract_version, payload)` のペイロードには、厳格なランタイム上限（最大ネスト深度 `16`、最大総エントリ数 `256`、最大推定ペイロードサイズ `256 KiB`）内の純粋データ（`None`、真偽値、数値、文字列、`bytes`、リスト、文字列キーの辞書）のみを含めることができます。
 
@@ -378,7 +378,7 @@ if parameter is not None:
 - `authoring_transaction(label)` — リードスルー対応・遅延コミットのアトミック編集バッチ用コンテキストマネージャ（キュー済み書き込みと並行して読み取りをサポート）。ネストしたブロックは拒否されます。
 - `SdkFuture` — 非同期 SDK メソッドが返す Future ラッパー。`done()`、`cancelled()`、`result(timeout)`、`exception(timeout)`、`cancel()`、`add_done_callback(...)`、および `await` をサポートします。
 - `SdkInputStream` — ホストの `java.io.InputStream` ハンドル向けのチャンク読み取り・ライフサイクル管理付きプロキシ。コンテキストマネージャによるクローズ（`with stream:`）、`read(size)`、`read_all_bytes()`、`close()`、および `closed` をサポートします。
-- `@subscribe_event(event_type, priority=..., *, provider_id=..., event_id=...)` と `register_event_subscribers(ctx, target)` — Python コールバックを型付き SDK イベントまたは論理 `(provider_id, event_id)` の `PluginCustomEvent` トピックへ購読します。返された登録は破棄時に閉じます。
+- `@subscribe_event(event_type, priority=..., *, provider_id=..., event_id=..., failure_boundary=..., no_failure_interception=False)` と `register_event_subscribers(ctx, target)` — Python コールバックを型付き SDK イベントまたは論理 `(provider_id, event_id)` の `PluginCustomEvent` トピックへ購読し、オプションの `failure_boundary` と `no_failure_interception` による障害境界制御を提供します。エントリポイント上の `@subscribe_event` メソッドはカーネルが自動検出してクリーンアップするため、エントリポイント以外の独立ヘルパーオブジェクトにのみ `register_event_subscribers(ctx, helper)` を呼び出し、返された登録を破棄時に閉じてください。
 - `active_context()` — 現在のプラグインまたはスクリプト実行スレッドにバインドされた `PluginContext` を返します。
 - `script_args()` — `ScriptRunRequest` で渡された不変の引数辞書を返します。
 - `SharedArrayView` — 大規模数値 API が返す共有メモリビュー。

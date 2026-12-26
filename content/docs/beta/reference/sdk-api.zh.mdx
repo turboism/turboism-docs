@@ -113,10 +113,10 @@ context.eventBus().publish(new MyEvent("changed"));
 
 事件应为不可变的、由插件或 SDK 拥有的值。请勿在事件中放入原始主机对象、Swing 小部件、原生句柄或主机 ClassLoader。
 
-若需在不共享 JVM 字节码的情况下跨 Java 与 Python 插件通信，使用 schema 4–5 的插件可在 `eventExports` 和 `eventImports` 中声明逻辑 `(provider_id, event_id)` 主题并通过 `PluginCustomEvent` 信封交换消息。载荷必须为纯数据并遵守运行时上限（最大深度 `16`、最多 `256` 项、最大 `256 KiB`）：
+若需在不共享 JVM 字节码的情况下跨 Java 与 Python 插件通信，使用 schema 4–5 的插件可在 `eventExports` 和 `eventImports` 中声明逻辑 `(provider_id, event_id)` 主题并通过 `PluginCustomEvent` 信封交换消息。载荷必须为纯数据并遵守运行时上限（最大深度 `16`、最多 `256` 项、最大 `256 KiB`）。入口点上的 `@subscribe_event` 方法由内核自动预发现并在禁用或卸载时自动清理——请勿再对入口点调用 `register_event_subscribers(self.ctx, self)`（仅在注册独立非入口点辅助对象时手动调用 `register_event_subscribers(ctx, helper)`，并将返回的注册项登记到 `ctx.disposable_scope()`）：
 
 ```python
-from turboism import register_event_subscribers, subscribe_event
+from turboism import subscribe_event
 from turboism.event import PluginCustomEvent
 
 
@@ -131,11 +131,9 @@ class AngleEventConsumer:
     )
     def on_angle_updated(self, event):
         self.ctx.logger().info(f"angle={event.payload().get('angle')}")
-
-    def enable(self):
-        for reg in register_event_subscribers(self.ctx, self):
-            self.ctx.disposable_scope().register(reg)
 ```
+
+`@subscribe_event` 还支持可选关键字参数 `failure_boundary`（用于结构化故障报告和集中式故障建议的字符串边界标识）与 `no_failure_interception`（`bool`，默认 `False`；设为 `True` 时跳过集中式故障拦截建议，同时保留结构化故障隔离）。
 
 ## 快照与查询 API
 

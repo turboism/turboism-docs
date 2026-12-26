@@ -84,6 +84,26 @@ public void onParameterChanged(final ParameterValueEvent.On event) {
 
 사용 가능한 우선순위: `HIGHEST`, `HIGH`, `NORMAL`, `LOW`, `LOWEST`.
 
+Python 플러그인 진입점에서도 `@subscribe_event`는 동일한 자동 검색 및 수명 주기 정리 시맨틱을 따릅니다. 커널이 진입점 핸들러를 자동으로 사전 검색하고 비활성화·언로드 시 자동 해제하므로 진입점에 `register_event_subscribers(self.ctx, self)`를 호출하지 마세요(`register_event_subscribers(ctx, helper)`는 진입점이 아닌 별도 헬퍼 객체에만 사용합니다):
+
+```python
+from turboism import subscribe_event
+from turboism.event import PluginCustomEvent
+
+
+class AngleEventPlugin:
+    def init(self, ctx):
+        self.ctx = ctx
+
+    @subscribe_event(
+        PluginCustomEvent,
+        provider_id="dev.example.angle-tools",
+        event_id="dev.example.angle-updated",
+    )
+    def on_angle_updated(self, event):
+        self.ctx.logger().info(f"Angle updated: {event.payload()}")
+```
+
 ### 2. 프로그래밍 방식의 동적 구독
 
 ```java

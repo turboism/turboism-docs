@@ -95,10 +95,10 @@ cd angle-buddy
 
 ## 3. ライフサイクル、ストレージ境界、カスタムイベントを実装する
 
-4 つのライフサイクルフック（`init`、`enable`、`disable`、`shutdown`）、リードスルー遅延コミットの `authoring_transaction`、`ctx.storage()` によるアトミック状態保存、および `PluginCustomEvent` 用 `@subscribe_event` ハンドラーを `main.py` に実装します：
+4 つのライフサイクルフック（`init`、`enable`、`disable`、`shutdown`）、リードスルー遅延コミットの `authoring_transaction`、`ctx.storage()` によるアトミック状態保存、および `PluginCustomEvent` 用 `@subscribe_event` ハンドラーを `main.py` に実装します。カーネルはプラグインエントリポイント上の `@subscribe_event` メソッドを自動的に事前検出して無効化・アンロード時にクリーンアップするため、エントリポイントに対して `register_event_subscribers(self.ctx, self)` を呼び出す必要はありません（手動の `register_event_subscribers(ctx, helper)` はエントリポイント以外の独立ヘルパーオブジェクトにのみ使用します）：
 
 ```python title="main.py"
-from turboism import authoring_transaction, register_event_subscribers, subscribe_event
+from turboism import authoring_transaction, subscribe_event
 from turboism.action import ActionRegistry
 from turboism.cubism.id import ParameterId
 from turboism.event import PluginCustomEvent
@@ -119,9 +119,6 @@ class AngleBuddyPlugin:
 
     def enable(self):
         scope = self.ctx.disposable_scope()
-
-        for reg in register_event_subscribers(self.ctx, self):
-            scope.register(reg)
 
         def nudge(_action_context):
             model = self.ctx.cubism().model().active()

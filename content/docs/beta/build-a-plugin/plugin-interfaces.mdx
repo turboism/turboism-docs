@@ -84,6 +84,26 @@ public void onParameterChanged(final ParameterValueEvent.On event) {
 
 Available priorities: `HIGHEST`, `HIGH`, `NORMAL`, `LOW`, `LOWEST`.
 
+Python plugin entrypoints use `@subscribe_event` with the same auto-discovery and lifecycle cleanup semantics—the kernel pre-discovers entrypoint handlers and unregisters them on disable/unload without calling `register_event_subscribers(self.ctx, self)` (reserve `register_event_subscribers(ctx, helper)` for separate non-entrypoint helper objects):
+
+```python
+from turboism import subscribe_event
+from turboism.event import PluginCustomEvent
+
+
+class AngleEventPlugin:
+    def init(self, ctx):
+        self.ctx = ctx
+
+    @subscribe_event(
+        PluginCustomEvent,
+        provider_id="dev.example.angle-tools",
+        event_id="dev.example.angle-updated",
+    )
+    def on_angle_updated(self, event):
+        self.ctx.logger().info(f"Angle updated: {event.payload()}")
+```
+
 ### 2. Programmatic dynamic subscription
 
 ```java

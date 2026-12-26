@@ -113,10 +113,10 @@ context.eventBus().publish(new MyEvent("changed"));
 
 Events should be immutable plugin- or SDK-owned values. Do not put raw host objects, Swing widgets, native handles, or host ClassLoaders in events.
 
-For cross-language Java/Python messaging without shared JVM bytecode, schema 4–5 plugins can exchange `PluginCustomEvent` envelopes on logical `(provider_id, event_id)` topics declared in `eventExports` and `eventImports`. Payloads must be pure data within runtime bounds (depth `16`, `256` entries, `256 KiB` max):
+For cross-language Java/Python messaging without shared JVM bytecode, schema 4–5 plugins can exchange `PluginCustomEvent` envelopes on logical `(provider_id, event_id)` topics declared in `eventExports` and `eventImports`. Payloads must be pure data within runtime bounds (depth `16`, `256` entries, `256 KiB` max). Entrypoint `@subscribe_event` methods are automatically pre-discovered by the kernel and cleaned up on disable/unload—do not call `register_event_subscribers(self.ctx, self)` on the entrypoint (use manual `register_event_subscribers(ctx, helper)` only for separate non-entrypoint helper objects, enrolling returned registrations in `ctx.disposable_scope()`):
 
 ```python
-from turboism import register_event_subscribers, subscribe_event
+from turboism import subscribe_event
 from turboism.event import PluginCustomEvent
 
 
@@ -131,11 +131,9 @@ class AngleEventConsumer:
     )
     def on_angle_updated(self, event):
         self.ctx.logger().info(f"angle={event.payload().get('angle')}")
-
-    def enable(self):
-        for reg in register_event_subscribers(self.ctx, self):
-            self.ctx.disposable_scope().register(reg)
 ```
+
+`@subscribe_event` also accepts optional `failure_boundary` (string boundary ID for structured failure reporting and centralized failure advice) and `no_failure_interception` (`bool`, default `False`; set to `True` to bypass centralized failure interception advice while preserving structured failure containment).
 
 ## Snapshot and query APIs
 
