@@ -3,19 +3,17 @@ title: Generated API Reference
 description: The hosted Java and Python SDK API references, how they are generated, and which review checks apply.
 ---
 
-The hosted Java SDK Javadoc automatically follows the latest published Stable release and is generated from that release’s exact source commit. [Publication metadata](https://turboism.dev/sdk/publication.json) records the live version and source, and `sdk-metadata.json` records the synchronized release tag, commit SHA, package count, type count, and package list in git.
+The hosted Java SDK Javadoc automatically follows the latest published Stable release and is generated from that release’s exact source commit. [Publication metadata](https://turboism.dev/sdk/publication.json) records the live version and source, and `sdk-metadata.json`, `sdk-beta-metadata.json`, and `python-sdk-metadata.json` record the synchronized release tags, commit SHAs, coverage counts, and public package or module lists in git.
 
-## Documented baseline: Stable 0.70.16
+## Documented SDK baselines
 
-| Item                    | Value                                                              |
-| ----------------------- | ------------------------------------------------------------------ |
-| Generated from          | Turboism Stable source `4125271d5` (tag `v0.70.16`)                |
-| Identifies itself as    | `sdk 0.70.16 API`                                                  |
-| Public packages         | 70                                                                 |
-| Searchable public types | 1,183                                                              |
-| Hosted at               | [turboism.dev/sdk/index.html](https://turboism.dev/sdk/index.html) |
+| Channel                          | Metadata file              | Source tag & commit             | Coverage                                             | Hosted reference                                                   |
+| -------------------------------- | -------------------------- | ------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
+| Stable Java SDK (`0.70.16`)      | `sdk-metadata.json`        | `v0.70.16` (`4125271d5`)        | 70 public packages / 1,183 searchable public types   | [turboism.dev/sdk/index.html](https://turboism.dev/sdk/index.html) |
+| Beta Java SDK (`0.70.19-beta.1`) | `sdk-beta-metadata.json`   | `v0.70.19-beta.1` (`2b4758247`) | 73 public packages / 1,478 searchable public types   | [/docs/sdk-beta/index.html](/docs/sdk-beta/index.html)             |
+| Python SDK (`0.70.19-beta.1`)    | `python-sdk-metadata.json` | `v0.70.19-beta.1` (`2b4758247`) | 73 public modules / 11,097 searchable public symbols | [/docs/python-sdk/index.html](/docs/python-sdk/index.html)         |
 
-This documented snapshot is generated from the [Stable `0.70.16`](https://github.com/turboism/Turboism/releases/tag/v0.70.16) release tag. Use that release’s `turboism-sdk-0.70.16.jar` and `turboism-event-processor-0.70.16.jar` with these examples. The template setup script defaults to the stable channel; check `gradle.properties` and the filenames to confirm the version you are compiling against.
+The Stable Java snapshot is generated from the [Stable `0.70.16`](https://github.com/turboism/Turboism/releases/tag/v0.70.16) release tag (`sdk 0.70.16 API`). Use that release’s `turboism-sdk-0.70.16.jar` and `turboism-event-processor-0.70.16.jar` when targeting Stable, or the matching `0.70.19-beta.1` artifacts when targeting Beta. The template setup script defaults to the stable channel; check `gradle.properties` and the filenames to confirm the version you are compiling against.
 
 ## Changes since the 0.67.x reference
 
@@ -27,7 +25,7 @@ Compared with the previous 0.67.x reference (63 packages, 948 types), the 0.70.1
 
 ## Python SDK API reference
 
-The hosted [Python SDK HTML API reference](/docs/python-sdk/index.html) documents the generated Pythonic `turboism` package and `.pyi` stubs built from `0.70.19-beta.1` via `./gradlew :runtime:generatePythonSdkBindings` and `pdoc`. Its channel configuration is tracked separately from the Stable-only Java Javadoc gate in `sdk-publication.json`.
+The hosted [Python SDK HTML API reference](/docs/python-sdk/index.html) documents the generated Pythonic `turboism` package and `.pyi` stubs built from `0.70.19-beta.1` (73 public modules, 11,097 searchable public symbols, tracked in `python-sdk-metadata.json`) via `./gradlew :runtime:generatePythonSdkBindings` and `pdoc`. Private underscore-prefixed internal modules are excluded from the hosted output and search index, and the Python channel configuration is tracked separately from the Stable-only Java Javadoc gate in `sdk-publication.json`.
 
 ## Documentation update workflow
 
@@ -35,7 +33,7 @@ When the public SDK, its documentation, or its version changes:
 
 1. generate Java Javadoc with the source repository's `:sdk:javadoc` task in release-version mode and Python HTML docs via `:runtime:generatePythonSdkBindings` and `pdoc`;
 2. verify the exact version and reject snapshot output;
-3. review every publicly searchable package and type and refresh `sdk-metadata.json`;
+3. review every publicly searchable package, module, and type and refresh `sdk-metadata.json`, `sdk-beta-metadata.json`, and `python-sdk-metadata.json`;
 4. confirm that internal implementation types and unapproved Preview APIs are not presented as public contracts;
 5. check generated text for private data, local paths, credentials, host logs, or implementation-only evidence;
 6. synchronize the reviewed output to the documentation site via automated PR sync; and

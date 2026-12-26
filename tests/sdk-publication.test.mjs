@@ -806,6 +806,34 @@ test("committed sdk-publication.json configures isolated noindex javaBeta policy
   assert.equal(committed.javaBeta?.noindex, true);
   assert.equal(committed.javaBeta?.channel, "beta");
   assert.equal(committed.javaBeta?.approvalScope, "latest-prerelease-or-stable");
+  assert.equal(committed.python?.outputDir, "public/api/python-sdk");
+  assert.equal(committed.python?.metadataFile, "python-sdk-metadata.json");
+  assert.equal(committed.python?.noindex, true);
+
+  assert.throws(
+    () =>
+      pythonPublicationTarget(
+        {
+          ...latestPythonPolicy,
+          python: { ...latestPythonPolicy.python, metadataFile: "sdk-metadata.json" },
+        },
+        betaRelease,
+        pythonSha,
+      ),
+    /separate from sdk-metadata\.json/,
+  );
+  assert.throws(
+    () =>
+      pythonPublicationTarget(
+        {
+          ...latestPythonPolicy,
+          python: { ...latestPythonPolicy.python, metadataFile: "../escape.json" },
+        },
+        betaRelease,
+        pythonSha,
+      ),
+    /separate from sdk-metadata\.json/,
+  );
 });
 
 test("shared local publication validation reports channel-specific paths and identity errors", () => {

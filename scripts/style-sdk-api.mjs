@@ -5,7 +5,11 @@ import { renderStaticHeader, staticHeaderScript } from "../brand/static-header.m
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const targetRoots = process.argv[2]
   ? [path.resolve(process.argv[2])]
-  : [path.join(project, "public/api/sdk"), path.join(project, "public/api/sdk-beta")];
+  : [
+      path.join(project, "public/api/sdk"),
+      path.join(project, "public/api/sdk-beta"),
+      path.join(project, "public/api/python-sdk"),
+    ];
 const existingRoots = [];
 for (const candidate of targetRoots) {
   try {
@@ -37,6 +41,16 @@ a.tb-skip-link,a.tb-skip-link:link,a.tb-skip-link:visited{position:fixed;top:-99
 a.tb-skip-link[href]:focus,a.tb-skip-link[href]:focus-visible{position:fixed;top:12px;left:12px;z-index:70;width:auto;height:auto;overflow:visible;clip-path:none;padding:10px 16px;border-radius:6px;background:var(--tb-ink);color:#fff;font:600 14px/1.2 var(--tb-sans);text-decoration:none;outline:3px solid var(--tb-violet);outline-offset:2px;box-shadow:0 4px 12px rgba(48,41,75,.28)}
 .skip-nav:focus-within{position:fixed;top:12px;left:12px;z-index:70;overflow:visible}
 .skip-nav:focus-within a[href],.skip-nav:focus-within a[href]:focus,.skip-nav:focus-within a[href]:focus-visible{display:inline-block;padding:10px 16px;border-radius:6px;background:var(--tb-ink);color:#fff;font:600 14px/1.2 var(--tb-sans);text-decoration:none;outline:3px solid var(--tb-violet);outline-offset:2px;box-shadow:0 4px 12px rgba(48,41,75,.28)}
+:root{--pdoc-background:var(--tb-paper)}
+body:has(>nav.pdoc){font-family:var(--tb-sans);background:var(--tb-paper);color:var(--tb-ink);padding-top:var(--tb-header-height)}
+body:has(>nav.pdoc) header.tb-header{position:fixed;inset:0 0 auto;width:100%;max-width:none;padding:0;margin:0;z-index:60}
+body:has(>nav.pdoc) header.tb-header nav.tb-nav{position:static;overflow:visible;height:auto;width:auto}
+body:has(>nav.pdoc) header.tb-header+main,body:has(>nav.pdoc) header.tb-header+nav.pdoc+main{margin-top:0}
+.pdoc{--text:var(--tb-ink);--muted:var(--tb-muted);--link:var(--tb-violet);--link-hover:var(--tb-deep);--code:var(--tb-soft);--active:var(--tb-yellow);--accent:var(--tb-soft);--accent2:var(--tb-border);font-family:var(--tb-sans)}
+.pdoc code,.pdoc pre,.pdoc kbd,.pdoc samp{font-family:var(--font-mono,SFMono-Regular,Menlo,Monaco,Consolas,monospace)}
+.pdoc *{scroll-margin-top:calc(var(--tb-header-height) + 1.5rem)}
+@media(min-width:770px){nav.pdoc{top:var(--tb-header-height);height:calc(100vh - var(--tb-header-height))}main.pdoc{padding-top:2rem}}
+@media(max-width:769px){nav.pdoc{position:relative}nav.pdoc #navtoggle{top:.75rem;right:1rem;z-index:20}}
 `;
 const searchAutofocus = /^[ \t]*search\.focus\(\)\[0\]\.setSelectionRange\(0, 0\);\r?\n/m;
 let totalCount = 0;
@@ -95,6 +109,19 @@ async function styleSdkRoot(root) {
           .replace(
             /<div class="skip-nav">\s*<a\b[^>]*href="#skip-navbar-top"[^>]*>[\s\S]*?<\/a>\s*<\/div>\s*/gi,
             "",
+          )
+          .replace(/<main\b([^>]*)>/i, (tag, attrs) => {
+            let next = attrs;
+            if (!/\bid=/i.test(next)) next += ' id="sdk-main-content"';
+            if (!/\btabindex=/i.test(next)) next += ' tabindex="-1"';
+            return `<main${next}>`;
+          });
+      } else if (/<nav\b[^>]*\bclass="[^"]*\bpdoc\b[^"]*"/i.test(content)) {
+        content = content
+          .replace(/<body\b[^>]*>/i, (value) => `${value}${skipLink}${header}`)
+          .replace(
+            /<nav\b(?=[^>]*\bclass="[^"]*\bpdoc\b[^"]*")(?![^>]*\baria-label=)([^>]*)>/i,
+            '<nav$1 aria-label="Python SDK API navigation">',
           )
           .replace(/<main\b([^>]*)>/i, (tag, attrs) => {
             let next = attrs;

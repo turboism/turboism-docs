@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import vm from "node:vm";
 import {
   KNOWN_EXCEPTIONS,
   SYNC_USAGE,
@@ -11,6 +14,17 @@ import {
   parseSyncArgs,
   validateSyncApprovals,
 } from "../scripts/sync-sdk-api.mjs";
+import {
+  DEFAULT_MAX_SEARCH_JS_BYTES,
+  PYTHON_SYNC_USAGE,
+  buildLightweightPythonSearchScript,
+  buildPdocArgs,
+  buildPythonSdkMetadata,
+  discoverPrivatePythonSubmodules,
+  extractPdocSearchDocuments,
+  parsePythonSyncArgs,
+  scanPythonDocsForBlockedContent,
+} from "../scripts/sync-python-sdk-api.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const SYNC_SCRIPT = path.join(REPO_ROOT, "scripts", "sync-sdk-api.mjs");
@@ -212,4 +226,224 @@ test("buildSdkMetadata returns sorted packages and accurate counts", () => {
     typeCount: 1183,
     packages: ["dev.turboism.sdk.action", "dev.turboism.sdk.ui"],
   });
+});
+
+test("parsePythonSyncArgs handles output, metadata-output, python-src-dir, and help", () => {
+  const parsed = parsePythonSyncArgs([
+    "../Turboism",
+    "--sync",
+    "--expected-version=0.70.19-beta.1",
+    "--output=public/api/python-sdk",
+    "--metadata-output=python-sdk-metadata.json",
+    "--python-src-dir=/tmp/py-src",
+    "--approved-public-surface",
+  ]);
+  assert.equal(parsed.sourceArgument, "../Turboism");
+  assert.equal(parsed.sync, true);
+  assert.equal(parsed.expectedVersion, "0.70.19-beta.1");
+  assert.equal(parsed.outputDir, "public/api/python-sdk");
+  assert.equal(parsed.metadataOutput, "python-sdk-metadata.json");
+  assert.equal(parsed.pythonSrcDir, "/tmp/py-src");
+  assert.equal(parsed.approvedPublicSurface, true);
+  assert.equal(parsePythonSyncArgs(["--help"]).help, true);
+
+  assert.throws(() => parsePythonSyncArgs(["--output="]), /non-empty value/);
+  assert.throws(() => parsePythonSyncArgs(["--metadata-output="]), /non-empty value/);
+  assert.throws(() => parsePythonSyncArgs(["--python-src-dir="]), /non-empty value/);
+  assert.throws(() => parsePythonSyncArgs(["--unknown"]), /Unknown option/);
+
+  const helpResult = spawnSync(
+    process.execPath,
+    [path.join(REPO_ROOT, "scripts", "sync-python-sdk-api.mjs"), "--help"],
+    { cwd: REPO_ROOT, encoding: "utf8" },
+  );
+  assert.equal(helpResult.status, 0);
+  assert.equal(helpResult.stdout.trim(), PYTHON_SYNC_USAGE);
+});
+
+test("discoverPrivatePythonSubmodules and buildPdocArgs exclude underscore-prefixed internal modules", () => {
+  const fixture = mkdtempSync(path.join(tmpdir(), "turboism-py-mods-"));
+  try {
+    mkdirSync(path.join(fixture, "turboism", "cubism", "_internal"), { recursive: true });
+    mkdirSync(path.join(fixture, "turboism", "__pycache__"), { recursive: true });
+    writeFileSync(path.join(fixture, "turboism", "__init__.py"), "");
+    writeFileSync(path.join(fixture, "turboism", "_dispatch_table.py"), "");
+    writeFileSync(path.join(fixture, "turboism", "_runtime.py"), "");
+    writeFileSync(path.join(fixture, "turboism", "cubism", "__init__.py"), "");
+    writeFileSync(path.join(fixture, "turboism", "cubism", "_ipc_helper.py"), "");
+    writeFileSync(path.join(fixture, "turboism", "cubism", "model.py"), "");
+    writeFileSync(path.join(fixture, "turboism", "__pycache__", "_cached.py"), "");
+
+    const excluded = discoverPrivatePythonSubmodules(fixture, "turboism");
+    assert.deepEqual(excluded, [
+      "turboism._dispatch_table",
+      "turboism._runtime",
+      "turboism.cubism._internal",
+      "turboism.cubism._ipc_helper",
+    ]);
+
+    const pdocArgs = buildPdocArgs({
+      prefixArgs: ["-m", "pdoc"],
+      packageName: "turboism",
+      privateModules: excluded,
+      stagingDir: "/tmp/out",
+      displayVersion: "0.70.19-beta.1",
+    });
+    assert.ok(pdocArgs.includes("!turboism._dispatch_table"));
+    assert.ok(pdocArgs.includes("!turboism._runtime"));
+    assert.ok(pdocArgs.includes("!turboism.cubism._internal"));
+    assert.ok(pdocArgs.includes("!turboism.cubism._ipc_helper"));
+    assert.ok(pdocArgs.includes("--no-show-source"));
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});
+
+test("scanPythonDocsForBlockedContent blocks private _*.html pages and oversized search.js", () => {
+  const fixture = mkdtempSync(path.join(tmpdir(), "turboism-py-scan-"));
+  try {
+    mkdirSync(path.join(fixture, "turboism"), { recursive: true });
+    writeFileSync(path.join(fixture, "index.html"), "<html><body>ok</body></html>");
+    writeFileSync(path.join(fixture, "turboism.html"), "<html><body>ok</body></html>");
+    writeFileSync(path.join(fixture, "turboism", "_dispatch_table.html"), "<html></html>");
+    writeFileSync(path.join(fixture, "turboism", "_runtime.html"), "<html></html>");
+    writeFileSync(path.join(fixture, "search.js"), "x".repeat(2048));
+
+    const overBudget = scanPythonDocsForBlockedContent(fixture, [], { maxSearchJsBytes: 1024 });
+    assert.ok(
+      overBudget.blockedMatches.some((match) =>
+        match.includes("private module page: turboism/_dispatch_table.html"),
+      ),
+    );
+    assert.ok(
+      overBudget.blockedMatches.some((match) =>
+        match.includes("private module page: turboism/_runtime.html"),
+      ),
+    );
+    assert.ok(
+      overBudget.blockedMatches.some((match) => match.includes("search index exceeds size budget")),
+    );
+
+    rmSync(path.join(fixture, "turboism", "_dispatch_table.html"));
+    rmSync(path.join(fixture, "turboism", "_runtime.html"));
+    writeFileSync(path.join(fixture, "search.js"), "x".repeat(512));
+
+    const clean = scanPythonDocsForBlockedContent(fixture, [], { maxSearchJsBytes: 1024 });
+    assert.deepEqual(clean.blockedMatches, []);
+    assert.equal(clean.htmlFileCount, 2);
+    assert.equal(clean.searchJsBytes, 512);
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});
+
+test("buildLightweightPythonSearchScript excludes private symbols and provides working window.pdocSearch", () => {
+  const rawSearchJs = [
+    "window.pdocSearch = (function(){",
+    "const docs = " +
+      JSON.stringify({
+        documentStore: {
+          docs: {
+            "turboism.cubism.model.CubismModel": {
+              fullname: "turboism.cubism.model.CubismModel",
+              modulename: "turboism.cubism.model",
+              qualname: "CubismModel",
+              kind: "class",
+              doc: "<p>Unified Cubism model API. Detailed second sentence omitted.</p><p>More text.</p>",
+              bases: "turboism._runtime.SdkObject",
+            },
+            "turboism.cubism.model.CubismModel.__init__": {
+              fullname: "turboism.cubism.model.CubismModel.__init__",
+              modulename: "turboism.cubism.model",
+              qualname: "CubismModel.__init__",
+              kind: "function",
+              doc: "<p>Internal init.</p>",
+            },
+            "turboism.plugin.PluginContext.logger": {
+              fullname: "turboism.plugin.PluginContext.logger",
+              modulename: "turboism.plugin",
+              qualname: "PluginContext.logger",
+              kind: "function",
+              doc: "<p>Returns the plugin logger &amp; diagnostics handle.</p>",
+            },
+            "turboism._runtime.BridgeConnection": {
+              fullname: "turboism._runtime.BridgeConnection",
+              modulename: "turboism._runtime",
+              qualname: "BridgeConnection",
+              kind: "class",
+              doc: "<p>Internal IPC bridge.</p>",
+            },
+          },
+        },
+        _isPrebuiltIndex: true,
+      }) +
+      ";",
+    "// mirrored",
+    "})();",
+  ].join("\n");
+
+  const extracted = extractPdocSearchDocuments(rawSearchJs);
+  assert.equal(extracted.length, 4);
+
+  const { script, modules, symbolCount } = buildLightweightPythonSearchScript(extracted);
+  assert.deepEqual(modules, ["turboism.cubism.model", "turboism.plugin"]);
+  assert.equal(symbolCount, 2);
+  assert.doesNotMatch(script, /_runtime/);
+  assert.doesNotMatch(script, /__init__/);
+
+  const sandbox = { window: {} };
+  vm.runInNewContext(script, sandbox);
+  assert.equal(typeof sandbox.window.pdocSearch, "function");
+
+  const modelHits = sandbox.window.pdocSearch("CubismModel");
+  assert.equal(modelHits.length, 1);
+  assert.equal(modelHits[0].doc.fullname, "turboism.cubism.model.CubismModel");
+  assert.equal(modelHits[0].doc.modulename, "turboism.cubism.model");
+  assert.equal(modelHits[0].doc.qualname, "CubismModel");
+  assert.equal(modelHits[0].doc.kind, "class");
+  assert.equal(modelHits[0].doc.doc, "<p>Unified Cubism model API.</p>");
+
+  const fnHits = sandbox.window.pdocSearch("logger");
+  assert.equal(fnHits.length, 1);
+  assert.equal(fnHits[0].doc.funcdef, "def");
+  assert.equal(fnHits[0].doc.signature, "()");
+
+  assert.deepEqual(Array.from(sandbox.window.pdocSearch("_runtime")), []);
+  assert.deepEqual(Array.from(sandbox.window.pdocSearch("BridgeConnection")), []);
+});
+
+test("buildPythonSdkMetadata returns sorted public modules and committed python-sdk artifacts satisfy guards", () => {
+  const meta = buildPythonSdkMetadata({
+    version: "0.70.19-beta.1",
+    tag: "v0.70.19-beta.1",
+    commitSha: "2b475824707265681f384c9e9502f0c43e5097f5",
+    modules: ["turboism.ui", "turboism._runtime", "turboism.action", "turboism.action"],
+    symbolCount: 42,
+  });
+  assert.deepEqual(meta, {
+    version: "0.70.19-beta.1",
+    tag: "v0.70.19-beta.1",
+    commitSha: "2b475824707265681f384c9e9502f0c43e5097f5",
+    moduleCount: 2,
+    symbolCount: 42,
+    modules: ["turboism.action", "turboism.ui"],
+  });
+
+  const pythonSdkDir = path.join(REPO_ROOT, "public", "api", "python-sdk");
+  const scan = scanPythonDocsForBlockedContent(pythonSdkDir);
+  assert.deepEqual(scan.blockedMatches, []);
+  assert.ok(scan.searchJsBytes > 0 && scan.searchJsBytes <= DEFAULT_MAX_SEARCH_JS_BYTES);
+  assert.equal(existsSync(path.join(pythonSdkDir, "turboism", "_dispatch_table.html")), false);
+  assert.equal(existsSync(path.join(pythonSdkDir, "turboism", "_runtime.html")), false);
+
+  const committedMetaPath = path.join(REPO_ROOT, "python-sdk-metadata.json");
+  assert.equal(existsSync(committedMetaPath), true);
+  const committedMeta = JSON.parse(readFileSync(committedMetaPath, "utf8"));
+  assert.equal(committedMeta.moduleCount, committedMeta.modules.length);
+  assert.ok(committedMeta.moduleCount > 0);
+  assert.ok(committedMeta.symbolCount > 0);
+  assert.equal(
+    committedMeta.modules.some((mod) => mod.split(".").some((seg) => seg.startsWith("_"))),
+    false,
+  );
 });

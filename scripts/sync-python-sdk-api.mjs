@@ -8,20 +8,30 @@ import {
   readdirSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, extname, join, resolve } from "node:path";
+import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { BLOCKED_CONTENT_RULES } from "./sync-sdk-api.mjs";
 
 const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
+export const DEFAULT_MAX_SEARCH_JS_BYTES = Math.floor(1.5 * 1024 * 1024);
+export const BASELINE_PRIVATE_PYTHON_MODULES = Object.freeze([
+  "turboism._dispatch_table",
+  "turboism._runtime",
+]);
+
 export const PYTHON_SYNC_USAGE = [
   "Usage: node scripts/sync-python-sdk-api.mjs [source-dir] [options]",
   "",
   "Options:",
-  "  --sync                       Sync validated Python SDK HTML docs into public/api/python-sdk/.",
+  "  --sync                       Sync validated Python SDK HTML docs into public/api/python-sdk/ (or --output).",
   "  --expected-version=<semver>  Require matching Turboism SDK version (base or prerelease).",
+  "  --output=<dir>               Override destination directory (default: public/api/python-sdk).",
+  "  --metadata-output=<file>     Override metadata output path (default: python-sdk-metadata.json).",
+  "  --python-src-dir=<dir>       Use an existing generated Python SDK src directory instead of running Gradle.",
   "  --approved-public-surface    Approve publishing the reviewed Python public API.",
   "  -h, --help                   Show this usage summary.",
 ].join("\n");
@@ -33,6 +43,9 @@ export function parsePythonSyncArgs(argv) {
     sync: false,
     approvedPublicSurface: false,
     expectedVersion: undefined,
+    outputDir: undefined,
+    metadataOutput: undefined,
+    pythonSrcDir: undefined,
     help: false,
   };
 
@@ -49,6 +62,24 @@ export function parsePythonSyncArgs(argv) {
         throw new Error("--expected-version requires a non-empty value.");
       }
       options.expectedVersion = value;
+    } else if (argument.startsWith("--output=")) {
+      const value = argument.slice("--output=".length).trim();
+      if (!value) {
+        throw new Error("--output requires a non-empty value.");
+      }
+      options.outputDir = value;
+    } else if (argument.startsWith("--metadata-output=")) {
+      const value = argument.slice("--metadata-output=".length).trim();
+      if (!value) {
+        throw new Error("--metadata-output requires a non-empty value.");
+      }
+      options.metadataOutput = value;
+    } else if (argument.startsWith("--python-src-dir=")) {
+      const value = argument.slice("--python-src-dir=".length).trim();
+      if (!value) {
+        throw new Error("--python-src-dir requires a non-empty value.");
+      }
+      options.pythonSrcDir = value;
     } else if (argument.startsWith("--")) {
       throw new Error(`Unknown option: ${argument}`);
     } else if (options.sourceArgument === undefined) {
@@ -61,12 +92,304 @@ export function parsePythonSyncArgs(argv) {
   return options;
 }
 
+/** Discovers underscore-prefixed private Python submodules to exclude from pdoc output. */
+export function discoverPrivatePythonSubmodules(pythonSrcDir, packageName = "turboism") {
+  const excluded = new Set(packageName === "turboism" ? BASELINE_PRIVATE_PYTHON_MODULES : []);
+  const packageRoot = join(pythonSrcDir, packageName);
+  if (!existsSync(packageRoot)) {
+    return [...excluded].sort();
+  }
+
+  const visit = (currentDir, modulePrefix) => {
+    for (const entry of readdirSync(currentDir, { withFileTypes: true })) {
+      const name = entry.name;
+      if (name === "__pycache__") continue;
+      const fullPath = join(currentDir, name);
+
+      if (entry.isDirectory()) {
+        const subModule = `${modulePrefix}.${name}`;
+        if (name.startsWith("_")) {
+          excluded.add(subModule);
+          continue;
+        }
+        visit(fullPath, subModule);
+        continue;
+      }
+
+      if (!entry.isFile() || !name.endsWith(".py")) continue;
+      if (name === "__init__.py" || name === "__main__.py") continue;
+      const stem = name.slice(0, -".py".length);
+      if (stem.startsWith("_")) {
+        excluded.add(`${modulePrefix}.${stem}`);
+      }
+    }
+  };
+
+  visit(packageRoot, packageName);
+  return [...excluded].sort();
+}
+
+/** Builds pdoc CLI arguments with explicit private-submodule exclusions. */
+export function buildPdocArgs({
+  prefixArgs = [],
+  packageName = "turboism",
+  privateModules = BASELINE_PRIVATE_PYTHON_MODULES,
+  stagingDir,
+  displayVersion,
+}) {
+  const exclusions = [...new Set(privateModules)].sort().map((mod) => `!${mod}`);
+  return [
+    ...prefixArgs,
+    packageName,
+    ...exclusions,
+    "-o",
+    stagingDir,
+    "--no-show-source",
+    "--footer-text",
+    `Turboism Python SDK ${displayVersion}`,
+  ];
+}
+
+function isPrivateDottedName(dottedName) {
+  if (typeof dottedName !== "string" || dottedName.length === 0) return false;
+  return dottedName.split(".").some((segment) => segment.startsWith("_"));
+}
+
+function escapeHtmlText(text) {
+  return String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function decodeHtmlEntities(text) {
+  return String(text)
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&#x27;", "'")
+    .replaceAll("&nbsp;", " ")
+    .replaceAll("&amp;", "&");
+}
+
+/** Extracts a concise, plain-text first-line summary from a pdoc HTML docstring. */
+export function summarizePdocHtmlDoc(html, maxLength = 160) {
+  if (typeof html !== "string" || html.trim().length === 0) return "";
+  const firstParagraphMatch = html.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i);
+  const rawSegment = firstParagraphMatch ? firstParagraphMatch[1] : html;
+  const plain = decodeHtmlEntities(rawSegment.replace(/<[^>]+>/g, " "))
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!plain) return "";
+  const firstSentence = plain.split(/(?<=[.!?])\s+/)[0] || plain;
+  const trimmed =
+    firstSentence.length > maxLength
+      ? `${firstSentence.slice(0, maxLength - 3).trimEnd()}...`
+      : firstSentence;
+  return escapeHtmlText(trimmed);
+}
+
+/** Parses raw search documents emitted by pdoc's search.js (prebuilt elasticlunr or raw array). */
+export function extractPdocSearchDocuments(searchJsSource) {
+  const marker = "const docs = ";
+  const startIdx = searchJsSource.indexOf(marker);
+  if (startIdx === -1) {
+    throw new Error("Unable to locate `const docs = ` payload in pdoc search.js.");
+  }
+  const valueStart = startIdx + marker.length;
+  const endMarker = searchJsSource.indexOf(";\n", valueStart);
+  if (endMarker === -1) {
+    throw new Error("Unable to locate end of `const docs = ` payload in pdoc search.js.");
+  }
+  const parsed = JSON.parse(searchJsSource.slice(valueStart, endMarker));
+  if (Array.isArray(parsed)) {
+    return parsed;
+  }
+  if (parsed && typeof parsed === "object" && parsed.documentStore?.docs) {
+    return Object.values(parsed.documentStore.docs);
+  }
+  throw new Error("Unsupported pdoc search.js payload structure.");
+}
+
+const KIND_TO_CODE = {
+  module: 0,
+  class: 1,
+  function: 2,
+  variable: 3,
+};
+
+/**
+ * Builds a lightweight client-side window.pdocSearch script replacing pdoc's prebuilt elasticlunr bundle.
+ * Drops private modules/symbols, full HTML doc bodies, default_value, and prebuilt inverted trees while
+ * keeping full compatibility with pdoc's search UI, keyboard navigation, and ?search= query handling.
+ */
+export function buildLightweightPythonSearchScript(rawDocs) {
+  const publicDocs = [];
+  const seenFullnames = new Set();
+
+  for (const doc of rawDocs) {
+    if (!doc || typeof doc !== "object") continue;
+    const modulename = typeof doc.modulename === "string" ? doc.modulename.trim() : "";
+    const qualname = typeof doc.qualname === "string" ? doc.qualname.trim() : "";
+    const fullname =
+      typeof doc.fullname === "string" && doc.fullname.trim().length > 0
+        ? doc.fullname.trim()
+        : qualname
+          ? `${modulename}.${qualname}`
+          : modulename;
+
+    if (!modulename || !fullname) continue;
+    if (isPrivateDottedName(modulename) || isPrivateDottedName(fullname)) continue;
+    if (qualname && isPrivateDottedName(qualname)) continue;
+    if (seenFullnames.has(fullname)) continue;
+    seenFullnames.add(fullname);
+
+    const kind = Object.hasOwn(KIND_TO_CODE, doc.kind) ? doc.kind : "variable";
+    publicDocs.push({
+      modulename,
+      qualname,
+      fullname,
+      kind,
+      summary: summarizePdocHtmlDoc(doc.doc),
+    });
+  }
+
+  publicDocs.sort((a, b) => a.fullname.localeCompare(b.fullname));
+
+  const modules = [...new Set(publicDocs.map((doc) => doc.modulename))].sort();
+  const moduleToIndex = new Map(modules.map((mod, index) => [mod, index]));
+  const entries = publicDocs.map((doc) => [
+    moduleToIndex.get(doc.modulename),
+    doc.qualname,
+    KIND_TO_CODE[doc.kind],
+    doc.summary,
+  ]);
+
+  const payload = JSON.stringify({ m: modules, e: entries });
+  const script = [
+    "window.pdocSearch = (function () {",
+    `  const data = ${payload};`,
+    '  const kinds = ["module", "class", "function", "variable"];',
+    "  const kindBonus = [20, 15, 10, 5];",
+    "  let prepared = null;",
+    "  function ensurePrepared() {",
+    "    if (prepared) return prepared;",
+    "    const modules = data.m;",
+    "    prepared = data.e.map((entry) => {",
+    "      const modulename = modules[entry[0]];",
+    "      const qualname = entry[1];",
+    '      const fullname = qualname ? modulename + "." + qualname : modulename;',
+    "      const kindCode = entry[2];",
+    "      const summary = entry[3];",
+    '      const leaf = (qualname ? qualname.split(".").pop() : modulename.split(".").pop()) || fullname;',
+    "      return {",
+    "        modulename,",
+    "        qualname,",
+    "        fullname,",
+    "        kindCode,",
+    '        kind: kinds[kindCode] || "variable",',
+    "        summary,",
+    "        leafLow: leaf.toLowerCase(),",
+    "        qualLow: qualname.toLowerCase(),",
+    "        fullLow: fullname.toLowerCase(),",
+    "        sumLow: summary.toLowerCase(),",
+    "      };",
+    "    });",
+    "    return prepared;",
+    "  }",
+    "  return function pdocSearch(term) {",
+    '    const raw = typeof term === "string" ? term.trim().toLowerCase() : "";',
+    "    if (!raw) return [];",
+    "    const tokens = raw.split(/[\\s.,:/()]+/).filter(Boolean);",
+    "    if (tokens.length === 0) return [];",
+    "    const items = ensurePrepared();",
+    "    const matches = [];",
+    "    for (let i = 0; i < items.length; i += 1) {",
+    "      const item = items[i];",
+    "      let score = 0;",
+    "      let matchedAll = true;",
+    "      for (let t = 0; t < tokens.length; t += 1) {",
+    "        const token = tokens[t];",
+    "        if (item.leafLow === token || item.qualLow === token || item.fullLow === token) {",
+    "          score += 1000;",
+    "        } else if (item.leafLow.startsWith(token) || item.qualLow.startsWith(token)) {",
+    "          score += 400;",
+    "        } else if (item.qualLow.includes(token)) {",
+    "          score += 200;",
+    "        } else if (item.fullLow.includes(token)) {",
+    "          score += 100;",
+    "        } else if (item.sumLow.includes(token)) {",
+    "          score += 25;",
+    "        } else {",
+    "          matchedAll = false;",
+    "          break;",
+    "        }",
+    "      }",
+    "      if (!matchedAll) continue;",
+    "      if (item.fullLow === raw || item.qualLow === raw || item.leafLow === raw) score += 500;",
+    "      score += kindBonus[item.kindCode] || 0;",
+    "      matches.push({ item, score });",
+    "    }",
+    "    matches.sort((a, b) => {",
+    "      if (b.score !== a.score) return b.score - a.score;",
+    "      if (a.item.fullname.length !== b.item.fullname.length) return a.item.fullname.length - b.item.fullname.length;",
+    "      return a.item.fullname.localeCompare(b.item.fullname);",
+    "    });",
+    "    return matches.map(({ item, score }) => ({",
+    "      ref: item.fullname,",
+    "      score,",
+    "      doc: {",
+    "        fullname: item.fullname,",
+    "        qualname: item.qualname,",
+    "        modulename: item.modulename,",
+    "        kind: item.kind,",
+    '        doc: item.summary ? "<p>" + item.summary + "</p>" : "",',
+    '        funcdef: item.kind === "function" ? "def" : "",',
+    '        signature: item.kind === "function" ? "()" : "",',
+    "      },",
+    "    }));",
+    "  };",
+    "})();",
+    "",
+  ].join("\n");
+
+  return {
+    script,
+    modules,
+    symbolCount: publicDocs.length,
+  };
+}
+
+/** Builds structured metadata for the published Python SDK API reference. */
+export function buildPythonSdkMetadata({ version, tag, commitSha, modules, symbolCount }) {
+  const sortedModules = [...new Set(modules)].filter((mod) => !isPrivateDottedName(mod)).sort();
+  return {
+    version,
+    tag,
+    commitSha,
+    moduleCount: sortedModules.length,
+    symbolCount,
+    modules: sortedModules,
+  };
+}
+
 const TEXT_EXTENSIONS = new Set([".css", ".html", ".js", ".json", ".txt"]);
 
-/** Scans generated Python HTML docs against BLOCKED_CONTENT_RULES. */
-export function scanPythonDocsForBlockedContent(directory, rules = BLOCKED_CONTENT_RULES) {
+/**
+ * Scans generated Python HTML docs against BLOCKED_CONTENT_RULES, private-module filename rules
+ * (disallowing _*.html or underscore-prefixed segments), and the search.js size budget.
+ */
+export function scanPythonDocsForBlockedContent(
+  directory,
+  rules = BLOCKED_CONTENT_RULES,
+  { maxSearchJsBytes = DEFAULT_MAX_SEARCH_JS_BYTES } = {},
+) {
   const blockedMatches = [];
   let htmlFileCount = 0;
+  let searchJsBytes = 0;
 
   const visit = (current) => {
     for (const name of readdirSync(current)) {
@@ -75,10 +398,28 @@ export function scanPythonDocsForBlockedContent(directory, rules = BLOCKED_CONTE
         visit(fullPath);
         continue;
       }
+      const relativePath = relative(directory, fullPath).replaceAll("\\", "/");
       const ext = extname(name);
+      const pathSegments = relativePath.split("/");
+
+      if (
+        ext === ".html" &&
+        (basename(name).startsWith("_") || pathSegments.some((segment) => segment.startsWith("_")))
+      ) {
+        blockedMatches.push(`private module page: ${relativePath}`);
+      }
+
+      if (relativePath === "search.js") {
+        searchJsBytes = statSync(fullPath).size;
+        if (searchJsBytes > maxSearchJsBytes) {
+          blockedMatches.push(
+            `search index exceeds size budget (${searchJsBytes} > ${maxSearchJsBytes} bytes): ${relativePath}`,
+          );
+        }
+      }
+
       if (!TEXT_EXTENSIONS.has(ext)) continue;
       if (ext === ".html") htmlFileCount += 1;
-      const relativePath = fullPath.slice(directory.length + 1);
       const content = readFileSync(fullPath, "utf8");
       for (const [label, pattern] of rules) {
         if (pattern.test(content)) {
@@ -89,7 +430,7 @@ export function scanPythonDocsForBlockedContent(directory, rules = BLOCKED_CONTE
   };
 
   visit(directory);
-  return { blockedMatches, htmlFileCount };
+  return { blockedMatches, htmlFileCount, searchJsBytes };
 }
 
 function findPdocCommand() {
@@ -134,7 +475,15 @@ async function runCli(argv) {
     return;
   }
 
-  const { sourceArgument, sync, approvedPublicSurface, expectedVersion } = parsed;
+  const {
+    sourceArgument,
+    sync,
+    approvedPublicSurface,
+    expectedVersion,
+    outputDir,
+    metadataOutput,
+    pythonSrcDir: explicitPythonSrcDir,
+  } = parsed;
 
   const conventionalSourceCandidates = [];
   let currentDirectory = docsRoot;
@@ -199,17 +548,28 @@ async function runCli(argv) {
     TURBOISM_WORKTREE_ID: worktreeId,
   };
 
-  execFileSync(
-    join(sourceRoot, "gradlew"),
-    [":runtime:generatePythonSdkBindings", "--no-daemon", "--console=plain"],
-    {
-      cwd: sourceRoot,
-      env: environment,
-      stdio: "inherit",
-    },
-  );
+  let pythonSrcDir;
+  if (explicitPythonSrcDir) {
+    pythonSrcDir = resolve(explicitPythonSrcDir);
+    if (!existsSync(join(pythonSrcDir, "turboism", "__init__.py"))) {
+      throw new Error(
+        `Explicit --python-src-dir does not contain turboism/__init__.py: ${pythonSrcDir}`,
+      );
+    }
+  } else {
+    execFileSync(
+      join(sourceRoot, "gradlew"),
+      [":runtime:generatePythonSdkBindings", "--no-daemon", "--console=plain"],
+      {
+        cwd: sourceRoot,
+        env: environment,
+        stdio: "inherit",
+      },
+    );
+    pythonSrcDir = resolvePythonSdkPackageRoot(sourceRoot, worktreeId);
+  }
 
-  const pythonSrcDir = resolvePythonSdkPackageRoot(sourceRoot, worktreeId);
+  const privateModules = discoverPrivatePythonSubmodules(pythonSrcDir, "turboism");
   const pdoc = findPdocCommand();
   const stagingDir = mkdtempSync(join(tmpdir(), "turboism-python-sdk-docs-"));
 
@@ -219,15 +579,13 @@ async function runCli(argv) {
       : pythonSrcDir;
     execFileSync(
       pdoc.command,
-      [
-        ...pdoc.prefixArgs,
-        "turboism",
-        "-o",
+      buildPdocArgs({
+        prefixArgs: pdoc.prefixArgs,
+        packageName: "turboism",
+        privateModules,
         stagingDir,
-        "--no-show-source",
-        "--footer-text",
-        `Turboism Python SDK ${displayVersion}`,
-      ],
+        displayVersion,
+      }),
       {
         cwd: docsRoot,
         env: {
@@ -243,7 +601,20 @@ async function runCli(argv) {
       throw new Error(`Generated Python SDK HTML index is missing: ${generatedIndex}`);
     }
 
-    const { blockedMatches, htmlFileCount } = scanPythonDocsForBlockedContent(stagingDir);
+    const searchJsPath = join(stagingDir, "search.js");
+    if (!existsSync(searchJsPath)) {
+      throw new Error(`Generated Python SDK search script is missing: ${searchJsPath}`);
+    }
+    const rawDocs = extractPdocSearchDocuments(readFileSync(searchJsPath, "utf8"));
+    const {
+      script: lightweightSearchJs,
+      modules,
+      symbolCount,
+    } = buildLightweightPythonSearchScript(rawDocs);
+    writeFileSync(searchJsPath, lightweightSearchJs, "utf8");
+
+    const { blockedMatches, htmlFileCount, searchJsBytes } =
+      scanPythonDocsForBlockedContent(stagingDir);
     if (blockedMatches.length > 0) {
       throw new Error(
         `Generated Python SDK docs failed blocked-content checks:\n${blockedMatches
@@ -253,18 +624,46 @@ async function runCli(argv) {
     }
 
     console.log(`Generated Python SDK HTML docs for ${displayVersion}`);
+    console.log(`Excluded private modules: ${privateModules.join(", ")}`);
+    console.log(`Public modules: ${modules.length}`);
+    console.log(`Indexed public symbols: ${symbolCount}`);
     console.log(`HTML pages: ${htmlFileCount}`);
+    console.log(`search.js size: ${searchJsBytes} bytes`);
 
     if (!sync) {
       console.log("Generation complete. Pass --sync --approved-public-surface to publish.");
       return;
     }
 
-    const output = join(docsRoot, "public", "api", "python-sdk");
+    const output = outputDir
+      ? resolve(docsRoot, outputDir)
+      : join(docsRoot, "public", "api", "python-sdk");
     rmSync(output, { recursive: true, force: true });
     mkdirSync(dirname(output), { recursive: true });
     cpSync(stagingDir, output, { recursive: true });
+
+    let commitSha = "";
+    try {
+      commitSha = execFileSync("git", ["-C", sourceRoot, "rev-parse", "HEAD"], {
+        encoding: "utf8",
+      }).trim();
+    } catch {
+      commitSha = "";
+    }
+    const metadata = buildPythonSdkMetadata({
+      version: displayVersion,
+      tag: `v${displayVersion}`,
+      commitSha,
+      modules,
+      symbolCount,
+    });
+    const metadataPath = metadataOutput
+      ? resolve(docsRoot, metadataOutput)
+      : join(docsRoot, "python-sdk-metadata.json");
+    writeFileSync(metadataPath, JSON.stringify(metadata, null, 2) + "\n");
+
     console.log(`Python SDK HTML docs synced to ${output}`);
+    console.log(`Python SDK metadata written to ${metadataPath}`);
   } finally {
     rmSync(stagingDir, { recursive: true, force: true });
   }

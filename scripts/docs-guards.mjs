@@ -1415,15 +1415,40 @@ function collectSubmoduleNames(dirPath) {
   return names;
 }
 
+const TURBOISM_ROOT_RUNTIME_REEXPORTS = [
+  "DeferredAuthoringTransaction",
+  "SdkEnum",
+  "SdkEnumValue",
+  "SdkException",
+  "SdkFuture",
+  "SdkInputStream",
+  "SdkObject",
+  "SdkRecord",
+  "SharedArrayView",
+  "active_context",
+  "authoring_transaction",
+  "register_event_subscribers",
+  "register_generated_class",
+  "script_args",
+  "subscribe_event",
+];
+
 function resolvePythonSdkModuleExports(pythonSdkDir, moduleName, cache) {
   if (cache.has(moduleName)) return cache.get(moduleName);
 
   if (moduleName === "turboism") {
+    const rootHtmlPath = join(pythonSdkDir, "turboism.html");
+    const runtimeHtmlPath = join(pythonSdkDir, "turboism", "_runtime.html");
     const exports = new Set([
-      ...extractTopLevelPdocSymbols(join(pythonSdkDir, "turboism.html")),
-      ...extractTopLevelPdocSymbols(join(pythonSdkDir, "turboism", "_runtime.html")),
+      ...extractTopLevelPdocSymbols(rootHtmlPath),
+      ...extractTopLevelPdocSymbols(runtimeHtmlPath),
       ...collectSubmoduleNames(join(pythonSdkDir, "turboism")),
     ]);
+    if (existsSync(rootHtmlPath) && !existsSync(runtimeHtmlPath)) {
+      for (const symbol of TURBOISM_ROOT_RUNTIME_REEXPORTS) {
+        exports.add(symbol);
+      }
+    }
     const result = exports.size > 0 ? exports : null;
     cache.set(moduleName, result);
     return result;

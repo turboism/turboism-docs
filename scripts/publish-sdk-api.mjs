@@ -91,6 +91,21 @@ function validatePythonPolicy(policy) {
   if (pythonPolicy.approvedPublicSurface !== true) {
     throw new Error("Python SDK publication requires explicit approvedPublicSurface approval.");
   }
+  if (pythonPolicy.metadataFile !== undefined) {
+    const metadataFile =
+      typeof pythonPolicy.metadataFile === "string" ? pythonPolicy.metadataFile.trim() : "";
+    if (
+      !metadataFile ||
+      metadataFile === "sdk-metadata.json" ||
+      metadataFile === "sdk-beta-metadata.json" ||
+      metadataFile.includes("..")
+    ) {
+      throw new Error(
+        "Python SDK publication must use a metadataFile separate from sdk-metadata.json and sdk-beta-metadata.json.",
+      );
+    }
+    return { ...pythonPolicy, metadataFile };
+  }
   return pythonPolicy;
 }
 
@@ -324,11 +339,14 @@ export function shouldTriggerScheduledDeploy({ target, published, currentSha, la
  * keeping this approval separate from the Stable-only Java Javadoc gate.
  */
 export function pythonPublicationTarget(policy, release, sourceRevision) {
+  const pythonPolicy = validatePythonPolicy(policy);
+  const extraFields = pythonPolicy.metadataFile ? { metadataFile: pythonPolicy.metadataFile } : {};
   return buildPrereleasePublicationTarget(
-    validatePythonPolicy(policy),
+    pythonPolicy,
     release,
     sourceRevision,
     "Python SDK",
+    extraFields,
   );
 }
 
@@ -575,6 +593,7 @@ const CHANNELS = {
     syncArgs: (target) => [
       "--sync",
       `--expected-version=${target.version}`,
+      ...(target.metadataFile ? [`--metadata-output=${target.metadataFile}`] : []),
       "--approved-public-surface",
     ],
   },

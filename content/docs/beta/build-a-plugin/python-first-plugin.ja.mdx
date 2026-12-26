@@ -167,7 +167,7 @@ class AngleBuddyPlugin:
 Python コールバックは専用 CPython ワーカー内の Swing EDT 外で実行され、IPC が必要に応じてホスト SDK 呼び出しを EDT へマーシャリングします。ホストの `SdkInputStream` は必ず `with stream:` で閉じ、EDT 上で `IllegalStateException` を発生させないよう `SdkFuture` を返す非同期ベイクメソッド（`bake_physics_async` / `bake_motion_sync_async`）を優先してください：
 
 ```python title="async_and_streams.py"
-from turboism._runtime import SdkInputStream
+from turboism import SdkInputStream
 
 
 def read_stream_chunks(stream: SdkInputStream, chunk_size: int = 64 * 1024) -> bytes:

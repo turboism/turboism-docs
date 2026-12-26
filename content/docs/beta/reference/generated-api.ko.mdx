@@ -3,19 +3,17 @@ title: 생성된 API 레퍼런스
 description: 현재 호스팅하는 Java 및 Python SDK API 레퍼런스 버전, 생성 방식, 그리고 검토 검사 규칙.
 ---
 
-호스팅된 Java SDK Javadoc은 최신 정식 Stable 릴리스를 자동으로 따르며 해당 릴리스의 정확한 소스 커밋에서 생성됩니다. [게시 메타데이터](https://turboism.dev/sdk/publication.json)에 현재 버전과 소스를 기록하며, 저장소의 `sdk-metadata.json`에 동기화된 릴리스 태그, 커밋 SHA, 패키지 수, 타입 수, 패키지 목록을 기록합니다.
+호스팅된 Java SDK Javadoc은 최신 정식 Stable 릴리스를 자동으로 따르며 해당 릴리스의 정확한 소스 커밋에서 생성됩니다. [게시 메타데이터](https://turboism.dev/sdk/publication.json)에 현재 버전과 소스를 기록하며, 저장소의 `sdk-metadata.json`, `sdk-beta-metadata.json`, `python-sdk-metadata.json`에 동기화된 릴리스 태그, 커밋 SHA, 커버리지 통계, 공개 패키지 또는 모듈 목록을 기록합니다.
 
-## 문서화된 기준: Stable 0.70.16
+## 문서화된 SDK 기준
 
-| 항목                     | 값                                                                 |
-| ------------------------ | ------------------------------------------------------------------ |
-| 생성 출처                | Turboism Stable 소스 `4125271d5` (태그 `v0.70.16`)                 |
-| 자체 표기 버전           | `sdk 0.70.16 API`                                                  |
-| 공개 패키지 수           | 70                                                                 |
-| 검색 가능한 공개 타입 수 | 1,183                                                              |
-| 호스팅 위치              | [turboism.dev/sdk/index.html](https://turboism.dev/sdk/index.html) |
+| 채널                             | 메타데이터 파일            | 소스 태그 및 커밋               | 커버리지                                         | 호스팅 위치                                                        |
+| -------------------------------- | -------------------------- | ------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------ |
+| Stable Java SDK (`0.70.16`)      | `sdk-metadata.json`        | `v0.70.16` (`4125271d5`)        | 공개 패키지 70개 / 검색 가능한 공개 타입 1,183개 | [turboism.dev/sdk/index.html](https://turboism.dev/sdk/index.html) |
+| Beta Java SDK (`0.70.19-beta.1`) | `sdk-beta-metadata.json`   | `v0.70.19-beta.1` (`2b4758247`) | 공개 패키지 73개 / 검색 가능한 공개 타입 1,478개 | [/docs/sdk-beta/index.html](/docs/sdk-beta/index.html)             |
+| Python SDK (`0.70.19-beta.1`)    | `python-sdk-metadata.json` | `v0.70.19-beta.1` (`2b4758247`) | 공개 모듈 73개 / 검색 가능한 공개 심볼 11,097개  | [/docs/python-sdk/index.html](/docs/python-sdk/index.html)         |
 
-이 문서 스냅샷은 [Stable `0.70.16`](https://github.com/turboism/Turboism/releases/tag/v0.70.16) 릴리스 태그에서 생성되었습니다. 예제를 컴파일할 때는 해당 릴리스의 `turboism-sdk-0.70.16.jar`와 `turboism-event-processor-0.70.16.jar`를 사용하세요. 템플릿 설정 스크립트는 기본적으로 stable 채널을 사용합니다. `gradle.properties`와 파일명에서 실제로 컴파일하는 버전을 확인하세요.
+Stable Java 문서 스냅샷은 [Stable `0.70.16`](https://github.com/turboism/Turboism/releases/tag/v0.70.16) 릴리스 태그에서 생성되었습니다(`sdk 0.70.16 API`). Stable 대상 컴파일에는 해당 릴리스의 `turboism-sdk-0.70.16.jar`와 `turboism-event-processor-0.70.16.jar`를, Beta 대상에는 해당하는 `0.70.19-beta.1` 아티팩트를 사용하세요. 템플릿 설정 스크립트는 기본적으로 stable 채널을 사용합니다. `gradle.properties`와 파일명에서 실제로 컴파일하는 버전을 확인하세요.
 
 ## 0.67.x 레퍼런스 이후 변경 사항
 
@@ -27,7 +25,7 @@ description: 현재 호스팅하는 Java 및 Python SDK API 레퍼런스 버전,
 
 ## Python SDK API 레퍼런스
 
-호스팅된 [Python SDK HTML API 레퍼런스](/docs/python-sdk/index.html)는 `0.70.19-beta.1`에서 `./gradlew :runtime:generatePythonSdkBindings`와 `pdoc`으로 생성된 Pythonic `turboism` 패키지와 `.pyi` 스텁을 문서화합니다. 해당 채널 설정은 `sdk-publication.json`에서 Stable 전용 Java Javadoc 게이트와 분리되어 관리됩니다.
+호스팅된 [Python SDK HTML API 레퍼런스](/docs/python-sdk/index.html)는 `0.70.19-beta.1`(공개 모듈 73개, 검색 가능한 공개 심볼 11,097개, `python-sdk-metadata.json`에 기록)에서 `./gradlew :runtime:generatePythonSdkBindings`와 `pdoc`으로 생성된 Pythonic `turboism` 패키지와 `.pyi` 스텁을 문서화합니다. 밑줄 접두사가 붙은 내부 모듈은 호스팅 출력과 검색 인덱스에서 제외되며, 해당 채널 설정은 `sdk-publication.json`에서 Stable 전용 Java Javadoc 게이트와 분리되어 관리됩니다.
 
 ## 문서 갱신 절차
 
@@ -35,7 +33,7 @@ description: 현재 호스팅하는 Java 및 Python SDK API 레퍼런스 버전,
 
 1. 소스 저장소의 `:sdk:javadoc` 작업을 릴리스 버전 모드로 실행해 Java Javadoc을 생성하고, `:runtime:generatePythonSdkBindings`와 `pdoc`으로 Python HTML 문서를 생성합니다.
 2. 정확한 버전을 확인하고 snapshot 표기가 있는 출력은 거부합니다.
-3. 공개 검색 가능한 모든 패키지와 타입을 검토하고 `sdk-metadata.json`을 갱신합니다.
+3. 공개 검색 가능한 모든 패키지, 모듈, 타입을 검토하고 `sdk-metadata.json`, `sdk-beta-metadata.json`, `python-sdk-metadata.json`을 갱신합니다.
 4. 내부 구현 타입과 승인되지 않은 Preview API가 공개 계약으로 제시되지 않았는지 확인합니다.
 5. 생성된 텍스트에 비공개 자료, 로컬 경로, 자격 증명, 호스트 로그, 구현 전용 검증 정보가 없는지 확인합니다.
 6. 자동 PR 동기화를 통해 검토를 통과한 결과를 문서 사이트로 동기화합니다.

@@ -373,7 +373,7 @@ if parameter is not None:
 
 ワーカーは全二重 MessagePack バイナリ IPC（POSIX の `AF_UNIX` ソケット、Windows の認証付き loopback TCP）でホスト JVM と通信し、暗号化ハンドシェイク、owner 単位のオブジェクトハンドル分離、および完全なオーバーロード・型付きマップ互換性を使用します。共有メモリ数値バッファラッパーは `as_numpy()`、`to_list()`、`to_bytes()` を提供してコピー負荷を下げます。
 
-`turboism._runtime` モジュールは次を提供します：
+`turboism` パッケージは次のランタイムヘルパーを公開します：
 
 - `authoring_transaction(label)` — リードスルー対応・遅延コミットのアトミック編集バッチ用コンテキストマネージャ（キュー済み書き込みと並行して読み取りをサポート）。ネストしたブロックは拒否されます。
 - `SdkFuture` — 非同期 SDK メソッドが返す Future ラッパー。`done()`、`cancelled()`、`result(timeout)`、`exception(timeout)`、`cancel()`、`add_done_callback(...)`、および `await` をサポートします。
@@ -384,7 +384,7 @@ if parameter is not None:
 - `SharedArrayView` — 大規模数値 API が返す共有メモリビュー。
 
 ```python title="stream_helper.py"
-from turboism._runtime import SdkInputStream
+from turboism import SdkInputStream
 
 
 def read_host_stream(stream: SdkInputStream, chunk_size: int = 64 * 1024) -> bytes:
