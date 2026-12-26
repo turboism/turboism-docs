@@ -1,10 +1,11 @@
 import { uiTranslations, i18nProvider } from "fumadocs-ui/i18n";
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
 import { docsNotFoundCopy, type DocsNotFoundCopy } from "@/components/docs-not-found-copy";
+import type { PageActionLabels } from "@/components/docs-page-actions";
 import { CHANNEL_MANIFEST } from "@/lib/channels";
 import { i18n, type Language } from "@/lib/i18n";
 
-export { docsNotFoundCopy, type DocsNotFoundCopy };
+export { docsNotFoundCopy, type DocsNotFoundCopy, type PageActionLabels };
 
 const STABLE_VERSION = CHANNEL_MANIFEST.channels.stable.version;
 const BETA_VERSION = CHANNEL_MANIFEST.channels.beta.version;
@@ -21,6 +22,45 @@ export const sidebarTriggerLabels: Record<Language, string> = {
   zh: "打开导航侧边栏",
   ja: "ナビゲーションサイドバーを開く",
   ko: "탐색 사이드바 열기",
+};
+
+export const pageActionLabels: Record<Language, PageActionLabels> = {
+  en: {
+    toolbarLabel: "Page actions",
+    copyMarkdown: "Copy Markdown",
+    copyingMarkdown: "Copying Markdown…",
+    copiedMarkdown: "Markdown copied",
+    copyMarkdownError: "Failed to copy Markdown",
+    editOnGithub: "Edit on GitHub",
+    reportIssue: "Report docs issue",
+  },
+  zh: {
+    toolbarLabel: "页面操作",
+    copyMarkdown: "复制 Markdown",
+    copyingMarkdown: "正在复制 Markdown…",
+    copiedMarkdown: "已复制 Markdown",
+    copyMarkdownError: "复制 Markdown 失败",
+    editOnGithub: "在 GitHub 上编辑",
+    reportIssue: "报告文档问题",
+  },
+  ja: {
+    toolbarLabel: "ページ操作",
+    copyMarkdown: "Markdown をコピー",
+    copyingMarkdown: "Markdown をコピー中…",
+    copiedMarkdown: "Markdown をコピーしました",
+    copyMarkdownError: "Markdown のコピーに失敗しました",
+    editOnGithub: "GitHub で編集",
+    reportIssue: "ドキュメントの問題を報告",
+  },
+  ko: {
+    toolbarLabel: "페이지 작업",
+    copyMarkdown: "Markdown 복사",
+    copyingMarkdown: "Markdown 복사 중…",
+    copiedMarkdown: "Markdown이 복사되었습니다",
+    copyMarkdownError: "Markdown 복사에 실패했습니다",
+    editOnGithub: "GitHub에서 편집",
+    reportIssue: "문서 문제 신고",
+  },
 };
 
 export interface ChannelUiLabels {
