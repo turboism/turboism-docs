@@ -20,6 +20,19 @@ export function isLanguage(value: string | null | undefined): value is Language 
   return languages.includes(value as Language);
 }
 
+/**
+ * Resolves the highest-priority supported locale from an Accept-Language header
+ * so first-time visitors match the browser-language detection used on sibling sites.
+ */
+export function resolveAcceptLanguage(acceptLanguage: string | null | undefined): Language | null {
+  if (!acceptLanguage) return null;
+  for (const part of acceptLanguage.split(",")) {
+    const primary = part.split(";")[0]?.trim().toLowerCase().split("-")[0];
+    if (isLanguage(primary)) return primary;
+  }
+  return null;
+}
+
 export function persistLanguage(language: Language): void {
   persistLanguagePreference(language);
 }

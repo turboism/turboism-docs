@@ -1,6 +1,6 @@
 import { createI18nMiddleware } from "fumadocs-core/i18n/middleware";
 import { NextRequest, NextResponse } from "next/server";
-import { i18n, isLanguage, LANGUAGE_COOKIE } from "@/lib/i18n";
+import { i18n, isLanguage, LANGUAGE_COOKIE, resolveAcceptLanguage } from "@/lib/i18n";
 
 const handleI18n = createI18nMiddleware(i18n);
 
@@ -9,10 +9,13 @@ export default function proxy(request: NextRequest, context: Parameters<typeof h
   if (isLanguage(segments[1])) return handleI18n(request, context);
 
   const savedLanguage = request.cookies.get(LANGUAGE_COOKIE)?.value;
-  if (!isLanguage(savedLanguage)) return handleI18n(request, context);
+  const preferredLanguage = isLanguage(savedLanguage)
+    ? savedLanguage
+    : resolveAcceptLanguage(request.headers.get("accept-language"));
+  if (!preferredLanguage) return handleI18n(request, context);
 
   const url = request.nextUrl.clone();
-  url.pathname = `/${savedLanguage}${url.pathname === "/" ? "" : url.pathname}`;
+  url.pathname = `/${preferredLanguage}${url.pathname === "/" ? "" : url.pathname}`;
   return NextResponse.redirect(url);
 }
 

@@ -177,3 +177,58 @@ test("sync-sdk-docs.yml scopes SDK_SYNC_PR_TOKEN to the PR step env with github.
     "PR step env must declare GITHUB_REPOSITORY",
   );
 });
+
+test("sync-sdk-docs.yml stages docs-channels.json and guards PR creation permissions before git push", () => {
+  const syncWorkflow = readFileSync(path.join(WORKFLOWS_DIR, "sync-sdk-docs.yml"), "utf8");
+  const prStepMatch = syncWorkflow.match(
+    /-\s+name:\s+Open or update SDK sync pull request\r?\n([\s\S]*?)(?=\r?\n\s+-\s+name:|\s*$)/,
+  );
+  assert.ok(prStepMatch, "expected Open or update SDK sync pull request step");
+
+  const prStep = prStepMatch[1];
+  const envSectionMatch = prStep.match(/\benv:\r?\n([\s\S]*?)\r?\n\s+run:/);
+  assert.ok(envSectionMatch, "expected env: block before run: in PR step");
+  assert.match(
+    envSectionMatch[1],
+    /ALLOW_DEFAULT_TOKEN_PR:\s+\$\{\{\s*vars\.SDK_SYNC_ALLOW_DEFAULT_TOKEN_PR\s*\}\}/,
+    "PR step env must declare ALLOW_DEFAULT_TOKEN_PR from vars.SDK_SYNC_ALLOW_DEFAULT_TOKEN_PR",
+  );
+
+  const runSectionMatch = prStep.match(/\brun:\s*\|\r?\n([\s\S]*)$/);
+  assert.ok(runSectionMatch, "expected run: | block in PR step");
+  const runScript = runSectionMatch[1];
+
+  const pathsMatch = runScript.match(/paths=\(([\s\S]*?)\)/);
+  assert.ok(pathsMatch, "expected paths=(...) array in PR step");
+  assert.match(
+    pathsMatch[1],
+    /^\s*docs-channels\.json\s*$/m,
+    "paths=(...) must include docs-channels.json",
+  );
+
+  const prListIndex = runScript.indexOf('gh pr list --head "$branch" --state open');
+  const guardIndex = runScript.indexOf(
+    'if [ -z "$pr_number" ] && [ "$allow_default_token_pr" != "true" ]; then',
+  );
+  const gitCommitIndex = runScript.indexOf('git commit -m "$pr_title"');
+  const gitPushIndex = runScript.indexOf(
+    'git push --force-with-lease="refs/heads/${branch}:${remote_sha}" origin "$branch"',
+  );
+
+  assert.ok(prListIndex !== -1, "expected gh pr list check in PR step");
+  assert.ok(guardIndex !== -1, "expected pre-push default token PR permission guard");
+  assert.ok(gitCommitIndex !== -1, "expected git commit in PR step");
+  assert.ok(gitPushIndex !== -1, "expected git push in PR step");
+  assert.ok(
+    prListIndex < guardIndex,
+    "gh pr list must run before the pre-push PR permission guard",
+  );
+  assert.ok(guardIndex < gitCommitIndex, "pre-push PR permission guard must run before git commit");
+  assert.ok(gitCommitIndex < gitPushIndex, "git commit must run before git push");
+
+  assert.match(
+    runScript,
+    /if \[ -z "\$remote_sha" \]; then[\s\S]*?git push origin --delete "\$branch"/,
+    "fallback cleanup must only delete remote branch when remote_sha was empty before push",
+  );
+});
