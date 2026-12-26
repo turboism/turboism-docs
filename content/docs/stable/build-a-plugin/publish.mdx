@@ -22,27 +22,27 @@ Build the plugin from a clean tree with `./gradlew clean build`, and submit the 
 - Use a strict `MAJOR.MINOR.PATCH` `version` that is higher than every published version of the plugin.
 - Declare every permission the plugin uses with an accurate `reason`. Preflight runs a bytecode audit for process execution, network access, filesystem access, native or unsafe APIs, and dynamic loading or reflection. Each detected sensitive call needs a matching declared permission.
 - When `environment.requiresCubism` is `true`, declare the tested Editor versions in `META-INF/turboism/cubism-versions.json`.
-- Keep SDK, Runtime, test-framework, and Live2D classes out of the JAR. Do not add nested JARs, agent classes, `META-INF/turboism/hooks`, or `META-INF/turboism/contracts/` to a third-party submission. Keep catalog-distributed JARs at or below 16 MiB for the current desktop catalog verifier (see [Artifact size limits](#artifact-size-limits)).
+- Keep SDK, Runtime, test-framework, and Live2D classes out of the JAR. Do not add nested JARs, agent classes, `META-INF/turboism/hooks`, or `META-INF/turboism/contracts/` to a third-party submission. Keep catalog-distributed JARs at or below 16 MiB for the Stable (`<= 0.70.16`) desktop catalog verifier (see [Artifact size limits](#artifact-size-limits)).
 - Bundle README files under `META-INF/turboism/readme/`: `README.md` for English, and optional `README_zh.md`, `README_ja.md`, and `README_ko.md` files. Keep each file at or below 1 MiB. The wizard also reads outer `README*.md` files from a folder or ZIP upload as a fallback.
 
 ## Artifact size limits
 
 Different stages of the upload, directory, and runtime pipeline enforce distinct size limits:
 
-| Stage                              | Limit   | Scope and notes                                                                                          |
-| ---------------------------------- | ------- | -------------------------------------------------------------------------------------------------------- |
-| Raw chunked upload (wizard)        | 128 MiB | Maximum total raw payload size accepted by the browser chunked uploader before normalization.            |
-| Normalized Plugin Directory asset  | 100 MiB | Maximum size of the normalized `.jar` artifact accepted by directory preflight and catalog v2.           |
-| Desktop catalog verifier (current) | 16 MiB  | Current maximum catalog artifact size accepted by the desktop client verifier (`PluginCatalogVerifier`). |
+| Stage                                          | Limit   | Scope and notes                                                                                                                                  |
+| ---------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Raw chunked upload (wizard)                    | 128 MiB | Maximum total raw payload size accepted by the browser chunked uploader before normalization.                                                    |
+| Normalized Plugin Directory asset              | 32 MiB  | Maximum compressed size of the normalized `.jar` artifact accepted by directory preflight and catalog v2 (128 MiB uncompressed, 65,536 entries). |
+| Desktop catalog verifier (Stable `<= 0.70.16`) | 16 MiB  | Maximum catalog artifact size accepted by the Stable (`<= 0.70.16`) desktop client verifier (`PluginCatalogVerifier`).                           |
 
-Keep all catalog-distributed artifacts at or below **16 MiB** until the desktop catalog verifier cap is raised in a future runtime release.
+Keep catalog-distributed artifacts at or below **16 MiB** when targeting Stable (`<= 0.70.16`) desktop clients (`PluginCatalogVerifier`).
 
 ## Submit through the Plugin Directory wizard
 
 1. Open [the submission page](https://turboism.dev/plugins/submit) and sign in with an offered provider. GitHub sign-in is required for GitHub Release import.
 2. Choose **Direct Package Upload** or **GitHub Release Import**.
-   - **Direct Package Upload** accepts a Java `.jar` or an unpacked plugin folder (up to 128 MiB raw chunked upload; 100 MiB after normalization). The wizard strips OS and IDE junk, unwraps one top-level folder, extracts one plugin JAR from a zipped folder, and repacks the package deterministically. You can set the slug, category, tags, display nickname, homepage and support URLs, and localized summaries without rebuilding the plugin.
-   - **GitHub Release Import** links a public repository release and one `.jar` asset of at most 100 MiB (keep catalog-distributed assets at or below 16 MiB for the current desktop verifier). You must own the repository, belong to the publishing organization, or be listed in `.github/turboism-publishers.json`.
+   - **Direct Package Upload** accepts a Java `.jar` or an unpacked plugin folder (up to 128 MiB raw chunked upload; 32 MiB compressed / 128 MiB uncompressed after normalization). The wizard strips OS and IDE junk, unwraps one top-level folder, extracts one plugin JAR from a zipped folder, and repacks the package deterministically. You can set the slug, category, tags, display nickname, homepage and support URLs, and localized summaries without rebuilding the plugin.
+   - **GitHub Release Import** links a public repository release and one `.jar` asset of at most 32 MiB compressed / 128 MiB uncompressed (keep catalog-distributed assets at or below 16 MiB for Stable `<= 0.70.16` desktop verifier compatibility). You must own the repository, belong to the publishing organization, or be listed in `.github/turboism-publishers.json`.
 3. Run preflight and resolve every finding. Preflight validates the descriptor, schema, ID and ownership rules, version increment, permissions, compatibility metadata, archive bounds, README limits, and the Java bytecode audit.
 4. Review the directory card and README preview, then confirm that you hold lawful publishing authority for the package.
 5. Submit. Direct uploads are staged as an immutable hosted Release in the directory repository, and the directory bot opens a review pull request. After automated validation passes, the bot can merge the pull request and publish a new signed catalog generation.

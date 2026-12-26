@@ -36,7 +36,7 @@ description: 诊断启动、安装器、Java JAR 与 Python 插件、生命周�
 
 受管理的 Java JAR 可能因符号链接或非常规源、违反归档大小、条目、展开量或压缩比上限、路径格式错误、重复条目、特殊文件，或 `META-INF/turboism/plugin.json` 缺失或重复而被拒绝。描述符 ID/版本/API 范围不一致、复制的 SDK/Runtime/Live2D 类、native 或 installer payload、嵌套 JAR、缺少 entrypoint、未声明的资源以及未声明的 i18n catalog 也会被拒绝。
 
-Python 插件 `.zip` 在预检中可能因超出本地 Python ZIP 安装上限（压缩后 32 MiB、解压后 128 MiB 或 2,048 个条目）或插件目录上限（归一化后 100 MiB；当前桌面端目录校验器上限为 16 MiB），包含符号链接、重解析点、路径穿越（`..`）或重复条目，缺少有效的根目录 `plugin.json`，未通过 Python AST 权限审计，或违反离线 `vendor/` 目录隔离规则而被拒绝。
+Python 插件 `.zip` 在预检中可能因超出本地 Python ZIP 安装、插件目录或 Beta（`>= 0.70.19-beta.1`）桌面端目录校验器上限（压缩后 32 MiB、解压后 128 MiB 或 2,048 个条目），包含符号链接、重解析点、路径穿越（`..`）或重复条目，缺少有效的根目录 `plugin.json`，未通过 Python AST 权限审计，或违反离线 `vendor/` 目录隔离规则而被拒绝。
 
 请从当前插件源码重新构建 JAR 或 Python ZIP。不要手动编辑归档，也不要禁用检查。上述原因描述的是托管 preflight；手动复制会跳过它，只有启动验证强制执行的违规才会出现在运行时启动诊断中。
 
