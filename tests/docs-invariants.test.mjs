@@ -17,6 +17,7 @@ import {
   checkBetaJavadocLinks,
   checkBetaPublishDocs,
   checkBetaPythonParityDocs,
+  checkBetaPythonTutorialManifestParity,
   checkChannelContentGuards,
   checkChannelManifest,
   checkContentLinks,
@@ -280,6 +281,7 @@ test("repository passes all live documentation, runtime, exception, channel, ins
       assert.deepEqual(checkPythonSdkSnippets(REPO_ROOT, contentRoot), []);
       assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
       assert.deepEqual(checkBetaPythonParityDocs(contentRoot), []);
+      assert.deepEqual(checkBetaPythonTutorialManifestParity(contentRoot), []);
       assert.deepEqual(checkBetaCompatibilityAndPluginDocs(REPO_ROOT, contentRoot), []);
       assert.deepEqual(checkBetaJavadocLinks(contentRoot), []);
     }
@@ -3217,6 +3219,183 @@ test("checkBetaCompatibilityAndPluginDocs passes on aligned fixtures and flags f
           msg.includes('Missing required Python preflight term "PythonInterpreterPreflight"') &&
           msg.includes("update-policy.ja.mdx"),
       ),
+    );
+  });
+});
+
+test("checkBetaPythonTutorialManifestParity verifies permissions and menu contributions across all locales", () => {
+  const buildTutorialDoc = ({
+    permissions = [
+      "turboism.cubism.model.read",
+      "turboism.cubism.model.write",
+      "turboism.cubism.parameter.read",
+      "turboism.action.register",
+      "turboism.event.subscribe",
+      "turboism.event.publish",
+      "turboism.file.write",
+      "turboism.ui.menu.contribute",
+    ],
+    includeMenuContribute = true,
+    comment = "# Persist only under PluginPaths / PluginStorage",
+  } = {}) => {
+    const manifestJson = JSON.stringify(
+      {
+        schemaVersion: 4,
+        permissions: permissions.map((id) => ({
+          id,
+          scope: "application",
+          reason: `Needs ${id}`,
+        })),
+      },
+      null,
+      2,
+    );
+    const menuBlock = includeMenuContribute
+      ? [
+          "        menu_reg = self.ctx.menus().contribute(",
+          '            MenuRegistry.MenuContribution.of("Angle Buddy/Nudge Angle X", "example.angle-buddy.nudge", 100)',
+          "        )",
+          "        scope.register(menu_reg)",
+        ].join("\n")
+      : "";
+
+    return [
+      "---",
+      "title: Your First Python Plugin",
+      "description: Tutorial",
+      "---",
+      "",
+      '```json title="plugin.json"',
+      manifestJson,
+      "```",
+      "",
+      '```python title="main.py"',
+      "class AngleBuddyPlugin:",
+      "    @subscribe_event(PluginCustomEvent)",
+      "    def on_angle_updated(self, event):",
+      "        pass",
+      "",
+      "    def enable(self):",
+      `        ${comment}`,
+      '        self.ctx.storage().write_utf8_atomic(state_path, "5.00\\n")',
+      "        self.ctx.event_bus().publish(PluginCustomEvent())",
+      '        action_reg = self.ctx.actions().register("example.angle-buddy.nudge", action)',
+      "        scope.register(action_reg)",
+      menuBlock,
+      "```",
+      "",
+    ].join("\n");
+  };
+
+  // 1. All required permissions and menu contribution present across all 4 locales -> passes
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs", "beta");
+    const commentsBySuffix = {
+      "": "# Persist only under PluginPaths / PluginStorage",
+      ".zh": "# 仅写入 PluginPaths / PluginStorage",
+      ".ja": "# 書き込み先は PluginPaths / PluginStorage に限定",
+      ".ko": "# PluginPaths / PluginStorage 아래에만 기록",
+    };
+    for (const [suffix, comment] of Object.entries(commentsBySuffix)) {
+      writeFixtureFile(
+        contentRoot,
+        `build-a-plugin/python-first-plugin${suffix}.mdx`,
+        buildTutorialDoc({ comment }),
+      );
+    }
+    assert.deepEqual(checkBetaPythonTutorialManifestParity(contentRoot), []);
+  });
+
+  // 2. Missing any required permission -> reports error
+  for (const missingPerm of [
+    "turboism.event.subscribe",
+    "turboism.event.publish",
+    "turboism.file.write",
+    "turboism.action.register",
+    "turboism.ui.menu.contribute",
+  ]) {
+    withTempDir((dir) => {
+      const contentRoot = path.join(dir, "content", "docs", "beta");
+      const allPerms = [
+        "turboism.cubism.model.read",
+        "turboism.cubism.model.write",
+        "turboism.cubism.parameter.read",
+        "turboism.action.register",
+        "turboism.event.subscribe",
+        "turboism.event.publish",
+        "turboism.file.write",
+        "turboism.ui.menu.contribute",
+      ];
+      const reducedPerms = allPerms.filter((perm) => perm !== missingPerm);
+      for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+        writeFixtureFile(
+          contentRoot,
+          `build-a-plugin/python-first-plugin${suffix}.mdx`,
+          buildTutorialDoc({ permissions: reducedPerms }),
+        );
+      }
+      const errors = checkBetaPythonTutorialManifestParity(contentRoot);
+      assert.ok(
+        errors.some(
+          (msg) =>
+            msg.includes(`Missing required permission "${missingPerm}"`) &&
+            msg.includes("build-a-plugin/python-first-plugin.mdx"),
+        ),
+        `Expected error for missing permission ${missingPerm}`,
+      );
+    });
+  }
+
+  // 3. Missing menus().contribute(...) in main.py -> reports error
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs", "beta");
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        contentRoot,
+        `build-a-plugin/python-first-plugin${suffix}.mdx`,
+        buildTutorialDoc({ includeMenuContribute: false }),
+      );
+    }
+    const errors = checkBetaPythonTutorialManifestParity(contentRoot);
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("Missing menus().contribute(...) menu registration") &&
+          msg.includes("build-a-plugin/python-first-plugin.mdx"),
+      ),
+    );
+  });
+
+  // 4. Single locale missing a required permission -> reports error for that locale only
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs", "beta");
+    for (const suffix of ["", ".zh", ".ja"]) {
+      writeFixtureFile(
+        contentRoot,
+        `build-a-plugin/python-first-plugin${suffix}.mdx`,
+        buildTutorialDoc(),
+      );
+    }
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/python-first-plugin.ko.mdx",
+      buildTutorialDoc({
+        permissions: [
+          "turboism.cubism.model.read",
+          "turboism.cubism.model.write",
+          "turboism.cubism.parameter.read",
+          "turboism.action.register",
+          "turboism.event.subscribe",
+          "turboism.event.publish",
+          "turboism.ui.menu.contribute",
+        ],
+      }),
+    );
+    const errors = checkBetaPythonTutorialManifestParity(contentRoot);
+    assert.equal(errors.length, 1);
+    assert.ok(
+      errors[0].includes('Missing required permission "turboism.file.write"') &&
+        errors[0].includes("build-a-plugin/python-first-plugin.ko.mdx"),
     );
   });
 });

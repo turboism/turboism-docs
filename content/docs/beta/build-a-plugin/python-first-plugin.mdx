@@ -70,6 +70,26 @@ Replace `plugin.json` at the repository root with a canonical `schemaVersion: 4`
       "id": "turboism.action.register",
       "scope": "application",
       "reason": "Registers the Nudge Angle X action."
+    },
+    {
+      "id": "turboism.event.subscribe",
+      "scope": "application",
+      "reason": "Subscribes to Angle Buddy custom events."
+    },
+    {
+      "id": "turboism.event.publish",
+      "scope": "application",
+      "reason": "Publishes PluginCustomEvent updates after nudging ParamAngleX."
+    },
+    {
+      "id": "turboism.file.write",
+      "scope": "application",
+      "reason": "Persists the last angle inside PluginPaths / PluginStorage."
+    },
+    {
+      "id": "turboism.ui.menu.contribute",
+      "scope": "application",
+      "reason": "Adds the Angle Buddy -> Nudge Angle X menu item."
     }
   ],
   "eventExports": [
@@ -102,6 +122,7 @@ from turboism import authoring_transaction, subscribe_event
 from turboism.action import ActionRegistry
 from turboism.cubism.id import ParameterId
 from turboism.event import PluginCustomEvent
+from turboism.menu import MenuRegistry
 from turboism.storage import StoragePath, StorageRoot
 
 
@@ -148,6 +169,15 @@ class AngleBuddyPlugin:
             ActionRegistry.Action.of("example.angle-buddy.nudge", "Nudge Angle X", nudge),
         )
         scope.register(action_reg)
+
+        menu_reg = self.ctx.menus().contribute(
+            MenuRegistry.MenuContribution.of(
+                "Angle Buddy/Nudge Angle X",
+                "example.angle-buddy.nudge",
+                100,
+            )
+        )
+        scope.register(menu_reg)
 
     def disable(self):
         # DisposableScope closes registrations in reverse order on disable.
@@ -199,7 +229,7 @@ Install and verify the archive:
 
 1. In Cubism Editor, open **Turboism → Manage Plugins…** and choose **Install plugin…**.
 2. Select the generated `.zip` and confirm the local-source prompt. Because `lifecycle.hotReload` is `true`, Runtime applies the plugin immediately when the hot-reload coordinator is active (otherwise restart Cubism through the same Turboism home).
-3. Run **Nudge Angle X**, then inspect **Manage Plugins…** and Runtime logs to confirm the plugin state and event delivery:
+3. Open **Angle Buddy → Nudge Angle X** in the Cubism Editor menu bar, then inspect **Manage Plugins…** and Runtime logs to confirm the plugin state and event delivery:
 
 ```text
 Plugin: dev.example.angle-buddy (1.0.0) [Python] — ENABLED

@@ -70,6 +70,26 @@ cd angle-buddy
       "id": "turboism.action.register",
       "scope": "application",
       "reason": "Registers the Nudge Angle X action."
+    },
+    {
+      "id": "turboism.event.subscribe",
+      "scope": "application",
+      "reason": "Subscribes to Angle Buddy custom events."
+    },
+    {
+      "id": "turboism.event.publish",
+      "scope": "application",
+      "reason": "Publishes PluginCustomEvent updates after nudging ParamAngleX."
+    },
+    {
+      "id": "turboism.file.write",
+      "scope": "application",
+      "reason": "Persists the last angle inside PluginPaths / PluginStorage."
+    },
+    {
+      "id": "turboism.ui.menu.contribute",
+      "scope": "application",
+      "reason": "Adds the Angle Buddy -> Nudge Angle X menu item."
     }
   ],
   "eventExports": [
@@ -102,6 +122,7 @@ from turboism import authoring_transaction, subscribe_event
 from turboism.action import ActionRegistry
 from turboism.cubism.id import ParameterId
 from turboism.event import PluginCustomEvent
+from turboism.menu import MenuRegistry
 from turboism.storage import StoragePath, StorageRoot
 
 
@@ -148,6 +169,15 @@ class AngleBuddyPlugin:
             ActionRegistry.Action.of("example.angle-buddy.nudge", "Nudge Angle X", nudge),
         )
         scope.register(action_reg)
+
+        menu_reg = self.ctx.menus().contribute(
+            MenuRegistry.MenuContribution.of(
+                "Angle Buddy/Nudge Angle X",
+                "example.angle-buddy.nudge",
+                100,
+            )
+        )
+        scope.register(menu_reg)
 
     def disable(self):
         # DisposableScope는 disable 시 모든 등록을 역순으로 닫습니다.
@@ -199,7 +229,7 @@ def trigger_async_physics_bake(ctx, options):
 
 1. Cubism Editor에서 **Turboism → Manage Plugins…**를 열고 **Install plugin…**을 선택합니다.
 2. 생성된 `.zip`을 선택하고 로컬 소스 확인 프롬프트를 승인합니다. `lifecycle.hotReload`가 `true`이므로 핫 리로드 코디네이터가 활성화되어 있으면 Runtime이 즉시 적용합니다(그렇지 않으면 같은 Turboism home으로 Cubism을 재시작합니다).
-3. **Nudge Angle X**를 실행한 뒤 **Manage Plugins…**와 Runtime 로그에서 플러그인 상태와 이벤트 전달을 확인합니다:
+3. Cubism Editor 메뉴 표시줄에서 **Angle Buddy → Nudge Angle X**를 실행한 뒤 **Manage Plugins…**와 Runtime 로그에서 플러그인 상태와 이벤트 전달을 확인합니다:
 
 ```text
 Plugin: dev.example.angle-buddy (1.0.0) [Python] — ENABLED
