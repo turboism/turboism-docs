@@ -156,6 +156,14 @@ test("Japanese compatibility labels use 貢献 instead of simplified Chinese 贡
   );
 });
 
+test("Chinese compatibility labels use unified Warp Deformer terminology", () => {
+  const datasets = [data, JSON.parse(readFileSync("lib/compatibility/beta-data.json", "utf8"))];
+  for (const dataset of datasets) {
+    const group = dataset.capabilityGroups.find((entry) => entry.id === "warp-mirror");
+    assert.equal(group?.label.zh, "弯曲变形器镜像");
+  }
+});
+
 test("all officialSource entries localize Live2D manual URLs and feature names across en/zh/ja/ko", () => {
   const entries = [];
   for (const plugin of data.plugins) {
