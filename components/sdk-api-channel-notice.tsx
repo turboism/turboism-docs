@@ -19,11 +19,11 @@ export function SdkApiChannelNotice({
     <div
       role="note"
       data-sdk-channel-notice="beta"
-      className="my-4 rounded-xl border border-slate-200/80 bg-slate-50/80 p-4 text-sm text-slate-700"
+      className="my-4 rounded-xl border border-[var(--tb-border)] bg-[var(--tb-soft)] p-4 text-sm text-[var(--tb-muted-on-soft)]"
     >
       {locale === "zh" ? (
         <p className="my-0">
-          当前 Beta 渠道目标为{" "}
+          当前 Beta 通道目标为{" "}
           <strong>
             Beta <code>{betaVersion}</code>
           </strong>
