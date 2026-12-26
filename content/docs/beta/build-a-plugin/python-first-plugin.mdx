@@ -164,7 +164,7 @@ Keep filesystem writes confined to `ctx.storage()` or the four materialized `Plu
 Python callbacks execute off the Swing EDT inside the plugin's dedicated CPython worker while IPC marshals host SDK calls onto the EDT when needed. Always close host `SdkInputStream` handles with `with stream:` and prefer asynchronous baking methods (`bake_physics_async` / `bake_motion_sync_async`, which return an `SdkFuture` and avoid throwing `IllegalStateException` on the EDT):
 
 ```python title="async_and_streams.py"
-from turboism._runtime import SdkInputStream
+from turboism import SdkInputStream
 
 
 def read_stream_chunks(stream: SdkInputStream, chunk_size: int = 64 * 1024) -> bytes:

@@ -8,6 +8,7 @@ const destinations = process.argv[3]
   : [
       path.join(project, "public/api/sdk/turboism-fonts.css"),
       path.join(project, "public/api/sdk-beta/turboism-fonts.css"),
+      path.join(project, "public/api/python-sdk/turboism-fonts.css"),
     ];
 const existingDestinations = [];
 for (const dest of destinations) {

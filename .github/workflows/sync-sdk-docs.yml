@@ -98,7 +98,7 @@ jobs:
           TURBOISM_WORKTREE_ID: docs-beta-sdk-api
         run: node scripts/publish-sdk-api.mjs sync-beta .beta-sdk-source
 
-      - name: Sync Python SDK HTML docs
+      - name: Sync Python SDK HTML docs and python-sdk-metadata.json
         env:
           TURBOISM_WORKTREE_ID: docs-python-sdk-api
         run: node scripts/publish-sdk-api.mjs sync-python .python-sdk-source
@@ -154,6 +154,7 @@ jobs:
             public/api/sdk
             public/api/python-sdk
             sdk-metadata.json
+            python-sdk-metadata.json
             docs-channels.json
             lib/compatibility/data.json
             lib/compatibility/beta-data.json

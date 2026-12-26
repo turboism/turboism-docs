@@ -3,32 +3,19 @@ title: 生成的 API 参考
 description: 当前托管的 Java 与 Python SDK API 参考版本、生成方式及审查校验规则。
 ---
 
-线上 Java SDK Javadoc 同时发布最新正式 Stable 与当前 Beta 发行版的文档，均从对应发行版的精确源码提交生成。Stable [发布元数据](https://turboism.dev/sdk/publication.json) 与仓库根目录的 `sdk-metadata.json` 记录 Stable 基线，Beta [发布元数据](/docs/sdk-beta/publication.json) 与 `sdk-beta-metadata.json` 记录已同步的 Beta 发布标签、提交 SHA、包数量、类型数量与包列表。
+线上 Java SDK Javadoc 同时发布最新正式 Stable 与当前 Beta 发行版的文档，均从对应发行版的精确源码提交生成。Stable [发布元数据](https://turboism.dev/sdk/publication.json) 与 Beta [发布元数据](/docs/sdk-beta/publication.json) 记录线上 Java 版本和源码，仓库根目录的 `sdk-metadata.json`、`sdk-beta-metadata.json` 与 `python-sdk-metadata.json` 分别记录已同步的发布标签、提交 SHA、覆盖统计与公开包或模块列表。
 
-## 文档 Beta 快照：Beta 0.70.19-beta.1
+## 文档化的 SDK 基线
 
-| 项目                 | 值                                                       |
-| -------------------- | -------------------------------------------------------- |
-| 生成来源             | Turboism Beta 源码 `2b4758247`（标签 `v0.70.19-beta.1`） |
-| 自述版本             | `sdk 0.70.19 API`                                        |
-| 公共包数量           | 73                                                       |
-| 可搜索的公共类型数量 | 1,478                                                    |
-| 元数据文件           | `sdk-beta-metadata.json`                                 |
-| 托管地址             | [/docs/sdk-beta/index.html](/docs/sdk-beta/index.html)   |
+| 渠道                              | 元数据文件                 | 来源标签与提交                   | 覆盖规模                                | 托管地址                                                           |
+| --------------------------------- | -------------------------- | -------------------------------- | --------------------------------------- | ------------------------------------------------------------------ |
+| Stable Java SDK（`0.70.16`）      | `sdk-metadata.json`        | `v0.70.16`（`4125271d5`）        | 70 个公共包 / 1,183 个可搜索公共类型    | [turboism.dev/sdk/index.html](https://turboism.dev/sdk/index.html) |
+| Beta Java SDK（`0.70.19-beta.1`） | `sdk-beta-metadata.json`   | `v0.70.19-beta.1`（`2b4758247`） | 73 个公共包 / 1,478 个可搜索公共类型    | [/docs/sdk-beta/index.html](/docs/sdk-beta/index.html)             |
+| Python SDK（`0.70.19-beta.1`）    | `python-sdk-metadata.json` | `v0.70.19-beta.1`（`2b4758247`） | 73 个公开模块 / 11,097 个可搜索公共符号 | [/docs/python-sdk/index.html](/docs/python-sdk/index.html)         |
 
-此 Beta Java Javadoc 快照由 [Beta `0.70.19-beta.1`](https://github.com/turboism/Turboism/releases/tag/v0.70.19-beta.1) 发布标签（`2b4758247`）生成。与 Stable `0.70.16` 基线（70 个包、1,183 个类型）相比，它公开 73 个公共包和 1,478 个可搜索公共类型，新增了 `dev.turboism.sdk.cubism.expressionpose`、`dev.turboism.sdk.ui.surface` 和 `dev.turboism.sdk.cubism.guide`。
+Beta Java Javadoc 快照由 [Beta `0.70.19-beta.1`](https://github.com/turboism/Turboism/releases/tag/v0.70.19-beta.1) 发布标签（`2b4758247`，`sdk 0.70.19 API`）生成。与 Stable `0.70.16` 基线（70 个包、1,183 个类型）相比，它公开 73 个公共包和 1,478 个可搜索公共类型，新增了 `dev.turboism.sdk.cubism.expressionpose`、`dev.turboism.sdk.ui.surface` 和 `dev.turboism.sdk.cubism.guide`。
 
-## 文档基线：Stable 0.70.16
-
-| 项目                 | 值                                                                 |
-| -------------------- | ------------------------------------------------------------------ |
-| 生成来源             | Turboism Stable 源码 `4125271d5`（标签 `v0.70.16`）                |
-| 自述版本             | `sdk 0.70.16 API`                                                  |
-| 公共包数量           | 70                                                                 |
-| 可搜索的公共类型数量 | 1,183                                                              |
-| 托管地址             | [turboism.dev/sdk/index.html](https://turboism.dev/sdk/index.html) |
-
-此文档快照由 [Stable `0.70.16`](https://github.com/turboism/Turboism/releases/tag/v0.70.16) 发布标签生成。示例请使用该发行版的 `turboism-sdk-0.70.16.jar` 和 `turboism-event-processor-0.70.16.jar` 编译。模板设置脚本默认使用 stable 渠道；请核对 `gradle.properties` 和文件名，确认实际编译版本。
+Stable Java 文档快照由 [Stable `0.70.16`](https://github.com/turboism/Turboism/releases/tag/v0.70.16) 发布标签生成（`sdk 0.70.16 API`）。面向 Stable 编译时请使用该发行版的 `turboism-sdk-0.70.16.jar` 和 `turboism-event-processor-0.70.16.jar`，面向 Beta 时请使用对应的 `0.70.19-beta.1` 产物。模板设置脚本默认使用 stable 渠道；请核对 `gradle.properties` 和文件名，确认实际编译版本。
 
 ## 相对 0.67.x 参考页的变更
 
@@ -40,7 +27,7 @@ description: 当前托管的 Java 与 Python SDK API 参考版本、生成方式
 
 ## Python SDK API 参考
 
-托管的 [Python SDK HTML API 参考](/docs/python-sdk/index.html) 展示了基于 `0.70.19-beta.1` 通过 `./gradlew :runtime:generatePythonSdkBindings` 和 `pdoc` 生成的 Pythonic `turboism` 包与 `.pyi` 类型存根。其发布渠道在 `sdk-publication.json` 中独立配置，与仅限 Stable 的 Java Javadoc 门禁分离。
+托管的 [Python SDK HTML API 参考](/docs/python-sdk/index.html) 展示了基于 `0.70.19-beta.1`（73 个公开模块、11,097 个可搜索公共符号，记录于 `python-sdk-metadata.json`）通过 `./gradlew :runtime:generatePythonSdkBindings` 和 `pdoc` 生成的 Pythonic `turboism` 包与 `.pyi` 类型存根。下划线前缀的内部模块会从托管页面与搜索索引中排除，其发布渠道在 `sdk-publication.json` 中独立配置，与仅限 Stable 的 Java Javadoc 门禁分离。
 
 ## 文档更新流程
 
@@ -48,7 +35,7 @@ description: 当前托管的 Java 与 Python SDK API 参考版本、生成方式
 
 1. 在 release 版本模式下使用源码仓库的 `:sdk:javadoc` 任务生成 Java Javadoc，并通过 `:runtime:generatePythonSdkBindings` 和 `pdoc` 生成 Python HTML 文档；
 2. 核对精确版本，并拒绝带有 snapshot 标识的输出；
-3. 审查每个可公开搜索的包和类型并刷新 `sdk-metadata.json`；
+3. 审查每个可公开搜索的包、模块和类型，并刷新 `sdk-metadata.json`、`sdk-beta-metadata.json` 与 `python-sdk-metadata.json`；
 4. 确认内部实现类型和未经批准的 Preview API 没有被当作公共契约；
 5. 检查生成文字中是否包含私有资料、本地路径、凭据、宿主日志或仅供内部实现使用的验证信息；
 6. 通过自动化 PR 同步将通过审查的结果同步到文档站点；

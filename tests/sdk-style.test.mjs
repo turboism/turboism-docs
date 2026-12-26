@@ -147,3 +147,55 @@ test("SDK styling includes QQ trigger after Discord and attaches QQ behavior in 
     rmSync(fixture, { recursive: true, force: true });
   }
 });
+test("SDK styling handles pdoc structure idempotently with skip link, aria-label, CSS offsets, and preserved anchors", () => {
+  const fixture = mkdtempSync(path.join(tmpdir(), "turboism-pdoc-style-"));
+  try {
+    mkdirSync(path.join(fixture, "turboism"), { recursive: true });
+    const indexRedirect = path.join(fixture, "index.html");
+    const moduleFile = path.join(fixture, "turboism", "action.html");
+    const redirectMarkup =
+      '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./turboism.html"/></head></html>';
+    const anchorMarkup =
+      '<section id="ActionRegistry"><a href="#ActionRegistry">ActionRegistry</a></section>';
+    writeFileSync(indexRedirect, redirectMarkup);
+    writeFileSync(
+      moduleFile,
+      [
+        '<!doctype html><html lang="en"><head><title>turboism.action</title></head><body>',
+        '<nav class="pdoc"><div><input type="search" role="searchbox"></div></nav>',
+        `<main class="pdoc">${anchorMarkup}</main>`,
+        "</body></html>",
+      ].join("\n"),
+    );
+
+    const run = () =>
+      spawnSync(process.execPath, [script, fixture], { cwd: site, encoding: "utf8" });
+    assert.equal(run().status, 0);
+
+    const firstStyled = readFileSync(moduleFile, "utf8");
+    const css = readFileSync(path.join(fixture, "turboism-brand.css"), "utf8");
+
+    assert.equal(readFileSync(indexRedirect, "utf8"), redirectMarkup);
+    assert.ok(firstStyled.includes(anchorMarkup));
+    assert.ok(firstStyled.includes("../turboism-brand.css"));
+    assert.ok(firstStyled.includes("../turboism-fonts.css"));
+    assert.ok(firstStyled.includes("../turboism-nav.js"));
+    const skipIdx = firstStyled.indexOf(
+      '<a data-turboism-skip class="tb-skip-link" href="#sdk-main-content">Skip to main content</a>',
+    );
+    const headerIdx = firstStyled.indexOf("<header data-turboism-nav");
+    assert.ok(skipIdx !== -1 && headerIdx !== -1 && skipIdx < headerIdx);
+    assert.ok(firstStyled.includes('<nav class="pdoc" aria-label="Python SDK API navigation">'));
+    assert.ok(firstStyled.includes('<main class="pdoc" id="sdk-main-content" tabindex="-1">'));
+    assert.equal((firstStyled.match(/data-turboism-nav/g) || []).length, 1);
+    assert.equal((firstStyled.match(/data-turboism-style/g) || []).length, 2);
+    assert.ok(css.includes("nav.pdoc{top:var(--tb-header-height)"));
+    assert.ok(css.includes("body:has(>nav.pdoc) header.tb-header nav.tb-nav"));
+
+    assert.equal(run().status, 0);
+    assert.equal(readFileSync(moduleFile, "utf8"), firstStyled);
+    assert.equal(readFileSync(indexRedirect, "utf8"), redirectMarkup);
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});

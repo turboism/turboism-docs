@@ -373,7 +373,7 @@ if parameter is not None:
 
 워커는 전이중 MessagePack 바이너리 IPC(POSIX는 `AF_UNIX` 소켓, Windows는 인증된 루프백 TCP)로 호스트 JVM과 통신하며 암호화 핸드셰이크, 소유자별 객체 핸들 격리, 전체 오버로드 및 형식화된 맵 동등성을 사용합니다. 공유 메모리 수치 버퍼 래퍼는 `as_numpy()`, `to_list()`, `to_bytes()`를 제공하여 복사 비용을 줄입니다.
 
-`turboism._runtime` 모듈은 다음을 제공합니다:
+`turboism` 패키지는 다음 런타임 헬퍼를 제공합니다:
 
 - `authoring_transaction(label)` — 읽기 통과(read-through) 및 지연 커밋 원자 작성 배치용 컨텍스트 관리자(대기 중인 쓰기와 함께 읽기 지원). 중첩 블록은 거부됩니다.
 - `SdkFuture` — 비동기 SDK 메서드가 반환하는 Future 래퍼로 `done()`, `cancelled()`, `result(timeout)`, `exception(timeout)`, `cancel()`, `add_done_callback(...)` 및 `await`를 지원합니다.
@@ -384,7 +384,7 @@ if parameter is not None:
 - `SharedArrayView` — 대용량 수치 API가 반환하는 공유 메모리 뷰.
 
 ```python title="stream_helper.py"
-from turboism._runtime import SdkInputStream
+from turboism import SdkInputStream
 
 
 def read_host_stream(stream: SdkInputStream, chunk_size: int = 64 * 1024) -> bytes:

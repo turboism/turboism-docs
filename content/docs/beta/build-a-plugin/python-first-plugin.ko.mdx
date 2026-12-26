@@ -164,7 +164,7 @@ class AngleBuddyPlugin:
 Python 콜백은 전용 CPython 워커 내부의 Swing EDT 밖에서 실행되며 IPC가 필요 시 호스트 SDK 호출을 EDT로 마샬링합니다. 호스트 `SdkInputStream` 핸들은 항상 `with stream:`으로 닫고, EDT에서 `IllegalStateException`을 피하기 위해 `SdkFuture`를 반환하는 비동기 베이크 메서드(`bake_physics_async` / `bake_motion_sync_async`)를 우선 사용하세요:
 
 ```python title="async_and_streams.py"
-from turboism._runtime import SdkInputStream
+from turboism import SdkInputStream
 
 
 def read_stream_chunks(stream: SdkInputStream, chunk_size: int = 64 * 1024) -> bytes:
