@@ -9,7 +9,7 @@ Turboism 自体を改善する場合は[コントリビューション](./contri
 
 ## まずはここから: 最初のプラグインを作る
 
-Turboism プラグインが初めての方は、[最初のプラグインを作る](./first-plugin)に沿って進めてください。プロジェクトテンプレートから、メニューコマンド、Cubism のライブデータ、保存される設定を備えた、インストール済みでテスト済みのプラグインまでを進める 6 ステップのチュートリアルです。[主要な仕組み](./key-mechanisms/lifecycle-and-cleanup)のページでは、ライフサイクルとクリーンアップ、permission と可用性、スレッドとタスク、そして読み込まれないプラグインの診断方法を説明しています。
+Turboism プラグインが初めての方は、Java プラグインなら[最初のプラグインを作る](./first-plugin)（プロジェクトテンプレートから、メニューコマンド、Cubism のライブデータ、保存される設定を備えたインストール済みでテスト済みのプラグインまでを進める 6 ステップのチュートリアル）、Python プラグインなら[最初の Python プラグインを作る](./python-first-plugin)に沿って進めてください。[主要な仕組み](./key-mechanisms/lifecycle-and-cleanup)のページでは、ライフサイクルとクリーンアップ、permission と可用性、スレッドとタスク、そして読み込まれないプラグインの診断方法を説明しています。
 
 ## Java プラグインと Python プラグインを比較する
 
@@ -19,7 +19,7 @@ Turboism は、同じ SDK サービス、permission、公開経路を使う 2 �
 | ------------------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | runtime モデル     | プロセス内に読み込む Java 17 JAR                                                   | バイナリ IPC を使う Python 3.10+ worker プロセス                                                                                        |
 | 利用可能バージョン | Stable 0.70.16 以降                                                                | Turboism 0.70.17 Beta 以降                                                                                                              |
-| manifest           | `META-INF/turboism/plugin.json`、schema version 2〜5（Plugin Directory では 3〜5） | ルートの `plugin.json`、runtime では schema version 2〜5（Plugin Directory preflight では `2` が必須）、`"language": "py"`              |
+| manifest           | `META-INF/turboism/plugin.json`、schema version 2〜5（Plugin Directory では 3〜5） | ルートの `plugin.json`、runtime と Plugin Directory preflight の両方で schema version 2〜5 を受理、`"language": "py"`                   |
 | entrypoint         | `TurboismPlugin` を実装する public class                                           | module、`Plugin` class、`create_plugin()`、または `entry: "file.py:Symbol"`                                                             |
 | lifecycle          | Java の `init` / `enable` / `disable` / `shutdown`                                 | Python の `init(ctx)` / `enable()` / `disable()` / `shutdown()`                                                                         |
 | package と導入     | **Install plugin…** で入れる Gradle ビルドの `.jar`                                | **Install plugin…** で入れる `.zip` またはプラグインフォルダー                                                                          |

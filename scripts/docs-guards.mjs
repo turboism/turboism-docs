@@ -1541,7 +1541,7 @@ const STALE_PYTHON_SCHEMA_V2_ONLY_PATTERNS = [
   {
     label: "stale schemaVersion 2 only preflight claim",
     pattern:
-      /preflight\s+currently\s+requires\s+`?(?:schemaVersion`?\s+)?`?2`?|预检目前要求\s*Python\s*提交使用\s*`?(?:schemaVersion`?\s+)?`?2`?|プリフライトは現在\s*Python\s*提出(?:に対して|で)\s*`?(?:schemaVersion`?\s+)?`?2`?\s*を要求|사전\s*검사는\s*현재\s*Python\s*제출에\s*`?(?:schemaVersion`?\s+)?`?2`?[를을]\s*요구/i,
+      /preflight\s+currently\s+requires\s+`?(?:schemaVersion`?\s+)?`?2`?|预检目前要求\s*Python\s*提交使用\s*`?(?:schemaVersion`?\s+)?`?2`?|プリフライトは現在\s*Python\s*提出(?:に対して|で)\s*`?(?:schemaVersion`?\s+)?`?2`?\s*を要求|사전\s*검사는\s*현재\s*Python\s*제출에\s*`?(?:schemaVersion`?\s+)?`?2`?[를을]\s*요구|`?2`?\s+required\s+by\s+Plugin\s+Directory\s+preflight|插件目录预检(?:目前)?要求\s*`?(?:schemaVersion`?\s+)?`?2`?|Plugin\s+Directory\s+(?:preflight|プリフライト)\s*(?:では|で)\s*`?(?:schemaVersion`?\s+)?`?2`?\s*(?:が必須|を要求)|플러그인\s*디렉터리\s*사전\s*검사\s*(?:에서는|에서)\s*`?(?:schemaVersion`?\s+)?`?2`?\s*필수/i,
   },
 ];
 const STALE_PYTHON_SDK_LIMIT_PATTERNS = [
@@ -1633,6 +1633,25 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
     }
   }
 
+  for (const baseName of [
+    join("build-a-plugin", "overview"),
+    join("build-a-plugin", "llm-coding-context"),
+  ]) {
+    for (const filePath of localizedGuidePaths(contentRoot, baseName, requiredLocales)) {
+      const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+      if (!existsSync(filePath)) {
+        errors.push(`Missing Beta Python contract guide: ${rel}`);
+        continue;
+      }
+      const raw = readFileSync(filePath, "utf8");
+      for (const { label, pattern } of STALE_PYTHON_SCHEMA_V2_ONLY_PATTERNS) {
+        if (pattern.test(raw)) {
+          errors.push(`Found ${label} in ${rel}`);
+        }
+      }
+    }
+  }
+
   return errors;
 }
 
@@ -1686,6 +1705,8 @@ const BETA_PYTHON_PARITY_RULES = [
   {
     baseName: join("reference", "sdk-api"),
     requiredTokens: [
+      "/docs/sdk-beta/index.html",
+      "/docs/python-sdk/index.html",
       "PluginCustomEvent",
       "SdkInputStream",
       "PluginPaths",
@@ -1694,6 +1715,7 @@ const BETA_PYTHON_PARITY_RULES = [
       "dev.turboism.sdk.cubism.expressionpose",
       "dev.turboism.sdk.ui.surface",
     ],
+    forbiddenTokens: ["https://turboism.dev/sdk/index.html"],
   },
 ];
 
@@ -1701,7 +1723,7 @@ const BETA_PYTHON_PARITY_RULES = [
 export function checkBetaPythonParityDocs(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
   const errors = [];
 
-  for (const { baseName, requiredTokens } of BETA_PYTHON_PARITY_RULES) {
+  for (const { baseName, requiredTokens, forbiddenTokens = [] } of BETA_PYTHON_PARITY_RULES) {
     for (const filePath of localizedGuidePaths(contentRoot, baseName, requiredLocales)) {
       const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
       if (!existsSync(filePath)) {
@@ -1712,6 +1734,11 @@ export function checkBetaPythonParityDocs(contentRoot, requiredLocales = DEFAULT
       for (const token of requiredTokens) {
         if (!raw.includes(token)) {
           errors.push(`Missing required Python parity term "${token}" in ${rel}`);
+        }
+      }
+      for (const token of forbiddenTokens) {
+        if (raw.includes(token)) {
+          errors.push(`Found forbidden Stable SDK link "${token}" in ${rel}`);
         }
       }
     }

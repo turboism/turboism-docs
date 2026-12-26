@@ -32,7 +32,7 @@ Identify the responsible module, its public contracts, and existing tests before
 Preserve these four distinct paths instead of substituting one for another:
 
 1. **Java plugins** — in-process plugins using the Java SDK lifecycle, manifest, permissions, and services.
-2. **Python SDK plugins & scripts** — out-of-process Python 3.10+ plugins (`plugins/<dir>/plugin.json`, `schemaVersion: 2`) and scripts (`scripts/<dir>/script.json`) discovered via `PluginContext.scripts()` and executed via `ScriptService.run`; discovery alone never executes a script.
+2. **Python SDK plugins & scripts** — out-of-process Python 3.10+ plugins (`plugins/<dir>/plugin.json`, `schemaVersion` 2–5) and scripts (`scripts/<dir>/script.json`) discovered via `PluginContext.scripts()` and executed via `ScriptService.run`; discovery alone never executes a script.
 3. **MCP** — bundled first-party plugin exposing authenticated loopback Streamable HTTP to trusted local external clients.
 4. **ACP Agent** — connects user-installed agents to Turboism MCP over a local stdio bridge.
 

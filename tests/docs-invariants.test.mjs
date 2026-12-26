@@ -1965,11 +1965,45 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
         "런타임과 플러그인 디렉터리 사전 검사 모두 `schemaVersion` `2`–`5`를 허용하며 **32 MiB**(압축 해제 128 MiB, 항목 2,048개)를 적용합니다.",
     };
 
+    const validOverviewPages = {
+      "": [
+        '| Manifest | `META-INF/turboism/plugin.json` | Root `plugin.json`, schema versions 2–5 in both the runtime and Plugin Directory preflight, with `"language": "py"` |',
+        "| Hot reload | `lifecycle.hotReload` | `lifecycle.hotReload` (schema 3–5) or legacy top-level `hotReload` (schema 2 only) |",
+      ].join("\n"),
+      ".zh": [
+        '| Manifest | `META-INF/turboism/plugin.json` | 根目录 `plugin.json`，运行时与插件目录预检均接受 schema 版本 2–5，且 `"language": "py"` |',
+        "| 热重载 | `lifecycle.hotReload` | `lifecycle.hotReload`（schema 3–5）或遗留顶层 `hotReload`（仅 schema 2） |",
+      ].join("\n"),
+      ".ja": [
+        '| manifest | `META-INF/turboism/plugin.json` | ルートの `plugin.json`、runtime と Plugin Directory preflight の両方で schema version 2〜5 を受理、`"language": "py"` |',
+        "| ホットリロード | `lifecycle.hotReload` | `lifecycle.hotReload`（schema 3〜5）またはレガシーのトップレベル `hotReload`（schema 2 のみ） |",
+      ].join("\n"),
+      ".ko": [
+        '| 매니페스트 | `META-INF/turboism/plugin.json` | 루트 `plugin.json`, 런타임과 플러그인 디렉터리 사전 검사 모두 스키마 버전 2–5 허용, `"language": "py"` |',
+        "| 핫 리로드 | `lifecycle.hotReload` | `lifecycle.hotReload`(스키마 3–5) 또는 레거시 최상위 `hotReload`(스키마 2 전용) |",
+      ].join("\n"),
+    };
+    const validLlmContextPages = {
+      "": "2. **Python SDK plugins & scripts** — out-of-process Python 3.10+ plugins (`plugins/<dir>/plugin.json`, `schemaVersion` 2–5).",
+      ".zh":
+        "2. **Python SDK 插件与脚本**——进程外 Python 3.10+ 全生命周期插件（`plugins/<dir>/plugin.json`，`schemaVersion` 2–5）。",
+      ".ja":
+        "2. **Python SDK プラグインとスクリプト** — プロセス外 Python 3.10+ プラグイン（`plugins/<dir>/plugin.json`、`schemaVersion` 2–5）。",
+      ".ko":
+        "2. **Python SDK 플러그인 및 스크립트** — 프로세스 외부 Python 3.10+ 플러그인(`plugins/<dir>/plugin.json`, `schemaVersion` 2–5).",
+    };
+
     for (const [suffix, body] of Object.entries(validPublishPages)) {
       writeFixtureFile(contentRoot, `build-a-plugin/publish${suffix}.mdx`, body);
     }
     for (const [suffix, body] of Object.entries(validPythonSdkPages)) {
       writeFixtureFile(contentRoot, `build-a-plugin/python-sdk${suffix}.mdx`, body);
+    }
+    for (const [suffix, body] of Object.entries(validOverviewPages)) {
+      writeFixtureFile(contentRoot, `build-a-plugin/overview${suffix}.mdx`, body);
+    }
+    for (const [suffix, body] of Object.entries(validLlmContextPages)) {
+      writeFixtureFile(contentRoot, `build-a-plugin/llm-coding-context${suffix}.mdx`, body);
     }
     assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
 
@@ -2039,6 +2073,33 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
       "build-a-plugin/python-sdk.ko.mdx",
       "플러그인 디렉터리 사전 검사는 현재 Python 제출에 `schemaVersion` `2`를 요구합니다. 정규화된 플러그인 디렉터리 아티팩트는 **100 MiB**.",
     );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/overview.mdx",
+      '| Manifest | Root `plugin.json`, schema versions 2–5 in the runtime (`2` required by Plugin Directory preflight) with `"language": "py"` |',
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/overview.zh.mdx",
+      '| Manifest | 根目录 `plugin.json`，运行时支持 schema 版本 2–5（插件目录预检要求 `2`），且 `"language": "py"` |',
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/overview.ja.mdx",
+      '| manifest | ルートの `plugin.json`、runtime では schema version 2〜5（Plugin Directory preflight では `2` が必須）、`"language": "py"` |',
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/overview.ko.mdx",
+      '| 매니페스트 | 루트 `plugin.json`, 런타임 스키마 버전 2–5(플러그인 디렉터리 사전 검사에서는 `2` 필수), `"language": "py"` |',
+    );
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        contentRoot,
+        `build-a-plugin/llm-coding-context${suffix}.mdx`,
+        "Python plugins (`plugins/<dir>/plugin.json`, `schemaVersion: 2`).",
+      );
+    }
 
     const errors = checkBetaPublishDocs(contentRoot);
     assert.ok(errors.some((msg) => msg.includes("16 MiB") && msg.includes("publish.mdx")));
@@ -2081,6 +2142,16 @@ test("checkBetaPublishDocs flags stale Python ZIP limits, schemaVersion 2-only c
       assert.ok(
         errors.some((msg) => msg.includes("schemaVersion 2 only") && msg.includes(sdkFile)),
         `Expected stale schemaVersion 2 only violation in ${sdkFile}`,
+      );
+      const overviewFile = `build-a-plugin/overview${suffix}.mdx`;
+      const llmFile = `build-a-plugin/llm-coding-context${suffix}.mdx`;
+      assert.ok(
+        errors.some((msg) => msg.includes("schemaVersion 2 only") && msg.includes(overviewFile)),
+        `Expected stale schemaVersion 2 only violation in ${overviewFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("schemaVersion: 2") && msg.includes(llmFile)),
+        `Expected stale schemaVersion: 2 violation in ${llmFile}`,
       );
     }
   });
@@ -2160,7 +2231,7 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
       "build-a-plugin/overview": "lifecycle.hotReload ./python-first-plugin",
       "build-a-plugin/local-development": "lifecycle.hotReload schemaVersion",
       "reference/sdk-api":
-        "PluginCustomEvent SdkInputStream PluginPaths bakePhysicsAsync 0.70.19 dev.turboism.sdk.cubism.expressionpose dev.turboism.sdk.ui.surface",
+        "/docs/sdk-beta/index.html /docs/python-sdk/index.html PluginCustomEvent SdkInputStream PluginPaths bakePhysicsAsync 0.70.19 dev.turboism.sdk.cubism.expressionpose dev.turboism.sdk.ui.surface",
     };
 
     for (const [base, body] of Object.entries(validContent)) {
@@ -2171,7 +2242,11 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
     assert.deepEqual(checkBetaPythonParityDocs(contentRoot), []);
 
     writeFixtureFile(contentRoot, "build-a-plugin/python-sdk.ko.mdx", "incomplete");
-    writeFixtureFile(contentRoot, "reference/sdk-api.ja.mdx", "0.70.18-beta.1 only");
+    writeFixtureFile(
+      contentRoot,
+      "reference/sdk-api.ja.mdx",
+      "https://turboism.dev/sdk/index.html 0.70.18-beta.1 only",
+    );
     rmSync(path.join(contentRoot, "build-a-plugin/python-first-plugin.zh.mdx"));
 
     const errors = checkBetaPythonParityDocs(contentRoot);
@@ -2186,6 +2261,27 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
       errors.some(
         (msg) =>
           msg.includes('Missing required Python parity term "dev.turboism.sdk.ui.surface"') &&
+          msg.includes("reference/sdk-api.ja.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "/docs/sdk-beta/index.html"') &&
+          msg.includes("reference/sdk-api.ja.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "/docs/python-sdk/index.html"') &&
+          msg.includes("reference/sdk-api.ja.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Found forbidden Stable SDK link "https://turboism.dev/sdk/index.html"') &&
           msg.includes("reference/sdk-api.ja.mdx"),
       ),
     );

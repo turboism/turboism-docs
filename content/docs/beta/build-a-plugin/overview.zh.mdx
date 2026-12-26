@@ -9,7 +9,7 @@ description: 参与 Turboism 开发，或使用 Java、Python SDK 开发和发�
 
 ## 从这里开始：开发你的第一个插件
 
-刚接触 Turboism 插件？请跟随[开发你的第一个插件](./first-plugin)，这是一个六步教程，带你从项目模板一路走到已安装、经过测试的插件，其中包含菜单命令、实时 Cubism 数据和一个已保存的设置。[关键机制](./key-mechanisms/lifecycle-and-cleanup)页面讲解生命周期与清理、权限与可用性、线程与任务，以及如何诊断无法加载的插件。
+刚接触 Turboism 插件？Java 插件请跟随[开发你的第一个插件](./first-plugin)（这是一个六步教程，带你从项目模板一路走到已安装、经过测试的插件，其中包含菜单命令、实时 Cubism 数据和一个已保存的设置），Python 插件请跟随[开发你的第一个 Python 插件](./python-first-plugin)。[关键机制](./key-mechanisms/lifecycle-and-cleanup)页面讲解生命周期与清理、权限与可用性、线程与任务，以及如何诊断无法加载的插件。
 
 ## 比较 Java 与 Python 插件
 
@@ -19,7 +19,7 @@ Turboism 支持两种插件运行时，它们使用相同的 SDK 服务、权限
 | ---------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | 运行时模型 | 进程内加载的 Java 17 JAR                                             | 带二进制 IPC 的 Python 3.10+ 工作进程                                                                   |
 | 可用版本   | Stable 0.70.16 及更高版本                                            | Turboism 0.70.17 Beta 或更高版本                                                                        |
-| Manifest   | `META-INF/turboism/plugin.json`，schema 版本 2–5（插件目录要求 3–5） | 根目录 `plugin.json`，运行时支持 schema 版本 2–5（插件目录预检要求 `2`），且 `"language": "py"`         |
+| Manifest   | `META-INF/turboism/plugin.json`，schema 版本 2–5（插件目录要求 3–5） | 根目录 `plugin.json`，运行时与插件目录预检均接受 schema 版本 2–5，且 `"language": "py"`                 |
 | 入口点     | 实现 `TurboismPlugin` 的公共类                                       | 模块、`Plugin` 类、`create_plugin()` 或 `entry: "file.py:Symbol"`                                       |
 | 生命周期   | Java `init` / `enable` / `disable` / `shutdown`                      | Python `init(ctx)` / `enable()` / `disable()` / `shutdown()`                                            |
 | 打包与安装 | 通过 **安装插件…** 安装 Gradle 构建的 `.jar`                         | 通过 **安装插件…** 安装 `.zip` 或插件文件夹                                                             |

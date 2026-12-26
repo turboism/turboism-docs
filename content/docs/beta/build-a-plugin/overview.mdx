@@ -9,7 +9,7 @@ Read [Contributing](./contributing) to work on Turboism itself.
 
 ## Start here: build your first plugin
 
-New to Turboism plugins? Follow [Build Your First Plugin](./first-plugin), a six-step tutorial that takes you from the project template to an installed, tested plugin with a menu command, live Cubism data, and a saved setting. The [Key Mechanisms](./key-mechanisms/lifecycle-and-cleanup) pages explain lifecycle and cleanup, permissions and availability, threads and tasks, and how to diagnose a plugin that does not load.
+New to Turboism plugins? Follow [Build Your First Plugin](./first-plugin) for Java (a six-step tutorial that takes you from the project template to an installed, tested plugin with a menu command, live Cubism data, and a saved setting), or [Build Your First Python Plugin](./python-first-plugin) for Python. The [Key Mechanisms](./key-mechanisms/lifecycle-and-cleanup) pages explain lifecycle and cleanup, permissions and availability, threads and tasks, and how to diagnose a plugin that does not load.
 
 ## Compare Java and Python plugins
 
@@ -19,7 +19,7 @@ Turboism supports two plugin runtimes with the same SDK services, permissions, a
 | -------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Runtime model        | Java 17 JAR loaded in process                                                       | Python 3.10+ worker process with binary IPC                                                                                                                    |
 | Availability         | Stable 0.70.16 and later                                                            | Turboism 0.70.17 Beta or later                                                                                                                                 |
-| Manifest             | `META-INF/turboism/plugin.json`, schema versions 2–5 (3–5 for the Plugin Directory) | Root `plugin.json`, schema versions 2–5 in the runtime (`2` required by Plugin Directory preflight) with `"language": "py"`                                    |
+| Manifest             | `META-INF/turboism/plugin.json`, schema versions 2–5 (3–5 for the Plugin Directory) | Root `plugin.json`, schema versions 2–5 in both the runtime and Plugin Directory preflight, with `"language": "py"`                                            |
 | Entrypoint           | Public class implementing `TurboismPlugin`                                          | Module, `Plugin` class, `create_plugin()`, or `entry: "file.py:Symbol"`                                                                                        |
 | Lifecycle            | Java `init` / `enable` / `disable` / `shutdown`                                     | Python `init(ctx)` / `enable()` / `disable()` / `shutdown()`                                                                                                   |
 | Package and install  | Gradle-built `.jar` installed with **Install plugin…**                              | `.zip` or plugin folder installed with **Install plugin…**                                                                                                     |
