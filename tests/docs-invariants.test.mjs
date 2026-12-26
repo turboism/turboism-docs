@@ -2248,7 +2248,7 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
       "build-a-plugin/key-mechanisms/threads-and-tasks":
         "submit(PluginTaskRequest) SdkFuture bake_physics_async bake_motion_sync_async\nNote: scheduleWithFixedDelay(FixedDelayTaskRequest) is deprecated; do not use it in new plugins.",
       "reference/sdk-api":
-        "PluginCustomEvent SdkInputStream PluginPaths bakePhysicsAsync 0.70.19 dev.turboism.sdk.cubism.expressionpose dev.turboism.sdk.ui.surface failure_boundary no_failure_interception",
+        "/docs/python-sdk/index.html PluginCustomEvent SdkInputStream PluginPaths bakePhysicsAsync 0.70.19 dev.turboism.sdk.cubism.expressionpose dev.turboism.sdk.ui.surface failure_boundary no_failure_interception",
     };
 
     for (const [base, body] of Object.entries(validContent)) {
@@ -2275,6 +2275,13 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
         (msg) =>
           msg.includes('Missing required Python parity term "SdkInputStream"') &&
           msg.includes("build-a-plugin/python-sdk.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "/docs/python-sdk/index.html"') &&
+          msg.includes("reference/sdk-api.ja.mdx"),
       ),
     );
     assert.ok(
