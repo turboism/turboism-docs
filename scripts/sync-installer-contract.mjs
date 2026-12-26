@@ -1,7 +1,11 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  readGitCommit,
+  resolveTurboismSourceRoot,
+  writeOrCheckJsonArtifact,
+} from "./sync-source-helpers.mjs";
 
 const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const defaultOutputPath = join(docsRoot, "lib", "installer-contract", "data.json");
@@ -11,52 +15,23 @@ const LAUNCHER_REL_PATH = join("packaging", "windows-installer", "launch-cubism-
 const CONFIGURE_REL_PATH = join("packaging", "windows-installer", "configure_turboism.ps1");
 const LAUNCH_COMMON_REL_PATH = join("packaging", "windows-installer", "cubism-launch-common.ps1");
 
-function resolveSourceRoot(sourceArgument) {
-  const conventionalCandidates = ["/opt/dev/projects/turboism"];
-  let current = docsRoot;
-  while (true) {
-    conventionalCandidates.push(
-      join(current, "Turboism"),
-      join(current, "turboism"),
-      resolve(current, "..", "Turboism"),
-      resolve(current, "..", "turboism"),
-    );
-    const parent = dirname(current);
-    if (parent === current) break;
-    current = parent;
-  }
-
-  const candidates = [
-    sourceArgument,
-    process.env.TURBOISM_SOURCE_ROOT,
-    ...conventionalCandidates,
-  ].filter(Boolean);
-
-  for (const candidate of candidates) {
-    const resolved = resolve(candidate);
-    if (
-      existsSync(join(resolved, NSIS_REL_PATH)) &&
-      existsSync(join(resolved, LAUNCHER_REL_PATH)) &&
-      existsSync(join(resolved, CONFIGURE_REL_PATH)) &&
-      existsSync(join(resolved, LAUNCH_COMMON_REL_PATH))
-    ) {
-      return resolved;
-    }
-  }
-
-  throw new Error(
-    `Turboism source repository with ${NSIS_REL_PATH}, ${LAUNCHER_REL_PATH}, ${CONFIGURE_REL_PATH}, and ${LAUNCH_COMMON_REL_PATH} not found. Pass its directory or set TURBOISM_SOURCE_ROOT.`,
+function isUsableInstallerSourceRoot(resolved) {
+  return (
+    existsSync(join(resolved, NSIS_REL_PATH)) &&
+    existsSync(join(resolved, LAUNCHER_REL_PATH)) &&
+    existsSync(join(resolved, CONFIGURE_REL_PATH)) &&
+    existsSync(join(resolved, LAUNCH_COMMON_REL_PATH))
   );
 }
 
-function readGitCommit(sourceRoot) {
-  const full = execFileSync("git", ["-C", sourceRoot, "rev-parse", "HEAD"], {
-    encoding: "utf8",
-  }).trim();
-  const short = execFileSync("git", ["-C", sourceRoot, "rev-parse", "--short=9", "HEAD"], {
-    encoding: "utf8",
-  }).trim();
-  return { short, full };
+function resolveSourceRoot(sourceArgument) {
+  return resolveTurboismSourceRoot({
+    sourceArgument,
+    docsRoot,
+    extraCandidates: [join(docsRoot, ".sdk-source")],
+    isValidRoot: isUsableInstallerSourceRoot,
+    notFoundMessage: `Turboism source repository with ${NSIS_REL_PATH}, ${LAUNCHER_REL_PATH}, ${CONFIGURE_REL_PATH}, and ${LAUNCH_COMMON_REL_PATH} not found. Pass its directory or set TURBOISM_SOURCE_ROOT.`,
+  });
 }
 
 export function parseInstallerNsi(source) {
@@ -332,29 +307,16 @@ function main() {
 
   const sourceRoot = resolveSourceRoot(sourceArgument);
   const data = buildInstallerContractData(sourceRoot);
-  const serialized = `${JSON.stringify(data, null, 2)}\n`;
-
-  if (check) {
-    if (!existsSync(outputPath)) {
-      throw new Error(`Installer contract file is missing: ${outputPath}`);
-    }
-    const existing = readFileSync(outputPath, "utf8");
-    if (existing !== serialized) {
-      throw new Error(
-        `Installer contract is out of date: ${outputPath}. Run 'node scripts/sync-installer-contract.mjs'.`,
-      );
-    }
-    console.log(
-      `OK: ${outputPath} matches Turboism ${data.sourceCommit} (${data.wizardPages.length} wizard pages, ${data.launcherParameters.length} launcher parameters).`,
-    );
-    return;
-  }
-
-  mkdirSync(dirname(outputPath), { recursive: true });
-  writeFileSync(outputPath, serialized, "utf8");
-  console.log(
-    `Wrote ${outputPath} from Turboism ${data.sourceCommit} (${data.wizardPages.length} wizard pages, ${data.launcherParameters.length} launcher parameters).`,
-  );
+  const summary = `(${data.wizardPages.length} wizard pages, ${data.launcherParameters.length} launcher parameters)`;
+  writeOrCheckJsonArtifact({
+    outputPath,
+    data,
+    check,
+    artifactLabel: "Installer contract",
+    syncCommand: "node scripts/sync-installer-contract.mjs",
+    okMessage: `OK: ${outputPath} matches Turboism ${data.sourceCommit} ${summary}.`,
+    wroteMessage: `Wrote ${outputPath} from Turboism ${data.sourceCommit} ${summary}.`,
+  });
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
