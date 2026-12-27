@@ -1,3 +1,6 @@
+import type { DocChannel } from "./channel-routing.mjs";
+import type { SearchScope } from "./sdk-symbol-search.mjs";
+
 export declare const SEARCH_CACHE_CONTROL: string;
 export declare const SEARCH_ERROR_CACHE_CONTROL: string;
 export declare const DEFAULT_SEARCH_LOCALE: string;
@@ -7,9 +10,18 @@ export interface SearchEndpoint {
   GET: (request: Request) => Promise<Response> | Response;
 }
 
+export interface SdkSymbolSearchRequest {
+  channel: DocChannel;
+  query: string;
+  scope: SearchScope;
+  limit: number;
+  includeScore?: boolean;
+}
+
 export interface ChannelSearchHandlerOptions {
   createStableHandler: (locale: string) => Promise<SearchEndpoint> | SearchEndpoint;
   createBetaHandler: (locale: string) => Promise<SearchEndpoint> | SearchEndpoint;
+  searchSdkSymbols?: (params: SdkSymbolSearchRequest) => Promise<unknown[]> | unknown[];
   locales?: Iterable<string>;
   defaultLocale?: string;
 }
