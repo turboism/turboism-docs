@@ -290,8 +290,25 @@ function appendJavaSdkEntries({ sdkDir, label, basePath, containers, owners, ent
   };
 }
 
-function appendPythonSdkEntries({ sdkDir, label, basePath, containers, entries }) {
+function readPythonSdkMetadata(metadataPath) {
+  const raw = readRequiredFile(metadataPath, "python-sdk-metadata.json");
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (error) {
+    throw new Error(
+      `Malformed JSON in python-sdk-metadata.json (${metadataPath}): ${error.message}`,
+    );
+  }
+  if (!parsed || typeof parsed !== "object") {
+    throw new Error(`Invalid python-sdk-metadata.json (${metadataPath}): expected JSON object.`);
+  }
+  return parsed;
+}
+
+function appendPythonSdkEntries({ sdkDir, metadataPath, label, basePath, containers, entries }) {
   const pub = readPublicationMetadata(sdkDir, label);
+  const meta = readPythonSdkMetadata(metadataPath);
   const rawSearch = readRequiredFile(join(sdkDir, "search.js"), `${label} search.js`);
   const parsed = parsePythonSearchIndex(rawSearch, `${label}/search.js`);
 
@@ -342,6 +359,35 @@ function appendPythonSdkEntries({ sdkDir, label, basePath, containers, entries }
   if (modules.length === 0 || symbolCount === 0) {
     throw new Error(
       `Unexpected empty Python SDK index in ${label}: ${modules.length} modules, ${symbolCount} symbols.`,
+    );
+  }
+
+  const metaVersion = typeof meta.version === "string" ? meta.version.trim() : "";
+  const metaTag = typeof meta.tag === "string" ? meta.tag.trim() : "";
+  const metaCommitSha = typeof meta.commitSha === "string" ? meta.commitSha.trim() : "";
+  if (!metaVersion || metaVersion !== pub.version) {
+    throw new Error(
+      `Python SDK metadata version mismatch: python-sdk-metadata.json has "${metaVersion || "missing"}", but ${label}/publication.json has "${pub.version}".`,
+    );
+  }
+  if (!pub.tag || !metaTag || metaTag !== pub.tag) {
+    throw new Error(
+      `Python SDK metadata tag mismatch: python-sdk-metadata.json has "${metaTag || "missing"}", but ${label}/publication.json has "${pub.tag || "missing"}".`,
+    );
+  }
+  if (!pub.sourceRevision || !metaCommitSha || metaCommitSha !== pub.sourceRevision) {
+    throw new Error(
+      `Python SDK metadata commit mismatch: python-sdk-metadata.json has "${metaCommitSha || "missing"}", but ${label}/publication.json sourceRevision is "${pub.sourceRevision || "missing"}".`,
+    );
+  }
+  if (!Number.isInteger(meta.moduleCount) || meta.moduleCount !== modules.length) {
+    throw new Error(
+      `Python SDK metadata moduleCount mismatch: python-sdk-metadata.json has ${String(meta.moduleCount)}, but ${label}/search.js indexed ${modules.length} modules.`,
+    );
+  }
+  if (!Number.isInteger(meta.symbolCount) || meta.symbolCount !== symbolCount) {
+    throw new Error(
+      `Python SDK metadata symbolCount mismatch: python-sdk-metadata.json has ${String(meta.symbolCount)}, but ${label}/search.js indexed ${symbolCount} symbols.`,
     );
   }
 
@@ -401,6 +447,7 @@ export function buildChannelSdkSymbolIndexes(repoRoot = DEFAULT_REPO_ROOT) {
   });
   const betaPython = appendPythonSdkEntries({
     sdkDir: join(repoRoot, "public", "api", "python-sdk"),
+    metadataPath: join(repoRoot, "python-sdk-metadata.json"),
     label: "public/api/python-sdk",
     basePath: "/docs/python-sdk",
     containers: betaContainers,

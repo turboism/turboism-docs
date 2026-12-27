@@ -11,6 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { buildChannelSdkSymbolIndexes } from "../scripts/build-sdk-symbol-index.mjs";
 import { checkChannelDeletions, findOverlayDuplicates } from "../scripts/compose-channels.mjs";
 import {
   checkBetaCompatibilityAndPluginDocs,
@@ -32,6 +33,12 @@ import {
   checkStablePublishDocs,
   extractHeadingSlugs,
 } from "../scripts/docs-guards.mjs";
+import {
+  REQUIRED_ROOT_PYTHON_EXPORTS,
+  buildLightweightPythonSearchScript,
+  requiresStrictPythonRootExports,
+  validatePythonRootExports,
+} from "../scripts/sync-python-sdk-api.mjs";
 import { KNOWN_EXCEPTIONS } from "../scripts/sync-sdk-api.mjs";
 import {
   CHANNEL_BETA,
@@ -3116,10 +3123,16 @@ test("checkSourceSdkLinks validates static <a> and <Link> SDK links in component
 
 test("checkGeneratedApiVersionParity flags 4-locale generated-api version drift against python-sdk publication.json", () => {
   withTempDir((dir) => {
+    const rev = "2b475824707265681f384c9e9502f0c43e5097f5";
     writeFixtureFile(
       dir,
       "public/api/python-sdk/publication.json",
-      JSON.stringify({ version: "0.70.19-beta.1", tag: "v0.70.19-beta.1" }),
+      JSON.stringify({ version: "0.70.19-beta.1", tag: "v0.70.19-beta.1", sourceRevision: rev }),
+    );
+    writeFixtureFile(
+      dir,
+      "python-sdk-metadata.json",
+      JSON.stringify({ version: "0.70.19-beta.1", tag: "v0.70.19-beta.1", commitSha: rev }),
     );
     writeFixtureFile(
       dir,
@@ -3210,10 +3223,16 @@ test("checkKnownExceptionsDocumented enforces Stable and Beta generated-api page
 
 test("checkGeneratedApiVersionParity validates Beta Javadoc link, version, counts, and Stable metadata cross-check", () => {
   withTempDir((dir) => {
+    const rev = "2b475824707265681f384c9e9502f0c43e5097f5";
     writeFixtureFile(
       dir,
       "public/api/python-sdk/publication.json",
-      JSON.stringify({ version: "0.70.19-beta.1", tag: "v0.70.19-beta.1" }),
+      JSON.stringify({ version: "0.70.19-beta.1", tag: "v0.70.19-beta.1", sourceRevision: rev }),
+    );
+    writeFixtureFile(
+      dir,
+      "python-sdk-metadata.json",
+      JSON.stringify({ version: "0.70.19-beta.1", tag: "v0.70.19-beta.1", commitSha: rev }),
     );
     writeFixtureFile(
       dir,
@@ -3600,6 +3619,327 @@ test("checkBetaCompatibilityAndPluginDocs passes on aligned fixtures and flags f
           msg.includes('Missing required Python preflight term "PythonInterpreterPreflight"') &&
           msg.includes("update-policy.ja.mdx"),
       ),
+    );
+  });
+});
+
+test("validatePythonRootExports gates strict root export checks on >= 0.70.19-beta.2 while always blocking private leaks", () => {
+  assert.equal(requiresStrictPythonRootExports("0.70.19-beta.1"), false);
+  assert.equal(requiresStrictPythonRootExports("0.70.19-beta.2"), true);
+  assert.equal(requiresStrictPythonRootExports("0.70.19"), true);
+  assert.equal(requiresStrictPythonRootExports("0.70.20"), true);
+  assert.equal(requiresStrictPythonRootExports(undefined), true);
+
+  withTempDir((dir) => {
+    // Legacy v0.70.19-beta.1 root page lacks root __all__ exports and still mentions Java package path
+    writeFixtureFile(
+      dir,
+      "turboism.html",
+      "<html><body><main><p>See dev.turboism.sdk.plugin and sdk/plugin-author-guide.md.</p></main></body></html>",
+    );
+    const { script: legacySearchJs } = buildLightweightPythonSearchScript([
+      {
+        fullname: "turboism",
+        modulename: "turboism",
+        qualname: "",
+        kind: "module",
+        doc: "<p>Root module.</p>",
+      },
+      {
+        fullname: "turboism.action",
+        modulename: "turboism.action",
+        qualname: "",
+        kind: "module",
+        doc: "<p>Action module.</p>",
+      },
+    ]);
+    writeFixtureFile(dir, "search.js", legacySearchJs);
+
+    // 0.70.19-beta.1 skips strict root exports and disallowed root docstring checks
+    assert.deepEqual(validatePythonRootExports(dir, { version: "0.70.19-beta.1" }), []);
+
+    // 0.70.19-beta.2 and 0.70.20 enforce all 14 REQUIRED_ROOT_PYTHON_EXPORTS + disallowed root doc patterns
+    for (const strictVersion of ["0.70.19-beta.2", "0.70.20"]) {
+      const strictErrors = validatePythonRootExports(dir, { version: strictVersion });
+      assert.ok(
+        strictErrors.some((msg) =>
+          msg.includes('Missing top-level export "authoring_transaction"'),
+        ),
+        `Expected missing root HTML export error for ${strictVersion}, got: ${strictErrors.join("; ")}`,
+      );
+      assert.ok(
+        strictErrors.some((msg) =>
+          msg.includes('Missing top-level search entry "turboism.SdkFuture"'),
+        ),
+        `Expected missing root search entry error for ${strictVersion}, got: ${strictErrors.join("; ")}`,
+      );
+      assert.ok(
+        strictErrors.some((msg) => msg.includes("dev.turboism.sdk.")),
+        `Expected disallowed Java package error for ${strictVersion}, got: ${strictErrors.join("; ")}`,
+      );
+      assert.ok(
+        strictErrors.some((msg) => msg.includes("sdk/plugin-author-guide.md")),
+        `Expected disallowed Java author guide error for ${strictVersion}, got: ${strictErrors.join("; ")}`,
+      );
+      assert.equal(strictErrors.length, REQUIRED_ROOT_PYTHON_EXPORTS.length * 2 + 2);
+    }
+
+    // Even on 0.70.19-beta.1, private module leaks and invalid search.js must still fail
+    const leakedSearchPayload = JSON.stringify({
+      m: ["turboism", "turboism._runtime"],
+      e: [[1, "BridgeConnection", 1, ""]],
+    });
+    writeFixtureFile(dir, "search.js", `const data = ${leakedSearchPayload};\n`);
+    const leakErrors = validatePythonRootExports(dir, { version: "0.70.19-beta.1" });
+    assert.ok(
+      leakErrors.some((msg) =>
+        msg.includes("Private module leaked into search.js: turboism._runtime"),
+      ),
+      `Expected private module leak error on 0.70.19-beta.1, got: ${leakErrors.join("; ")}`,
+    );
+  });
+});
+
+test("checkPythonSdkSnippets enables static root fallback only for publication versions < 0.70.19-beta.2", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs", "beta");
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism.html",
+      "<html><body><main><p>Legacy root module without runtime re-exports.</p></main></body></html>",
+    );
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism/event.html",
+      '<section id="PluginCustomEvent"></section>',
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/python-sdk.mdx",
+      [
+        "---",
+        "title: Python SDK",
+        "description: Python SDK",
+        "---",
+        "```python",
+        "from turboism import authoring_transaction, SdkInputStream",
+        "from turboism.event import PluginCustomEvent",
+        "```",
+        "",
+      ].join("\n"),
+    );
+
+    // 0.70.19-beta.1 enables TURBOISM_ROOT_RUNTIME_REEXPORTS fallback when _runtime.html is absent
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/publication.json",
+      JSON.stringify({
+        version: "0.70.19-beta.1",
+        tag: "v0.70.19-beta.1",
+        sourceRevision: "2b475824707265681f384c9e9502f0c43e5097f5",
+      }),
+    );
+    assert.deepEqual(checkPythonSdkSnippets(dir, contentRoot), []);
+
+    // 0.70.19-beta.2 and 0.70.20 disable the static fallback automatically
+    for (const strictVersion of ["0.70.19-beta.2", "0.70.20"]) {
+      writeFixtureFile(
+        dir,
+        "public/api/python-sdk/publication.json",
+        JSON.stringify({
+          version: strictVersion,
+          tag: `v${strictVersion}`,
+          sourceRevision: "f6c2477c468e16568d6f44197885a03d3d167174",
+        }),
+      );
+      const errors = checkPythonSdkSnippets(dir, contentRoot);
+      assert.ok(
+        errors.some((msg) => msg.includes('Unknown Python SDK symbol "authoring_transaction"')),
+        `Expected strict missing authoring_transaction error for ${strictVersion}, got: ${errors.join("; ")}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('Unknown Python SDK symbol "SdkInputStream"')),
+        `Expected strict missing SdkInputStream error for ${strictVersion}, got: ${errors.join("; ")}`,
+      );
+    }
+  });
+});
+
+test("checkGeneratedApiVersionParity rejects missing, malformed, or drifted python-sdk-metadata.json", () => {
+  withTempDir((dir) => {
+    const rev = "2b475824707265681f384c9e9502f0c43e5097f5";
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/publication.json",
+      JSON.stringify({ version: "0.70.19-beta.1", tag: "v0.70.19-beta.1", sourceRevision: rev }),
+    );
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        dir,
+        `content/docs/beta/reference/generated-api${suffix}.mdx`,
+        "## Python SDK API reference\n\nBuilt from `0.70.19-beta.1`.\n",
+      );
+    }
+
+    // 1. Missing python-sdk-metadata.json
+    const missingErrors = checkGeneratedApiVersionParity(dir);
+    assert.ok(
+      missingErrors.some((msg) =>
+        msg.includes("Missing Python SDK metadata: python-sdk-metadata.json"),
+      ),
+      `Expected missing metadata error, got: ${missingErrors.join("; ")}`,
+    );
+
+    // 2. Malformed JSON in python-sdk-metadata.json
+    writeFixtureFile(dir, "python-sdk-metadata.json", "{ not-json");
+    const malformedErrors = checkGeneratedApiVersionParity(dir);
+    assert.ok(
+      malformedErrors.some((msg) => msg.includes("Invalid Python SDK metadata JSON")),
+      `Expected malformed metadata JSON error, got: ${malformedErrors.join("; ")}`,
+    );
+
+    // 3. Version, tag, and commitSha drift (mimicking PR #124 v0.70.20 leak)
+    writeFixtureFile(
+      dir,
+      "python-sdk-metadata.json",
+      JSON.stringify({
+        version: "0.70.20",
+        tag: "v0.70.20",
+        commitSha: "f6c2477c468e16568d6f44197885a03d3d167174",
+      }),
+    );
+    const driftErrors = checkGeneratedApiVersionParity(dir);
+    assert.ok(
+      driftErrors.some((msg) => msg.includes('python-sdk-metadata.json version "0.70.20"')),
+      `Expected version drift error, got: ${driftErrors.join("; ")}`,
+    );
+    assert.ok(
+      driftErrors.some((msg) => msg.includes('python-sdk-metadata.json tag "v0.70.20"')),
+      `Expected tag drift error, got: ${driftErrors.join("; ")}`,
+    );
+    assert.ok(
+      driftErrors.some((msg) =>
+        msg.includes(
+          'python-sdk-metadata.json commitSha "f6c2477c468e16568d6f44197885a03d3d167174"',
+        ),
+      ),
+      `Expected commitSha drift error, got: ${driftErrors.join("; ")}`,
+    );
+  });
+});
+
+test("buildChannelSdkSymbolIndexes rejects missing or drifted python-sdk-metadata.json", () => {
+  withTempDir((dir) => {
+    const rev = "2b475824707265681f384c9e9502f0c43e5097f5";
+    const writeMinimalJava = (relDir, version) => {
+      writeFixtureFile(
+        dir,
+        `${relDir}/publication.json`,
+        JSON.stringify({ version, tag: `v${version}`, sourceRevision: rev }),
+      );
+      writeFixtureFile(
+        dir,
+        `${relDir}/package-search-index.js`,
+        'packageSearchIndex = [{"l":"dev.turboism.sdk"}];',
+      );
+      writeFixtureFile(
+        dir,
+        `${relDir}/type-search-index.js`,
+        'typeSearchIndex = [{"p":"dev.turboism.sdk","l":"Plugin"}];',
+      );
+      writeFixtureFile(
+        dir,
+        `${relDir}/member-search-index.js`,
+        'memberSearchIndex = [{"p":"dev.turboism.sdk","c":"Plugin","l":"start()"}];',
+      );
+    };
+
+    writeMinimalJava("public/api/sdk", "0.70.16");
+    writeMinimalJava("public/api/sdk-beta", "0.70.19-beta.1");
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/publication.json",
+      JSON.stringify({ version: "0.70.19-beta.1", tag: "v0.70.19-beta.1", sourceRevision: rev }),
+    );
+    const { script: searchJs } = buildLightweightPythonSearchScript([
+      {
+        fullname: "turboism",
+        modulename: "turboism",
+        qualname: "",
+        kind: "module",
+        doc: "<p>Root.</p>",
+      },
+      {
+        fullname: "turboism.action",
+        modulename: "turboism.action",
+        qualname: "",
+        kind: "module",
+        doc: "<p>Action.</p>",
+      },
+    ]);
+    writeFixtureFile(dir, "public/api/python-sdk/search.js", searchJs);
+
+    // 1. Missing python-sdk-metadata.json must throw (never silently skip)
+    assert.throws(
+      () => buildChannelSdkSymbolIndexes(dir),
+      /Missing required python-sdk-metadata\.json/,
+    );
+
+    // 2. Aligned metadata succeeds
+    const validMeta = {
+      version: "0.70.19-beta.1",
+      tag: "v0.70.19-beta.1",
+      commitSha: rev,
+      moduleCount: 2,
+      symbolCount: 2,
+    };
+    writeFixtureFile(dir, "python-sdk-metadata.json", JSON.stringify(validMeta));
+    const { betaIndex } = buildChannelSdkSymbolIndexes(dir);
+    assert.equal(betaIndex.sources.python.counts.modules, 2);
+    assert.equal(betaIndex.sources.python.counts.symbols, 2);
+
+    // 3. Version drift throws
+    writeFixtureFile(
+      dir,
+      "python-sdk-metadata.json",
+      JSON.stringify({ ...validMeta, version: "0.70.20" }),
+    );
+    assert.throws(() => buildChannelSdkSymbolIndexes(dir), /Python SDK metadata version mismatch/);
+
+    // 4. Tag drift throws
+    writeFixtureFile(
+      dir,
+      "python-sdk-metadata.json",
+      JSON.stringify({ ...validMeta, tag: "v0.70.20" }),
+    );
+    assert.throws(() => buildChannelSdkSymbolIndexes(dir), /Python SDK metadata tag mismatch/);
+
+    // 5. Commit SHA drift throws
+    writeFixtureFile(
+      dir,
+      "python-sdk-metadata.json",
+      JSON.stringify({ ...validMeta, commitSha: "f6c2477c468e16568d6f44197885a03d3d167174" }),
+    );
+    assert.throws(() => buildChannelSdkSymbolIndexes(dir), /Python SDK metadata commit mismatch/);
+
+    // 6. moduleCount / symbolCount drift throws
+    writeFixtureFile(
+      dir,
+      "python-sdk-metadata.json",
+      JSON.stringify({ ...validMeta, moduleCount: 83 }),
+    );
+    assert.throws(
+      () => buildChannelSdkSymbolIndexes(dir),
+      /Python SDK metadata moduleCount mismatch/,
+    );
+    writeFixtureFile(
+      dir,
+      "python-sdk-metadata.json",
+      JSON.stringify({ ...validMeta, symbolCount: 12884 }),
+    );
+    assert.throws(
+      () => buildChannelSdkSymbolIndexes(dir),
+      /Python SDK metadata symbolCount mismatch/,
     );
   });
 });

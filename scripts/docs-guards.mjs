@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative } from "node:path";
 import { readChannelDeletions } from "./compose-channels.mjs";
+import { compareReleaseVersions } from "./publish-sdk-api.mjs";
+import { MIN_STRICT_PYTHON_ROOT_EXPORTS_VERSION } from "./sync-python-sdk-api.mjs";
 import { isExactFilePattern } from "./sync-sdk-api.mjs";
 
 export const DEFAULT_REQUIRED_LOCALES = ["zh", "ja", "ko"];
@@ -740,6 +742,58 @@ export function checkGeneratedApiVersionParity(
   const expectedVersion = pythonPublication?.version;
   if (typeof expectedVersion !== "string" || expectedVersion.length === 0) {
     return [`Missing version in ${PUBLIC_PYTHON_SDK_DIR}/publication.json`];
+  }
+
+  const pythonMetaFile = "python-sdk-metadata.json";
+  const pythonMetaPath = join(repoRoot, pythonMetaFile);
+  if (!existsSync(pythonMetaPath)) {
+    errors.push(`Missing Python SDK metadata: ${pythonMetaFile}`);
+  } else {
+    let pythonMeta = null;
+    try {
+      pythonMeta = JSON.parse(readFileSync(pythonMetaPath, "utf8"));
+    } catch (error) {
+      errors.push(`Invalid Python SDK metadata JSON at ${pythonMetaFile}: ${error.message}`);
+    }
+    if (pythonMeta !== null) {
+      const metaVersion = typeof pythonMeta?.version === "string" ? pythonMeta.version.trim() : "";
+      const metaTag = typeof pythonMeta?.tag === "string" ? pythonMeta.tag.trim() : "";
+      const metaCommitSha =
+        typeof pythonMeta?.commitSha === "string" ? pythonMeta.commitSha.trim() : "";
+      const pubTag = typeof pythonPublication?.tag === "string" ? pythonPublication.tag.trim() : "";
+      const pubRevision =
+        typeof pythonPublication?.sourceRevision === "string"
+          ? pythonPublication.sourceRevision.trim()
+          : "";
+
+      if (!metaVersion) {
+        errors.push(`Missing version in ${pythonMetaFile}`);
+      } else if (metaVersion !== expectedVersion) {
+        errors.push(
+          `${pythonMetaFile} version "${metaVersion}" does not match ${PUBLIC_PYTHON_SDK_DIR}/publication.json version "${expectedVersion}"`,
+        );
+      }
+
+      if (!pubTag) {
+        errors.push(`Missing tag in ${PUBLIC_PYTHON_SDK_DIR}/publication.json`);
+      } else if (!metaTag) {
+        errors.push(`Missing tag in ${pythonMetaFile}`);
+      } else if (metaTag !== pubTag) {
+        errors.push(
+          `${pythonMetaFile} tag "${metaTag}" does not match ${PUBLIC_PYTHON_SDK_DIR}/publication.json tag "${pubTag}"`,
+        );
+      }
+
+      if (!pubRevision) {
+        errors.push(`Missing sourceRevision in ${PUBLIC_PYTHON_SDK_DIR}/publication.json`);
+      } else if (!metaCommitSha) {
+        errors.push(`Missing commitSha in ${pythonMetaFile}`);
+      } else if (metaCommitSha !== pubRevision) {
+        errors.push(
+          `${pythonMetaFile} commitSha "${metaCommitSha}" does not match ${PUBLIC_PYTHON_SDK_DIR}/publication.json sourceRevision "${pubRevision}"`,
+        );
+      }
+    }
   }
 
   let betaPublication = null;
@@ -1522,15 +1576,56 @@ function collectSubmoduleNames(dirPath) {
   return names;
 }
 
+const TURBOISM_ROOT_RUNTIME_REEXPORTS = [
+  "DeferredAuthoringTransaction",
+  "SdkEnum",
+  "SdkEnumValue",
+  "SdkException",
+  "SdkFuture",
+  "SdkInputStream",
+  "SdkObject",
+  "SdkRecord",
+  "SharedArrayView",
+  "active_context",
+  "authoring_transaction",
+  "register_event_subscribers",
+  "register_generated_class",
+  "script_args",
+  "subscribe_event",
+];
+
+function shouldUseLegacyPythonRootFallback(pythonSdkDir) {
+  const pubPath = join(pythonSdkDir, "publication.json");
+  if (!existsSync(pubPath)) return false;
+  try {
+    const pub = JSON.parse(readFileSync(pubPath, "utf8"));
+    const version = typeof pub?.version === "string" ? pub.version.trim() : "";
+    if (!version) return false;
+    return compareReleaseVersions(version, MIN_STRICT_PYTHON_ROOT_EXPORTS_VERSION) < 0;
+  } catch {
+    return false;
+  }
+}
+
 function resolvePythonSdkModuleExports(pythonSdkDir, moduleName, cache) {
   if (cache.has(moduleName)) return cache.get(moduleName);
 
   if (moduleName === "turboism") {
     const rootHtmlPath = join(pythonSdkDir, "turboism.html");
+    const runtimeHtmlPath = join(pythonSdkDir, "turboism", "_runtime.html");
     const exports = new Set([
       ...extractTopLevelPdocSymbols(rootHtmlPath),
       ...collectSubmoduleNames(join(pythonSdkDir, "turboism")),
     ]);
+    if (
+      existsSync(rootHtmlPath) &&
+      !existsSync(runtimeHtmlPath) &&
+      shouldUseLegacyPythonRootFallback(pythonSdkDir)
+    ) {
+      for (const symbol of TURBOISM_ROOT_RUNTIME_REEXPORTS) {
+        exports.add(symbol);
+      }
+    }
     const result = exports.size > 0 ? exports : null;
     cache.set(moduleName, result);
     return result;

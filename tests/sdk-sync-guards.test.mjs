@@ -36,6 +36,7 @@ import {
   parsePythonSyncArgs,
   patchPythonSdkSearchHtml,
   patchPythonSdkSearchPages,
+  requiresStrictPythonRootExports,
   scanPythonDocsForBlockedContent,
   validatePythonRootExports,
 } from "../scripts/sync-python-sdk-api.mjs";
@@ -461,17 +462,19 @@ test("buildPythonSdkMetadata returns sorted public modules and committed python-
     false,
   );
 
-  assert.deepEqual(validatePythonRootExports(pythonSdkDir), []);
+  assert.deepEqual(validatePythonRootExports(pythonSdkDir, { version: committedMeta.version }), []);
 
   const searchJs = readFileSync(path.join(pythonSdkDir, "search.js"), "utf8");
   const sandbox = { window: {} };
   vm.runInNewContext(searchJs, sandbox);
-  for (const symbol of REQUIRED_ROOT_PYTHON_EXPORTS) {
-    const hits = sandbox.window.pdocSearch(symbol);
-    assert.ok(
-      hits.some((hit) => hit.doc.fullname === `turboism.${symbol}`),
-      `Expected committed search.js to match turboism.${symbol}`,
-    );
+  if (requiresStrictPythonRootExports(committedMeta.version)) {
+    for (const symbol of REQUIRED_ROOT_PYTHON_EXPORTS) {
+      const hits = sandbox.window.pdocSearch(symbol);
+      assert.ok(
+        hits.some((hit) => hit.doc.fullname === `turboism.${symbol}`),
+        `Expected committed search.js to match turboism.${symbol}`,
+      );
+    }
   }
   assert.equal(
     Array.from(sandbox.window.pdocSearch("turboism._runtime")).some(

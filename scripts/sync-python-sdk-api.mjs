@@ -13,6 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { compareReleaseVersions } from "./publish-sdk-api.mjs";
 import { BLOCKED_CONTENT_RULES } from "./sync-sdk-api.mjs";
 import {
   assertExpectedFrameworkVersion,
@@ -28,6 +29,7 @@ export const BASELINE_PRIVATE_PYTHON_MODULES = Object.freeze([
   "turboism._dispatch_table",
   "turboism._runtime",
 ]);
+export const MIN_STRICT_PYTHON_ROOT_EXPORTS_VERSION = "0.70.19-beta.2";
 export const REQUIRED_ROOT_PYTHON_EXPORTS = Object.freeze([
   "DeferredAuthoringTransaction",
   "SdkEnum",
@@ -690,19 +692,33 @@ const DISALLOWED_ROOT_DOC_PATTERNS = [
 ];
 
 /**
+ * Returns true when the given Python SDK version requires strict root export
+ * and root docstring validation (>= 0.70.19-beta.2, containing Turboism ab342e027).
+ * Defaults to strict (fail-closed) when no version is supplied.
+ */
+export function requiresStrictPythonRootExports(version) {
+  if (typeof version !== "string" || version.trim().length === 0) {
+    return true;
+  }
+  return compareReleaseVersions(version.trim(), MIN_STRICT_PYTHON_ROOT_EXPORTS_VERSION) >= 0;
+}
+
+/**
  * Validates that generated Python SDK root documentation (turboism.html and search.js)
- * exposes all required top-level public runtime/base symbols without leaking Java Javadoc
- * paths or private module entries.
+ * has a valid search index without leaking private module entries, and (for versions
+ * >= 0.70.19-beta.2) exposes all required top-level public runtime/base symbols without
+ * leaking Java Javadoc paths.
  */
 export function validatePythonRootExports(
   directory,
-  { requiredExports = REQUIRED_ROOT_PYTHON_EXPORTS } = {},
+  { requiredExports = REQUIRED_ROOT_PYTHON_EXPORTS, version } = {},
 ) {
+  const enforceStrictRootExports = requiresStrictPythonRootExports(version);
   const errors = [];
   const rootHtmlPath = join(directory, "turboism.html");
   if (!existsSync(rootHtmlPath)) {
     errors.push("Missing root module page: turboism.html");
-  } else {
+  } else if (enforceStrictRootExports) {
     const rootHtml = readFileSync(rootHtmlPath, "utf8");
     const renderedSymbols = new Set();
     for (const match of rootHtml.matchAll(PDOC_TOP_LEVEL_SECTION_ID)) {
@@ -756,10 +772,12 @@ export function validatePythonRootExports(
             }
           }
         }
-        for (const symbol of requiredExports) {
-          const expectedFullname = `turboism.${symbol}`;
-          if (!indexedFullnames.has(expectedFullname)) {
-            errors.push(`Missing top-level search entry "${expectedFullname}" in search.js`);
+        if (enforceStrictRootExports) {
+          for (const symbol of requiredExports) {
+            const expectedFullname = `turboism.${symbol}`;
+            if (!indexedFullnames.has(expectedFullname)) {
+              errors.push(`Missing top-level search entry "${expectedFullname}" in search.js`);
+            }
           }
         }
       } else if (parsed !== null) {
@@ -922,7 +940,9 @@ async function runCli(argv) {
       );
     }
 
-    const rootExportErrors = validatePythonRootExports(stagingDir);
+    const rootExportErrors = validatePythonRootExports(stagingDir, {
+      version: displayVersion,
+    });
     if (rootExportErrors.length > 0) {
       throw new Error(
         `Generated Python SDK docs failed root-export checks:\n${rootExportErrors
