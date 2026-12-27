@@ -187,7 +187,7 @@ Schema 4 允许插件声明其拥有和消费的公共事件类型，使 Runtime
 }
 ```
 
-版本支持元数据位于独立的侧车文件中，而不是 `plugin.json` 中的 `cubismVersions` 属性：Java 插件 JAR 放在 **`META-INF/turboism/cubism-versions.json`**，Python 插件放在插件根目录的 **`cubism-versions.json`**（与 `plugin.json` 同级，或位于 `.zip` 的单一顶层目录内）。两者共享同一 `turboism.plugin-cubism-versions/v1` 契约（`plugin` 必须等于描述符 `id`，文件大小不超过 64 KiB，`supportedVersions` 不能为空且可选的 `fullFeatureVersions` 必须是 `supportedVersions` 的子集，每个列表最多 256 个不重复的 `MAJOR.MINOR.PATCH` 版本）。对于 Python 插件目录，该侧车必须是常规文件，运行时会以 fail-closed 方式拒绝符号链接和 Windows 重解析点。Java 设置脚本或 `turboism-plugin init` 会生成该文件；请将列表收紧到插件实际支持的版本。SDK 注解本身不能证明插件兼容性。
+版本支持元数据位于独立的 **`META-INF/turboism/cubism-versions.json`** 文件，不是 `plugin.json` 中的 `cubismVersions` 属性。设置脚本会生成该文件；请将列表收紧到插件实际支持的版本。`fullFeatureVersions` 必须是 `supportedVersions` 的子集。SDK 注解本身不能证明插件兼容性。
 
 ## 构建与验证
 

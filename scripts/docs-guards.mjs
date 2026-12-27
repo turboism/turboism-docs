@@ -21,6 +21,15 @@ export const FORBIDDEN_SIBLING_REPOS = [
 const SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".mjs", ".css"]);
 const BRAND_DIR = "brand";
 const CHANNEL_MANIFEST_FILE = "docs-channels.json";
+const BETA_COMPATIBILITY_DATA_FILE = join("lib", "compatibility", "beta-data.json");
+const BETA_PYTHON_CLI_PATTERNS = [
+  /(?<![A-Za-z0-9_-])turboism-plugin(?![A-Za-z0-9_-])/i,
+  /\b(?:python(?:3)?\s+-m\s+)?turboism\.plugin_cli\b/i,
+];
+const JAVA_SIDECAR_PATH_PATTERN = /META-INF\/turboism\/cubism-versions\.json/gi;
+const BARE_CUBISM_VERSIONS_PATTERN = /\bcubism-versions\.json\b/i;
+const PYTHON_CONTEXT_PATTERN = /\bpython\b|turboism\.plugin_cli|requirements\.txt|\.py\b/i;
+const JAVA_FIRST_PLUGIN_DIR_SEGMENT = "build-a-plugin/first-plugin/";
 const GENERATED_API_DIRS = [
   join("content", "docs", "stable", "reference"),
   join("content", "docs", "reference"),
@@ -1202,8 +1211,127 @@ function hasNonHistoricalBareVersion(text, bareVersion) {
   return false;
 }
 
-/** Enforces channel version allowlists, retired version bans, and unshipped Python bans in Stable docs. */
-export function checkChannelContentGuards(repoRoot, manifestOverride = null) {
+/** Compares two SemVer versions including numeric/alphanumeric prerelease identifiers. */
+export function compareSemverVersions(left, right) {
+  const parse = (raw) => {
+    const [core, ...rest] = String(raw ?? "")
+      .trim()
+      .split("-");
+    const numbers = core.split(".").map((part) => Number.parseInt(part, 10) || 0);
+    const prerelease = rest.length > 0 ? rest.join("-").split(".") : [];
+    return { numbers, prerelease };
+  };
+  const a = parse(left);
+  const b = parse(right);
+  const maxCore = Math.max(a.numbers.length, b.numbers.length);
+  for (let i = 0; i < maxCore; i += 1) {
+    const delta = (a.numbers[i] ?? 0) - (b.numbers[i] ?? 0);
+    if (delta !== 0) return delta > 0 ? 1 : -1;
+  }
+  if (a.prerelease.length === 0 && b.prerelease.length === 0) return 0;
+  if (a.prerelease.length === 0) return 1;
+  if (b.prerelease.length === 0) return -1;
+  const maxPre = Math.max(a.prerelease.length, b.prerelease.length);
+  for (let i = 0; i < maxPre; i += 1) {
+    const aPart = a.prerelease[i];
+    const bPart = b.prerelease[i];
+    if (aPart === undefined) return -1;
+    if (bPart === undefined) return 1;
+    if (aPart === bPart) continue;
+    const aNum = /^\d+$/.test(aPart);
+    const bNum = /^\d+$/.test(bPart);
+    if (aNum && bNum) {
+      return Number.parseInt(aPart, 10) > Number.parseInt(bPart, 10) ? 1 : -1;
+    }
+    if (aNum !== bNum) return aNum ? -1 : 1;
+    return aPart > bPart ? 1 : -1;
+  }
+  return 0;
+}
+
+function readBetaSourceCommitFull(repoRoot, options = {}) {
+  const betaDataPath = options.betaDataPath ?? join(repoRoot, BETA_COMPATIBILITY_DATA_FILE);
+  if (!existsSync(betaDataPath)) return null;
+  try {
+    const parsed = JSON.parse(readFileSync(betaDataPath, "utf8"));
+    return typeof parsed?.sourceCommitFull === "string" && parsed.sourceCommitFull.trim().length > 0
+      ? parsed.sourceCommitFull.trim()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Evaluates whether a Beta channel feature gate is enabled for the active Beta version and upstream commit. */
+export function evaluateBetaFeatureGate(
+  repoRoot,
+  featureId,
+  manifestOverride = null,
+  options = {},
+) {
+  let manifest = manifestOverride;
+  if (!manifest) {
+    const manifestPath = join(repoRoot, CHANNEL_MANIFEST_FILE);
+    if (!existsSync(manifestPath)) {
+      return { enabled: false, configured: false, reason: null };
+    }
+    manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  }
+  const betaConfig = manifest?.channels?.beta;
+  const gate = betaConfig?.featureGates?.[featureId];
+  if (!gate || typeof gate !== "object") {
+    return { enabled: false, configured: false, reason: null };
+  }
+  const betaVersion = typeof betaConfig.version === "string" ? betaConfig.version.trim() : "";
+  const minVersion = typeof gate.minVersion === "string" ? gate.minVersion.trim() : "";
+  const sourceCommitFull = readBetaSourceCommitFull(repoRoot, options);
+  const blockedCommits = Array.isArray(gate.blockedSourceCommits) ? gate.blockedSourceCommits : [];
+
+  if (minVersion && betaVersion && compareSemverVersions(betaVersion, minVersion) < 0) {
+    return {
+      enabled: false,
+      configured: true,
+      betaVersion,
+      minVersion,
+      sourceCommitFull,
+      reason: `Beta version "${betaVersion}" is earlier than required minVersion "${minVersion}"`,
+    };
+  }
+  if (sourceCommitFull && blockedCommits.includes(sourceCommitFull)) {
+    return {
+      enabled: false,
+      configured: true,
+      betaVersion,
+      minVersion,
+      sourceCommitFull,
+      reason: `beta-data.json sourceCommitFull "${sourceCommitFull}" predates feature "${featureId}" (requires ${minVersion || "newer release tag"})`,
+    };
+  }
+  return {
+    enabled: true,
+    configured: true,
+    betaVersion,
+    minVersion,
+    sourceCommitFull,
+    reason: null,
+  };
+}
+
+function hasGatedPythonRootCubismSidecar(raw, rel) {
+  const withoutJavaSidecar = raw.replace(JAVA_SIDECAR_PATH_PATTERN, "");
+  if (!BARE_CUBISM_VERSIONS_PATTERN.test(withoutJavaSidecar)) {
+    return false;
+  }
+  if (rel.includes(JAVA_FIRST_PLUGIN_DIR_SEGMENT)) {
+    return withoutJavaSidecar
+      .split("\n")
+      .some((line) => BARE_CUBISM_VERSIONS_PATTERN.test(line) && PYTHON_CONTEXT_PATTERN.test(line));
+  }
+  return true;
+}
+
+/** Enforces channel version allowlists, retired version bans, Beta release-tag feature gates, and unshipped Python bans in Stable docs. */
+export function checkChannelContentGuards(repoRoot, manifestOverride = null, options = {}) {
   const errors = [];
   let manifest = manifestOverride;
   if (!manifest) {
@@ -1215,6 +1343,13 @@ export function checkChannelContentGuards(repoRoot, manifestOverride = null) {
   }
 
   const retiredVersions = new Set(manifest.retiredVersions ?? []);
+  const betaCliGate = evaluateBetaFeatureGate(repoRoot, "pythonPluginCli", manifest, options);
+  const betaSidecarGate = evaluateBetaFeatureGate(
+    repoRoot,
+    "pythonRootCubismVersionsSidecar",
+    manifest,
+    options,
+  );
 
   for (const [channelId, channelConfig] of Object.entries(manifest.channels ?? {})) {
     const contentRoot = join(repoRoot, channelConfig.contentDir);
@@ -1263,6 +1398,29 @@ export function checkChannelContentGuards(repoRoot, manifestOverride = null) {
             errors.push(`Unshipped Python term "${match[0].trim()}" found in stable doc ${rel}`);
             break;
           }
+        }
+      }
+
+      if (channelId === "beta") {
+        if (betaCliGate.configured && !betaCliGate.enabled) {
+          for (const pattern of BETA_PYTHON_CLI_PATTERNS) {
+            const match = raw.match(pattern);
+            if (match) {
+              errors.push(
+                `Unreleased Beta feature "pythonPluginCli" term "${match[0].trim()}" found in beta doc ${rel} (${betaCliGate.reason})`,
+              );
+              break;
+            }
+          }
+        }
+        if (
+          betaSidecarGate.configured &&
+          !betaSidecarGate.enabled &&
+          hasGatedPythonRootCubismSidecar(raw, rel)
+        ) {
+          errors.push(
+            `Unreleased Beta feature "pythonRootCubismVersionsSidecar" term "cubism-versions.json" found in beta doc ${rel} (${betaSidecarGate.reason})`,
+          );
         }
       }
     }
@@ -1771,7 +1929,15 @@ function matchPythonBlocksForManifest(manifest, pythonBlocks, isSinglePluginPage
 
 /** Verifies fenced Python snippets importing turboism.* modules match generated Python SDK HTML docs and same-page plugin.json manifests. */
 export function checkPythonSdkSnippets(repoRoot, contentRoot, options = {}) {
-  const { pythonSdkDir = join(repoRoot, PUBLIC_PYTHON_SDK_DIR) } = options;
+  const {
+    pythonSdkDir = join(repoRoot, PUBLIC_PYTHON_SDK_DIR),
+    requirePythonCubismSidecar = evaluateBetaFeatureGate(
+      repoRoot,
+      "pythonRootCubismVersionsSidecar",
+      options.manifest ?? null,
+      options,
+    ).enabled,
+  } = options;
   const errors = [];
 
   if (!existsSync(pythonSdkDir)) {
@@ -1866,6 +2032,7 @@ export function checkPythonSdkSnippets(repoRoot, contentRoot, options = {}) {
       }
 
       if (
+        requirePythonCubismSidecar &&
         isSinglePluginPage &&
         manifest.requiresCubism &&
         PYTHON_PLUGIN_PACKAGING_OR_PUBLISH.test(raw) &&
@@ -2065,9 +2232,6 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       uncompressedLimit,
       betaMinVersion,
       stableMaxVersion,
-      "turboism-plugin",
-      "cubism-versions.json",
-      "turboism.plugin-cubism-versions/v1",
       ...SHARED_PUBLISH_CAPABILITY_TOKENS,
       ...BETA_ONLY_PUBLISH_CAPABILITY_TOKENS,
     ]) {
@@ -2212,13 +2376,8 @@ const BETA_PYTHON_PARITY_RULES = [
       "IllegalStateException",
       "failure_boundary",
       "no_failure_interception",
-      "turboism-plugin",
-      "python -m turboism.plugin_cli",
-      "cubism-versions.json",
-      "turboism.plugin-cubism-versions/v1",
       "README_ja.md",
       "README_ko.md",
-      "-Dturboism.python.sandbox.failClosed",
     ],
   },
   {
@@ -2230,11 +2389,7 @@ const BETA_PYTHON_PARITY_RULES = [
       "PluginCustomEvent",
       "SdkInputStream",
       "bake_physics_async",
-      "turboism-plugin",
-      "turboism-plugin validate",
-      "turboism-plugin package",
-      "cubism-versions.json",
-      "turboism.plugin-cubism-versions/v1",
+      "scripts/build.py",
     ],
   },
   {
@@ -2243,23 +2398,12 @@ const BETA_PYTHON_PARITY_RULES = [
   },
   {
     baseName: join("build-a-plugin", "local-development"),
-    requiredTokens: [
-      "lifecycle.hotReload",
-      "schemaVersion",
-      "turboism-plugin",
-      "cubism-versions.json",
-      "turboism.plugin-cubism-versions/v1",
-    ],
-  },
-  {
-    baseName: join("build-a-plugin", "quick-start"),
-    requiredTokens: ["turboism-plugin", "cubism-versions.json"],
+    requiredTokens: ["lifecycle.hotReload", "schemaVersion"],
   },
   {
     baseName: join("build-a-plugin", "manifest"),
     requiredTokens: [
       "META-INF/turboism/cubism-versions.json",
-      "cubism-versions.json",
       "turboism.plugin-cubism-versions/v1",
     ],
   },

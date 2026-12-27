@@ -187,7 +187,7 @@ Plugin IDs use reverse-domain syntax with at least one dot (`dev.example.plugin.
 }
 ```
 
-Version support metadata lives in a separate sidecar file rather than a `cubismVersions` property in `plugin.json`: **`META-INF/turboism/cubism-versions.json`** inside Java plugin JARs, or **`cubism-versions.json`** at the plugin root (next to `plugin.json`, or inside the single top-level folder of a `.zip` archive) for Python plugins. Both share the same `turboism.plugin-cubism-versions/v1` schema (`plugin` must equal the descriptor `id`, file size at most 64 KiB, `supportedVersions` non-empty and optional `fullFeatureVersions` a subset of `supportedVersions`, with at most 256 deduplicated `MAJOR.MINOR.PATCH` versions per list). For Python plugin directories, the sidecar must be a regular file with symbolic links and Windows reparse points rejected fail-closed. The Java setup script or `turboism-plugin init` creates this file; narrow its lists to the versions your plugin actually supports. SDK annotations alone do not prove plugin compatibility.
+Version support metadata lives in **`META-INF/turboism/cubism-versions.json`**, not a `cubismVersions` property in `plugin.json`. The setup script creates this file; narrow its lists to the versions your plugin actually supports. `fullFeatureVersions` must be a subset of `supportedVersions`. SDK annotations alone do not prove plugin compatibility.
 
 ## Build and validate
 

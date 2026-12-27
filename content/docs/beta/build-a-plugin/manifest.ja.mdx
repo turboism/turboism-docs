@@ -187,7 +187,7 @@ Plugin ID は、少なくとも 1 つのドットを含む reverse-domain syntax
 }
 ```
 
-対応バージョンのメタデータは `plugin.json` の `cubismVersions` プロパティではなく独立したサイドカーファイルに記載します。Java プラグイン JAR では **`META-INF/turboism/cubism-versions.json`**、Python プラグインではプラグインルートの **`cubism-versions.json`**（`plugin.json` と同じ階層、または `.zip` 内の単一トップレベルディレクトリ直下）に配置します。両者は共通の `turboism.plugin-cubism-versions/v1` スキーマを使用します（`plugin` は記述子の `id` と一致、ファイルサイズ上限 64 KiB、`supportedVersions` は空不可かつ任意の `fullFeatureVersions` は `supportedVersions` の部分集合、各リスト最大 256 件の重複しない `MAJOR.MINOR.PATCH` バージョン）。Python プラグインディレクトリでは通常ファイルである必要があり、シンボリックリンクと Windows リパースポイントは fail-closed で拒否されます。Java のセットアップスクリプトまたは `turboism-plugin init` がこのファイルを生成します。実際に対応するバージョンに限定してください。SDK の注釈だけでプラグインの互換性は証明できません。
+対応バージョンのメタデータは **`META-INF/turboism/cubism-versions.json`** に記載します。`plugin.json` の `cubismVersions` プロパティではありません。セットアップが生成する一覧を実際に対応するバージョンに限定してください。`fullFeatureVersions` は `supportedVersions` の部分集合です。SDK の注釈だけでプラグインの互換性は証明できません。
 
 ## build と検証
 
