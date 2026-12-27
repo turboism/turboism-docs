@@ -1,15 +1,18 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  CHANNELS,
   GITHUB_API_MAX_BUFFER,
   RELEASES_PER_PAGE,
   RELEASE_LIST_JQ,
   PYTHON_RELEASES_JQ_FILTER,
   buildGithubApiArgs,
+  checkLocalChannelRelease,
   fetchGithubApi,
   fetchPublishedReleases,
   publicationTarget,
@@ -942,16 +945,97 @@ test("shared prerelease helpers preserve channel-specific error messages and dis
   );
 });
 
+test("checkLocalChannelRelease reports stable_changed accurately and outputs false when all three local publication.json files match targets", () => {
+  const tempDir = mkdtempSync(join(tmpdir(), "turboism-check-local-"));
+  const outputFile = join(tempDir, "github-output.txt");
+  const logs = [];
+  try {
+    const stableTarget = publicationTarget(policy, release, sha);
+    const unchanged = checkLocalChannelRelease(CHANNELS.stable, {
+      resolveTarget: () => stableTarget,
+      readLocal: () => ({ ...stableTarget }),
+      outputFile,
+      log: (line) => logs.push(line),
+    });
+    assert.deepEqual(unchanged, { target: stableTarget, changed: false });
+
+    const newerTarget = publicationTarget(
+      policy,
+      { ...release, tag_name: "v0.68.0" },
+      "b".repeat(40),
+    );
+    const advanced = checkLocalChannelRelease(CHANNELS.stable, {
+      resolveTarget: () => newerTarget,
+      readLocal: () => ({ ...stableTarget }),
+      outputFile,
+      log: (line) => logs.push(line),
+    });
+    assert.deepEqual(advanced, { target: newerTarget, changed: true });
+
+    const missingLocal = checkLocalChannelRelease(CHANNELS.stable, {
+      resolveTarget: () => stableTarget,
+      readLocal: () => null,
+      outputFile,
+      log: (line) => logs.push(line),
+    });
+    assert.deepEqual(missingLocal, { target: stableTarget, changed: true });
+
+    assert.equal(
+      readFileSync(outputFile, "utf8"),
+      "stable_changed=false\nstable_changed=true\nstable_changed=true\n",
+    );
+
+    const committedOutputFile = join(tempDir, "committed-output.txt");
+    const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+    const committedStable = JSON.parse(
+      readFileSync(join(repoRoot, "public", "api", "sdk", "publication.json"), "utf8"),
+    );
+    const committedBeta = JSON.parse(
+      readFileSync(join(repoRoot, "public", "api", "sdk-beta", "publication.json"), "utf8"),
+    );
+    const committedPython = JSON.parse(
+      readFileSync(join(repoRoot, "public", "api", "python-sdk", "publication.json"), "utf8"),
+    );
+
+    const stableRes = checkLocalChannelRelease(CHANNELS.stable, {
+      resolveTarget: () => committedStable,
+      outputFile: committedOutputFile,
+      log: () => {},
+    });
+    const betaRes = checkLocalChannelRelease(CHANNELS.betaJava, {
+      resolveTarget: () => committedBeta,
+      outputFile: committedOutputFile,
+      log: () => {},
+    });
+    const pythonRes = checkLocalChannelRelease(CHANNELS.python, {
+      resolveTarget: () => committedPython,
+      outputFile: committedOutputFile,
+      log: () => {},
+    });
+
+    assert.equal(stableRes.changed, false);
+    assert.equal(betaRes.changed, false);
+    assert.equal(pythonRes.changed, false);
+    assert.equal(
+      readFileSync(committedOutputFile, "utf8"),
+      "stable_changed=false\nbeta_changed=false\npython_changed=false\n",
+    );
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
 test("CLI rejects invalid subcommands and malformed argument counts with exact Usage message", () => {
   const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const scriptPath = join(repoRoot, "scripts", "publish-sdk-api.mjs");
   const expectedUsage =
-    "Usage: node scripts/publish-sdk-api.mjs resolve | check | validate | validate-local | sync <source-directory> | resolve-python | check-python | validate-local-python | sync-python <source-directory> | resolve-beta | check-beta | validate-local-beta | sync-beta <source-directory>";
+    "Usage: node scripts/publish-sdk-api.mjs resolve | check | check-local | validate | validate-local | sync <source-directory> | resolve-python | check-python | validate-local-python | sync-python <source-directory> | resolve-beta | check-beta | validate-local-beta | sync-beta <source-directory>";
 
   for (const args of [
     [],
     ["unknown-command"],
     ["resolve", "unexpected-arg"],
+    ["check-local", "unexpected-arg"],
     ["sync"],
     ["sync-python"],
     ["sync-beta"],

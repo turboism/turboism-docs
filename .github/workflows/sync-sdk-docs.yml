@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "17 */6 * * *" # Check for new approved Java Stable and Python SDK releases every 6 hours.
   workflow_dispatch:
+    inputs:
+      force_sync:
+        description: "Run full SDK regeneration even if local publication.json versions already match"
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -32,14 +38,6 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Set up Python and pdoc
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-
-      - name: Install pdoc
-        run: python -m pip install --upgrade pip pdoc
-
       - name: Test SDK publication identity and approval gates
         run: node --test tests/sdk-publication.test.mjs tests/sdk-sync-guards.test.mjs
 
@@ -48,11 +46,138 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          node scripts/publish-sdk-api.mjs resolve
-          node scripts/publish-sdk-api.mjs resolve-beta
-          node scripts/publish-sdk-api.mjs resolve-python
+          node scripts/publish-sdk-api.mjs check-local
+          node scripts/publish-sdk-api.mjs check-beta
+          node scripts/publish-sdk-api.mjs check-python
+
+      - name: Decide whether SDK sync is required
+        id: sync_gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          FORCE_SYNC: ${{ inputs.force_sync }}
+          STABLE_CHANGED: ${{ steps.targets.outputs.stable_changed }}
+          BETA_CHANGED: ${{ steps.targets.outputs.beta_changed }}
+          PYTHON_CHANGED: ${{ steps.targets.outputs.python_changed }}
+          JAVA_VERSION: ${{ steps.targets.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="automation/sync-sdk-docs-${JAVA_VERSION}"
+          remote_sha="$(git ls-remote --heads origin "refs/heads/${branch}" | awk 'NR == 1 { print $1 }')"
+          pr_number="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
+
+          has_version_change="false"
+          if [ "$STABLE_CHANGED" = "true" ] || [ "$BETA_CHANGED" = "true" ] || [ "$PYTHON_CHANGED" = "true" ]; then
+            has_version_change="true"
+          fi
+
+          has_orphaned_branch="false"
+          if [ -n "$remote_sha" ] && [ -z "$pr_number" ] && [ "$remote_sha" != "$(git rev-parse HEAD)" ]; then
+            has_orphaned_branch="true"
+          fi
+
+          should_sync="false"
+          reason="all SDK channels are already synced and no pending sync branch needs a PR"
+          if [ "$EVENT_NAME" != "schedule" ] && [ "${FORCE_SYNC:-true}" != "false" ]; then
+            should_sync="true"
+            reason="manual workflow_dispatch run"
+          elif [ "$has_version_change" = "true" ]; then
+            should_sync="true"
+            reason="one or more SDK channels advanced (stable=${STABLE_CHANGED:-false}, beta=${BETA_CHANGED:-false}, python=${PYTHON_CHANGED:-false})"
+          elif [ "$has_orphaned_branch" = "true" ]; then
+            should_sync="true"
+            reason="existing sync branch '${branch}' has no open pull request"
+          fi
+
+          {
+            printf 'should_sync=%s\n' "$should_sync"
+            printf 'branch=%s\n' "$branch"
+            printf 'open_pr_number=%s\n' "$pr_number"
+            printf 'reason=%s\n' "$reason"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "SDK sync decision: should_sync=${should_sync} (${reason})"
+          if [ "$should_sync" != "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            {
+              printf '### SDK Sync Skipped (Already Up to Date)\n\n'
+              printf -- '- **Reason**: %s\n' "$reason"
+              printf -- '- **Target branch**: `%s`\n' "$branch"
+              printf -- '- **Channel diff**: stable=`%s`, beta=`%s`, python=`%s`\n' "${STABLE_CHANGED:-false}" "${BETA_CHANGED:-false}" "${PYTHON_CHANGED:-false}"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Mint GitHub App token for SDK sync PRs
+        id: app_token
+        if: ${{ steps.sync_gate.outputs.should_sync == 'true' && env.SDK_SYNC_APP_ID != '' && env.SDK_SYNC_APP_PRIVATE_KEY != '' }}
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ secrets.SDK_SYNC_APP_ID }}
+          private-key: ${{ secrets.SDK_SYNC_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Preflight verify SDK sync PR credentials
+        if: steps.sync_gate.outputs.should_sync == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token || secrets.SDK_SYNC_PR_TOKEN || github.token }}
+          USING_APP_TOKEN: ${{ steps.app_token.outputs.token != '' }}
+          HAS_SDK_SYNC_PR_TOKEN: ${{ secrets.SDK_SYNC_PR_TOKEN != '' }}
+          ALLOW_DEFAULT_TOKEN_PR: ${{ vars.SDK_SYNC_ALLOW_DEFAULT_TOKEN_PR }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TARGET_BRANCH: ${{ steps.sync_gate.outputs.branch }}
+          OPEN_PR_NUMBER: ${{ steps.sync_gate.outputs.open_pr_number }}
+        run: |
+          set -euo pipefail
+          if [ "$USING_APP_TOKEN" = "true" ] || [ "$HAS_SDK_SYNC_PR_TOKEN" = "true" ]; then
+            if [ "$USING_APP_TOKEN" = "true" ]; then
+              token_source="GitHub App token (SDK_SYNC_APP_ID / SDK_SYNC_APP_PRIVATE_KEY)"
+            else
+              token_source="dedicated secret (SDK_SYNC_PR_TOKEN)"
+            fi
+            if ! gh api "repos/${GITHUB_REPOSITORY}" --silent; then
+              echo "::error::Preflight credential check failed for ${GITHUB_REPOSITORY} using ${token_source}. Verify the token is valid, unexpired, and granted access to ${GITHUB_REPOSITORY}."
+              if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+                {
+                  printf '### SDK Sync Aborted During Preflight (Invalid PR Credentials)\n\n'
+                  printf -- '- **Repository**: `%s`\n' "$GITHUB_REPOSITORY"
+                  printf -- '- **Target branch**: `%s`\n' "$TARGET_BRANCH"
+                  printf -- '- **Token source**: %s\n\n' "$token_source"
+                  printf '#### How to fix\n'
+                  printf '1. Verify `SDK_SYNC_APP_ID` / `SDK_SYNC_APP_PRIVATE_KEY` or `SDK_SYNC_PR_TOKEN` is valid and unexpired.\n'
+                  printf '2. Ensure the credential is scoped to `%s` with `Contents: Read and write` and `Pull requests: Read and write` permissions.\n' "$GITHUB_REPOSITORY"
+                } >> "$GITHUB_STEP_SUMMARY"
+              fi
+              exit 1
+            fi
+            echo "Verified PR credentials via ${token_source}."
+            exit 0
+          fi
+
+          allow_default_token_pr="${ALLOW_DEFAULT_TOKEN_PR:-}"
+          allow_default_token_pr="${allow_default_token_pr,,}"
+          if [ -z "$OPEN_PR_NUMBER" ] && [ "$allow_default_token_pr" != "true" ]; then
+            echo "::error::Cannot create pull request for branch '${TARGET_BRANCH}': neither GitHub App secrets (SDK_SYNC_APP_ID / SDK_SYNC_APP_PRIVATE_KEY) nor SDK_SYNC_PR_TOKEN are configured, and repository variable SDK_SYNC_ALLOW_DEFAULT_TOKEN_PR is not 'true'. Aborting before SDK build and git push to avoid wasting CI time or creating an orphaned branch."
+
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              {
+                printf '### SDK Sync Aborted During Preflight (Missing Pull Request Credentials)\n\n'
+                printf -- '- **Repository**: `%s`\n' "$GITHUB_REPOSITORY"
+                printf -- '- **Target branch**: `%s` (aborted before SDK build, `git commit`, and `git push`)\n' "$TARGET_BRANCH"
+                printf -- '- **Token source**: default `github.token` (fallback)\n'
+                printf -- '- **Open PR**: none found\n\n'
+                printf '#### How to fix\n'
+                printf '1. **Configure a dedicated least-privilege token (recommended)**: Add GitHub App secrets `SDK_SYNC_APP_ID` and `SDK_SYNC_APP_PRIVATE_KEY` (or a fine-grained PAT `SDK_SYNC_PR_TOKEN`) scoped only to `%s` with `Contents: Read and write` and `Pull requests: Read and write` permissions.\n' "$GITHUB_REPOSITORY"
+                printf '2. **Explicitly allow default Actions token**: Enable **Allow GitHub Actions to create and approve pull requests** in repository and organization **Settings -> Actions -> General -> Workflow permissions**, and set repository variable `SDK_SYNC_ALLOW_DEFAULT_TOKEN_PR=true`.\n'
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+
+            exit 1
+          fi
+
+          echo "::notice::Neither GitHub App secrets (SDK_SYNC_APP_ID / SDK_SYNC_APP_PRIVATE_KEY) nor SDK_SYNC_PR_TOKEN are configured; proceeding with default github.token (open PR: ${OPEN_PR_NUMBER:-none}, SDK_SYNC_ALLOW_DEFAULT_TOKEN_PR=${ALLOW_DEFAULT_TOKEN_PR:-unset})."
 
       - name: Check out immutable Java Stable SDK source
+        if: steps.sync_gate.outputs.should_sync == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: turboism/Turboism
@@ -61,7 +186,7 @@ jobs:
           persist-credentials: false
 
       - name: Check out immutable Java Beta SDK source
-        if: steps.targets.outputs.beta_enabled == 'true'
+        if: steps.sync_gate.outputs.should_sync == 'true' && steps.targets.outputs.beta_enabled == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: turboism/Turboism
@@ -70,6 +195,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Java toolchain
+        if: steps.sync_gate.outputs.should_sync == 'true'
         uses: actions/setup-java@d2bb5a81bf6132351ee9adcc0bba8261a8d34d48
         with:
           distribution: temurin
@@ -80,6 +206,7 @@ jobs:
             .sdk-source/gradle/wrapper/gradle-wrapper.properties
 
       - name: Check out immutable Python SDK source
+        if: steps.sync_gate.outputs.should_sync == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: turboism/Turboism
@@ -87,35 +214,49 @@ jobs:
           path: .python-sdk-source
           persist-credentials: false
 
+      - name: Set up Python and pdoc
+        if: steps.sync_gate.outputs.should_sync == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install pdoc
+        if: steps.sync_gate.outputs.should_sync == 'true'
+        run: python -m pip install --upgrade pip pdoc
+
       - name: Sync Java Stable SDK Javadoc and sdk-metadata.json
+        if: steps.sync_gate.outputs.should_sync == 'true'
         env:
           TURBOISM_WORKTREE_ID: docs-sdk-api
         run: node scripts/publish-sdk-api.mjs sync .sdk-source
 
       - name: Sync Java Beta SDK Javadoc and sdk-beta-metadata.json
-        if: steps.targets.outputs.beta_enabled == 'true'
+        if: steps.sync_gate.outputs.should_sync == 'true' && steps.targets.outputs.beta_enabled == 'true'
         env:
           TURBOISM_WORKTREE_ID: docs-beta-sdk-api
         run: node scripts/publish-sdk-api.mjs sync-beta .beta-sdk-source
 
       - name: Sync Python SDK HTML docs and python-sdk-metadata.json
+        if: steps.sync_gate.outputs.should_sync == 'true'
         env:
           TURBOISM_WORKTREE_ID: docs-python-sdk-api
         run: node scripts/publish-sdk-api.mjs sync-python .python-sdk-source
 
       - name: Sync Stable compatibility data
+        if: steps.sync_gate.outputs.should_sync == 'true'
         env:
           JAVA_VERSION: ${{ steps.targets.outputs.version }}
         run: node scripts/sync-compatibility.mjs --source=.sdk-source --release-version="$JAVA_VERSION"
 
       - name: Sync Beta compatibility data
-        if: steps.targets.outputs.beta_enabled == 'true'
+        if: steps.sync_gate.outputs.should_sync == 'true' && steps.targets.outputs.beta_enabled == 'true'
         env:
           JAVA_VERSION: ${{ steps.targets.outputs.version }}
           BETA_VERSION: ${{ steps.targets.outputs.beta_version }}
         run: node scripts/sync-compatibility.mjs --channel=beta --source=.beta-sdk-source --release-version="$BETA_VERSION" --stable-version="$JAVA_VERSION"
 
       - name: Sync installer contract data
+        if: steps.sync_gate.outputs.should_sync == 'true'
         run: node scripts/sync-installer-contract.mjs --source=.sdk-source
 
       - name: Clean temporary source checkouts
@@ -123,21 +264,13 @@ jobs:
         run: rm -rf .sdk-source .beta-sdk-source .python-sdk-source
 
       - name: Install dependencies and verify release checks
+        if: steps.sync_gate.outputs.should_sync == 'true'
         run: |
           npm ci
           npm run release:check
 
-      - name: Mint GitHub App token for SDK sync PRs
-        id: app_token
-        if: ${{ env.SDK_SYNC_APP_ID != '' && env.SDK_SYNC_APP_PRIVATE_KEY != '' }}
-        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
-        with:
-          app-id: ${{ secrets.SDK_SYNC_APP_ID }}
-          private-key: ${{ secrets.SDK_SYNC_APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
-
       - name: Open or update SDK sync pull request
+        if: steps.sync_gate.outputs.should_sync == 'true'
         env:
           GH_TOKEN: ${{ steps.app_token.outputs.token || secrets.SDK_SYNC_PR_TOKEN || github.token }}
           USING_APP_TOKEN: ${{ steps.app_token.outputs.token != '' }}
