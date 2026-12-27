@@ -763,6 +763,153 @@ test("checkChannelContentGuards allows Beta historical 0.70.17 context while rej
   });
 });
 
+test("checkChannelContentGuards enforces Beta release-tag feature gates for turboism-plugin CLI and Python root cubism-versions.json without false positives on Java sidecars", () => {
+  withTempDir((dir) => {
+    const betaFeatureGates = {
+      pythonPluginCli: {
+        minVersion: "0.70.19-beta.2",
+        blockedSourceCommits: ["2b475824707265681f384c9e9502f0c43e5097f5"],
+      },
+      pythonRootCubismVersionsSidecar: {
+        minVersion: "0.70.19-beta.2",
+        blockedSourceCommits: ["2b475824707265681f384c9e9502f0c43e5097f5"],
+      },
+    };
+    const makeManifest = (betaVersion) => ({
+      format: "turboism-docs.channels/v1",
+      retiredVersions: ["0.67.4", "5.3.04"],
+      channels: {
+        stable: {
+          version: "0.70.16",
+          contentDir: "content/docs/stable",
+          disallowedVersionPrefixes: ["0.70.17", "0.70.18", "0.70.19"],
+        },
+        beta: {
+          version: betaVersion,
+          contentDir: "content/docs/beta",
+          noindex: true,
+          disallowedVersionPrefixes: ["0.70.17", "0.70.18"],
+          featureGates: betaFeatureGates,
+        },
+      },
+    });
+
+    writeFixtureFile(
+      dir,
+      "docs-channels.json",
+      JSON.stringify(makeManifest("0.70.19-beta.1"), null, 2),
+    );
+    writeFixtureFile(
+      dir,
+      "lib/compatibility/beta-data.json",
+      JSON.stringify({ sourceCommitFull: "2b475824707265681f384c9e9502f0c43e5097f5" }, null, 2),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/ok.mdx",
+      "---\ntitle: Stable\ndescription: Stable\n---\nSupports 0.70.16.\n",
+    );
+    // Allowed Java sidecar, templates, and Java JAR filenames
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/build-a-plugin/manifest.mdx",
+      "---\ntitle: Manifest\ndescription: Manifest\n---\nJava JARs place version metadata at `META-INF/turboism/cubism-versions.json`.\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/build-a-plugin/quick-start.mdx",
+      "---\ntitle: Quick Start\ndescription: Quick Start\n---\nUse `turboism-plugin-template` or `turboism-python-plugin-template` to build `myplugin-turboism-plugin-0.1.0.jar` with `META-INF/turboism/cubism-versions.json`.\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/build-a-plugin/first-plugin/read-the-model.mdx",
+      '---\ntitle: Read Model\ndescription: Java tutorial\n---\nOpen `src/main/resources/META-INF/turboism/cubism-versions.json`.\n```json title="cubism-versions.json"\n{}\n```\n',
+    );
+    // Blocked unreleased CLI and Python root sidecar
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/build-a-plugin/cli-leak.mdx",
+      "---\ntitle: CLI Leak\ndescription: CLI Leak\n---\nRun `turboism-plugin validate .` before shipping.\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/build-a-plugin/module-cli-leak.mdx",
+      "---\ntitle: Module CLI Leak\ndescription: Module CLI Leak\n---\nRun `python -m turboism.plugin_cli package .`.\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/build-a-plugin/python-sidecar-leak.mdx",
+      "---\ntitle: Sidecar Leak\ndescription: Sidecar Leak\n---\nPlace `cubism-versions.json` next to `plugin.json` in your Python plugin ZIP.\n",
+    );
+
+    const beta1Errors = checkChannelContentGuards(dir);
+    assert.ok(!beta1Errors.some((msg) => msg.includes("manifest.mdx")), beta1Errors.join("\n"));
+    assert.ok(!beta1Errors.some((msg) => msg.includes("quick-start.mdx")), beta1Errors.join("\n"));
+    assert.ok(
+      !beta1Errors.some((msg) => msg.includes("read-the-model.mdx")),
+      beta1Errors.join("\n"),
+    );
+    assert.ok(
+      beta1Errors.some(
+        (msg) =>
+          msg.includes("pythonPluginCli") &&
+          msg.includes("turboism-plugin") &&
+          msg.includes("cli-leak.mdx"),
+      ),
+      beta1Errors.join("\n"),
+    );
+    assert.ok(
+      beta1Errors.some(
+        (msg) =>
+          msg.includes("pythonPluginCli") &&
+          msg.includes("turboism.plugin_cli") &&
+          msg.includes("module-cli-leak.mdx"),
+      ),
+      beta1Errors.join("\n"),
+    );
+    assert.ok(
+      beta1Errors.some(
+        (msg) =>
+          msg.includes("pythonRootCubismVersionsSidecar") &&
+          msg.includes("cubism-versions.json") &&
+          msg.includes("python-sidecar-leak.mdx"),
+      ),
+      beta1Errors.join("\n"),
+    );
+
+    // Bumping Beta version to 0.70.19-beta.2 while beta-data.json still points to the v0.70.19-beta.1 commit stays blocked.
+    writeFixtureFile(
+      dir,
+      "docs-channels.json",
+      JSON.stringify(makeManifest("0.70.19-beta.2"), null, 2),
+    );
+    const staleCommitErrors = checkChannelContentGuards(dir);
+    assert.ok(
+      staleCommitErrors.some(
+        (msg) =>
+          msg.includes("2b475824707265681f384c9e9502f0c43e5097f5") && msg.includes("cli-leak.mdx"),
+      ),
+      staleCommitErrors.join("\n"),
+    );
+    assert.ok(
+      staleCommitErrors.some(
+        (msg) =>
+          msg.includes("2b475824707265681f384c9e9502f0c43e5097f5") &&
+          msg.includes("python-sidecar-leak.mdx"),
+      ),
+      staleCommitErrors.join("\n"),
+    );
+
+    // Upgrading both Beta version (>= 0.70.19-beta.2) and beta-data.json sourceCommitFull unblocks the features.
+    writeFixtureFile(
+      dir,
+      "lib/compatibility/beta-data.json",
+      JSON.stringify({ sourceCommitFull: "f09cf8bf7e10587cd1e2c01c477649925dc39bfc" }, null, 2),
+    );
+    assert.deepEqual(checkChannelContentGuards(dir), []);
+  });
+});
+
 test("checkRepoConfigInvariants rejects duplicate redirect entries in next.config.ts", () => {
   withTempDir((dir) => {
     writeFixtureFile(
@@ -1979,7 +2126,6 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         "## Prepare a Java plugin JAR",
         "- Normalized Java JAR up to 32 MiB compressed / 128 MiB uncompressed; Beta (`>= 0.70.19-beta.1`) desktop verifier accepts 32 MiB, Stable (`<= 0.70.16`) accepts 16 MiB.",
         "## Prepare a Python plugin ZIP",
-        "- Use `turboism-plugin` to validate and package root `cubism-versions.json` (`turboism.plugin-cubism-versions/v1`).",
         '- Put `plugin.json` (`schemaVersion` `2`–`5`, `language: "py"` or `"python"`, at most 64 KiB) at root with `i18n` `.properties` bundles and `CHANGELOG.md`.',
         "- Both local runtime and Plugin Directory enforce 32 MiB / 128 MiB / 2,048 entries.",
         '- Preflight and runtime default `environment.requiresCubism` to `true`; set `"environment": { "requiresCubism": false }` for non-Cubism plugins and run scanPythonZip.',
@@ -1990,7 +2136,6 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         "## 准备 Java 插件 JAR",
         "- 规范化 Java JAR 上限 32 MiB / 128 MiB；Beta（`>= 0.70.19-beta.1`）校验器为 32 MiB，Stable（`<= 0.70.16`）为 16 MiB。",
         "## 准备 Python 插件 ZIP",
-        "- 使用 `turboism-plugin` 校验并打包根目录 `cubism-versions.json`（`turboism.plugin-cubism-versions/v1`）。",
         "- 将 `plugin.json`（`schemaVersion` `2`–`5`）放在根目录，支持 `i18n` `.properties` 与 `CHANGELOG.md`。",
         "- 本地运行时与插件目录均限制 32 MiB / 128 MiB / 2,048。",
         "- 预检与运行时均将 `environment.requiresCubism` 默认设为 `true`，并运行 scanPythonZip。",
@@ -2001,7 +2146,6 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         "## Java プラグイン JAR を準備する",
         "- 正規化 Java JAR は 32 MiB / 128 MiB。Beta（`>= 0.70.19-beta.1`）検証器は 32 MiB、Stable（`<= 0.70.16`）は 16 MiB。",
         "## Python プラグイン ZIP を準備する",
-        "- `turboism-plugin` でルート `cubism-versions.json`（`turboism.plugin-cubism-versions/v1`）を検証・パッケージ化します。",
         "- `plugin.json`（`schemaVersion` `2`–`5`）をルートに置き、`i18n` の `.properties` と `CHANGELOG.md` を含めます。",
         "- ローカルと Plugin Directory はどちらも 32 MiB / 128 MiB / 2,048。",
         "- プリフライトとランタイムは `environment.requiresCubism` を既定で `true` とし scanPythonZip を実行します。",
@@ -2012,7 +2156,6 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         "## Java 플러그인 JAR 준비",
         "- 정규화 Java JAR은 32 MiB / 128 MiB. Beta(`>= 0.70.19-beta.1`) 검증기는 32 MiB, Stable(`<= 0.70.16`)은 16 MiB.",
         "## Python 플러그인 ZIP 준비",
-        "- `turboism-plugin`으로 루트 `cubism-versions.json`(`turboism.plugin-cubism-versions/v1`)을 검증하고 패키징합니다.",
         "- `plugin.json`(`schemaVersion` `2`–`5`)을 루트에 두고 `i18n` `.properties`와 `CHANGELOG.md`를 포함합니다.",
         "- 로컬과 플러그인 디렉터리 모두 32 MiB / 128 MiB / 2,048.",
         "- 사전 검사와 런타임 모두 `environment.requiresCubism` 기본값을 `true`로 처리하며 scanPythonZip을 실행합니다.",
@@ -2214,20 +2357,6 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       assert.ok(
         errors.some((msg) => msg.includes("requiresCubism default false") && msg.includes(pubFile)),
         `Expected stale preflight requiresCubism default false violation in ${pubFile}`,
-      );
-      assert.ok(
-        errors.some((msg) => msg.includes('"turboism-plugin"') && msg.includes(pubFile)),
-        `Expected missing turboism-plugin violation in ${pubFile}`,
-      );
-      assert.ok(
-        errors.some((msg) => msg.includes('"cubism-versions.json"') && msg.includes(pubFile)),
-        `Expected missing cubism-versions.json violation in ${pubFile}`,
-      );
-      assert.ok(
-        errors.some(
-          (msg) => msg.includes('"turboism.plugin-cubism-versions/v1"') && msg.includes(pubFile),
-        ),
-        `Expected missing turboism.plugin-cubism-versions/v1 violation in ${pubFile}`,
       );
       assert.ok(
         errors.some((msg) => msg.includes('"POST /api/media/upload"') && msg.includes(pubFile)),
@@ -2558,7 +2687,7 @@ test("checkPythonSdkSnippets enforces same-page plugin.json permissions and cubi
 
     assert.deepEqual(checkPythonSdkSnippets(dir, contentRoot), []);
 
-    // 4. Negative cases: missing event.subscribe, event.publish, file.write, and cubism-versions.json (explicit & default).
+    // 4. Negative cases: missing event.subscribe, event.publish, file.write, and gated cubism-versions.json (explicit & default).
     writeFixtureFile(
       contentRoot,
       "build-a-plugin/missing-permissions-and-sidecar.mdx",
@@ -2620,28 +2749,46 @@ test("checkPythonSdkSnippets enforces same-page plugin.json permissions and cubi
       ].join("\n"),
     );
 
-    const errors = checkPythonSdkSnippets(dir, contentRoot);
+    // Under 0.70.19-beta.1 (sidecar feature gate disabled), permissions are still enforced while cubism-versions.json is not required.
+    const gatedErrors = checkPythonSdkSnippets(dir, contentRoot);
     assert.ok(
-      errors.some(
+      gatedErrors.some(
         (msg) =>
           msg.includes("turboism.event.subscribe") &&
           msg.includes("build-a-plugin/missing-permissions-and-sidecar.mdx"),
       ),
     );
     assert.ok(
-      errors.some(
+      gatedErrors.some(
         (msg) =>
           msg.includes("turboism.event.publish") &&
           msg.includes("build-a-plugin/missing-permissions-and-sidecar.mdx"),
       ),
     );
     assert.ok(
-      errors.some(
+      gatedErrors.some(
         (msg) =>
           msg.includes("turboism.file.write") &&
           msg.includes("build-a-plugin/missing-permissions-and-sidecar.mdx"),
       ),
     );
+    assert.ok(!gatedErrors.some((msg) => msg.includes("cubism-versions.json")));
+
+    // When the Beta channel enables pythonRootCubismVersionsSidecar (>= 0.70.19-beta.2), missing cubism-versions.json is flagged.
+    const enabledManifest = {
+      channels: {
+        beta: {
+          version: "0.70.19-beta.2",
+          featureGates: {
+            pythonRootCubismVersionsSidecar: {
+              minVersion: "0.70.19-beta.2",
+              blockedSourceCommits: ["2b475824707265681f384c9e9502f0c43e5097f5"],
+            },
+          },
+        },
+      },
+    };
+    const errors = checkPythonSdkSnippets(dir, contentRoot, { manifest: enabledManifest });
     assert.ok(
       errors.some(
         (msg) =>
@@ -2664,15 +2811,13 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
     const contentRoot = path.join(dir, "content", "docs", "beta");
     const validContent = {
       "build-a-plugin/python-sdk":
-        "format category tags resources i18n capabilities lifecycle eventExports eventImports eventContracts normalizeLegacyV2 PluginCustomEvent SdkInputStream PluginPaths configDir dataDir cacheDir stateDir bake_physics_async bake_motion_sync_async IllegalStateException failure_boundary no_failure_interception turboism-plugin python -m turboism.plugin_cli cubism-versions.json turboism.plugin-cubism-versions/v1 README_ja.md README_ko.md -Dturboism.python.sandbox.failClosed",
+        "format category tags resources i18n capabilities lifecycle eventExports eventImports eventContracts normalizeLegacyV2 PluginCustomEvent SdkInputStream PluginPaths configDir dataDir cacheDir stateDir bake_physics_async bake_motion_sync_async IllegalStateException failure_boundary no_failure_interception README_ja.md README_ko.md",
       "build-a-plugin/python-first-plugin":
-        "schemaVersion lifecycle PluginPaths PluginCustomEvent SdkInputStream bake_physics_async turboism-plugin turboism-plugin validate turboism-plugin package cubism-versions.json turboism.plugin-cubism-versions/v1",
+        "schemaVersion lifecycle PluginPaths PluginCustomEvent SdkInputStream bake_physics_async scripts/build.py",
       "build-a-plugin/overview": "lifecycle.hotReload ./python-first-plugin",
-      "build-a-plugin/local-development":
-        "lifecycle.hotReload schemaVersion turboism-plugin cubism-versions.json turboism.plugin-cubism-versions/v1",
-      "build-a-plugin/quick-start": "turboism-plugin cubism-versions.json",
+      "build-a-plugin/local-development": "lifecycle.hotReload schemaVersion",
       "build-a-plugin/manifest":
-        "META-INF/turboism/cubism-versions.json cubism-versions.json turboism.plugin-cubism-versions/v1",
+        "META-INF/turboism/cubism-versions.json turboism.plugin-cubism-versions/v1",
       "build-a-plugin/plugin-interfaces": "@subscribe_event PluginCustomEvent",
       "build-a-plugin/key-mechanisms/lifecycle-and-cleanup":
         "PythonHostManager @subscribe_event ctx.disposable_scope() lifecycle.hotReload",
@@ -2692,7 +2837,6 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
     assert.deepEqual(checkBetaPythonParityDocs(contentRoot), []);
 
     writeFixtureFile(contentRoot, "build-a-plugin/python-sdk.ko.mdx", "incomplete");
-    writeFixtureFile(contentRoot, "build-a-plugin/quick-start.ja.mdx", "Java only");
     writeFixtureFile(
       contentRoot,
       "build-a-plugin/manifest.zh.mdx",
@@ -2719,13 +2863,6 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
     assert.ok(
       errors.some(
         (msg) =>
-          msg.includes('Missing required Python parity term "turboism-plugin"') &&
-          msg.includes("build-a-plugin/python-sdk.ko.mdx"),
-      ),
-    );
-    assert.ok(
-      errors.some(
-        (msg) =>
           msg.includes('Missing required Python parity term "README_ja.md"') &&
           msg.includes("build-a-plugin/python-sdk.ko.mdx"),
       ),
@@ -2735,21 +2872,6 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
         (msg) =>
           msg.includes('Missing required Python parity term "README_ko.md"') &&
           msg.includes("build-a-plugin/python-sdk.ko.mdx"),
-      ),
-    );
-    assert.ok(
-      errors.some(
-        (msg) =>
-          msg.includes(
-            'Missing required Python parity term "-Dturboism.python.sandbox.failClosed"',
-          ) && msg.includes("build-a-plugin/python-sdk.ko.mdx"),
-      ),
-    );
-    assert.ok(
-      errors.some(
-        (msg) =>
-          msg.includes('Missing required Python parity term "turboism-plugin"') &&
-          msg.includes("build-a-plugin/quick-start.ja.mdx"),
       ),
     );
     assert.ok(
