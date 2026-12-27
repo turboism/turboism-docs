@@ -288,15 +288,22 @@ function compactRanges(versions, reviewed) {
     .join(", ");
 }
 
-function normalizeLocalizedLabel(label) {
+// Source matrix labels still carry these variants; the documentation terminology is canonical.
+const ZH_LABEL_TERMINOLOGY = [["曲面变形器", "弯曲变形器"]];
+
+/** Aligns source matrix labels with the terminology the compatibility guards require. */
+export function normalizeLocalizedLabel(label) {
   if (!label || typeof label !== "object") return label;
-  if (typeof label.ja !== "string" || !label.ja.includes("贡献")) {
-    return label;
+  const normalized = { ...label };
+  if (typeof normalized.ja === "string" && normalized.ja.includes("贡献")) {
+    normalized.ja = normalized.ja.replaceAll("贡献", "貢献");
   }
-  return {
-    ...label,
-    ja: label.ja.replaceAll("贡献", "貢献"),
-  };
+  if (typeof normalized.zh === "string") {
+    for (const [from, to] of ZH_LABEL_TERMINOLOGY) {
+      normalized.zh = normalized.zh.replaceAll(from, to);
+    }
+  }
+  return normalized;
 }
 
 function resolveFeatureLabel(key) {

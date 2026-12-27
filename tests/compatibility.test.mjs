@@ -10,6 +10,7 @@ import {
 import {
   buildCompatibilityData,
   localizeOfficialSourceUrl,
+  normalizeLocalizedLabel,
   normalizeOfficialSource,
   readBundledPlugins,
   readPluginTurboismApi,
@@ -166,6 +167,21 @@ test("Chinese compatibility labels use unified Warp Deformer terminology", () =>
     const group = dataset.capabilityGroups.find((entry) => entry.id === "warp-mirror");
     assert.equal(group?.label.zh, "弯曲变形器镜像");
   }
+});
+
+test("sync-compatibility rewrites source label variants to the documented terminology", () => {
+  assert.equal(
+    normalizeLocalizedLabel({ en: "Warp deformer mirror", zh: "曲面变形器镜像" }).zh,
+    "弯曲变形器镜像",
+  );
+  assert.equal(normalizeLocalizedLabel({ ja: "物理演算贡献", zh: "贡献" }).ja, "物理演算貢献");
+  assert.equal(normalizeLocalizedLabel({ zh: "贡献" }).zh, "贡献");
+  assert.deepEqual(normalizeLocalizedLabel({ en: "Warp deformer mirror", ko: "워프" }), {
+    en: "Warp deformer mirror",
+    ko: "워프",
+  });
+  assert.equal(normalizeLocalizedLabel(null), null);
+  assert.equal(normalizeLocalizedLabel("Warp deformer mirror"), "Warp deformer mirror");
 });
 
 test("all officialSource entries localize Live2D manual URLs and feature names across en/zh/ja/ko", () => {
