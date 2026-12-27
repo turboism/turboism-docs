@@ -197,6 +197,12 @@
                                 <a class="variable" href="#PluginLifecycleEvent.NO_ADMITTED_GENERATION">NO_ADMITTED_GENERATION</a>
                         </li>
                         <li>
+                                <a class="class" href="#PluginLifecycleEvent.Family">PluginLifecycleEvent.Family</a>
+                                        <ul class="memberlist">
+                            </ul>
+
+                        </li>
+                        <li>
                                 <a class="class" href="#PluginLifecycleEvent.After">PluginLifecycleEvent.After</a>
                                         <ul class="memberlist">
                                     <li>
@@ -255,6 +261,9 @@
                                     </li>
                                     <li>
                                             <a class="variable" href="#PluginLifecycleEvent.Outcome.TIMED_OUT">TIMED_OUT</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginLifecycleEvent.Outcome.CRASHED">CRASHED</a>
                                     </li>
                             </ul>
 
@@ -446,6 +455,12 @@
 
             </li>
             <li>
+                    <a class="class" href="#Family">Family</a>
+                            <ul class="memberlist">
+                </ul>
+
+            </li>
+            <li>
                     <a class="class" href="#LogEntry">LogEntry</a>
                             <ul class="memberlist">
                         <li>
@@ -526,6 +541,9 @@
                         <li>
                                 <a class="variable" href="#Outcome.TIMED_OUT">TIMED_OUT</a>
                         </li>
+                        <li>
+                                <a class="variable" href="#Outcome.CRASHED">CRASHED</a>
+                        </li>
                 </ul>
 
             </li>
@@ -568,7 +586,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.20</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -594,7 +612,7 @@
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
-    <span class="name">CubismLogBatchEvent</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>):
+    <span class="name">CubismLogBatchEvent</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>, <span class="base"><a href="event.html#TurboismEvent">turboism.event.TurboismEvent</a></span>):
 
         
     </div>
@@ -1235,7 +1253,7 @@ a filter that hides nothing: every level visible and no keyword restriction.</p>
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
-    <span class="name">PluginLifecycleEvent</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>):
+    <span class="name">PluginLifecycleEvent</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>, <span class="base"><a href="event.html#TurboismEvent">turboism.event.TurboismEvent</a></span>):
 
         
     </div>
@@ -1354,12 +1372,27 @@ a filter that hides nothing: every level visible and no keyword restriction.</p>
 
                             </div>
                 </section>
+                <section id="PluginLifecycleEvent.Family">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">PluginLifecycleEvent.Family</span><wbr>(<span class="base"><a href="event.html#TurboismEvent">turboism.event.TurboismEvent</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#PluginLifecycleEvent.Family"></a>
+    
+            <div class="docstring"><p>Sealed event family covering the asynchronous <code><a href="#PluginLifecycleEvent.Before">Before</a></code>, <code><a href="#PluginLifecycleEvent.On">On</a></code>, and <code><a href="#PluginLifecycleEvent.After">After</a></code> phase observations for a plugin lifecycle transition.</p>
+</div>
+
+
+                </section>
                 <section id="PluginLifecycleEvent.After">
                     <div class="attr class">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
-    <span class="name">PluginLifecycleEvent.After</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>):
+    <span class="name">PluginLifecycleEvent.After</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>, <span class="base"><a href="#PluginLifecycleEvent.Family">PluginLifecycleEvent.Family</a></span>):
 
         
     </div>
@@ -1402,7 +1435,7 @@ a filter that hides nothing: every level visible and no keyword restriction.</p>
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
-    <span class="name">PluginLifecycleEvent.Before</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>):
+    <span class="name">PluginLifecycleEvent.Before</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>, <span class="base"><a href="#PluginLifecycleEvent.Family">PluginLifecycleEvent.Family</a></span>):
 
         
     </div>
@@ -1471,7 +1504,7 @@ a filter that hides nothing: every level visible and no keyword restriction.</p>
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
-    <span class="name">PluginLifecycleEvent.On</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>):
+    <span class="name">PluginLifecycleEvent.On</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>, <span class="base"><a href="#PluginLifecycleEvent.Family">PluginLifecycleEvent.Family</a></span>):
 
         
     </div>
@@ -1587,6 +1620,20 @@ a filter that hides nothing: every level visible and no keyword restriction.</p>
     <a class="headerlink" href="#PluginLifecycleEvent.Outcome.TIMED_OUT"></a>
     
             <div class="docstring"><p>The phase exceeded its bounded deadline; the fenced generation may be retained until its in-flight work actually settles.</p>
+</div>
+
+
+                            </div>
+                            <div id="PluginLifecycleEvent.Outcome.CRASHED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">CRASHED</span><span class="annotation">: Any</span>        =
+<span class="default_value">PluginLifecycleEvent$<a href="#Outcome.CRASHED">Outcome.CRASHED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginLifecycleEvent.Outcome.CRASHED"></a>
+    
+            <div class="docstring"><p>The plugin's runtime worker terminated unexpectedly (or a required dependency crashed) and the runtime unloaded the affected generation.</p>
 </div>
 
 
@@ -2381,6 +2428,21 @@ a filter that hides nothing: every level visible and no keyword restriction.</p>
 
                             </div>
                 </section>
+                <section id="Family">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">Family</span><wbr>(<span class="base"><a href="event.html#TurboismEvent">turboism.event.TurboismEvent</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#Family"></a>
+    
+            <div class="docstring"><p>Sealed event family covering the asynchronous <code>Before</code>, <code>On</code>, and <code>After</code> phase observations for a plugin lifecycle transition.</p>
+</div>
+
+
+                </section>
                 <section id="LogEntry">
                     <div class="attr class">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
@@ -2721,6 +2783,20 @@ a filter that hides nothing: every level visible and no keyword restriction.</p>
     <a class="headerlink" href="#Outcome.TIMED_OUT"></a>
     
             <div class="docstring"><p>The phase exceeded its bounded deadline; the fenced generation may be retained until its in-flight work actually settles.</p>
+</div>
+
+
+                            </div>
+                            <div id="Outcome.CRASHED" class="classattr">
+                                <div class="attr variable">
+            <span class="name">CRASHED</span><span class="annotation">: Any</span>        =
+<span class="default_value">PluginLifecycleEvent$<a href="#Outcome.CRASHED">Outcome.CRASHED</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#Outcome.CRASHED"></a>
+    
+            <div class="docstring"><p>The plugin's runtime worker terminated unexpectedly (or a required dependency crashed) and the runtime unloaded the affected generation.</p>
 </div>
 
 

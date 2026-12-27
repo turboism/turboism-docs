@@ -161,6 +161,9 @@
                                 <a class="function" href="#AuthoringTransactionService.execute">execute</a>
                         </li>
                         <li>
+                                <a class="function" href="#AuthoringTransactionService.execute_dry_run">execute_dry_run</a>
+                        </li>
+                        <li>
                                 <a class="function" href="#AuthoringTransactionService.unavailable">unavailable</a>
                         </li>
                         <li>
@@ -171,6 +174,9 @@
                                     </li>
                                     <li>
                                             <a class="function" href="#AuthoringTransactionService.Unavailable.execute">execute</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#AuthoringTransactionService.Unavailable.execute_dry_run">execute_dry_run</a>
                                     </li>
                                     <li>
                                             <a class="variable" href="#AuthoringTransactionService.Unavailable.INSTANCE">INSTANCE</a>
@@ -193,7 +199,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.20</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -853,6 +859,30 @@
 
 
                             </div>
+                            <div id="AuthoringTransactionService.execute_dry_run" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">execute_dry_run</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">options</span>, </span><span class="param"><span class="n">work</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#AuthoringTransactionService.execute_dry_run"></a>
+    
+            <div class="docstring"><p>Executes authoring and read-only preview work synchronously on the host UI thread inside a normal native edit scope, then unconditionally rolls back every mutation before returning.</p>
+
+<p>Use this for speculative draft evaluation (queries, geometry validation, and native renders) without polluting the Undo stack. When the callback completes normally and every mutation is proven restored with an unchanged <code>HistorySnapshot</code>, this method returns <code><a href="#AuthoringTransactionOutcome.NO_CHANGE">AuthoringTransactionOutcome.NO_CHANGE</a></code> carrying the callback's return value and the verified history receipt. When the callback throws and rollback succeeds, it returns <code><a href="#AuthoringTransactionOutcome.ROLLED_BACK">AuthoringTransactionOutcome.ROLLED_BACK</a></code>. If restoration or history equality cannot be proven, it returns <code><a href="#AuthoringTransactionOutcome.RECOVERY_FAILED">AuthoringTransactionOutcome.RECOVERY_FAILED</a></code>.</p>
+
+<p>Args:
+    options: validated transaction options
+    work: synchronous callback run on the host UI thread</p>
+
+<p>Returns:
+    typed terminal result and immutable history evidence</p>
+</div>
+
+
+                            </div>
                             <div id="AuthoringTransactionService.unavailable" class="classattr">
                                 <div class="attr function">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
@@ -922,6 +952,30 @@
 <p>Args:
     options: validated transaction options
     work: synchronous callback run on the host UI thread; never invoked when the service is unavailable or preflight rejects the request, and must not block or wait for other UI-thread tasks</p>
+
+<p>Returns:
+    typed terminal result and immutable history evidence</p>
+</div>
+
+
+                            </div>
+                            <div id="AuthoringTransactionService.Unavailable.execute_dry_run" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">execute_dry_run</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">options</span>, </span><span class="param"><span class="n">work</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#AuthoringTransactionService.Unavailable.execute_dry_run"></a>
+    
+            <div class="docstring"><p>Executes authoring and read-only preview work synchronously on the host UI thread inside a normal native edit scope, then unconditionally rolls back every mutation before returning.</p>
+
+<p>Use this for speculative draft evaluation (queries, geometry validation, and native renders) without polluting the Undo stack. When the callback completes normally and every mutation is proven restored with an unchanged <code>HistorySnapshot</code>, this method returns <code><a href="#AuthoringTransactionOutcome.NO_CHANGE">AuthoringTransactionOutcome.NO_CHANGE</a></code> carrying the callback's return value and the verified history receipt. When the callback throws and rollback succeeds, it returns <code><a href="#AuthoringTransactionOutcome.ROLLED_BACK">AuthoringTransactionOutcome.ROLLED_BACK</a></code>. If restoration or history equality cannot be proven, it returns <code><a href="#AuthoringTransactionOutcome.RECOVERY_FAILED">AuthoringTransactionOutcome.RECOVERY_FAILED</a></code>.</p>
+
+<p>Args:
+    options: validated transaction options
+    work: synchronous callback run on the host UI thread</p>
 
 <p>Returns:
     typed terminal result and immutable history evidence</p>

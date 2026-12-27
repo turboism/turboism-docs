@@ -28,6 +28,22 @@ export const BASELINE_PRIVATE_PYTHON_MODULES = Object.freeze([
   "turboism._dispatch_table",
   "turboism._runtime",
 ]);
+export const REQUIRED_ROOT_PYTHON_EXPORTS = Object.freeze([
+  "DeferredAuthoringTransaction",
+  "SdkEnum",
+  "SdkEnumValue",
+  "SdkException",
+  "SdkFuture",
+  "SdkInputStream",
+  "SdkObject",
+  "SdkRecord",
+  "SharedArrayView",
+  "active_context",
+  "authoring_transaction",
+  "register_event_subscribers",
+  "script_args",
+  "subscribe_event",
+]);
 
 export const PYTHON_SYNC_USAGE = [
   "Usage: node scripts/sync-python-sdk-api.mjs [source-dir] [options]",
@@ -423,6 +439,94 @@ export function scanPythonDocsForBlockedContent(
   return { blockedMatches, htmlFileCount, searchJsBytes };
 }
 
+const PDOC_TOP_LEVEL_SECTION_ID = /<section\b[^>]*\bid="([A-Za-z_][A-Za-z0-9_]*)"/g;
+const DISALLOWED_ROOT_DOC_PATTERNS = [
+  ["Java package reference (dev.turboism.sdk.)", /\bdev\.turboism\.sdk\./],
+  ["Java author guide path (sdk/plugin-author-guide.md)", /\bsdk\/plugin-author-guide\.md\b/],
+];
+
+/**
+ * Validates that generated Python SDK root documentation (turboism.html and search.js)
+ * exposes all required top-level public runtime/base symbols without leaking Java Javadoc
+ * paths or private module entries.
+ */
+export function validatePythonRootExports(
+  directory,
+  { requiredExports = REQUIRED_ROOT_PYTHON_EXPORTS } = {},
+) {
+  const errors = [];
+  const rootHtmlPath = join(directory, "turboism.html");
+  if (!existsSync(rootHtmlPath)) {
+    errors.push("Missing root module page: turboism.html");
+  } else {
+    const rootHtml = readFileSync(rootHtmlPath, "utf8");
+    const renderedSymbols = new Set();
+    for (const match of rootHtml.matchAll(PDOC_TOP_LEVEL_SECTION_ID)) {
+      renderedSymbols.add(match[1]);
+    }
+    for (const symbol of requiredExports) {
+      if (!renderedSymbols.has(symbol)) {
+        errors.push(`Missing top-level export "${symbol}" in turboism.html`);
+      }
+    }
+    for (const [label, pattern] of DISALLOWED_ROOT_DOC_PATTERNS) {
+      if (pattern.test(rootHtml)) {
+        errors.push(`Disallowed ${label} found in turboism.html`);
+      }
+    }
+  }
+
+  const searchJsPath = join(directory, "search.js");
+  if (!existsSync(searchJsPath)) {
+    errors.push("Missing Python SDK search index: search.js");
+  } else {
+    const searchJs = readFileSync(searchJsPath, "utf8");
+    const dataMatch = searchJs.match(/const data = (\{[\s\S]*?\});\n/);
+    if (!dataMatch) {
+      errors.push("Unable to parse lightweight search index payload in search.js");
+    } else {
+      let parsed;
+      try {
+        parsed = JSON.parse(dataMatch[1]);
+      } catch (error) {
+        errors.push(`Invalid lightweight search index JSON in search.js: ${error.message}`);
+        parsed = null;
+      }
+      if (parsed && Array.isArray(parsed.m) && Array.isArray(parsed.e)) {
+        const modules = parsed.m;
+        const indexedFullnames = new Set();
+        for (const mod of modules) {
+          if (isPrivateDottedName(mod)) {
+            errors.push(`Private module leaked into search.js: ${mod}`);
+          }
+        }
+        for (const entry of parsed.e) {
+          if (!Array.isArray(entry)) continue;
+          const mod = modules[entry[0]];
+          const qualname = typeof entry[1] === "string" ? entry[1] : "";
+          const fullname = qualname ? `${mod}.${qualname}` : mod;
+          if (typeof fullname === "string") {
+            indexedFullnames.add(fullname);
+            if (isPrivateDottedName(fullname)) {
+              errors.push(`Private symbol leaked into search.js: ${fullname}`);
+            }
+          }
+        }
+        for (const symbol of requiredExports) {
+          const expectedFullname = `turboism.${symbol}`;
+          if (!indexedFullnames.has(expectedFullname)) {
+            errors.push(`Missing top-level search entry "${expectedFullname}" in search.js`);
+          }
+        }
+      } else if (parsed !== null) {
+        errors.push("Unexpected lightweight search index payload structure in search.js");
+      }
+    }
+  }
+
+  return errors;
+}
+
 function findPdocCommand() {
   for (const candidate of [process.env.PDOC_BIN, "pdoc"].filter(Boolean)) {
     try {
@@ -569,6 +673,15 @@ async function runCli(argv) {
       throw new Error(
         `Generated Python SDK docs failed blocked-content checks:\n${blockedMatches
           .map((match) => `- ${match}`)
+          .join("\n")}`,
+      );
+    }
+
+    const rootExportErrors = validatePythonRootExports(stagingDir);
+    if (rootExportErrors.length > 0) {
+      throw new Error(
+        `Generated Python SDK docs failed root-export checks:\n${rootExportErrors
+          .map((error) => `- ${error}`)
           .join("\n")}`,
       );
     }

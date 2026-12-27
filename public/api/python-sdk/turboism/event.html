@@ -95,6 +95,18 @@
 
             </li>
             <li>
+                    <a class="class" href="#EventThreadAffinity">EventThreadAffinity</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="variable" href="#EventThreadAffinity.ASYNC">ASYNC</a>
+                        </li>
+                        <li>
+                                <a class="variable" href="#EventThreadAffinity.UI">UI</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
                     <a class="class" href="#GeneratedSubscriberCatalog">GeneratedSubscriberCatalog</a>
                             <ul class="memberlist">
                         <li>
@@ -102,6 +114,27 @@
                         </li>
                         <li>
                                 <a class="function" href="#GeneratedSubscriberCatalog.register">register</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#TurboismEvent">TurboismEvent</a>
+                            <ul class="memberlist">
+                </ul>
+
+            </li>
+            <li>
+                    <a class="class" href="#CancellableEvent">CancellableEvent</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#CancellableEvent.cancel">cancel</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#CancellableEvent.cancellation_reason">cancellation_reason</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#CancellableEvent.is_cancelled">is_cancelled</a>
                         </li>
                 </ul>
 
@@ -139,31 +172,10 @@
                 </ul>
 
             </li>
-            <li>
-                    <a class="class" href="#TurboismEvent">TurboismEvent</a>
-                            <ul class="memberlist">
-                </ul>
-
-            </li>
-            <li>
-                    <a class="class" href="#CancellableEvent">CancellableEvent</a>
-                            <ul class="memberlist">
-                        <li>
-                                <a class="function" href="#CancellableEvent.cancel">cancel</a>
-                        </li>
-                        <li>
-                                <a class="function" href="#CancellableEvent.cancellation_reason">cancellation_reason</a>
-                        </li>
-                        <li>
-                                <a class="function" href="#CancellableEvent.is_cancelled">is_cancelled</a>
-                        </li>
-                </ul>
-
-            </li>
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.20</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -243,13 +255,44 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">subscribe</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="nb">type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n"><a href="#EventBus.TurboismEvent">EventBus.TurboismEvent</a></span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">listener</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n"><a href="#EventBus.TurboismEvent">EventBus.TurboismEvent</a></span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
+        <span class="name">subscribe</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span>, </span><span class="param"><span class="o">**</span><span class="n">kwds</span></span><span class="return-annotation">):</span></span>
 
         
     </div>
     <a class="headerlink" href="#EventBus.subscribe"></a>
     
-            <div class="docstring"><p>Subscribes <code>listener</code> to events assignable to <code>type</code>. Closing the returned <code>Registration</code> unsubscribes the listener.</p>
+            <div class="docstring"><p>Subscribes <code>listener</code> to events assignable to <code>type</code> with an explicit <code><a href="#EventPriority">EventPriority</a></code> and <code><a href="#EventThreadAffinity">EventThreadAffinity</a></code>.</p>
+
+<p>Args:
+    type: event class or supertype to subscribe to
+    priority: dispatch priority for <code>listener</code>
+    thread_affinity: delivery thread affinity for asynchronous observations
+    listener: event callback invoked when matching events are published</p>
+
+<p>Returns:
+    registration handle that unsubscribes <code>listener</code> when closed</p>
+
+<p>Subscribes <code>listener</code> to events assignable to <code>type</code> with an explicit <code><a href="#EventPriority">EventPriority</a></code>.</p>
+
+<p>Args:
+    type: event class or supertype to subscribe to
+    priority: dispatch priority for <code>listener</code>
+    listener: event callback invoked when matching events are published</p>
+
+<p>Returns:
+    registration handle that unsubscribes <code>listener</code> when closed</p>
+
+<p>Subscribes <code>listener</code> at <code><a href="#EventPriority.NORMAL">EventPriority.NORMAL</a></code> to events assignable to <code>type</code> with an explicit <code><a href="#EventThreadAffinity">EventThreadAffinity</a></code>.</p>
+
+<p>Args:
+    type: event class or supertype to subscribe to
+    thread_affinity: delivery thread affinity for asynchronous observations
+    listener: event callback invoked when matching events are published</p>
+
+<p>Returns:
+    registration handle that unsubscribes <code>listener</code> when closed</p>
+
+<p>Subscribes <code>listener</code> to events assignable to <code>type</code>. Closing the returned <code>Registration</code> unsubscribes the listener.</p>
 
 <p>Args:
     type: the type
@@ -271,12 +314,35 @@
     </div>
     <a class="headerlink" href="#EventBus.subscribe_custom"></a>
     
-            <div class="docstring"><p>Subscribes <code>listener</code> with an explicit <code><a href="#EventPriority">EventPriority</a></code> to contracted custom envelope events exported by <code>providerId</code> under <code>eventId</code>.</p>
+            <div class="docstring"><p>Subscribes <code>listener</code> with an explicit <code><a href="#EventPriority">EventPriority</a></code> and <code><a href="#EventThreadAffinity">EventThreadAffinity</a></code> to contracted custom envelope events exported by <code>providerId</code> under <code>eventId</code>.</p>
 
 <p>Args:
     provider_id: reverse-domain plugin identifier of the declaring event provider
     event_id: stable lowercase event identifier declared in <code>eventImports</code>
     priority: dispatch priority for <code>listener</code>
+    thread_affinity: delivery thread affinity for asynchronous observations
+    listener: callback invoked when matching custom events are published</p>
+
+<p>Returns:
+    registration handle that unsubscribes <code>listener</code> when closed</p>
+
+<p>Subscribes <code>listener</code> with an explicit <code><a href="#EventPriority">EventPriority</a></code> to contracted custom envelope events exported by <code>providerId</code> under <code>eventId</code>.</p>
+
+<p>Args:
+    provider_id: reverse-domain plugin identifier of the declaring event provider
+    event_id: stable lowercase event identifier declared in <code>eventImports</code>
+    priority: dispatch priority for <code>listener</code>
+    listener: callback invoked when matching custom events are published</p>
+
+<p>Returns:
+    registration handle that unsubscribes <code>listener</code> when closed</p>
+
+<p>Subscribes <code>listener</code> at <code><a href="#EventPriority.NORMAL">EventPriority.NORMAL</a></code> with an explicit <code><a href="#EventThreadAffinity">EventThreadAffinity</a></code> to contracted custom envelope events exported by <code>providerId</code> under <code>eventId</code>.</p>
+
+<p>Args:
+    provider_id: reverse-domain plugin identifier of the declaring event provider
+    event_id: stable lowercase event identifier declared in <code>eventImports</code>
+    thread_affinity: delivery thread affinity for asynchronous observations
     listener: callback invoked when matching custom events are published</p>
 
 <p>Returns:
@@ -414,7 +480,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">handle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">event</span><span class="p">:</span> <span class="n"><a href="#EventBus.TurboismEvent">EventBus.TurboismEvent</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">handle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">event</span><span class="p">:</span> <span class="o">~</span><span class="n">_E</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
@@ -450,7 +516,7 @@
                                 <div class="attr function">
             
         <span class="def">def</span>
-        <span class="name">register</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">event_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n"><a href="#EventBus.TurboismEvent">EventBus.TurboismEvent</a></span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">priority</span><span class="p">:</span> <span class="n"><a href="#EventPriority">EventPriority</a></span>,</span><span class="param">	<span class="n">method_ordinal</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">canonical_signature</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">handler</span><span class="p">:</span> <span class="n"><a href="#EventSubscriberHandler">EventSubscriberHandler</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+        <span class="name">register</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span>, </span><span class="param"><span class="o">**</span><span class="n">kwds</span></span><span class="return-annotation">):</span></span>
 
         
     </div>
@@ -464,6 +530,61 @@
     method_ordinal: canonical method order within the entrypoint
     canonical_signature: stable declaring-class, method, parameter, and return signature
     handler: direct generated method binding</p>
+
+<p>Registers one generated subscriber binding with an explicit <code><a href="#EventThreadAffinity">EventThreadAffinity</a></code>.</p>
+
+<p>Args:
+    event_type: concrete or family event type accepted by the subscriber
+    priority: deterministic dispatch priority
+    thread_affinity: delivery thread affinity for asynchronous observations
+    method_ordinal: canonical method order within the entrypoint
+    canonical_signature: stable declaring-class, method, parameter, and return signature
+    handler: direct generated method binding</p>
+</div>
+
+
+                            </div>
+                </section>
+                <section id="EventThreadAffinity">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">EventThreadAffinity</span><wbr>(<span class="base">turboism._runtime.SdkEnum</span>):
+
+        
+    </div>
+    <a class="headerlink" href="#EventThreadAffinity"></a>
+    
+            <div class="docstring"><p>Declares which thread context delivers asynchronous observation events to a subscriber.</p>
+
+<p>Thread affinity applies only to asynchronous observation deliveries. Synchronous transform and cancellable event contracts always run on the invoking host thread and must not declare <code><a href="#EventThreadAffinity.UI">UI</a></code>.</p>
+</div>
+
+
+                            <div id="EventThreadAffinity.ASYNC" class="classattr">
+                                <div class="attr variable">
+            <span class="name">ASYNC</span><span class="annotation">: <a href="#EventThreadAffinity">EventThreadAffinity</a></span>        =
+<span class="default_value"><a href="#EventThreadAffinity.ASYNC">EventThreadAffinity.ASYNC</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#EventThreadAffinity.ASYNC"></a>
+    
+            <div class="docstring"><p>Delivers events on the runtime's asynchronous event worker lane (default).</p>
+</div>
+
+
+                            </div>
+                            <div id="EventThreadAffinity.UI" class="classattr">
+                                <div class="attr variable">
+            <span class="name">UI</span><span class="annotation">: <a href="#EventThreadAffinity">EventThreadAffinity</a></span>        =
+<span class="default_value"><a href="#EventThreadAffinity.UI">EventThreadAffinity.UI</a></span>
+
+        
+    </div>
+    <a class="headerlink" href="#EventThreadAffinity.UI"></a>
+    
+            <div class="docstring"><p>Delivers events on the Swing Event Dispatch Thread (EDT).</p>
 </div>
 
 
@@ -519,12 +640,114 @@ the exact concrete entrypoint type this catalog binds</p>
 
                             </div>
                 </section>
+                <section id="TurboismEvent">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">TurboismEvent</span><wbr>(<span class="base"><a href="#EventBus.TurboismEvent">EventBus.TurboismEvent</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#TurboismEvent"></a>
+    
+            <div class="docstring"><p>Marker for a typed event that may be delivered through Turboism's plugin event system.</p>
+
+<p>Turboism stratifies concrete SDK event families into two explicit tiers:</p>
+
+<ul>
+<li>Three-phase lifecycle / operation events: state-mutating or</li>
+</ul>
+
+<p>lifecycle operations expose <code>Before</code>, <code>On</code>, and <code>After</code> phases. <code>Before</code> phases are dispatched synchronously before the target operation executes.</p>
+
+<ul>
+<li>Single-point fact / telemetry observation events: pure telemetry,</li>
+</ul>
+
+<p>snapshots, and point-in-time notifications remain single-record contracts without artificial <code>Before</code>/<code>After</code> wrappers.</p>
+</div>
+
+
+                </section>
+                <section id="CancellableEvent">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">CancellableEvent</span><wbr>(<span class="base"><a href="#TurboismEvent">TurboismEvent</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#CancellableEvent"></a>
+    
+            <div class="docstring"><p>Contract for an event that a subscriber may veto before the operation it announces runs.</p>
+
+<p>Cancellation is only meaningful inside a synchronous callback scope. The runtime creates one event instance per subscriber, delivers it on the caller's thread, and reads the decision before the protected operation proceeds. Retaining the instance past that scope is undefined, because the decision is only consulted while the scope is open.</p>
+
+<p><code>cancel(String)</code> records the first reason a subscriber supplied; later calls are ignored, so the reported reason always names the veto that stopped the operation.</p>
+</div>
+
+
+                            <div id="CancellableEvent.cancel" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">cancel</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">reason</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#CancellableEvent.cancel"></a>
+    
+            <div class="docstring"><p>Rejects the announced operation.</p>
+
+<p>Args:
+    reason: the operator-facing explanation, never blank; only the first call is retained</p>
+</div>
+
+
+                            </div>
+                            <div id="CancellableEvent.cancellation_reason" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">cancellation_reason</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#CancellableEvent.cancellation_reason"></a>
+    
+            <div class="docstring"><p>Returns the retained cancellation reason, or empty while the event is not cancelled.</p>
+
+<p>Returns:
+    an optional cancellation reason</p>
+</div>
+
+
+                            </div>
+                            <div id="CancellableEvent.is_cancelled" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">is_cancelled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#CancellableEvent.is_cancelled"></a>
+    
+            <div class="docstring"><p>Returns whether any subscriber vetoed the announced operation.</p>
+
+<p>Returns:
+    <code>true</code> if is cancelled, otherwise <code>false</code></p>
+</div>
+
+
+                            </div>
+                </section>
                 <section id="PluginCustomEvent">
                     <div class="attr class">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
-    <span class="name">PluginCustomEvent</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>):
+    <span class="name">PluginCustomEvent</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>, <span class="base"><a href="#TurboismEvent">TurboismEvent</a></span>):
 
         
     </div>
@@ -665,96 +888,6 @@ the exact concrete entrypoint type this catalog binds</p>
 
 <p>Raises:
     IllegalArgumentException: if any key, value type, depth, entry count, or byte budget is invalid</p>
-</div>
-
-
-                            </div>
-                </section>
-                <section id="TurboismEvent">
-                    <div class="attr class">
-            
-    <span class="def">class</span>
-    <span class="name">TurboismEvent</span><wbr>(<span class="base"><a href="#EventBus.TurboismEvent">EventBus.TurboismEvent</a></span>):
-
-        
-    </div>
-    <a class="headerlink" href="#TurboismEvent"></a>
-    
-            <div class="docstring"><p>Marker for a typed event that may be delivered through Turboism's plugin event system.</p>
-
-<p>Concrete event types express their own domain state. Related states may share a sealed interface or abstract base, but Turboism imposes no global before/on/after phase model.</p>
-</div>
-
-
-                </section>
-                <section id="CancellableEvent">
-                    <div class="attr class">
-            
-    <span class="def">class</span>
-    <span class="name">CancellableEvent</span><wbr>(<span class="base"><a href="#TurboismEvent">TurboismEvent</a></span>):
-
-        
-    </div>
-    <a class="headerlink" href="#CancellableEvent"></a>
-    
-            <div class="docstring"><p>Contract for an event that a subscriber may veto before the operation it announces runs.</p>
-
-<p>Cancellation is only meaningful inside a synchronous callback scope. The runtime creates one event instance per subscriber, delivers it on the caller's thread, and reads the decision before the protected operation proceeds. Retaining the instance past that scope is undefined, because the decision is only consulted while the scope is open.</p>
-
-<p><code>cancel(String)</code> records the first reason a subscriber supplied; later calls are ignored, so the reported reason always names the veto that stopped the operation.</p>
-</div>
-
-
-                            <div id="CancellableEvent.cancel" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">cancel</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">reason</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#CancellableEvent.cancel"></a>
-    
-            <div class="docstring"><p>Rejects the announced operation.</p>
-
-<p>Args:
-    reason: the operator-facing explanation, never blank; only the first call is retained</p>
-</div>
-
-
-                            </div>
-                            <div id="CancellableEvent.cancellation_reason" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">cancellation_reason</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#CancellableEvent.cancellation_reason"></a>
-    
-            <div class="docstring"><p>Returns the retained cancellation reason, or empty while the event is not cancelled.</p>
-
-<p>Returns:
-    an optional cancellation reason</p>
-</div>
-
-
-                            </div>
-                            <div id="CancellableEvent.is_cancelled" class="classattr">
-                                <div class="attr function">
-            
-        <span class="def">def</span>
-        <span class="name">is_cancelled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
-
-        
-    </div>
-    <a class="headerlink" href="#CancellableEvent.is_cancelled"></a>
-    
-            <div class="docstring"><p>Returns whether any subscriber vetoed the announced operation.</p>
-
-<p>Returns:
-    <code>true</code> if is cancelled, otherwise <code>false</code></p>
 </div>
 
 

@@ -145,6 +145,9 @@
                         <li>
                                 <a class="variable" href="#ConfigKey.codec">codec</a>
                         </li>
+                        <li>
+                                <a class="variable" href="#ConfigKey.portable">portable</a>
+                        </li>
                 </ul>
 
             </li>
@@ -239,6 +242,21 @@
                                 <a class="variable" href="#ConfigSchemaEditor.fields">fields</a>
                         </li>
                         <li>
+                                <a class="class" href="#ConfigSchemaEditor.Field">ConfigSchemaEditor.Field</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#ConfigSchemaEditor.Field.index">index</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ConfigSchemaEditor.Field.key">key</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#ConfigSchemaEditor.Field.label">label</a>
+                                    </li>
+                            </ul>
+
+                        </li>
+                        <li>
                                 <a class="class" href="#ConfigSchemaEditor.Choice">ConfigSchemaEditor.Choice</a>
                                         <ul class="memberlist">
                                     <li>
@@ -255,21 +273,6 @@
                                     </li>
                                     <li>
                                             <a class="variable" href="#ConfigSchemaEditor.Choice.index">index</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
-                                <a class="class" href="#ConfigSchemaEditor.Field">ConfigSchemaEditor.Field</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="function" href="#ConfigSchemaEditor.Field.index">index</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ConfigSchemaEditor.Field.key">key</a>
-                                    </li>
-                                    <li>
-                                            <a class="function" href="#ConfigSchemaEditor.Field.label">label</a>
                                     </li>
                             </ul>
 
@@ -452,6 +455,9 @@
                     <a class="class" href="#PluginConfigChangedEvent">PluginConfigChangedEvent</a>
                             <ul class="memberlist">
                         <li>
+                                <a class="function" href="#PluginConfigChangedEvent.plugin_id">plugin_id</a>
+                        </li>
+                        <li>
                                 <a class="class" href="#PluginConfigChangedEvent.After">PluginConfigChangedEvent.After</a>
                                         <ul class="memberlist">
                                     <li>
@@ -473,27 +479,6 @@
 
                         </li>
                         <li>
-                                <a class="class" href="#PluginConfigChangedEvent.On">PluginConfigChangedEvent.On</a>
-                                        <ul class="memberlist">
-                                    <li>
-                                            <a class="function" href="#PluginConfigChangedEvent.On.__init__">On</a>
-                                    </li>
-                                    <li>
-                                            <a class="variable" href="#PluginConfigChangedEvent.On.plugin_id">plugin_id</a>
-                                    </li>
-                                    <li>
-                                            <a class="variable" href="#PluginConfigChangedEvent.On.document_path">document_path</a>
-                                    </li>
-                                    <li>
-                                            <a class="variable" href="#PluginConfigChangedEvent.On.key">key</a>
-                                    </li>
-                            </ul>
-
-                        </li>
-                        <li>
-                                <a class="function" href="#PluginConfigChangedEvent.plugin_id">plugin_id</a>
-                        </li>
-                        <li>
                                 <a class="class" href="#PluginConfigChangedEvent.Before">PluginConfigChangedEvent.Before</a>
                                         <ul class="memberlist">
                                     <li>
@@ -512,10 +497,34 @@
                                             <a class="function" href="#PluginConfigChangedEvent.Before.is_cancelled">is_cancelled</a>
                                     </li>
                                     <li>
+                                            <a class="class" href="#PluginConfigChangedEvent.Before.Callback">PluginConfigChangedEvent.Before.Callback</a>
+                                    </li>
+                                    <li>
                                             <a class="function" href="#PluginConfigChangedEvent.Before.document_path">document_path</a>
                                     </li>
                                     <li>
                                             <a class="function" href="#PluginConfigChangedEvent.Before.key">key</a>
+                                    </li>
+                                    <li>
+                                            <a class="function" href="#PluginConfigChangedEvent.Before.open_callback">open_callback</a>
+                                    </li>
+                            </ul>
+
+                        </li>
+                        <li>
+                                <a class="class" href="#PluginConfigChangedEvent.On">PluginConfigChangedEvent.On</a>
+                                        <ul class="memberlist">
+                                    <li>
+                                            <a class="function" href="#PluginConfigChangedEvent.On.__init__">On</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginConfigChangedEvent.On.plugin_id">plugin_id</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginConfigChangedEvent.On.document_path">document_path</a>
+                                    </li>
+                                    <li>
+                                            <a class="variable" href="#PluginConfigChangedEvent.On.key">key</a>
                                     </li>
                             </ul>
 
@@ -641,6 +650,18 @@
 
             </li>
             <li>
+                    <a class="class" href="#Callback">Callback</a>
+                            <ul class="memberlist">
+                        <li>
+                                <a class="function" href="#Callback.close">close</a>
+                        </li>
+                        <li>
+                                <a class="function" href="#Callback.event">event</a>
+                        </li>
+                </ul>
+
+            </li>
+            <li>
                     <a class="class" href="#Choice">Choice</a>
                             <ul class="memberlist">
                         <li>
@@ -760,7 +781,7 @@
     </ul>
 
 
-            <footer>Turboism Python SDK 0.70.19-beta.1</footer>
+            <footer>Turboism Python SDK 0.70.20</footer>
 
         <a class="attribution" title="pdoc: Python API documentation generator" href="https://pdoc.dev" target="_blank">
             built with <span class="visually-hidden">pdoc</span><img
@@ -1245,14 +1266,15 @@
     config_id: the schema this key belongs to
     name: the key name as it appears in the persisted document
     default_value: the value returned when no usable stored value exists
-    codec: the codec describing how the value is encoded</p>
+    codec: the codec describing how the value is encoded
+    portable: whether this key is explicitly safe to include in portable profile bundles (default <code>false</code>)</p>
 </div>
 
 
                             <div id="ConfigKey.__init__" class="classattr">
                                 <div class="attr function">
             
-        <span class="name">ConfigKey</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">config_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">name</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">default_value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">codec</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
+        <span class="name">ConfigKey</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">config_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">name</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">default_value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">codec</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">portable</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
@@ -1305,6 +1327,18 @@
         
     </div>
     <a class="headerlink" href="#ConfigKey.codec"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigKey.portable" class="classattr">
+                                <div class="attr variable">
+            <span class="name">portable</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigKey.portable"></a>
     
     
 
@@ -1683,88 +1717,6 @@ why registration was refused, never <code>null</code></p>
 
                             </div>
                 </section>
-                <section id="ConfigSchemaEditor.Choice">
-                    <div class="attr class">
-                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
-
-    <span class="def">class</span>
-    <span class="name">ConfigSchemaEditor.Choice</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>):
-
-        
-    </div>
-    <a class="headerlink" href="#ConfigSchemaEditor.Choice"></a>
-    
-            <div class="docstring"><p>String or enum key rendered as an explicitly-labelled choice.</p>
-
-<p>Attributes:
-    key: the key
-    label: the label
-    options: the options
-    index: the index</p>
-</div>
-
-
-                            <div id="ConfigSchemaEditor.Choice.__init__" class="classattr">
-                                <div class="attr function">
-            
-        <span class="name">ConfigSchemaEditor.Choice</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">key</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">options</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">index</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
-
-        
-    </div>
-    <a class="headerlink" href="#ConfigSchemaEditor.Choice.__init__"></a>
-    
-    
-
-                            </div>
-                            <div id="ConfigSchemaEditor.Choice.key" class="classattr">
-                                <div class="attr variable">
-            <span class="name">key</span><span class="annotation">: Any</span>        =
-<span class="default_value">None</span>
-
-        
-    </div>
-    <a class="headerlink" href="#ConfigSchemaEditor.Choice.key"></a>
-    
-    
-
-                            </div>
-                            <div id="ConfigSchemaEditor.Choice.label" class="classattr">
-                                <div class="attr variable">
-            <span class="name">label</span><span class="annotation">: Any</span>        =
-<span class="default_value">None</span>
-
-        
-    </div>
-    <a class="headerlink" href="#ConfigSchemaEditor.Choice.label"></a>
-    
-    
-
-                            </div>
-                            <div id="ConfigSchemaEditor.Choice.options" class="classattr">
-                                <div class="attr variable">
-            <span class="name">options</span><span class="annotation">: Any</span>        =
-<span class="default_value">None</span>
-
-        
-    </div>
-    <a class="headerlink" href="#ConfigSchemaEditor.Choice.options"></a>
-    
-    
-
-                            </div>
-                            <div id="ConfigSchemaEditor.Choice.index" class="classattr">
-                                <div class="attr variable">
-            <span class="name">index</span><span class="annotation">: Any</span>        =
-<span class="default_value">None</span>
-
-        
-    </div>
-    <a class="headerlink" href="#ConfigSchemaEditor.Choice.index"></a>
-    
-    
-
-                            </div>
-                </section>
                 <section id="ConfigSchemaEditor.Field">
                     <div class="attr class">
             
@@ -1834,6 +1786,103 @@ why registration was refused, never <code>null</code></p>
 
                             </div>
                 </section>
+                <section id="ConfigSchemaEditor.Choice">
+                    <div class="attr class">
+                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+
+    <span class="def">class</span>
+    <span class="name">ConfigSchemaEditor.Choice</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>, <span class="base"><a href="#ConfigSchemaEditor.Field">ConfigSchemaEditor.Field</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Choice"></a>
+    
+            <div class="docstring"><p>String or enum key rendered as an explicitly-labelled choice.</p>
+
+<p>Attributes:
+    key: the key
+    label: the label
+    options: the options
+    index: the index</p>
+</div>
+
+
+                            <div id="ConfigSchemaEditor.Choice.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">ConfigSchemaEditor.Choice</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">key</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">options</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">index</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Choice.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Choice.key" class="classattr">
+                                <div class="attr variable">
+            <span class="name">key</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Choice.key"></a>
+    
+            <div class="docstring"><p>Returns the schema key this control edits; lowercase <code>[a-z0-9._-]</code> form.</p>
+
+<p>Returns:
+    the key</p>
+</div>
+
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Choice.label" class="classattr">
+                                <div class="attr variable">
+            <span class="name">label</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Choice.label"></a>
+    
+            <div class="docstring"><p>Returns the user-facing control label, 1-256 characters.</p>
+
+<p>Returns:
+    the label</p>
+</div>
+
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Choice.options" class="classattr">
+                                <div class="attr variable">
+            <span class="name">options</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Choice.options"></a>
+    
+    
+
+                            </div>
+                            <div id="ConfigSchemaEditor.Choice.index" class="classattr">
+                                <div class="attr variable">
+            <span class="name">index</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#ConfigSchemaEditor.Choice.index"></a>
+    
+            <div class="docstring"><p>Returns the optional ordering hint among sibling fields; empty keeps declaration order.</p>
+
+<p>Returns:
+    the index</p>
+</div>
+
+
+                            </div>
+                </section>
                 <section id="ConfigSchemaEditor.Option">
                     <div class="attr class">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
@@ -1895,7 +1944,7 @@ why registration was refused, never <code>null</code></p>
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
-    <span class="name">ConfigSchemaEditor.Text</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>):
+    <span class="name">ConfigSchemaEditor.Text</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>, <span class="base"><a href="#ConfigSchemaEditor.Field">ConfigSchemaEditor.Field</a></span>):
 
         
     </div>
@@ -1932,7 +1981,12 @@ why registration was refused, never <code>null</code></p>
     </div>
     <a class="headerlink" href="#ConfigSchemaEditor.Text.key"></a>
     
-    
+            <div class="docstring"><p>Returns the schema key this control edits; lowercase <code>[a-z0-9._-]</code> form.</p>
+
+<p>Returns:
+    the key</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaEditor.Text.label" class="classattr">
@@ -1944,7 +1998,12 @@ why registration was refused, never <code>null</code></p>
     </div>
     <a class="headerlink" href="#ConfigSchemaEditor.Text.label"></a>
     
-    
+            <div class="docstring"><p>Returns the user-facing control label, 1-256 characters.</p>
+
+<p>Returns:
+    the label</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaEditor.Text.columns" class="classattr">
@@ -1968,7 +2027,12 @@ why registration was refused, never <code>null</code></p>
     </div>
     <a class="headerlink" href="#ConfigSchemaEditor.Text.index"></a>
     
-    
+            <div class="docstring"><p>Returns the optional ordering hint among sibling fields; empty keeps declaration order.</p>
+
+<p>Returns:
+    the index</p>
+</div>
+
 
                             </div>
                 </section>
@@ -1977,7 +2041,7 @@ why registration was refused, never <code>null</code></p>
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
-    <span class="name">ConfigSchemaEditor.Toggle</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>):
+    <span class="name">ConfigSchemaEditor.Toggle</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>, <span class="base"><a href="#ConfigSchemaEditor.Field">ConfigSchemaEditor.Field</a></span>):
 
         
     </div>
@@ -2013,7 +2077,12 @@ why registration was refused, never <code>null</code></p>
     </div>
     <a class="headerlink" href="#ConfigSchemaEditor.Toggle.key"></a>
     
-    
+            <div class="docstring"><p>Returns the schema key this control edits; lowercase <code>[a-z0-9._-]</code> form.</p>
+
+<p>Returns:
+    the key</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaEditor.Toggle.label" class="classattr">
@@ -2025,7 +2094,12 @@ why registration was refused, never <code>null</code></p>
     </div>
     <a class="headerlink" href="#ConfigSchemaEditor.Toggle.label"></a>
     
-    
+            <div class="docstring"><p>Returns the user-facing control label, 1-256 characters.</p>
+
+<p>Returns:
+    the label</p>
+</div>
+
 
                             </div>
                             <div id="ConfigSchemaEditor.Toggle.index" class="classattr">
@@ -2037,7 +2111,12 @@ why registration was refused, never <code>null</code></p>
     </div>
     <a class="headerlink" href="#ConfigSchemaEditor.Toggle.index"></a>
     
-    
+            <div class="docstring"><p>Returns the optional ordering hint among sibling fields; empty keeps declaration order.</p>
+
+<p>Returns:
+    the index</p>
+</div>
+
 
                             </div>
                 </section>
@@ -2569,10 +2648,9 @@ the specific defect found in the schema or migration chain, never <code>null</co
                 </section>
                 <section id="PluginConfigChangedEvent.After">
                     <div class="attr class">
-                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
-
+            
     <span class="def">class</span>
-    <span class="name">PluginConfigChangedEvent.After</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>):
+    <span class="name">PluginConfigChangedEvent.After</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>, <span class="base"><a href="#PluginConfigChangedEvent">PluginConfigChangedEvent</a></span>):
 
         
     </div>
@@ -2609,7 +2687,12 @@ the specific defect found in the schema or migration chain, never <code>null</co
     </div>
     <a class="headerlink" href="#PluginConfigChangedEvent.After.plugin_id"></a>
     
-    
+            <div class="docstring"><p>Returns the plugin whose configuration this state describes.</p>
+
+<p>Returns:
+    the plugin ID</p>
+</div>
+
 
                             </div>
                             <div id="PluginConfigChangedEvent.After.document_path" class="classattr">
@@ -2648,74 +2731,16 @@ the specific defect found in the schema or migration chain, never <code>null</co
     
 
                             </div>
-                </section>
-                <section id="PluginConfigChangedEvent.On">
-                    <div class="attr class">
-                    <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="#PluginConfigChangedEvent">PluginConfigChangedEvent</a></dt>
+                                <dd id="PluginConfigChangedEvent.After.After" class="class"><a href="#PluginConfigChangedEvent.After">After</a></dd>
+                <dd id="PluginConfigChangedEvent.After.Before" class="class"><a href="#PluginConfigChangedEvent.Before">Before</a></dd>
+                <dd id="PluginConfigChangedEvent.After.On" class="class"><a href="#PluginConfigChangedEvent.On">On</a></dd>
 
-    <span class="def">class</span>
-    <span class="name">PluginConfigChangedEvent.On</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>):
-
-        
-    </div>
-    <a class="headerlink" href="#PluginConfigChangedEvent.On"></a>
-    
-            <div class="docstring"><p>State published when a configuration write committed.</p>
-
-<p>Attributes:
-    plugin_id: the plugin whose configuration was written, never blank
-    document_path: the document-relative configuration path, never blank
-    key: the written key, empty for a whole-document write</p>
-</div>
-
-
-                            <div id="PluginConfigChangedEvent.On.__init__" class="classattr">
-                                <div class="attr function">
-            
-        <span class="name">PluginConfigChangedEvent.On</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">plugin_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">document_path</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">key</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginConfigChangedEvent.On.__init__"></a>
-    
-    
-
-                            </div>
-                            <div id="PluginConfigChangedEvent.On.plugin_id" class="classattr">
-                                <div class="attr variable">
-            <span class="name">plugin_id</span><span class="annotation">: Any</span>        =
-<span class="default_value">None</span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginConfigChangedEvent.On.plugin_id"></a>
-    
-    
-
-                            </div>
-                            <div id="PluginConfigChangedEvent.On.document_path" class="classattr">
-                                <div class="attr variable">
-            <span class="name">document_path</span><span class="annotation">: Any</span>        =
-<span class="default_value">None</span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginConfigChangedEvent.On.document_path"></a>
-    
-    
-
-                            </div>
-                            <div id="PluginConfigChangedEvent.On.key" class="classattr">
-                                <div class="attr variable">
-            <span class="name">key</span><span class="annotation">: Any</span>        =
-<span class="default_value">None</span>
-
-        
-    </div>
-    <a class="headerlink" href="#PluginConfigChangedEvent.On.key"></a>
-    
-    
-
+            </div>
+                                </dl>
                             </div>
                 </section>
                 <section id="PluginConfigChangedEvent.Before">
@@ -2853,13 +2878,148 @@ the written key, empty for a whole-document write</p>
 
 
                             </div>
+                            <div id="PluginConfigChangedEvent.Before.open_callback" class="classattr">
+                                <div class="attr function">
+                    <div class="decorator decorator-staticmethod">@staticmethod</div>
+
+        <span class="def">def</span>
+        <span class="name">open_callback</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">plugin_id</span>, </span><span class="param"><span class="n">document_path</span>, </span><span class="param"><span class="n">key</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.Before.open_callback"></a>
+    
+            <div class="docstring"><p>Opens one Runtime-controlled callback scope for a synchronous configuration veto.</p>
+
+<p>Each subscriber receives a distinct event instance. <code>cancel(String)</code> is valid only on the opening thread and only until the returned scope is closed.</p>
+
+<p>Args:
+    plugin_id: the plugin whose configuration is being written, never blank
+    document_path: the document-relative configuration path, never blank
+    key: the written key, empty for a whole-document write</p>
+
+<p>Returns:
+    the callback scope and its event</p>
+</div>
+
+
+                            </div>
                             <div class="inherited">
                                 <h5>Inherited Members</h5>
                                 <dl>
                                     <div><dt><a href="#PluginConfigChangedEvent">PluginConfigChangedEvent</a></dt>
                                 <dd id="PluginConfigChangedEvent.Before.After" class="class"><a href="#PluginConfigChangedEvent.After">After</a></dd>
-                <dd id="PluginConfigChangedEvent.Before.On" class="class"><a href="#PluginConfigChangedEvent.On">On</a></dd>
                 <dd id="PluginConfigChangedEvent.Before.Before" class="class"><a href="#PluginConfigChangedEvent.Before">Before</a></dd>
+                <dd id="PluginConfigChangedEvent.Before.On" class="class"><a href="#PluginConfigChangedEvent.On">On</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="PluginConfigChangedEvent.Before.Callback">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">PluginConfigChangedEvent.Before.Callback</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.Before.Callback"></a>
+    
+            <div class="docstring"><p>One Runtime-owned mutable callback scope.</p>
+</div>
+
+
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="#_Nested__PluginConfigChangedEvent__Before.Callback">_Nested__PluginConfigChangedEvent__Before.Callback</a></dt>
+                                <dd id="PluginConfigChangedEvent.Before.Callback.close" class="function"><a href="#_Nested__PluginConfigChangedEvent__Before.Callback.close">close</a></dd>
+                <dd id="PluginConfigChangedEvent.Before.Callback.event" class="function"><a href="#_Nested__PluginConfigChangedEvent__Before.Callback.event">event</a></dd>
+
+            </div>
+                                </dl>
+                            </div>
+                </section>
+                <section id="PluginConfigChangedEvent.On">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">PluginConfigChangedEvent.On</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>, <span class="base"><a href="#PluginConfigChangedEvent">PluginConfigChangedEvent</a></span>):
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.On"></a>
+    
+            <div class="docstring"><p>State published when a configuration write committed.</p>
+
+<p>Attributes:
+    plugin_id: the plugin whose configuration was written, never blank
+    document_path: the document-relative configuration path, never blank
+    key: the written key, empty for a whole-document write</p>
+</div>
+
+
+                            <div id="PluginConfigChangedEvent.On.__init__" class="classattr">
+                                <div class="attr function">
+            
+        <span class="name">PluginConfigChangedEvent.On</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">plugin_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">document_path</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">key</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.On.__init__"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.On.plugin_id" class="classattr">
+                                <div class="attr variable">
+            <span class="name">plugin_id</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.On.plugin_id"></a>
+    
+            <div class="docstring"><p>Returns the plugin whose configuration this state describes.</p>
+
+<p>Returns:
+    the plugin ID</p>
+</div>
+
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.On.document_path" class="classattr">
+                                <div class="attr variable">
+            <span class="name">document_path</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.On.document_path"></a>
+    
+    
+
+                            </div>
+                            <div id="PluginConfigChangedEvent.On.key" class="classattr">
+                                <div class="attr variable">
+            <span class="name">key</span><span class="annotation">: Any</span>        =
+<span class="default_value">None</span>
+
+        
+    </div>
+    <a class="headerlink" href="#PluginConfigChangedEvent.On.key"></a>
+    
+    
+
+                            </div>
+                            <div class="inherited">
+                                <h5>Inherited Members</h5>
+                                <dl>
+                                    <div><dt><a href="#PluginConfigChangedEvent">PluginConfigChangedEvent</a></dt>
+                                <dd id="PluginConfigChangedEvent.On.After" class="class"><a href="#PluginConfigChangedEvent.After">After</a></dd>
+                <dd id="PluginConfigChangedEvent.On.Before" class="class"><a href="#PluginConfigChangedEvent.Before">Before</a></dd>
+                <dd id="PluginConfigChangedEvent.On.On" class="class"><a href="#PluginConfigChangedEvent.On">On</a></dd>
 
             </div>
                                 </dl>
@@ -3526,12 +3686,60 @@ the written key, empty for a whole-document write</p>
 
                             </div>
                 </section>
+                <section id="Callback">
+                    <div class="attr class">
+            
+    <span class="def">class</span>
+    <span class="name">Callback</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
+
+        
+    </div>
+    <a class="headerlink" href="#Callback"></a>
+    
+            <div class="docstring"><p>One Runtime-owned mutable callback scope.</p>
+</div>
+
+
+                            <div id="Callback.close" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#Callback.close"></a>
+    
+            <div class="docstring"><p>Closes AutoCloseable / Registration / Disposable handles.</p>
+</div>
+
+
+                            </div>
+                            <div id="Callback.event" class="classattr">
+                                <div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">event</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
+
+        
+    </div>
+    <a class="headerlink" href="#Callback.event"></a>
+    
+            <div class="docstring"><p>Returns the cancellable event while this callback scope remains open.</p>
+
+<p>Returns:
+    the event</p>
+</div>
+
+
+                            </div>
+                </section>
                 <section id="Choice">
                     <div class="attr class">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
-    <span class="name">Choice</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>):
+    <span class="name">Choice</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>, <span class="base"><a href="#ConfigSchemaEditor.Field">ConfigSchemaEditor.Field</a></span>):
 
         
     </div>
@@ -3568,7 +3776,12 @@ the written key, empty for a whole-document write</p>
     </div>
     <a class="headerlink" href="#Choice.key"></a>
     
-    
+            <div class="docstring"><p>Returns the schema key this control edits; lowercase <code>[a-z0-9._-]</code> form.</p>
+
+<p>Returns:
+    the key</p>
+</div>
+
 
                             </div>
                             <div id="Choice.label" class="classattr">
@@ -3580,7 +3793,12 @@ the written key, empty for a whole-document write</p>
     </div>
     <a class="headerlink" href="#Choice.label"></a>
     
-    
+            <div class="docstring"><p>Returns the user-facing control label, 1-256 characters.</p>
+
+<p>Returns:
+    the label</p>
+</div>
+
 
                             </div>
                             <div id="Choice.options" class="classattr">
@@ -3604,7 +3822,12 @@ the written key, empty for a whole-document write</p>
     </div>
     <a class="headerlink" href="#Choice.index"></a>
     
-    
+            <div class="docstring"><p>Returns the optional ordering hint among sibling fields; empty keeps declaration order.</p>
+
+<p>Returns:
+    the index</p>
+</div>
+
 
                             </div>
                 </section>
@@ -3794,7 +4017,7 @@ the written key, empty for a whole-document write</p>
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
-    <span class="name">Text</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>):
+    <span class="name">Text</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>, <span class="base"><a href="#ConfigSchemaEditor.Field">ConfigSchemaEditor.Field</a></span>):
 
         
     </div>
@@ -3831,7 +4054,12 @@ the written key, empty for a whole-document write</p>
     </div>
     <a class="headerlink" href="#Text.key"></a>
     
-    
+            <div class="docstring"><p>Returns the schema key this control edits; lowercase <code>[a-z0-9._-]</code> form.</p>
+
+<p>Returns:
+    the key</p>
+</div>
+
 
                             </div>
                             <div id="Text.label" class="classattr">
@@ -3843,7 +4071,12 @@ the written key, empty for a whole-document write</p>
     </div>
     <a class="headerlink" href="#Text.label"></a>
     
-    
+            <div class="docstring"><p>Returns the user-facing control label, 1-256 characters.</p>
+
+<p>Returns:
+    the label</p>
+</div>
+
 
                             </div>
                             <div id="Text.columns" class="classattr">
@@ -3867,7 +4100,12 @@ the written key, empty for a whole-document write</p>
     </div>
     <a class="headerlink" href="#Text.index"></a>
     
-    
+            <div class="docstring"><p>Returns the optional ordering hint among sibling fields; empty keeps declaration order.</p>
+
+<p>Returns:
+    the index</p>
+</div>
+
 
                             </div>
                 </section>
@@ -3876,7 +4114,7 @@ the written key, empty for a whole-document write</p>
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
-    <span class="name">Toggle</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>):
+    <span class="name">Toggle</span><wbr>(<span class="base">turboism._runtime.SdkRecord</span>, <span class="base"><a href="#ConfigSchemaEditor.Field">ConfigSchemaEditor.Field</a></span>):
 
         
     </div>
@@ -3912,7 +4150,12 @@ the written key, empty for a whole-document write</p>
     </div>
     <a class="headerlink" href="#Toggle.key"></a>
     
-    
+            <div class="docstring"><p>Returns the schema key this control edits; lowercase <code>[a-z0-9._-]</code> form.</p>
+
+<p>Returns:
+    the key</p>
+</div>
+
 
                             </div>
                             <div id="Toggle.label" class="classattr">
@@ -3924,7 +4167,12 @@ the written key, empty for a whole-document write</p>
     </div>
     <a class="headerlink" href="#Toggle.label"></a>
     
-    
+            <div class="docstring"><p>Returns the user-facing control label, 1-256 characters.</p>
+
+<p>Returns:
+    the label</p>
+</div>
+
 
                             </div>
                             <div id="Toggle.index" class="classattr">
@@ -3936,7 +4184,12 @@ the written key, empty for a whole-document write</p>
     </div>
     <a class="headerlink" href="#Toggle.index"></a>
     
-    
+            <div class="docstring"><p>Returns the optional ordering hint among sibling fields; empty keeps declaration order.</p>
+
+<p>Returns:
+    the index</p>
+</div>
+
 
                             </div>
                 </section>

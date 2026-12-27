@@ -17,6 +17,7 @@ import {
 import {
   DEFAULT_MAX_SEARCH_JS_BYTES,
   PYTHON_SYNC_USAGE,
+  REQUIRED_ROOT_PYTHON_EXPORTS,
   buildLightweightPythonSearchScript,
   buildPdocArgs,
   buildPythonSdkMetadata,
@@ -24,6 +25,7 @@ import {
   extractPdocSearchDocuments,
   parsePythonSyncArgs,
   scanPythonDocsForBlockedContent,
+  validatePythonRootExports,
 } from "../scripts/sync-python-sdk-api.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
@@ -446,4 +448,89 @@ test("buildPythonSdkMetadata returns sorted public modules and committed python-
     committedMeta.modules.some((mod) => mod.split(".").some((seg) => seg.startsWith("_"))),
     false,
   );
+
+  assert.deepEqual(validatePythonRootExports(pythonSdkDir), []);
+
+  const searchJs = readFileSync(path.join(pythonSdkDir, "search.js"), "utf8");
+  const sandbox = { window: {} };
+  vm.runInNewContext(searchJs, sandbox);
+  for (const symbol of REQUIRED_ROOT_PYTHON_EXPORTS) {
+    const hits = sandbox.window.pdocSearch(symbol);
+    assert.ok(
+      hits.some((hit) => hit.doc.fullname === `turboism.${symbol}`),
+      `Expected committed search.js to match turboism.${symbol}`,
+    );
+  }
+  assert.equal(
+    Array.from(sandbox.window.pdocSearch("turboism._runtime")).some(
+      (hit) =>
+        hit.doc.modulename.split(".").some((seg) => seg.startsWith("_")) ||
+        hit.doc.fullname.split(".").some((seg) => seg.startsWith("_")),
+    ),
+    false,
+  );
+  assert.deepEqual(Array.from(sandbox.window.pdocSearch("turboism._dispatch_table")), []);
+});
+
+test("validatePythonRootExports rejects missing root HTML/search exports, Java package leaks, and private search entries", () => {
+  const fixture = mkdtempSync(path.join(tmpdir(), "turboism-py-root-exports-"));
+  try {
+    const allSections = REQUIRED_ROOT_PYTHON_EXPORTS.map(
+      (sym) => `<section id="${sym}"></section>`,
+    ).join("");
+    writeFileSync(
+      path.join(fixture, "turboism.html"),
+      `<html><body><main><p>Python SDK for Turboism.</p>${allSections}</main></body></html>`,
+    );
+    const { script: validSearchJs } = buildLightweightPythonSearchScript(
+      REQUIRED_ROOT_PYTHON_EXPORTS.map((sym) => ({
+        fullname: `turboism.${sym}`,
+        modulename: "turboism",
+        qualname: sym,
+        kind: sym[0] === sym[0].toUpperCase() ? "class" : "function",
+        doc: `<p>Doc for ${sym}.</p>`,
+      })),
+    );
+    writeFileSync(path.join(fixture, "search.js"), validSearchJs);
+    assert.deepEqual(validatePythonRootExports(fixture), []);
+
+    // Missing symbol from turboism.html + Java Javadoc leak
+    const withoutAuthoring = REQUIRED_ROOT_PYTHON_EXPORTS.filter(
+      (sym) => sym !== "authoring_transaction",
+    )
+      .map((sym) => `<section id="${sym}"></section>`)
+      .join("");
+    writeFileSync(
+      path.join(fixture, "turboism.html"),
+      `<html><body><main><p>Use dev.turboism.sdk.plugin.PluginContext.</p>${withoutAuthoring}</main></body></html>`,
+    );
+    // Missing symbol from search.js + private module leak
+    const badSearchPayload = JSON.stringify({
+      m: ["turboism", "turboism._runtime"],
+      e: [
+        ...REQUIRED_ROOT_PYTHON_EXPORTS.filter((sym) => sym !== "SdkFuture").map((sym) => [
+          0,
+          sym,
+          1,
+          "",
+        ]),
+        [1, "BridgeConnection", 1, ""],
+      ],
+    });
+    writeFileSync(path.join(fixture, "search.js"), `const data = ${badSearchPayload};\n`);
+
+    const errors = validatePythonRootExports(fixture);
+    assert.ok(
+      errors.some((msg) => msg.includes('Missing top-level export "authoring_transaction"')),
+    );
+    assert.ok(errors.some((msg) => msg.includes("dev.turboism.sdk.")));
+    assert.ok(
+      errors.some((msg) => msg.includes('Missing top-level search entry "turboism.SdkFuture"')),
+    );
+    assert.ok(
+      errors.some((msg) => msg.includes("Private module leaked into search.js: turboism._runtime")),
+    );
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
 });
