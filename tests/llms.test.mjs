@@ -4,9 +4,24 @@ import path from "node:path";
 import { test } from "node:test";
 import { CHANNEL_BETA, CHANNEL_STABLE, DOC_LANGUAGES } from "../lib/channel-routing.mjs";
 import {
+  COMPATIBILITY_UI_STRINGS as SHARED_COMPATIBILITY_UI_STRINGS,
+  formatCoveragePercent as sharedFormatCoveragePercent,
+  getCompatibilityCoverageSummary,
+  getCompatibilityData as sharedGetCompatibilityData,
+  getInlineListSeparator,
+  getReleaseChannelName as sharedGetReleaseChannelName,
+  normalizeLocale as sharedNormalizeLocale,
+  resolvePartialFeatureParts as sharedResolvePartialFeatureParts,
+} from "../lib/compatibility-shared.mjs";
+import {
+  COMPATIBILITY_UI_STRINGS,
   SUPPORTED_LLMS_COMPONENTS,
+  formatCoveragePercent,
   getCompatibilityData,
+  getReleaseChannelName,
+  normalizeLocale,
   renderCustomMdxComponent,
+  resolvePartialFeatureParts,
 } from "../lib/llms-components.mjs";
 import {
   LLM_CODING_CONTEXT_SLUG,
@@ -661,4 +676,62 @@ test("real Beta documentation tree has zero unrewritten Stable internal links af
     [],
     `Found Beta links that fall back to Stable or remain unrewritten:\n${leakyLinks.join("\n")}`,
   );
+});
+
+test("compatibility-shared.mjs serves as the single source of truth for copy, formatting, and coverage stats", () => {
+  assert.equal(COMPATIBILITY_UI_STRINGS, SHARED_COMPATIBILITY_UI_STRINGS);
+  assert.equal(normalizeLocale, sharedNormalizeLocale);
+  assert.equal(getCompatibilityData, sharedGetCompatibilityData);
+  assert.equal(getReleaseChannelName, sharedGetReleaseChannelName);
+  assert.equal(formatCoveragePercent, sharedFormatCoveragePercent);
+  assert.equal(resolvePartialFeatureParts, sharedResolvePartialFeatureParts);
+
+  assert.equal(normalizeLocale("zh"), "zh");
+  assert.equal(normalizeLocale("ja"), "ja");
+  assert.equal(normalizeLocale("ko"), "ko");
+  assert.equal(normalizeLocale("fr"), "en");
+  assert.equal(normalizeLocale(undefined), "en");
+
+  assert.equal(getReleaseChannelName("stable"), "Stable");
+  assert.equal(getReleaseChannelName("beta"), "Beta");
+  assert.equal(getReleaseChannelName("nightly"), "Nightly");
+
+  assert.equal(formatCoveragePercent(0, 0), "0%");
+  assert.equal(formatCoveragePercent(10, 10), "100%");
+  assert.equal(formatCoveragePercent(3, 4), "75.0%");
+
+  assert.equal(getInlineListSeparator(0, 3, "en"), "");
+  assert.equal(getInlineListSeparator(1, 2, "en"), " and ");
+  assert.equal(getInlineListSeparator(1, 3, "en"), ", ");
+  assert.equal(getInlineListSeparator(2, 3, "en"), ", and ");
+  assert.equal(getInlineListSeparator(1, 3, "zh"), "、");
+  assert.equal(getInlineListSeparator(1, 3, "ja"), "、");
+  assert.equal(getInlineListSeparator(1, 3, "ko"), ", ");
+
+  const stableData = getCompatibilityData(CHANNEL_STABLE);
+  const summary = getCompatibilityCoverageSummary(stableData);
+  assert.equal(summary.totalGroups, stableData.capabilityGroups.length);
+  assert.equal(summary.totalCapabilities, stableData.minorLines[0].totalCapabilities);
+  assert.equal(summary.reviewedCount, stableData.reviewedVersions.length);
+  assert.equal(
+    summary.alwaysAdmittedCapabilities,
+    summary.totalCapabilities - stableData.restrictedCapabilities.length,
+  );
+  assert.equal(summary.alwaysFullGroups + summary.floorGatedGroups, summary.totalGroups);
+  assert.deepEqual(
+    summary.linesNewestFirst.map((line) => line.line),
+    [...stableData.minorLines].reverse().map((line) => line.line),
+  );
+
+  const sampleNote = stableData.plugins
+    .flatMap((plugin) => plugin.partialFeatures)
+    .find((feature) => feature.boundaryPrefix && feature.officialSource);
+  assert.ok(sampleNote);
+  for (const locale of DOC_LANGUAGES) {
+    const parts = resolvePartialFeatureParts(sampleNote, locale);
+    assert.equal(parts.label, sampleNote.label[locale]);
+    assert.equal(parts.range, sampleNote.range);
+    assert.equal(parts.suffixUrl, sampleNote.officialSource.urls[locale]);
+    assert.ok(parts.suffixText);
+  }
 });
