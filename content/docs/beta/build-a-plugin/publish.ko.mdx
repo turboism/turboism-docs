@@ -30,15 +30,17 @@ description: 큐레이션된 플러그인 디렉터리 또는 공식 릴리스 �
 
 전체 수명 주기 Python 플러그인에는 Turboism 0.70.17 Beta 이상이 필요합니다. 매니페스트와 수명 주기 계약은 [Python SDK 및 플러그인](./python-sdk)을 참고하세요.
 
-- `plugin.json`(`schemaVersion` `2`–`5`, `language: "py"` 또는 `"python"`, 최대 64 KiB)을 ZIP 루트 또는 하나의 최상위 폴더에 두고 진입 `.py` 파일과 도우미 모듈을 포함합니다.
+- 검증과 패키징에는 `turboism-sdk`에 포함된 공식 `turboism-plugin` CLI(`python -m turboism.plugin_cli`로도 실행 가능)를 사용하는 것이 권장됩니다. `turboism-plugin validate .`로 오프라인 사전 검사를 수행하고 `turboism-plugin package .`로 결정적 `.zip`과 `.sha256` 사이드카를 생성하세요.
+- `plugin.json`(`schemaVersion` `2`–`5`, `language: "py"` 또는 `"python"`, 최대 64 KiB)을 ZIP 루트 또는 하나의 최상위 폴더에 두고 진입 `.py` 파일, 도우미 모듈, 그리고(`environment.requiresCubism`이 `true`인 경우) 루트 `cubism-versions.json` 사이드카를 포함합니다.
 - 로컬 런타임 설치와 플러그인 디렉터리 모두 동일한 Python `.zip` 상한(압축 32 MiB 이하, 압축 해제 총량 128 MiB 이하, 항목 수 2,048 이하)을 적용합니다(마법사의 원본 분할 업로드는 정규화 전 최대 128 MiB). Beta(`>= 0.70.19-beta.1`) 데스크톱 카탈로그 검증기(`PluginCatalogVerifier`)도 최대 32 MiB 카탈로그 배포 패키지를 지원합니다([아티팩트 크기 제한](#아티팩트-크기-제한) 참고).
 - 절대 경로, 상위 경로 탐색, 심볼릭 링크가 없는 안전한 상대 경로를 사용합니다. `.git`, `.venv`, `__pycache__`, 편집기 상태, 빌드 캐시를 제외합니다.
 - 문서에 정의된 Python 매니페스트 필드(선택적 `python` 객체의 `requiresPython`, `vendorDir` 포함)만 사용합니다. 사전 검사는 알 수 없는 필드를 거부하고 `vendorDir`이 아카이브 내부의 안전한 상대 디렉터리이며 상위 탐색이나 심볼릭 링크가 없는지 검증합니다. 레거시 v2 단축 형식(최상위 `hotReload`, 문자열 `permissions`, 문자열 `authors`, 생략 가능한 `permissions[].reason`, 의존성 `versionRange`/`optional`)은 `schemaVersion`이 `2`일 때만 허용되며, `schemaVersion` `3`–`5`는 표준 필드(`category`, `lifecycle.hotReload`, 비어 있지 않은 `reason`을 포함한 객체 권한, 객체 작성자, 의존성 `version`/`type`)와 선택적 `i18n` 객체(`baseName`, `locales`) 검증을 요구합니다. 선언한 모든 권한 ID는 **55**개 표준 SDK 권한 ID(`isKnownPermissionId`)에 포함되어야 합니다.
 - `plugin.json`에 `i18n`을 선언하면 사전 검사가 ZIP 내부의 일치하는 `.properties` 다국어 번들(`<baseName>.properties` 및 `<baseName>_<locale>.properties`)을 자동으로 추출하여 번역된 `plugin.name`과 `plugin.description`을 채웁니다.
-- 사전 검사 및 런타임 기본값에 유의하세요. `environment` 또는 `environment.requiresCubism`을 생략하거나 `null`로 두면 플러그인 디렉터리 사전 검사와 런타임(`PythonPluginManifestReader.normalize`) 모두 `environment.requiresCubism`을 `true`로 기본 설정합니다(사전 검사 시 `cubism-versions.json` 검증 필요). Cubism이 필요 없는 Python 플러그인은 `"environment": { "requiresCubism": false }`를 명시해야 합니다. `turboismApi` 기본값은 `[0.70.0,1.0.0)`이며, 표준 권한 ID와 함께 Python 런타임 호환을 위해 `turboismApi` 하한을 `0.70.17` 이상(예: `"[0.70.17,)"`)으로 선언하세요.
+- 사전 검사 및 런타임 기본값에 유의하세요. `environment` 또는 `environment.requiresCubism`을 생략하거나 `null`로 두면 플러그인 디렉터리 사전 검사와 런타임(`PythonPluginManifestReader.normalize`) 모두 `environment.requiresCubism`을 `true`로 기본 설정합니다(사전 검사 시 루트 `cubism-versions.json` 검증 필요). Cubism이 필요 없는 Python 플러그인은 `"environment": { "requiresCubism": false }`를 명시해야 합니다. `turboismApi` 기본값은 `[0.70.0,1.0.0)`이며, 표준 권한 ID와 함께 Python 런타임 호환을 위해 `turboismApi` 하한을 `0.70.17` 이상(예: `"[0.70.17,)"`)으로 선언하세요.
+- Python 버전 사이드카는 Java 플러그인 JAR의 `META-INF/turboism/cubism-versions.json`과 달리 패키지 루트(또는 단일 최상위 폴더 내 `plugin.json` 옆)에 **`cubism-versions.json`**으로 배치합니다. JSON에는 `"format": "turboism.plugin-cubism-versions/v1"`, `plugin.json`의 `id`와 일치하는 `"plugin"`, 비어 있지 않은 `"supportedVersions"` 배열, 선택적 `"fullFeatureVersions"` 부분집합(각 목록당 중복 없는 `MAJOR.MINOR.PATCH` 버전 최대 256개)을 선언해야 하며 파일 크기는 최대 64 KiB입니다. 심볼릭 링크와 Windows 재분석 지점(reparse point)은 fail-closed 방식으로 거부됩니다.
 - 패키지 루트 또는 단일 최상위 폴더에 `README.md`를 포함하고 선택적으로 `README_zh.md`, `README_ja.md`, `README_ko.md`를 포함합니다. 각 파일은 1 MiB 이하여야 합니다.
 - ZIP 루트 또는 단일 최상위 폴더에 버전별 변경 이력 `CHANGELOG.md`(및 선택적 `CHANGELOG_zh.md`, `CHANGELOG_ja.md`, `CHANGELOG_ko.md`)를 포함합니다. 각 파일은 **64 KiB** 이하여야 합니다.
-- 디렉터리 사전 검사는 `environment.requiresCubism`을 `cubism-versions.json`과 대조해 검증하고(`true`인 경우), 아래에 설명된 L2 Python AST 기능 스캔을 실행합니다. 정규화된 릴리스는 런타임 `python`, 다른 범주를 선택하지 않으면 `workflow` 범주, `python` 태그로 기록됩니다.
+- 디렉터리 사전 검사는 `environment.requiresCubism`을 루트 `cubism-versions.json`과 대조해 검증하고(`true`인 경우), 아래에 설명된 L2 Python AST 기능 스캔을 실행합니다. 정규화된 릴리스는 런타임 `python`, 다른 범주를 선택하지 않으면 `workflow` 범주, `python` 태그로 기록됩니다.
 
 ## Python AST 기능 스캔
 

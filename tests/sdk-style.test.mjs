@@ -199,3 +199,367 @@ test("SDK styling handles pdoc structure idempotently with skip link, aria-label
     rmSync(fixture, { recursive: true, force: true });
   }
 });
+
+test("SDK styling injects isolated channel context bars and Beta title markers across sdk, sdk-beta, and python-sdk idempotently", () => {
+  const channels = JSON.parse(readFileSync(path.join(site, "docs-channels.json"), "utf8"));
+  const betaMeta = JSON.parse(readFileSync(path.join(site, "sdk-beta-metadata.json"), "utf8"));
+  const pythonMeta = JSON.parse(readFileSync(path.join(site, "python-sdk-metadata.json"), "utf8"));
+  const stableVersion = channels.channels.stable.sdkVersion;
+  const betaVersion = betaMeta.version;
+  const pythonVersion = pythonMeta.version;
+  const baseBetaVersion = betaVersion.replace(/-.+$/, "");
+
+  const workspace = mkdtempSync(path.join(tmpdir(), "turboism-sdk-channels-"));
+  try {
+    const stableDir = path.join(workspace, "sdk");
+    const betaDir = path.join(workspace, "sdk-beta");
+    const pythonDir = path.join(workspace, "python-sdk");
+    mkdirSync(path.join(betaDir, "dev/turboism/sdk"), { recursive: true });
+    mkdirSync(stableDir, { recursive: true });
+    mkdirSync(pythonDir, { recursive: true });
+
+    const stableIndex = path.join(stableDir, "index.html");
+    writeFileSync(
+      stableIndex,
+      `<!DOCTYPE HTML><html lang="en"><head><title>Overview (sdk ${stableVersion} API)</title></head><body><div class="flex-box"><div class="flex-content"><main role="main"><h1 class="title">sdk ${stableVersion} API</h1></main></div></div></body></html>`,
+    );
+
+    const betaIndex = path.join(betaDir, "index.html");
+    const betaClass = path.join(betaDir, "dev/turboism/sdk/CubismEditor.html");
+    writeFileSync(
+      betaIndex,
+      `<!DOCTYPE HTML><html lang="en"><head><title>Overview (sdk ${baseBetaVersion} API)</title></head><body><div class="flex-box"><div class="flex-content"><main role="main"><h1 class="title">sdk ${baseBetaVersion} API</h1></main></div></div></body></html>`,
+    );
+    writeFileSync(
+      betaClass,
+      `<!DOCTYPE HTML><html lang="en"><head><title>CubismEditor (sdk ${baseBetaVersion} API)</title></head><body><div class="flex-box"><div class="flex-content"><main role="main"><h1 title="Interface CubismEditor" class="title">Interface CubismEditor</h1></main></div></div></body></html>`,
+    );
+
+    const pythonModule = path.join(pythonDir, "turboism.html");
+    writeFileSync(
+      pythonModule,
+      [
+        '<!doctype html><html lang="en"><head><title>turboism API documentation</title></head><body>',
+        '<nav class="pdoc">',
+        `<label id="navtoggle" for="togglestate" class="pdoc-button"><svg viewBox="0 0 30 30"><path d="M4 7h22"/></svg></label>`,
+        '<input id="togglestate" type="checkbox" aria-hidden="true" tabindex="-1">',
+        '<div><input type="search" role="searchbox"><ul><li><a href="#sec">sec</a></li></ul></div>',
+        "</nav>",
+        '<main class="pdoc"><section class="module-info"><h1 class="modulename">turboism</h1></section></main>',
+        "</body></html>",
+      ].join("\n"),
+    );
+
+    const runDir = (dir) =>
+      spawnSync(process.execPath, [script, dir], { cwd: site, encoding: "utf8" });
+
+    for (const dir of [stableDir, betaDir, pythonDir]) {
+      assert.equal(runDir(dir).status, 0);
+    }
+
+    const stableHtml = readFileSync(stableIndex, "utf8");
+    const betaIndexHtml = readFileSync(betaIndex, "utf8");
+    const betaClassHtml = readFileSync(betaClass, "utf8");
+    const pythonHtml = readFileSync(pythonModule, "utf8");
+    const pythonCss = readFileSync(path.join(pythonDir, "turboism-brand.css"), "utf8");
+    const pythonNavJs = readFileSync(path.join(pythonDir, "turboism-nav.js"), "utf8");
+
+    // Stable Java: top nav SDK is active, context bar shows Stable version and /docs/en back link
+    assert.ok(
+      stableHtml.includes(
+        'href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page"',
+      ),
+    );
+    assert.ok(stableHtml.includes(`data-sdk-channel="stable"`));
+    assert.ok(stableHtml.includes(`Stable ${stableVersion}`));
+    assert.ok(
+      stableHtml.includes(
+        'data-tb-sdk-docs-link data-sdk-docs-base="/docs" data-sdk-docs-suffix="" href="/docs/en"',
+      ),
+    );
+
+    // Beta Java: top nav SDK is NOT aria-current="page", docs points to /beta, title & index h1 include Beta version
+    assert.doesNotMatch(
+      betaIndexHtml,
+      /data-tb-label="sdk"[^>]*aria-current="page"/,
+      "Beta Java page must not mark Stable SDK link as aria-current=page",
+    );
+    assert.ok(betaIndexHtml.includes('data-tb-docs-suffix="/beta"'));
+    assert.ok(
+      betaIndexHtml.includes('href="https://turboism.dev/docs/en/beta" data-tb-label="docs"'),
+    );
+    assert.ok(betaIndexHtml.includes(`Beta ${betaVersion}`));
+    assert.ok(
+      betaIndexHtml.includes('href="/docs/python-sdk/index.html"'),
+      "Beta Java context bar should offer quick switch to Beta Python",
+    );
+    assert.ok(
+      betaIndexHtml.includes('href="/docs/sdk/index.html"'),
+      "Beta Java context bar should offer quick switch to Stable Java",
+    );
+    assert.ok(
+      betaIndexHtml.includes(
+        'data-tb-sdk-docs-link data-sdk-docs-base="/docs" data-sdk-docs-suffix="/beta" href="/docs/en/beta"',
+      ),
+    );
+    assert.ok(
+      betaIndexHtml.includes(`<title>Overview (sdk ${betaVersion} Beta API)</title>`),
+      "Beta Java index title should include Beta prerelease version",
+    );
+    assert.ok(
+      betaIndexHtml.includes(`<h1 class="title">sdk ${betaVersion} Beta API</h1>`),
+      "Beta Java index h1 should include Beta prerelease version",
+    );
+    assert.ok(
+      betaClassHtml.includes(`<title>CubismEditor (sdk ${betaVersion} Beta API)</title>`),
+      "Beta Java class title should include Beta prerelease version",
+    );
+    assert.ok(
+      betaClassHtml.includes(
+        '<h1 title="Interface CubismEditor" class="title">Interface CubismEditor</h1>',
+      ),
+      "Beta Java class h1 should not be altered",
+    );
+
+    // Beta Python pdoc: top nav SDK not current, context bar shows Beta version, mobile nav replaced with accessible button
+    assert.doesNotMatch(
+      pythonHtml,
+      /data-tb-label="sdk"[^>]*aria-current="page"/,
+      "Beta Python page must not mark Stable SDK link as aria-current=page",
+    );
+    assert.ok(pythonHtml.includes(`Beta ${pythonVersion}`));
+    assert.ok(pythonHtml.includes('href="/docs/sdk-beta/index.html"'));
+    assert.ok(pythonHtml.includes('href="/docs/sdk/index.html"'));
+    assert.doesNotMatch(pythonHtml, /id="navtoggle"/);
+    assert.doesNotMatch(pythonHtml, /id="togglestate"/);
+    assert.ok(pythonHtml.includes('data-turboism-pdoc-toolbar class="tb-pdoc-toolbar"'));
+    assert.ok(
+      pythonHtml.includes(
+        '<button type="button" id="tb-pdoc-nav-toggle" class="pdoc-button tb-pdoc-nav-toggle" data-tb-pdoc-nav-toggle aria-controls="tb-pdoc-nav-panel" aria-expanded="false"',
+      ),
+    );
+    assert.ok(pythonHtml.includes('<div id="tb-pdoc-nav-panel" data-tb-pdoc-nav-panel>'));
+    assert.doesNotMatch(pythonCss, /nav\.pdoc #navtoggle/);
+    assert.doesNotMatch(pythonNavJs, /\bsetInterval\b/, "turboism-nav.js must not use setInterval");
+    assert.match(pythonNavJs, /MutationObserver/);
+
+    // Repeatability / idempotency on second run
+    for (const dir of [stableDir, betaDir, pythonDir]) {
+      assert.equal(runDir(dir).status, 0);
+    }
+    assert.equal(readFileSync(stableIndex, "utf8"), stableHtml);
+    assert.equal(readFileSync(betaIndex, "utf8"), betaIndexHtml);
+    assert.equal(readFileSync(betaClass, "utf8"), betaClassHtml);
+    assert.equal(readFileSync(pythonModule, "utf8"), pythonHtml);
+    assert.equal((betaIndexHtml.match(/data-turboism-sdk-context/g) || []).length, 1);
+    assert.equal((pythonHtml.match(/data-turboism-pdoc-toolbar/g) || []).length, 1);
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test("turboism-nav.js syncs locale links/labels, manages pdoc mobile nav with Escape focus restore, and preserves sdk-main-content via MutationObserver", () => {
+  const workspace = mkdtempSync(path.join(tmpdir(), "turboism-pdoc-runtime-"));
+  try {
+    const pythonDir = path.join(workspace, "python-sdk");
+    mkdirSync(pythonDir, { recursive: true });
+    writeFileSync(
+      path.join(pythonDir, "turboism.html"),
+      '<!doctype html><html><head><title>turboism</title></head><body><nav class="pdoc"><label id="navtoggle" for="togglestate"></label><input id="togglestate" type="checkbox" aria-hidden="true" tabindex="-1"><div></div></nav><main class="pdoc"></main></body></html>',
+    );
+    const res = spawnSync(process.execPath, [script, pythonDir], { cwd: site, encoding: "utf8" });
+    assert.equal(res.status, 0);
+    const navJs = readFileSync(path.join(pythonDir, "turboism-nav.js"), "utf8");
+
+    const makeEmitter = () => {
+      const listeners = new Map();
+      return {
+        addEventListener(type, fn) {
+          (listeners.get(type) ?? listeners.set(type, new Set()).get(type)).add(fn);
+        },
+        dispatch(type, ev = {}) {
+          for (const fn of [...(listeners.get(type) ?? [])]) fn(ev);
+        },
+      };
+    };
+
+    const windowEmitter = makeEmitter();
+    const docEmitter = makeEmitter();
+    const toggleEmitter = makeEmitter();
+    const panelEmitter = makeEmitter();
+
+    const makeEl = (initialAttrs = {}) => {
+      const attrs = new Map(Object.entries(initialAttrs));
+      return {
+        attrs,
+        textContent: "",
+        id: initialAttrs.id || "",
+        getAttribute(k) {
+          return attrs.has(k) ? attrs.get(k) : null;
+        },
+        setAttribute(k, v) {
+          attrs.set(k, String(v));
+          if (k === "id") this.id = String(v);
+        },
+        removeAttribute(k) {
+          attrs.delete(k);
+        },
+        hasAttribute(k) {
+          return attrs.has(k);
+        },
+      };
+    };
+
+    const docsTopLink = {
+      ...makeEl({ href: "https://turboism.dev/docs/en/beta" }),
+      dataset: { tbLabel: "docs" },
+    };
+    const backDocsLink = makeEl({
+      "data-sdk-docs-base": "/docs",
+      "data-sdk-docs-suffix": "/beta",
+      "data-tb-sdk-text": "backToBetaDocs",
+      href: "/docs/en/beta",
+    });
+    const toggleTextNode = makeEl({ "data-tb-sdk-text": "pdocNavToggleLabel" });
+    const contextBar = makeEl({ "aria-label": "SDK channel context" });
+    let toggleFocused = 0;
+    const pdocToggle = {
+      ...makeEl({ "aria-expanded": "false", "aria-label": "Open module navigation" }),
+      ...toggleEmitter,
+      focus() {
+        toggleFocused++;
+      },
+    };
+    const pdocPanel = { ...makeEl(), ...panelEmitter };
+    const pdocNav = {
+      ...makeEl(),
+      querySelector(sel) {
+        if (sel === "[data-tb-pdoc-nav-toggle]") return pdocToggle;
+        if (sel === "[data-tb-pdoc-nav-panel]") return pdocPanel;
+        return null;
+      },
+    };
+    let currentMain = makeEl({ id: "sdk-main-content", tabindex: "-1" });
+
+    const langButtons = ["en", "zh", "ja", "ko"].map((value) => {
+      const em = makeEmitter();
+      return {
+        ...makeEl(),
+        dataset: { tbLang: value },
+        addEventListener: em.addEventListener,
+        click() {
+          em.dispatch("click");
+        },
+      };
+    });
+
+    const headerNode = {
+      ...makeEl({ "data-tb-locale": "en", "data-tb-docs-suffix": "/beta" }),
+      lang: "en",
+      matches: () => false,
+      querySelector: () => null,
+      querySelectorAll(sel) {
+        if (sel === "[data-tb-label]") return [docsTopLink];
+        if (sel === '[data-tb-label="docs"]') return [docsTopLink];
+        if (sel === "[data-tb-lang]") return langButtons;
+        return [];
+      },
+    };
+
+    let observedCallback = null;
+    let observedTarget = null;
+    let observedOptions = null;
+    class MockMutationObserver {
+      constructor(cb) {
+        observedCallback = cb;
+      }
+      observe(target, options) {
+        observedTarget = target;
+        observedOptions = options;
+      }
+    }
+
+    const mockBody = {};
+    const mockDocument = {
+      cookie: "",
+      body: mockBody,
+      addEventListener: docEmitter.addEventListener,
+      querySelector(sel) {
+        if (sel === "[data-turboism-nav]") return headerNode;
+        if (sel === "[data-turboism-sdk-context]") return contextBar;
+        if (sel === "nav.pdoc") return pdocNav;
+        if (sel === "main.pdoc") return currentMain;
+        return null;
+      },
+      querySelectorAll(sel) {
+        if (sel === "[data-tb-sdk-docs-link]") return [backDocsLink];
+        if (sel === "[data-tb-sdk-text]") return [backDocsLink, toggleTextNode];
+        return [];
+      },
+    };
+    const mockWindow = {
+      location: {
+        hostname: "turboism.dev",
+        protocol: "https:",
+        pathname: "/docs/python-sdk/turboism.html",
+      },
+      addEventListener: windowEmitter.addEventListener,
+      dispatchEvent(ev) {
+        windowEmitter.dispatch(ev.type, ev);
+      },
+    };
+
+    new Function("document", "window", "localStorage", "fetch", "MutationObserver", navJs)(
+      mockDocument,
+      mockWindow,
+      null,
+      undefined,
+      MockMutationObserver,
+    );
+
+    // 1. Locale switching updates top docs link, back-to-beta-docs link, and pdoc toggle aria-label
+    langButtons[1].click(); // zh
+    assert.equal(docsTopLink.getAttribute("href"), "https://turboism.dev/docs/zh/beta");
+    assert.equal(backDocsLink.getAttribute("href"), "/docs/zh/beta");
+    assert.equal(backDocsLink.textContent, "返回 Beta 文档");
+    assert.equal(pdocToggle.getAttribute("aria-label"), "展开模块导航");
+
+    langButtons[2].click(); // ja
+    assert.equal(backDocsLink.getAttribute("href"), "/docs/ja/beta");
+    assert.equal(pdocToggle.getAttribute("aria-label"), "モジュールナビゲーションを開く");
+
+    langButtons[3].click(); // ko
+    assert.equal(backDocsLink.getAttribute("href"), "/docs/ko/beta");
+    assert.equal(pdocToggle.getAttribute("aria-label"), "모듈 탐색 열기");
+
+    // 2. Toggle click opens panel & updates aria-expanded + aria-label; Escape closes & restores focus
+    toggleEmitter.dispatch("click");
+    assert.equal(pdocToggle.getAttribute("aria-expanded"), "true");
+    assert.equal(pdocNav.getAttribute("data-pdoc-nav-open"), "true");
+    assert.equal(pdocToggle.getAttribute("aria-label"), "모듈 탐색 닫기");
+
+    let escaped = false;
+    docEmitter.dispatch("keydown", {
+      key: "Escape",
+      preventDefault() {
+        escaped = true;
+      },
+    });
+    assert.equal(escaped, true);
+    assert.equal(pdocToggle.getAttribute("aria-expanded"), "false");
+    assert.equal(pdocNav.getAttribute("data-pdoc-nav-open"), null);
+    assert.equal(toggleFocused, 1);
+
+    // 3. MutationObserver restores id="sdk-main-content" and tabindex="-1" after setContent() replaces <main class="pdoc">
+    assert.equal(observedTarget, mockBody);
+    assert.deepEqual(observedOptions, { childList: true });
+    currentMain = makeEl();
+    assert.equal(currentMain.id, "");
+    assert.equal(currentMain.hasAttribute("tabindex"), false);
+    observedCallback([]);
+    assert.equal(currentMain.id, "sdk-main-content");
+    assert.equal(currentMain.getAttribute("tabindex"), "-1");
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
+  }
+});

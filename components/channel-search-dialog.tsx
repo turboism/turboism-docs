@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Loader2, SearchX } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2, RotateCcw, SearchX } from "lucide-react";
 import type { SortedResult } from "fumadocs-core/search";
 import { useDocsSearch } from "fumadocs-core/search/client";
 import { useOnChange } from "fumadocs-core/utils/use-on-change";
@@ -80,14 +80,16 @@ function createScopedSearchClient({
   locale,
   tag,
   scope,
+  retryCount,
 }: {
   api: string;
   locale?: string;
   tag: DocChannel;
   scope: SearchScope;
+  retryCount: number;
 }) {
   return {
-    deps: [api, locale, tag, scope],
+    deps: [api, locale, tag, scope, retryCount],
     async search(query: string): Promise<UnifiedSearchResult[]> {
       const url = new URL(api, window.location.origin);
       url.searchParams.set("query", query);
@@ -192,6 +194,8 @@ export function ChannelSearchDialog({
   const currentChannel: DocChannel = tag === CHANNEL_BETA ? CHANNEL_BETA : CHANNEL_STABLE;
   const oppositeChannel = getOppositeChannel(currentChannel);
 
+  const [retryCount, setRetryCount] = useState(0);
+
   const client = useMemo(
     () =>
       createScopedSearchClient({
@@ -199,14 +203,19 @@ export function ChannelSearchDialog({
         locale,
         tag: currentChannel,
         scope,
+        retryCount,
       }),
-    [api, locale, currentChannel, scope],
+    [api, locale, currentChannel, scope, retryCount],
   );
 
   const { search, setSearch, query } = useDocsSearch({
     client,
     delayMs,
   });
+
+  const handleRetry = () => {
+    setRetryCount((count) => count + 1);
+  };
 
   const defaultItems = useMemo(() => {
     if (links.length === 0) return null;
@@ -422,7 +431,7 @@ export function ChannelSearchDialog({
       <SearchDialogContent>
         <SearchDialogHeader>
           <SearchDialogIcon />
-          <SearchDialogInput />
+          <SearchDialogInput aria-label={copy.searchInputLabel} />
           <SearchDialogClose />
         </SearchDialogHeader>
         <div
@@ -452,36 +461,84 @@ export function ChannelSearchDialog({
             );
           })}
         </div>
-        <SearchDialogList
-          items={listItems}
-          Empty={renderEmpty}
-          Item={({ item, onClick }) => {
-            if (item.type === "page") {
-              return (
-                <SearchDialogListItem
-                  item={item}
-                  onClick={onClick}
-                  data-search-result-source="docs"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="min-w-0 truncate font-medium text-fd-foreground">
-                      {typeof item.content === "string" ? item.content : item.content}
-                    </span>
-                    <span className="inline-flex shrink-0 items-center rounded border border-[var(--tb-border)] bg-[var(--tb-soft)] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[var(--tb-violet)]">
-                      {copy.sourceDocs}
-                    </span>
-                  </div>
-                </SearchDialogListItem>
-              );
-            }
-            return <SearchDialogListItem item={item} onClick={onClick} />;
-          }}
-        />
+        {query.error ? (
+          <div
+            role="alert"
+            data-search-error=""
+            className="flex flex-col items-center justify-center gap-3 px-4 py-10 text-center"
+          >
+            <AlertCircle className="size-5 text-red-600" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-fd-foreground">{copy.searchErrorTitle}</p>
+              <p className="max-w-sm text-xs text-fd-muted-foreground">
+                {copy.searchErrorDescription}
+              </p>
+            </div>
+            <button
+              type="button"
+              data-search-retry=""
+              disabled={query.isLoading}
+              onClick={handleRetry}
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--tb-violet)] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[var(--tb-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {query.isLoading ? (
+                <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+              ) : (
+                <RotateCcw className="size-4 shrink-0" aria-hidden="true" />
+              )}
+              <span>{copy.retryAction}</span>
+            </button>
+          </div>
+        ) : (
+          <SearchDialogList
+            items={listItems}
+            Empty={renderEmpty}
+            Item={({ item, onClick }) => {
+              if (item.type === "page") {
+                return (
+                  <SearchDialogListItem
+                    item={item}
+                    onClick={onClick}
+                    data-search-result-source="docs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="min-w-0 truncate font-medium text-fd-foreground">
+                        {typeof item.content === "string" ? item.content : item.content}
+                      </span>
+                      <span className="inline-flex shrink-0 items-center rounded border border-[var(--tb-border)] bg-[var(--tb-soft)] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[var(--tb-violet)]">
+                        {copy.sourceDocs}
+                      </span>
+                    </div>
+                  </SearchDialogListItem>
+                );
+              }
+              return <SearchDialogListItem item={item} onClick={onClick} />;
+            }}
+          />
+        )}
         <SearchDialogFooter>
           {tags.length > 0 && (
-            <TagsList tag={currentChannel} onTagChange={setTag} allowClear={allowClear}>
+            <TagsList
+              tag={currentChannel}
+              onTagChange={setTag}
+              allowClear={allowClear}
+              role="group"
+              aria-label={copy.channelFilterGroupLabel}
+              className="gap-1.5"
+            >
               {tags.map((item) => (
-                <TagsListItem key={item.value} value={item.value}>
+                <TagsListItem
+                  key={item.value}
+                  value={item.value}
+                  tabIndex={0}
+                  aria-pressed={item.value === currentChannel}
+                  className="inline-flex min-h-7 items-center px-2.5 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]"
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.stopPropagation();
+                    }
+                  }}
+                >
                   {item.name}
                 </TagsListItem>
               ))}

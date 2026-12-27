@@ -549,7 +549,7 @@ function resolvePrereleaseOrStableRelease(policy, channelPolicy, selectLatest) {
   return github(endpoint);
 }
 
-const CHANNELS = {
+export const CHANNELS = {
   stable: {
     label: "SDK",
     targetFile,
@@ -564,6 +564,8 @@ const CHANNELS = {
     buildTarget: publicationTarget,
     formatGithubOutput: (target) =>
       `source_sha=${target.sourceRevision}\nversion=${target.version}\n`,
+    changedOutputKey: "stable_changed",
+    needsPublication,
     localPublicationPath: () => join(root, STABLE_SDK_OUTPUT_DIR, "publication.json"),
     validateLocal: validateLocalPublication,
     syncScript: "sync-sdk-api.mjs",
@@ -669,26 +671,32 @@ function validateLocalChannelTarget(channel) {
   return target;
 }
 
-function checkLocalChannelRelease(channel) {
-  const target = resolveChannelTarget(channel);
+export function checkLocalChannelRelease(
+  channel,
+  {
+    resolveTarget = resolveChannelTarget,
+    readLocal = readOptionalJsonFile,
+    outputFile = process.env.GITHUB_OUTPUT,
+    log = console.log,
+  } = {},
+) {
+  const target = resolveTarget(channel);
   if (!target) {
-    if (process.env.GITHUB_OUTPUT) {
-      appendFileSync(process.env.GITHUB_OUTPUT, `${channel.changedOutputKey}=false\n`);
+    if (outputFile) {
+      appendFileSync(outputFile, `${channel.changedOutputKey}=false\n`);
     }
-    return;
+    return { target: null, changed: false };
   }
-  const changed = channel.needsPublication(
-    target,
-    readOptionalJsonFile(channel.localPublicationPath(target)),
-  );
-  if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `${channel.changedOutputKey}=${changed}\n`);
+  const changed = channel.needsPublication(target, readLocal(channel.localPublicationPath(target)));
+  if (outputFile) {
+    appendFileSync(outputFile, `${channel.changedOutputKey}=${changed}\n`);
   }
-  console.log(
+  log(
     changed
       ? `New ${channel.label} target: ${target.tag}`
       : `${channel.label} ${target.tag} is already synced; skipping.`,
   );
+  return { target, changed };
 }
 
 function syncChannelTarget(channel, sourceArgument) {
@@ -786,6 +794,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const [command, source, ...extra] = process.argv.slice(2);
   if (command === "resolve" && !source) resolveChannelTarget(CHANNELS.stable);
   else if (command === "check" && !source) await checkRelease();
+  else if (command === "check-local" && !source) checkLocalChannelRelease(CHANNELS.stable);
   else if (command === "validate" && !source) await validatePublication();
   else if (command === "validate-local" && !source) validateLocalChannelTarget(CHANNELS.stable);
   else if (command === "sync" && source && extra.length === 0)
@@ -804,7 +813,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     syncChannelTarget(CHANNELS.betaJava, source);
   else {
     throw new Error(
-      "Usage: node scripts/publish-sdk-api.mjs resolve | check | validate | validate-local | sync <source-directory> | resolve-python | check-python | validate-local-python | sync-python <source-directory> | resolve-beta | check-beta | validate-local-beta | sync-beta <source-directory>",
+      "Usage: node scripts/publish-sdk-api.mjs resolve | check | check-local | validate | validate-local | sync <source-directory> | resolve-python | check-python | validate-local-python | sync-python <source-directory> | resolve-beta | check-beta | validate-local-beta | sync-beta <source-directory>",
     );
   }
 }

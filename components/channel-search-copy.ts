@@ -7,6 +7,8 @@ const BETA_VERSION = CHANNEL_MANIFEST.channels.beta.version;
 
 export interface ChannelSearchCopy {
   dialogTitle: string;
+  searchInputLabel: string;
+  channelFilterGroupLabel: string;
   loadingLabel: string;
   closeLabel: string;
   stableLabel: string;
@@ -29,6 +31,9 @@ export interface ChannelSearchCopy {
   noResultsTitle: string;
   noResultsBothChannels: string;
   noResultsFallbackHint: string;
+  searchErrorTitle: string;
+  searchErrorDescription: string;
+  retryAction: string;
   formatFoundSummary: (targetName: string, targetVersion: string, count: number) => string;
   formatSwitchAction: (targetName: string, targetVersion: string, count: number) => string;
 }
@@ -36,6 +41,8 @@ export interface ChannelSearchCopy {
 export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
   en: {
     dialogTitle: "Search documentation",
+    searchInputLabel: "Search documentation",
+    channelFilterGroupLabel: "Documentation channel filter",
     loadingLabel: "Loading search…",
     closeLabel: "Close search",
     stableLabel: "Stable",
@@ -66,6 +73,10 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     noResultsTitle: "No results found",
     noResultsBothChannels: "No matching documents or SDK symbols were found in Stable or Beta.",
     noResultsFallbackHint: "Try another keyword or switch scope and documentation channels below.",
+    searchErrorTitle: "Search is temporarily unavailable",
+    searchErrorDescription:
+      "Could not reach the search service. Check your connection and try again.",
+    retryAction: "Try again",
     formatFoundSummary: (targetName, targetVersion, count) =>
       `${count} ${count === 1 ? "result" : "results"} found in ${targetName} ${targetVersion}.`,
     formatSwitchAction: (targetName, targetVersion, count) =>
@@ -73,6 +84,8 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
   },
   zh: {
     dialogTitle: "搜索文档",
+    searchInputLabel: "搜索文档",
+    channelFilterGroupLabel: "文档通道筛选",
     loadingLabel: "正在加载搜索…",
     closeLabel: "关闭搜索",
     stableLabel: "稳定版",
@@ -103,6 +116,9 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     noResultsTitle: "未找到结果",
     noResultsBothChannels: "稳定版与 Beta 通道均未找到匹配的文档或 SDK 符号。",
     noResultsFallbackHint: "请尝试其他关键词，或切换搜索范围与下方文档通道。",
+    searchErrorTitle: "搜索暂时不可用",
+    searchErrorDescription: "未能连接到搜索服务，请检查网络连接后重试。",
+    retryAction: "重试",
     formatFoundSummary: (targetName, targetVersion, count) =>
       `当前通道暂无结果，但在 ${targetName} ${targetVersion} 中找到 ${count} 条匹配结果。`,
     formatSwitchAction: (targetName, targetVersion, count) =>
@@ -110,6 +126,8 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
   },
   ja: {
     dialogTitle: "ドキュメントを検索",
+    searchInputLabel: "ドキュメントを検索",
+    channelFilterGroupLabel: "ドキュメントチャンネル絞り込み",
     loadingLabel: "検索を読み込み中…",
     closeLabel: "検索を閉じる",
     stableLabel: "安定版",
@@ -141,6 +159,10 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     noResultsBothChannels:
       "安定版とベータ版のどちらのチャンネルでも一致するドキュメントや SDK シンボルは見つかりませんでした。",
     noResultsFallbackHint: "別のキーワードを試すか、検索対象や下のチャンネルを切り替えてください。",
+    searchErrorTitle: "検索を一時的に利用できません",
+    searchErrorDescription:
+      "検索サービスに接続できませんでした。接続を確認してもう一度お試しください。",
+    retryAction: "再試行",
     formatFoundSummary: (targetName, targetVersion, count) =>
       `現在のチャンネルには一致がありませんが、${targetName} ${targetVersion} で ${count} 件見つかりました。`,
     formatSwitchAction: (targetName, targetVersion, count) =>
@@ -148,6 +170,8 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
   },
   ko: {
     dialogTitle: "문서 검색",
+    searchInputLabel: "문서 검색",
+    channelFilterGroupLabel: "문서 채널 필터",
     loadingLabel: "검색을 불러오는 중…",
     closeLabel: "검색 닫기",
     stableLabel: "안정판",
@@ -179,6 +203,10 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     noResultsBothChannels:
       "안정판과 베타 채널 모두에서 일치하는 문서나 SDK 심볼을 찾지 못했습니다.",
     noResultsFallbackHint: "다른 키워드를 입력하거나 검색 범위와 아래 문서 채널을 전환해 보세요.",
+    searchErrorTitle: "검색을 일시적으로 사용할 수 없습니다",
+    searchErrorDescription:
+      "검색 서비스에 연결할 수 없습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.",
+    retryAction: "다시 시도",
     formatFoundSummary: (targetName, targetVersion, count) =>
       `현재 채널에는 결과가 없지만 ${targetName} ${targetVersion}에서 ${count}개의 결과를 찾았습니다.`,
     formatSwitchAction: (targetName, targetVersion, count) =>
