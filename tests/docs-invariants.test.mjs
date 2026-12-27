@@ -2076,7 +2076,7 @@ test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits, 16 MiB 
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "stable");
     const sharedCapabilities =
-      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 55 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility 3 MiB localStorage";
+      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 60 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage";
     const validPages = {
       "": `Normalized Java \`.jar\` up to 32 MiB compressed / 128 MiB uncompressed. Stable (\`<= 0.70.16\`) desktop catalog verifier cap is 16 MiB. ${sharedCapabilities}`,
       ".zh": `规范化 Java \`.jar\` 压缩上限 32 MiB、解压上限 128 MiB。Stable（\`<= 0.70.16\`）桌面端目录校验器上限为 16 MiB。${sharedCapabilities}`,
@@ -2088,20 +2088,32 @@ test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits, 16 MiB 
     }
     assert.deepEqual(checkStablePublishDocs(contentRoot), []);
 
-    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
-      writeFixtureFile(
-        contentRoot,
-        `build-a-plugin/publish${suffix}.mdx`,
-        "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed. skipped-python",
-      );
+    const stalePermissionPhrases = {
+      "": "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed. Enforces **55** canonical SDK permission IDs. skipped-python",
+      ".zh":
+        "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed. 严格校验 **55** 项规范 SDK 权限 ID。skipped-python",
+      ".ja":
+        "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed. **55** 種類の正規 SDK permission ID を検証。skipped-python",
+      ".ko":
+        "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed. **55**개 표준 SDK 권한 ID를 검증. skipped-python",
+    };
+    for (const [suffix, body] of Object.entries(stalePermissionPhrases)) {
+      writeFixtureFile(contentRoot, `build-a-plugin/publish${suffix}.mdx`, body);
     }
     const errors = checkStablePublishDocs(contentRoot);
     for (const suffix of ["", ".zh", ".ja", ".ko"]) {
       const pubFile = `build-a-plugin/publish${suffix}.mdx`;
       assert.ok(errors.some((msg) => msg.includes("100 MiB") && msg.includes(pubFile)));
       assert.ok(errors.some((msg) => msg.includes("400 MiB") && msg.includes(pubFile)));
+      assert.ok(
+        errors.some((msg) => msg.includes("55 canonical SDK permissions") && msg.includes(pubFile)),
+      );
       assert.ok(errors.some((msg) => msg.includes('"32 MiB"') && msg.includes(pubFile)));
       assert.ok(errors.some((msg) => msg.includes('"0.70.16"') && msg.includes(pubFile)));
+      assert.ok(errors.some((msg) => msg.includes('"60"') && msg.includes(pubFile)));
+      assert.ok(
+        errors.some((msg) => msg.includes('"missing_security_audit"') && msg.includes(pubFile)),
+      );
       assert.ok(
         errors.some((msg) => msg.includes('"POST /api/media/upload"') && msg.includes(pubFile)),
       );
@@ -2127,12 +2139,14 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "beta");
     const sharedCapabilities =
-      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 55 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility 3 MiB localStorage skipped-python skipped_python_audit";
+      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 60 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage skipped-python skipped_python_audit NFKC SENSITIVE_DUNDER_ATTRS MAX_ALIAS_PASSES MAX_ALIAS_HOPS";
+    const pythonPreflightTokens = "100 .pyc .pyo .whl .egg .so .pyd .dll .dylib";
     const validPublishPages = {
       "": [
         "## Prepare a Java plugin JAR",
         "- Normalized Java JAR up to 32 MiB compressed / 128 MiB uncompressed; Beta (`>= 0.70.19-beta.1`) desktop verifier accepts 32 MiB, Stable (`<= 0.70.16`) accepts 16 MiB.",
         "## Prepare a Python plugin ZIP",
+        `- Directory preflight rules: ${pythonPreflightTokens}`,
         '- Put `plugin.json` (`schemaVersion` `2`–`5`, `language: "py"` or `"python"`, at most 64 KiB) at root with `i18n` `.properties` bundles and `CHANGELOG.md`.',
         "- Both local runtime and Plugin Directory enforce 32 MiB / 128 MiB / 2,048 entries.",
         '- Preflight and runtime default `environment.requiresCubism` to `true`; set `"environment": { "requiresCubism": false }` for non-Cubism plugins and run scanPythonZip.',
@@ -2143,6 +2157,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         "## 准备 Java 插件 JAR",
         "- 规范化 Java JAR 上限 32 MiB / 128 MiB；Beta（`>= 0.70.19-beta.1`）校验器为 32 MiB，Stable（`<= 0.70.16`）为 16 MiB。",
         "## 准备 Python 插件 ZIP",
+        `- 插件目录预检规则：${pythonPreflightTokens}`,
         "- 将 `plugin.json`（`schemaVersion` `2`–`5`）放在根目录，支持 `i18n` `.properties` 与 `CHANGELOG.md`。",
         "- 本地运行时与插件目录均限制 32 MiB / 128 MiB / 2,048。",
         "- 预检与运行时均将 `environment.requiresCubism` 默认设为 `true`，并运行 scanPythonZip。",
@@ -2153,6 +2168,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         "## Java プラグイン JAR を準備する",
         "- 正規化 Java JAR は 32 MiB / 128 MiB。Beta（`>= 0.70.19-beta.1`）検証器は 32 MiB、Stable（`<= 0.70.16`）は 16 MiB。",
         "## Python プラグイン ZIP を準備する",
+        `- ディレクトリプリフライト規則：${pythonPreflightTokens}`,
         "- `plugin.json`（`schemaVersion` `2`–`5`）をルートに置き、`i18n` の `.properties` と `CHANGELOG.md` を含めます。",
         "- ローカルと Plugin Directory はどちらも 32 MiB / 128 MiB / 2,048。",
         "- プリフライトとランタイムは `environment.requiresCubism` を既定で `true` とし scanPythonZip を実行します。",
@@ -2163,6 +2179,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         "## Java 플러그인 JAR 준비",
         "- 정규화 Java JAR은 32 MiB / 128 MiB. Beta(`>= 0.70.19-beta.1`) 검증기는 32 MiB, Stable(`<= 0.70.16`)은 16 MiB.",
         "## Python 플러그인 ZIP 준비",
+        `- 디렉터리 사전 검사 규칙: ${pythonPreflightTokens}`,
         "- `plugin.json`(`schemaVersion` `2`–`5`)을 루트에 두고 `i18n` `.properties`와 `CHANGELOG.md`를 포함합니다.",
         "- 로컬과 플러그인 디렉터리 모두 32 MiB / 128 MiB / 2,048.",
         "- 사전 검사와 런타임 모두 `environment.requiresCubism` 기본값을 `true`로 처리하며 scanPythonZip을 실행합니다.",
@@ -2207,7 +2224,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       "build-a-plugin/publish.mdx",
       [
         "## Prepare a Python plugin ZIP",
-        '- Put `plugin.json` (`schemaVersion: 2`, `language: "py"`) at root.',
+        '- Put `plugin.json` (`schemaVersion: 2`, `language: "py"`) at root. Enforces **55** canonical SDK permission IDs.',
         "- Keep the ZIP at or below 16 MiB, uncompressed content at or below 64 MiB, and entries at or below 512.",
         "- Plugin Directory accepts up to 100 MiB compressed, 400 MiB uncompressed, and 65,536 entries.",
         "- Records requiresCubism: false, preflight defaults `requiresCubism` to `false`, and skips the JVM bytecode audit.",
@@ -2221,7 +2238,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       "build-a-plugin/publish.zh.mdx",
       [
         "## 准备 Python 插件 ZIP",
-        "- 将 `plugin.json`（`schemaVersion: 2`）放在根目录；插件目录允许 100 MiB / 400 MiB / 65,536。",
+        "- 将 `plugin.json`（`schemaVersion: 2`）放在根目录；插件目录允许 100 MiB / 400 MiB / 65,536，严格校验 **55** 项规范 SDK 权限 ID。",
         "- 插件目录预检缺省时会将 `requiresCubism` 默认设为 `false`，并跳过 JVM 字节码审计。",
         "- 在桌面端校验器上限提高前保持 16 MiB 以内。",
         "## 通过插件目录向导提交",
@@ -2233,7 +2250,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       "build-a-plugin/publish.ja.mdx",
       [
         "## Python プラグイン ZIP を準備する",
-        "- `plugin.json`（`schemaVersion: 2`）、Plugin Directory では 100 MiB / 400 MiB / 65,536。",
+        "- `plugin.json`（`schemaVersion: 2`）、Plugin Directory では 100 MiB / 400 MiB / 65,536、**55** 種類の正規 SDK permission ID を検証。",
         "- Plugin Directory プリフライトは省略時に `requiresCubism` を `false` に設定し、JVM バイトコード監査はスキップします。",
         "- デスクトップ検証器の上限が引き上げられるまで 16 MiB 以下。",
         "## Plugin Directory ウィザードで提出する",
@@ -2245,7 +2262,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       "build-a-plugin/publish.ko.mdx",
       [
         "## Python 플러그인 ZIP 준비",
-        "- `plugin.json`(`schemaVersion: 2`), 플러그인 디렉터리는 100 MiB / 400 MiB / 65,536.",
+        "- `plugin.json`(`schemaVersion: 2`), 플러그인 디렉터리는 100 MiB / 400 MiB / 65,536, **55**개 표준 SDK 권한 ID를 검증.",
         "- 플러그인 디렉터리 사전 검사는 생략 시 `requiresCubism`을 `false`로 기본 설정하고 JVM 바이트코드 감사는 건너뜁니다.",
         "- 데스크톱 검증기 상한이 올라갈 때까지 16 MiB 이하로 유지하세요.",
         "## 플러그인 디렉터리 마법사로 제출",
@@ -2364,6 +2381,30 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       assert.ok(
         errors.some((msg) => msg.includes("requiresCubism default false") && msg.includes(pubFile)),
         `Expected stale preflight requiresCubism default false violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("55 canonical SDK permissions") && msg.includes(pubFile)),
+        `Expected stale 55 canonical SDK permissions violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"missing_security_audit"') && msg.includes(pubFile)),
+        `Expected missing missing_security_audit violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"SENSITIVE_DUNDER_ATTRS"') && msg.includes(pubFile)),
+        `Expected missing SENSITIVE_DUNDER_ATTRS violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"MAX_ALIAS_PASSES"') && msg.includes(pubFile)),
+        `Expected missing MAX_ALIAS_PASSES violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"MAX_ALIAS_HOPS"') && msg.includes(pubFile)),
+        `Expected missing MAX_ALIAS_HOPS violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('".pyc"') && msg.includes(pubFile)),
+        `Expected missing .pyc violation in ${pubFile}`,
       );
       assert.ok(
         errors.some((msg) => msg.includes('"POST /api/media/upload"') && msg.includes(pubFile)),

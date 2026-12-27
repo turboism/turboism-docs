@@ -20,7 +20,7 @@ Build the plugin from a clean tree with `./gradlew clean build`, and submit the 
 - Use descriptor schema version 3, 4, or 5. Directory preflight rejects schema version 2.
 - Use a lowercase reverse-domain `id`. Do not use the reserved `dev.turboism.*` namespace or `dev.turboism.core`.
 - Use a strict `MAJOR.MINOR.PATCH` `version` that is higher than every published version of the plugin.
-- Declare every permission the plugin uses with an accurate `reason`. Directory preflight and catalog builds strictly enforce the **55** canonical SDK permission IDs (`isKnownPermissionId`) and reject unknown permission IDs. Preflight runs a bytecode audit for process execution, network access, filesystem access, native or unsafe APIs, and dynamic loading or reflection. Each detected sensitive call needs a matching declared permission.
+- Declare every permission the plugin uses with an accurate `reason`. Directory preflight and catalog builds strictly enforce the **60** canonical SDK permission IDs (`isKnownPermissionId`, including Cubism history/clipboard/texture-atlas/export intercept and observe permissions) and reject unknown permission IDs. Preflight runs a bytecode audit for process execution, network access, filesystem access, native or unsafe APIs, and dynamic loading or reflection. Each detected sensitive call needs a matching declared permission.
 - When `environment.requiresCubism` is `true`, declare the tested Editor versions in `META-INF/turboism/cubism-versions.json`.
 - Keep SDK, Runtime, test-framework, and Live2D classes out of the JAR. Do not add nested JARs, agent classes, `META-INF/turboism/hooks`, or `META-INF/turboism/contracts/` to a third-party submission. Keep catalog-distributed JARs at or below 16 MiB for the Stable (`<= 0.70.16`) desktop catalog verifier (see [Artifact size limits](#artifact-size-limits)).
 - Bundle README files under `META-INF/turboism/readme/`: `README.md` for English, and optional `README_zh.md`, `README_ja.md`, and `README_ko.md` files. Keep each file at or below 1 MiB. The wizard also reads outer `README*.md` files from a folder or ZIP upload as a fallback.
@@ -58,12 +58,19 @@ Keep catalog-distributed artifacts at or below **16 MiB** when targeting Stable 
 
 - Upload optional listing visuals through `POST /api/media/upload` in the wizard or dashboard.
 - Supported formats: **PNG**, **WebP**, and **JPEG**, up to **2 MiB** per image, with dimensions from **64x64** to **4096x4096** pixels.
-- Each plugin supports up to **1** cover image and **6** screenshots (**7** media items total), with optional `altText` up to **200** characters.
+- Each plugin supports up to **1** cover image and **6** screenshots (**7** media items total), with optional `altText` up to **200** characters. Uploaded visuals open in an interactive gallery lightbox on the plugin detail page.
+
+### Public listing and community features
+
+- **Ratings and versioned reviews**: Signed-in users can submit 1–5 star ratings and version-scoped reviews on plugin detail pages, and verified plugin owners can post official author replies.
+- **Discovery and filtering**: The public directory provides persistent category filters and multi-tag intersection filtering, plus inline localized changelog previews per release.
+- **Safety and reporting**: Every listing includes pre-filled issue report and security advisory links for community feedback and vulnerability reporting.
 
 ### PR auto-merge security gates
 
-After preflight and CI checks pass, `evaluateAutoMergeEligibility` decides whether the directory bot may auto-merge the review pull request or must hold it for manual maintainer security review with the `needs-security-review` label. Auto-merge is blocked when any of the following conditions apply:
+After preflight and CI checks pass, `evaluateAutoMergeEligibility` decides whether the directory bot may auto-merge the review pull request or must hold it for manual maintainer security review with the `needs-security-review` label. Auto-merge is blocked fail-closed when any of the following conditions apply:
 
+- The static security audit report is missing (`!manifest?.bytecodeAudit`, recording `missing_security_audit`).
 - The static security audit reports a `high` risk level.
 - Undeclared sensitive capabilities are detected in the archive.
 - The package contains native extension binaries.
