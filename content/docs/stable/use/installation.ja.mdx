@@ -93,7 +93,11 @@ ZIP 手動セットアップにはアンインストーラーがなく、公式 
 
 ## ダウンロードの検証
 
-各パッケージには、同じファイル名に `.sha256` を加えたサイドカーが付属します。たとえば PowerShell では:
+[turboism.dev/download](https://turboism.dev/download) からダウンロードを開始すると、ブラウザーがファイルを保存する前に Web Crypto（`crypto.subtle.digest("SHA-256")`）でダウンロード済みバイトの SHA-256 を自動検証します（1 ファイルあたり最大 512 MiB）。ブラウザーの Web Crypto 非対応、CORS／ネットワーク制限、512 MiB の上限などで自動検証が利用できない場合や、検証をスキップしてダウンロードした場合は、実行前に手動で SHA-256 を確認してください。
+
+すでに保存したファイルは、[turboism.dev/download](https://turboism.dev/download) のパッケージカードで **ファイル詳細と SHA-256** を開き、**ローカルファイルを検証** を使ってブラウザー上で直接検証するか、コマンドラインから手動で検証できます。
+
+各パッケージには、同じファイル名に `.sha256` を加えたサイドカーも付属します。たとえば PowerShell では:
 
 ```powershell
 Get-FileHash ".\TurboismInstaller-<version>.exe" -Algorithm SHA256

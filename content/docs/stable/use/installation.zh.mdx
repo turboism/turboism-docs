@@ -93,7 +93,11 @@ ZIP 手动安装没有卸载器，也不启用官方启动 BAT 集成：关闭 C
 
 ## 验证下载
 
-每个安装包都有一个 `.sha256` 伴随文件，文件名即在原文件名后加上 `.sha256`。例如，在 PowerShell 中：
+在 [turboism.dev/download](https://turboism.dev/download) 发起下载时，页面会在浏览器保存文件前通过 Web Crypto（`crypto.subtle.digest("SHA-256")`）自动校验下载字节（单文件上限 512 MiB）。如果当前环境无法使用自动校验（例如浏览器不支持 Web Crypto、遇到 CORS 或网络限制，或文件超过 512 MiB 上限），或者你跳过了自动校验，仍需在运行前手动核对 SHA-256。
+
+你可以在 [turboism.dev/download](https://turboism.dev/download) 展开对应安装包卡片中的 **文件详情与 SHA-256** 面板，使用 **校验本地文件** 工具直接核验本地文件，也可以通过命令行手动校验。
+
+每个安装包还附带一个 `.sha256` 伴随文件，文件名即在原文件名后加上 `.sha256`。例如，在 PowerShell 中：
 
 ```powershell
 Get-FileHash ".\TurboismInstaller-<version>.exe" -Algorithm SHA256

@@ -6,10 +6,11 @@ description: 诊断启动、安装器、Java JAR 与 Python 插件、生命周�
 ## 安装器无法启动或验证失败
 
 - 确认安装包与你的平台匹配，并且是从已发布的发行版或官方镜像下载的。
-- 使用配对的 `.sha256` 文件验证 SHA-256 校验和。不匹配意味着下载不完整或已被改动；请重新下载。
+- [turboism.dev/download](https://turboism.dev/download) 会在保存文件前通过 Web Crypto（`crypto.subtle.digest("SHA-256")`，单文件上限 512 MiB）自动校验下载字节。如果发生 SHA-256 不匹配，页面会阻止保存并提供 **重新检查** 和 **跳过校验：前往 GitHub 下载**；如果因 CORS、网络、HTTP 错误或超过 512 MiB 上限导致自动校验无法完成，页面还会提供 **使用浏览器直接下载** 回退入口。
+- 当自动校验不可用，或你通过回退链接与 GitHub 下载文件后，务必在运行前手动核验已保存文件的 SHA-256——可在 [turboism.dev/download](https://turboism.dev/download) 展开 **文件详情与 SHA-256** 使用内置的 **校验本地文件** 工具，或使用 PowerShell `Get-FileHash` 对照公布的 SHA-256 或配对的 `.sha256` 文件。校验值不匹配意味着下载不完整或已被改动；请重新下载。
 - 在 Windows 上使用 `TurboismInstaller-<version>.exe`，或将便携版 `turboism-<version>.zip` 完整解压到单独的文件夹（不要放在 Cubism 目录中）并运行 `configure_turboism.ps1`。在 macOS 和 Linux 上解压便携 ZIP 归档。自 0.67.0 起只有这两个产品下载；以 `-full` 或 `-thin` 结尾的文件来自已退役的 0.67.0 Beta 布局。原 Java `.jar` 安装器已不再发布（0.44.0 及更早版本还提供需要 Java 17 或更新版本的 `.jar` 安装器）。
 - 安装器要求接受全部四项确认和完整的运行时声明，之后才会更改任何文件。
-- 安装器未签名，因此 Windows 或 macOS 可能显示未知发布者提示。不要禁用操作系统保护；请先用 `Get-FileHash` 核对 [turboism.dev/download](https://turboism.dev/download) 公布的 SHA-256 校验值或 `.sha256` 文件。确认校验值一致后，如果 Windows Defender SmartScreen 弹出“Windows 已保护你的电脑”提示，请点击**更多信息**（More info），再点击**仍要运行**（Run anyway）继续安装。
+- 安装器未签名，因此 Windows 或 macOS 可能显示未知发布者提示。不要禁用操作系统保护；请先确认文件的 SHA-256 校验值一致（通过页面自动校验、**校验本地文件**，或使用 `Get-FileHash` 核对 [turboism.dev/download](https://turboism.dev/download) 公布的 SHA-256 校验值或 `.sha256` 文件）。确认校验值一致后，如果 Windows Defender SmartScreen 弹出“Windows 已保护你的电脑”提示，请点击**更多信息**（More info），再点击**仍要运行**（Run anyway）继续安装。
 
 ## Turboism 未启动
 

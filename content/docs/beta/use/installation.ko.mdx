@@ -91,7 +91,11 @@ ZIP 수동 설정에는 제거 프로그램이 없으며 공식 BAT 통합도 �
 
 ## 다운로드 검증
 
-각 패키지에는 같은 파일 이름에 `.sha256`이 붙은 체크섬 파일이 함께 제공됩니다. 예를 들어 PowerShell에서는 다음과 같습니다:
+[turboism.dev/download](https://turboism.dev/download)에서 다운로드를 시작하면 브라우저가 파일을 저장하기 전에 Web Crypto(`crypto.subtle.digest("SHA-256")`)로 다운로드된 바이트의 SHA-256을 자동 검증합니다(파일당 최대 512 MiB). 브라우저의 Web Crypto 미지원, CORS/네트워크 제한 또는 512 MiB 한도로 자동 검증을 사용할 수 없거나 검증을 건너뛴 경우에는 실행하기 전에 저장된 파일의 SHA-256을 수동으로 확인하세요.
+
+이미 다운로드한 파일은 [turboism.dev/download](https://turboism.dev/download)의 패키지 카드에서 **파일 정보 및 SHA-256**을 펼친 뒤 **로컬 파일 검증** 도구로 브라우저에서 바로 검증하거나 명령줄에서 수동으로 확인할 수 있습니다.
+
+각 패키지에는 같은 파일 이름에 `.sha256`이 붙은 체크섬 파일도 함께 제공됩니다. 예를 들어 PowerShell에서는 다음과 같습니다:
 
 ```powershell
 Get-FileHash ".\TurboismInstaller-<version>.exe" -Algorithm SHA256
