@@ -910,11 +910,25 @@ test("LazyChannelSearchDialog renders accessible dismissible skeleton only when 
     "utf8",
   );
   assert.doesNotMatch(searchCopy, /@\/lib\/layout\.shared/);
+  assert.match(searchCopy, /\bsearchInputLabel:\s*string;/);
+  assert.match(searchCopy, /\bchannelFilterGroupLabel:\s*string;/);
   for (const locale of LOCALES) {
-    assert.match(
-      searchCopy,
-      new RegExp(`^\\s*${locale}:\\s*\\{`, "m"),
+    const localeBlockMatch = searchCopy.match(
+      new RegExp(`^\\s*${locale}:\\s*\\{[\\s\\S]*?^\\s*\\},?$`, "m"),
+    );
+    assert.ok(
+      localeBlockMatch,
       `components/channel-search-copy.ts must define localized copy for ${locale}`,
+    );
+    assert.match(
+      localeBlockMatch[0],
+      /\bsearchInputLabel:\s*"[^"]+"/,
+      `components/channel-search-copy.ts must define searchInputLabel for ${locale}`,
+    );
+    assert.match(
+      localeBlockMatch[0],
+      /\bchannelFilterGroupLabel:\s*"[^"]+"/,
+      `components/channel-search-copy.ts must define channelFilterGroupLabel for ${locale}`,
     );
   }
   for (const field of ["searchErrorTitle", "searchErrorDescription", "retryAction"]) {
@@ -947,4 +961,42 @@ test("ChannelSearchDialog renders accessible error alert with retry counter when
   assert.match(dialog, /data-search-error=""/);
   assert.match(dialog, /data-search-retry=""/);
   assert.match(dialog, /min-h-11/);
+});
+
+test("ChannelSearchDialog provides accessible input label, keyboard-reachable channel buttons, aria-pressed state, and minimum target size", () => {
+  const dialog = readFileSync(
+    path.join(REPO_ROOT, "components", "channel-search-dialog.tsx"),
+    "utf8",
+  );
+
+  assert.match(
+    dialog,
+    /<SearchDialogInput\s+aria-label=\{copy\.searchInputLabel\}\s*\/>/,
+    "ChannelSearchDialog must pass localized aria-label to SearchDialogInput",
+  );
+  assert.match(
+    dialog,
+    /<TagsList[\s\S]*?role="group"[\s\S]*?aria-label=\{copy\.channelFilterGroupLabel\}[\s\S]*?className="gap-1\.5"/,
+    "ChannelSearchDialog must give TagsList group semantics, localized aria-label, and gap-1.5 spacing",
+  );
+  assert.match(
+    dialog,
+    /<TagsListItem[\s\S]*?tabIndex=\{0\}/,
+    "ChannelSearchDialog must override TagsListItem tabIndex to 0 for keyboard reachability",
+  );
+  assert.match(
+    dialog,
+    /<TagsListItem[\s\S]*?aria-pressed=\{item\.value === currentChannel\}/,
+    "ChannelSearchDialog must expose aria-pressed state on TagsListItem",
+  );
+  assert.match(
+    dialog,
+    /<TagsListItem[\s\S]*?className="[^"]*min-h-7[^"]*focus-visible:outline-2[^"]*"/,
+    "ChannelSearchDialog must enforce >= 28px minimum target height and focus-visible outline on TagsListItem",
+  );
+  assert.match(
+    dialog,
+    /onKeyDown=\{\(event\)\s*=>\s*\{\s*if\s*\(event\.key === "Enter"\)\s*\{\s*event\.stopPropagation\(\);\s*\}\s*\}\}/,
+    "ChannelSearchDialog must stop Enter keydown propagation on TagsListItem so SearchDialogList does not intercept it",
+  );
 });
