@@ -92,7 +92,7 @@ Behavior and placement are registered separately:
 - An **action** has a stable ID (`parameterpeek.report`), a label, and a handler. It is the unit of behavior and can be bound to keyboard shortcuts, menus, toolbars, and context menus.
 - A **menu contribution** binds a slash-delimited menu path to an action ID plus an order number.
 
-Treat the action ID as a stable identifier and keep it constant across releases; renaming it makes it a different action. Here the menu path `Tools/Parameter Peek` comes from the localization catalog, so the menu text can be translated. See [Plugin Interfaces](/docs/build-a-plugin/plugin-interfaces) for toolbars, context menus, and settings pages.
+Treat the action ID as a stable identifier and keep it constant across releases; renaming it makes it a different action. Here the menu path `Plugins/Parameter Peek` comes from the localization catalog, so the menu text can be translated: the `Plugins` segment is the shared group where installed plugins list their commands under the **Turboism** menu, and `Parameter Peek` is the plugin's own submenu. See [Plugin Interfaces](/docs/build-a-plugin/plugin-interfaces) for toolbars, context menus, and settings pages.
 
 The handler uses `context.services().find(...)` rather than assuming the status-bar service exists. `find` returns an `Optional`, so the plugin degrades quietly if a host does not offer it. [Permissions and availability](/docs/build-a-plugin/key-mechanisms/permissions-and-availability) explains why that matters.
 
@@ -104,7 +104,7 @@ User-visible text lives in the catalogs, never in Java strings. Replace `src/mai
 plugin.name=Parameter Peek
 plugin.description=Reports how many parameters the active model has and how often they change.
 parameterpeek.action.report=Parameter Peek: Report
-parameterpeek.menu=Tools/Parameter Peek
+parameterpeek.menu=Plugins/Parameter Peek
 parameterpeek.hello=Hello from Parameter Peek!
 ```
 
@@ -144,7 +144,7 @@ Open `src/main/resources/META-INF/turboism/plugin.json`. The template declares p
     {
       "id": "turboism.ui.menu.contribute",
       "scope": "application",
-      "reason": "Adds the report command to the Tools menu."
+      "reason": "Adds the report command to the Turboism Plugins menu."
     },
     {
       "id": "turboism.ui.status.notify",

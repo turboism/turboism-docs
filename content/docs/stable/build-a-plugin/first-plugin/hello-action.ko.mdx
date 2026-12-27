@@ -92,7 +92,7 @@ public final class ParameterPeekPlugin implements TurboismPlugin {
 - **액션**에는 안정적인 ID(`parameterpeek.report`), 레이블, 핸들러가 있습니다. 액션은 동작의 단위이며 키보드 단축키, 메뉴, 도구 모음, 컨텍스트 메뉴에 바인딩할 수 있습니다.
 - **메뉴 기여**는 슬래시로 구분된 메뉴 경로를 액션 ID와 순서 번호에 바인딩합니다.
 
-액션 ID는 안정적인 식별자로 취급하여 릴리스 간에 일정하게 유지하세요. 이름을 바꾸면 다른 액션이 됩니다. 여기서 메뉴 경로 `Tools/Parameter Peek`는 현지화 카탈로그에서 가져오므로 메뉴 텍스트를 번역할 수 있습니다. 도구 모음, 컨텍스트 메뉴, 설정 페이지는 [플러그인 인터페이스](/docs/build-a-plugin/plugin-interfaces)를 참고하세요.
+액션 ID는 안정적인 식별자로 취급하여 릴리스 간에 일정하게 유지하세요. 이름을 바꾸면 다른 액션이 됩니다. 여기서 메뉴 경로 `Plugins/Parameter Peek`는 현지화 카탈로그에서 가져오므로 메뉴 텍스트를 번역할 수 있습니다. `Plugins` 세그먼트는 **Turboism** 메뉴에서 설치된 플러그인이 명령을 나열하는 공용 그룹이고, `Parameter Peek`는 플러그인 자체의 하위 메뉴입니다. 도구 모음, 컨텍스트 메뉴, 설정 페이지는 [플러그인 인터페이스](/docs/build-a-plugin/plugin-interfaces)를 참고하세요.
 
 핸들러는 상태 표시줄 서비스가 있다고 가정하지 않고 `context.services().find(...)`를 사용합니다. `find`는 `Optional`을 반환하므로 호스트가 해당 서비스를 제공하지 않아도 플러그인은 조용히 기능을 축소해 동작합니다. 이것이 왜 중요한지는 [권한과 가용성](/docs/build-a-plugin/key-mechanisms/permissions-and-availability)에서 설명합니다.
 
@@ -104,7 +104,7 @@ public final class ParameterPeekPlugin implements TurboismPlugin {
 plugin.name=Parameter Peek
 plugin.description=Reports how many parameters the active model has and how often they change.
 parameterpeek.action.report=Parameter Peek: Report
-parameterpeek.menu=Tools/Parameter Peek
+parameterpeek.menu=Plugins/Parameter Peek
 parameterpeek.hello=Hello from Parameter Peek!
 ```
 
@@ -144,7 +144,7 @@ parameterpeek.hello=Hello from Parameter Peek!
     {
       "id": "turboism.ui.menu.contribute",
       "scope": "application",
-      "reason": "Adds the report command to the Tools menu."
+      "reason": "Adds the report command to the Turboism Plugins menu."
     },
     {
       "id": "turboism.ui.status.notify",

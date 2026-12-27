@@ -92,7 +92,7 @@ public final class ParameterPeekPlugin implements TurboismPlugin {
 - **操作（action）**有稳定的 ID（`parameterpeek.report`）、标签和处理器。它是行为的单位，可以绑定到快捷键、菜单、工具栏和上下文菜单。
 - **菜单贡献**把一个以斜杠分隔的菜单路径绑定到某个操作 ID，并附带排序数字。
 
-请把操作 ID 视为稳定标识并在各版本间保持不变；重命名它就等于创建了另一个操作。这里的菜单路径 `Tools/Parameter Peek` 来自本地化目录，因此菜单文字可以被翻译。工具栏、上下文菜单和设置页请参见[插件接口](/docs/build-a-plugin/plugin-interfaces)。
+请把操作 ID 视为稳定标识并在各版本间保持不变；重命名它就等于创建了另一个操作。这里的菜单路径 `Plugins/Parameter Peek` 来自本地化目录，因此菜单文字可以被翻译：`Plugins` 段是 **Turboism** 菜单下已安装插件共用的命令分组，`Parameter Peek` 则是插件自己的子菜单。工具栏、上下文菜单和设置页请参见[插件接口](/docs/build-a-plugin/plugin-interfaces)。
 
 处理器使用 `context.services().find(...)`，而不是假定状态栏服务一定存在。`find` 返回 `Optional`，所以若宿主不提供该服务，插件会安静地降级。[权限与可用性](/docs/build-a-plugin/key-mechanisms/permissions-and-availability)解释了这为什么重要。
 
@@ -104,7 +104,7 @@ public final class ParameterPeekPlugin implements TurboismPlugin {
 plugin.name=Parameter Peek
 plugin.description=Reports how many parameters the active model has and how often they change.
 parameterpeek.action.report=Parameter Peek: Report
-parameterpeek.menu=Tools/Parameter Peek
+parameterpeek.menu=Plugins/Parameter Peek
 parameterpeek.hello=Hello from Parameter Peek!
 ```
 
@@ -144,7 +144,7 @@ parameterpeek.hello=Hello from Parameter Peek!
     {
       "id": "turboism.ui.menu.contribute",
       "scope": "application",
-      "reason": "Adds the report command to the Tools menu."
+      "reason": "Adds the report command to the Turboism Plugins menu."
     },
     {
       "id": "turboism.ui.status.notify",
