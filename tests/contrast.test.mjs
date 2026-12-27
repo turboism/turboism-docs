@@ -83,3 +83,28 @@ test("docs layouts use bg-white/95 on mobile and bg-white/60 on desktop for side
     );
   }
 });
+
+test("scripts/style-sdk-api.mjs overrides pdoc --muted, --def, and .pdoc-code .bp for WCAG AA contrast on --tb-soft", () => {
+  const brandCss = readRepoFile("brand/brand.css");
+  const styleScript = readRepoFile("scripts/style-sdk-api.mjs");
+
+  assert.ok(brandCss.includes("--tb-soft:#F1EEF9"));
+  assert.ok(brandCss.includes("--tb-paper:#FCFBF7"));
+  assert.ok(brandCss.includes("--tb-yellow:#EEE8AA"));
+  assert.ok(brandCss.includes("--tb-muted-on-soft:#605674"));
+
+  assert.ok(styleScript.includes("--muted:var(--tb-muted-on-soft)"));
+  assert.ok(!styleScript.includes("--muted:var(--tb-muted);"));
+  assert.ok(styleScript.includes("--def:#007020"));
+  assert.ok(
+    styleScript.includes(
+      ".pdoc .pdoc-code .bp,.pdoc .pdoc-code .k,.pdoc .pdoc-code .kc,.pdoc .pdoc-code .kd,.pdoc .pdoc-code .kn,.pdoc .pdoc-code .kp,.pdoc .pdoc-code .kr,.pdoc .pdoc-code .nb,.pdoc .pdoc-code .nt,.pdoc .pdoc-code .sx{color:#007020}",
+    ),
+  );
+
+  assert.ok(contrastRatio("#605674", "#F1EEF9") >= 4.5);
+  assert.ok(contrastRatio("#605674", "#FCFBF7") >= 4.5);
+  assert.ok(contrastRatio("#007020", "#F1EEF9") >= 4.5);
+  assert.ok(contrastRatio("#007020", "#FCFBF7") >= 4.5);
+  assert.ok(contrastRatio("#007020", "#EEE8AA") >= 4.5);
+});

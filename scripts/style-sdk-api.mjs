@@ -46,17 +46,80 @@ body:has(>nav.pdoc){font-family:var(--tb-sans);background:var(--tb-paper);color:
 body:has(>nav.pdoc) header.tb-header{position:fixed;inset:0 0 auto;width:100%;max-width:none;padding:0;margin:0;z-index:60}
 body:has(>nav.pdoc) header.tb-header nav.tb-nav{position:static;overflow:visible;height:auto;width:auto}
 body:has(>nav.pdoc) header.tb-header+main,body:has(>nav.pdoc) header.tb-header+nav.pdoc+main{margin-top:0}
-.pdoc{--text:var(--tb-ink);--muted:var(--tb-muted);--link:var(--tb-violet);--link-hover:var(--tb-deep);--code:var(--tb-soft);--active:var(--tb-yellow);--accent:var(--tb-soft);--accent2:var(--tb-border);font-family:var(--tb-sans)}
+.pdoc{--text:var(--tb-ink);--muted:var(--tb-muted-on-soft);--link:var(--tb-violet);--link-hover:var(--tb-deep);--code:var(--tb-soft);--active:var(--tb-yellow);--accent:var(--tb-soft);--accent2:var(--tb-border);--def:#007020;font-family:var(--tb-sans)}
+.pdoc .pdoc-code .bp,.pdoc .pdoc-code .k,.pdoc .pdoc-code .kc,.pdoc .pdoc-code .kd,.pdoc .pdoc-code .kn,.pdoc .pdoc-code .kp,.pdoc .pdoc-code .kr,.pdoc .pdoc-code .nb,.pdoc .pdoc-code .nt,.pdoc .pdoc-code .sx{color:#007020}
+.pdoc .headerlink:focus,.pdoc .headerlink:focus-visible{opacity:1;outline:2px solid var(--tb-violet);outline-offset:2px}
+.pdoc .attr:focus-visible{outline:2px solid var(--tb-violet);outline-offset:2px}
 .pdoc code,.pdoc pre,.pdoc kbd,.pdoc samp{font-family:var(--font-mono,SFMono-Regular,Menlo,Monaco,Consolas,monospace)}
 .pdoc *{scroll-margin-top:calc(var(--tb-header-height) + 1.5rem)}
 @media(min-width:770px){nav.pdoc{top:var(--tb-header-height);height:calc(100vh - var(--tb-header-height))}main.pdoc{padding-top:2rem}}
-@media(max-width:769px){nav.pdoc{position:relative}nav.pdoc #navtoggle{top:.75rem;right:1rem;z-index:20}}
+@media(max-width:769px){nav.pdoc{position:relative}nav.pdoc > #pdoc-nav-panel{display:none}nav.pdoc[data-pdoc-nav-open="true"] > #pdoc-nav-panel{display:block}nav.pdoc #navtoggle{top:.75rem;right:1rem;z-index:20;background:transparent;align-items:center;justify-content:center}nav.pdoc #navtoggle:focus-visible{outline:2px solid var(--tb-violet);outline-offset:2px}}
 `;
+const pdocNavScript = `(() => {
+ const nav=document.querySelector('nav.pdoc');
+ const toggle=nav?.querySelector('#navtoggle');
+ const panel=nav?.querySelector('#pdoc-nav-panel');
+ if(!nav||!toggle||!panel)return;
+ const isOpen=()=>nav.getAttribute('data-pdoc-nav-open')==='true';
+ const setOpen=(open,restore=false)=>{
+  if(open){
+   nav.setAttribute('data-pdoc-nav-open','true');
+   toggle.setAttribute('aria-expanded','true');
+  }else{
+   nav.removeAttribute('data-pdoc-nav-open');
+   toggle.setAttribute('aria-expanded','false');
+   if(restore)toggle.focus();
+  }
+ };
+ toggle.addEventListener('click',()=>setOpen(!isOpen(),false));
+ document.addEventListener('keydown',(event)=>{
+  if(event.key!=='Escape'||!isOpen())return;
+  event.preventDefault();
+  setOpen(false,true);
+ });
+ panel.addEventListener('click',(event)=>{
+  if(!isOpen())return;
+  const link=event.target?.closest?.('a[href]');
+  if(link&&panel.contains(link))setOpen(false,false);
+ });
+ const media=window.matchMedia?.('(min-width: 770px)');
+ const onMediaChange=(event)=>{if(event.matches)setOpen(false,false);};
+ if(media){
+  if(media.matches)setOpen(false,false);
+  if(typeof media.addEventListener==='function')media.addEventListener('change',onMediaChange);
+  else if(typeof media.addListener==='function')media.addListener(onMediaChange);
+ }
+})();`;
+const decodeHtmlEntities = (value) =>
+  value
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&");
+const escapeHtmlAttr = (value) =>
+  String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+const formatPermalinkLabel = (href) => {
+  const rawFragment = href.startsWith("#") ? href.slice(1) : "";
+  const unescaped = decodeHtmlEntities(rawFragment);
+  let decoded = unescaped;
+  try {
+    decoded = decodeURIComponent(unescaped);
+  } catch {
+    decoded = unescaped;
+  }
+  const symbol = decoded.trim();
+  return symbol ? `Permalink to ${symbol}` : "Permalink";
+};
 const searchAutofocus = /^[ \t]*search\.focus\(\)\[0\]\.setSelectionRange\(0, 0\);\r?\n/m;
 let totalCount = 0;
 
 async function styleSdkRoot(root) {
-  await writeFile(path.join(root, "turboism-nav.js"), staticHeaderScript);
+  await writeFile(path.join(root, "turboism-nav.js"), staticHeaderScript + pdocNavScript);
   await writeFile(path.join(root, "turboism-brand.css"), brand + adapter);
   // Javadoc focuses the search box as soon as the page is ready. That steals focus from whatever the visitor has just
   // opened (the QQ panel closes on focusout), so drop only this autofocus call; the reset button still focuses it.
@@ -122,6 +185,43 @@ async function styleSdkRoot(root) {
           .replace(
             /<nav\b(?=[^>]*\bclass="[^"]*\bpdoc\b[^"]*")(?![^>]*\baria-label=)([^>]*)>/i,
             '<nav$1 aria-label="Python SDK API navigation">',
+          )
+          .replace(
+            /<label\b(?=[^>]*\bid="navtoggle")[^>]*>([\s\S]*?)<\/label>/i,
+            (_match, inner) => {
+              const icon = inner.replace(
+                /<svg\b(?![^>]*\baria-hidden=)([^>]*)>/gi,
+                '<svg aria-hidden="true"$1>',
+              );
+              return `<button id="navtoggle" type="button" class="pdoc-button" aria-label="Toggle module navigation" aria-expanded="false" aria-controls="pdoc-nav-panel">${icon}</button>`;
+            },
+          )
+          .replace(
+            /[ \t]*<input\b(?=[^>]*\bid="togglestate")[^>]*>\r?\n([ \t]*)<div\b([^>]*)>/i,
+            (_match, indent, attrs) =>
+              /\bid=/i.test(attrs)
+                ? `${indent}<div${attrs}>`
+                : `${indent}<div id="pdoc-nav-panel"${attrs}>`,
+          )
+          .replace(
+            /<input\b(?=[^>]*\bid="togglestate")[^>]*>(\s*)<div\b([^>]*)>/i,
+            (_match, space, attrs) =>
+              /\bid=/i.test(attrs)
+                ? `${space}<div${attrs}>`
+                : `${space}<div id="pdoc-nav-panel"${attrs}>`,
+          )
+          .replace(/[ \t]*<input\b(?=[^>]*\bid="togglestate")[^>]*>\r?\n?/gi, "")
+          .replace(
+            /<a\b(?=[^>]*\bclass="[^"]*\bheaderlink\b[^"]*")(?![^>]*\baria-label=)([^>]*)><\/a>/gi,
+            (_match, attrs) => {
+              const href = attrs.match(/\bhref="([^"]*)"/i)?.[1] ?? "";
+              const label = escapeHtmlAttr(formatPermalinkLabel(href));
+              return `<a${attrs} aria-label="${label}"></a>`;
+            },
+          )
+          .replace(
+            /<div\b(?=[^>]*\bclass="[^"]*\battr\b[^"]*")(?![^>]*\btabindex=)([^>]*)>/gi,
+            '<div$1 tabindex="0">',
           )
           .replace(/<main\b([^>]*)>/i, (tag, attrs) => {
             let next = attrs;

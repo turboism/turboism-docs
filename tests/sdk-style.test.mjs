@@ -147,7 +147,7 @@ test("SDK styling includes QQ trigger after Discord and attaches QQ behavior in 
     rmSync(fixture, { recursive: true, force: true });
   }
 });
-test("SDK styling handles pdoc structure idempotently with skip link, aria-label, CSS offsets, and preserved anchors", () => {
+test("SDK styling handles pdoc structure idempotently with skip link, aria-label, accessible navtoggle, headerlinks, scrollable attr, CSS offsets, and preserved anchors", () => {
   const fixture = mkdtempSync(path.join(tmpdir(), "turboism-pdoc-style-"));
   try {
     mkdirSync(path.join(fixture, "turboism"), { recursive: true });
@@ -162,8 +162,13 @@ test("SDK styling handles pdoc structure idempotently with skip link, aria-label
       moduleFile,
       [
         '<!doctype html><html lang="en"><head><title>turboism.action</title></head><body>',
-        '<nav class="pdoc"><div><input type="search" role="searchbox"></div></nav>',
-        `<main class="pdoc">${anchorMarkup}</main>`,
+        '<nav class="pdoc">',
+        '  <label id="navtoggle" for="togglestate" class="pdoc-button"><svg viewBox="0 0 30 30"><path d="M4 7h22"/></svg></label>',
+        '  <input id="togglestate" type="checkbox" aria-hidden="true" tabindex="-1">',
+        '  <div><input type="search" role="searchbox"></div>',
+        "</nav>",
+        `<main class="pdoc">${anchorMarkup}<div class="attr function"><span class="def">def</span> <span class="name">invoke</span></div><a class="headerlink" href="#ActionRegistry.invoke"></a><a class="headerlink" href="#"></a></main>`,
+        '<script>const tpl = `<a href="${url}" class="attr ${doc.kind}"></a>`;</script>',
         "</body></html>",
       ].join("\n"),
     );
@@ -174,6 +179,7 @@ test("SDK styling handles pdoc structure idempotently with skip link, aria-label
 
     const firstStyled = readFileSync(moduleFile, "utf8");
     const css = readFileSync(path.join(fixture, "turboism-brand.css"), "utf8");
+    const navScript = readFileSync(path.join(fixture, "turboism-nav.js"), "utf8");
 
     assert.equal(readFileSync(indexRedirect, "utf8"), redirectMarkup);
     assert.ok(firstStyled.includes(anchorMarkup));
@@ -187,10 +193,35 @@ test("SDK styling handles pdoc structure idempotently with skip link, aria-label
     assert.ok(skipIdx !== -1 && headerIdx !== -1 && skipIdx < headerIdx);
     assert.ok(firstStyled.includes('<nav class="pdoc" aria-label="Python SDK API navigation">'));
     assert.ok(firstStyled.includes('<main class="pdoc" id="sdk-main-content" tabindex="-1">'));
+    assert.ok(
+      firstStyled.includes(
+        '<button id="navtoggle" type="button" class="pdoc-button" aria-label="Toggle module navigation" aria-expanded="false" aria-controls="pdoc-nav-panel"><svg aria-hidden="true" viewBox="0 0 30 30"><path d="M4 7h22"/></svg></button>',
+      ),
+    );
+    assert.doesNotMatch(firstStyled, /id="togglestate"/);
+    assert.ok(firstStyled.includes('<div id="pdoc-nav-panel">'));
+    assert.ok(
+      firstStyled.includes(
+        '<a class="headerlink" href="#ActionRegistry.invoke" aria-label="Permalink to ActionRegistry.invoke"></a>',
+      ),
+    );
+    assert.ok(firstStyled.includes('<a class="headerlink" href="#" aria-label="Permalink"></a>'));
+    assert.ok(firstStyled.includes('<div class="attr function" tabindex="0">'));
+    assert.ok(
+      firstStyled.includes('<a href="${url}" class="attr ${doc.kind}"></a>'),
+      "native focusable search result <a class='attr'> must not get tabindex",
+    );
     assert.equal((firstStyled.match(/data-turboism-nav/g) || []).length, 1);
     assert.equal((firstStyled.match(/data-turboism-style/g) || []).length, 2);
     assert.ok(css.includes("nav.pdoc{top:var(--tb-header-height)"));
     assert.ok(css.includes("body:has(>nav.pdoc) header.tb-header nav.tb-nav"));
+    assert.ok(css.includes("nav.pdoc > #pdoc-nav-panel{display:none}"));
+    assert.ok(css.includes('nav.pdoc[data-pdoc-nav-open="true"] > #pdoc-nav-panel{display:block}'));
+    assert.ok(css.includes(".pdoc .headerlink:focus,.pdoc .headerlink:focus-visible{opacity:1;"));
+    assert.ok(css.includes(".pdoc .attr:focus-visible{outline:2px solid var(--tb-violet)"));
+    assert.ok(navScript.includes("#pdoc-nav-panel"));
+    assert.ok(navScript.includes("data-pdoc-nav-open"));
+    assert.ok(navScript.includes("(min-width: 770px)"));
 
     assert.equal(run().status, 0);
     assert.equal(readFileSync(moduleFile, "utf8"), firstStyled);

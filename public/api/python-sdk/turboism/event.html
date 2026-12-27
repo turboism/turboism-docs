@@ -13,11 +13,10 @@
     <style>/*! content.css */.pdoc{color:var(--text);box-sizing:border-box;line-height:1.5;background:none;}.pdoc .pdoc-button{cursor:pointer;display:inline-block;border:solid black 1px;border-radius:2px;font-size:.75rem;padding:calc(0.5em - 1px) 1em;transition:100ms all;}.pdoc .alert{padding:1rem 1rem 1rem calc(1.5rem + 24px);border:1px solid transparent;border-radius:.25rem;background-repeat:no-repeat;background-position:.75rem center;margin-bottom:1rem;}.pdoc .alert > em{display:none;}.pdoc .alert > *:last-child{margin-bottom:0;}.pdoc .alert.note{color:#084298;background-color:#cfe2ff;border-color:#b6d4fe;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23084298%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%2016A8%208%200%201%200%208%200a8%208%200%200%200%200%2016zm.93-9.412-1%204.705c-.07.34.029.533.304.533.194%200%20.487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703%200-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381%202.29-.287zM8%205.5a1%201%200%201%201%200-2%201%201%200%200%201%200%202z%22/%3E%3C/svg%3E");}.pdoc .alert.tip{color:#0a3622;background-color:#d1e7dd;border-color:#a3cfbb;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%230a3622%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2%206a6%206%200%201%201%2010.174%204.31c-.203.196-.359.4-.453.619l-.762%201.769A.5.5%200%200%201%2010.5%2013a.5.5%200%200%201%200%201%20.5.5%200%200%201%200%201l-.224.447a1%201%200%200%201-.894.553H6.618a1%201%200%200%201-.894-.553L5.5%2015a.5.5%200%200%201%200-1%20.5.5%200%200%201%200-1%20.5.5%200%200%201-.46-.302l-.761-1.77a2%202%200%200%200-.453-.618A5.98%205.98%200%200%201%202%206m6-5a5%205%200%200%200-3.479%208.592c.263.254.514.564.676.941L5.83%2012h4.342l.632-1.467c.162-.377.413-.687.676-.941A5%205%200%200%200%208%201%22/%3E%3C/svg%3E");}.pdoc .alert.important{color:#055160;background-color:#cff4fc;border-color:#9eeaf9;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23055160%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2%200a2%202%200%200%200-2%202v12a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V2a2%202%200%200%200-2-2zm6%204c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%204.995A.905.905%200%200%201%208%204m.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2%22/%3E%3C/svg%3E");}.pdoc .alert.warning{color:#664d03;background-color:#fff3cd;border-color:#ffecb5;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23664d03%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8.982%201.566a1.13%201.13%200%200%200-1.96%200L.165%2013.233c-.457.778.091%201.767.98%201.767h13.713c.889%200%201.438-.99.98-1.767L8.982%201.566zM8%205c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%205.995A.905.905%200%200%201%208%205zm.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2z%22/%3E%3C/svg%3E");}.pdoc .alert.caution{color:#842029;background-color:#f8d7da;border-color:#f5c2c7;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23842029%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M11.46.146A.5.5%200%200%200%2011.107%200H4.893a.5.5%200%200%200-.353.146L.146%204.54A.5.5%200%200%200%200%204.893v6.214a.5.5%200%200%200%20.146.353l4.394%204.394a.5.5%200%200%200%20.353.146h6.214a.5.5%200%200%200%20.353-.146l4.394-4.394a.5.5%200%200%200%20.146-.353V4.893a.5.5%200%200%200-.146-.353zM8%204c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%204.995A.905.905%200%200%201%208%204m.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2%22/%3E%3C/svg%3E");}.pdoc .alert.danger{color:#842029;background-color:#f8d7da;border-color:#f5c2c7;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23842029%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M5.52.359A.5.5%200%200%201%206%200h4a.5.5%200%200%201%20.474.658L8.694%206H12.5a.5.5%200%200%201%20.395.807l-7%209a.5.5%200%200%201-.873-.454L6.823%209.5H3.5a.5.5%200%200%201-.48-.641l2.5-8.5z%22/%3E%3C/svg%3E");}.pdoc .visually-hidden{position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;margin:-1px !important;overflow:hidden !important;clip:rect(0, 0, 0, 0) !important;white-space:nowrap !important;border:0 !important;}.pdoc h1, .pdoc h2, .pdoc h3{font-weight:300;margin:.3em 0;padding:.2em 0;}.pdoc > section:not(.module-info) h1{font-size:1.5rem;font-weight:500;}.pdoc > section:not(.module-info) h2{font-size:1.4rem;font-weight:500;}.pdoc > section:not(.module-info) h3{font-size:1.3rem;font-weight:500;}.pdoc > section:not(.module-info) h4{font-size:1.2rem;}.pdoc > section:not(.module-info) h5{font-size:1.1rem;}.pdoc a{text-decoration:none;color:var(--link);}.pdoc a:hover{color:var(--link-hover);}.pdoc blockquote{margin-left:2rem;}.pdoc pre{border-top:1px solid var(--accent2);border-bottom:1px solid var(--accent2);margin-top:0;margin-bottom:1em;padding:.5rem 0 .5rem .5rem;overflow-x:auto;background-color:var(--code);}.pdoc code{color:var(--text);padding:.2em .4em;margin:0;font-size:85%;background-color:var(--accent);border-radius:6px;}.pdoc a > code{color:inherit;}.pdoc pre > code{display:inline-block;font-size:inherit;background:none;border:none;padding:0;}.pdoc > section:not(.module-info){margin-bottom:1.5rem;}.pdoc .modulename{margin-top:0;font-weight:bold;}.pdoc .modulename a{color:var(--link);transition:100ms all;}.pdoc .git-button{float:right;border:solid var(--link) 1px;}.pdoc .git-button:hover{background-color:var(--link);color:var(--pdoc-background);}.view-source-toggle-state,.view-source-toggle-state ~ .pdoc-code{display:none;}.view-source-toggle-state:checked ~ .pdoc-code{display:block;}.view-source-button{display:inline-block;float:right;font-size:.75rem;line-height:1.5rem;color:var(--muted);padding:0 .4rem 0 1.3rem;cursor:pointer;text-indent:-2px;}.view-source-button > span{visibility:hidden;}.module-info .view-source-button{float:none;display:flex;justify-content:flex-end;margin:-1.2rem .4rem -.2rem 0;}.view-source-button::before{position:absolute;content:"View Source";display:list-item;list-style-type:disclosure-closed;}.view-source-toggle-state:checked ~ .attr .view-source-button::before,.view-source-toggle-state:checked ~ .view-source-button::before{list-style-type:disclosure-open;}.pdoc .docstring{margin-bottom:1.5rem;}.pdoc section:not(.module-info) .docstring{margin-left:clamp(0rem, 5vw - 2rem, 1rem);}.pdoc .docstring .pdoc-code{margin-left:1em;margin-right:1em;}.pdoc h1:target,.pdoc h2:target,.pdoc h3:target,.pdoc h4:target,.pdoc h5:target,.pdoc h6:target,.pdoc .pdoc-code > pre > span:target{background-color:var(--active);box-shadow:-1rem 0 0 0 var(--active);}.pdoc .pdoc-code > pre > span:target{display:block;}.pdoc div:target > .attr,.pdoc section:target > .attr,.pdoc dd:target > a{background-color:var(--active);}.pdoc *{scroll-margin:2rem;}.pdoc .pdoc-code .linenos{user-select:none;}.pdoc .attr:hover{filter:contrast(0.95);}.pdoc section, .pdoc .classattr{position:relative;}.pdoc .headerlink{--width:clamp(1rem, 3vw, 2rem);position:absolute;top:0;left:calc(0rem - var(--width));transition:all 100ms ease-in-out;opacity:0;}.pdoc .headerlink::before{content:"#";display:block;text-align:center;width:var(--width);height:2.3rem;line-height:2.3rem;font-size:1.5rem;}.pdoc .attr:hover ~ .headerlink,.pdoc *:target > .headerlink,.pdoc .headerlink:hover{opacity:1;}.pdoc .attr{display:block;margin:.5rem 0 .5rem;padding:.4rem .4rem .4rem 1rem;background-color:var(--accent);overflow-x:auto;}.pdoc .classattr{margin-left:2rem;}.pdoc .decorator-deprecated{color:#842029;}.pdoc .decorator-deprecated ~ span{filter:grayscale(1) opacity(0.8);}.pdoc .name{color:var(--name);font-weight:bold;}.pdoc .def{color:var(--def);font-weight:bold;}.pdoc .signature{background-color:transparent;}.pdoc .param, .pdoc .return-annotation{white-space:pre;}.pdoc .signature.multiline .param{display:block;}.pdoc .signature.condensed .param{display:inline-block;}.pdoc .annotation{color:var(--annotation);}.pdoc .view-value-toggle-state,.pdoc .view-value-toggle-state ~ .default_value{display:none;}.pdoc .view-value-toggle-state:checked ~ .default_value{display:inherit;}.pdoc .view-value-button{font-size:.5rem;vertical-align:middle;border-style:dashed;margin-top:-0.1rem;}.pdoc .view-value-button:hover{background:white;}.pdoc .view-value-button::before{content:"show";text-align:center;width:2.2em;display:inline-block;}.pdoc .view-value-toggle-state:checked ~ .view-value-button::before{content:"hide";}.pdoc .inherited{margin-left:2rem;}.pdoc .inherited dt{font-weight:700;}.pdoc .inherited dt, .pdoc .inherited dd{display:inline;margin-left:0;margin-bottom:.5rem;}.pdoc .inherited dd:not(:last-child):after{content:", ";}.pdoc .inherited .class:before{content:"class ";}.pdoc .inherited .function a:after{content:"()";}.pdoc .search-result .docstring{overflow:auto;max-height:25vh;}.pdoc .search-result.focused > .attr{background-color:var(--active);}.pdoc .attribution{margin-top:2rem;display:block;opacity:0.5;transition:all 200ms;filter:grayscale(100%);}.pdoc .attribution:hover{opacity:1;filter:grayscale(0%);}.pdoc .attribution img{margin-left:5px;height:27px;vertical-align:bottom;width:50px;transition:all 200ms;}.pdoc table{display:block;width:max-content;max-width:100%;overflow:auto;margin-bottom:1rem;}.pdoc table th{font-weight:600;}.pdoc table th, .pdoc table td{padding:6px 13px;border:1px solid var(--accent2);}</style>
     <style>/*! custom.css */</style><link data-turboism-style rel="stylesheet" href="../turboism-fonts.css"><link data-turboism-style rel="stylesheet" href="../turboism-brand.css"><script data-turboism-script src="../turboism-nav.js" defer></script>
 </head>
-<body><a data-turboism-skip class="tb-skip-link" href="#sdk-main-content">Skip to main content</a><header data-turboism-nav data-turboism-brand="1.3.0" class="tb-header"><div class="tb-header-row"><a class="tb-logo" href="https://turboism.dev/" aria-label="Turboism">Turboism.</a><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Interface language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div><div class="tb-socials"><a class="tb-icon" href="https://discord.gg/bect4anknH" target="_blank" rel="noopener noreferrer" aria-label="Turboism Discord" title="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52l-.6 1.23a18.3 18.3 0 0 0-5.44 0l-.6-1.23A19.9 19.9 0 0 0 3.9 4.38C.8 8.96-.05 13.44.37 17.85a19.8 19.8 0 0 0 6 3.02l1.29-2.08-1.94-.94.48-.36a14.2 14.2 0 0 0 11.6 0l.49.36-1.94.95 1.28 2.07a19.8 19.8 0 0 0 6-3.02c.5-5.12-.86-9.56-3.31-13.48ZM8.15 15.1c-1.14 0-2.07-1.04-2.07-2.31 0-1.28.91-2.32 2.07-2.32s2.1 1.05 2.08 2.32c0 1.27-.92 2.31-2.08 2.31Zm7.66 0c-1.15 0-2.08-1.04-2.08-2.31 0-1.28.91-2.32 2.08-2.32 1.16 0 2.1 1.05 2.08 2.32 0 1.27-.92 2.31-2.08 2.31Z"/></svg></a><span class="tb-qq" data-tb-qq data-qq-locale="en"><style>.tb-qq-host,.tb-qq{display:inline-flex;position:relative;flex-shrink:0}.tb-qq-trigger{border:0;background:none;cursor:pointer}.tb-qq-trigger:disabled{cursor:default}.tb-qq-trigger[aria-expanded=true]{color:var(--tb-violet);background:var(--tb-soft)}.tb-qq-panel[hidden]{display:none!important}.tb-qq-panel{position:absolute;right:0;top:calc(100% + 16px);width:330px;max-height:calc(100dvh - var(--tb-header-height) - 32px);overflow:auto;padding:23px;background:var(--tb-paper);color:var(--tb-ink);border:1px solid var(--tb-border);border-radius:12px;box-shadow:0 16px 48px #30294b19;text-align:left;font-family:var(--tb-sans);z-index:80;animation:tb-qq-in .16s ease-out}.tb-qq-subtitle{font-size:12px;color:var(--tb-muted);margin:0 0 12px;line-height:1.6}.tb-qq-number{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 11px 7px 14px;background:var(--tb-soft);border-radius:6px}.tb-qq-number code{font:500 19px/1.5 var(--font-mono,monospace);letter-spacing:.06em;color:var(--tb-ink);user-select:all}.tb-qq-copy{font:500 11px/1.3 var(--tb-sans);min-height:40px;padding:8px;background:none;color:var(--tb-violet);border:0;cursor:pointer;border-radius:4px}.tb-qq-copy:hover{background:var(--tb-yellow)}.tb-qq-status:empty{display:none}.tb-qq-status{font-size:11px;line-height:1.6;color:var(--tb-violet);min-height:18px;margin:8px 0 0}@keyframes tb-qq-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}@media(max-width:700px){.tb-qq-panel{position:fixed;top:calc(var(--tb-header-height) + 9px);left:16px;right:16px;width:auto;max-width:400px;margin-left:auto;padding:22px}}@media(prefers-reduced-motion:reduce){.tb-qq-panel{animation:none}}</style><button type="button" class="tb-icon tb-qq-trigger" data-qq-trigger disabled aria-label="Join the Turboism QQ group" title="Join the Turboism QQ group" aria-haspopup="dialog" aria-expanded="false" aria-controls="tb-qq-panel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673.54.065 2.103-2.472 2.103-2.472 0 1.469.756 3.387 2.394 4.771-.612.188-1.363.479-1.845.835-.434.32-.379.646-.301.778.343.578 5.883.369 7.482.189 1.6.18 7.14.389 7.483-.189.078-.132.132-.458-.301-.778-.483-.356-1.233-.646-1.846-.836 1.637-1.384 2.393-3.302 2.393-4.771 0 0 1.563 2.537 2.103 2.472.251-.03.581-1.39-.438-4.673"/></svg></button><section class="tb-qq-panel" id="tb-qq-panel" role="dialog" aria-label="Turboism community on QQ" tabindex="-1" hidden><p class="tb-qq-subtitle" data-qq-text="subtitle">Turboism community on QQ</p><div class="tb-qq-number"><code data-qq-number>726739398</code><button type="button" class="tb-qq-copy" data-qq-copy data-qq-text="copy">Copy ID</button></div><p class="tb-qq-status" data-qq-status aria-live="polite"></p></section></span><a class="tb-icon tb-icon-github" data-tb-github href="https://github.com/turboism/Turboism" target="_blank" rel="noopener noreferrer" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.62 1.22 3.26.94.1-.73.4-1.23.71-1.51-2.5-.29-5.12-1.25-5.12-5.57 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.16a10.76 10.76 0 0 1 5.62 0c2.15-1.46 3.09-1.16 3.09-1.16.61 1.55.23 2.69.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.33-2.63 5.28-5.13 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg><span class="tb-sr-only">Turboism GitHub</span> <span class="tb-github-stars" data-tb-github-stars></span> <span class="tb-sr-only" data-tb-github-stars-suffix></span></a></div><details class="tb-menu"><summary aria-label="Navigation and language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="tb-menu-panel"><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Interface language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div></div></details></div></header>
+<body><a data-turboism-skip class="tb-skip-link" href="#sdk-main-content">Skip to main content</a><header data-turboism-nav data-tb-locale="en" data-turboism-brand="1.6.0" class="tb-header"><div class="tb-header-row"><a class="tb-logo" href="https://turboism.dev/" aria-label="Turboism">Turboism.</a><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs/en" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/changelog" data-tb-label="changelog">Changelog</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div><div class="tb-socials"><a class="tb-icon" href="https://discord.gg/bect4anknH" target="_blank" rel="noopener noreferrer" aria-label="Turboism Discord" title="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52l-.6 1.23a18.3 18.3 0 0 0-5.44 0l-.6-1.23A19.9 19.9 0 0 0 3.9 4.38C.8 8.96-.05 13.44.37 17.85a19.8 19.8 0 0 0 6 3.02l1.29-2.08-1.94-.94.48-.36a14.2 14.2 0 0 0 11.6 0l.49.36-1.94.95 1.28 2.07a19.8 19.8 0 0 0 6-3.02c.5-5.12-.86-9.56-3.31-13.48ZM8.15 15.1c-1.14 0-2.07-1.04-2.07-2.31 0-1.28.91-2.32 2.07-2.32s2.1 1.05 2.08 2.32c0 1.27-.92 2.31-2.08 2.31Zm7.66 0c-1.15 0-2.08-1.04-2.08-2.31 0-1.28.91-2.32 2.08-2.32 1.16 0 2.1 1.05 2.08 2.32 0 1.27-.92 2.31-2.08 2.31Z"/></svg></a><span class="tb-qq" data-tb-qq data-qq-locale="en"><style>.tb-qq-host,.tb-qq{display:inline-flex;position:relative;flex-shrink:0}.tb-qq-trigger{border:0;background:none;cursor:pointer}.tb-qq-trigger:disabled{cursor:default}.tb-qq-trigger[aria-expanded=true]{color:var(--tb-violet);background:var(--tb-soft)}.tb-qq-panel[hidden]{display:none!important}.tb-qq-panel{position:absolute;right:0;top:calc(100% + 16px);width:330px;max-height:calc(100dvh - var(--tb-header-height) - 32px);overflow:auto;padding:23px;background:var(--tb-paper);color:var(--tb-ink);border:1px solid var(--tb-border);border-radius:12px;box-shadow:0 16px 48px #30294b19;text-align:left;font-family:var(--tb-sans);z-index:80;animation:tb-qq-in .16s ease-out}.tb-qq-subtitle{font-size:12px;color:var(--tb-muted);margin:0 0 12px;line-height:1.6}.tb-qq-number{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 11px 7px 14px;background:var(--tb-soft);border-radius:6px}.tb-qq-number code{font:500 19px/1.5 var(--font-mono,monospace);letter-spacing:.06em;color:var(--tb-ink);user-select:all}.tb-qq-copy{font:500 11px/1.3 var(--tb-sans);min-height:40px;padding:8px;background:none;color:var(--tb-violet);border:0;cursor:pointer;border-radius:4px}.tb-qq-copy:hover{background:var(--tb-yellow)}.tb-qq-status:empty{display:none}.tb-qq-status{font-size:11px;line-height:1.6;color:var(--tb-violet);min-height:18px;margin:8px 0 0}@keyframes tb-qq-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}@media(max-width:700px){.tb-qq-panel{position:fixed;top:calc(var(--tb-header-height) + 9px);left:16px;right:16px;width:auto;max-width:400px;margin-left:auto;padding:22px}}@media(prefers-reduced-motion:reduce){.tb-qq-panel{animation:none}}</style><button type="button" class="tb-icon tb-qq-trigger" data-qq-trigger disabled aria-label="Join the Turboism QQ group" title="Join the Turboism QQ group" aria-haspopup="dialog" aria-expanded="false" aria-controls="tb-qq-panel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673.54.065 2.103-2.472 2.103-2.472 0 1.469.756 3.387 2.394 4.771-.612.188-1.363.479-1.845.835-.434.32-.379.646-.301.778.343.578 5.883.369 7.482.189 1.6.18 7.14.389 7.483-.189.078-.132.132-.458-.301-.778-.483-.356-1.233-.646-1.846-.836 1.637-1.384 2.393-3.302 2.393-4.771 0 0 1.563 2.537 2.103 2.472.251-.03.581-1.39-.438-4.673"/></svg></button><section class="tb-qq-panel" id="tb-qq-panel" role="dialog" aria-label="Turboism community on QQ" tabindex="-1" hidden><p class="tb-qq-subtitle" data-qq-text="subtitle">Turboism community on QQ</p><div class="tb-qq-number"><code data-qq-number>726739398</code><button type="button" class="tb-qq-copy" data-qq-copy data-qq-text="copy">Copy ID</button></div><p class="tb-qq-status" data-qq-status aria-live="polite"></p></section></span><a class="tb-icon tb-icon-github" data-tb-github href="https://github.com/turboism/Turboism" target="_blank" rel="noopener noreferrer" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.62 1.22 3.26.94.1-.73.4-1.23.71-1.51-2.5-.29-5.12-1.25-5.12-5.57 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.16a10.76 10.76 0 0 1 5.62 0c2.15-1.46 3.09-1.16 3.09-1.16.61 1.55.23 2.69.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.33-2.63 5.28-5.13 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg><span class="tb-sr-only" data-tb-github-label>Turboism GitHub</span> <span class="tb-github-stars" data-tb-github-stars></span> <span class="tb-sr-only" data-tb-github-stars-suffix></span></a></div><details class="tb-menu"><summary aria-label="Navigation and language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="tb-menu-panel"><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs/en" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/changelog" data-tb-label="changelog">Changelog</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div></div></details></div></header>
     <nav class="pdoc" aria-label="Python SDK API navigation">
-        <label id="navtoggle" for="togglestate" class="pdoc-button"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke-linecap='round' stroke="currentColor" stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg></label>
-        <input id="togglestate" type="checkbox" aria-hidden="true" tabindex="-1">
-        <div>            <a class="pdoc-button module-list-button" href="../turboism.html">
+        <button id="navtoggle" type="button" class="pdoc-button" aria-label="Toggle module navigation" aria-expanded="false" aria-controls="pdoc-nav-panel"><svg aria-hidden="true" xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke-linecap='round' stroke="currentColor" stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg></button>
+        <div id="pdoc-nav-panel">            <a class="pdoc-button module-list-button" href="../turboism.html">
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-box-arrow-in-left" viewBox="0 0 16 16">
   <path fill-rule="evenodd" d="M10 3.5a.5.5 0 0 0-.5-.5h-8a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 1 1 0v2A1.5 1.5 0 0 1 9.5 14h-8A1.5 1.5 0 0 1 0 12.5v-9A1.5 1.5 0 0 1 1.5 2h8A1.5 1.5 0 0 1 11 3.5v2a.5.5 0 0 1-1 0v-2z"/>
   <path fill-rule="evenodd" d="M4.146 8.354a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H14.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3z"/>
@@ -185,14 +184,14 @@
                 
             </section>
                 <section id="EventBus">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">EventBus</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#EventBus"></a>
+    <a class="headerlink" href="#EventBus" aria-label="Permalink to EventBus"></a>
     
             <div class="docstring"><p>Typed event bus for plugin-to-plugin and framework-to-plugin communication.</p>
 
@@ -201,14 +200,14 @@
 
 
                             <div id="EventBus.publish" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">publish</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">event</span><span class="p">:</span> <span class="n"><a href="#EventBus.TurboismEvent">EventBus.TurboismEvent</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#EventBus.publish"></a>
+    <a class="headerlink" href="#EventBus.publish" aria-label="Permalink to EventBus.publish"></a>
     
             <div class="docstring"><p>Publishes <code>event</code> to every matching subscriber.</p>
 
@@ -219,14 +218,14 @@
 
                             </div>
                             <div id="EventBus.publish_custom" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">publish_custom</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">event_id</span><span class="p">:</span> <span class="nb">str</span>, </span><span class="param"><span class="n">payload</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#EventBus.publish_custom"></a>
+    <a class="headerlink" href="#EventBus.publish_custom" aria-label="Permalink to EventBus.publish_custom"></a>
     
             <div class="docstring"><p>Publishes a contracted custom envelope event declared in this plugin's <code>eventExports</code> under <code>eventId</code>.</p>
 
@@ -240,14 +239,14 @@
 
                             </div>
                             <div id="EventBus.subscribe" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">subscribe</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="nb">type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n"><a href="#EventBus.TurboismEvent">EventBus.TurboismEvent</a></span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">listener</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n"><a href="#EventBus.TurboismEvent">EventBus.TurboismEvent</a></span><span class="p">],</span> <span class="n">NoneType</span><span class="p">]</span></span><span class="return-annotation">) -> <span class="n"><a href="plugin.html#Registration">turboism.plugin.Registration</a></span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#EventBus.subscribe"></a>
+    <a class="headerlink" href="#EventBus.subscribe" aria-label="Permalink to EventBus.subscribe"></a>
     
             <div class="docstring"><p>Subscribes <code>listener</code> to events assignable to <code>type</code>. Closing the returned <code>Registration</code> unsubscribes the listener.</p>
 
@@ -262,14 +261,14 @@
 
                             </div>
                             <div id="EventBus.subscribe_custom" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">subscribe_custom</span><span class="signature pdoc-code condensed">(<span class="param"><span class="o">*</span><span class="n">args</span>, </span><span class="param"><span class="o">**</span><span class="n">kwds</span></span><span class="return-annotation">):</span></span>
 
         
     </div>
-    <a class="headerlink" href="#EventBus.subscribe_custom"></a>
+    <a class="headerlink" href="#EventBus.subscribe_custom" aria-label="Permalink to EventBus.subscribe_custom"></a>
     
             <div class="docstring"><p>Subscribes <code>listener</code> with an explicit <code><a href="#EventPriority">EventPriority</a></code> to contracted custom envelope events exported by <code>providerId</code> under <code>eventId</code>.</p>
 
@@ -297,14 +296,14 @@
                             </div>
                 </section>
                 <section id="EventBus.TurboismEvent">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">EventBus.TurboismEvent</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#EventBus.TurboismEvent"></a>
+    <a class="headerlink" href="#EventBus.TurboismEvent" aria-label="Permalink to EventBus.TurboismEvent"></a>
     
             <div class="docstring"><p>Legacy nested event marker retained for backward compatibility. All shipped event families implement the top-level <code>dev.turboism.sdk.event.TurboismEvent</code> contract, which extends this marker so existing subscribers keep working.</p>
 </div>
@@ -312,27 +311,27 @@
 
                 </section>
                 <section id="EventPriority">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">EventPriority</span><wbr>(<span class="base">turboism._runtime.SdkEnum</span>):
 
         
     </div>
-    <a class="headerlink" href="#EventPriority"></a>
+    <a class="headerlink" href="#EventPriority" aria-label="Permalink to EventPriority"></a>
     
             <div class="docstring"><p>Stable subscriber ordering bands, from earliest to latest admission into each subscriber owner's delivery lane. Priorities order callbacks deterministically within one publication snapshot; they do not serialize asynchronous callbacks owned by different plugins.</p>
 </div>
 
 
                             <div id="EventPriority.HIGHEST" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">HIGHEST</span><span class="annotation">: <a href="#EventPriority">EventPriority</a></span>        =
 <span class="default_value"><a href="#EventPriority.HIGHEST">EventPriority.HIGHEST</a></span>
 
         
     </div>
-    <a class="headerlink" href="#EventPriority.HIGHEST"></a>
+    <a class="headerlink" href="#EventPriority.HIGHEST" aria-label="Permalink to EventPriority.HIGHEST"></a>
     
             <div class="docstring"><p>Highest option.</p>
 </div>
@@ -340,13 +339,13 @@
 
                             </div>
                             <div id="EventPriority.HIGH" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">HIGH</span><span class="annotation">: <a href="#EventPriority">EventPriority</a></span>        =
 <span class="default_value"><a href="#EventPriority.HIGH">EventPriority.HIGH</a></span>
 
         
     </div>
-    <a class="headerlink" href="#EventPriority.HIGH"></a>
+    <a class="headerlink" href="#EventPriority.HIGH" aria-label="Permalink to EventPriority.HIGH"></a>
     
             <div class="docstring"><p>High option.</p>
 </div>
@@ -354,13 +353,13 @@
 
                             </div>
                             <div id="EventPriority.NORMAL" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">NORMAL</span><span class="annotation">: <a href="#EventPriority">EventPriority</a></span>        =
 <span class="default_value"><a href="#EventPriority.NORMAL">EventPriority.NORMAL</a></span>
 
         
     </div>
-    <a class="headerlink" href="#EventPriority.NORMAL"></a>
+    <a class="headerlink" href="#EventPriority.NORMAL" aria-label="Permalink to EventPriority.NORMAL"></a>
     
             <div class="docstring"><p>Normal option.</p>
 </div>
@@ -368,13 +367,13 @@
 
                             </div>
                             <div id="EventPriority.LOW" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">LOW</span><span class="annotation">: <a href="#EventPriority">EventPriority</a></span>        =
 <span class="default_value"><a href="#EventPriority.LOW">EventPriority.LOW</a></span>
 
         
     </div>
-    <a class="headerlink" href="#EventPriority.LOW"></a>
+    <a class="headerlink" href="#EventPriority.LOW" aria-label="Permalink to EventPriority.LOW"></a>
     
             <div class="docstring"><p>Low option.</p>
 </div>
@@ -382,13 +381,13 @@
 
                             </div>
                             <div id="EventPriority.LOWEST" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">LOWEST</span><span class="annotation">: <a href="#EventPriority">EventPriority</a></span>        =
 <span class="default_value"><a href="#EventPriority.LOWEST">EventPriority.LOWEST</a></span>
 
         
     </div>
-    <a class="headerlink" href="#EventPriority.LOWEST"></a>
+    <a class="headerlink" href="#EventPriority.LOWEST" aria-label="Permalink to EventPriority.LOWEST"></a>
     
             <div class="docstring"><p>Lowest option.</p>
 </div>
@@ -397,28 +396,28 @@
                             </div>
                 </section>
                 <section id="EventSubscriberHandler">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">EventSubscriberHandler</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#EventSubscriberHandler"></a>
+    <a class="headerlink" href="#EventSubscriberHandler" aria-label="Permalink to EventSubscriberHandler"></a>
     
             <div class="docstring"><p>Direct generated invocation target for one annotated event subscriber.</p>
 </div>
 
 
                             <div id="EventSubscriberHandler.handle" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">handle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">event</span><span class="p">:</span> <span class="n"><a href="#EventBus.TurboismEvent">EventBus.TurboismEvent</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#EventSubscriberHandler.handle"></a>
+    <a class="headerlink" href="#EventSubscriberHandler.handle" aria-label="Permalink to EventSubscriberHandler.handle"></a>
     
             <div class="docstring"><p>Invokes the subscriber with its statically checked event type.</p>
 
@@ -433,28 +432,28 @@
                             </div>
                 </section>
                 <section id="EventSubscriberRegistrar">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">EventSubscriberRegistrar</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#EventSubscriberRegistrar"></a>
+    <a class="headerlink" href="#EventSubscriberRegistrar" aria-label="Permalink to EventSubscriberRegistrar"></a>
     
             <div class="docstring"><p>Runtime-owned registration sink used by generated subscriber catalogs.</p>
 </div>
 
 
                             <div id="EventSubscriberRegistrar.register" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">register</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">event_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n"><a href="#EventBus.TurboismEvent">EventBus.TurboismEvent</a></span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">priority</span><span class="p">:</span> <span class="n"><a href="#EventPriority">EventPriority</a></span>,</span><span class="param">	<span class="n">method_ordinal</span><span class="p">:</span> <span class="nb">int</span>,</span><span class="param">	<span class="n">canonical_signature</span><span class="p">:</span> <span class="nb">str</span>,</span><span class="param">	<span class="n">handler</span><span class="p">:</span> <span class="n"><a href="#EventSubscriberHandler">EventSubscriberHandler</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#EventSubscriberRegistrar.register"></a>
+    <a class="headerlink" href="#EventSubscriberRegistrar.register" aria-label="Permalink to EventSubscriberRegistrar.register"></a>
     
             <div class="docstring"><p>Registers one generated subscriber binding.</p>
 
@@ -470,28 +469,28 @@
                             </div>
                 </section>
                 <section id="GeneratedSubscriberCatalog">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">GeneratedSubscriberCatalog</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#GeneratedSubscriberCatalog"></a>
+    <a class="headerlink" href="#GeneratedSubscriberCatalog" aria-label="Permalink to GeneratedSubscriberCatalog"></a>
     
             <div class="docstring"><p>Service-provider contract implemented by compile-time generated subscriber catalogs.</p>
 </div>
 
 
                             <div id="GeneratedSubscriberCatalog.entrypoint_type" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">entrypoint_type</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">type</span><span class="p">[</span><span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#GeneratedSubscriberCatalog.entrypoint_type"></a>
+    <a class="headerlink" href="#GeneratedSubscriberCatalog.entrypoint_type" aria-label="Permalink to GeneratedSubscriberCatalog.entrypoint_type"></a>
     
             <div class="docstring"><p>Returns:
 the exact concrete entrypoint type this catalog binds</p>
@@ -500,14 +499,14 @@ the exact concrete entrypoint type this catalog binds</p>
 
                             </div>
                             <div id="GeneratedSubscriberCatalog.register" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">register</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">entrypoint</span><span class="p">:</span> <span class="n">Any</span>,</span><span class="param">	<span class="n">registrar</span><span class="p">:</span> <span class="n"><a href="#EventSubscriberRegistrar">EventSubscriberRegistrar</a></span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#GeneratedSubscriberCatalog.register"></a>
+    <a class="headerlink" href="#GeneratedSubscriberCatalog.register" aria-label="Permalink to GeneratedSubscriberCatalog.register"></a>
     
             <div class="docstring"><p>Registers every generated subscriber method for the supplied exact entrypoint instance.</p>
 
@@ -520,7 +519,7 @@ the exact concrete entrypoint type this catalog binds</p>
                             </div>
                 </section>
                 <section id="PluginCustomEvent">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -528,7 +527,7 @@ the exact concrete entrypoint type this catalog binds</p>
 
         
     </div>
-    <a class="headerlink" href="#PluginCustomEvent"></a>
+    <a class="headerlink" href="#PluginCustomEvent" aria-label="Permalink to PluginCustomEvent"></a>
     
             <div class="docstring"><p>Immutable cross-plugin envelope event routed by logical <code>(providerId, eventId)</code> topic without sharing plugin-defined JVM bytecode across ClassLoaders.</p>
 
@@ -543,73 +542,73 @@ the exact concrete entrypoint type this catalog binds</p>
 
 
                             <div id="PluginCustomEvent.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">PluginCustomEvent</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">provider_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">event_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">contract_version</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">payload</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#PluginCustomEvent.__init__"></a>
+    <a class="headerlink" href="#PluginCustomEvent.__init__" aria-label="Permalink to PluginCustomEvent.__init__"></a>
     
     
 
                             </div>
                             <div id="PluginCustomEvent.provider_id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">provider_id</span><span class="annotation">: str</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PluginCustomEvent.provider_id"></a>
+    <a class="headerlink" href="#PluginCustomEvent.provider_id" aria-label="Permalink to PluginCustomEvent.provider_id"></a>
     
     
 
                             </div>
                             <div id="PluginCustomEvent.event_id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">event_id</span><span class="annotation">: str</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PluginCustomEvent.event_id"></a>
+    <a class="headerlink" href="#PluginCustomEvent.event_id" aria-label="Permalink to PluginCustomEvent.event_id"></a>
     
     
 
                             </div>
                             <div id="PluginCustomEvent.contract_version" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">contract_version</span><span class="annotation">: str</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PluginCustomEvent.contract_version"></a>
+    <a class="headerlink" href="#PluginCustomEvent.contract_version" aria-label="Permalink to PluginCustomEvent.contract_version"></a>
     
     
 
                             </div>
                             <div id="PluginCustomEvent.payload" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">payload</span><span class="annotation">: dict[str, typing.Any]</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PluginCustomEvent.payload"></a>
+    <a class="headerlink" href="#PluginCustomEvent.payload" aria-label="Permalink to PluginCustomEvent.payload"></a>
     
     
 
                             </div>
                             <div id="PluginCustomEvent.MAX_PAYLOAD_DEPTH" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">MAX_PAYLOAD_DEPTH</span><span class="annotation">: ClassVar[int]</span>        =
 <span class="default_value">16</span>
 
         
     </div>
-    <a class="headerlink" href="#PluginCustomEvent.MAX_PAYLOAD_DEPTH"></a>
+    <a class="headerlink" href="#PluginCustomEvent.MAX_PAYLOAD_DEPTH" aria-label="Permalink to PluginCustomEvent.MAX_PAYLOAD_DEPTH"></a>
     
             <div class="docstring"><p>Maximum permitted container nesting depth for <code><a href="#PluginCustomEvent.payload">payload()</a></code>.</p>
 </div>
@@ -617,13 +616,13 @@ the exact concrete entrypoint type this catalog binds</p>
 
                             </div>
                             <div id="PluginCustomEvent.MAX_PAYLOAD_ENTRIES" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">MAX_PAYLOAD_ENTRIES</span><span class="annotation">: ClassVar[int]</span>        =
 <span class="default_value">256</span>
 
         
     </div>
-    <a class="headerlink" href="#PluginCustomEvent.MAX_PAYLOAD_ENTRIES"></a>
+    <a class="headerlink" href="#PluginCustomEvent.MAX_PAYLOAD_ENTRIES" aria-label="Permalink to PluginCustomEvent.MAX_PAYLOAD_ENTRIES"></a>
     
             <div class="docstring"><p>Maximum total map entries and list elements permitted across the entire <code><a href="#PluginCustomEvent.payload">payload()</a></code> tree.</p>
 </div>
@@ -631,13 +630,13 @@ the exact concrete entrypoint type this catalog binds</p>
 
                             </div>
                             <div id="PluginCustomEvent.MAX_PAYLOAD_BYTES" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">MAX_PAYLOAD_BYTES</span><span class="annotation">: ClassVar[int]</span>        =
 <span class="default_value">262144</span>
 
         
     </div>
-    <a class="headerlink" href="#PluginCustomEvent.MAX_PAYLOAD_BYTES"></a>
+    <a class="headerlink" href="#PluginCustomEvent.MAX_PAYLOAD_BYTES" aria-label="Permalink to PluginCustomEvent.MAX_PAYLOAD_BYTES"></a>
     
             <div class="docstring"><p>Maximum estimated serialized byte budget permitted for <code><a href="#PluginCustomEvent.payload">payload()</a></code>.</p>
 </div>
@@ -645,7 +644,7 @@ the exact concrete entrypoint type this catalog binds</p>
 
                             </div>
                             <div id="PluginCustomEvent.sanitize_payload" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
@@ -653,7 +652,7 @@ the exact concrete entrypoint type this catalog binds</p>
 
         
     </div>
-    <a class="headerlink" href="#PluginCustomEvent.sanitize_payload"></a>
+    <a class="headerlink" href="#PluginCustomEvent.sanitize_payload" aria-label="Permalink to PluginCustomEvent.sanitize_payload"></a>
     
             <div class="docstring"><p>Sanitizes and validates a candidate custom event payload map using the same pure-data and size constraints enforced by <code><a href="#PluginCustomEvent">PluginCustomEvent</a></code>.</p>
 
@@ -671,14 +670,14 @@ the exact concrete entrypoint type this catalog binds</p>
                             </div>
                 </section>
                 <section id="TurboismEvent">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">TurboismEvent</span><wbr>(<span class="base"><a href="#EventBus.TurboismEvent">EventBus.TurboismEvent</a></span>):
 
         
     </div>
-    <a class="headerlink" href="#TurboismEvent"></a>
+    <a class="headerlink" href="#TurboismEvent" aria-label="Permalink to TurboismEvent"></a>
     
             <div class="docstring"><p>Marker for a typed event that may be delivered through Turboism's plugin event system.</p>
 
@@ -688,14 +687,14 @@ the exact concrete entrypoint type this catalog binds</p>
 
                 </section>
                 <section id="CancellableEvent">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">CancellableEvent</span><wbr>(<span class="base"><a href="#TurboismEvent">TurboismEvent</a></span>):
 
         
     </div>
-    <a class="headerlink" href="#CancellableEvent"></a>
+    <a class="headerlink" href="#CancellableEvent" aria-label="Permalink to CancellableEvent"></a>
     
             <div class="docstring"><p>Contract for an event that a subscriber may veto before the operation it announces runs.</p>
 
@@ -706,14 +705,14 @@ the exact concrete entrypoint type this catalog binds</p>
 
 
                             <div id="CancellableEvent.cancel" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">cancel</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">reason</span><span class="p">:</span> <span class="nb">str</span></span><span class="return-annotation">) -> <span class="kc">None</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#CancellableEvent.cancel"></a>
+    <a class="headerlink" href="#CancellableEvent.cancel" aria-label="Permalink to CancellableEvent.cancel"></a>
     
             <div class="docstring"><p>Rejects the announced operation.</p>
 
@@ -724,14 +723,14 @@ the exact concrete entrypoint type this catalog binds</p>
 
                             </div>
                             <div id="CancellableEvent.cancellation_reason" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">cancellation_reason</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#CancellableEvent.cancellation_reason"></a>
+    <a class="headerlink" href="#CancellableEvent.cancellation_reason" aria-label="Permalink to CancellableEvent.cancellation_reason"></a>
     
             <div class="docstring"><p>Returns the retained cancellation reason, or empty while the event is not cancelled.</p>
 
@@ -742,14 +741,14 @@ the exact concrete entrypoint type this catalog binds</p>
 
                             </div>
                             <div id="CancellableEvent.is_cancelled" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">is_cancelled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="nb">bool</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#CancellableEvent.is_cancelled"></a>
+    <a class="headerlink" href="#CancellableEvent.is_cancelled" aria-label="Permalink to CancellableEvent.is_cancelled"></a>
     
             <div class="docstring"><p>Returns whether any subscriber vetoed the announced operation.</p>
 

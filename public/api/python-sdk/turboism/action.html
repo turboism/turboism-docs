@@ -13,11 +13,10 @@
     <style>/*! content.css */.pdoc{color:var(--text);box-sizing:border-box;line-height:1.5;background:none;}.pdoc .pdoc-button{cursor:pointer;display:inline-block;border:solid black 1px;border-radius:2px;font-size:.75rem;padding:calc(0.5em - 1px) 1em;transition:100ms all;}.pdoc .alert{padding:1rem 1rem 1rem calc(1.5rem + 24px);border:1px solid transparent;border-radius:.25rem;background-repeat:no-repeat;background-position:.75rem center;margin-bottom:1rem;}.pdoc .alert > em{display:none;}.pdoc .alert > *:last-child{margin-bottom:0;}.pdoc .alert.note{color:#084298;background-color:#cfe2ff;border-color:#b6d4fe;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23084298%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%2016A8%208%200%201%200%208%200a8%208%200%200%200%200%2016zm.93-9.412-1%204.705c-.07.34.029.533.304.533.194%200%20.487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703%200-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381%202.29-.287zM8%205.5a1%201%200%201%201%200-2%201%201%200%200%201%200%202z%22/%3E%3C/svg%3E");}.pdoc .alert.tip{color:#0a3622;background-color:#d1e7dd;border-color:#a3cfbb;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%230a3622%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2%206a6%206%200%201%201%2010.174%204.31c-.203.196-.359.4-.453.619l-.762%201.769A.5.5%200%200%201%2010.5%2013a.5.5%200%200%201%200%201%20.5.5%200%200%201%200%201l-.224.447a1%201%200%200%201-.894.553H6.618a1%201%200%200%201-.894-.553L5.5%2015a.5.5%200%200%201%200-1%20.5.5%200%200%201%200-1%20.5.5%200%200%201-.46-.302l-.761-1.77a2%202%200%200%200-.453-.618A5.98%205.98%200%200%201%202%206m6-5a5%205%200%200%200-3.479%208.592c.263.254.514.564.676.941L5.83%2012h4.342l.632-1.467c.162-.377.413-.687.676-.941A5%205%200%200%200%208%201%22/%3E%3C/svg%3E");}.pdoc .alert.important{color:#055160;background-color:#cff4fc;border-color:#9eeaf9;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23055160%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2%200a2%202%200%200%200-2%202v12a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V2a2%202%200%200%200-2-2zm6%204c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%204.995A.905.905%200%200%201%208%204m.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2%22/%3E%3C/svg%3E");}.pdoc .alert.warning{color:#664d03;background-color:#fff3cd;border-color:#ffecb5;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23664d03%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8.982%201.566a1.13%201.13%200%200%200-1.96%200L.165%2013.233c-.457.778.091%201.767.98%201.767h13.713c.889%200%201.438-.99.98-1.767L8.982%201.566zM8%205c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%205.995A.905.905%200%200%201%208%205zm.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2z%22/%3E%3C/svg%3E");}.pdoc .alert.caution{color:#842029;background-color:#f8d7da;border-color:#f5c2c7;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23842029%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M11.46.146A.5.5%200%200%200%2011.107%200H4.893a.5.5%200%200%200-.353.146L.146%204.54A.5.5%200%200%200%200%204.893v6.214a.5.5%200%200%200%20.146.353l4.394%204.394a.5.5%200%200%200%20.353.146h6.214a.5.5%200%200%200%20.353-.146l4.394-4.394a.5.5%200%200%200%20.146-.353V4.893a.5.5%200%200%200-.146-.353zM8%204c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%204.995A.905.905%200%200%201%208%204m.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2%22/%3E%3C/svg%3E");}.pdoc .alert.danger{color:#842029;background-color:#f8d7da;border-color:#f5c2c7;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23842029%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M5.52.359A.5.5%200%200%201%206%200h4a.5.5%200%200%201%20.474.658L8.694%206H12.5a.5.5%200%200%201%20.395.807l-7%209a.5.5%200%200%201-.873-.454L6.823%209.5H3.5a.5.5%200%200%201-.48-.641l2.5-8.5z%22/%3E%3C/svg%3E");}.pdoc .visually-hidden{position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;margin:-1px !important;overflow:hidden !important;clip:rect(0, 0, 0, 0) !important;white-space:nowrap !important;border:0 !important;}.pdoc h1, .pdoc h2, .pdoc h3{font-weight:300;margin:.3em 0;padding:.2em 0;}.pdoc > section:not(.module-info) h1{font-size:1.5rem;font-weight:500;}.pdoc > section:not(.module-info) h2{font-size:1.4rem;font-weight:500;}.pdoc > section:not(.module-info) h3{font-size:1.3rem;font-weight:500;}.pdoc > section:not(.module-info) h4{font-size:1.2rem;}.pdoc > section:not(.module-info) h5{font-size:1.1rem;}.pdoc a{text-decoration:none;color:var(--link);}.pdoc a:hover{color:var(--link-hover);}.pdoc blockquote{margin-left:2rem;}.pdoc pre{border-top:1px solid var(--accent2);border-bottom:1px solid var(--accent2);margin-top:0;margin-bottom:1em;padding:.5rem 0 .5rem .5rem;overflow-x:auto;background-color:var(--code);}.pdoc code{color:var(--text);padding:.2em .4em;margin:0;font-size:85%;background-color:var(--accent);border-radius:6px;}.pdoc a > code{color:inherit;}.pdoc pre > code{display:inline-block;font-size:inherit;background:none;border:none;padding:0;}.pdoc > section:not(.module-info){margin-bottom:1.5rem;}.pdoc .modulename{margin-top:0;font-weight:bold;}.pdoc .modulename a{color:var(--link);transition:100ms all;}.pdoc .git-button{float:right;border:solid var(--link) 1px;}.pdoc .git-button:hover{background-color:var(--link);color:var(--pdoc-background);}.view-source-toggle-state,.view-source-toggle-state ~ .pdoc-code{display:none;}.view-source-toggle-state:checked ~ .pdoc-code{display:block;}.view-source-button{display:inline-block;float:right;font-size:.75rem;line-height:1.5rem;color:var(--muted);padding:0 .4rem 0 1.3rem;cursor:pointer;text-indent:-2px;}.view-source-button > span{visibility:hidden;}.module-info .view-source-button{float:none;display:flex;justify-content:flex-end;margin:-1.2rem .4rem -.2rem 0;}.view-source-button::before{position:absolute;content:"View Source";display:list-item;list-style-type:disclosure-closed;}.view-source-toggle-state:checked ~ .attr .view-source-button::before,.view-source-toggle-state:checked ~ .view-source-button::before{list-style-type:disclosure-open;}.pdoc .docstring{margin-bottom:1.5rem;}.pdoc section:not(.module-info) .docstring{margin-left:clamp(0rem, 5vw - 2rem, 1rem);}.pdoc .docstring .pdoc-code{margin-left:1em;margin-right:1em;}.pdoc h1:target,.pdoc h2:target,.pdoc h3:target,.pdoc h4:target,.pdoc h5:target,.pdoc h6:target,.pdoc .pdoc-code > pre > span:target{background-color:var(--active);box-shadow:-1rem 0 0 0 var(--active);}.pdoc .pdoc-code > pre > span:target{display:block;}.pdoc div:target > .attr,.pdoc section:target > .attr,.pdoc dd:target > a{background-color:var(--active);}.pdoc *{scroll-margin:2rem;}.pdoc .pdoc-code .linenos{user-select:none;}.pdoc .attr:hover{filter:contrast(0.95);}.pdoc section, .pdoc .classattr{position:relative;}.pdoc .headerlink{--width:clamp(1rem, 3vw, 2rem);position:absolute;top:0;left:calc(0rem - var(--width));transition:all 100ms ease-in-out;opacity:0;}.pdoc .headerlink::before{content:"#";display:block;text-align:center;width:var(--width);height:2.3rem;line-height:2.3rem;font-size:1.5rem;}.pdoc .attr:hover ~ .headerlink,.pdoc *:target > .headerlink,.pdoc .headerlink:hover{opacity:1;}.pdoc .attr{display:block;margin:.5rem 0 .5rem;padding:.4rem .4rem .4rem 1rem;background-color:var(--accent);overflow-x:auto;}.pdoc .classattr{margin-left:2rem;}.pdoc .decorator-deprecated{color:#842029;}.pdoc .decorator-deprecated ~ span{filter:grayscale(1) opacity(0.8);}.pdoc .name{color:var(--name);font-weight:bold;}.pdoc .def{color:var(--def);font-weight:bold;}.pdoc .signature{background-color:transparent;}.pdoc .param, .pdoc .return-annotation{white-space:pre;}.pdoc .signature.multiline .param{display:block;}.pdoc .signature.condensed .param{display:inline-block;}.pdoc .annotation{color:var(--annotation);}.pdoc .view-value-toggle-state,.pdoc .view-value-toggle-state ~ .default_value{display:none;}.pdoc .view-value-toggle-state:checked ~ .default_value{display:inherit;}.pdoc .view-value-button{font-size:.5rem;vertical-align:middle;border-style:dashed;margin-top:-0.1rem;}.pdoc .view-value-button:hover{background:white;}.pdoc .view-value-button::before{content:"show";text-align:center;width:2.2em;display:inline-block;}.pdoc .view-value-toggle-state:checked ~ .view-value-button::before{content:"hide";}.pdoc .inherited{margin-left:2rem;}.pdoc .inherited dt{font-weight:700;}.pdoc .inherited dt, .pdoc .inherited dd{display:inline;margin-left:0;margin-bottom:.5rem;}.pdoc .inherited dd:not(:last-child):after{content:", ";}.pdoc .inherited .class:before{content:"class ";}.pdoc .inherited .function a:after{content:"()";}.pdoc .search-result .docstring{overflow:auto;max-height:25vh;}.pdoc .search-result.focused > .attr{background-color:var(--active);}.pdoc .attribution{margin-top:2rem;display:block;opacity:0.5;transition:all 200ms;filter:grayscale(100%);}.pdoc .attribution:hover{opacity:1;filter:grayscale(0%);}.pdoc .attribution img{margin-left:5px;height:27px;vertical-align:bottom;width:50px;transition:all 200ms;}.pdoc table{display:block;width:max-content;max-width:100%;overflow:auto;margin-bottom:1rem;}.pdoc table th{font-weight:600;}.pdoc table th, .pdoc table td{padding:6px 13px;border:1px solid var(--accent2);}</style>
     <style>/*! custom.css */</style><link data-turboism-style rel="stylesheet" href="../turboism-fonts.css"><link data-turboism-style rel="stylesheet" href="../turboism-brand.css"><script data-turboism-script src="../turboism-nav.js" defer></script>
 </head>
-<body><a data-turboism-skip class="tb-skip-link" href="#sdk-main-content">Skip to main content</a><header data-turboism-nav data-turboism-brand="1.3.0" class="tb-header"><div class="tb-header-row"><a class="tb-logo" href="https://turboism.dev/" aria-label="Turboism">Turboism.</a><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Interface language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div><div class="tb-socials"><a class="tb-icon" href="https://discord.gg/bect4anknH" target="_blank" rel="noopener noreferrer" aria-label="Turboism Discord" title="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52l-.6 1.23a18.3 18.3 0 0 0-5.44 0l-.6-1.23A19.9 19.9 0 0 0 3.9 4.38C.8 8.96-.05 13.44.37 17.85a19.8 19.8 0 0 0 6 3.02l1.29-2.08-1.94-.94.48-.36a14.2 14.2 0 0 0 11.6 0l.49.36-1.94.95 1.28 2.07a19.8 19.8 0 0 0 6-3.02c.5-5.12-.86-9.56-3.31-13.48ZM8.15 15.1c-1.14 0-2.07-1.04-2.07-2.31 0-1.28.91-2.32 2.07-2.32s2.1 1.05 2.08 2.32c0 1.27-.92 2.31-2.08 2.31Zm7.66 0c-1.15 0-2.08-1.04-2.08-2.31 0-1.28.91-2.32 2.08-2.32 1.16 0 2.1 1.05 2.08 2.32 0 1.27-.92 2.31-2.08 2.31Z"/></svg></a><span class="tb-qq" data-tb-qq data-qq-locale="en"><style>.tb-qq-host,.tb-qq{display:inline-flex;position:relative;flex-shrink:0}.tb-qq-trigger{border:0;background:none;cursor:pointer}.tb-qq-trigger:disabled{cursor:default}.tb-qq-trigger[aria-expanded=true]{color:var(--tb-violet);background:var(--tb-soft)}.tb-qq-panel[hidden]{display:none!important}.tb-qq-panel{position:absolute;right:0;top:calc(100% + 16px);width:330px;max-height:calc(100dvh - var(--tb-header-height) - 32px);overflow:auto;padding:23px;background:var(--tb-paper);color:var(--tb-ink);border:1px solid var(--tb-border);border-radius:12px;box-shadow:0 16px 48px #30294b19;text-align:left;font-family:var(--tb-sans);z-index:80;animation:tb-qq-in .16s ease-out}.tb-qq-subtitle{font-size:12px;color:var(--tb-muted);margin:0 0 12px;line-height:1.6}.tb-qq-number{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 11px 7px 14px;background:var(--tb-soft);border-radius:6px}.tb-qq-number code{font:500 19px/1.5 var(--font-mono,monospace);letter-spacing:.06em;color:var(--tb-ink);user-select:all}.tb-qq-copy{font:500 11px/1.3 var(--tb-sans);min-height:40px;padding:8px;background:none;color:var(--tb-violet);border:0;cursor:pointer;border-radius:4px}.tb-qq-copy:hover{background:var(--tb-yellow)}.tb-qq-status:empty{display:none}.tb-qq-status{font-size:11px;line-height:1.6;color:var(--tb-violet);min-height:18px;margin:8px 0 0}@keyframes tb-qq-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}@media(max-width:700px){.tb-qq-panel{position:fixed;top:calc(var(--tb-header-height) + 9px);left:16px;right:16px;width:auto;max-width:400px;margin-left:auto;padding:22px}}@media(prefers-reduced-motion:reduce){.tb-qq-panel{animation:none}}</style><button type="button" class="tb-icon tb-qq-trigger" data-qq-trigger disabled aria-label="Join the Turboism QQ group" title="Join the Turboism QQ group" aria-haspopup="dialog" aria-expanded="false" aria-controls="tb-qq-panel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673.54.065 2.103-2.472 2.103-2.472 0 1.469.756 3.387 2.394 4.771-.612.188-1.363.479-1.845.835-.434.32-.379.646-.301.778.343.578 5.883.369 7.482.189 1.6.18 7.14.389 7.483-.189.078-.132.132-.458-.301-.778-.483-.356-1.233-.646-1.846-.836 1.637-1.384 2.393-3.302 2.393-4.771 0 0 1.563 2.537 2.103 2.472.251-.03.581-1.39-.438-4.673"/></svg></button><section class="tb-qq-panel" id="tb-qq-panel" role="dialog" aria-label="Turboism community on QQ" tabindex="-1" hidden><p class="tb-qq-subtitle" data-qq-text="subtitle">Turboism community on QQ</p><div class="tb-qq-number"><code data-qq-number>726739398</code><button type="button" class="tb-qq-copy" data-qq-copy data-qq-text="copy">Copy ID</button></div><p class="tb-qq-status" data-qq-status aria-live="polite"></p></section></span><a class="tb-icon tb-icon-github" data-tb-github href="https://github.com/turboism/Turboism" target="_blank" rel="noopener noreferrer" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.62 1.22 3.26.94.1-.73.4-1.23.71-1.51-2.5-.29-5.12-1.25-5.12-5.57 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.16a10.76 10.76 0 0 1 5.62 0c2.15-1.46 3.09-1.16 3.09-1.16.61 1.55.23 2.69.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.33-2.63 5.28-5.13 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg><span class="tb-sr-only">Turboism GitHub</span> <span class="tb-github-stars" data-tb-github-stars></span> <span class="tb-sr-only" data-tb-github-stars-suffix></span></a></div><details class="tb-menu"><summary aria-label="Navigation and language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="tb-menu-panel"><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Interface language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div></div></details></div></header>
+<body><a data-turboism-skip class="tb-skip-link" href="#sdk-main-content">Skip to main content</a><header data-turboism-nav data-tb-locale="en" data-turboism-brand="1.6.0" class="tb-header"><div class="tb-header-row"><a class="tb-logo" href="https://turboism.dev/" aria-label="Turboism">Turboism.</a><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs/en" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/changelog" data-tb-label="changelog">Changelog</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div><div class="tb-socials"><a class="tb-icon" href="https://discord.gg/bect4anknH" target="_blank" rel="noopener noreferrer" aria-label="Turboism Discord" title="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52l-.6 1.23a18.3 18.3 0 0 0-5.44 0l-.6-1.23A19.9 19.9 0 0 0 3.9 4.38C.8 8.96-.05 13.44.37 17.85a19.8 19.8 0 0 0 6 3.02l1.29-2.08-1.94-.94.48-.36a14.2 14.2 0 0 0 11.6 0l.49.36-1.94.95 1.28 2.07a19.8 19.8 0 0 0 6-3.02c.5-5.12-.86-9.56-3.31-13.48ZM8.15 15.1c-1.14 0-2.07-1.04-2.07-2.31 0-1.28.91-2.32 2.07-2.32s2.1 1.05 2.08 2.32c0 1.27-.92 2.31-2.08 2.31Zm7.66 0c-1.15 0-2.08-1.04-2.08-2.31 0-1.28.91-2.32 2.08-2.32 1.16 0 2.1 1.05 2.08 2.32 0 1.27-.92 2.31-2.08 2.31Z"/></svg></a><span class="tb-qq" data-tb-qq data-qq-locale="en"><style>.tb-qq-host,.tb-qq{display:inline-flex;position:relative;flex-shrink:0}.tb-qq-trigger{border:0;background:none;cursor:pointer}.tb-qq-trigger:disabled{cursor:default}.tb-qq-trigger[aria-expanded=true]{color:var(--tb-violet);background:var(--tb-soft)}.tb-qq-panel[hidden]{display:none!important}.tb-qq-panel{position:absolute;right:0;top:calc(100% + 16px);width:330px;max-height:calc(100dvh - var(--tb-header-height) - 32px);overflow:auto;padding:23px;background:var(--tb-paper);color:var(--tb-ink);border:1px solid var(--tb-border);border-radius:12px;box-shadow:0 16px 48px #30294b19;text-align:left;font-family:var(--tb-sans);z-index:80;animation:tb-qq-in .16s ease-out}.tb-qq-subtitle{font-size:12px;color:var(--tb-muted);margin:0 0 12px;line-height:1.6}.tb-qq-number{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 11px 7px 14px;background:var(--tb-soft);border-radius:6px}.tb-qq-number code{font:500 19px/1.5 var(--font-mono,monospace);letter-spacing:.06em;color:var(--tb-ink);user-select:all}.tb-qq-copy{font:500 11px/1.3 var(--tb-sans);min-height:40px;padding:8px;background:none;color:var(--tb-violet);border:0;cursor:pointer;border-radius:4px}.tb-qq-copy:hover{background:var(--tb-yellow)}.tb-qq-status:empty{display:none}.tb-qq-status{font-size:11px;line-height:1.6;color:var(--tb-violet);min-height:18px;margin:8px 0 0}@keyframes tb-qq-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}@media(max-width:700px){.tb-qq-panel{position:fixed;top:calc(var(--tb-header-height) + 9px);left:16px;right:16px;width:auto;max-width:400px;margin-left:auto;padding:22px}}@media(prefers-reduced-motion:reduce){.tb-qq-panel{animation:none}}</style><button type="button" class="tb-icon tb-qq-trigger" data-qq-trigger disabled aria-label="Join the Turboism QQ group" title="Join the Turboism QQ group" aria-haspopup="dialog" aria-expanded="false" aria-controls="tb-qq-panel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673.54.065 2.103-2.472 2.103-2.472 0 1.469.756 3.387 2.394 4.771-.612.188-1.363.479-1.845.835-.434.32-.379.646-.301.778.343.578 5.883.369 7.482.189 1.6.18 7.14.389 7.483-.189.078-.132.132-.458-.301-.778-.483-.356-1.233-.646-1.846-.836 1.637-1.384 2.393-3.302 2.393-4.771 0 0 1.563 2.537 2.103 2.472.251-.03.581-1.39-.438-4.673"/></svg></button><section class="tb-qq-panel" id="tb-qq-panel" role="dialog" aria-label="Turboism community on QQ" tabindex="-1" hidden><p class="tb-qq-subtitle" data-qq-text="subtitle">Turboism community on QQ</p><div class="tb-qq-number"><code data-qq-number>726739398</code><button type="button" class="tb-qq-copy" data-qq-copy data-qq-text="copy">Copy ID</button></div><p class="tb-qq-status" data-qq-status aria-live="polite"></p></section></span><a class="tb-icon tb-icon-github" data-tb-github href="https://github.com/turboism/Turboism" target="_blank" rel="noopener noreferrer" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.62 1.22 3.26.94.1-.73.4-1.23.71-1.51-2.5-.29-5.12-1.25-5.12-5.57 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.16a10.76 10.76 0 0 1 5.62 0c2.15-1.46 3.09-1.16 3.09-1.16.61 1.55.23 2.69.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.33-2.63 5.28-5.13 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg><span class="tb-sr-only" data-tb-github-label>Turboism GitHub</span> <span class="tb-github-stars" data-tb-github-stars></span> <span class="tb-sr-only" data-tb-github-stars-suffix></span></a></div><details class="tb-menu"><summary aria-label="Navigation and language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="tb-menu-panel"><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs/en" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/changelog" data-tb-label="changelog">Changelog</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div></div></details></div></header>
     <nav class="pdoc" aria-label="Python SDK API navigation">
-        <label id="navtoggle" for="togglestate" class="pdoc-button"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke-linecap='round' stroke="currentColor" stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg></label>
-        <input id="togglestate" type="checkbox" aria-hidden="true" tabindex="-1">
-        <div>            <a class="pdoc-button module-list-button" href="../turboism.html">
+        <button id="navtoggle" type="button" class="pdoc-button" aria-label="Toggle module navigation" aria-expanded="false" aria-controls="pdoc-nav-panel"><svg aria-hidden="true" xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke-linecap='round' stroke="currentColor" stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg></button>
+        <div id="pdoc-nav-panel">            <a class="pdoc-button module-list-button" href="../turboism.html">
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-box-arrow-in-left" viewBox="0 0 16 16">
   <path fill-rule="evenodd" d="M10 3.5a.5.5 0 0 0-.5-.5h-8a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 1 1 0v2A1.5 1.5 0 0 1 9.5 14h-8A1.5 1.5 0 0 1 0 12.5v-9A1.5 1.5 0 0 1 1.5 2h8A1.5 1.5 0 0 1 11 3.5v2a.5.5 0 0 1-1 0v-2z"/>
   <path fill-rule="evenodd" d="M4.146 8.354a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H14.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3z"/>
@@ -455,14 +454,14 @@
                 
             </section>
                 <section id="ActionCatalogService">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">ActionCatalogService</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#ActionCatalogService"></a>
+    <a class="headerlink" href="#ActionCatalogService" aria-label="Permalink to ActionCatalogService"></a>
     
             <div class="docstring"><p>Enumerates and invokes actions registered by plugins through <code><a href="#ActionRegistry">ActionRegistry</a></code>.</p>
 
@@ -471,14 +470,14 @@
 
 
                             <div id="ActionCatalogService.actions" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">actions</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionCatalogService.actions"></a>
+    <a class="headerlink" href="#ActionCatalogService.actions" aria-label="Permalink to ActionCatalogService.actions"></a>
     
             <div class="docstring"><p>Returns a detached snapshot of every registered action, in registration order.</p>
 
@@ -489,14 +488,14 @@
 
                             </div>
                             <div id="ActionCatalogService.invoke" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">invoke</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">plugin_id</span>, </span><span class="param"><span class="n">action_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionCatalogService.invoke"></a>
+    <a class="headerlink" href="#ActionCatalogService.invoke" aria-label="Permalink to ActionCatalogService.invoke"></a>
     
             <div class="docstring"><p>Routes <code>actionId</code> on <code>pluginId</code>'s registry to its handler.</p>
 
@@ -513,14 +512,14 @@
 
                             </div>
                             <div id="ActionCatalogService.is_available" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionCatalogService.is_available"></a>
+    <a class="headerlink" href="#ActionCatalogService.is_available" aria-label="Permalink to ActionCatalogService.is_available"></a>
     
             <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
 
@@ -531,7 +530,7 @@
 
                             </div>
                             <div id="ActionCatalogService.unavailable" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
@@ -539,7 +538,7 @@
 
         
     </div>
-    <a class="headerlink" href="#ActionCatalogService.unavailable"></a>
+    <a class="headerlink" href="#ActionCatalogService.unavailable" aria-label="Permalink to ActionCatalogService.unavailable"></a>
     
             <div class="docstring"><p>Returns the fail-closed service that enumerates and invokes nothing.</p>
 
@@ -551,28 +550,28 @@
                             </div>
                 </section>
                 <section id="ActionCatalogService.Unavailable">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">ActionCatalogService.Unavailable</span><wbr>(<span class="base">turboism._runtime.SdkEnum</span>, <span class="base"><a href="#ActionCatalogService">ActionCatalogService</a></span>):
 
         
     </div>
-    <a class="headerlink" href="#ActionCatalogService.Unavailable"></a>
+    <a class="headerlink" href="#ActionCatalogService.Unavailable" aria-label="Permalink to ActionCatalogService.Unavailable"></a>
     
             <div class="docstring"><p>Singleton fail-closed implementation returned by <code><a href="#ActionCatalogService.Unavailable.unavailable">unavailable()</a></code>.</p>
 </div>
 
 
                             <div id="ActionCatalogService.Unavailable.actions" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">actions</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionCatalogService.Unavailable.actions"></a>
+    <a class="headerlink" href="#ActionCatalogService.Unavailable.actions" aria-label="Permalink to ActionCatalogService.Unavailable.actions"></a>
     
             <div class="docstring"><p>Returns a detached snapshot of every registered action, in registration order.</p>
 
@@ -583,14 +582,14 @@
 
                             </div>
                             <div id="ActionCatalogService.Unavailable.invoke" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">invoke</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">plugin_id</span>, </span><span class="param"><span class="n">action_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionCatalogService.Unavailable.invoke"></a>
+    <a class="headerlink" href="#ActionCatalogService.Unavailable.invoke" aria-label="Permalink to ActionCatalogService.Unavailable.invoke"></a>
     
             <div class="docstring"><p>Routes <code>actionId</code> on <code>pluginId</code>'s registry to its handler.</p>
 
@@ -607,14 +606,14 @@
 
                             </div>
                             <div id="ActionCatalogService.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionCatalogService.Unavailable.is_available"></a>
+    <a class="headerlink" href="#ActionCatalogService.Unavailable.is_available" aria-label="Permalink to ActionCatalogService.Unavailable.is_available"></a>
     
             <div class="docstring"><p>Reports whether a live runtime surface backs this instance.</p>
 
@@ -625,13 +624,13 @@
 
                             </div>
                             <div id="ActionCatalogService.Unavailable.INSTANCE" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">ActionCatalogService$Unavailable.INSTANCE</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionCatalogService.Unavailable.INSTANCE"></a>
+    <a class="headerlink" href="#ActionCatalogService.Unavailable.INSTANCE" aria-label="Permalink to ActionCatalogService.Unavailable.INSTANCE"></a>
     
     
 
@@ -648,7 +647,7 @@
                             </div>
                 </section>
                 <section id="ActionDescriptor">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -656,7 +655,7 @@
 
         
     </div>
-    <a class="headerlink" href="#ActionDescriptor"></a>
+    <a class="headerlink" href="#ActionDescriptor" aria-label="Permalink to ActionDescriptor"></a>
     
             <div class="docstring"><p>One registered plugin action as exposed by <code><a href="#ActionCatalogService">ActionCatalogService</a></code>.</p>
 
@@ -669,68 +668,68 @@
 
 
                             <div id="ActionDescriptor.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">ActionDescriptor</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">plugin_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">default_shortcut</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionDescriptor.__init__"></a>
+    <a class="headerlink" href="#ActionDescriptor.__init__" aria-label="Permalink to ActionDescriptor.__init__"></a>
     
     
 
                             </div>
                             <div id="ActionDescriptor.plugin_id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">plugin_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionDescriptor.plugin_id"></a>
+    <a class="headerlink" href="#ActionDescriptor.plugin_id" aria-label="Permalink to ActionDescriptor.plugin_id"></a>
     
     
 
                             </div>
                             <div id="ActionDescriptor.action_id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">action_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionDescriptor.action_id"></a>
+    <a class="headerlink" href="#ActionDescriptor.action_id" aria-label="Permalink to ActionDescriptor.action_id"></a>
     
     
 
                             </div>
                             <div id="ActionDescriptor.label" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionDescriptor.label"></a>
+    <a class="headerlink" href="#ActionDescriptor.label" aria-label="Permalink to ActionDescriptor.label"></a>
     
     
 
                             </div>
                             <div id="ActionDescriptor.default_shortcut" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">default_shortcut</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionDescriptor.default_shortcut"></a>
+    <a class="headerlink" href="#ActionDescriptor.default_shortcut" aria-label="Permalink to ActionDescriptor.default_shortcut"></a>
     
     
 
                             </div>
                 </section>
                 <section id="ActionInvocationEvent">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -738,7 +737,7 @@
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent"></a>
+    <a class="headerlink" href="#ActionInvocationEvent" aria-label="Permalink to ActionInvocationEvent"></a>
     
             <div class="docstring"><p>Runtime-owned observation that an action was accepted for asynchronous execution.</p>
 
@@ -754,80 +753,80 @@
 
 
                             <div id="ActionInvocationEvent.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">ActionInvocationEvent</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">plugin_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">action_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">ui_event</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">context_menu_invocation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">panel_tab_invocation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.__init__"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.__init__" aria-label="Permalink to ActionInvocationEvent.__init__"></a>
     
     
 
                             </div>
                             <div id="ActionInvocationEvent.plugin_id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">plugin_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.plugin_id"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.plugin_id" aria-label="Permalink to ActionInvocationEvent.plugin_id"></a>
     
     
 
                             </div>
                             <div id="ActionInvocationEvent.action_id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">action_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.action_id"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.action_id" aria-label="Permalink to ActionInvocationEvent.action_id"></a>
     
     
 
                             </div>
                             <div id="ActionInvocationEvent.ui_event" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">ui_event</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.ui_event"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.ui_event" aria-label="Permalink to ActionInvocationEvent.ui_event"></a>
     
     
 
                             </div>
                             <div id="ActionInvocationEvent.context_menu_invocation" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">context_menu_invocation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.context_menu_invocation"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.context_menu_invocation" aria-label="Permalink to ActionInvocationEvent.context_menu_invocation"></a>
     
     
 
                             </div>
                             <div id="ActionInvocationEvent.panel_tab_invocation" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">panel_tab_invocation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.panel_tab_invocation"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.panel_tab_invocation" aria-label="Permalink to ActionInvocationEvent.panel_tab_invocation"></a>
     
     
 
                             </div>
                 </section>
                 <section id="ActionInvocationEvent.After">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -835,7 +834,7 @@
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.After"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.After" aria-label="Permalink to ActionInvocationEvent.After"></a>
     
             <div class="docstring"><p>State published after the handler settled, successfully or not.</p>
 
@@ -848,68 +847,68 @@
 
 
                             <div id="ActionInvocationEvent.After.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">ActionInvocationEvent.After</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">invocation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">succeeded</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">duration_nanos</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">failure_type</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.After.__init__"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.After.__init__" aria-label="Permalink to ActionInvocationEvent.After.__init__"></a>
     
     
 
                             </div>
                             <div id="ActionInvocationEvent.After.invocation" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">invocation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.After.invocation"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.After.invocation" aria-label="Permalink to ActionInvocationEvent.After.invocation"></a>
     
     
 
                             </div>
                             <div id="ActionInvocationEvent.After.succeeded" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">succeeded</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.After.succeeded"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.After.succeeded" aria-label="Permalink to ActionInvocationEvent.After.succeeded"></a>
     
     
 
                             </div>
                             <div id="ActionInvocationEvent.After.duration_nanos" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">duration_nanos</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.After.duration_nanos"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.After.duration_nanos" aria-label="Permalink to ActionInvocationEvent.After.duration_nanos"></a>
     
     
 
                             </div>
                             <div id="ActionInvocationEvent.After.failure_type" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">failure_type</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.After.failure_type"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.After.failure_type" aria-label="Permalink to ActionInvocationEvent.After.failure_type"></a>
     
     
 
                             </div>
                 </section>
                 <section id="ActionInvocationEvent.Before">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -917,7 +916,7 @@
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.Before"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.Before" aria-label="Permalink to ActionInvocationEvent.Before"></a>
     
             <div class="docstring"><p>State published when the runtime accepted the invocation and scheduled the handler.</p>
 
@@ -927,32 +926,32 @@
 
 
                             <div id="ActionInvocationEvent.Before.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">ActionInvocationEvent.Before</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">invocation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.Before.__init__"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.Before.__init__" aria-label="Permalink to ActionInvocationEvent.Before.__init__"></a>
     
     
 
                             </div>
                             <div id="ActionInvocationEvent.Before.invocation" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">invocation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.Before.invocation"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.Before.invocation" aria-label="Permalink to ActionInvocationEvent.Before.invocation"></a>
     
     
 
                             </div>
                 </section>
                 <section id="ActionInvocationEvent.On">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -960,7 +959,7 @@
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.On"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.On" aria-label="Permalink to ActionInvocationEvent.On"></a>
     
             <div class="docstring"><p>State published when the handler begins executing on the scheduler lane.</p>
 
@@ -970,53 +969,53 @@
 
 
                             <div id="ActionInvocationEvent.On.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">ActionInvocationEvent.On</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">invocation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.On.__init__"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.On.__init__" aria-label="Permalink to ActionInvocationEvent.On.__init__"></a>
     
     
 
                             </div>
                             <div id="ActionInvocationEvent.On.invocation" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">invocation</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionInvocationEvent.On.invocation"></a>
+    <a class="headerlink" href="#ActionInvocationEvent.On.invocation" aria-label="Permalink to ActionInvocationEvent.On.invocation"></a>
     
     
 
                             </div>
                 </section>
                 <section id="ActionRegistry">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">ActionRegistry</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry"></a>
+    <a class="headerlink" href="#ActionRegistry" aria-label="Permalink to ActionRegistry"></a>
     
             <div class="docstring"><p>Registry for actions that can be bound to menus or invoked by the framework.</p>
 </div>
 
 
                             <div id="ActionRegistry.register" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">register</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">id</span>, </span><span class="param"><span class="n">action</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.register"></a>
+    <a class="headerlink" href="#ActionRegistry.register" aria-label="Permalink to ActionRegistry.register"></a>
     
             <div class="docstring"><p>Registers an action under <code>id</code> and returns the registration handle whose <code><a href="#ActionRegistry.close">close()</a></code> removes it again.</p>
 
@@ -1032,28 +1031,28 @@
                             </div>
                 </section>
                 <section id="ActionRegistry.Action">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">ActionRegistry.Action</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.Action"></a>
+    <a class="headerlink" href="#ActionRegistry.Action" aria-label="Permalink to ActionRegistry.Action"></a>
     
             <div class="docstring"><p>An invocable action shown under its <code><a href="#ActionRegistry.Action.label">label()</a></code> and dispatched to <code><a href="#ActionRegistry.Action.handler">handler()</a></code>.</p>
 </div>
 
 
                             <div id="ActionRegistry.Action.default_shortcut" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.Action.default_shortcut"></a>
+    <a class="headerlink" href="#ActionRegistry.Action.default_shortcut" aria-label="Permalink to ActionRegistry.Action.default_shortcut"></a>
     
             <div class="docstring"><p>Returns the action's declared default keyboard shortcut in canonical <code>"Ctrl+Shift+S"</code>-style text, or <code>Optional.empty()</code> when the action ships unbound. The runtime keybinding service may bind or rebind it; the user always wins over this declared default.</p>
 
@@ -1064,14 +1063,14 @@
 
                             </div>
                             <div id="ActionRegistry.Action.handler" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">handler</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.Action.handler"></a>
+    <a class="headerlink" href="#ActionRegistry.Action.handler" aria-label="Permalink to ActionRegistry.Action.handler"></a>
     
             <div class="docstring"><p>Returns the callback invoked with the invocation's <code><a href="#ActionRegistry.ActionContext">ActionContext</a></code>.</p>
 
@@ -1082,14 +1081,14 @@
 
                             </div>
                             <div id="ActionRegistry.Action.id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.Action.id"></a>
+    <a class="headerlink" href="#ActionRegistry.Action.id" aria-label="Permalink to ActionRegistry.Action.id"></a>
     
             <div class="docstring"><p>Returns the framework-unique action id.</p>
 
@@ -1100,14 +1099,14 @@
 
                             </div>
                             <div id="ActionRegistry.Action.label" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">label</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.Action.label"></a>
+    <a class="headerlink" href="#ActionRegistry.Action.label" aria-label="Permalink to ActionRegistry.Action.label"></a>
     
             <div class="docstring"><p>Returns the user-facing action label.</p>
 
@@ -1118,7 +1117,7 @@
 
                             </div>
                             <div id="ActionRegistry.Action.of" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
@@ -1126,7 +1125,7 @@
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.Action.of"></a>
+    <a class="headerlink" href="#ActionRegistry.Action.of" aria-label="Permalink to ActionRegistry.Action.of"></a>
     
             <div class="docstring"><p>Returns an action with the given identity, display label, declared default shortcut and handler.</p>
 
@@ -1154,28 +1153,28 @@
                             </div>
                 </section>
                 <section id="ActionRegistry.ActionContext">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">ActionRegistry.ActionContext</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.ActionContext"></a>
+    <a class="headerlink" href="#ActionRegistry.ActionContext" aria-label="Permalink to ActionRegistry.ActionContext"></a>
     
             <div class="docstring"><p>Per-invocation context handed to an <code><a href="#ActionRegistry.Action">Action</a></code> handler.</p>
 </div>
 
 
                             <div id="ActionRegistry.ActionContext.context_menu_selection" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">context_menu_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.ActionContext.context_menu_selection"></a>
+    <a class="headerlink" href="#ActionRegistry.ActionContext.context_menu_selection" aria-label="Permalink to ActionRegistry.ActionContext.context_menu_selection"></a>
     
             <div class="docstring"><p>Object selection for context-menu-originated actions, if this invocation has one.</p>
 
@@ -1186,14 +1185,14 @@
 
                             </div>
                             <div id="ActionRegistry.ActionContext.panel_tab_selection" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">panel_tab_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.ActionContext.panel_tab_selection"></a>
+    <a class="headerlink" href="#ActionRegistry.ActionContext.panel_tab_selection" aria-label="Permalink to ActionRegistry.ActionContext.panel_tab_selection"></a>
     
             <div class="docstring"><p>Panel-tab context for panel floating/docking actions, if present.</p>
 
@@ -1204,14 +1203,14 @@
 
                             </div>
                             <div id="ActionRegistry.ActionContext.ui_event" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">ui_event</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.ActionContext.ui_event"></a>
+    <a class="headerlink" href="#ActionRegistry.ActionContext.ui_event" aria-label="Permalink to ActionRegistry.ActionContext.ui_event"></a>
     
             <div class="docstring"><p>UI control event for panel-originated actions, if this invocation has one.</p>
 
@@ -1223,7 +1222,7 @@
                             </div>
                 </section>
                 <section id="ActionRegistry.ShortcutAction">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1231,7 +1230,7 @@
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.ShortcutAction"></a>
+    <a class="headerlink" href="#ActionRegistry.ShortcutAction" aria-label="Permalink to ActionRegistry.ShortcutAction"></a>
     
             <div class="docstring"><p>Value-style <code><a href="#ActionRegistry.Action">Action</a></code> implementation carrying a declared default shortcut.</p>
 
@@ -1244,74 +1243,74 @@
 
 
                             <div id="ActionRegistry.ShortcutAction.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">ActionRegistry.ShortcutAction</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">shortcut</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">handler</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.ShortcutAction.__init__"></a>
+    <a class="headerlink" href="#ActionRegistry.ShortcutAction.__init__" aria-label="Permalink to ActionRegistry.ShortcutAction.__init__"></a>
     
     
 
                             </div>
                             <div id="ActionRegistry.ShortcutAction.id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.ShortcutAction.id"></a>
+    <a class="headerlink" href="#ActionRegistry.ShortcutAction.id" aria-label="Permalink to ActionRegistry.ShortcutAction.id"></a>
     
     
 
                             </div>
                             <div id="ActionRegistry.ShortcutAction.label" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.ShortcutAction.label"></a>
+    <a class="headerlink" href="#ActionRegistry.ShortcutAction.label" aria-label="Permalink to ActionRegistry.ShortcutAction.label"></a>
     
     
 
                             </div>
                             <div id="ActionRegistry.ShortcutAction.shortcut" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">shortcut</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.ShortcutAction.shortcut"></a>
+    <a class="headerlink" href="#ActionRegistry.ShortcutAction.shortcut" aria-label="Permalink to ActionRegistry.ShortcutAction.shortcut"></a>
     
     
 
                             </div>
                             <div id="ActionRegistry.ShortcutAction.handler" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">handler</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.ShortcutAction.handler"></a>
+    <a class="headerlink" href="#ActionRegistry.ShortcutAction.handler" aria-label="Permalink to ActionRegistry.ShortcutAction.handler"></a>
     
     
 
                             </div>
                             <div id="ActionRegistry.ShortcutAction.default_shortcut" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.ShortcutAction.default_shortcut"></a>
+    <a class="headerlink" href="#ActionRegistry.ShortcutAction.default_shortcut" aria-label="Permalink to ActionRegistry.ShortcutAction.default_shortcut"></a>
     
             <div class="docstring"><p>Returns the action's declared default keyboard shortcut in canonical <code>"Ctrl+Shift+S"</code>-style text, or <code>Optional.empty()</code> when the action ships unbound. The runtime keybinding service may bind or rebind it; the user always wins over this declared default.</p>
 
@@ -1323,7 +1322,7 @@
                             </div>
                 </section>
                 <section id="ActionRegistry.SimpleAction">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1331,7 +1330,7 @@
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.SimpleAction"></a>
+    <a class="headerlink" href="#ActionRegistry.SimpleAction" aria-label="Permalink to ActionRegistry.SimpleAction"></a>
     
             <div class="docstring"><p>Value-style <code><a href="#ActionRegistry.Action">Action</a></code> implementation for registrations that carry no per-callback state.</p>
 
@@ -1343,62 +1342,62 @@
 
 
                             <div id="ActionRegistry.SimpleAction.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">ActionRegistry.SimpleAction</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">handler</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.SimpleAction.__init__"></a>
+    <a class="headerlink" href="#ActionRegistry.SimpleAction.__init__" aria-label="Permalink to ActionRegistry.SimpleAction.__init__"></a>
     
     
 
                             </div>
                             <div id="ActionRegistry.SimpleAction.id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.SimpleAction.id"></a>
+    <a class="headerlink" href="#ActionRegistry.SimpleAction.id" aria-label="Permalink to ActionRegistry.SimpleAction.id"></a>
     
     
 
                             </div>
                             <div id="ActionRegistry.SimpleAction.label" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.SimpleAction.label"></a>
+    <a class="headerlink" href="#ActionRegistry.SimpleAction.label" aria-label="Permalink to ActionRegistry.SimpleAction.label"></a>
     
     
 
                             </div>
                             <div id="ActionRegistry.SimpleAction.handler" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">handler</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.SimpleAction.handler"></a>
+    <a class="headerlink" href="#ActionRegistry.SimpleAction.handler" aria-label="Permalink to ActionRegistry.SimpleAction.handler"></a>
     
     
 
                             </div>
                             <div id="ActionRegistry.SimpleAction.default_shortcut" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionRegistry.SimpleAction.default_shortcut"></a>
+    <a class="headerlink" href="#ActionRegistry.SimpleAction.default_shortcut" aria-label="Permalink to ActionRegistry.SimpleAction.default_shortcut"></a>
     
             <div class="docstring"><p>Returns the action's declared default keyboard shortcut in canonical <code>"Ctrl+Shift+S"</code>-style text, or <code>Optional.empty()</code> when the action ships unbound. The runtime keybinding service may bind or rebind it; the user always wins over this declared default.</p>
 
@@ -1410,7 +1409,7 @@
                             </div>
                 </section>
                 <section id="UiActionEvent">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1418,7 +1417,7 @@
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent"></a>
+    <a class="headerlink" href="#UiActionEvent" aria-label="Permalink to UiActionEvent"></a>
     
             <div class="docstring"><p>Typed value emitted by a Turboism-owned panel control.</p>
 
@@ -1429,43 +1428,43 @@
 
 
                             <div id="UiActionEvent.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">UiActionEvent</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">source_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.__init__"></a>
+    <a class="headerlink" href="#UiActionEvent.__init__" aria-label="Permalink to UiActionEvent.__init__"></a>
     
     
 
                             </div>
                             <div id="UiActionEvent.source_id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">source_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.source_id"></a>
+    <a class="headerlink" href="#UiActionEvent.source_id" aria-label="Permalink to UiActionEvent.source_id"></a>
     
     
 
                             </div>
                             <div id="UiActionEvent.value" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.value"></a>
+    <a class="headerlink" href="#UiActionEvent.value" aria-label="Permalink to UiActionEvent.value"></a>
     
     
 
                             </div>
                             <div id="UiActionEvent.selection" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
@@ -1473,7 +1472,7 @@
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.selection"></a>
+    <a class="headerlink" href="#UiActionEvent.selection" aria-label="Permalink to UiActionEvent.selection"></a>
     
             <div class="docstring"><p>Creates a selection event.</p>
 
@@ -1488,7 +1487,7 @@
 
                             </div>
                             <div id="UiActionEvent.text" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
@@ -1496,7 +1495,7 @@
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.text"></a>
+    <a class="headerlink" href="#UiActionEvent.text" aria-label="Permalink to UiActionEvent.text"></a>
     
             <div class="docstring"><p>Creates a free-text event.</p>
 
@@ -1511,7 +1510,7 @@
 
                             </div>
                             <div id="UiActionEvent.toggle" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
@@ -1519,7 +1518,7 @@
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.toggle"></a>
+    <a class="headerlink" href="#UiActionEvent.toggle" aria-label="Permalink to UiActionEvent.toggle"></a>
     
             <div class="docstring"><p>Creates a toggle event.</p>
 
@@ -1535,7 +1534,7 @@
                             </div>
                 </section>
                 <section id="UiActionEvent.SelectionValue">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1543,7 +1542,7 @@
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.SelectionValue"></a>
+    <a class="headerlink" href="#UiActionEvent.SelectionValue" aria-label="Permalink to UiActionEvent.SelectionValue"></a>
     
             <div class="docstring"><p>An option chosen from a fixed set.</p>
 
@@ -1553,32 +1552,32 @@
 
 
                             <div id="UiActionEvent.SelectionValue.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">UiActionEvent.SelectionValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.SelectionValue.__init__"></a>
+    <a class="headerlink" href="#UiActionEvent.SelectionValue.__init__" aria-label="Permalink to UiActionEvent.SelectionValue.__init__"></a>
     
     
 
                             </div>
                             <div id="UiActionEvent.SelectionValue.value" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.SelectionValue.value"></a>
+    <a class="headerlink" href="#UiActionEvent.SelectionValue.value" aria-label="Permalink to UiActionEvent.SelectionValue.value"></a>
     
     
 
                             </div>
                 </section>
                 <section id="UiActionEvent.TextValue">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1586,7 +1585,7 @@
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.TextValue"></a>
+    <a class="headerlink" href="#UiActionEvent.TextValue" aria-label="Permalink to UiActionEvent.TextValue"></a>
     
             <div class="docstring"><p>Free text entered by the user.</p>
 
@@ -1596,32 +1595,32 @@
 
 
                             <div id="UiActionEvent.TextValue.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">UiActionEvent.TextValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.TextValue.__init__"></a>
+    <a class="headerlink" href="#UiActionEvent.TextValue.__init__" aria-label="Permalink to UiActionEvent.TextValue.__init__"></a>
     
     
 
                             </div>
                             <div id="UiActionEvent.TextValue.value" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.TextValue.value"></a>
+    <a class="headerlink" href="#UiActionEvent.TextValue.value" aria-label="Permalink to UiActionEvent.TextValue.value"></a>
     
     
 
                             </div>
                 </section>
                 <section id="UiActionEvent.ToggleValue">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1629,7 +1628,7 @@
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.ToggleValue"></a>
+    <a class="headerlink" href="#UiActionEvent.ToggleValue" aria-label="Permalink to UiActionEvent.ToggleValue"></a>
     
             <div class="docstring"><p>A boolean control's new state.</p>
 
@@ -1639,39 +1638,39 @@
 
 
                             <div id="UiActionEvent.ToggleValue.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">UiActionEvent.ToggleValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.ToggleValue.__init__"></a>
+    <a class="headerlink" href="#UiActionEvent.ToggleValue.__init__" aria-label="Permalink to UiActionEvent.ToggleValue.__init__"></a>
     
     
 
                             </div>
                             <div id="UiActionEvent.ToggleValue.value" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.ToggleValue.value"></a>
+    <a class="headerlink" href="#UiActionEvent.ToggleValue.value" aria-label="Permalink to UiActionEvent.ToggleValue.value"></a>
     
     
 
                             </div>
                 </section>
                 <section id="UiActionEvent.Value">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">UiActionEvent.Value</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#UiActionEvent.Value"></a>
+    <a class="headerlink" href="#UiActionEvent.Value" aria-label="Permalink to UiActionEvent.Value"></a>
     
             <div class="docstring"><p>The closed set of values a panel control can emit.</p>
 </div>
@@ -1679,28 +1678,28 @@
 
                 </section>
                 <section id="Action">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">Action</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#Action"></a>
+    <a class="headerlink" href="#Action" aria-label="Permalink to Action"></a>
     
             <div class="docstring"><p>An invocable action shown under its <code><a href="#Action.label">label()</a></code> and dispatched to <code><a href="#Action.handler">handler()</a></code>.</p>
 </div>
 
 
                             <div id="Action.default_shortcut" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#Action.default_shortcut"></a>
+    <a class="headerlink" href="#Action.default_shortcut" aria-label="Permalink to Action.default_shortcut"></a>
     
             <div class="docstring"><p>Returns the action's declared default keyboard shortcut in canonical <code>"Ctrl+Shift+S"</code>-style text, or <code>Optional.empty()</code> when the action ships unbound. The runtime keybinding service may bind or rebind it; the user always wins over this declared default.</p>
 
@@ -1711,14 +1710,14 @@
 
                             </div>
                             <div id="Action.handler" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">handler</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#Action.handler"></a>
+    <a class="headerlink" href="#Action.handler" aria-label="Permalink to Action.handler"></a>
     
             <div class="docstring"><p>Returns the callback invoked with the invocation's <code><a href="#ActionContext">ActionContext</a></code>.</p>
 
@@ -1729,14 +1728,14 @@
 
                             </div>
                             <div id="Action.id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#Action.id"></a>
+    <a class="headerlink" href="#Action.id" aria-label="Permalink to Action.id"></a>
     
             <div class="docstring"><p>Returns the framework-unique action id.</p>
 
@@ -1747,14 +1746,14 @@
 
                             </div>
                             <div id="Action.label" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">label</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#Action.label"></a>
+    <a class="headerlink" href="#Action.label" aria-label="Permalink to Action.label"></a>
     
             <div class="docstring"><p>Returns the user-facing action label.</p>
 
@@ -1765,7 +1764,7 @@
 
                             </div>
                             <div id="Action.of" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
@@ -1773,7 +1772,7 @@
 
         
     </div>
-    <a class="headerlink" href="#Action.of"></a>
+    <a class="headerlink" href="#Action.of" aria-label="Permalink to Action.of"></a>
     
             <div class="docstring"><p>Returns an action with the given identity, display label, declared default shortcut and handler.</p>
 
@@ -1801,28 +1800,28 @@
                             </div>
                 </section>
                 <section id="ActionContext">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">ActionContext</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#ActionContext"></a>
+    <a class="headerlink" href="#ActionContext" aria-label="Permalink to ActionContext"></a>
     
             <div class="docstring"><p>Per-invocation context handed to an <code><a href="#Action">Action</a></code> handler.</p>
 </div>
 
 
                             <div id="ActionContext.context_menu_selection" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">context_menu_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionContext.context_menu_selection"></a>
+    <a class="headerlink" href="#ActionContext.context_menu_selection" aria-label="Permalink to ActionContext.context_menu_selection"></a>
     
             <div class="docstring"><p>Object selection for context-menu-originated actions, if this invocation has one.</p>
 
@@ -1833,14 +1832,14 @@
 
                             </div>
                             <div id="ActionContext.panel_tab_selection" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">panel_tab_selection</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionContext.panel_tab_selection"></a>
+    <a class="headerlink" href="#ActionContext.panel_tab_selection" aria-label="Permalink to ActionContext.panel_tab_selection"></a>
     
             <div class="docstring"><p>Panel-tab context for panel floating/docking actions, if present.</p>
 
@@ -1851,14 +1850,14 @@
 
                             </div>
                             <div id="ActionContext.ui_event" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">ui_event</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ActionContext.ui_event"></a>
+    <a class="headerlink" href="#ActionContext.ui_event" aria-label="Permalink to ActionContext.ui_event"></a>
     
             <div class="docstring"><p>UI control event for panel-originated actions, if this invocation has one.</p>
 
@@ -1870,7 +1869,7 @@
                             </div>
                 </section>
                 <section id="SelectionValue">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1878,7 +1877,7 @@
 
         
     </div>
-    <a class="headerlink" href="#SelectionValue"></a>
+    <a class="headerlink" href="#SelectionValue" aria-label="Permalink to SelectionValue"></a>
     
             <div class="docstring"><p>An option chosen from a fixed set.</p>
 
@@ -1888,32 +1887,32 @@
 
 
                             <div id="SelectionValue.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">SelectionValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#SelectionValue.__init__"></a>
+    <a class="headerlink" href="#SelectionValue.__init__" aria-label="Permalink to SelectionValue.__init__"></a>
     
     
 
                             </div>
                             <div id="SelectionValue.value" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#SelectionValue.value"></a>
+    <a class="headerlink" href="#SelectionValue.value" aria-label="Permalink to SelectionValue.value"></a>
     
     
 
                             </div>
                 </section>
                 <section id="ShortcutAction">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1921,7 +1920,7 @@
 
         
     </div>
-    <a class="headerlink" href="#ShortcutAction"></a>
+    <a class="headerlink" href="#ShortcutAction" aria-label="Permalink to ShortcutAction"></a>
     
             <div class="docstring"><p>Value-style <code><a href="#Action">Action</a></code> implementation carrying a declared default shortcut.</p>
 
@@ -1934,74 +1933,74 @@
 
 
                             <div id="ShortcutAction.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">ShortcutAction</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">shortcut</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">handler</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#ShortcutAction.__init__"></a>
+    <a class="headerlink" href="#ShortcutAction.__init__" aria-label="Permalink to ShortcutAction.__init__"></a>
     
     
 
                             </div>
                             <div id="ShortcutAction.id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ShortcutAction.id"></a>
+    <a class="headerlink" href="#ShortcutAction.id" aria-label="Permalink to ShortcutAction.id"></a>
     
     
 
                             </div>
                             <div id="ShortcutAction.label" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ShortcutAction.label"></a>
+    <a class="headerlink" href="#ShortcutAction.label" aria-label="Permalink to ShortcutAction.label"></a>
     
     
 
                             </div>
                             <div id="ShortcutAction.shortcut" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">shortcut</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ShortcutAction.shortcut"></a>
+    <a class="headerlink" href="#ShortcutAction.shortcut" aria-label="Permalink to ShortcutAction.shortcut"></a>
     
     
 
                             </div>
                             <div id="ShortcutAction.handler" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">handler</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ShortcutAction.handler"></a>
+    <a class="headerlink" href="#ShortcutAction.handler" aria-label="Permalink to ShortcutAction.handler"></a>
     
     
 
                             </div>
                             <div id="ShortcutAction.default_shortcut" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ShortcutAction.default_shortcut"></a>
+    <a class="headerlink" href="#ShortcutAction.default_shortcut" aria-label="Permalink to ShortcutAction.default_shortcut"></a>
     
             <div class="docstring"><p>Returns the action's declared default keyboard shortcut in canonical <code>"Ctrl+Shift+S"</code>-style text, or <code>Optional.empty()</code> when the action ships unbound. The runtime keybinding service may bind or rebind it; the user always wins over this declared default.</p>
 
@@ -2013,7 +2012,7 @@
                             </div>
                 </section>
                 <section id="SimpleAction">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -2021,7 +2020,7 @@
 
         
     </div>
-    <a class="headerlink" href="#SimpleAction"></a>
+    <a class="headerlink" href="#SimpleAction" aria-label="Permalink to SimpleAction"></a>
     
             <div class="docstring"><p>Value-style <code><a href="#Action">Action</a></code> implementation for registrations that carry no per-callback state.</p>
 
@@ -2033,62 +2032,62 @@
 
 
                             <div id="SimpleAction.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">SimpleAction</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">handler</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#SimpleAction.__init__"></a>
+    <a class="headerlink" href="#SimpleAction.__init__" aria-label="Permalink to SimpleAction.__init__"></a>
     
     
 
                             </div>
                             <div id="SimpleAction.id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#SimpleAction.id"></a>
+    <a class="headerlink" href="#SimpleAction.id" aria-label="Permalink to SimpleAction.id"></a>
     
     
 
                             </div>
                             <div id="SimpleAction.label" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#SimpleAction.label"></a>
+    <a class="headerlink" href="#SimpleAction.label" aria-label="Permalink to SimpleAction.label"></a>
     
     
 
                             </div>
                             <div id="SimpleAction.handler" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">handler</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#SimpleAction.handler"></a>
+    <a class="headerlink" href="#SimpleAction.handler" aria-label="Permalink to SimpleAction.handler"></a>
     
     
 
                             </div>
                             <div id="SimpleAction.default_shortcut" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">default_shortcut</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#SimpleAction.default_shortcut"></a>
+    <a class="headerlink" href="#SimpleAction.default_shortcut" aria-label="Permalink to SimpleAction.default_shortcut"></a>
     
             <div class="docstring"><p>Returns the action's declared default keyboard shortcut in canonical <code>"Ctrl+Shift+S"</code>-style text, or <code>Optional.empty()</code> when the action ships unbound. The runtime keybinding service may bind or rebind it; the user always wins over this declared default.</p>
 
@@ -2100,7 +2099,7 @@
                             </div>
                 </section>
                 <section id="TextValue">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -2108,7 +2107,7 @@
 
         
     </div>
-    <a class="headerlink" href="#TextValue"></a>
+    <a class="headerlink" href="#TextValue" aria-label="Permalink to TextValue"></a>
     
             <div class="docstring"><p>Free text entered by the user.</p>
 
@@ -2118,32 +2117,32 @@
 
 
                             <div id="TextValue.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">TextValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#TextValue.__init__"></a>
+    <a class="headerlink" href="#TextValue.__init__" aria-label="Permalink to TextValue.__init__"></a>
     
     
 
                             </div>
                             <div id="TextValue.value" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TextValue.value"></a>
+    <a class="headerlink" href="#TextValue.value" aria-label="Permalink to TextValue.value"></a>
     
     
 
                             </div>
                 </section>
                 <section id="ToggleValue">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -2151,7 +2150,7 @@
 
         
     </div>
-    <a class="headerlink" href="#ToggleValue"></a>
+    <a class="headerlink" href="#ToggleValue" aria-label="Permalink to ToggleValue"></a>
     
             <div class="docstring"><p>A boolean control's new state.</p>
 
@@ -2161,25 +2160,25 @@
 
 
                             <div id="ToggleValue.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">ToggleValue</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#ToggleValue.__init__"></a>
+    <a class="headerlink" href="#ToggleValue.__init__" aria-label="Permalink to ToggleValue.__init__"></a>
     
     
 
                             </div>
                             <div id="ToggleValue.value" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ToggleValue.value"></a>
+    <a class="headerlink" href="#ToggleValue.value" aria-label="Permalink to ToggleValue.value"></a>
     
     
 

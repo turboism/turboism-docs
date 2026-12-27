@@ -13,11 +13,10 @@
     <style>/*! content.css */.pdoc{color:var(--text);box-sizing:border-box;line-height:1.5;background:none;}.pdoc .pdoc-button{cursor:pointer;display:inline-block;border:solid black 1px;border-radius:2px;font-size:.75rem;padding:calc(0.5em - 1px) 1em;transition:100ms all;}.pdoc .alert{padding:1rem 1rem 1rem calc(1.5rem + 24px);border:1px solid transparent;border-radius:.25rem;background-repeat:no-repeat;background-position:.75rem center;margin-bottom:1rem;}.pdoc .alert > em{display:none;}.pdoc .alert > *:last-child{margin-bottom:0;}.pdoc .alert.note{color:#084298;background-color:#cfe2ff;border-color:#b6d4fe;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23084298%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%2016A8%208%200%201%200%208%200a8%208%200%200%200%200%2016zm.93-9.412-1%204.705c-.07.34.029.533.304.533.194%200%20.487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703%200-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381%202.29-.287zM8%205.5a1%201%200%201%201%200-2%201%201%200%200%201%200%202z%22/%3E%3C/svg%3E");}.pdoc .alert.tip{color:#0a3622;background-color:#d1e7dd;border-color:#a3cfbb;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%230a3622%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2%206a6%206%200%201%201%2010.174%204.31c-.203.196-.359.4-.453.619l-.762%201.769A.5.5%200%200%201%2010.5%2013a.5.5%200%200%201%200%201%20.5.5%200%200%201%200%201l-.224.447a1%201%200%200%201-.894.553H6.618a1%201%200%200%201-.894-.553L5.5%2015a.5.5%200%200%201%200-1%20.5.5%200%200%201%200-1%20.5.5%200%200%201-.46-.302l-.761-1.77a2%202%200%200%200-.453-.618A5.98%205.98%200%200%201%202%206m6-5a5%205%200%200%200-3.479%208.592c.263.254.514.564.676.941L5.83%2012h4.342l.632-1.467c.162-.377.413-.687.676-.941A5%205%200%200%200%208%201%22/%3E%3C/svg%3E");}.pdoc .alert.important{color:#055160;background-color:#cff4fc;border-color:#9eeaf9;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23055160%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2%200a2%202%200%200%200-2%202v12a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V2a2%202%200%200%200-2-2zm6%204c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%204.995A.905.905%200%200%201%208%204m.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2%22/%3E%3C/svg%3E");}.pdoc .alert.warning{color:#664d03;background-color:#fff3cd;border-color:#ffecb5;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23664d03%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8.982%201.566a1.13%201.13%200%200%200-1.96%200L.165%2013.233c-.457.778.091%201.767.98%201.767h13.713c.889%200%201.438-.99.98-1.767L8.982%201.566zM8%205c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%205.995A.905.905%200%200%201%208%205zm.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2z%22/%3E%3C/svg%3E");}.pdoc .alert.caution{color:#842029;background-color:#f8d7da;border-color:#f5c2c7;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23842029%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M11.46.146A.5.5%200%200%200%2011.107%200H4.893a.5.5%200%200%200-.353.146L.146%204.54A.5.5%200%200%200%200%204.893v6.214a.5.5%200%200%200%20.146.353l4.394%204.394a.5.5%200%200%200%20.353.146h6.214a.5.5%200%200%200%20.353-.146l4.394-4.394a.5.5%200%200%200%20.146-.353V4.893a.5.5%200%200%200-.146-.353zM8%204c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%204.995A.905.905%200%200%201%208%204m.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2%22/%3E%3C/svg%3E");}.pdoc .alert.danger{color:#842029;background-color:#f8d7da;border-color:#f5c2c7;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23842029%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M5.52.359A.5.5%200%200%201%206%200h4a.5.5%200%200%201%20.474.658L8.694%206H12.5a.5.5%200%200%201%20.395.807l-7%209a.5.5%200%200%201-.873-.454L6.823%209.5H3.5a.5.5%200%200%201-.48-.641l2.5-8.5z%22/%3E%3C/svg%3E");}.pdoc .visually-hidden{position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;margin:-1px !important;overflow:hidden !important;clip:rect(0, 0, 0, 0) !important;white-space:nowrap !important;border:0 !important;}.pdoc h1, .pdoc h2, .pdoc h3{font-weight:300;margin:.3em 0;padding:.2em 0;}.pdoc > section:not(.module-info) h1{font-size:1.5rem;font-weight:500;}.pdoc > section:not(.module-info) h2{font-size:1.4rem;font-weight:500;}.pdoc > section:not(.module-info) h3{font-size:1.3rem;font-weight:500;}.pdoc > section:not(.module-info) h4{font-size:1.2rem;}.pdoc > section:not(.module-info) h5{font-size:1.1rem;}.pdoc a{text-decoration:none;color:var(--link);}.pdoc a:hover{color:var(--link-hover);}.pdoc blockquote{margin-left:2rem;}.pdoc pre{border-top:1px solid var(--accent2);border-bottom:1px solid var(--accent2);margin-top:0;margin-bottom:1em;padding:.5rem 0 .5rem .5rem;overflow-x:auto;background-color:var(--code);}.pdoc code{color:var(--text);padding:.2em .4em;margin:0;font-size:85%;background-color:var(--accent);border-radius:6px;}.pdoc a > code{color:inherit;}.pdoc pre > code{display:inline-block;font-size:inherit;background:none;border:none;padding:0;}.pdoc > section:not(.module-info){margin-bottom:1.5rem;}.pdoc .modulename{margin-top:0;font-weight:bold;}.pdoc .modulename a{color:var(--link);transition:100ms all;}.pdoc .git-button{float:right;border:solid var(--link) 1px;}.pdoc .git-button:hover{background-color:var(--link);color:var(--pdoc-background);}.view-source-toggle-state,.view-source-toggle-state ~ .pdoc-code{display:none;}.view-source-toggle-state:checked ~ .pdoc-code{display:block;}.view-source-button{display:inline-block;float:right;font-size:.75rem;line-height:1.5rem;color:var(--muted);padding:0 .4rem 0 1.3rem;cursor:pointer;text-indent:-2px;}.view-source-button > span{visibility:hidden;}.module-info .view-source-button{float:none;display:flex;justify-content:flex-end;margin:-1.2rem .4rem -.2rem 0;}.view-source-button::before{position:absolute;content:"View Source";display:list-item;list-style-type:disclosure-closed;}.view-source-toggle-state:checked ~ .attr .view-source-button::before,.view-source-toggle-state:checked ~ .view-source-button::before{list-style-type:disclosure-open;}.pdoc .docstring{margin-bottom:1.5rem;}.pdoc section:not(.module-info) .docstring{margin-left:clamp(0rem, 5vw - 2rem, 1rem);}.pdoc .docstring .pdoc-code{margin-left:1em;margin-right:1em;}.pdoc h1:target,.pdoc h2:target,.pdoc h3:target,.pdoc h4:target,.pdoc h5:target,.pdoc h6:target,.pdoc .pdoc-code > pre > span:target{background-color:var(--active);box-shadow:-1rem 0 0 0 var(--active);}.pdoc .pdoc-code > pre > span:target{display:block;}.pdoc div:target > .attr,.pdoc section:target > .attr,.pdoc dd:target > a{background-color:var(--active);}.pdoc *{scroll-margin:2rem;}.pdoc .pdoc-code .linenos{user-select:none;}.pdoc .attr:hover{filter:contrast(0.95);}.pdoc section, .pdoc .classattr{position:relative;}.pdoc .headerlink{--width:clamp(1rem, 3vw, 2rem);position:absolute;top:0;left:calc(0rem - var(--width));transition:all 100ms ease-in-out;opacity:0;}.pdoc .headerlink::before{content:"#";display:block;text-align:center;width:var(--width);height:2.3rem;line-height:2.3rem;font-size:1.5rem;}.pdoc .attr:hover ~ .headerlink,.pdoc *:target > .headerlink,.pdoc .headerlink:hover{opacity:1;}.pdoc .attr{display:block;margin:.5rem 0 .5rem;padding:.4rem .4rem .4rem 1rem;background-color:var(--accent);overflow-x:auto;}.pdoc .classattr{margin-left:2rem;}.pdoc .decorator-deprecated{color:#842029;}.pdoc .decorator-deprecated ~ span{filter:grayscale(1) opacity(0.8);}.pdoc .name{color:var(--name);font-weight:bold;}.pdoc .def{color:var(--def);font-weight:bold;}.pdoc .signature{background-color:transparent;}.pdoc .param, .pdoc .return-annotation{white-space:pre;}.pdoc .signature.multiline .param{display:block;}.pdoc .signature.condensed .param{display:inline-block;}.pdoc .annotation{color:var(--annotation);}.pdoc .view-value-toggle-state,.pdoc .view-value-toggle-state ~ .default_value{display:none;}.pdoc .view-value-toggle-state:checked ~ .default_value{display:inherit;}.pdoc .view-value-button{font-size:.5rem;vertical-align:middle;border-style:dashed;margin-top:-0.1rem;}.pdoc .view-value-button:hover{background:white;}.pdoc .view-value-button::before{content:"show";text-align:center;width:2.2em;display:inline-block;}.pdoc .view-value-toggle-state:checked ~ .view-value-button::before{content:"hide";}.pdoc .inherited{margin-left:2rem;}.pdoc .inherited dt{font-weight:700;}.pdoc .inherited dt, .pdoc .inherited dd{display:inline;margin-left:0;margin-bottom:.5rem;}.pdoc .inherited dd:not(:last-child):after{content:", ";}.pdoc .inherited .class:before{content:"class ";}.pdoc .inherited .function a:after{content:"()";}.pdoc .search-result .docstring{overflow:auto;max-height:25vh;}.pdoc .search-result.focused > .attr{background-color:var(--active);}.pdoc .attribution{margin-top:2rem;display:block;opacity:0.5;transition:all 200ms;filter:grayscale(100%);}.pdoc .attribution:hover{opacity:1;filter:grayscale(0%);}.pdoc .attribution img{margin-left:5px;height:27px;vertical-align:bottom;width:50px;transition:all 200ms;}.pdoc table{display:block;width:max-content;max-width:100%;overflow:auto;margin-bottom:1rem;}.pdoc table th{font-weight:600;}.pdoc table th, .pdoc table td{padding:6px 13px;border:1px solid var(--accent2);}</style>
     <style>/*! custom.css */</style><link data-turboism-style rel="stylesheet" href="../../turboism-fonts.css"><link data-turboism-style rel="stylesheet" href="../../turboism-brand.css"><script data-turboism-script src="../../turboism-nav.js" defer></script>
 </head>
-<body><a data-turboism-skip class="tb-skip-link" href="#sdk-main-content">Skip to main content</a><header data-turboism-nav data-turboism-brand="1.3.0" class="tb-header"><div class="tb-header-row"><a class="tb-logo" href="https://turboism.dev/" aria-label="Turboism">Turboism.</a><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Interface language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div><div class="tb-socials"><a class="tb-icon" href="https://discord.gg/bect4anknH" target="_blank" rel="noopener noreferrer" aria-label="Turboism Discord" title="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52l-.6 1.23a18.3 18.3 0 0 0-5.44 0l-.6-1.23A19.9 19.9 0 0 0 3.9 4.38C.8 8.96-.05 13.44.37 17.85a19.8 19.8 0 0 0 6 3.02l1.29-2.08-1.94-.94.48-.36a14.2 14.2 0 0 0 11.6 0l.49.36-1.94.95 1.28 2.07a19.8 19.8 0 0 0 6-3.02c.5-5.12-.86-9.56-3.31-13.48ZM8.15 15.1c-1.14 0-2.07-1.04-2.07-2.31 0-1.28.91-2.32 2.07-2.32s2.1 1.05 2.08 2.32c0 1.27-.92 2.31-2.08 2.31Zm7.66 0c-1.15 0-2.08-1.04-2.08-2.31 0-1.28.91-2.32 2.08-2.32 1.16 0 2.1 1.05 2.08 2.32 0 1.27-.92 2.31-2.08 2.31Z"/></svg></a><span class="tb-qq" data-tb-qq data-qq-locale="en"><style>.tb-qq-host,.tb-qq{display:inline-flex;position:relative;flex-shrink:0}.tb-qq-trigger{border:0;background:none;cursor:pointer}.tb-qq-trigger:disabled{cursor:default}.tb-qq-trigger[aria-expanded=true]{color:var(--tb-violet);background:var(--tb-soft)}.tb-qq-panel[hidden]{display:none!important}.tb-qq-panel{position:absolute;right:0;top:calc(100% + 16px);width:330px;max-height:calc(100dvh - var(--tb-header-height) - 32px);overflow:auto;padding:23px;background:var(--tb-paper);color:var(--tb-ink);border:1px solid var(--tb-border);border-radius:12px;box-shadow:0 16px 48px #30294b19;text-align:left;font-family:var(--tb-sans);z-index:80;animation:tb-qq-in .16s ease-out}.tb-qq-subtitle{font-size:12px;color:var(--tb-muted);margin:0 0 12px;line-height:1.6}.tb-qq-number{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 11px 7px 14px;background:var(--tb-soft);border-radius:6px}.tb-qq-number code{font:500 19px/1.5 var(--font-mono,monospace);letter-spacing:.06em;color:var(--tb-ink);user-select:all}.tb-qq-copy{font:500 11px/1.3 var(--tb-sans);min-height:40px;padding:8px;background:none;color:var(--tb-violet);border:0;cursor:pointer;border-radius:4px}.tb-qq-copy:hover{background:var(--tb-yellow)}.tb-qq-status:empty{display:none}.tb-qq-status{font-size:11px;line-height:1.6;color:var(--tb-violet);min-height:18px;margin:8px 0 0}@keyframes tb-qq-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}@media(max-width:700px){.tb-qq-panel{position:fixed;top:calc(var(--tb-header-height) + 9px);left:16px;right:16px;width:auto;max-width:400px;margin-left:auto;padding:22px}}@media(prefers-reduced-motion:reduce){.tb-qq-panel{animation:none}}</style><button type="button" class="tb-icon tb-qq-trigger" data-qq-trigger disabled aria-label="Join the Turboism QQ group" title="Join the Turboism QQ group" aria-haspopup="dialog" aria-expanded="false" aria-controls="tb-qq-panel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673.54.065 2.103-2.472 2.103-2.472 0 1.469.756 3.387 2.394 4.771-.612.188-1.363.479-1.845.835-.434.32-.379.646-.301.778.343.578 5.883.369 7.482.189 1.6.18 7.14.389 7.483-.189.078-.132.132-.458-.301-.778-.483-.356-1.233-.646-1.846-.836 1.637-1.384 2.393-3.302 2.393-4.771 0 0 1.563 2.537 2.103 2.472.251-.03.581-1.39-.438-4.673"/></svg></button><section class="tb-qq-panel" id="tb-qq-panel" role="dialog" aria-label="Turboism community on QQ" tabindex="-1" hidden><p class="tb-qq-subtitle" data-qq-text="subtitle">Turboism community on QQ</p><div class="tb-qq-number"><code data-qq-number>726739398</code><button type="button" class="tb-qq-copy" data-qq-copy data-qq-text="copy">Copy ID</button></div><p class="tb-qq-status" data-qq-status aria-live="polite"></p></section></span><a class="tb-icon tb-icon-github" data-tb-github href="https://github.com/turboism/Turboism" target="_blank" rel="noopener noreferrer" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.62 1.22 3.26.94.1-.73.4-1.23.71-1.51-2.5-.29-5.12-1.25-5.12-5.57 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.16a10.76 10.76 0 0 1 5.62 0c2.15-1.46 3.09-1.16 3.09-1.16.61 1.55.23 2.69.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.33-2.63 5.28-5.13 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg><span class="tb-sr-only">Turboism GitHub</span> <span class="tb-github-stars" data-tb-github-stars></span> <span class="tb-sr-only" data-tb-github-stars-suffix></span></a></div><details class="tb-menu"><summary aria-label="Navigation and language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="tb-menu-panel"><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Interface language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div></div></details></div></header>
+<body><a data-turboism-skip class="tb-skip-link" href="#sdk-main-content">Skip to main content</a><header data-turboism-nav data-tb-locale="en" data-turboism-brand="1.6.0" class="tb-header"><div class="tb-header-row"><a class="tb-logo" href="https://turboism.dev/" aria-label="Turboism">Turboism.</a><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs/en" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/changelog" data-tb-label="changelog">Changelog</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div><div class="tb-socials"><a class="tb-icon" href="https://discord.gg/bect4anknH" target="_blank" rel="noopener noreferrer" aria-label="Turboism Discord" title="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52l-.6 1.23a18.3 18.3 0 0 0-5.44 0l-.6-1.23A19.9 19.9 0 0 0 3.9 4.38C.8 8.96-.05 13.44.37 17.85a19.8 19.8 0 0 0 6 3.02l1.29-2.08-1.94-.94.48-.36a14.2 14.2 0 0 0 11.6 0l.49.36-1.94.95 1.28 2.07a19.8 19.8 0 0 0 6-3.02c.5-5.12-.86-9.56-3.31-13.48ZM8.15 15.1c-1.14 0-2.07-1.04-2.07-2.31 0-1.28.91-2.32 2.07-2.32s2.1 1.05 2.08 2.32c0 1.27-.92 2.31-2.08 2.31Zm7.66 0c-1.15 0-2.08-1.04-2.08-2.31 0-1.28.91-2.32 2.08-2.32 1.16 0 2.1 1.05 2.08 2.32 0 1.27-.92 2.31-2.08 2.31Z"/></svg></a><span class="tb-qq" data-tb-qq data-qq-locale="en"><style>.tb-qq-host,.tb-qq{display:inline-flex;position:relative;flex-shrink:0}.tb-qq-trigger{border:0;background:none;cursor:pointer}.tb-qq-trigger:disabled{cursor:default}.tb-qq-trigger[aria-expanded=true]{color:var(--tb-violet);background:var(--tb-soft)}.tb-qq-panel[hidden]{display:none!important}.tb-qq-panel{position:absolute;right:0;top:calc(100% + 16px);width:330px;max-height:calc(100dvh - var(--tb-header-height) - 32px);overflow:auto;padding:23px;background:var(--tb-paper);color:var(--tb-ink);border:1px solid var(--tb-border);border-radius:12px;box-shadow:0 16px 48px #30294b19;text-align:left;font-family:var(--tb-sans);z-index:80;animation:tb-qq-in .16s ease-out}.tb-qq-subtitle{font-size:12px;color:var(--tb-muted);margin:0 0 12px;line-height:1.6}.tb-qq-number{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 11px 7px 14px;background:var(--tb-soft);border-radius:6px}.tb-qq-number code{font:500 19px/1.5 var(--font-mono,monospace);letter-spacing:.06em;color:var(--tb-ink);user-select:all}.tb-qq-copy{font:500 11px/1.3 var(--tb-sans);min-height:40px;padding:8px;background:none;color:var(--tb-violet);border:0;cursor:pointer;border-radius:4px}.tb-qq-copy:hover{background:var(--tb-yellow)}.tb-qq-status:empty{display:none}.tb-qq-status{font-size:11px;line-height:1.6;color:var(--tb-violet);min-height:18px;margin:8px 0 0}@keyframes tb-qq-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}@media(max-width:700px){.tb-qq-panel{position:fixed;top:calc(var(--tb-header-height) + 9px);left:16px;right:16px;width:auto;max-width:400px;margin-left:auto;padding:22px}}@media(prefers-reduced-motion:reduce){.tb-qq-panel{animation:none}}</style><button type="button" class="tb-icon tb-qq-trigger" data-qq-trigger disabled aria-label="Join the Turboism QQ group" title="Join the Turboism QQ group" aria-haspopup="dialog" aria-expanded="false" aria-controls="tb-qq-panel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673.54.065 2.103-2.472 2.103-2.472 0 1.469.756 3.387 2.394 4.771-.612.188-1.363.479-1.845.835-.434.32-.379.646-.301.778.343.578 5.883.369 7.482.189 1.6.18 7.14.389 7.483-.189.078-.132.132-.458-.301-.778-.483-.356-1.233-.646-1.846-.836 1.637-1.384 2.393-3.302 2.393-4.771 0 0 1.563 2.537 2.103 2.472.251-.03.581-1.39-.438-4.673"/></svg></button><section class="tb-qq-panel" id="tb-qq-panel" role="dialog" aria-label="Turboism community on QQ" tabindex="-1" hidden><p class="tb-qq-subtitle" data-qq-text="subtitle">Turboism community on QQ</p><div class="tb-qq-number"><code data-qq-number>726739398</code><button type="button" class="tb-qq-copy" data-qq-copy data-qq-text="copy">Copy ID</button></div><p class="tb-qq-status" data-qq-status aria-live="polite"></p></section></span><a class="tb-icon tb-icon-github" data-tb-github href="https://github.com/turboism/Turboism" target="_blank" rel="noopener noreferrer" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.62 1.22 3.26.94.1-.73.4-1.23.71-1.51-2.5-.29-5.12-1.25-5.12-5.57 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.16a10.76 10.76 0 0 1 5.62 0c2.15-1.46 3.09-1.16 3.09-1.16.61 1.55.23 2.69.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.33-2.63 5.28-5.13 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg><span class="tb-sr-only" data-tb-github-label>Turboism GitHub</span> <span class="tb-github-stars" data-tb-github-stars></span> <span class="tb-sr-only" data-tb-github-stars-suffix></span></a></div><details class="tb-menu"><summary aria-label="Navigation and language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="tb-menu-panel"><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs/en" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/changelog" data-tb-label="changelog">Changelog</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div></div></details></div></header>
     <nav class="pdoc" aria-label="Python SDK API navigation">
-        <label id="navtoggle" for="togglestate" class="pdoc-button"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke-linecap='round' stroke="currentColor" stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg></label>
-        <input id="togglestate" type="checkbox" aria-hidden="true" tabindex="-1">
-        <div>            <a class="pdoc-button module-list-button" href="../ui.html">
+        <button id="navtoggle" type="button" class="pdoc-button" aria-label="Toggle module navigation" aria-expanded="false" aria-controls="pdoc-nav-panel"><svg aria-hidden="true" xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke-linecap='round' stroke="currentColor" stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg></button>
+        <div id="pdoc-nav-panel">            <a class="pdoc-button module-list-button" href="../ui.html">
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-box-arrow-in-left" viewBox="0 0 16 16">
   <path fill-rule="evenodd" d="M10 3.5a.5.5 0 0 0-.5-.5h-8a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 1 1 0v2A1.5 1.5 0 0 1 9.5 14h-8A1.5 1.5 0 0 1 0 12.5v-9A1.5 1.5 0 0 1 1.5 2h8A1.5 1.5 0 0 1 11 3.5v2a.5.5 0 0 1-1 0v-2z"/>
   <path fill-rule="evenodd" d="M4.146 8.354a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H14.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3z"/>
@@ -296,7 +295,7 @@
                 
             </section>
                 <section id="PartsTreeCustomObject">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -304,7 +303,7 @@
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject" aria-label="Permalink to PartsTreeCustomObject"></a>
     
             <div class="docstring"><p>Immutable snapshot of one plugin-owned custom object displayed inside the Cubism Parts tree.</p>
 
@@ -327,163 +326,163 @@
 
 
                             <div id="PartsTreeCustomObject.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">PartsTreeCustomObject</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">model_guid</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">object_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">type_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">display_name</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">parent_part_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">status</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">status_badge</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">tooltip</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">visible</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">locked</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">icon_override</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">linked_target_guids</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.__init__"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.__init__" aria-label="Permalink to PartsTreeCustomObject.__init__"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObject.model_guid" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">model_guid</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.model_guid"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.model_guid" aria-label="Permalink to PartsTreeCustomObject.model_guid"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObject.object_id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">object_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.object_id"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.object_id" aria-label="Permalink to PartsTreeCustomObject.object_id"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObject.type_id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">type_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.type_id"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.type_id" aria-label="Permalink to PartsTreeCustomObject.type_id"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObject.display_name" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">display_name</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.display_name"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.display_name" aria-label="Permalink to PartsTreeCustomObject.display_name"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObject.parent_part_id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">parent_part_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.parent_part_id"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.parent_part_id" aria-label="Permalink to PartsTreeCustomObject.parent_part_id"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObject.status" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">status</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.status"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.status" aria-label="Permalink to PartsTreeCustomObject.status"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObject.status_badge" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">status_badge</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.status_badge"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.status_badge" aria-label="Permalink to PartsTreeCustomObject.status_badge"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObject.tooltip" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">tooltip</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.tooltip"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.tooltip" aria-label="Permalink to PartsTreeCustomObject.tooltip"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObject.visible" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">visible</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.visible"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.visible" aria-label="Permalink to PartsTreeCustomObject.visible"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObject.locked" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">locked</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.locked"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.locked" aria-label="Permalink to PartsTreeCustomObject.locked"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObject.icon_override" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">icon_override</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.icon_override"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.icon_override" aria-label="Permalink to PartsTreeCustomObject.icon_override"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObject.linked_target_guids" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">linked_target_guids</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.linked_target_guids"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.linked_target_guids" aria-label="Permalink to PartsTreeCustomObject.linked_target_guids"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObject.builder" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
@@ -491,7 +490,7 @@
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.builder"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.builder" aria-label="Permalink to PartsTreeCustomObject.builder"></a>
     
             <div class="docstring"><p>Creates a builder initialized with mandatory identifiers.</p>
 
@@ -509,28 +508,28 @@
                             </div>
                 </section>
                 <section id="PartsTreeCustomObject.Builder">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">PartsTreeCustomObject.Builder</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.Builder"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.Builder" aria-label="Permalink to PartsTreeCustomObject.Builder"></a>
     
             <div class="docstring"><p>Fluent builder for <code><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></code>.</p>
 </div>
 
 
                             <div id="PartsTreeCustomObject.Builder.build" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">build</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.Builder.build"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.Builder.build" aria-label="Permalink to PartsTreeCustomObject.Builder.build"></a>
     
             <div class="docstring"><p>Builds an immutable <code><a href="#PartsTreeCustomObject">PartsTreeCustomObject</a></code>.</p>
 
@@ -541,14 +540,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.icon_override" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">icon_override</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.Builder.icon_override"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.Builder.icon_override" aria-label="Permalink to PartsTreeCustomObject.Builder.icon_override"></a>
     
             <div class="docstring"><p>Sets a row-specific raster icon override.</p>
 
@@ -562,14 +561,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.linked_target_guids" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">linked_target_guids</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.Builder.linked_target_guids"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.Builder.linked_target_guids" aria-label="Permalink to PartsTreeCustomObject.Builder.linked_target_guids"></a>
     
             <div class="docstring"><p>Sets native model object GUIDs associated with this custom object.</p>
 
@@ -583,14 +582,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.locked" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">locked</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.Builder.locked"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.Builder.locked" aria-label="Permalink to PartsTreeCustomObject.Builder.locked"></a>
     
             <div class="docstring"><p>Sets the lock-column toggle state.</p>
 
@@ -604,14 +603,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.parent_part_id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">parent_part_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.Builder.parent_part_id"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.Builder.parent_part_id" aria-label="Permalink to PartsTreeCustomObject.Builder.parent_part_id"></a>
     
             <div class="docstring"><p>Sets the parent Part under which the node renders.</p>
 
@@ -625,14 +624,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.status" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">status</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.Builder.status"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.Builder.status" aria-label="Permalink to PartsTreeCustomObject.Builder.status"></a>
     
             <div class="docstring"><p>Sets the visual status state.</p>
 
@@ -646,14 +645,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.status_badge" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">status_badge</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.Builder.status_badge"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.Builder.status_badge" aria-label="Permalink to PartsTreeCustomObject.Builder.status_badge"></a>
     
             <div class="docstring"><p>Sets the optional compact badge suffix.</p>
 
@@ -667,14 +666,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.tooltip" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">tooltip</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.Builder.tooltip"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.Builder.tooltip" aria-label="Permalink to PartsTreeCustomObject.Builder.tooltip"></a>
     
             <div class="docstring"><p>Sets the optional hover tooltip text.</p>
 
@@ -688,14 +687,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObject.Builder.visible" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">visible</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObject.Builder.visible"></a>
+    <a class="headerlink" href="#PartsTreeCustomObject.Builder.visible" aria-label="Permalink to PartsTreeCustomObject.Builder.visible"></a>
     
             <div class="docstring"><p>Sets the eye-column toggle state.</p>
 
@@ -710,7 +709,7 @@
                             </div>
                 </section>
                 <section id="PartsTreeCustomObjectAction">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -718,7 +717,7 @@
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectAction"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectAction" aria-label="Permalink to PartsTreeCustomObjectAction"></a>
     
             <div class="docstring"><p>Declarative context-menu action shown when a user right-clicks a custom Parts tree object.</p>
 
@@ -732,79 +731,79 @@
 
 
                             <div id="PartsTreeCustomObjectAction.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">PartsTreeCustomObjectAction</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">separator_before</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">visible_when</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">enabled_when</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectAction.__init__"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectAction.__init__" aria-label="Permalink to PartsTreeCustomObjectAction.__init__"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObjectAction.id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectAction.id"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectAction.id" aria-label="Permalink to PartsTreeCustomObjectAction.id"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObjectAction.label" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectAction.label"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectAction.label" aria-label="Permalink to PartsTreeCustomObjectAction.label"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObjectAction.separator_before" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">separator_before</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectAction.separator_before"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectAction.separator_before" aria-label="Permalink to PartsTreeCustomObjectAction.separator_before"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObjectAction.visible_when" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">visible_when</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectAction.visible_when"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectAction.visible_when" aria-label="Permalink to PartsTreeCustomObjectAction.visible_when"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObjectAction.enabled_when" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">enabled_when</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectAction.enabled_when"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectAction.enabled_when" aria-label="Permalink to PartsTreeCustomObjectAction.enabled_when"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObjectAction.item" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
@@ -812,7 +811,7 @@
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectAction.item"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectAction.item" aria-label="Permalink to PartsTreeCustomObjectAction.item"></a>
     
             <div class="docstring"><p>Creates an always-visible and enabled menu action.</p>
 
@@ -827,7 +826,7 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectAction.separated_item" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
@@ -835,7 +834,7 @@
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectAction.separated_item"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectAction.separated_item" aria-label="Permalink to PartsTreeCustomObjectAction.separated_item"></a>
     
             <div class="docstring"><p>Creates an action preceded by a visual separator.</p>
 
@@ -851,14 +850,14 @@
                             </div>
                 </section>
                 <section id="PartsTreeCustomObjectHandler">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">PartsTreeCustomObjectHandler</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectHandler"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectHandler" aria-label="Permalink to PartsTreeCustomObjectHandler"></a>
     
             <div class="docstring"><p>Callback interface handling user interactions on a custom Parts tree object.</p>
 
@@ -867,14 +866,14 @@
 
 
                             <div id="PartsTreeCustomObjectHandler.build_inspector_view" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">build_inspector_view</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectHandler.build_inspector_view"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectHandler.build_inspector_view" aria-label="Permalink to PartsTreeCustomObjectHandler.build_inspector_view"></a>
     
             <div class="docstring"><p>Builds an optional Inspector view displayed in Cubism's native Inspector palette when this custom object is selected in the Parts tree.</p>
 
@@ -888,14 +887,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_action" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">on_action</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span>, </span><span class="param"><span class="n">action_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_action"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_action" aria-label="Permalink to PartsTreeCustomObjectHandler.on_action"></a>
     
             <div class="docstring"><p>Handles invocation of a context-menu action declared by the object's type.</p>
 
@@ -907,14 +906,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_activated" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">on_activated</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_activated"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_activated" aria-label="Permalink to PartsTreeCustomObjectHandler.on_activated"></a>
     
             <div class="docstring"><p>Handles double-click or Enter activation of a custom object row.</p>
 
@@ -925,14 +924,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_delete_requested" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">on_delete_requested</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_delete_requested"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_delete_requested" aria-label="Permalink to PartsTreeCustomObjectHandler.on_delete_requested"></a>
     
             <div class="docstring"><p>Handles keyboard delete requests when a custom object row is focused.</p>
 
@@ -943,14 +942,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_inspector_action" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">on_inspector_action</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span>, </span><span class="param"><span class="n">action_id</span>, </span><span class="param"><span class="n">event</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_inspector_action"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_inspector_action" aria-label="Permalink to PartsTreeCustomObjectHandler.on_inspector_action"></a>
     
             <div class="docstring"><p>Handles interactive control events dispatched from this custom object's Inspector palette view.</p>
 
@@ -963,14 +962,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_lock_toggled" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">on_lock_toggled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span>, </span><span class="param"><span class="n">locked</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_lock_toggled"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_lock_toggled" aria-label="Permalink to PartsTreeCustomObjectHandler.on_lock_toggled"></a>
     
             <div class="docstring"><p>Handles clicks on the Parts tree lock-icon column.</p>
 
@@ -982,14 +981,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_reparent_requested" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">on_reparent_requested</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span>, </span><span class="param"><span class="n">target_part_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_reparent_requested"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_reparent_requested" aria-label="Permalink to PartsTreeCustomObjectHandler.on_reparent_requested"></a>
     
             <div class="docstring"><p>Handles drag-and-drop reparenting onto a native Part row or root Part.</p>
 
@@ -1001,14 +1000,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_selected" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">on_selected</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_selected"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_selected" aria-label="Permalink to PartsTreeCustomObjectHandler.on_selected"></a>
     
             <div class="docstring"><p>Handles single-click selection of a custom object row.</p>
 
@@ -1019,14 +1018,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectHandler.on_visibility_toggled" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">on_visibility_toggled</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span>, </span><span class="param"><span class="n">visible</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_visibility_toggled"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectHandler.on_visibility_toggled" aria-label="Permalink to PartsTreeCustomObjectHandler.on_visibility_toggled"></a>
     
             <div class="docstring"><p>Handles clicks on the Parts tree eye-icon visibility column.</p>
 
@@ -1039,14 +1038,14 @@
                             </div>
                 </section>
                 <section id="PartsTreeCustomObjectRegistry">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">PartsTreeCustomObjectRegistry</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry" aria-label="Permalink to PartsTreeCustomObjectRegistry"></a>
     
             <div class="docstring"><p>Registry allowing plugins to display and interact with synthetic custom objects inside Cubism's Parts palette tree without mutating native <code>CModelSource</code> data.</p>
 
@@ -1055,14 +1054,14 @@
 
 
                             <div id="PartsTreeCustomObjectRegistry.is_available" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.is_available"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.is_available" aria-label="Permalink to PartsTreeCustomObjectRegistry.is_available"></a>
     
             <div class="docstring"><p>Reports whether a live Parts tree custom object host backs this registry.</p>
 
@@ -1073,14 +1072,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.list_objects" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">list_objects</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model_guid</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.list_objects"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.list_objects" aria-label="Permalink to PartsTreeCustomObjectRegistry.list_objects"></a>
     
             <div class="docstring"><p>Lists all custom objects currently registered by the calling plugin for one model.</p>
 
@@ -1094,14 +1093,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.register_type" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">register_type</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">type</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.register_type"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.register_type" aria-label="Permalink to PartsTreeCustomObjectRegistry.register_type"></a>
     
             <div class="docstring"><p>Registers a custom object type definition.</p>
 
@@ -1115,14 +1114,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.remove_all_for_model" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">remove_all_for_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model_guid</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.remove_all_for_model"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.remove_all_for_model" aria-label="Permalink to PartsTreeCustomObjectRegistry.remove_all_for_model"></a>
     
             <div class="docstring"><p>Removes every custom object registered by the calling plugin for one model.</p>
 
@@ -1133,14 +1132,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.remove_object" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">remove_object</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model_guid</span>, </span><span class="param"><span class="n">object_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.remove_object"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.remove_object" aria-label="Permalink to PartsTreeCustomObjectRegistry.remove_object"></a>
     
             <div class="docstring"><p>Removes one previously registered custom object.</p>
 
@@ -1155,7 +1154,7 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.unavailable" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
@@ -1163,7 +1162,7 @@
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.unavailable"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.unavailable" aria-label="Permalink to PartsTreeCustomObjectRegistry.unavailable"></a>
     
             <div class="docstring"><p>Returns the fail-closed unavailable sentinel.</p>
 
@@ -1174,14 +1173,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.upsert_object" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">upsert_object</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.upsert_object"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.upsert_object" aria-label="Permalink to PartsTreeCustomObjectRegistry.upsert_object"></a>
     
             <div class="docstring"><p>Inserts or updates one custom object inside the Parts tree for its owning model.</p>
 
@@ -1196,28 +1195,28 @@
                             </div>
                 </section>
                 <section id="PartsTreeCustomObjectRegistry.Unavailable">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">PartsTreeCustomObjectRegistry.Unavailable</span><wbr>(<span class="base">turboism._runtime.SdkEnum</span>, <span class="base"><a href="#PartsTreeCustomObjectRegistry">PartsTreeCustomObjectRegistry</a></span>):
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable" aria-label="Permalink to PartsTreeCustomObjectRegistry.Unavailable"></a>
     
             <div class="docstring"><p>Fail-closed sentinel throwing <code>UnsupportedOperationException</code> on writes.</p>
 </div>
 
 
                             <div id="PartsTreeCustomObjectRegistry.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.is_available"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.is_available" aria-label="Permalink to PartsTreeCustomObjectRegistry.Unavailable.is_available"></a>
     
             <div class="docstring"><p>Reports whether a live Parts tree custom object host backs this registry.</p>
 
@@ -1228,14 +1227,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.Unavailable.list_objects" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">list_objects</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model_guid</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.list_objects"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.list_objects" aria-label="Permalink to PartsTreeCustomObjectRegistry.Unavailable.list_objects"></a>
     
             <div class="docstring"><p>Lists all custom objects currently registered by the calling plugin for one model.</p>
 
@@ -1249,14 +1248,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.Unavailable.register_type" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">register_type</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">type</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.register_type"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.register_type" aria-label="Permalink to PartsTreeCustomObjectRegistry.Unavailable.register_type"></a>
     
             <div class="docstring"><p>Registers a custom object type definition.</p>
 
@@ -1270,14 +1269,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.Unavailable.remove_all_for_model" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">remove_all_for_model</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model_guid</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.remove_all_for_model"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.remove_all_for_model" aria-label="Permalink to PartsTreeCustomObjectRegistry.Unavailable.remove_all_for_model"></a>
     
             <div class="docstring"><p>Removes every custom object registered by the calling plugin for one model.</p>
 
@@ -1288,14 +1287,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.Unavailable.remove_object" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">remove_object</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">model_guid</span>, </span><span class="param"><span class="n">object_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.remove_object"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.remove_object" aria-label="Permalink to PartsTreeCustomObjectRegistry.Unavailable.remove_object"></a>
     
             <div class="docstring"><p>Removes one previously registered custom object.</p>
 
@@ -1310,14 +1309,14 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.Unavailable.upsert_object" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">upsert_object</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="nb">object</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.upsert_object"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.upsert_object" aria-label="Permalink to PartsTreeCustomObjectRegistry.Unavailable.upsert_object"></a>
     
             <div class="docstring"><p>Inserts or updates one custom object inside the Parts tree for its owning model.</p>
 
@@ -1331,13 +1330,13 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectRegistry.Unavailable.INSTANCE" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">PartsTreeCustomObjectRegistry$Unavailable.INSTANCE</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.INSTANCE"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectRegistry.Unavailable.INSTANCE" aria-label="Permalink to PartsTreeCustomObjectRegistry.Unavailable.INSTANCE"></a>
     
     
 
@@ -1354,27 +1353,27 @@
                             </div>
                 </section>
                 <section id="PartsTreeCustomObjectStatus">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">PartsTreeCustomObjectStatus</span><wbr>(<span class="base">turboism._runtime.SdkEnum</span>):
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectStatus"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectStatus" aria-label="Permalink to PartsTreeCustomObjectStatus"></a>
     
             <div class="docstring"><p>Visual health state displayed for a custom object inside the Cubism Parts tree.</p>
 </div>
 
 
                             <div id="PartsTreeCustomObjectStatus.ACTIVE" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">ACTIVE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PartsTreeCustomObjectStatus.ACTIVE">PartsTreeCustomObjectStatus.ACTIVE</a></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectStatus.ACTIVE"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectStatus.ACTIVE" aria-label="Permalink to PartsTreeCustomObjectStatus.ACTIVE"></a>
     
             <div class="docstring"><p>Indicates normal active operation.</p>
 </div>
@@ -1382,13 +1381,13 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectStatus.PAUSED" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">PAUSED</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PartsTreeCustomObjectStatus.PAUSED">PartsTreeCustomObjectStatus.PAUSED</a></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectStatus.PAUSED"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectStatus.PAUSED" aria-label="Permalink to PartsTreeCustomObjectStatus.PAUSED"></a>
     
             <div class="docstring"><p>Indicates user-paused or muted behavior.</p>
 </div>
@@ -1396,13 +1395,13 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectStatus.WARNING" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">WARNING</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PartsTreeCustomObjectStatus.WARNING">PartsTreeCustomObjectStatus.WARNING</a></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectStatus.WARNING"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectStatus.WARNING" aria-label="Permalink to PartsTreeCustomObjectStatus.WARNING"></a>
     
             <div class="docstring"><p>Indicates a recoverable mismatch or partial binding warning.</p>
 </div>
@@ -1410,13 +1409,13 @@
 
                             </div>
                             <div id="PartsTreeCustomObjectStatus.ERROR" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">ERROR</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#PartsTreeCustomObjectStatus.ERROR">PartsTreeCustomObjectStatus.ERROR</a></span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectStatus.ERROR"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectStatus.ERROR" aria-label="Permalink to PartsTreeCustomObjectStatus.ERROR"></a>
     
             <div class="docstring"><p>Indicates a broken reference or error state requiring attention.</p>
 </div>
@@ -1425,7 +1424,7 @@
                             </div>
                 </section>
                 <section id="PartsTreeCustomObjectType">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1433,7 +1432,7 @@
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectType"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectType" aria-label="Permalink to PartsTreeCustomObjectType"></a>
     
             <div class="docstring"><p>Type definition describing one category of custom objects shown in the Cubism Parts tree.</p>
 
@@ -1447,73 +1446,73 @@
 
 
                             <div id="PartsTreeCustomObjectType.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">PartsTreeCustomObjectType</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">type_id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">display_name</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">default_icon</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">actions</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">handler</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectType.__init__"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectType.__init__" aria-label="Permalink to PartsTreeCustomObjectType.__init__"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObjectType.type_id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">type_id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectType.type_id"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectType.type_id" aria-label="Permalink to PartsTreeCustomObjectType.type_id"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObjectType.display_name" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">display_name</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectType.display_name"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectType.display_name" aria-label="Permalink to PartsTreeCustomObjectType.display_name"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObjectType.default_icon" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">default_icon</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectType.default_icon"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectType.default_icon" aria-label="Permalink to PartsTreeCustomObjectType.default_icon"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObjectType.actions" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">actions</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectType.actions"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectType.actions" aria-label="Permalink to PartsTreeCustomObjectType.actions"></a>
     
     
 
                             </div>
                             <div id="PartsTreeCustomObjectType.handler" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">handler</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PartsTreeCustomObjectType.handler"></a>
+    <a class="headerlink" href="#PartsTreeCustomObjectType.handler" aria-label="Permalink to PartsTreeCustomObjectType.handler"></a>
     
     
 

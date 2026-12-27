@@ -13,11 +13,10 @@
     <style>/*! content.css */.pdoc{color:var(--text);box-sizing:border-box;line-height:1.5;background:none;}.pdoc .pdoc-button{cursor:pointer;display:inline-block;border:solid black 1px;border-radius:2px;font-size:.75rem;padding:calc(0.5em - 1px) 1em;transition:100ms all;}.pdoc .alert{padding:1rem 1rem 1rem calc(1.5rem + 24px);border:1px solid transparent;border-radius:.25rem;background-repeat:no-repeat;background-position:.75rem center;margin-bottom:1rem;}.pdoc .alert > em{display:none;}.pdoc .alert > *:last-child{margin-bottom:0;}.pdoc .alert.note{color:#084298;background-color:#cfe2ff;border-color:#b6d4fe;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23084298%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%2016A8%208%200%201%200%208%200a8%208%200%200%200%200%2016zm.93-9.412-1%204.705c-.07.34.029.533.304.533.194%200%20.487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703%200-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381%202.29-.287zM8%205.5a1%201%200%201%201%200-2%201%201%200%200%201%200%202z%22/%3E%3C/svg%3E");}.pdoc .alert.tip{color:#0a3622;background-color:#d1e7dd;border-color:#a3cfbb;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%230a3622%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2%206a6%206%200%201%201%2010.174%204.31c-.203.196-.359.4-.453.619l-.762%201.769A.5.5%200%200%201%2010.5%2013a.5.5%200%200%201%200%201%20.5.5%200%200%201%200%201l-.224.447a1%201%200%200%201-.894.553H6.618a1%201%200%200%201-.894-.553L5.5%2015a.5.5%200%200%201%200-1%20.5.5%200%200%201%200-1%20.5.5%200%200%201-.46-.302l-.761-1.77a2%202%200%200%200-.453-.618A5.98%205.98%200%200%201%202%206m6-5a5%205%200%200%200-3.479%208.592c.263.254.514.564.676.941L5.83%2012h4.342l.632-1.467c.162-.377.413-.687.676-.941A5%205%200%200%200%208%201%22/%3E%3C/svg%3E");}.pdoc .alert.important{color:#055160;background-color:#cff4fc;border-color:#9eeaf9;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23055160%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2%200a2%202%200%200%200-2%202v12a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V2a2%202%200%200%200-2-2zm6%204c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%204.995A.905.905%200%200%201%208%204m.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2%22/%3E%3C/svg%3E");}.pdoc .alert.warning{color:#664d03;background-color:#fff3cd;border-color:#ffecb5;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23664d03%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8.982%201.566a1.13%201.13%200%200%200-1.96%200L.165%2013.233c-.457.778.091%201.767.98%201.767h13.713c.889%200%201.438-.99.98-1.767L8.982%201.566zM8%205c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%205.995A.905.905%200%200%201%208%205zm.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2z%22/%3E%3C/svg%3E");}.pdoc .alert.caution{color:#842029;background-color:#f8d7da;border-color:#f5c2c7;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23842029%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M11.46.146A.5.5%200%200%200%2011.107%200H4.893a.5.5%200%200%200-.353.146L.146%204.54A.5.5%200%200%200%200%204.893v6.214a.5.5%200%200%200%20.146.353l4.394%204.394a.5.5%200%200%200%20.353.146h6.214a.5.5%200%200%200%20.353-.146l4.394-4.394a.5.5%200%200%200%20.146-.353V4.893a.5.5%200%200%200-.146-.353zM8%204c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%204.995A.905.905%200%200%201%208%204m.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2%22/%3E%3C/svg%3E");}.pdoc .alert.danger{color:#842029;background-color:#f8d7da;border-color:#f5c2c7;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23842029%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M5.52.359A.5.5%200%200%201%206%200h4a.5.5%200%200%201%20.474.658L8.694%206H12.5a.5.5%200%200%201%20.395.807l-7%209a.5.5%200%200%201-.873-.454L6.823%209.5H3.5a.5.5%200%200%201-.48-.641l2.5-8.5z%22/%3E%3C/svg%3E");}.pdoc .visually-hidden{position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;margin:-1px !important;overflow:hidden !important;clip:rect(0, 0, 0, 0) !important;white-space:nowrap !important;border:0 !important;}.pdoc h1, .pdoc h2, .pdoc h3{font-weight:300;margin:.3em 0;padding:.2em 0;}.pdoc > section:not(.module-info) h1{font-size:1.5rem;font-weight:500;}.pdoc > section:not(.module-info) h2{font-size:1.4rem;font-weight:500;}.pdoc > section:not(.module-info) h3{font-size:1.3rem;font-weight:500;}.pdoc > section:not(.module-info) h4{font-size:1.2rem;}.pdoc > section:not(.module-info) h5{font-size:1.1rem;}.pdoc a{text-decoration:none;color:var(--link);}.pdoc a:hover{color:var(--link-hover);}.pdoc blockquote{margin-left:2rem;}.pdoc pre{border-top:1px solid var(--accent2);border-bottom:1px solid var(--accent2);margin-top:0;margin-bottom:1em;padding:.5rem 0 .5rem .5rem;overflow-x:auto;background-color:var(--code);}.pdoc code{color:var(--text);padding:.2em .4em;margin:0;font-size:85%;background-color:var(--accent);border-radius:6px;}.pdoc a > code{color:inherit;}.pdoc pre > code{display:inline-block;font-size:inherit;background:none;border:none;padding:0;}.pdoc > section:not(.module-info){margin-bottom:1.5rem;}.pdoc .modulename{margin-top:0;font-weight:bold;}.pdoc .modulename a{color:var(--link);transition:100ms all;}.pdoc .git-button{float:right;border:solid var(--link) 1px;}.pdoc .git-button:hover{background-color:var(--link);color:var(--pdoc-background);}.view-source-toggle-state,.view-source-toggle-state ~ .pdoc-code{display:none;}.view-source-toggle-state:checked ~ .pdoc-code{display:block;}.view-source-button{display:inline-block;float:right;font-size:.75rem;line-height:1.5rem;color:var(--muted);padding:0 .4rem 0 1.3rem;cursor:pointer;text-indent:-2px;}.view-source-button > span{visibility:hidden;}.module-info .view-source-button{float:none;display:flex;justify-content:flex-end;margin:-1.2rem .4rem -.2rem 0;}.view-source-button::before{position:absolute;content:"View Source";display:list-item;list-style-type:disclosure-closed;}.view-source-toggle-state:checked ~ .attr .view-source-button::before,.view-source-toggle-state:checked ~ .view-source-button::before{list-style-type:disclosure-open;}.pdoc .docstring{margin-bottom:1.5rem;}.pdoc section:not(.module-info) .docstring{margin-left:clamp(0rem, 5vw - 2rem, 1rem);}.pdoc .docstring .pdoc-code{margin-left:1em;margin-right:1em;}.pdoc h1:target,.pdoc h2:target,.pdoc h3:target,.pdoc h4:target,.pdoc h5:target,.pdoc h6:target,.pdoc .pdoc-code > pre > span:target{background-color:var(--active);box-shadow:-1rem 0 0 0 var(--active);}.pdoc .pdoc-code > pre > span:target{display:block;}.pdoc div:target > .attr,.pdoc section:target > .attr,.pdoc dd:target > a{background-color:var(--active);}.pdoc *{scroll-margin:2rem;}.pdoc .pdoc-code .linenos{user-select:none;}.pdoc .attr:hover{filter:contrast(0.95);}.pdoc section, .pdoc .classattr{position:relative;}.pdoc .headerlink{--width:clamp(1rem, 3vw, 2rem);position:absolute;top:0;left:calc(0rem - var(--width));transition:all 100ms ease-in-out;opacity:0;}.pdoc .headerlink::before{content:"#";display:block;text-align:center;width:var(--width);height:2.3rem;line-height:2.3rem;font-size:1.5rem;}.pdoc .attr:hover ~ .headerlink,.pdoc *:target > .headerlink,.pdoc .headerlink:hover{opacity:1;}.pdoc .attr{display:block;margin:.5rem 0 .5rem;padding:.4rem .4rem .4rem 1rem;background-color:var(--accent);overflow-x:auto;}.pdoc .classattr{margin-left:2rem;}.pdoc .decorator-deprecated{color:#842029;}.pdoc .decorator-deprecated ~ span{filter:grayscale(1) opacity(0.8);}.pdoc .name{color:var(--name);font-weight:bold;}.pdoc .def{color:var(--def);font-weight:bold;}.pdoc .signature{background-color:transparent;}.pdoc .param, .pdoc .return-annotation{white-space:pre;}.pdoc .signature.multiline .param{display:block;}.pdoc .signature.condensed .param{display:inline-block;}.pdoc .annotation{color:var(--annotation);}.pdoc .view-value-toggle-state,.pdoc .view-value-toggle-state ~ .default_value{display:none;}.pdoc .view-value-toggle-state:checked ~ .default_value{display:inherit;}.pdoc .view-value-button{font-size:.5rem;vertical-align:middle;border-style:dashed;margin-top:-0.1rem;}.pdoc .view-value-button:hover{background:white;}.pdoc .view-value-button::before{content:"show";text-align:center;width:2.2em;display:inline-block;}.pdoc .view-value-toggle-state:checked ~ .view-value-button::before{content:"hide";}.pdoc .inherited{margin-left:2rem;}.pdoc .inherited dt{font-weight:700;}.pdoc .inherited dt, .pdoc .inherited dd{display:inline;margin-left:0;margin-bottom:.5rem;}.pdoc .inherited dd:not(:last-child):after{content:", ";}.pdoc .inherited .class:before{content:"class ";}.pdoc .inherited .function a:after{content:"()";}.pdoc .search-result .docstring{overflow:auto;max-height:25vh;}.pdoc .search-result.focused > .attr{background-color:var(--active);}.pdoc .attribution{margin-top:2rem;display:block;opacity:0.5;transition:all 200ms;filter:grayscale(100%);}.pdoc .attribution:hover{opacity:1;filter:grayscale(0%);}.pdoc .attribution img{margin-left:5px;height:27px;vertical-align:bottom;width:50px;transition:all 200ms;}.pdoc table{display:block;width:max-content;max-width:100%;overflow:auto;margin-bottom:1rem;}.pdoc table th{font-weight:600;}.pdoc table th, .pdoc table td{padding:6px 13px;border:1px solid var(--accent2);}</style>
     <style>/*! custom.css */</style><link data-turboism-style rel="stylesheet" href="../../turboism-fonts.css"><link data-turboism-style rel="stylesheet" href="../../turboism-brand.css"><script data-turboism-script src="../../turboism-nav.js" defer></script>
 </head>
-<body><a data-turboism-skip class="tb-skip-link" href="#sdk-main-content">Skip to main content</a><header data-turboism-nav data-turboism-brand="1.3.0" class="tb-header"><div class="tb-header-row"><a class="tb-logo" href="https://turboism.dev/" aria-label="Turboism">Turboism.</a><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Interface language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div><div class="tb-socials"><a class="tb-icon" href="https://discord.gg/bect4anknH" target="_blank" rel="noopener noreferrer" aria-label="Turboism Discord" title="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52l-.6 1.23a18.3 18.3 0 0 0-5.44 0l-.6-1.23A19.9 19.9 0 0 0 3.9 4.38C.8 8.96-.05 13.44.37 17.85a19.8 19.8 0 0 0 6 3.02l1.29-2.08-1.94-.94.48-.36a14.2 14.2 0 0 0 11.6 0l.49.36-1.94.95 1.28 2.07a19.8 19.8 0 0 0 6-3.02c.5-5.12-.86-9.56-3.31-13.48ZM8.15 15.1c-1.14 0-2.07-1.04-2.07-2.31 0-1.28.91-2.32 2.07-2.32s2.1 1.05 2.08 2.32c0 1.27-.92 2.31-2.08 2.31Zm7.66 0c-1.15 0-2.08-1.04-2.08-2.31 0-1.28.91-2.32 2.08-2.32 1.16 0 2.1 1.05 2.08 2.32 0 1.27-.92 2.31-2.08 2.31Z"/></svg></a><span class="tb-qq" data-tb-qq data-qq-locale="en"><style>.tb-qq-host,.tb-qq{display:inline-flex;position:relative;flex-shrink:0}.tb-qq-trigger{border:0;background:none;cursor:pointer}.tb-qq-trigger:disabled{cursor:default}.tb-qq-trigger[aria-expanded=true]{color:var(--tb-violet);background:var(--tb-soft)}.tb-qq-panel[hidden]{display:none!important}.tb-qq-panel{position:absolute;right:0;top:calc(100% + 16px);width:330px;max-height:calc(100dvh - var(--tb-header-height) - 32px);overflow:auto;padding:23px;background:var(--tb-paper);color:var(--tb-ink);border:1px solid var(--tb-border);border-radius:12px;box-shadow:0 16px 48px #30294b19;text-align:left;font-family:var(--tb-sans);z-index:80;animation:tb-qq-in .16s ease-out}.tb-qq-subtitle{font-size:12px;color:var(--tb-muted);margin:0 0 12px;line-height:1.6}.tb-qq-number{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 11px 7px 14px;background:var(--tb-soft);border-radius:6px}.tb-qq-number code{font:500 19px/1.5 var(--font-mono,monospace);letter-spacing:.06em;color:var(--tb-ink);user-select:all}.tb-qq-copy{font:500 11px/1.3 var(--tb-sans);min-height:40px;padding:8px;background:none;color:var(--tb-violet);border:0;cursor:pointer;border-radius:4px}.tb-qq-copy:hover{background:var(--tb-yellow)}.tb-qq-status:empty{display:none}.tb-qq-status{font-size:11px;line-height:1.6;color:var(--tb-violet);min-height:18px;margin:8px 0 0}@keyframes tb-qq-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}@media(max-width:700px){.tb-qq-panel{position:fixed;top:calc(var(--tb-header-height) + 9px);left:16px;right:16px;width:auto;max-width:400px;margin-left:auto;padding:22px}}@media(prefers-reduced-motion:reduce){.tb-qq-panel{animation:none}}</style><button type="button" class="tb-icon tb-qq-trigger" data-qq-trigger disabled aria-label="Join the Turboism QQ group" title="Join the Turboism QQ group" aria-haspopup="dialog" aria-expanded="false" aria-controls="tb-qq-panel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673.54.065 2.103-2.472 2.103-2.472 0 1.469.756 3.387 2.394 4.771-.612.188-1.363.479-1.845.835-.434.32-.379.646-.301.778.343.578 5.883.369 7.482.189 1.6.18 7.14.389 7.483-.189.078-.132.132-.458-.301-.778-.483-.356-1.233-.646-1.846-.836 1.637-1.384 2.393-3.302 2.393-4.771 0 0 1.563 2.537 2.103 2.472.251-.03.581-1.39-.438-4.673"/></svg></button><section class="tb-qq-panel" id="tb-qq-panel" role="dialog" aria-label="Turboism community on QQ" tabindex="-1" hidden><p class="tb-qq-subtitle" data-qq-text="subtitle">Turboism community on QQ</p><div class="tb-qq-number"><code data-qq-number>726739398</code><button type="button" class="tb-qq-copy" data-qq-copy data-qq-text="copy">Copy ID</button></div><p class="tb-qq-status" data-qq-status aria-live="polite"></p></section></span><a class="tb-icon tb-icon-github" data-tb-github href="https://github.com/turboism/Turboism" target="_blank" rel="noopener noreferrer" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.62 1.22 3.26.94.1-.73.4-1.23.71-1.51-2.5-.29-5.12-1.25-5.12-5.57 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.16a10.76 10.76 0 0 1 5.62 0c2.15-1.46 3.09-1.16 3.09-1.16.61 1.55.23 2.69.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.33-2.63 5.28-5.13 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg><span class="tb-sr-only">Turboism GitHub</span> <span class="tb-github-stars" data-tb-github-stars></span> <span class="tb-sr-only" data-tb-github-stars-suffix></span></a></div><details class="tb-menu"><summary aria-label="Navigation and language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="tb-menu-panel"><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Interface language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div></div></details></div></header>
+<body><a data-turboism-skip class="tb-skip-link" href="#sdk-main-content">Skip to main content</a><header data-turboism-nav data-tb-locale="en" data-turboism-brand="1.6.0" class="tb-header"><div class="tb-header-row"><a class="tb-logo" href="https://turboism.dev/" aria-label="Turboism">Turboism.</a><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs/en" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/changelog" data-tb-label="changelog">Changelog</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div><div class="tb-socials"><a class="tb-icon" href="https://discord.gg/bect4anknH" target="_blank" rel="noopener noreferrer" aria-label="Turboism Discord" title="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52l-.6 1.23a18.3 18.3 0 0 0-5.44 0l-.6-1.23A19.9 19.9 0 0 0 3.9 4.38C.8 8.96-.05 13.44.37 17.85a19.8 19.8 0 0 0 6 3.02l1.29-2.08-1.94-.94.48-.36a14.2 14.2 0 0 0 11.6 0l.49.36-1.94.95 1.28 2.07a19.8 19.8 0 0 0 6-3.02c.5-5.12-.86-9.56-3.31-13.48ZM8.15 15.1c-1.14 0-2.07-1.04-2.07-2.31 0-1.28.91-2.32 2.07-2.32s2.1 1.05 2.08 2.32c0 1.27-.92 2.31-2.08 2.31Zm7.66 0c-1.15 0-2.08-1.04-2.08-2.31 0-1.28.91-2.32 2.08-2.32 1.16 0 2.1 1.05 2.08 2.32 0 1.27-.92 2.31-2.08 2.31Z"/></svg></a><span class="tb-qq" data-tb-qq data-qq-locale="en"><style>.tb-qq-host,.tb-qq{display:inline-flex;position:relative;flex-shrink:0}.tb-qq-trigger{border:0;background:none;cursor:pointer}.tb-qq-trigger:disabled{cursor:default}.tb-qq-trigger[aria-expanded=true]{color:var(--tb-violet);background:var(--tb-soft)}.tb-qq-panel[hidden]{display:none!important}.tb-qq-panel{position:absolute;right:0;top:calc(100% + 16px);width:330px;max-height:calc(100dvh - var(--tb-header-height) - 32px);overflow:auto;padding:23px;background:var(--tb-paper);color:var(--tb-ink);border:1px solid var(--tb-border);border-radius:12px;box-shadow:0 16px 48px #30294b19;text-align:left;font-family:var(--tb-sans);z-index:80;animation:tb-qq-in .16s ease-out}.tb-qq-subtitle{font-size:12px;color:var(--tb-muted);margin:0 0 12px;line-height:1.6}.tb-qq-number{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 11px 7px 14px;background:var(--tb-soft);border-radius:6px}.tb-qq-number code{font:500 19px/1.5 var(--font-mono,monospace);letter-spacing:.06em;color:var(--tb-ink);user-select:all}.tb-qq-copy{font:500 11px/1.3 var(--tb-sans);min-height:40px;padding:8px;background:none;color:var(--tb-violet);border:0;cursor:pointer;border-radius:4px}.tb-qq-copy:hover{background:var(--tb-yellow)}.tb-qq-status:empty{display:none}.tb-qq-status{font-size:11px;line-height:1.6;color:var(--tb-violet);min-height:18px;margin:8px 0 0}@keyframes tb-qq-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}@media(max-width:700px){.tb-qq-panel{position:fixed;top:calc(var(--tb-header-height) + 9px);left:16px;right:16px;width:auto;max-width:400px;margin-left:auto;padding:22px}}@media(prefers-reduced-motion:reduce){.tb-qq-panel{animation:none}}</style><button type="button" class="tb-icon tb-qq-trigger" data-qq-trigger disabled aria-label="Join the Turboism QQ group" title="Join the Turboism QQ group" aria-haspopup="dialog" aria-expanded="false" aria-controls="tb-qq-panel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673.54.065 2.103-2.472 2.103-2.472 0 1.469.756 3.387 2.394 4.771-.612.188-1.363.479-1.845.835-.434.32-.379.646-.301.778.343.578 5.883.369 7.482.189 1.6.18 7.14.389 7.483-.189.078-.132.132-.458-.301-.778-.483-.356-1.233-.646-1.846-.836 1.637-1.384 2.393-3.302 2.393-4.771 0 0 1.563 2.537 2.103 2.472.251-.03.581-1.39-.438-4.673"/></svg></button><section class="tb-qq-panel" id="tb-qq-panel" role="dialog" aria-label="Turboism community on QQ" tabindex="-1" hidden><p class="tb-qq-subtitle" data-qq-text="subtitle">Turboism community on QQ</p><div class="tb-qq-number"><code data-qq-number>726739398</code><button type="button" class="tb-qq-copy" data-qq-copy data-qq-text="copy">Copy ID</button></div><p class="tb-qq-status" data-qq-status aria-live="polite"></p></section></span><a class="tb-icon tb-icon-github" data-tb-github href="https://github.com/turboism/Turboism" target="_blank" rel="noopener noreferrer" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.62 1.22 3.26.94.1-.73.4-1.23.71-1.51-2.5-.29-5.12-1.25-5.12-5.57 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.16a10.76 10.76 0 0 1 5.62 0c2.15-1.46 3.09-1.16 3.09-1.16.61 1.55.23 2.69.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.33-2.63 5.28-5.13 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg><span class="tb-sr-only" data-tb-github-label>Turboism GitHub</span> <span class="tb-github-stars" data-tb-github-stars></span> <span class="tb-sr-only" data-tb-github-stars-suffix></span></a></div><details class="tb-menu"><summary aria-label="Navigation and language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="tb-menu-panel"><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs/en" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/changelog" data-tb-label="changelog">Changelog</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div></div></details></div></header>
     <nav class="pdoc" aria-label="Python SDK API navigation">
-        <label id="navtoggle" for="togglestate" class="pdoc-button"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke-linecap='round' stroke="currentColor" stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg></label>
-        <input id="togglestate" type="checkbox" aria-hidden="true" tabindex="-1">
-        <div>            <a class="pdoc-button module-list-button" href="../cubism.html">
+        <button id="navtoggle" type="button" class="pdoc-button" aria-label="Toggle module navigation" aria-expanded="false" aria-controls="pdoc-nav-panel"><svg aria-hidden="true" xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke-linecap='round' stroke="currentColor" stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg></button>
+        <div id="pdoc-nav-panel">            <a class="pdoc-button module-list-button" href="../cubism.html">
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-box-arrow-in-left" viewBox="0 0 16 16">
   <path fill-rule="evenodd" d="M10 3.5a.5.5 0 0 0-.5-.5h-8a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 1 1 0v2A1.5 1.5 0 0 1 9.5 14h-8A1.5 1.5 0 0 1 0 12.5v-9A1.5 1.5 0 0 1 1.5 2h8A1.5 1.5 0 0 1 11 3.5v2a.5.5 0 0 1-1 0v-2z"/>
   <path fill-rule="evenodd" d="M4.146 8.354a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H14.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3z"/>
@@ -737,14 +736,14 @@
                 
             </section>
                 <section id="TemporaryDeformContext">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">TemporaryDeformContext</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext"></a>
+    <a class="headerlink" href="#TemporaryDeformContext" aria-label="Permalink to TemporaryDeformContext"></a>
     
             <div class="docstring"><p>Activation-bound context supplied to a <code><a href="#TemporaryDeformSession">TemporaryDeformSession</a></code>.</p>
 
@@ -753,14 +752,14 @@
 
 
                             <div id="TemporaryDeformContext.refresh_tool_details" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">refresh_tool_details</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.refresh_tool_details"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.refresh_tool_details" aria-label="Permalink to TemporaryDeformContext.refresh_tool_details"></a>
     
             <div class="docstring"><p>Refreshes the Tool Details panel to reflect updated option descriptors.</p>
 </div>
@@ -768,14 +767,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.request_repaint" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">request_repaint</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.request_repaint"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.request_repaint" aria-label="Permalink to TemporaryDeformContext.request_repaint"></a>
     
             <div class="docstring"><p>Requests a modeling canvas repaint.</p>
 </div>
@@ -783,14 +782,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.selected_targets" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">selected_targets</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.selected_targets"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.selected_targets" aria-label="Permalink to TemporaryDeformContext.selected_targets"></a>
     
             <div class="docstring"><p>Returns all editable deform targets (Warp Deformers, ArtMeshes, and Rotation Deformers) bound to this temporary deform activation in host selection order.</p>
 
@@ -801,14 +800,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.selected_warp_deformers" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">selected_warp_deformers</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.selected_warp_deformers"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.selected_warp_deformers" aria-label="Permalink to TemporaryDeformContext.selected_warp_deformers"></a>
     
             <div class="docstring"><p>Returns the editable Warp Deformers bound to this temporary deform activation.</p>
 
@@ -819,14 +818,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.unbind" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">unbind</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.unbind"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.unbind" aria-label="Permalink to TemporaryDeformContext.unbind"></a>
     
             <div class="docstring"><p>Exits the active temporary deform tool cleanly.</p>
 </div>
@@ -835,28 +834,28 @@
                             </div>
                 </section>
                 <section id="TemporaryDeformContext.DeformTarget">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">TemporaryDeformContext.DeformTarget</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.DeformTarget"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.DeformTarget" aria-label="Permalink to TemporaryDeformContext.DeformTarget"></a>
     
             <div class="docstring"><p>Common supertype for editable objects bound to a temporary deform session.</p>
 </div>
 
 
                             <div id="TemporaryDeformContext.DeformTarget.edit_level" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">edit_level</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.DeformTarget.edit_level"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.DeformTarget.edit_level" aria-label="Permalink to TemporaryDeformContext.DeformTarget.edit_level"></a>
     
             <div class="docstring"><p>Returns the modeling edit level currently active in the view (typically 1, 2, or 3).</p>
 
@@ -867,14 +866,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.DeformTarget.kind" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">kind</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.DeformTarget.kind"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.DeformTarget.kind" aria-label="Permalink to TemporaryDeformContext.DeformTarget.kind"></a>
     
             <div class="docstring"><p>Returns the target's object kind.</p>
 
@@ -885,14 +884,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.DeformTarget.target_id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">target_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.DeformTarget.target_id"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.DeformTarget.target_id" aria-label="Permalink to TemporaryDeformContext.DeformTarget.target_id"></a>
     
             <div class="docstring"><p>Returns the target object's stable identifier.</p>
 
@@ -904,28 +903,28 @@
                             </div>
                 </section>
                 <section id="TemporaryDeformContext.ArtMeshTarget">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">TemporaryDeformContext.ArtMeshTarget</span><wbr>(<span class="base"><a href="#TemporaryDeformContext.DeformTarget">TemporaryDeformContext.DeformTarget</a></span>):
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.ArtMeshTarget"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.ArtMeshTarget" aria-label="Permalink to TemporaryDeformContext.ArtMeshTarget"></a>
     
             <div class="docstring"><p>Native-backed handle to one selected editable ArtMesh during a temporary deform session.</p>
 </div>
 
 
                             <div id="TemporaryDeformContext.ArtMeshTarget.apply_vertex_deltas" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">apply_vertex_deltas</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">delta_by_vertex_index</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.ArtMeshTarget.apply_vertex_deltas"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.ArtMeshTarget.apply_vertex_deltas" aria-label="Permalink to TemporaryDeformContext.ArtMeshTarget.apply_vertex_deltas"></a>
     
             <div class="docstring"><p>Translates ArtMesh vertices relative to the current stroke baseline.</p>
 
@@ -936,14 +935,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.ArtMeshTarget.id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.ArtMeshTarget.id"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.ArtMeshTarget.id" aria-label="Permalink to TemporaryDeformContext.ArtMeshTarget.id"></a>
     
             <div class="docstring"><p>Returns the ArtMesh's stable identifier.</p>
 
@@ -954,14 +953,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.ArtMeshTarget.kind" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">kind</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.ArtMeshTarget.kind"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.ArtMeshTarget.kind" aria-label="Permalink to TemporaryDeformContext.ArtMeshTarget.kind"></a>
     
             <div class="docstring"><p>Returns the target's object kind.</p>
 
@@ -972,14 +971,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.ArtMeshTarget.target_id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">target_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.ArtMeshTarget.target_id"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.ArtMeshTarget.target_id" aria-label="Permalink to TemporaryDeformContext.ArtMeshTarget.target_id"></a>
     
             <div class="docstring"><p>Returns the target object's stable identifier.</p>
 
@@ -990,14 +989,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.ArtMeshTarget.vertices" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">vertices</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.ArtMeshTarget.vertices"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.ArtMeshTarget.vertices" aria-label="Permalink to TemporaryDeformContext.ArtMeshTarget.vertices"></a>
     
             <div class="docstring"><p>Returns the ArtMesh vertex positions in canvas coordinates.</p>
 
@@ -1018,7 +1017,7 @@
                             </div>
                 </section>
                 <section id="TemporaryDeformContext.GridLayer">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1026,7 +1025,7 @@
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.GridLayer"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.GridLayer" aria-label="Permalink to TemporaryDeformContext.GridLayer"></a>
     
             <div class="docstring"><p>Immutable snapshot of one 2D control-point grid in canvas coordinates.</p>
 
@@ -1038,77 +1037,77 @@
 
 
                             <div id="TemporaryDeformContext.GridLayer.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">TemporaryDeformContext.GridLayer</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">rows</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">columns</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">points</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.GridLayer.__init__"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.GridLayer.__init__" aria-label="Permalink to TemporaryDeformContext.GridLayer.__init__"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformContext.GridLayer.rows" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">rows</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.GridLayer.rows"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.GridLayer.rows" aria-label="Permalink to TemporaryDeformContext.GridLayer.rows"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformContext.GridLayer.columns" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">columns</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.GridLayer.columns"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.GridLayer.columns" aria-label="Permalink to TemporaryDeformContext.GridLayer.columns"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformContext.GridLayer.points" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">points</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.GridLayer.points"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.GridLayer.points" aria-label="Permalink to TemporaryDeformContext.GridLayer.points"></a>
     
     
 
                             </div>
                 </section>
                 <section id="TemporaryDeformContext.RotationDeformerTarget">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">TemporaryDeformContext.RotationDeformerTarget</span><wbr>(<span class="base"><a href="#TemporaryDeformContext.DeformTarget">TemporaryDeformContext.DeformTarget</a></span>):
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget" aria-label="Permalink to TemporaryDeformContext.RotationDeformerTarget"></a>
     
             <div class="docstring"><p>Native-backed handle to one selected editable Rotation Deformer during a temporary deform session.</p>
 </div>
 
 
                             <div id="TemporaryDeformContext.RotationDeformerTarget.angle_degrees" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">angle_degrees</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget.angle_degrees"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget.angle_degrees" aria-label="Permalink to TemporaryDeformContext.RotationDeformerTarget.angle_degrees"></a>
     
             <div class="docstring"><p>Returns the Rotation Deformer's current rotation angle in degrees.</p>
 
@@ -1119,14 +1118,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.RotationDeformerTarget.apply_transform_delta" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">apply_transform_delta</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">origin_delta</span>, </span><span class="param"><span class="n">angle_delta_degrees</span>, </span><span class="param"><span class="n">scale_multiplier</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget.apply_transform_delta"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget.apply_transform_delta" aria-label="Permalink to TemporaryDeformContext.RotationDeformerTarget.apply_transform_delta"></a>
     
             <div class="docstring"><p>Applies a relative origin, angle, and scale delta from the current stroke baseline.</p>
 
@@ -1139,14 +1138,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.RotationDeformerTarget.id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget.id"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget.id" aria-label="Permalink to TemporaryDeformContext.RotationDeformerTarget.id"></a>
     
             <div class="docstring"><p>Returns the Rotation Deformer's stable identifier.</p>
 
@@ -1157,14 +1156,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.RotationDeformerTarget.kind" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">kind</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget.kind"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget.kind" aria-label="Permalink to TemporaryDeformContext.RotationDeformerTarget.kind"></a>
     
             <div class="docstring"><p>Returns the target's object kind.</p>
 
@@ -1175,14 +1174,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.RotationDeformerTarget.origin" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">origin</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget.origin"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget.origin" aria-label="Permalink to TemporaryDeformContext.RotationDeformerTarget.origin"></a>
     
             <div class="docstring"><p>Returns the Rotation Deformer's origin in canvas coordinates.</p>
 
@@ -1193,14 +1192,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.RotationDeformerTarget.scale" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">scale</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget.scale"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget.scale" aria-label="Permalink to TemporaryDeformContext.RotationDeformerTarget.scale"></a>
     
             <div class="docstring"><p>Returns the Rotation Deformer's current scale factor.</p>
 
@@ -1211,14 +1210,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.RotationDeformerTarget.target_id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">target_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget.target_id"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.RotationDeformerTarget.target_id" aria-label="Permalink to TemporaryDeformContext.RotationDeformerTarget.target_id"></a>
     
             <div class="docstring"><p>Returns the target object's stable identifier.</p>
 
@@ -1239,27 +1238,27 @@
                             </div>
                 </section>
                 <section id="TemporaryDeformContext.TargetKind">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">TemporaryDeformContext.TargetKind</span><wbr>(<span class="base">turboism._runtime.SdkEnum</span>):
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.TargetKind"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.TargetKind" aria-label="Permalink to TemporaryDeformContext.TargetKind"></a>
     
             <div class="docstring"><p>Host object kind for a temporary deform target.</p>
 </div>
 
 
                             <div id="TemporaryDeformContext.TargetKind.WARP_DEFORMER" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">WARP_DEFORMER</span><span class="annotation">: Any</span>        =
 <span class="default_value">TemporaryDeformContext$<a href="#TargetKind.WARP_DEFORMER">TargetKind.WARP_DEFORMER</a></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.TargetKind.WARP_DEFORMER"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.TargetKind.WARP_DEFORMER" aria-label="Permalink to TemporaryDeformContext.TargetKind.WARP_DEFORMER"></a>
     
             <div class="docstring"><p>Warp deformer option.</p>
 </div>
@@ -1267,13 +1266,13 @@
 
                             </div>
                             <div id="TemporaryDeformContext.TargetKind.ART_MESH" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">ART_MESH</span><span class="annotation">: Any</span>        =
 <span class="default_value">TemporaryDeformContext$<a href="#TargetKind.ART_MESH">TargetKind.ART_MESH</a></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.TargetKind.ART_MESH"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.TargetKind.ART_MESH" aria-label="Permalink to TemporaryDeformContext.TargetKind.ART_MESH"></a>
     
             <div class="docstring"><p>Art mesh option.</p>
 </div>
@@ -1281,13 +1280,13 @@
 
                             </div>
                             <div id="TemporaryDeformContext.TargetKind.ROTATION_DEFORMER" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">ROTATION_DEFORMER</span><span class="annotation">: Any</span>        =
 <span class="default_value">TemporaryDeformContext$<a href="#TargetKind.ROTATION_DEFORMER">TargetKind.ROTATION_DEFORMER</a></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.TargetKind.ROTATION_DEFORMER"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.TargetKind.ROTATION_DEFORMER" aria-label="Permalink to TemporaryDeformContext.TargetKind.ROTATION_DEFORMER"></a>
     
             <div class="docstring"><p>Rotation deformer option.</p>
 </div>
@@ -1296,28 +1295,28 @@
                             </div>
                 </section>
                 <section id="TemporaryDeformContext.WarpDeformerTarget">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">TemporaryDeformContext.WarpDeformerTarget</span><wbr>(<span class="base"><a href="#TemporaryDeformContext.DeformTarget">TemporaryDeformContext.DeformTarget</a></span>):
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget" aria-label="Permalink to TemporaryDeformContext.WarpDeformerTarget"></a>
     
             <div class="docstring"><p>Native-backed handle to one selected editable Warp Deformer during a temporary deform session.</p>
 </div>
 
 
                             <div id="TemporaryDeformContext.WarpDeformerTarget.apply_bezier_deltas" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">apply_bezier_deltas</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">delta_by_anchor_index</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.apply_bezier_deltas"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.apply_bezier_deltas" aria-label="Permalink to TemporaryDeformContext.WarpDeformerTarget.apply_bezier_deltas"></a>
     
             <div class="docstring"><p>Translates Bezier anchor points (and their tangent handles) relative to the current stroke baseline, then projects the conversion division grid from the updated Bezier surface.</p>
 
@@ -1328,14 +1327,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.WarpDeformerTarget.apply_conversion_deltas" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">apply_conversion_deltas</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">delta_by_point_index</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.apply_conversion_deltas"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.apply_conversion_deltas" aria-label="Permalink to TemporaryDeformContext.WarpDeformerTarget.apply_conversion_deltas"></a>
     
             <div class="docstring"><p>Translates conversion control points relative to the current stroke baseline.</p>
 
@@ -1346,14 +1345,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.WarpDeformerTarget.bezier_grid" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">bezier_grid</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.bezier_grid"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.bezier_grid" aria-label="Permalink to TemporaryDeformContext.WarpDeformerTarget.bezier_grid"></a>
     
             <div class="docstring"><p>Returns the Bezier control-point anchor grid in canvas coordinates when available.</p>
 
@@ -1364,14 +1363,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.WarpDeformerTarget.conversion_grid" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">conversion_grid</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.conversion_grid"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.conversion_grid" aria-label="Permalink to TemporaryDeformContext.WarpDeformerTarget.conversion_grid"></a>
     
             <div class="docstring"><p>Returns the conversion-division control grid in canvas coordinates.</p>
 
@@ -1382,14 +1381,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.WarpDeformerTarget.edit_level" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">edit_level</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.edit_level"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.edit_level" aria-label="Permalink to TemporaryDeformContext.WarpDeformerTarget.edit_level"></a>
     
             <div class="docstring"><p>Returns the modeling edit level currently active in the view (typically 1, 2, or 3).</p>
 </div>
@@ -1397,14 +1396,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.WarpDeformerTarget.id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.id"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.id" aria-label="Permalink to TemporaryDeformContext.WarpDeformerTarget.id"></a>
     
             <div class="docstring"><p>Returns the deformer's stable identifier.</p>
 
@@ -1415,14 +1414,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.WarpDeformerTarget.kind" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">kind</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.kind"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.kind" aria-label="Permalink to TemporaryDeformContext.WarpDeformerTarget.kind"></a>
     
             <div class="docstring"><p>Returns the target's object kind.</p>
 
@@ -1433,14 +1432,14 @@
 
                             </div>
                             <div id="TemporaryDeformContext.WarpDeformerTarget.target_id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">target_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.target_id"></a>
+    <a class="headerlink" href="#TemporaryDeformContext.WarpDeformerTarget.target_id" aria-label="Permalink to TemporaryDeformContext.WarpDeformerTarget.target_id"></a>
     
             <div class="docstring"><p>Returns the target object's stable identifier.</p>
 
@@ -1452,27 +1451,27 @@
                             </div>
                 </section>
                 <section id="TemporaryDeformCursor">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">TemporaryDeformCursor</span><wbr>(<span class="base">turboism._runtime.SdkEnum</span>):
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformCursor"></a>
+    <a class="headerlink" href="#TemporaryDeformCursor" aria-label="Permalink to TemporaryDeformCursor"></a>
     
             <div class="docstring"><p>Cursor shapes that a custom temporary deform tool may request on pointer hover.</p>
 </div>
 
 
                             <div id="TemporaryDeformCursor.DEFAULT" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">DEFAULT</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TemporaryDeformCursor.DEFAULT">TemporaryDeformCursor.DEFAULT</a></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformCursor.DEFAULT"></a>
+    <a class="headerlink" href="#TemporaryDeformCursor.DEFAULT" aria-label="Permalink to TemporaryDeformCursor.DEFAULT"></a>
     
             <div class="docstring"><p>Default option.</p>
 </div>
@@ -1480,13 +1479,13 @@
 
                             </div>
                             <div id="TemporaryDeformCursor.MOVE" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">MOVE</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TemporaryDeformCursor.MOVE">TemporaryDeformCursor.MOVE</a></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformCursor.MOVE"></a>
+    <a class="headerlink" href="#TemporaryDeformCursor.MOVE" aria-label="Permalink to TemporaryDeformCursor.MOVE"></a>
     
             <div class="docstring"><p>Move option.</p>
 </div>
@@ -1494,13 +1493,13 @@
 
                             </div>
                             <div id="TemporaryDeformCursor.HAND" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">HAND</span><span class="annotation">: Any</span>        =
 <span class="default_value"><a href="#TemporaryDeformCursor.HAND">TemporaryDeformCursor.HAND</a></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformCursor.HAND"></a>
+    <a class="headerlink" href="#TemporaryDeformCursor.HAND" aria-label="Permalink to TemporaryDeformCursor.HAND"></a>
     
             <div class="docstring"><p>Hand option.</p>
 </div>
@@ -1509,28 +1508,28 @@
                             </div>
                 </section>
                 <section id="TemporaryDeformOption">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">TemporaryDeformOption</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption"></a>
+    <a class="headerlink" href="#TemporaryDeformOption" aria-label="Permalink to TemporaryDeformOption"></a>
     
             <div class="docstring"><p>Declarative control descriptors rendered inside Cubism's Tool Details panel while a custom temporary deform tool is active.</p>
 </div>
 
 
                             <div id="TemporaryDeformOption.id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.id"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.id" aria-label="Permalink to TemporaryDeformOption.id"></a>
     
             <div class="docstring"><p>Unique identifier within the owning tool.</p>
 
@@ -1541,14 +1540,14 @@
 
                             </div>
                             <div id="TemporaryDeformOption.label" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">label</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.label"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.label" aria-label="Permalink to TemporaryDeformOption.label"></a>
     
             <div class="docstring"><p>Localized label displayed beside the control.</p>
 
@@ -1560,7 +1559,7 @@
                             </div>
                 </section>
                 <section id="TemporaryDeformOption.Choice">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1568,7 +1567,7 @@
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.Choice"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.Choice" aria-label="Permalink to TemporaryDeformOption.Choice"></a>
     
             <div class="docstring"><p>Single-choice option rendered as a selector in Tool Details.</p>
 
@@ -1581,68 +1580,68 @@
 
 
                             <div id="TemporaryDeformOption.Choice.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">TemporaryDeformOption.Choice</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">items</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">selected_value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.Choice.__init__"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.Choice.__init__" aria-label="Permalink to TemporaryDeformOption.Choice.__init__"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformOption.Choice.id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.Choice.id"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.Choice.id" aria-label="Permalink to TemporaryDeformOption.Choice.id"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformOption.Choice.label" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.Choice.label"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.Choice.label" aria-label="Permalink to TemporaryDeformOption.Choice.label"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformOption.Choice.items" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">items</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.Choice.items"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.Choice.items" aria-label="Permalink to TemporaryDeformOption.Choice.items"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformOption.Choice.selected_value" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">selected_value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.Choice.selected_value"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.Choice.selected_value" aria-label="Permalink to TemporaryDeformOption.Choice.selected_value"></a>
     
     
 
                             </div>
                 </section>
                 <section id="TemporaryDeformOption.ChoiceItem">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1650,7 +1649,7 @@
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.ChoiceItem"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.ChoiceItem" aria-label="Permalink to TemporaryDeformOption.ChoiceItem"></a>
     
             <div class="docstring"><p>Individual item inside a <code><a href="#TemporaryDeformOption.Choice">Choice</a></code> option.</p>
 
@@ -1661,44 +1660,44 @@
 
 
                             <div id="TemporaryDeformOption.ChoiceItem.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">TemporaryDeformOption.ChoiceItem</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.ChoiceItem.__init__"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.ChoiceItem.__init__" aria-label="Permalink to TemporaryDeformOption.ChoiceItem.__init__"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformOption.ChoiceItem.value" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.ChoiceItem.value"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.ChoiceItem.value" aria-label="Permalink to TemporaryDeformOption.ChoiceItem.value"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformOption.ChoiceItem.label" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.ChoiceItem.label"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.ChoiceItem.label" aria-label="Permalink to TemporaryDeformOption.ChoiceItem.label"></a>
     
     
 
                             </div>
                 </section>
                 <section id="TemporaryDeformOption.Toggle">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1706,7 +1705,7 @@
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.Toggle"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.Toggle" aria-label="Permalink to TemporaryDeformOption.Toggle"></a>
     
             <div class="docstring"><p>Boolean toggle option rendered as a checkbox in Tool Details.</p>
 
@@ -1718,56 +1717,56 @@
 
 
                             <div id="TemporaryDeformOption.Toggle.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">TemporaryDeformOption.Toggle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">selected</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.Toggle.__init__"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.Toggle.__init__" aria-label="Permalink to TemporaryDeformOption.Toggle.__init__"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformOption.Toggle.id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.Toggle.id"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.Toggle.id" aria-label="Permalink to TemporaryDeformOption.Toggle.id"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformOption.Toggle.label" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.Toggle.label"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.Toggle.label" aria-label="Permalink to TemporaryDeformOption.Toggle.label"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformOption.Toggle.selected" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">selected</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformOption.Toggle.selected"></a>
+    <a class="headerlink" href="#TemporaryDeformOption.Toggle.selected" aria-label="Permalink to TemporaryDeformOption.Toggle.selected"></a>
     
     
 
                             </div>
                 </section>
                 <section id="TemporaryDeformPointerEvent">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1775,7 +1774,7 @@
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformPointerEvent"></a>
+    <a class="headerlink" href="#TemporaryDeformPointerEvent" aria-label="Permalink to TemporaryDeformPointerEvent"></a>
     
             <div class="docstring"><p>Canvas-space pointer input delivered to an active <code><a href="#TemporaryDeformSession">TemporaryDeformSession</a></code>.</p>
 
@@ -1790,92 +1789,92 @@
 
 
                             <div id="TemporaryDeformPointerEvent.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">TemporaryDeformPointerEvent</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">canvas_x</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">canvas_y</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">hit_radius</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">shift_down</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">control_down</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">alt_down</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformPointerEvent.__init__"></a>
+    <a class="headerlink" href="#TemporaryDeformPointerEvent.__init__" aria-label="Permalink to TemporaryDeformPointerEvent.__init__"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformPointerEvent.canvas_x" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">canvas_x</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformPointerEvent.canvas_x"></a>
+    <a class="headerlink" href="#TemporaryDeformPointerEvent.canvas_x" aria-label="Permalink to TemporaryDeformPointerEvent.canvas_x"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformPointerEvent.canvas_y" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">canvas_y</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformPointerEvent.canvas_y"></a>
+    <a class="headerlink" href="#TemporaryDeformPointerEvent.canvas_y" aria-label="Permalink to TemporaryDeformPointerEvent.canvas_y"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformPointerEvent.hit_radius" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">hit_radius</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformPointerEvent.hit_radius"></a>
+    <a class="headerlink" href="#TemporaryDeformPointerEvent.hit_radius" aria-label="Permalink to TemporaryDeformPointerEvent.hit_radius"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformPointerEvent.shift_down" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">shift_down</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformPointerEvent.shift_down"></a>
+    <a class="headerlink" href="#TemporaryDeformPointerEvent.shift_down" aria-label="Permalink to TemporaryDeformPointerEvent.shift_down"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformPointerEvent.control_down" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">control_down</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformPointerEvent.control_down"></a>
+    <a class="headerlink" href="#TemporaryDeformPointerEvent.control_down" aria-label="Permalink to TemporaryDeformPointerEvent.control_down"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformPointerEvent.alt_down" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">alt_down</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformPointerEvent.alt_down"></a>
+    <a class="headerlink" href="#TemporaryDeformPointerEvent.alt_down" aria-label="Permalink to TemporaryDeformPointerEvent.alt_down"></a>
     
     
 
                             </div>
                 </section>
                 <section id="TemporaryDeformRenderScene">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1883,7 +1882,7 @@
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene" aria-label="Permalink to TemporaryDeformRenderScene"></a>
     
             <div class="docstring"><p>Immutable overlay geometry submitted by a <code><a href="#TemporaryDeformSession">TemporaryDeformSession</a></code> for canvas rendering.</p>
 
@@ -1894,50 +1893,50 @@
 
 
                             <div id="TemporaryDeformRenderScene.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">TemporaryDeformRenderScene</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">line_layers</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">point_layers</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene.__init__"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene.__init__" aria-label="Permalink to TemporaryDeformRenderScene.__init__"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformRenderScene.line_layers" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">line_layers</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene.line_layers"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene.line_layers" aria-label="Permalink to TemporaryDeformRenderScene.line_layers"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformRenderScene.point_layers" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">point_layers</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene.point_layers"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene.point_layers" aria-label="Permalink to TemporaryDeformRenderScene.point_layers"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformRenderScene.EMPTY" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">EMPTY</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">unknown</span></span><span class="return-annotation">):</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene.EMPTY"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene.EMPTY" aria-label="Permalink to TemporaryDeformRenderScene.EMPTY"></a>
     
             <div class="docstring"><p>Constant for empty.</p>
 </div>
@@ -1946,7 +1945,7 @@
                             </div>
                 </section>
                 <section id="TemporaryDeformRenderScene.LineLayer">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -1954,7 +1953,7 @@
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene.LineLayer"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene.LineLayer" aria-label="Permalink to TemporaryDeformRenderScene.LineLayer"></a>
     
             <div class="docstring"><p>One uniformly styled polyline batch rendered on the modeling canvas.</p>
 
@@ -1966,56 +1965,56 @@
 
 
                             <div id="TemporaryDeformRenderScene.LineLayer.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">TemporaryDeformRenderScene.LineLayer</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">polylines</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">color</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">width</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene.LineLayer.__init__"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene.LineLayer.__init__" aria-label="Permalink to TemporaryDeformRenderScene.LineLayer.__init__"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformRenderScene.LineLayer.polylines" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">polylines</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene.LineLayer.polylines"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene.LineLayer.polylines" aria-label="Permalink to TemporaryDeformRenderScene.LineLayer.polylines"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformRenderScene.LineLayer.color" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">color</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene.LineLayer.color"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene.LineLayer.color" aria-label="Permalink to TemporaryDeformRenderScene.LineLayer.color"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformRenderScene.LineLayer.width" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">width</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene.LineLayer.width"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene.LineLayer.width" aria-label="Permalink to TemporaryDeformRenderScene.LineLayer.width"></a>
     
     
 
                             </div>
                 </section>
                 <section id="TemporaryDeformRenderScene.PointLayer">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -2023,7 +2022,7 @@
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene.PointLayer"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene.PointLayer" aria-label="Permalink to TemporaryDeformRenderScene.PointLayer"></a>
     
             <div class="docstring"><p>One uniformly styled control-point or handle batch rendered on the modeling canvas.</p>
 
@@ -2036,75 +2035,75 @@
 
 
                             <div id="TemporaryDeformRenderScene.PointLayer.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">TemporaryDeformRenderScene.PointLayer</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">points</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">pixel_size</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">fill_color</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">border_color</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene.PointLayer.__init__"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene.PointLayer.__init__" aria-label="Permalink to TemporaryDeformRenderScene.PointLayer.__init__"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformRenderScene.PointLayer.points" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">points</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene.PointLayer.points"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene.PointLayer.points" aria-label="Permalink to TemporaryDeformRenderScene.PointLayer.points"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformRenderScene.PointLayer.pixel_size" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">pixel_size</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene.PointLayer.pixel_size"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene.PointLayer.pixel_size" aria-label="Permalink to TemporaryDeformRenderScene.PointLayer.pixel_size"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformRenderScene.PointLayer.fill_color" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">fill_color</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene.PointLayer.fill_color"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene.PointLayer.fill_color" aria-label="Permalink to TemporaryDeformRenderScene.PointLayer.fill_color"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformRenderScene.PointLayer.border_color" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">border_color</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformRenderScene.PointLayer.border_color"></a>
+    <a class="headerlink" href="#TemporaryDeformRenderScene.PointLayer.border_color" aria-label="Permalink to TemporaryDeformRenderScene.PointLayer.border_color"></a>
     
     
 
                             </div>
                 </section>
                 <section id="TemporaryDeformSession">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">TemporaryDeformSession</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformSession"></a>
+    <a class="headerlink" href="#TemporaryDeformSession" aria-label="Permalink to TemporaryDeformSession"></a>
     
             <div class="docstring"><p>Active per-invocation session for a custom temporary deform tool.</p>
 
@@ -2113,14 +2112,14 @@
 
 
                             <div id="TemporaryDeformSession.deactivate" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">deactivate</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformSession.deactivate"></a>
+    <a class="headerlink" href="#TemporaryDeformSession.deactivate" aria-label="Permalink to TemporaryDeformSession.deactivate"></a>
     
             <div class="docstring"><p>Releases session resources when the temporary deform tool deactivates or unbinds.</p>
 </div>
@@ -2128,14 +2127,14 @@
 
                             </div>
                             <div id="TemporaryDeformSession.on_option_changed" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">on_option_changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">option_id</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformSession.on_option_changed"></a>
+    <a class="headerlink" href="#TemporaryDeformSession.on_option_changed" aria-label="Permalink to TemporaryDeformSession.on_option_changed"></a>
     
             <div class="docstring"><p>Notifies the active session that a Tool Details option changed.</p>
 
@@ -2147,14 +2146,14 @@
 
                             </div>
                             <div id="TemporaryDeformSession.on_pointer_drag" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">on_pointer_drag</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">event</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformSession.on_pointer_drag"></a>
+    <a class="headerlink" href="#TemporaryDeformSession.on_pointer_drag" aria-label="Permalink to TemporaryDeformSession.on_pointer_drag"></a>
     
             <div class="docstring"><p>Applies incremental drag updates inside the active native undo stroke.</p>
 
@@ -2165,14 +2164,14 @@
 
                             </div>
                             <div id="TemporaryDeformSession.on_pointer_hover" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">on_pointer_hover</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">event</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformSession.on_pointer_hover"></a>
+    <a class="headerlink" href="#TemporaryDeformSession.on_pointer_hover" aria-label="Permalink to TemporaryDeformSession.on_pointer_hover"></a>
     
             <div class="docstring"><p>Evaluates pointer hover position and returns the cursor shape to display.</p>
 
@@ -2186,14 +2185,14 @@
 
                             </div>
                             <div id="TemporaryDeformSession.on_pointer_press" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">on_pointer_press</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">event</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformSession.on_pointer_press"></a>
+    <a class="headerlink" href="#TemporaryDeformSession.on_pointer_press" aria-label="Permalink to TemporaryDeformSession.on_pointer_press"></a>
     
             <div class="docstring"><p>Begins one drag stroke at the initial pointer press location.</p>
 
@@ -2204,14 +2203,14 @@
 
                             </div>
                             <div id="TemporaryDeformSession.on_pointer_release" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">on_pointer_release</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">event</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformSession.on_pointer_release"></a>
+    <a class="headerlink" href="#TemporaryDeformSession.on_pointer_release" aria-label="Permalink to TemporaryDeformSession.on_pointer_release"></a>
     
             <div class="docstring"><p>Finalizes one drag stroke on pointer release.</p>
 
@@ -2222,14 +2221,14 @@
 
                             </div>
                             <div id="TemporaryDeformSession.render" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">render</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">camera_scale</span>, </span><span class="param"><span class="n">valid</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformSession.render"></a>
+    <a class="headerlink" href="#TemporaryDeformSession.render" aria-label="Permalink to TemporaryDeformSession.render"></a>
     
             <div class="docstring"><p>Returns the canvas overlay geometry to draw for the current session state.</p>
 
@@ -2245,28 +2244,28 @@
                             </div>
                 </section>
                 <section id="TemporaryDeformTool">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">TemporaryDeformTool</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformTool"></a>
+    <a class="headerlink" href="#TemporaryDeformTool" aria-label="Permalink to TemporaryDeformTool"></a>
     
             <div class="docstring"><p>Plugin-defined custom Temporary Deform Tool integrated into Cubism's Modeling menu, Tool Details deform-method dropdown, and optional bounding-box overlay button.</p>
 </div>
 
 
                             <div id="TemporaryDeformTool.create_session" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">create_session</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">context</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformTool.create_session"></a>
+    <a class="headerlink" href="#TemporaryDeformTool.create_session" aria-label="Permalink to TemporaryDeformTool.create_session"></a>
     
             <div class="docstring"><p>Creates an active session bound to the current temporary deform target selection.</p>
 
@@ -2280,14 +2279,14 @@
 
                             </div>
                             <div id="TemporaryDeformTool.id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformTool.id"></a>
+    <a class="headerlink" href="#TemporaryDeformTool.id" aria-label="Permalink to TemporaryDeformTool.id"></a>
     
             <div class="docstring"><p>Returns the plugin-local unique identifier for this tool.</p>
 
@@ -2298,14 +2297,14 @@
 
                             </div>
                             <div id="TemporaryDeformTool.label" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">label</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformTool.label"></a>
+    <a class="headerlink" href="#TemporaryDeformTool.label" aria-label="Permalink to TemporaryDeformTool.label"></a>
     
             <div class="docstring"><p>Returns the user-visible localized label shown in menus and Tool Details.</p>
 
@@ -2316,14 +2315,14 @@
 
                             </div>
                             <div id="TemporaryDeformTool.on_option_changed" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">on_option_changed</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">option_id</span>, </span><span class="param"><span class="n">value</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformTool.on_option_changed"></a>
+    <a class="headerlink" href="#TemporaryDeformTool.on_option_changed" aria-label="Permalink to TemporaryDeformTool.on_option_changed"></a>
     
             <div class="docstring"><p>Notifies the tool when the operator updates a Tool Details option on the EDT.</p>
 
@@ -2335,14 +2334,14 @@
 
                             </div>
                             <div id="TemporaryDeformTool.options" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">options</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformTool.options"></a>
+    <a class="headerlink" href="#TemporaryDeformTool.options" aria-label="Permalink to TemporaryDeformTool.options"></a>
     
             <div class="docstring"><p>Returns the current Tool Details option descriptors displayed while this tool is active.</p>
 
@@ -2353,14 +2352,14 @@
 
                             </div>
                             <div id="TemporaryDeformTool.order" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">order</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformTool.order"></a>
+    <a class="headerlink" href="#TemporaryDeformTool.order" aria-label="Permalink to TemporaryDeformTool.order"></a>
     
             <div class="docstring"><p>Returns the ascending display order across custom temporary deform tools.</p>
 
@@ -2371,14 +2370,14 @@
 
                             </div>
                             <div id="TemporaryDeformTool.overlay_button" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">overlay_button</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformTool.overlay_button"></a>
+    <a class="headerlink" href="#TemporaryDeformTool.overlay_button" aria-label="Permalink to TemporaryDeformTool.overlay_button"></a>
     
             <div class="docstring"><p>Returns an optional bounding-box overlay button that enters this temporary deform tool.</p>
 
@@ -2390,7 +2389,7 @@
                             </div>
                 </section>
                 <section id="TemporaryDeformTool.OverlayButtonSpec">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -2398,7 +2397,7 @@
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformTool.OverlayButtonSpec"></a>
+    <a class="headerlink" href="#TemporaryDeformTool.OverlayButtonSpec" aria-label="Permalink to TemporaryDeformTool.OverlayButtonSpec"></a>
     
             <div class="docstring"><p>Bounding-box overlay button metadata paired with a custom temporary deform tool.</p>
 
@@ -2411,75 +2410,75 @@
 
 
                             <div id="TemporaryDeformTool.OverlayButtonSpec.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">TemporaryDeformTool.OverlayButtonSpec</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">tooltip</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">icons</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">target_kinds</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformTool.OverlayButtonSpec.__init__"></a>
+    <a class="headerlink" href="#TemporaryDeformTool.OverlayButtonSpec.__init__" aria-label="Permalink to TemporaryDeformTool.OverlayButtonSpec.__init__"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformTool.OverlayButtonSpec.tooltip" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">tooltip</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformTool.OverlayButtonSpec.tooltip"></a>
+    <a class="headerlink" href="#TemporaryDeformTool.OverlayButtonSpec.tooltip" aria-label="Permalink to TemporaryDeformTool.OverlayButtonSpec.tooltip"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformTool.OverlayButtonSpec.icons" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">icons</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformTool.OverlayButtonSpec.icons"></a>
+    <a class="headerlink" href="#TemporaryDeformTool.OverlayButtonSpec.icons" aria-label="Permalink to TemporaryDeformTool.OverlayButtonSpec.icons"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformTool.OverlayButtonSpec.order" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">order</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformTool.OverlayButtonSpec.order"></a>
+    <a class="headerlink" href="#TemporaryDeformTool.OverlayButtonSpec.order" aria-label="Permalink to TemporaryDeformTool.OverlayButtonSpec.order"></a>
     
     
 
                             </div>
                             <div id="TemporaryDeformTool.OverlayButtonSpec.target_kinds" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">target_kinds</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformTool.OverlayButtonSpec.target_kinds"></a>
+    <a class="headerlink" href="#TemporaryDeformTool.OverlayButtonSpec.target_kinds" aria-label="Permalink to TemporaryDeformTool.OverlayButtonSpec.target_kinds"></a>
     
     
 
                             </div>
                 </section>
                 <section id="TemporaryDeformToolRegistry">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">TemporaryDeformToolRegistry</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry" aria-label="Permalink to TemporaryDeformToolRegistry"></a>
     
             <div class="docstring"><p>Plugin-generation-owned registry for custom Temporary Deform Tools, obtained through <code>PluginContext.services()</code>.</p>
 
@@ -2488,14 +2487,14 @@
 
 
                             <div id="TemporaryDeformToolRegistry.activate" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">activate</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">tool_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry.activate"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry.activate" aria-label="Permalink to TemporaryDeformToolRegistry.activate"></a>
     
             <div class="docstring"><p>Activates one registered tool by id on the current modeling view.</p>
 
@@ -2509,14 +2508,14 @@
 
                             </div>
                             <div id="TemporaryDeformToolRegistry.active_tool_id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">active_tool_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry.active_tool_id"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry.active_tool_id" aria-label="Permalink to TemporaryDeformToolRegistry.active_tool_id"></a>
     
             <div class="docstring"><p>Returns the id of the active custom temporary deform tool owned by this registry, if any.</p>
 
@@ -2527,14 +2526,14 @@
 
                             </div>
                             <div id="TemporaryDeformToolRegistry.close" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry.close"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry.close" aria-label="Permalink to TemporaryDeformToolRegistry.close"></a>
     
             <div class="docstring"><p>Revokes all temporary deform tools owned by this plugin generation.</p>
 </div>
@@ -2542,14 +2541,14 @@
 
                             </div>
                             <div id="TemporaryDeformToolRegistry.deactivate" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">deactivate</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry.deactivate"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry.deactivate" aria-label="Permalink to TemporaryDeformToolRegistry.deactivate"></a>
     
             <div class="docstring"><p>Deactivates the currently active custom temporary deform tool owned by this registry.</p>
 </div>
@@ -2557,14 +2556,14 @@
 
                             </div>
                             <div id="TemporaryDeformToolRegistry.is_available" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry.is_available"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry.is_available" aria-label="Permalink to TemporaryDeformToolRegistry.is_available"></a>
     
             <div class="docstring"><p>Reports whether a verified runtime surface backs this registry.</p>
 
@@ -2575,14 +2574,14 @@
 
                             </div>
                             <div id="TemporaryDeformToolRegistry.register" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">register</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">tool</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry.register"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry.register" aria-label="Permalink to TemporaryDeformToolRegistry.register"></a>
     
             <div class="docstring"><p>Registers a custom temporary deform tool for this plugin generation.</p>
 
@@ -2596,7 +2595,7 @@
 
                             </div>
                             <div id="TemporaryDeformToolRegistry.unavailable" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
@@ -2604,7 +2603,7 @@
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry.unavailable"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry.unavailable" aria-label="Permalink to TemporaryDeformToolRegistry.unavailable"></a>
     
             <div class="docstring"><p>Returns the fail-closed sentinel for hosts without verified temporary-deform support.</p>
 
@@ -2616,28 +2615,28 @@
                             </div>
                 </section>
                 <section id="TemporaryDeformToolRegistry.Unavailable">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">TemporaryDeformToolRegistry.Unavailable</span><wbr>(<span class="base">turboism._runtime.SdkEnum</span>, <span class="base"><a href="#TemporaryDeformToolRegistry">TemporaryDeformToolRegistry</a></span>):
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable" aria-label="Permalink to TemporaryDeformToolRegistry.Unavailable"></a>
     
             <div class="docstring"><p>Shared unavailable sentinel.</p>
 </div>
 
 
                             <div id="TemporaryDeformToolRegistry.Unavailable.activate" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">activate</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">tool_id</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable.activate"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable.activate" aria-label="Permalink to TemporaryDeformToolRegistry.Unavailable.activate"></a>
     
             <div class="docstring"><p>Activates one registered tool by id on the current modeling view.</p>
 
@@ -2651,14 +2650,14 @@
 
                             </div>
                             <div id="TemporaryDeformToolRegistry.Unavailable.active_tool_id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">active_tool_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable.active_tool_id"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable.active_tool_id" aria-label="Permalink to TemporaryDeformToolRegistry.Unavailable.active_tool_id"></a>
     
             <div class="docstring"><p>Returns the id of the active custom temporary deform tool owned by this registry, if any.</p>
 
@@ -2669,14 +2668,14 @@
 
                             </div>
                             <div id="TemporaryDeformToolRegistry.Unavailable.close" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">close</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable.close"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable.close" aria-label="Permalink to TemporaryDeformToolRegistry.Unavailable.close"></a>
     
             <div class="docstring"><p>Revokes all temporary deform tools owned by this plugin generation.</p>
 </div>
@@ -2684,14 +2683,14 @@
 
                             </div>
                             <div id="TemporaryDeformToolRegistry.Unavailable.deactivate" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">deactivate</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable.deactivate"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable.deactivate" aria-label="Permalink to TemporaryDeformToolRegistry.Unavailable.deactivate"></a>
     
             <div class="docstring"><p>Deactivates the currently active custom temporary deform tool owned by this registry.</p>
 </div>
@@ -2699,14 +2698,14 @@
 
                             </div>
                             <div id="TemporaryDeformToolRegistry.Unavailable.is_available" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">is_available</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable.is_available"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable.is_available" aria-label="Permalink to TemporaryDeformToolRegistry.Unavailable.is_available"></a>
     
             <div class="docstring"><p>Reports whether a verified runtime surface backs this registry.</p>
 
@@ -2717,14 +2716,14 @@
 
                             </div>
                             <div id="TemporaryDeformToolRegistry.Unavailable.register" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">register</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">tool</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable.register"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable.register" aria-label="Permalink to TemporaryDeformToolRegistry.Unavailable.register"></a>
     
             <div class="docstring"><p>Registers a custom temporary deform tool for this plugin generation.</p>
 
@@ -2738,13 +2737,13 @@
 
                             </div>
                             <div id="TemporaryDeformToolRegistry.Unavailable.INSTANCE" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">INSTANCE</span><span class="annotation">: Any</span>        =
 <span class="default_value">TemporaryDeformToolRegistry$Unavailable.INSTANCE</span>
 
         
     </div>
-    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable.INSTANCE"></a>
+    <a class="headerlink" href="#TemporaryDeformToolRegistry.Unavailable.INSTANCE" aria-label="Permalink to TemporaryDeformToolRegistry.Unavailable.INSTANCE"></a>
     
     
 
@@ -2761,28 +2760,28 @@
                             </div>
                 </section>
                 <section id="ArtMeshTarget">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">ArtMeshTarget</span><wbr>(<span class="base"><a href="#TemporaryDeformContext.DeformTarget">TemporaryDeformContext.DeformTarget</a></span>):
 
         
     </div>
-    <a class="headerlink" href="#ArtMeshTarget"></a>
+    <a class="headerlink" href="#ArtMeshTarget" aria-label="Permalink to ArtMeshTarget"></a>
     
             <div class="docstring"><p>Native-backed handle to one selected editable ArtMesh during a temporary deform session.</p>
 </div>
 
 
                             <div id="ArtMeshTarget.apply_vertex_deltas" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">apply_vertex_deltas</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">delta_by_vertex_index</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ArtMeshTarget.apply_vertex_deltas"></a>
+    <a class="headerlink" href="#ArtMeshTarget.apply_vertex_deltas" aria-label="Permalink to ArtMeshTarget.apply_vertex_deltas"></a>
     
             <div class="docstring"><p>Translates ArtMesh vertices relative to the current stroke baseline.</p>
 
@@ -2793,14 +2792,14 @@
 
                             </div>
                             <div id="ArtMeshTarget.id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ArtMeshTarget.id"></a>
+    <a class="headerlink" href="#ArtMeshTarget.id" aria-label="Permalink to ArtMeshTarget.id"></a>
     
             <div class="docstring"><p>Returns the ArtMesh's stable identifier.</p>
 
@@ -2811,14 +2810,14 @@
 
                             </div>
                             <div id="ArtMeshTarget.kind" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">kind</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ArtMeshTarget.kind"></a>
+    <a class="headerlink" href="#ArtMeshTarget.kind" aria-label="Permalink to ArtMeshTarget.kind"></a>
     
             <div class="docstring"><p>Returns the target's object kind.</p>
 
@@ -2829,14 +2828,14 @@
 
                             </div>
                             <div id="ArtMeshTarget.target_id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">target_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ArtMeshTarget.target_id"></a>
+    <a class="headerlink" href="#ArtMeshTarget.target_id" aria-label="Permalink to ArtMeshTarget.target_id"></a>
     
             <div class="docstring"><p>Returns the target object's stable identifier.</p>
 
@@ -2847,14 +2846,14 @@
 
                             </div>
                             <div id="ArtMeshTarget.vertices" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">vertices</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#ArtMeshTarget.vertices"></a>
+    <a class="headerlink" href="#ArtMeshTarget.vertices" aria-label="Permalink to ArtMeshTarget.vertices"></a>
     
             <div class="docstring"><p>Returns the ArtMesh vertex positions in canvas coordinates.</p>
 
@@ -2875,7 +2874,7 @@
                             </div>
                 </section>
                 <section id="Choice">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -2883,7 +2882,7 @@
 
         
     </div>
-    <a class="headerlink" href="#Choice"></a>
+    <a class="headerlink" href="#Choice" aria-label="Permalink to Choice"></a>
     
             <div class="docstring"><p>Single-choice option rendered as a selector in Tool Details.</p>
 
@@ -2896,68 +2895,68 @@
 
 
                             <div id="Choice.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">Choice</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">items</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">selected_value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#Choice.__init__"></a>
+    <a class="headerlink" href="#Choice.__init__" aria-label="Permalink to Choice.__init__"></a>
     
     
 
                             </div>
                             <div id="Choice.id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#Choice.id"></a>
+    <a class="headerlink" href="#Choice.id" aria-label="Permalink to Choice.id"></a>
     
     
 
                             </div>
                             <div id="Choice.label" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#Choice.label"></a>
+    <a class="headerlink" href="#Choice.label" aria-label="Permalink to Choice.label"></a>
     
     
 
                             </div>
                             <div id="Choice.items" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">items</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#Choice.items"></a>
+    <a class="headerlink" href="#Choice.items" aria-label="Permalink to Choice.items"></a>
     
     
 
                             </div>
                             <div id="Choice.selected_value" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">selected_value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#Choice.selected_value"></a>
+    <a class="headerlink" href="#Choice.selected_value" aria-label="Permalink to Choice.selected_value"></a>
     
     
 
                             </div>
                 </section>
                 <section id="ChoiceItem">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -2965,7 +2964,7 @@
 
         
     </div>
-    <a class="headerlink" href="#ChoiceItem"></a>
+    <a class="headerlink" href="#ChoiceItem" aria-label="Permalink to ChoiceItem"></a>
     
             <div class="docstring"><p>Individual item inside a <code><a href="#Choice">Choice</a></code> option.</p>
 
@@ -2976,65 +2975,65 @@
 
 
                             <div id="ChoiceItem.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">ChoiceItem</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">value</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#ChoiceItem.__init__"></a>
+    <a class="headerlink" href="#ChoiceItem.__init__" aria-label="Permalink to ChoiceItem.__init__"></a>
     
     
 
                             </div>
                             <div id="ChoiceItem.value" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">value</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ChoiceItem.value"></a>
+    <a class="headerlink" href="#ChoiceItem.value" aria-label="Permalink to ChoiceItem.value"></a>
     
     
 
                             </div>
                             <div id="ChoiceItem.label" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#ChoiceItem.label"></a>
+    <a class="headerlink" href="#ChoiceItem.label" aria-label="Permalink to ChoiceItem.label"></a>
     
     
 
                             </div>
                 </section>
                 <section id="DeformTarget">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">DeformTarget</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#DeformTarget"></a>
+    <a class="headerlink" href="#DeformTarget" aria-label="Permalink to DeformTarget"></a>
     
             <div class="docstring"><p>Common supertype for editable objects bound to a temporary deform session.</p>
 </div>
 
 
                             <div id="DeformTarget.edit_level" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">edit_level</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#DeformTarget.edit_level"></a>
+    <a class="headerlink" href="#DeformTarget.edit_level" aria-label="Permalink to DeformTarget.edit_level"></a>
     
             <div class="docstring"><p>Returns the modeling edit level currently active in the view (typically 1, 2, or 3).</p>
 
@@ -3045,14 +3044,14 @@
 
                             </div>
                             <div id="DeformTarget.kind" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">kind</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#DeformTarget.kind"></a>
+    <a class="headerlink" href="#DeformTarget.kind" aria-label="Permalink to DeformTarget.kind"></a>
     
             <div class="docstring"><p>Returns the target's object kind.</p>
 
@@ -3063,14 +3062,14 @@
 
                             </div>
                             <div id="DeformTarget.target_id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">target_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#DeformTarget.target_id"></a>
+    <a class="headerlink" href="#DeformTarget.target_id" aria-label="Permalink to DeformTarget.target_id"></a>
     
             <div class="docstring"><p>Returns the target object's stable identifier.</p>
 
@@ -3082,7 +3081,7 @@
                             </div>
                 </section>
                 <section id="GridLayer">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -3090,7 +3089,7 @@
 
         
     </div>
-    <a class="headerlink" href="#GridLayer"></a>
+    <a class="headerlink" href="#GridLayer" aria-label="Permalink to GridLayer"></a>
     
             <div class="docstring"><p>Immutable snapshot of one 2D control-point grid in canvas coordinates.</p>
 
@@ -3102,56 +3101,56 @@
 
 
                             <div id="GridLayer.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">GridLayer</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">rows</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">columns</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">points</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#GridLayer.__init__"></a>
+    <a class="headerlink" href="#GridLayer.__init__" aria-label="Permalink to GridLayer.__init__"></a>
     
     
 
                             </div>
                             <div id="GridLayer.rows" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">rows</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#GridLayer.rows"></a>
+    <a class="headerlink" href="#GridLayer.rows" aria-label="Permalink to GridLayer.rows"></a>
     
     
 
                             </div>
                             <div id="GridLayer.columns" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">columns</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#GridLayer.columns"></a>
+    <a class="headerlink" href="#GridLayer.columns" aria-label="Permalink to GridLayer.columns"></a>
     
     
 
                             </div>
                             <div id="GridLayer.points" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">points</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#GridLayer.points"></a>
+    <a class="headerlink" href="#GridLayer.points" aria-label="Permalink to GridLayer.points"></a>
     
     
 
                             </div>
                 </section>
                 <section id="LineLayer">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -3159,7 +3158,7 @@
 
         
     </div>
-    <a class="headerlink" href="#LineLayer"></a>
+    <a class="headerlink" href="#LineLayer" aria-label="Permalink to LineLayer"></a>
     
             <div class="docstring"><p>One uniformly styled polyline batch rendered on the modeling canvas.</p>
 
@@ -3171,56 +3170,56 @@
 
 
                             <div id="LineLayer.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">LineLayer</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">polylines</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">color</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">width</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#LineLayer.__init__"></a>
+    <a class="headerlink" href="#LineLayer.__init__" aria-label="Permalink to LineLayer.__init__"></a>
     
     
 
                             </div>
                             <div id="LineLayer.polylines" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">polylines</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#LineLayer.polylines"></a>
+    <a class="headerlink" href="#LineLayer.polylines" aria-label="Permalink to LineLayer.polylines"></a>
     
     
 
                             </div>
                             <div id="LineLayer.color" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">color</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#LineLayer.color"></a>
+    <a class="headerlink" href="#LineLayer.color" aria-label="Permalink to LineLayer.color"></a>
     
     
 
                             </div>
                             <div id="LineLayer.width" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">width</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#LineLayer.width"></a>
+    <a class="headerlink" href="#LineLayer.width" aria-label="Permalink to LineLayer.width"></a>
     
     
 
                             </div>
                 </section>
                 <section id="OverlayButtonSpec">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -3228,7 +3227,7 @@
 
         
     </div>
-    <a class="headerlink" href="#OverlayButtonSpec"></a>
+    <a class="headerlink" href="#OverlayButtonSpec" aria-label="Permalink to OverlayButtonSpec"></a>
     
             <div class="docstring"><p>Bounding-box overlay button metadata paired with a custom temporary deform tool.</p>
 
@@ -3241,68 +3240,68 @@
 
 
                             <div id="OverlayButtonSpec.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">OverlayButtonSpec</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">tooltip</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">icons</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">order</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">target_kinds</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#OverlayButtonSpec.__init__"></a>
+    <a class="headerlink" href="#OverlayButtonSpec.__init__" aria-label="Permalink to OverlayButtonSpec.__init__"></a>
     
     
 
                             </div>
                             <div id="OverlayButtonSpec.tooltip" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">tooltip</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#OverlayButtonSpec.tooltip"></a>
+    <a class="headerlink" href="#OverlayButtonSpec.tooltip" aria-label="Permalink to OverlayButtonSpec.tooltip"></a>
     
     
 
                             </div>
                             <div id="OverlayButtonSpec.icons" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">icons</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#OverlayButtonSpec.icons"></a>
+    <a class="headerlink" href="#OverlayButtonSpec.icons" aria-label="Permalink to OverlayButtonSpec.icons"></a>
     
     
 
                             </div>
                             <div id="OverlayButtonSpec.order" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">order</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#OverlayButtonSpec.order"></a>
+    <a class="headerlink" href="#OverlayButtonSpec.order" aria-label="Permalink to OverlayButtonSpec.order"></a>
     
     
 
                             </div>
                             <div id="OverlayButtonSpec.target_kinds" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">target_kinds</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#OverlayButtonSpec.target_kinds"></a>
+    <a class="headerlink" href="#OverlayButtonSpec.target_kinds" aria-label="Permalink to OverlayButtonSpec.target_kinds"></a>
     
     
 
                             </div>
                 </section>
                 <section id="PointLayer">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -3310,7 +3309,7 @@
 
         
     </div>
-    <a class="headerlink" href="#PointLayer"></a>
+    <a class="headerlink" href="#PointLayer" aria-label="Permalink to PointLayer"></a>
     
             <div class="docstring"><p>One uniformly styled control-point or handle batch rendered on the modeling canvas.</p>
 
@@ -3323,89 +3322,89 @@
 
 
                             <div id="PointLayer.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">PointLayer</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">points</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">pixel_size</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">fill_color</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>,</span><span class="param">	<span class="n">border_color</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#PointLayer.__init__"></a>
+    <a class="headerlink" href="#PointLayer.__init__" aria-label="Permalink to PointLayer.__init__"></a>
     
     
 
                             </div>
                             <div id="PointLayer.points" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">points</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PointLayer.points"></a>
+    <a class="headerlink" href="#PointLayer.points" aria-label="Permalink to PointLayer.points"></a>
     
     
 
                             </div>
                             <div id="PointLayer.pixel_size" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">pixel_size</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PointLayer.pixel_size"></a>
+    <a class="headerlink" href="#PointLayer.pixel_size" aria-label="Permalink to PointLayer.pixel_size"></a>
     
     
 
                             </div>
                             <div id="PointLayer.fill_color" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">fill_color</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PointLayer.fill_color"></a>
+    <a class="headerlink" href="#PointLayer.fill_color" aria-label="Permalink to PointLayer.fill_color"></a>
     
     
 
                             </div>
                             <div id="PointLayer.border_color" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">border_color</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#PointLayer.border_color"></a>
+    <a class="headerlink" href="#PointLayer.border_color" aria-label="Permalink to PointLayer.border_color"></a>
     
     
 
                             </div>
                 </section>
                 <section id="RotationDeformerTarget">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">RotationDeformerTarget</span><wbr>(<span class="base"><a href="#TemporaryDeformContext.DeformTarget">TemporaryDeformContext.DeformTarget</a></span>):
 
         
     </div>
-    <a class="headerlink" href="#RotationDeformerTarget"></a>
+    <a class="headerlink" href="#RotationDeformerTarget" aria-label="Permalink to RotationDeformerTarget"></a>
     
             <div class="docstring"><p>Native-backed handle to one selected editable Rotation Deformer during a temporary deform session.</p>
 </div>
 
 
                             <div id="RotationDeformerTarget.angle_degrees" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">angle_degrees</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#RotationDeformerTarget.angle_degrees"></a>
+    <a class="headerlink" href="#RotationDeformerTarget.angle_degrees" aria-label="Permalink to RotationDeformerTarget.angle_degrees"></a>
     
             <div class="docstring"><p>Returns the Rotation Deformer's current rotation angle in degrees.</p>
 
@@ -3416,14 +3415,14 @@
 
                             </div>
                             <div id="RotationDeformerTarget.apply_transform_delta" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">apply_transform_delta</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">origin_delta</span>, </span><span class="param"><span class="n">angle_delta_degrees</span>, </span><span class="param"><span class="n">scale_multiplier</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#RotationDeformerTarget.apply_transform_delta"></a>
+    <a class="headerlink" href="#RotationDeformerTarget.apply_transform_delta" aria-label="Permalink to RotationDeformerTarget.apply_transform_delta"></a>
     
             <div class="docstring"><p>Applies a relative origin, angle, and scale delta from the current stroke baseline.</p>
 
@@ -3436,14 +3435,14 @@
 
                             </div>
                             <div id="RotationDeformerTarget.id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#RotationDeformerTarget.id"></a>
+    <a class="headerlink" href="#RotationDeformerTarget.id" aria-label="Permalink to RotationDeformerTarget.id"></a>
     
             <div class="docstring"><p>Returns the Rotation Deformer's stable identifier.</p>
 
@@ -3454,14 +3453,14 @@
 
                             </div>
                             <div id="RotationDeformerTarget.kind" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">kind</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#RotationDeformerTarget.kind"></a>
+    <a class="headerlink" href="#RotationDeformerTarget.kind" aria-label="Permalink to RotationDeformerTarget.kind"></a>
     
             <div class="docstring"><p>Returns the target's object kind.</p>
 
@@ -3472,14 +3471,14 @@
 
                             </div>
                             <div id="RotationDeformerTarget.origin" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">origin</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#RotationDeformerTarget.origin"></a>
+    <a class="headerlink" href="#RotationDeformerTarget.origin" aria-label="Permalink to RotationDeformerTarget.origin"></a>
     
             <div class="docstring"><p>Returns the Rotation Deformer's origin in canvas coordinates.</p>
 
@@ -3490,14 +3489,14 @@
 
                             </div>
                             <div id="RotationDeformerTarget.scale" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">scale</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#RotationDeformerTarget.scale"></a>
+    <a class="headerlink" href="#RotationDeformerTarget.scale" aria-label="Permalink to RotationDeformerTarget.scale"></a>
     
             <div class="docstring"><p>Returns the Rotation Deformer's current scale factor.</p>
 
@@ -3508,14 +3507,14 @@
 
                             </div>
                             <div id="RotationDeformerTarget.target_id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">target_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#RotationDeformerTarget.target_id"></a>
+    <a class="headerlink" href="#RotationDeformerTarget.target_id" aria-label="Permalink to RotationDeformerTarget.target_id"></a>
     
             <div class="docstring"><p>Returns the target object's stable identifier.</p>
 
@@ -3536,27 +3535,27 @@
                             </div>
                 </section>
                 <section id="TargetKind">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">TargetKind</span><wbr>(<span class="base">turboism._runtime.SdkEnum</span>):
 
         
     </div>
-    <a class="headerlink" href="#TargetKind"></a>
+    <a class="headerlink" href="#TargetKind" aria-label="Permalink to TargetKind"></a>
     
             <div class="docstring"><p>Host object kind for a temporary deform target.</p>
 </div>
 
 
                             <div id="TargetKind.WARP_DEFORMER" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">WARP_DEFORMER</span><span class="annotation">: Any</span>        =
 <span class="default_value">TemporaryDeformContext$<a href="#TargetKind.WARP_DEFORMER">TargetKind.WARP_DEFORMER</a></span>
 
         
     </div>
-    <a class="headerlink" href="#TargetKind.WARP_DEFORMER"></a>
+    <a class="headerlink" href="#TargetKind.WARP_DEFORMER" aria-label="Permalink to TargetKind.WARP_DEFORMER"></a>
     
             <div class="docstring"><p>Warp deformer option.</p>
 </div>
@@ -3564,13 +3563,13 @@
 
                             </div>
                             <div id="TargetKind.ART_MESH" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">ART_MESH</span><span class="annotation">: Any</span>        =
 <span class="default_value">TemporaryDeformContext$<a href="#TargetKind.ART_MESH">TargetKind.ART_MESH</a></span>
 
         
     </div>
-    <a class="headerlink" href="#TargetKind.ART_MESH"></a>
+    <a class="headerlink" href="#TargetKind.ART_MESH" aria-label="Permalink to TargetKind.ART_MESH"></a>
     
             <div class="docstring"><p>Art mesh option.</p>
 </div>
@@ -3578,13 +3577,13 @@
 
                             </div>
                             <div id="TargetKind.ROTATION_DEFORMER" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">ROTATION_DEFORMER</span><span class="annotation">: Any</span>        =
 <span class="default_value">TemporaryDeformContext$<a href="#TargetKind.ROTATION_DEFORMER">TargetKind.ROTATION_DEFORMER</a></span>
 
         
     </div>
-    <a class="headerlink" href="#TargetKind.ROTATION_DEFORMER"></a>
+    <a class="headerlink" href="#TargetKind.ROTATION_DEFORMER" aria-label="Permalink to TargetKind.ROTATION_DEFORMER"></a>
     
             <div class="docstring"><p>Rotation deformer option.</p>
 </div>
@@ -3593,7 +3592,7 @@
                             </div>
                 </section>
                 <section id="Toggle">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -3601,7 +3600,7 @@
 
         
     </div>
-    <a class="headerlink" href="#Toggle"></a>
+    <a class="headerlink" href="#Toggle" aria-label="Permalink to Toggle"></a>
     
             <div class="docstring"><p>Boolean toggle option rendered as a checkbox in Tool Details.</p>
 
@@ -3613,77 +3612,77 @@
 
 
                             <div id="Toggle.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">Toggle</span><span class="signature pdoc-code condensed">(<span class="param"><span class="nb">id</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">label</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>, </span><span class="param"><span class="n">selected</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#Toggle.__init__"></a>
+    <a class="headerlink" href="#Toggle.__init__" aria-label="Permalink to Toggle.__init__"></a>
     
     
 
                             </div>
                             <div id="Toggle.id" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">id</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#Toggle.id"></a>
+    <a class="headerlink" href="#Toggle.id" aria-label="Permalink to Toggle.id"></a>
     
     
 
                             </div>
                             <div id="Toggle.label" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">label</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#Toggle.label"></a>
+    <a class="headerlink" href="#Toggle.label" aria-label="Permalink to Toggle.label"></a>
     
     
 
                             </div>
                             <div id="Toggle.selected" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">selected</span><span class="annotation">: Any</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#Toggle.selected"></a>
+    <a class="headerlink" href="#Toggle.selected" aria-label="Permalink to Toggle.selected"></a>
     
     
 
                             </div>
                 </section>
                 <section id="WarpDeformerTarget">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">WarpDeformerTarget</span><wbr>(<span class="base"><a href="#TemporaryDeformContext.DeformTarget">TemporaryDeformContext.DeformTarget</a></span>):
 
         
     </div>
-    <a class="headerlink" href="#WarpDeformerTarget"></a>
+    <a class="headerlink" href="#WarpDeformerTarget" aria-label="Permalink to WarpDeformerTarget"></a>
     
             <div class="docstring"><p>Native-backed handle to one selected editable Warp Deformer during a temporary deform session.</p>
 </div>
 
 
                             <div id="WarpDeformerTarget.apply_bezier_deltas" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">apply_bezier_deltas</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">delta_by_anchor_index</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#WarpDeformerTarget.apply_bezier_deltas"></a>
+    <a class="headerlink" href="#WarpDeformerTarget.apply_bezier_deltas" aria-label="Permalink to WarpDeformerTarget.apply_bezier_deltas"></a>
     
             <div class="docstring"><p>Translates Bezier anchor points (and their tangent handles) relative to the current stroke baseline, then projects the conversion division grid from the updated Bezier surface.</p>
 
@@ -3694,14 +3693,14 @@
 
                             </div>
                             <div id="WarpDeformerTarget.apply_conversion_deltas" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">apply_conversion_deltas</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span>, </span><span class="param"><span class="n">delta_by_point_index</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#WarpDeformerTarget.apply_conversion_deltas"></a>
+    <a class="headerlink" href="#WarpDeformerTarget.apply_conversion_deltas" aria-label="Permalink to WarpDeformerTarget.apply_conversion_deltas"></a>
     
             <div class="docstring"><p>Translates conversion control points relative to the current stroke baseline.</p>
 
@@ -3712,14 +3711,14 @@
 
                             </div>
                             <div id="WarpDeformerTarget.bezier_grid" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">bezier_grid</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#WarpDeformerTarget.bezier_grid"></a>
+    <a class="headerlink" href="#WarpDeformerTarget.bezier_grid" aria-label="Permalink to WarpDeformerTarget.bezier_grid"></a>
     
             <div class="docstring"><p>Returns the Bezier control-point anchor grid in canvas coordinates when available.</p>
 
@@ -3730,14 +3729,14 @@
 
                             </div>
                             <div id="WarpDeformerTarget.conversion_grid" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">conversion_grid</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#WarpDeformerTarget.conversion_grid"></a>
+    <a class="headerlink" href="#WarpDeformerTarget.conversion_grid" aria-label="Permalink to WarpDeformerTarget.conversion_grid"></a>
     
             <div class="docstring"><p>Returns the conversion-division control grid in canvas coordinates.</p>
 
@@ -3748,14 +3747,14 @@
 
                             </div>
                             <div id="WarpDeformerTarget.edit_level" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">edit_level</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#WarpDeformerTarget.edit_level"></a>
+    <a class="headerlink" href="#WarpDeformerTarget.edit_level" aria-label="Permalink to WarpDeformerTarget.edit_level"></a>
     
             <div class="docstring"><p>Returns the modeling edit level currently active in the view (typically 1, 2, or 3).</p>
 </div>
@@ -3763,14 +3762,14 @@
 
                             </div>
                             <div id="WarpDeformerTarget.id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#WarpDeformerTarget.id"></a>
+    <a class="headerlink" href="#WarpDeformerTarget.id" aria-label="Permalink to WarpDeformerTarget.id"></a>
     
             <div class="docstring"><p>Returns the deformer's stable identifier.</p>
 
@@ -3781,14 +3780,14 @@
 
                             </div>
                             <div id="WarpDeformerTarget.kind" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">kind</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#WarpDeformerTarget.kind"></a>
+    <a class="headerlink" href="#WarpDeformerTarget.kind" aria-label="Permalink to WarpDeformerTarget.kind"></a>
     
             <div class="docstring"><p>Returns the target's object kind.</p>
 
@@ -3799,14 +3798,14 @@
 
                             </div>
                             <div id="WarpDeformerTarget.target_id" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">target_id</span><span class="signature pdoc-code condensed">(<span class="param"><span class="bp">self</span></span><span class="return-annotation">) -> <span class="n">Any</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#WarpDeformerTarget.target_id"></a>
+    <a class="headerlink" href="#WarpDeformerTarget.target_id" aria-label="Permalink to WarpDeformerTarget.target_id"></a>
     
             <div class="docstring"><p>Returns the target object's stable identifier.</p>
 

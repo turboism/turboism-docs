@@ -13,11 +13,10 @@
     <style>/*! content.css */.pdoc{color:var(--text);box-sizing:border-box;line-height:1.5;background:none;}.pdoc .pdoc-button{cursor:pointer;display:inline-block;border:solid black 1px;border-radius:2px;font-size:.75rem;padding:calc(0.5em - 1px) 1em;transition:100ms all;}.pdoc .alert{padding:1rem 1rem 1rem calc(1.5rem + 24px);border:1px solid transparent;border-radius:.25rem;background-repeat:no-repeat;background-position:.75rem center;margin-bottom:1rem;}.pdoc .alert > em{display:none;}.pdoc .alert > *:last-child{margin-bottom:0;}.pdoc .alert.note{color:#084298;background-color:#cfe2ff;border-color:#b6d4fe;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23084298%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%2016A8%208%200%201%200%208%200a8%208%200%200%200%200%2016zm.93-9.412-1%204.705c-.07.34.029.533.304.533.194%200%20.487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703%200-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381%202.29-.287zM8%205.5a1%201%200%201%201%200-2%201%201%200%200%201%200%202z%22/%3E%3C/svg%3E");}.pdoc .alert.tip{color:#0a3622;background-color:#d1e7dd;border-color:#a3cfbb;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%230a3622%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2%206a6%206%200%201%201%2010.174%204.31c-.203.196-.359.4-.453.619l-.762%201.769A.5.5%200%200%201%2010.5%2013a.5.5%200%200%201%200%201%20.5.5%200%200%201%200%201l-.224.447a1%201%200%200%201-.894.553H6.618a1%201%200%200%201-.894-.553L5.5%2015a.5.5%200%200%201%200-1%20.5.5%200%200%201%200-1%20.5.5%200%200%201-.46-.302l-.761-1.77a2%202%200%200%200-.453-.618A5.98%205.98%200%200%201%202%206m6-5a5%205%200%200%200-3.479%208.592c.263.254.514.564.676.941L5.83%2012h4.342l.632-1.467c.162-.377.413-.687.676-.941A5%205%200%200%200%208%201%22/%3E%3C/svg%3E");}.pdoc .alert.important{color:#055160;background-color:#cff4fc;border-color:#9eeaf9;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23055160%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2%200a2%202%200%200%200-2%202v12a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V2a2%202%200%200%200-2-2zm6%204c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%204.995A.905.905%200%200%201%208%204m.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2%22/%3E%3C/svg%3E");}.pdoc .alert.warning{color:#664d03;background-color:#fff3cd;border-color:#ffecb5;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23664d03%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8.982%201.566a1.13%201.13%200%200%200-1.96%200L.165%2013.233c-.457.778.091%201.767.98%201.767h13.713c.889%200%201.438-.99.98-1.767L8.982%201.566zM8%205c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%205.995A.905.905%200%200%201%208%205zm.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2z%22/%3E%3C/svg%3E");}.pdoc .alert.caution{color:#842029;background-color:#f8d7da;border-color:#f5c2c7;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23842029%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M11.46.146A.5.5%200%200%200%2011.107%200H4.893a.5.5%200%200%200-.353.146L.146%204.54A.5.5%200%200%200%200%204.893v6.214a.5.5%200%200%200%20.146.353l4.394%204.394a.5.5%200%200%200%20.353.146h6.214a.5.5%200%200%200%20.353-.146l4.394-4.394a.5.5%200%200%200%20.146-.353V4.893a.5.5%200%200%200-.146-.353zM8%204c.535%200%20.954.462.9.995l-.35%203.507a.552.552%200%200%201-1.1%200L7.1%204.995A.905.905%200%200%201%208%204m.002%206a1%201%200%201%201%200%202%201%201%200%200%201%200-2%22/%3E%3C/svg%3E");}.pdoc .alert.danger{color:#842029;background-color:#f8d7da;border-color:#f5c2c7;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23842029%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M5.52.359A.5.5%200%200%201%206%200h4a.5.5%200%200%201%20.474.658L8.694%206H12.5a.5.5%200%200%201%20.395.807l-7%209a.5.5%200%200%201-.873-.454L6.823%209.5H3.5a.5.5%200%200%201-.48-.641l2.5-8.5z%22/%3E%3C/svg%3E");}.pdoc .visually-hidden{position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;margin:-1px !important;overflow:hidden !important;clip:rect(0, 0, 0, 0) !important;white-space:nowrap !important;border:0 !important;}.pdoc h1, .pdoc h2, .pdoc h3{font-weight:300;margin:.3em 0;padding:.2em 0;}.pdoc > section:not(.module-info) h1{font-size:1.5rem;font-weight:500;}.pdoc > section:not(.module-info) h2{font-size:1.4rem;font-weight:500;}.pdoc > section:not(.module-info) h3{font-size:1.3rem;font-weight:500;}.pdoc > section:not(.module-info) h4{font-size:1.2rem;}.pdoc > section:not(.module-info) h5{font-size:1.1rem;}.pdoc a{text-decoration:none;color:var(--link);}.pdoc a:hover{color:var(--link-hover);}.pdoc blockquote{margin-left:2rem;}.pdoc pre{border-top:1px solid var(--accent2);border-bottom:1px solid var(--accent2);margin-top:0;margin-bottom:1em;padding:.5rem 0 .5rem .5rem;overflow-x:auto;background-color:var(--code);}.pdoc code{color:var(--text);padding:.2em .4em;margin:0;font-size:85%;background-color:var(--accent);border-radius:6px;}.pdoc a > code{color:inherit;}.pdoc pre > code{display:inline-block;font-size:inherit;background:none;border:none;padding:0;}.pdoc > section:not(.module-info){margin-bottom:1.5rem;}.pdoc .modulename{margin-top:0;font-weight:bold;}.pdoc .modulename a{color:var(--link);transition:100ms all;}.pdoc .git-button{float:right;border:solid var(--link) 1px;}.pdoc .git-button:hover{background-color:var(--link);color:var(--pdoc-background);}.view-source-toggle-state,.view-source-toggle-state ~ .pdoc-code{display:none;}.view-source-toggle-state:checked ~ .pdoc-code{display:block;}.view-source-button{display:inline-block;float:right;font-size:.75rem;line-height:1.5rem;color:var(--muted);padding:0 .4rem 0 1.3rem;cursor:pointer;text-indent:-2px;}.view-source-button > span{visibility:hidden;}.module-info .view-source-button{float:none;display:flex;justify-content:flex-end;margin:-1.2rem .4rem -.2rem 0;}.view-source-button::before{position:absolute;content:"View Source";display:list-item;list-style-type:disclosure-closed;}.view-source-toggle-state:checked ~ .attr .view-source-button::before,.view-source-toggle-state:checked ~ .view-source-button::before{list-style-type:disclosure-open;}.pdoc .docstring{margin-bottom:1.5rem;}.pdoc section:not(.module-info) .docstring{margin-left:clamp(0rem, 5vw - 2rem, 1rem);}.pdoc .docstring .pdoc-code{margin-left:1em;margin-right:1em;}.pdoc h1:target,.pdoc h2:target,.pdoc h3:target,.pdoc h4:target,.pdoc h5:target,.pdoc h6:target,.pdoc .pdoc-code > pre > span:target{background-color:var(--active);box-shadow:-1rem 0 0 0 var(--active);}.pdoc .pdoc-code > pre > span:target{display:block;}.pdoc div:target > .attr,.pdoc section:target > .attr,.pdoc dd:target > a{background-color:var(--active);}.pdoc *{scroll-margin:2rem;}.pdoc .pdoc-code .linenos{user-select:none;}.pdoc .attr:hover{filter:contrast(0.95);}.pdoc section, .pdoc .classattr{position:relative;}.pdoc .headerlink{--width:clamp(1rem, 3vw, 2rem);position:absolute;top:0;left:calc(0rem - var(--width));transition:all 100ms ease-in-out;opacity:0;}.pdoc .headerlink::before{content:"#";display:block;text-align:center;width:var(--width);height:2.3rem;line-height:2.3rem;font-size:1.5rem;}.pdoc .attr:hover ~ .headerlink,.pdoc *:target > .headerlink,.pdoc .headerlink:hover{opacity:1;}.pdoc .attr{display:block;margin:.5rem 0 .5rem;padding:.4rem .4rem .4rem 1rem;background-color:var(--accent);overflow-x:auto;}.pdoc .classattr{margin-left:2rem;}.pdoc .decorator-deprecated{color:#842029;}.pdoc .decorator-deprecated ~ span{filter:grayscale(1) opacity(0.8);}.pdoc .name{color:var(--name);font-weight:bold;}.pdoc .def{color:var(--def);font-weight:bold;}.pdoc .signature{background-color:transparent;}.pdoc .param, .pdoc .return-annotation{white-space:pre;}.pdoc .signature.multiline .param{display:block;}.pdoc .signature.condensed .param{display:inline-block;}.pdoc .annotation{color:var(--annotation);}.pdoc .view-value-toggle-state,.pdoc .view-value-toggle-state ~ .default_value{display:none;}.pdoc .view-value-toggle-state:checked ~ .default_value{display:inherit;}.pdoc .view-value-button{font-size:.5rem;vertical-align:middle;border-style:dashed;margin-top:-0.1rem;}.pdoc .view-value-button:hover{background:white;}.pdoc .view-value-button::before{content:"show";text-align:center;width:2.2em;display:inline-block;}.pdoc .view-value-toggle-state:checked ~ .view-value-button::before{content:"hide";}.pdoc .inherited{margin-left:2rem;}.pdoc .inherited dt{font-weight:700;}.pdoc .inherited dt, .pdoc .inherited dd{display:inline;margin-left:0;margin-bottom:.5rem;}.pdoc .inherited dd:not(:last-child):after{content:", ";}.pdoc .inherited .class:before{content:"class ";}.pdoc .inherited .function a:after{content:"()";}.pdoc .search-result .docstring{overflow:auto;max-height:25vh;}.pdoc .search-result.focused > .attr{background-color:var(--active);}.pdoc .attribution{margin-top:2rem;display:block;opacity:0.5;transition:all 200ms;filter:grayscale(100%);}.pdoc .attribution:hover{opacity:1;filter:grayscale(0%);}.pdoc .attribution img{margin-left:5px;height:27px;vertical-align:bottom;width:50px;transition:all 200ms;}.pdoc table{display:block;width:max-content;max-width:100%;overflow:auto;margin-bottom:1rem;}.pdoc table th{font-weight:600;}.pdoc table th, .pdoc table td{padding:6px 13px;border:1px solid var(--accent2);}</style>
     <style>/*! custom.css */</style><link data-turboism-style rel="stylesheet" href="../../turboism-fonts.css"><link data-turboism-style rel="stylesheet" href="../../turboism-brand.css"><script data-turboism-script src="../../turboism-nav.js" defer></script>
 </head>
-<body><a data-turboism-skip class="tb-skip-link" href="#sdk-main-content">Skip to main content</a><header data-turboism-nav data-turboism-brand="1.3.0" class="tb-header"><div class="tb-header-row"><a class="tb-logo" href="https://turboism.dev/" aria-label="Turboism">Turboism.</a><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Interface language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div><div class="tb-socials"><a class="tb-icon" href="https://discord.gg/bect4anknH" target="_blank" rel="noopener noreferrer" aria-label="Turboism Discord" title="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52l-.6 1.23a18.3 18.3 0 0 0-5.44 0l-.6-1.23A19.9 19.9 0 0 0 3.9 4.38C.8 8.96-.05 13.44.37 17.85a19.8 19.8 0 0 0 6 3.02l1.29-2.08-1.94-.94.48-.36a14.2 14.2 0 0 0 11.6 0l.49.36-1.94.95 1.28 2.07a19.8 19.8 0 0 0 6-3.02c.5-5.12-.86-9.56-3.31-13.48ZM8.15 15.1c-1.14 0-2.07-1.04-2.07-2.31 0-1.28.91-2.32 2.07-2.32s2.1 1.05 2.08 2.32c0 1.27-.92 2.31-2.08 2.31Zm7.66 0c-1.15 0-2.08-1.04-2.08-2.31 0-1.28.91-2.32 2.08-2.32 1.16 0 2.1 1.05 2.08 2.32 0 1.27-.92 2.31-2.08 2.31Z"/></svg></a><span class="tb-qq" data-tb-qq data-qq-locale="en"><style>.tb-qq-host,.tb-qq{display:inline-flex;position:relative;flex-shrink:0}.tb-qq-trigger{border:0;background:none;cursor:pointer}.tb-qq-trigger:disabled{cursor:default}.tb-qq-trigger[aria-expanded=true]{color:var(--tb-violet);background:var(--tb-soft)}.tb-qq-panel[hidden]{display:none!important}.tb-qq-panel{position:absolute;right:0;top:calc(100% + 16px);width:330px;max-height:calc(100dvh - var(--tb-header-height) - 32px);overflow:auto;padding:23px;background:var(--tb-paper);color:var(--tb-ink);border:1px solid var(--tb-border);border-radius:12px;box-shadow:0 16px 48px #30294b19;text-align:left;font-family:var(--tb-sans);z-index:80;animation:tb-qq-in .16s ease-out}.tb-qq-subtitle{font-size:12px;color:var(--tb-muted);margin:0 0 12px;line-height:1.6}.tb-qq-number{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 11px 7px 14px;background:var(--tb-soft);border-radius:6px}.tb-qq-number code{font:500 19px/1.5 var(--font-mono,monospace);letter-spacing:.06em;color:var(--tb-ink);user-select:all}.tb-qq-copy{font:500 11px/1.3 var(--tb-sans);min-height:40px;padding:8px;background:none;color:var(--tb-violet);border:0;cursor:pointer;border-radius:4px}.tb-qq-copy:hover{background:var(--tb-yellow)}.tb-qq-status:empty{display:none}.tb-qq-status{font-size:11px;line-height:1.6;color:var(--tb-violet);min-height:18px;margin:8px 0 0}@keyframes tb-qq-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}@media(max-width:700px){.tb-qq-panel{position:fixed;top:calc(var(--tb-header-height) + 9px);left:16px;right:16px;width:auto;max-width:400px;margin-left:auto;padding:22px}}@media(prefers-reduced-motion:reduce){.tb-qq-panel{animation:none}}</style><button type="button" class="tb-icon tb-qq-trigger" data-qq-trigger disabled aria-label="Join the Turboism QQ group" title="Join the Turboism QQ group" aria-haspopup="dialog" aria-expanded="false" aria-controls="tb-qq-panel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673.54.065 2.103-2.472 2.103-2.472 0 1.469.756 3.387 2.394 4.771-.612.188-1.363.479-1.845.835-.434.32-.379.646-.301.778.343.578 5.883.369 7.482.189 1.6.18 7.14.389 7.483-.189.078-.132.132-.458-.301-.778-.483-.356-1.233-.646-1.846-.836 1.637-1.384 2.393-3.302 2.393-4.771 0 0 1.563 2.537 2.103 2.472.251-.03.581-1.39-.438-4.673"/></svg></button><section class="tb-qq-panel" id="tb-qq-panel" role="dialog" aria-label="Turboism community on QQ" tabindex="-1" hidden><p class="tb-qq-subtitle" data-qq-text="subtitle">Turboism community on QQ</p><div class="tb-qq-number"><code data-qq-number>726739398</code><button type="button" class="tb-qq-copy" data-qq-copy data-qq-text="copy">Copy ID</button></div><p class="tb-qq-status" data-qq-status aria-live="polite"></p></section></span><a class="tb-icon tb-icon-github" data-tb-github href="https://github.com/turboism/Turboism" target="_blank" rel="noopener noreferrer" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.62 1.22 3.26.94.1-.73.4-1.23.71-1.51-2.5-.29-5.12-1.25-5.12-5.57 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.16a10.76 10.76 0 0 1 5.62 0c2.15-1.46 3.09-1.16 3.09-1.16.61 1.55.23 2.69.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.33-2.63 5.28-5.13 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg><span class="tb-sr-only">Turboism GitHub</span> <span class="tb-github-stars" data-tb-github-stars></span> <span class="tb-sr-only" data-tb-github-stars-suffix></span></a></div><details class="tb-menu"><summary aria-label="Navigation and language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="tb-menu-panel"><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Interface language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div></div></details></div></header>
+<body><a data-turboism-skip class="tb-skip-link" href="#sdk-main-content">Skip to main content</a><header data-turboism-nav data-tb-locale="en" data-turboism-brand="1.6.0" class="tb-header"><div class="tb-header-row"><a class="tb-logo" href="https://turboism.dev/" aria-label="Turboism">Turboism.</a><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs/en" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/changelog" data-tb-label="changelog">Changelog</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div><div class="tb-socials"><a class="tb-icon" href="https://discord.gg/bect4anknH" target="_blank" rel="noopener noreferrer" aria-label="Turboism Discord" title="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52l-.6 1.23a18.3 18.3 0 0 0-5.44 0l-.6-1.23A19.9 19.9 0 0 0 3.9 4.38C.8 8.96-.05 13.44.37 17.85a19.8 19.8 0 0 0 6 3.02l1.29-2.08-1.94-.94.48-.36a14.2 14.2 0 0 0 11.6 0l.49.36-1.94.95 1.28 2.07a19.8 19.8 0 0 0 6-3.02c.5-5.12-.86-9.56-3.31-13.48ZM8.15 15.1c-1.14 0-2.07-1.04-2.07-2.31 0-1.28.91-2.32 2.07-2.32s2.1 1.05 2.08 2.32c0 1.27-.92 2.31-2.08 2.31Zm7.66 0c-1.15 0-2.08-1.04-2.08-2.31 0-1.28.91-2.32 2.08-2.32 1.16 0 2.1 1.05 2.08 2.32 0 1.27-.92 2.31-2.08 2.31Z"/></svg></a><span class="tb-qq" data-tb-qq data-qq-locale="en"><style>.tb-qq-host,.tb-qq{display:inline-flex;position:relative;flex-shrink:0}.tb-qq-trigger{border:0;background:none;cursor:pointer}.tb-qq-trigger:disabled{cursor:default}.tb-qq-trigger[aria-expanded=true]{color:var(--tb-violet);background:var(--tb-soft)}.tb-qq-panel[hidden]{display:none!important}.tb-qq-panel{position:absolute;right:0;top:calc(100% + 16px);width:330px;max-height:calc(100dvh - var(--tb-header-height) - 32px);overflow:auto;padding:23px;background:var(--tb-paper);color:var(--tb-ink);border:1px solid var(--tb-border);border-radius:12px;box-shadow:0 16px 48px #30294b19;text-align:left;font-family:var(--tb-sans);z-index:80;animation:tb-qq-in .16s ease-out}.tb-qq-subtitle{font-size:12px;color:var(--tb-muted);margin:0 0 12px;line-height:1.6}.tb-qq-number{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 11px 7px 14px;background:var(--tb-soft);border-radius:6px}.tb-qq-number code{font:500 19px/1.5 var(--font-mono,monospace);letter-spacing:.06em;color:var(--tb-ink);user-select:all}.tb-qq-copy{font:500 11px/1.3 var(--tb-sans);min-height:40px;padding:8px;background:none;color:var(--tb-violet);border:0;cursor:pointer;border-radius:4px}.tb-qq-copy:hover{background:var(--tb-yellow)}.tb-qq-status:empty{display:none}.tb-qq-status{font-size:11px;line-height:1.6;color:var(--tb-violet);min-height:18px;margin:8px 0 0}@keyframes tb-qq-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}@media(max-width:700px){.tb-qq-panel{position:fixed;top:calc(var(--tb-header-height) + 9px);left:16px;right:16px;width:auto;max-width:400px;margin-left:auto;padding:22px}}@media(prefers-reduced-motion:reduce){.tb-qq-panel{animation:none}}</style><button type="button" class="tb-icon tb-qq-trigger" data-qq-trigger disabled aria-label="Join the Turboism QQ group" title="Join the Turboism QQ group" aria-haspopup="dialog" aria-expanded="false" aria-controls="tb-qq-panel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673.54.065 2.103-2.472 2.103-2.472 0 1.469.756 3.387 2.394 4.771-.612.188-1.363.479-1.845.835-.434.32-.379.646-.301.778.343.578 5.883.369 7.482.189 1.6.18 7.14.389 7.483-.189.078-.132.132-.458-.301-.778-.483-.356-1.233-.646-1.846-.836 1.637-1.384 2.393-3.302 2.393-4.771 0 0 1.563 2.537 2.103 2.472.251-.03.581-1.39-.438-4.673"/></svg></button><section class="tb-qq-panel" id="tb-qq-panel" role="dialog" aria-label="Turboism community on QQ" tabindex="-1" hidden><p class="tb-qq-subtitle" data-qq-text="subtitle">Turboism community on QQ</p><div class="tb-qq-number"><code data-qq-number>726739398</code><button type="button" class="tb-qq-copy" data-qq-copy data-qq-text="copy">Copy ID</button></div><p class="tb-qq-status" data-qq-status aria-live="polite"></p></section></span><a class="tb-icon tb-icon-github" data-tb-github href="https://github.com/turboism/Turboism" target="_blank" rel="noopener noreferrer" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.62 1.22 3.26.94.1-.73.4-1.23.71-1.51-2.5-.29-5.12-1.25-5.12-5.57 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.16a10.76 10.76 0 0 1 5.62 0c2.15-1.46 3.09-1.16 3.09-1.16.61 1.55.23 2.69.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.33-2.63 5.28-5.13 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg><span class="tb-sr-only" data-tb-github-label>Turboism GitHub</span> <span class="tb-github-stars" data-tb-github-stars></span> <span class="tb-sr-only" data-tb-github-stars-suffix></span></a></div><details class="tb-menu"><summary aria-label="Navigation and language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="tb-menu-panel"><nav class="tb-nav" aria-label="Turboism sites"><a href="https://turboism.dev/" data-tb-label="home">Home</a><a href="https://turboism.dev/features" data-tb-label="features">Features</a><a href="https://turboism.dev/docs/en" data-tb-label="docs">Docs</a><a href="https://turboism.dev/sdk/index.html" data-tb-label="sdk" aria-current="page">SDK</a><a href="https://turboism.dev/plugins" data-tb-label="plugins">Plugins</a><a href="https://turboism.dev/sponsor" data-tb-label="sponsor">Sponsor</a><a href="https://turboism.dev/thanks" data-tb-label="thanks">Thanks</a><a href="https://turboism.dev/download" data-tb-label="download">Download</a><a href="https://turboism.dev/changelog" data-tb-label="changelog">Changelog</a><a href="https://turboism.dev/about" data-tb-label="about">About</a></nav><div class="tb-language"><div class="tb-locale" role="group" aria-label="Language"><button type="button" data-tb-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-tb-lang="zh" lang="zh-CN" aria-pressed="false">中文</button><button type="button" data-tb-lang="ja" lang="ja" aria-pressed="false">日本語</button><button type="button" data-tb-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div></div></details></div></header>
     <nav class="pdoc" aria-label="Python SDK API navigation">
-        <label id="navtoggle" for="togglestate" class="pdoc-button"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke-linecap='round' stroke="currentColor" stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg></label>
-        <input id="togglestate" type="checkbox" aria-hidden="true" tabindex="-1">
-        <div>            <a class="pdoc-button module-list-button" href="../ui.html">
+        <button id="navtoggle" type="button" class="pdoc-button" aria-label="Toggle module navigation" aria-expanded="false" aria-controls="pdoc-nav-panel"><svg aria-hidden="true" xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke-linecap='round' stroke="currentColor" stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg></button>
+        <div id="pdoc-nav-panel">            <a class="pdoc-button module-list-button" href="../ui.html">
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-box-arrow-in-left" viewBox="0 0 16 16">
   <path fill-rule="evenodd" d="M10 3.5a.5.5 0 0 0-.5-.5h-8a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 1 1 0v2A1.5 1.5 0 0 1 9.5 14h-8A1.5 1.5 0 0 1 0 12.5v-9A1.5 1.5 0 0 1 1.5 2h8A1.5 1.5 0 0 1 11 3.5v2a.5.5 0 0 1-1 0v-2z"/>
   <path fill-rule="evenodd" d="M4.146 8.354a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H14.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3z"/>
@@ -173,14 +172,14 @@
                 
             </section>
                 <section id="CubismIcon">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">CubismIcon</span><wbr>(<span class="base">turboism._runtime.SdkEnum</span>):
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon"></a>
+    <a class="headerlink" href="#CubismIcon" aria-label="Permalink to CubismIcon"></a>
     
             <div class="docstring"><p>Reviewed native object-icon meanings, independent of host resource paths and themes.</p>
 
@@ -189,13 +188,13 @@
 
 
                             <div id="CubismIcon.ART_MESH" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">ART_MESH</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value"><a href="#CubismIcon.ART_MESH">CubismIcon.ART_MESH</a></span>
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon.ART_MESH"></a>
+    <a class="headerlink" href="#CubismIcon.ART_MESH" aria-label="Permalink to CubismIcon.ART_MESH"></a>
     
             <div class="docstring"><p>Art mesh option.</p>
 </div>
@@ -203,13 +202,13 @@
 
                             </div>
                             <div id="CubismIcon.WARP_DEFORMER" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">WARP_DEFORMER</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value"><a href="#CubismIcon.WARP_DEFORMER">CubismIcon.WARP_DEFORMER</a></span>
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon.WARP_DEFORMER"></a>
+    <a class="headerlink" href="#CubismIcon.WARP_DEFORMER" aria-label="Permalink to CubismIcon.WARP_DEFORMER"></a>
     
             <div class="docstring"><p>Warp deformer option.</p>
 </div>
@@ -217,13 +216,13 @@
 
                             </div>
                             <div id="CubismIcon.ROTATION_DEFORMER" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">ROTATION_DEFORMER</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value"><a href="#CubismIcon.ROTATION_DEFORMER">CubismIcon.ROTATION_DEFORMER</a></span>
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon.ROTATION_DEFORMER"></a>
+    <a class="headerlink" href="#CubismIcon.ROTATION_DEFORMER" aria-label="Permalink to CubismIcon.ROTATION_DEFORMER"></a>
     
             <div class="docstring"><p>Rotation deformer option.</p>
 </div>
@@ -231,13 +230,13 @@
 
                             </div>
                             <div id="CubismIcon.PART" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">PART</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value"><a href="#CubismIcon.PART">CubismIcon.PART</a></span>
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon.PART"></a>
+    <a class="headerlink" href="#CubismIcon.PART" aria-label="Permalink to CubismIcon.PART"></a>
     
             <div class="docstring"><p>Part option.</p>
 </div>
@@ -245,13 +244,13 @@
 
                             </div>
                             <div id="CubismIcon.LOCK" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">LOCK</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value"><a href="#CubismIcon.LOCK">CubismIcon.LOCK</a></span>
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon.LOCK"></a>
+    <a class="headerlink" href="#CubismIcon.LOCK" aria-label="Permalink to CubismIcon.LOCK"></a>
     
             <div class="docstring"><p>Lock option.</p>
 </div>
@@ -259,13 +258,13 @@
 
                             </div>
                             <div id="CubismIcon.LOCK_PLACEHOLDER" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">LOCK_PLACEHOLDER</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value"><a href="#CubismIcon.LOCK_PLACEHOLDER">CubismIcon.LOCK_PLACEHOLDER</a></span>
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon.LOCK_PLACEHOLDER"></a>
+    <a class="headerlink" href="#CubismIcon.LOCK_PLACEHOLDER" aria-label="Permalink to CubismIcon.LOCK_PLACEHOLDER"></a>
     
             <div class="docstring"><p>Lock placeholder option.</p>
 </div>
@@ -273,13 +272,13 @@
 
                             </div>
                             <div id="CubismIcon.PARAMETER" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">PARAMETER</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value"><a href="#CubismIcon.PARAMETER">CubismIcon.PARAMETER</a></span>
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon.PARAMETER"></a>
+    <a class="headerlink" href="#CubismIcon.PARAMETER" aria-label="Permalink to CubismIcon.PARAMETER"></a>
     
             <div class="docstring"><p>Parameter option.</p>
 </div>
@@ -287,13 +286,13 @@
 
                             </div>
                             <div id="CubismIcon.PROJECT" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">PROJECT</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value"><a href="#CubismIcon.PROJECT">CubismIcon.PROJECT</a></span>
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon.PROJECT"></a>
+    <a class="headerlink" href="#CubismIcon.PROJECT" aria-label="Permalink to CubismIcon.PROJECT"></a>
     
             <div class="docstring"><p>Project option.</p>
 </div>
@@ -301,13 +300,13 @@
 
                             </div>
                             <div id="CubismIcon.INSPECTOR" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">INSPECTOR</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value"><a href="#CubismIcon.INSPECTOR">CubismIcon.INSPECTOR</a></span>
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon.INSPECTOR"></a>
+    <a class="headerlink" href="#CubismIcon.INSPECTOR" aria-label="Permalink to CubismIcon.INSPECTOR"></a>
     
             <div class="docstring"><p>Inspector option.</p>
 </div>
@@ -315,13 +314,13 @@
 
                             </div>
                             <div id="CubismIcon.SCENE" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">SCENE</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value"><a href="#CubismIcon.SCENE">CubismIcon.SCENE</a></span>
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon.SCENE"></a>
+    <a class="headerlink" href="#CubismIcon.SCENE" aria-label="Permalink to CubismIcon.SCENE"></a>
     
             <div class="docstring"><p>Scene option.</p>
 </div>
@@ -329,13 +328,13 @@
 
                             </div>
                             <div id="CubismIcon.TIMELINE" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">TIMELINE</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value"><a href="#CubismIcon.TIMELINE">CubismIcon.TIMELINE</a></span>
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon.TIMELINE"></a>
+    <a class="headerlink" href="#CubismIcon.TIMELINE" aria-label="Permalink to CubismIcon.TIMELINE"></a>
     
             <div class="docstring"><p>Timeline option.</p>
 </div>
@@ -343,13 +342,13 @@
 
                             </div>
                             <div id="CubismIcon.LOG" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">LOG</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value"><a href="#CubismIcon.LOG">CubismIcon.LOG</a></span>
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon.LOG"></a>
+    <a class="headerlink" href="#CubismIcon.LOG" aria-label="Permalink to CubismIcon.LOG"></a>
     
             <div class="docstring"><p>Log option.</p>
 </div>
@@ -357,13 +356,13 @@
 
                             </div>
                             <div id="CubismIcon.TREE" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">TREE</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value"><a href="#CubismIcon.TREE">CubismIcon.TREE</a></span>
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon.TREE"></a>
+    <a class="headerlink" href="#CubismIcon.TREE" aria-label="Permalink to CubismIcon.TREE"></a>
     
             <div class="docstring"><p>Tree option.</p>
 </div>
@@ -371,13 +370,13 @@
 
                             </div>
                             <div id="CubismIcon.PARAMETER_INSPECTOR" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">PARAMETER_INSPECTOR</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value"><a href="#CubismIcon.PARAMETER_INSPECTOR">CubismIcon.PARAMETER_INSPECTOR</a></span>
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon.PARAMETER_INSPECTOR"></a>
+    <a class="headerlink" href="#CubismIcon.PARAMETER_INSPECTOR" aria-label="Permalink to CubismIcon.PARAMETER_INSPECTOR"></a>
     
             <div class="docstring"><p>Parameter inspector option.</p>
 </div>
@@ -385,13 +384,13 @@
 
                             </div>
                             <div id="CubismIcon.RESOURCE" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">RESOURCE</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value"><a href="#CubismIcon.RESOURCE">CubismIcon.RESOURCE</a></span>
 
         
     </div>
-    <a class="headerlink" href="#CubismIcon.RESOURCE"></a>
+    <a class="headerlink" href="#CubismIcon.RESOURCE" aria-label="Permalink to CubismIcon.RESOURCE"></a>
     
             <div class="docstring"><p>Resource option.</p>
 </div>
@@ -400,27 +399,27 @@
                             </div>
                 </section>
                 <section id="UiIconAvailability">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">UiIconAvailability</span><wbr>(<span class="base">turboism._runtime.SdkEnum</span>):
 
         
     </div>
-    <a class="headerlink" href="#UiIconAvailability"></a>
+    <a class="headerlink" href="#UiIconAvailability" aria-label="Permalink to UiIconAvailability"></a>
     
             <div class="docstring"><p>Current presentation availability; never an authorization or semantic-history confidence.</p>
 </div>
 
 
                             <div id="UiIconAvailability.AVAILABLE" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">AVAILABLE</span><span class="annotation">: <a href="#UiIconAvailability">UiIconAvailability</a></span>        =
 <span class="default_value"><a href="#UiIconAvailability.AVAILABLE">UiIconAvailability.AVAILABLE</a></span>
 
         
     </div>
-    <a class="headerlink" href="#UiIconAvailability.AVAILABLE"></a>
+    <a class="headerlink" href="#UiIconAvailability.AVAILABLE" aria-label="Permalink to UiIconAvailability.AVAILABLE"></a>
     
             <div class="docstring"><p>The current verified binding has a validated resource ready for display.</p>
 </div>
@@ -428,13 +427,13 @@
 
                             </div>
                             <div id="UiIconAvailability.SERVICE_UNAVAILABLE" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">SERVICE_UNAVAILABLE</span><span class="annotation">: <a href="#UiIconAvailability">UiIconAvailability</a></span>        =
 <span class="default_value"><a href="#UiIconAvailability.SERVICE_UNAVAILABLE">UiIconAvailability.SERVICE_UNAVAILABLE</a></span>
 
         
     </div>
-    <a class="headerlink" href="#UiIconAvailability.SERVICE_UNAVAILABLE"></a>
+    <a class="headerlink" href="#UiIconAvailability.SERVICE_UNAVAILABLE" aria-label="Permalink to UiIconAvailability.SERVICE_UNAVAILABLE"></a>
     
             <div class="docstring"><p>No native resource provider is installed, or it has been disposed.</p>
 </div>
@@ -442,13 +441,13 @@
 
                             </div>
                             <div id="UiIconAvailability.HOST_UNVERIFIED" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">HOST_UNVERIFIED</span><span class="annotation">: <a href="#UiIconAvailability">UiIconAvailability</a></span>        =
 <span class="default_value"><a href="#UiIconAvailability.HOST_UNVERIFIED">UiIconAvailability.HOST_UNVERIFIED</a></span>
 
         
     </div>
-    <a class="headerlink" href="#UiIconAvailability.HOST_UNVERIFIED"></a>
+    <a class="headerlink" href="#UiIconAvailability.HOST_UNVERIFIED" aria-label="Permalink to UiIconAvailability.HOST_UNVERIFIED"></a>
     
             <div class="docstring"><p>The active host identity or requested resource family has not been admitted.</p>
 </div>
@@ -456,13 +455,13 @@
 
                             </div>
                             <div id="UiIconAvailability.RESOURCE_UNAVAILABLE" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">RESOURCE_UNAVAILABLE</span><span class="annotation">: <a href="#UiIconAvailability">UiIconAvailability</a></span>        =
 <span class="default_value"><a href="#UiIconAvailability.RESOURCE_UNAVAILABLE">UiIconAvailability.RESOURCE_UNAVAILABLE</a></span>
 
         
     </div>
-    <a class="headerlink" href="#UiIconAvailability.RESOURCE_UNAVAILABLE"></a>
+    <a class="headerlink" href="#UiIconAvailability.RESOURCE_UNAVAILABLE" aria-label="Permalink to UiIconAvailability.RESOURCE_UNAVAILABLE"></a>
     
             <div class="docstring"><p>The admitted resource is missing, invalid, or exceeds its validation budget.</p>
 </div>
@@ -471,7 +470,7 @@
                             </div>
                 </section>
                 <section id="UiIconRef">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -479,7 +478,7 @@
 
         
     </div>
-    <a class="headerlink" href="#UiIconRef"></a>
+    <a class="headerlink" href="#UiIconRef" aria-label="Permalink to UiIconRef"></a>
     
             <div class="docstring"><p>Immutable declarative icon reference, never a native handle or resource address.</p>
 
@@ -491,32 +490,32 @@
 
 
                             <div id="UiIconRef.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">UiIconRef</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">icon</span><span class="p">:</span> <span class="n"><a href="#CubismIcon">CubismIcon</a></span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#UiIconRef.__init__"></a>
+    <a class="headerlink" href="#UiIconRef.__init__" aria-label="Permalink to UiIconRef.__init__"></a>
     
     
 
                             </div>
                             <div id="UiIconRef.icon" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">icon</span><span class="annotation">: <a href="#CubismIcon">CubismIcon</a></span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#UiIconRef.icon"></a>
+    <a class="headerlink" href="#UiIconRef.icon" aria-label="Permalink to UiIconRef.icon"></a>
     
     
 
                             </div>
                 </section>
                 <section id="UiRasterImage">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
                     <div class="decorator decorator-dataclass">@dataclass(frozen=True)</div>
 
     <span class="def">class</span>
@@ -524,7 +523,7 @@
 
         
     </div>
-    <a class="headerlink" href="#UiRasterImage"></a>
+    <a class="headerlink" href="#UiRasterImage" aria-label="Permalink to UiRasterImage"></a>
     
             <div class="docstring"><p>Immutable raster pixels for a plugin-provided UI image, independent of any host toolkit.</p>
 
@@ -536,63 +535,63 @@
 
 
                             <div id="UiRasterImage.__init__" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="name">UiRasterImage</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">width</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">height</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="bp">Ellipsis</span>,</span><span class="param">	<span class="n">argb</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span> <span class="o">|</span> <span class="nb">int</span><span class="p">],</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="bp">Ellipsis</span></span>)</span>
 
         
     </div>
-    <a class="headerlink" href="#UiRasterImage.__init__"></a>
+    <a class="headerlink" href="#UiRasterImage.__init__" aria-label="Permalink to UiRasterImage.__init__"></a>
     
     
 
                             </div>
                             <div id="UiRasterImage.width" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">width</span><span class="annotation">: int</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#UiRasterImage.width"></a>
+    <a class="headerlink" href="#UiRasterImage.width" aria-label="Permalink to UiRasterImage.width"></a>
     
     
 
                             </div>
                             <div id="UiRasterImage.height" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">height</span><span class="annotation">: int</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#UiRasterImage.height"></a>
+    <a class="headerlink" href="#UiRasterImage.height" aria-label="Permalink to UiRasterImage.height"></a>
     
     
 
                             </div>
                             <div id="UiRasterImage.argb" class="classattr">
-                                <div class="attr variable">
+                                <div class="attr variable" tabindex="0">
             <span class="name">argb</span><span class="annotation">: Union[Sequence[float | int], Any]</span>        =
 <span class="default_value">None</span>
 
         
     </div>
-    <a class="headerlink" href="#UiRasterImage.argb"></a>
+    <a class="headerlink" href="#UiRasterImage.argb" aria-label="Permalink to UiRasterImage.argb"></a>
     
     
 
                             </div>
                 </section>
                 <section id="UiResourceService">
-                    <div class="attr class">
+                    <div class="attr class" tabindex="0">
             
     <span class="def">class</span>
     <span class="name">UiResourceService</span><wbr>(<span class="base">turboism._runtime.SdkObject</span>):
 
         
     </div>
-    <a class="headerlink" href="#UiResourceService"></a>
+    <a class="headerlink" href="#UiResourceService" aria-label="Permalink to UiResourceService"></a>
     
             <div class="docstring"><p>Bounded native display-resource service. No paths, image bytes or native objects are exposed.</p>
 
@@ -601,14 +600,14 @@
 
 
                             <div id="UiResourceService.availability" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">availability</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">reference</span><span class="p">:</span> <span class="n"><a href="#UiIconRef">UiIconRef</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#UiIconAvailability">UiIconAvailability</a></span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#UiResourceService.availability"></a>
+    <a class="headerlink" href="#UiResourceService.availability" aria-label="Permalink to UiResourceService.availability"></a>
     
             <div class="docstring"><p>Returns current cached availability without exporting the resource.</p>
 
@@ -622,14 +621,14 @@
 
                             </div>
                             <div id="UiResourceService.cubism_icon" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">cubism_icon</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">icon</span><span class="p">:</span> <span class="n"><a href="#CubismIcon">CubismIcon</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#UiIconRef">UiIconRef</a></span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#UiResourceService.cubism_icon"></a>
+    <a class="headerlink" href="#UiResourceService.cubism_icon" aria-label="Permalink to UiResourceService.cubism_icon"></a>
     
             <div class="docstring"><p>Creates a host-independent reference, including when the provider is unavailable.</p>
 
@@ -643,14 +642,14 @@
 
                             </div>
                             <div id="UiResourceService.icon_image" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
             
         <span class="def">def</span>
         <span class="name">icon_image</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="bp">self</span>,</span><span class="param">	<span class="n">reference</span><span class="p">:</span> <span class="n"><a href="#UiIconRef">UiIconRef</a></span></span><span class="return-annotation">) -> <span class="n"><a href="#UiRasterImage">UiRasterImage</a></span> <span class="o">|</span> <span class="kc">None</span>:</span></span>
 
         
     </div>
-    <a class="headerlink" href="#UiResourceService.icon_image"></a>
+    <a class="headerlink" href="#UiResourceService.icon_image" aria-label="Permalink to UiResourceService.icon_image"></a>
     
             <div class="docstring"><p>Returns a detached ARGB raster copy of the resolved Cubism icon when available.</p>
 
@@ -666,7 +665,7 @@
 
                             </div>
                             <div id="UiResourceService.unavailable" class="classattr">
-                                <div class="attr function">
+                                <div class="attr function" tabindex="0">
                     <div class="decorator decorator-staticmethod">@staticmethod</div>
 
         <span class="def">def</span>
@@ -674,7 +673,7 @@
 
         
     </div>
-    <a class="headerlink" href="#UiResourceService.unavailable"></a>
+    <a class="headerlink" href="#UiResourceService.unavailable" aria-label="Permalink to UiResourceService.unavailable"></a>
     
             <div class="docstring"><p>Fail-closed compatibility default for runtimes without an installed resource provider.</p>
 

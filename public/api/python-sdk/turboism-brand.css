@@ -61,8 +61,11 @@ body:has(>nav.pdoc){font-family:var(--tb-sans);background:var(--tb-paper);color:
 body:has(>nav.pdoc) header.tb-header{position:fixed;inset:0 0 auto;width:100%;max-width:none;padding:0;margin:0;z-index:60}
 body:has(>nav.pdoc) header.tb-header nav.tb-nav{position:static;overflow:visible;height:auto;width:auto}
 body:has(>nav.pdoc) header.tb-header+main,body:has(>nav.pdoc) header.tb-header+nav.pdoc+main{margin-top:0}
-.pdoc{--text:var(--tb-ink);--muted:var(--tb-muted);--link:var(--tb-violet);--link-hover:var(--tb-deep);--code:var(--tb-soft);--active:var(--tb-yellow);--accent:var(--tb-soft);--accent2:var(--tb-border);font-family:var(--tb-sans)}
+.pdoc{--text:var(--tb-ink);--muted:var(--tb-muted-on-soft);--link:var(--tb-violet);--link-hover:var(--tb-deep);--code:var(--tb-soft);--active:var(--tb-yellow);--accent:var(--tb-soft);--accent2:var(--tb-border);--def:#007020;font-family:var(--tb-sans)}
+.pdoc .pdoc-code .bp,.pdoc .pdoc-code .k,.pdoc .pdoc-code .kc,.pdoc .pdoc-code .kd,.pdoc .pdoc-code .kn,.pdoc .pdoc-code .kp,.pdoc .pdoc-code .kr,.pdoc .pdoc-code .nb,.pdoc .pdoc-code .nt,.pdoc .pdoc-code .sx{color:#007020}
+.pdoc .headerlink:focus,.pdoc .headerlink:focus-visible{opacity:1;outline:2px solid var(--tb-violet);outline-offset:2px}
+.pdoc .attr:focus-visible{outline:2px solid var(--tb-violet);outline-offset:2px}
 .pdoc code,.pdoc pre,.pdoc kbd,.pdoc samp{font-family:var(--font-mono,SFMono-Regular,Menlo,Monaco,Consolas,monospace)}
 .pdoc *{scroll-margin-top:calc(var(--tb-header-height) + 1.5rem)}
 @media(min-width:770px){nav.pdoc{top:var(--tb-header-height);height:calc(100vh - var(--tb-header-height))}main.pdoc{padding-top:2rem}}
-@media(max-width:769px){nav.pdoc{position:relative}nav.pdoc #navtoggle{top:.75rem;right:1rem;z-index:20}}
+@media(max-width:769px){nav.pdoc{position:relative}nav.pdoc > #pdoc-nav-panel{display:none}nav.pdoc[data-pdoc-nav-open="true"] > #pdoc-nav-panel{display:block}nav.pdoc #navtoggle{top:.75rem;right:1rem;z-index:20;background:transparent;align-items:center;justify-content:center}nav.pdoc #navtoggle:focus-visible{outline:2px solid var(--tb-violet);outline-offset:2px}}
