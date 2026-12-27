@@ -7,23 +7,24 @@ This walkthrough builds a complete out-of-process Python plugin from the officia
 
 Full-lifecycle Python plugins require Turboism 0.70.17 Beta or later; `PluginCustomEvent` and asynchronous baking helpers require `0.70.19` or later.
 
-## 1. Initialize from the starter template
+## 1. Initialize the project
 
-Clone [`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template) and run its setup script so your editor resolves `.pyi` stubs from `turboism-sdk`:
+Install `turboism-sdk` into a virtual environment and scaffold the project with the official `turboism-plugin` CLI (also invokable as `python -m turboism.plugin_cli`), which writes `plugin.json`, root `cubism-versions.json`, unit test starters, and type-checking configs:
 
 ```bash
-git clone https://github.com/turboism/turboism-python-plugin-template.git angle-buddy
+python3 -m venv .venv
+.venv/bin/pip install turboism-sdk
+
+.venv/bin/turboism-plugin init \
+  --dir angle-buddy \
+  --id dev.example.angle-buddy \
+  --name "Angle Buddy" \
+  --requires-cubism \
+  --cubism-versions 5.3.05
 cd angle-buddy
-
-# macOS / Linux: create .venv and install the Beta turboism-sdk wheel
-./scripts/setup.sh --channel beta
-
-# Windows (PowerShell):
-# .\scripts\setup.ps1 -Channel beta
-
-# Or install directly from PyPI inside your virtual environment:
-# pip install turboism-sdk
 ```
+
+Alternatively, clone the standalone starter template [`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template) and run its template wrapper setup script (`./scripts/setup.sh --channel beta` on macOS/Linux or `.\scripts\setup.ps1 -Channel beta` on Windows PowerShell) to create `.venv` and install the Beta `turboism-sdk` wheel.
 
 ## 2. Author a canonical schema v4 manifest
 
@@ -106,7 +107,16 @@ Replace `plugin.json` at the repository root with a canonical `schemaVersion: 4`
 }
 ```
 
-Both the local runtime and Plugin Directory preflight accept `schemaVersion` `2`–`5` (see [Python SDK & Plugins](./python-sdk) for the v2 legacy shorthand vs. v3–v5 canonical field rules).
+Both the local runtime and Plugin Directory preflight accept `schemaVersion` `2`–`5` (see [Python SDK & Plugins](./python-sdk) for the v2 legacy shorthand vs. v3–v5 canonical field rules). Because `plugin.json` declares `"environment": { "requiresCubism": true, ... }`, Plugin Directory preflight requires a regular `cubism-versions.json` sidecar file at the repository root (unlike Java JARs, which place it under `META-INF/turboism/cubism-versions.json`) declaring the Cubism Editor versions your plugin supports (`fullFeatureVersions` must be a subset of `supportedVersions`; list only versions you have actually tested):
+
+```json title="cubism-versions.json"
+{
+  "format": "turboism.plugin-cubism-versions/v1",
+  "plugin": "dev.example.angle-buddy",
+  "supportedVersions": ["5.3.05"],
+  "fullFeatureVersions": ["5.3.05"]
+}
+```
 
 ## 3. Implement lifecycle, storage boundaries, and custom events
 
@@ -202,13 +212,16 @@ def trigger_async_physics_bake(ctx, options):
     return future
 ```
 
-## 5. Package, install, and verify in Cubism Editor
+## 5. Validate, package, install, and verify in Cubism Editor
 
-Build the distributable `.zip` with the starter template packager (which bundles any packages listed in `requirements.txt` into `vendor/` and excludes `.git`, `.venv`, and `__pycache__`):
+Run offline preflight validation and build a deterministic `.zip` archive (with a matching `.sha256` checksum sidecar) using `turboism-plugin`:
 
 ```bash
-.venv/bin/python scripts/build.py
+turboism-plugin validate .
+turboism-plugin package .
 ```
+
+`turboism-plugin package .` validates `plugin.json` and root `cubism-versions.json`, vendors dependencies from `requirements.txt` into `vendor/` when needed, excludes `.git`, `.venv`, `__pycache__`, `scripts/`, and `tests/`, and writes `dist/<id>-<version>.zip` plus `dist/<id>-<version>.zip.sha256`. (If you started from `turboism-python-plugin-template`, its `.venv/bin/python scripts/build.py` script provides a template wrapper around packaging.)
 
 Install and verify the archive:
 

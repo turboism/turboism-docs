@@ -7,23 +7,24 @@ description: 使用 schema v4 manifest、PluginPaths 存储、PluginCustomEvent�
 
 完整生命周期 Python 插件需要 Turboism 0.70.17 Beta 或更高版本；`PluginCustomEvent` 与异步烘焙辅助方法需要 `0.70.19` 或更高版本。
 
-## 1. 从启动模板初始化
+## 1. 初始化项目
 
-克隆 [`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template) 并运行初始化脚本，让编辑器从 `turboism-sdk` 解析 `.pyi` 类型存根：
+在虚拟环境中安装 `turboism-sdk`，并使用官方 `turboism-plugin` CLI（也可通过 `python -m turboism.plugin_cli` 调用）初始化项目；它会自动生成 `plugin.json`、根目录 `cubism-versions.json`、单元测试起步文件及类型检查配置：
 
 ```bash
-git clone https://github.com/turboism/turboism-python-plugin-template.git angle-buddy
+python3 -m venv .venv
+.venv/bin/pip install turboism-sdk
+
+.venv/bin/turboism-plugin init \
+  --dir angle-buddy \
+  --id dev.example.angle-buddy \
+  --name "Angle Buddy" \
+  --requires-cubism \
+  --cubism-versions 5.3.05
 cd angle-buddy
-
-# macOS / Linux：创建 .venv 并安装 Beta turboism-sdk wheel
-./scripts/setup.sh --channel beta
-
-# Windows（PowerShell）：
-# .\scripts\setup.ps1 -Channel beta
-
-# 或在虚拟环境中直接从 PyPI 安装：
-# pip install turboism-sdk
 ```
+
+也可以克隆独立启动模板 [`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template)，并运行模板封装初始化脚本（macOS/Linux 下运行 `./scripts/setup.sh --channel beta`，Windows PowerShell 下运行 `.\scripts\setup.ps1 -Channel beta`）来创建 `.venv` 并安装 Beta 版 `turboism-sdk` wheel。
 
 ## 2. 编写规范的 schema v4 manifest
 
@@ -106,7 +107,16 @@ cd angle-buddy
 }
 ```
 
-本地运行时与插件目录预检均接受 `schemaVersion` `2`–`5`（v2 遗留简写与 v3–v5 规范字段规则见 [Python SDK 与插件](./python-sdk)）。
+本地运行时与插件目录预检均接受 `schemaVersion` `2`–`5`（v2 遗留简写与 v3–v5 规范字段规则见 [Python SDK 与插件](./python-sdk)）。由于 `plugin.json` 声明了 `"environment": { "requiresCubism": true, ... }`，Plugin Directory 预检要求在仓库根目录保留常规文件 `cubism-versions.json` 侧车（不同于 Java JAR 中放在 `META-INF/turboism/cubism-versions.json`），以声明兼容的 Cubism Editor 版本（`fullFeatureVersions` 必须是 `supportedVersions` 的子集，且仅列出实际测试过的版本）：
+
+```json title="cubism-versions.json"
+{
+  "format": "turboism.plugin-cubism-versions/v1",
+  "plugin": "dev.example.angle-buddy",
+  "supportedVersions": ["5.3.05"],
+  "fullFeatureVersions": ["5.3.05"]
+}
+```
 
 ## 3. 实现生命周期、存储边界与自定义事件
 
@@ -202,13 +212,16 @@ def trigger_async_physics_bake(ctx, options):
     return future
 ```
 
-## 5. 打包、安装并在 Cubism Editor 中验证
+## 5. 校验、打包、安装并在 Cubism Editor 中验证
 
-使用启动模板自带的打包脚本构建可分发 `.zip`（它会将 `requirements.txt` 中的依赖打包到 `vendor/` 并排除 `.git`、`.venv` 和 `__pycache__`）：
+使用 `turboism-plugin` 执行离线预检并构建确定性 `.zip` 归档（同时生成对应的 `.sha256` 校验和侧车）：
 
 ```bash
-.venv/bin/python scripts/build.py
+turboism-plugin validate .
+turboism-plugin package .
 ```
+
+`turboism-plugin package .` 会先校验 `plugin.json` 与根目录 `cubism-versions.json`，按需将 `requirements.txt` 中的依赖 vendor 到 `vendor/`，排除 `.git`、`.venv`、`__pycache__`、`scripts/` 和 `tests/`，并输出 `dist/<id>-<version>.zip` 与 `dist/<id>-<version>.zip.sha256`。（如果你基于 `turboism-python-plugin-template` 创建项目，其 `.venv/bin/python scripts/build.py` 提供了打包流程的模板封装。）
 
 安装并验证压缩包：
 

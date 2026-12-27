@@ -16,7 +16,7 @@ Turboism 按以下顺序解析 CPython 3.10+ 解释器（`PythonHostConfiguratio
 3. 环境变量 `TURBOISM_PYTHON_EXECUTABLE`
 4. 系统 `PATH` 中的 `python3` / `python`（Python 3.10+）
 
-可用 `-Dturboism.python.enabled=false` 关闭 Python 宿主。用 `-Dturboism.python.startupTimeoutMillis` 调整启动握手超时（默认 `15000` ms，限制在 `250`–`60000` ms）。受限目录 `<turboism.home>/python` 内的符号链接与 Windows 重解析点会 fail-closed 拒绝。运行时会将会生成的 SDK 文件和共享内存区域放在 `<turboism.home>/state/runtime/python`。
+可用 `-Dturboism.python.enabled=false` 关闭 Python 宿主。用 `-Dturboism.python.startupTimeoutMillis` 调整启动握手超时（默认 `15000` ms，限制在 `250`–`60000` ms）。设置 `-Dturboism.python.sandbox.failClosed=true`（默认 `false`）可在当前宿主内核或环境缺少操作系统级沙箱原语时强制 fail-closed 启动。受限目录 `<turboism.home>/python` 内的符号链接与 Windows 重解析点会 fail-closed 拒绝。运行时会将生成的 SDK 文件和共享内存区域放在 `<turboism.home>/state/runtime/python`。
 
 ## Python SDK 包
 
@@ -249,9 +249,13 @@ Turboism 在安装或加载 Python 插件时绝不调用 `pip` 或访问网络�
 }
 ```
 
-使用起步模板的 `scripts/build.py`（会根据 `requirements.txt` 执行 `pip install --target vendor` 并打包 ZIP，同时排除 `.git`、`.venv` 与 `__pycache__`）：
+推荐使用 `turboism-sdk` 自带的官方 `turboism-plugin package .` 命令（也可通过 `python -m turboism.plugin_cli package .` 调用）：它会将 `requirements.txt` 安装到 `vendorDir`（除非传入 `--skip-vendor`），执行离线预检并构建确定性 `.zip`，同时排除 `.git`、`.venv`、`__pycache__`、`scripts/` 和 `tests/`。在 `turboism-python-plugin-template` 中，`scripts/build.py` 作为该打包步骤的模板封装脚本提供：
 
 ```bash
+# 推荐：官方 turboism-plugin CLI
+turboism-plugin package .
+
+# 起步模板封装替代方式
 .venv/bin/python scripts/build.py
 ```
 
@@ -266,35 +270,61 @@ Turboism 在安装或加载 Python 插件时绝不调用 `pip` 或访问网络�
 
 ## 打包并安装 Python 插件
 
-构建包含 `plugin.json`、入口文件、辅助模块、可选 `vendor/` 目录和可选 README 文件的 ZIP 归档。将 `plugin.json` 放在 ZIP 根目录或单一顶层文件夹中；安装器会解开一层顶层文件夹。
+构建包含 `plugin.json`、可选根目录 `cubism-versions.json`、入口文件、辅助模块、可选 `vendor/` 目录和可选 README 文件的 ZIP 归档。将 `plugin.json` 放在 ZIP 根目录或单一顶层文件夹中；安装器会解开一层顶层文件夹。
 
 ```text
 angle-tools/
 ├── plugin.json
+├── cubism-versions.json  # environment.requiresCubism 为 true 时用于插件目录预检
 ├── main.py
 ├── helpers.py
-├── vendor/          # 可选，声明 python.vendorDir 时使用
+├── vendor/               # 可选，声明 python.vendorDir 时使用
 └── README.md
 ```
 
+### 官方 `turboism-plugin` CLI
+
+安装 `turboism-sdk` 会自动注册零依赖的 `turboism-plugin` 命令行入口（也可通过 `python -m turboism.plugin_cli` 运行），包含三个子命令：
+
+- `turboism-plugin init` — 初始化或重新标识 Python 插件项目，支持显式 `--requires-cubism`、可选 `--cubism-versions` / `--full-feature-versions`（自动写入根目录 `cubism-versions.json`）、`--ui`（`none`/`swing`/`embedded`）、`--requires-python`、`--vendor-dir`、`--turboism-api`、`--category` 及 `--yes`/`--non-interactive`，并生成单元测试起步文件与 mypy/pyright 配置。
+- `turboism-plugin validate [target]`（默认 `.`）— 对插件源码目录或已打包 `.zip` 执行与 `PythonPluginManifestReader`、`PythonPluginZipInstaller` 及插件目录预检对齐的离线校验；传入 `--json` 可输出机器可读结果。
+- `turboism-plugin package [source_dir]`（默认 `.`）— 先校验再打包，按需将 `requirements.txt` vendor 到 `vendorDir`（除非传入 `--skip-vendor`），构建确定性 `.zip`（固定 ZipInfo 时间戳、规范化 POSIX 权限、字典序条目排列）并生成 `.sha256` 校验和侧车（除非传入 `--no-sha256`，可通过 `-o`/`--output` 指定输出路径）。
+
 ```bash
-# 推荐：起步模板打包脚本（处理 requirements.txt vendor 与 ZIP 校验）
+# 推荐：官方 turboism-plugin CLI
+turboism-plugin init --id dev.example.angle-tools --name "Angle Tools" --requires-cubism --cubism-versions 5.3.05
+turboism-plugin validate .
+turboism-plugin package .
+
+# 等效模块入口
+python -m turboism.plugin_cli validate .
+
+# 起步模板封装替代方式
 .venv/bin/python scripts/build.py
-
-# 或在 Linux / macOS 上手动打包
-zip -r angle-tools.zip angle-tools
 ```
 
-```powershell
-# Windows PowerShell
-Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
+### 根目录 `cubism-versions.json` 侧车
+
+与 Java 插件 JAR 将 Cubism 版本元数据放在 `META-INF/turboism/cubism-versions.json` 不同，Python 插件目录与 `.zip` 归档必须将其放在**根目录 `cubism-versions.json`**（与 `plugin.json` 同级，或位于 `.zip` 的单一顶层文件夹内）：
+
+```json title="cubism-versions.json"
+{
+  "format": "turboism.plugin-cubism-versions/v1",
+  "plugin": "dev.example.angle-tools",
+  "supportedVersions": ["5.3.05"],
+  "fullFeatureVersions": ["5.3.05"]
+}
 ```
+
+- `format` 必须为 `"turboism.plugin-cubism-versions/v1"`，且 `plugin` 必须等于 `plugin.json` 中的 `id`。
+- `supportedVersions` 必须为非空数组，包含不重复的 `MAJOR.MINOR.PATCH` 版本字符串（每项最多 32 个字符，最多 **256** 个版本）。可选的 `fullFeatureVersions` 遵循相同规则且必须是 `supportedVersions` 的子集。
+- 文件大小不得超过 **64 KiB**。在插件目录中，`cubism-versions.json` 必须是常规文件；符号链接、Windows 重解析点或逃逸受限目录的路径会被 fail-closed 拒绝。
 
 - 不同分发阶段的大小上限不同：本地 Python ZIP 安装、插件目录预检与 Beta（`>= 0.70.19-beta.1`）桌面端目录校验器（`PluginCatalogVerifier`）对 Python `.zip` 均执行压缩后 **32 MiB**（解压后 128 MiB、2,048 个条目、`plugin.json` 最大 64 KiB）上限，而插件目录向导原始分片上传（规范化前）最高接受 **128 MiB**。（Stable `<= 0.70.16` 桌面客户端对 Java `.jar` 仍执行 **16 MiB** 目录校验上限。）
 - 仅使用 UTF-8 安全的相对路径。安装器会拒绝绝对路径、盘符冒号、目录穿越片段和链接；也会拒绝根目录或单一顶层文件夹中没有 `plugin.json` 的 ZIP。
 - 排除 `.git`、`.venv`、`__pycache__`、编辑器状态和构建缓存。
 - ZIP 安装器在安装前校验 `language`、`plugin.json`、其权限 ID、`turboismApi` 和入口文件。它会替换相同 ID 的已有插件，并拒绝保留的 `dev.turboism.core` ID。
-- 为插件详情加入 `README.md`。详情视图还会读取 `README_zh.md`、`readme.md` 和 `README.txt` 候选文件（最大 1 MiB）；插件目录还接受 `README_ja.md` 和 `README_ko.md`。
+- 为插件详情加入 `README.md`。本地详情视图（`PythonPluginZipInstaller`）与插件目录均会按语言优先读取 `README_zh.md`、`README_ja.md` 和 `README_ko.md`，再回退到 `README.md`、`readme.md` 和 `README.txt`（每个文件最大 1 MiB，且必须为非符号链接的常规文件）。
 
 安装并验证该包：
 

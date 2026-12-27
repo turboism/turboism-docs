@@ -30,15 +30,17 @@ Plugin Directory はキュレーション方式です。`reviewed-third-party` �
 
 フルライフサイクル Python プラグインには Turboism 0.70.17 Beta 以降が必要です。manifest とライフサイクルの契約は [Python SDK とプラグイン](./python-sdk) を参照してください。
 
-- `plugin.json`（`schemaVersion` `2`–`5`、`language: "py"` または `"python"`、最大 64 KiB）を ZIP のルートまたは単一のトップレベルフォルダーに置き、入口の `.py` ファイルと補助モジュールを含めます。
+- 検証とパッケージ化には `turboism-sdk` に同梱されている公式 `turboism-plugin` CLI（`python -m turboism.plugin_cli` でも起動可能）を使用することを推奨します。`turboism-plugin validate .` でオフラインプリフライト検証を行い、`turboism-plugin package .` で決定論的な `.zip` と `.sha256` サイドカーを生成します。
+- `plugin.json`（`schemaVersion` `2`–`5`、`language: "py"` または `"python"`、最大 64 KiB）を ZIP のルートまたは単一のトップレベルフォルダーに置き、入口の `.py` ファイル、補助モジュール、および（`environment.requiresCubism` が `true` の場合は）ルートの `cubism-versions.json` サイドカーを含めます。
 - ローカルランタイムのインストールと Plugin Directory はどちらも同じ Python `.zip` 上限（圧縮後 32 MiB 以下・展開後 128 MiB 以下・エントリ数 2,048 以下）を適用します（ウィザードの生の分割アップロードは正規化前最大 128 MiB）。Beta（`>= 0.70.19-beta.1`）のデスクトップカタログ検証器（`PluginCatalogVerifier`）も最大 32 MiB のカタログ配布パッケージに対応しています（[成果物サイズの上限](#成果物サイズの上限)を参照）。
 - 絶対パス、上位ディレクトリ参照、シンボリックリンクを含まない安全な相対パスを使用します。`.git`、`.venv`、`__pycache__`、エディター状態、ビルドキャッシュを除外します。
 - 文書化された Python manifest フィールド（任意の `python` オブジェクトと `requiresPython` / `vendorDir` を含む）のみを使用します。プリフライトは未知のフィールドを拒否し、`vendorDir` がアーカイブ内の安全な相対ディレクトリであり、上位参照やシンボリックリンクを含まないことを検証します。従来の v2 省略表記（トップレベル `hotReload`、文字列の `permissions`、文字列の `authors`、`permissions[].reason` の省略、依存関係の `versionRange`/`optional`）は `schemaVersion` が `2` の場合のみ許可されます。`schemaVersion` `3`–`5` では正規フィールド（`category`、`lifecycle.hotReload`、空でない `reason` を持つオブジェクト形式の permission、オブジェクト形式の author、依存関係の `version`/`type`）と任意の `i18n` オブジェクト（`baseName` および `locales`）の検証が必要です。宣言する permission ID はすべて **55** 種類の正規 SDK permission ID（`isKnownPermissionId`）に含まれている必要があります。
 - `plugin.json` で `i18n` を宣言すると、プリフライトは ZIP 内から該当する `.properties` ローカライズバンドル（`<baseName>.properties` および `<baseName>_<locale>.properties`）を自動抽出し、ローカライズされた `plugin.name` と `plugin.description` を設定します。
-- プリフライトとランタイムの既定値に注意してください。`environment` または `environment.requiresCubism` が省略または `null` の場合、Plugin Directory プリフライトとランタイム（`PythonPluginManifestReader.normalize`）の双方が `environment.requiresCubism` を `true` として扱います。Cubism に依存しない Python プラグインは `"environment": { "requiresCubism": false }` を明示する必要があります。`turboismApi` の既定値は `[0.70.0,1.0.0)` です。正規の permission ID と Python ランタイム互換の下限 `0.70.17` 以上（例: `"[0.70.17,)"`）を指定してください。
+- プリフライトとランタイムの既定値に注意してください。`environment` または `environment.requiresCubism` が省略または `null` の場合、Plugin Directory プリフライトとランタイム（`PythonPluginManifestReader.normalize`）の双方が `environment.requiresCubism` を `true` として扱います（プリフライトではルート `cubism-versions.json` の検証が必要になります）。Cubism に依存しない Python プラグインは `"environment": { "requiresCubism": false }` を明示する必要があります。`turboismApi` の既定値は `[0.70.0,1.0.0)` です。正規の permission ID と Python ランタイム互換の下限 `0.70.17` 以上（例: `"[0.70.17,)"`）を指定してください。
+- Python のバージョンサイドカーは、Java プラグイン JAR の `META-INF/turboism/cubism-versions.json` とは異なり、パッケージルート（または単一トップレベルフォルダー内の `plugin.json` と同じ階層）に **`cubism-versions.json`** として配置します。JSON には `"format": "turboism.plugin-cubism-versions/v1"`、`plugin.json` の `id` と一致する `"plugin"`、空でない `"supportedVersions"` 配列、任意の `"fullFeatureVersions"` 部分集合（各リスト最大 256 件の重複しない `MAJOR.MINOR.PATCH` バージョン）を記述し、ファイルサイズは最大 64 KiB とします。シンボリックリンクと Windows リパースポイントは fail-closed で拒否されます。
 - パッケージのルートまたは単一のトップレベルフォルダーに `README.md` を含め、任意で `README_zh.md`、`README_ja.md`、`README_ko.md` を含めます。各ファイルは 1 MiB 以下にします。
 - ZIP のルートまたは単一のトップレベルフォルダーにバージョン別変更履歴として `CHANGELOG.md`（および任意の `CHANGELOG_zh.md`、`CHANGELOG_ja.md`、`CHANGELOG_ko.md`）を含めます。各ファイルは **64 KiB** 以下にします。
-- ディレクトリのプリフライトは `plugin.json`（`environment.requiresCubism` や `turboismApi` を含む）を検証し、後述の L2 Python AST 機能スキャンを実行します。正規化されたリリースは runtime `python`、別のカテゴリを選ばない限りカテゴリ `workflow`、タグ `python` として記録されます。
+- ディレクトリのプリフライトは `environment.requiresCubism` をルートの `cubism-versions.json` と照合して検証し（`true` の場合）、後述の L2 Python AST 機能スキャンを実行します。正規化されたリリースは runtime `python`、別のカテゴリを選ばない限りカテゴリ `workflow`、タグ `python` として記録されます。
 
 ## Python AST 機能スキャン
 

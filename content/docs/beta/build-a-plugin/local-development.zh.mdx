@@ -37,26 +37,32 @@ Python 插件需要 Turboism 0.70.17 Beta 或更高版本，以及 Python 3.10+ 
 - 基于独立 Python 插件起步模板仓库 [`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template) 创建或克隆项目，然后运行 `./scripts/setup.sh --channel beta`（Windows PowerShell 下运行 `.\scripts\setup.ps1 -Channel beta`）。该脚本会创建 `.venv`、从 GitHub Releases 下载对应的 `turboism_sdk` wheel、校验 SHA-256 摘要并将其安装到 `.venv`。也可以直接使用 `pip install turboism-sdk` 从 PyPI 将已发布的 wheel 安装到虚拟环境中。
 - 在 VS Code（Python/Pylance）、PyCharm 或其他 Python 语言服务器中，将 `.venv/bin/python`（Linux/macOS）或 `.venv\Scripts\python.exe`（Windows）选为编辑器解释器。`py.typed` 标记与相邻的 `.pyi` 存根会为 `turboism`、`turboism.cubism`、record、枚举和异常提供补全。
 - 如需基于 Turboism 源码检出的本地 SDK 修改进行开发，运行 `./gradlew :runtime:generatePythonSdkBindings`（生成 `build/python-sdk-dist/` 与 `build/python-sdk-dist/dist/turboism_sdk-<pep440_version>-py3-none-any.whl`），然后通过 `./scripts/setup.sh --wheel /path/to/turboism_sdk-*.whl` 或 `python -m pip install -e /path/to/Turboism/build/python-sdk-dist` 安装到 `.venv`。
-- 如果插件需要第三方 Python 包，请在 `requirements.txt` 中声明，构建时通过 `python scripts/build.py` 将其 vendor 到 `vendor/` 目录，并在 `plugin.json` 中设置 `"python": { "vendorDir": "vendor" }`。每个全生命周期 Python 插件都在各自独立的配套 CPython worker 进程中运行以与其他插件隔离（声明 `vendorDir` 时会将其限定到该 worker 的 `PYTHONPATH`），同时 Cubism 内部的插件安装保持 100% 离线。
+- 如果插件需要第三方 Python 包，请在 `requirements.txt` 中声明，构建时通过 `turboism-plugin package .`（或起步模板的 `scripts/build.py` 封装脚本）将其 vendor 到 `vendor/` 目录，并在 `plugin.json` 中设置 `"python": { "vendorDir": "vendor" }`。每个全生命周期 Python 插件都在各自独立的配套 CPython worker 进程中运行以与其他插件隔离（声明 `vendorDir` 时会将其限定到该 worker 的 `PYTHONPATH`），同时 Cubism 内部的插件安装保持 100% 离线。
 - 如需使用自定义解释器运行本地插件，请通过 `-Dturboism.python.executable=<path>` 或 `TURBOISM_PYTHON_EXECUTABLE` 指定路径。
 - 对于源码树内的 Python 插件或脚本，请将其放在 `<turboism.home>/plugins/<plugin-dir>/` 或 `<turboism.home>/scripts/<script-dir>/` 下。Python 源文件不需要 Gradle 同步；请让编辑器指向插件文件夹和 `.venv`。
 
 ```bash
-# 推荐：从官方 Release 拉取独立 wheel 到 .venv
-./scripts/setup.sh --channel beta
-
-# 或直接从 PyPI 安装已发布的 wheel
+# 推荐：安装 turboism-sdk（内含官方 turboism-plugin CLI）
 pip install turboism-sdk
+
+# 初始化项目、运行离线预检并构建确定性 .zip 与 .sha256
+turboism-plugin init --id com.example.my-plugin --name "My Plugin" --requires-cubism --cubism-versions 5.3.05
+turboism-plugin validate .
+turboism-plugin package .
+
+# 也可通过 Python 模块入口调用
+python -m turboism.plugin_cli validate .
+
+# 起步模板封装方式（封装环境初始化与打包流程）
+./scripts/setup.sh --channel beta
+.venv/bin/python scripts/build.py
 
 # 可选：从 Turboism 源码检出构建并安装本地 wheel
 ./gradlew :runtime:generatePythonSdkBindings
 ./scripts/setup.sh --wheel /path/to/Turboism/build/python-sdk-dist/dist/turboism_sdk-*.whl
-
-# 打包插件（如有 requirements.txt，自动 vendor 到 vendor/）
-.venv/bin/python scripts/build.py
 ```
 
-在 Windows PowerShell 中，请运行 `.\scripts\setup.ps1 -Channel beta` 和 `.\.venv\Scripts\python.exe scripts\build.py`。
+在 Windows PowerShell 中，激活 `.venv` 后运行 `turboism-plugin validate .` 与 `turboism-plugin package .`（如使用起步模板封装脚本，则运行 `.\scripts\setup.ps1 -Channel beta` 和 `.\.venv\Scripts\python.exe scripts\build.py`）。
 
 ## Java 插件：构建、安装与调试
 
@@ -76,12 +82,13 @@ Python 插件是一个目录，根目录包含 `plugin.json`，入口模块与�
 ```text
 my-python-plugin/
 ├── plugin.json
+├── cubism-versions.json  # environment.requiresCubism 为 true 时用于插件目录预检
 ├── main.py
 └── helpers.py
 ```
 
-1. 编写 `plugin.json`，声明 `"language": "py"`、相对 `entry`（例如 `"main.py"` 或 `"main.py:MyPlugin"`），以及本地运行时与插件目录预检均支持的 `schemaVersion` `2`–`5`（schema 3–5 必须使用 `lifecycle.hotReload` 与结构化 `authors`/`permissions` 对象）。v2 与 v3–v5 字段契约及生命周期钩子请参见 [Python SDK 与插件](./python-sdk)。
-2. 从 ZIP 安装时，打开 **Turboism → 管理插件… → 安装插件…**，选择 `plugin.json` 位于 ZIP 根目录或单一顶层文件夹中的 `.zip`，并确认本地/未验证来源提示。声明 `lifecycle.hotReload: true`（schema 3–5）或遗留 `hotReload: true`（schema 2）的插件在热重载协调器活动时可以立即应用；否则请重启 Cubism。
+1. 编写 `plugin.json`，声明 `"language": "py"`、相对 `entry`（例如 `"main.py"` 或 `"main.py:MyPlugin"`），以及本地运行时与插件目录预检均支持的 `schemaVersion` `2`–`5`（schema 3–5 必须使用 `lifecycle.hotReload` 与结构化 `authors`/`permissions` 对象）。当 `environment.requiresCubism` 为 `true` 时，在插件根目录放置 **`cubism-versions.json`**（不同于 Java JAR 中的 `META-INF/turboism/cubism-versions.json`），采用 `"format": "turboism.plugin-cubism-versions/v1"`，文件不超过 64 KiB、每个版本列表最多 256 项，且必须为常规文件，拒绝符号链接和 Windows 重解析点。v2 与 v3–v5 字段契约、CLI 参数及生命周期钩子请参见 [Python SDK 与插件](./python-sdk)。
+2. 运行 `turboism-plugin validate .` 与 `turboism-plugin package .` 校验并生成确定性 `.zip` 与 `.sha256` 侧车，然后打开 **Turboism → 管理插件… → 安装插件…**，选择 `plugin.json` 位于 ZIP 根目录或单一顶层文件夹中的 `.zip`，并确认本地/未验证来源提示。声明 `lifecycle.hotReload: true`（schema 3–5）或遗留 `hotReload: true`（schema 2）的插件在热重载协调器活动时可以立即应用；否则请重启 Cubism。
 3. 手动本地回退时，停止 Cubism，将完整插件文件夹复制到 `<turboism.home>/plugins/<plugin-dir>/`。确保 `plugin.json` 位于该文件夹根目录，插件 ID 不在 `disabledPlugins` 中，然后通过同一个 Turboism home 启动 Cubism。不要使用符号链接或嵌套插件文件夹。
 4. 在 **管理插件…** 和 **Turboism → 日志…** 中检查插件运行时类型（`Python`）、版本、有效状态和 Runtime 日志。运行时会记录未处理的回调异常。
 5. Python 脚本使用不同路径。请将 `script.json` 和入口文件放在 `<turboism.home>/scripts/<script-dir>/` 下。脚本没有启用状态，发现时不会执行，只有在宿主插件调用 `ScriptService.run` 时才会运行。

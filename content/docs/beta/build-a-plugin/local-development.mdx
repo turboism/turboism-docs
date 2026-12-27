@@ -37,26 +37,32 @@ Python plugins require Turboism 0.70.17 Beta or later and a Python 3.10+ interpr
 - Create a repository from or clone the standalone Python plugin starter template [`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template) and run `./scripts/setup.sh --channel beta` (or `.\scripts\setup.ps1 -Channel beta` on Windows PowerShell). The setup script creates `.venv`, downloads the matching `turboism_sdk` wheel from GitHub Releases, verifies its SHA-256 digest, and installs it into `.venv`. Alternatively, install the published wheel directly from PyPI into your virtual environment with `pip install turboism-sdk`.
 - Select `.venv/bin/python` (Linux/macOS) or `.venv\Scripts\python.exe` (Windows) as the editor interpreter in VS Code (Python/Pylance), PyCharm, or another Python language server. The `py.typed` marker and adjacent `.pyi` stubs provide completion for `turboism`, `turboism.cubism`, records, enums, and exceptions.
 - To develop against local SDK changes from a Turboism source checkout, run `./gradlew :runtime:generatePythonSdkBindings` (which writes `build/python-sdk-dist/` and `build/python-sdk-dist/dist/turboism_sdk-<pep440_version>-py3-none-any.whl`) and install it into `.venv` with `./scripts/setup.sh --wheel /path/to/turboism_sdk-*.whl` or `python -m pip install -e /path/to/Turboism/build/python-sdk-dist`.
-- If your plugin needs third-party Python packages, declare them in `requirements.txt`, vendor them into `vendor/` at build time (`python scripts/build.py`), and set `"python": { "vendorDir": "vendor" }` in `plugin.json`. Every full-lifecycle Python plugin runs in its own dedicated companion CPython worker isolated from other plugins (with `vendorDir` scoped to that worker's `PYTHONPATH` when declared), while plugin installation inside Cubism remains 100% offline.
+- If your plugin needs third-party Python packages, declare them in `requirements.txt`, vendor them into `vendor/` at build time with `turboism-plugin package .` (or the starter template's `scripts/build.py` wrapper), and set `"python": { "vendorDir": "vendor" }` in `plugin.json`. Every full-lifecycle Python plugin runs in its own dedicated companion CPython worker isolated from other plugins (with `vendorDir` scoped to that worker's `PYTHONPATH` when declared), while plugin installation inside Cubism remains 100% offline.
 - To run local plugins with a custom interpreter, point Turboism at it with `-Dturboism.python.executable=<path>` or `TURBOISM_PYTHON_EXECUTABLE`.
 - For an in-tree Python plugin or script, place it under `<turboism.home>/plugins/<plugin-dir>/` or `<turboism.home>/scripts/<script-dir>/`. Python source files do not need a Gradle sync; point the editor at the plugin folder and `.venv`.
 
 ```bash
-# Recommended: fetch the released standalone wheel into .venv
-./scripts/setup.sh --channel beta
-
-# Or install the published wheel directly from PyPI
+# Recommended: install turboism-sdk (includes the official turboism-plugin CLI)
 pip install turboism-sdk
+
+# Scaffold, run offline preflight validation, and build a deterministic .zip + .sha256
+turboism-plugin init --id com.example.my-plugin --name "My Plugin" --requires-cubism --cubism-versions 5.3.05
+turboism-plugin validate .
+turboism-plugin package .
+
+# Or invoke via Python module entry point
+python -m turboism.plugin_cli validate .
+
+# Starter template alternative (wrapper scripts around setup and packaging)
+./scripts/setup.sh --channel beta
+.venv/bin/python scripts/build.py
 
 # Optional: build and install a local wheel from a Turboism source checkout
 ./gradlew :runtime:generatePythonSdkBindings
 ./scripts/setup.sh --wheel /path/to/Turboism/build/python-sdk-dist/dist/turboism_sdk-*.whl
-
-# Package plugin (and vendor requirements.txt into vendor/ if present)
-.venv/bin/python scripts/build.py
 ```
 
-On Windows PowerShell, run `.\scripts\setup.ps1 -Channel beta` and `.\.venv\Scripts\python.exe scripts\build.py`.
+On Windows PowerShell, activate `.venv` and run `turboism-plugin validate .` and `turboism-plugin package .` (or, with the starter template wrapper scripts, `.\scripts\setup.ps1 -Channel beta` and `.\.venv\Scripts\python.exe scripts\build.py`).
 
 ## Java plugins: build, install, and debug
 
@@ -76,12 +82,13 @@ Develop a Python plugin as a directory with `plugin.json` at the root and its en
 ```text
 my-python-plugin/
 ├── plugin.json
+├── cubism-versions.json  # required when environment.requiresCubism is true for directory preflight
 ├── main.py
 └── helpers.py
 ```
 
-1. Author `plugin.json` with `"language": "py"`, a relative `entry` such as `"main.py"` or `"main.py:MyPlugin"`, and `schemaVersion` `2`–`5` (accepted by both the local runtime and Plugin Directory preflight; use `lifecycle.hotReload` and structured `authors`/`permissions` objects in schema 3–5). See [Python SDK & Plugins](./python-sdk) for the v2 vs. v3–v5 field contract and lifecycle hooks.
-2. To install from a ZIP, open **Turboism → Manage Plugins… → Install plugin…** and choose the `.zip` with `plugin.json` at the ZIP root or inside one top-level folder. Confirm the local/unverified-source prompt. A plugin that declares `lifecycle.hotReload: true` (schema 3–5) or legacy `hotReload: true` (schema 2) can apply immediately when the hot-reload coordinator is active; otherwise restart Cubism.
+1. Author `plugin.json` with `"language": "py"`, a relative `entry` such as `"main.py"` or `"main.py:MyPlugin"`, and `schemaVersion` `2`–`5` (accepted by both the local runtime and Plugin Directory preflight; use `lifecycle.hotReload` and structured `authors`/`permissions` objects in schema 3–5). When `environment.requiresCubism` is `true`, place **`cubism-versions.json`** at the plugin root (unlike Java JARs, which use `META-INF/turboism/cubism-versions.json`) using `"format": "turboism.plugin-cubism-versions/v1"`, at most 64 KiB and 256 versions per list, as a regular file without symlinks or Windows reparse points. See [Python SDK & Plugins](./python-sdk) for the v2 vs. v3–v5 field contract, CLI flags, and lifecycle hooks.
+2. Validate and package with `turboism-plugin validate .` and `turboism-plugin package .` (generating a deterministic `.zip` and `.sha256` sidecar), then open **Turboism → Manage Plugins… → Install plugin…** and choose the `.zip` with `plugin.json` at the ZIP root or inside one top-level folder. Confirm the local/unverified-source prompt. A plugin that declares `lifecycle.hotReload: true` (schema 3–5) or legacy `hotReload: true` (schema 2) can apply immediately when the hot-reload coordinator is active; otherwise restart Cubism.
 3. For a manual local fallback, stop Cubism and copy the complete plugin folder to `<turboism.home>/plugins/<plugin-dir>/`. Keep `plugin.json` at that folder root, ensure the plugin ID is not listed in `disabledPlugins`, and start Cubism through the same Turboism home. Do not use symbolic links or nested plugin folders.
 4. Check the plugin's runtime kind (`Python`), version, effective state, and Runtime logs in **Manage Plugins…** and **Turboism → Logs…**. The runtime logs unhandled callback exceptions.
 5. Python scripts use a different path. Place `script.json` and the entry file under `<turboism.home>/scripts/<script-dir>/`. Scripts have no enable state, are never executed by discovery, and run only when a host plugin calls `ScriptService.run`.

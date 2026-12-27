@@ -30,15 +30,17 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 
 全生命周期 Python 插件需要 Turboism 0.70.17 Beta 或更高版本。Manifest 与生命周期契约请参阅 [Python SDK 与插件](./python-sdk)。
 
-- 将 `plugin.json`（`schemaVersion` `2`–`5`、`language: "py"` 或 `"python"`，最大 64 KiB）放在 ZIP 根目录或单一顶层文件夹中，并包含入口 `.py` 文件和辅助模块。
+- 推荐使用 `turboism-sdk` 自带的官方 `turboism-plugin` CLI（也可通过 `python -m turboism.plugin_cli` 调用）进行校验和打包：运行 `turboism-plugin validate .` 执行离线预检，运行 `turboism-plugin package .` 生成确定性 `.zip` 和 `.sha256` 校验和侧车。
+- 将 `plugin.json`（`schemaVersion` `2`–`5`、`language: "py"` 或 `"python"`，最大 64 KiB）放在 ZIP 根目录或单一顶层文件夹中，并包含入口 `.py` 文件、辅助模块以及（当 `environment.requiresCubism` 为 `true` 时）根目录 `cubism-versions.json` 侧车文件。
 - 本地运行时安装与插件目录对 Python `.zip` 执行一致的上限：压缩后不超过 32 MiB、解压后不超过 128 MiB、条目数不超过 2,048（向导的原始分片上传在规范化前仍接受最大 128 MiB）。Beta（`>= 0.70.19-beta.1`）桌面端目录校验器（`PluginCatalogVerifier`）同样支持最大 32 MiB 的目录分发包（参见[产物大小限制](#产物大小限制)）。
 - 仅使用安全的相对路径，不得包含绝对路径、目录穿越片段或符号链接。排除 `.git`、`.venv`、`__pycache__`、编辑器状态和构建缓存。
 - 仅使用文档列出的 Python manifest 字段（包括可选的 `python` 对象及其 `requiresPython` 和 `vendorDir`）；预检会拒绝未知字段，并校验 `vendorDir` 是归档内安全存在的相对目录且不含路径穿越或符号链接。旧版 v2 简写字段（顶层 `hotReload`、字符串 `permissions`、字符串 `authors`、可省略的 `permissions[].reason` 以及依赖项 `versionRange`/`optional`）仅在 `schemaVersion` 为 `2` 时允许；`schemaVersion` `3`–`5` 必须使用规范字段（`category`、`lifecycle.hotReload`、带非空 `reason` 的对象权限、对象作者及依赖项 `version`/`type`）并校验可选 `i18n` 对象（`baseName` 与 `locales`）。所有声明的权限 ID 同样必须属于 **55** 项规范 SDK 权限 ID（`isKnownPermissionId`）。
 - 当 `plugin.json` 声明了 `i18n` 时，预检会自动从 ZIP 中提取对应的 `.properties` 多语包（`<baseName>.properties` 与 `<baseName>_<locale>.properties`），用于填充本地化 `plugin.name` 与 `plugin.description`。
-- 注意预检与运行时默认值：当 `environment` 或 `environment.requiresCubism` 省略或为 `null` 时，插件目录预检与运行时（`PythonPluginManifestReader.normalize`）均将 `environment.requiresCubism` 默认设为 `true`。不依赖 Cubism 的 Python 插件必须显式声明 `"environment": { "requiresCubism": false }`。省略 `turboismApi` 时默认为 `[0.70.0,1.0.0)`；请声明规范的权限 ID 并将 `turboismApi` 设置为下限至少为 `0.70.17` 的范围（例如 `"[0.70.17,)"`）以确保 Python 运行时兼容。
+- 注意预检与运行时默认值：当 `environment` 或 `environment.requiresCubism` 省略或为 `null` 时，插件目录预检与运行时（`PythonPluginManifestReader.normalize`）均将 `environment.requiresCubism` 默认设为 `true`（预检会据此强制校验根目录 `cubism-versions.json`）。不依赖 Cubism 的 Python 插件必须显式声明 `"environment": { "requiresCubism": false }`。省略 `turboismApi` 时默认为 `[0.70.0,1.0.0)`；请声明规范的权限 ID 并将 `turboismApi` 设置为下限至少为 `0.70.17` 的范围（例如 `"[0.70.17,)"`）以确保 Python 运行时兼容。
+- Python 版本侧车必须放在包根目录（或单一顶层文件夹中，与 `plugin.json` 同级）的 **`cubism-versions.json`**，不同于 Java 插件 JAR 中的 `META-INF/turboism/cubism-versions.json`。其 JSON 必须声明 `"format": "turboism.plugin-cubism-versions/v1"`、与 `plugin.json` 的 `id` 一致的 `"plugin"`、非空的 `"supportedVersions"` 数组以及可选的 `"fullFeatureVersions"` 子集（每个列表最多 256 个不重复的 `MAJOR.MINOR.PATCH` 版本），文件总大小不超过 64 KiB；符号链接和 Windows 重解析点会被 fail-closed 拒绝。
 - 在包根目录或单一顶层文件夹中包含 `README.md`，可选 `README_zh.md`、`README_ja.md` 和 `README_ko.md`。每个文件不得超过 1 MiB。
 - 在 ZIP 根目录或单一顶层文件夹中包含版本更新日志 `CHANGELOG.md`（及可选的 `CHANGELOG_zh.md`、`CHANGELOG_ja.md` 和 `CHANGELOG_ko.md`）。每个文件不得超过 **64 KiB**。
-- 插件目录预检会校验 `plugin.json`（包括 `environment.requiresCubism` 与 `turboismApi`），并运行下文所述的 L2 Python AST 能力扫描。规范化后的发布会记录为运行时 `python`、默认分类 `workflow`（除非你选择其他分类）以及 `python` 标签。
+- 插件目录预检会结合根目录 `cubism-versions.json` 校验 `environment.requiresCubism`（为 `true` 时），并运行下文所述的 L2 Python AST 能力扫描。规范化后的发布会记录为运行时 `python`、默认分类 `workflow`（除非你选择其他分类）以及 `python` 标签。
 
 ## Python AST 能力扫描
 

@@ -16,7 +16,7 @@ Turboism은 다음 순서로 CPython 3.10+ 인터프리터를 찾습니다(`Pyth
 3. `TURBOISM_PYTHON_EXECUTABLE` 환경 변수
 4. 시스템 `PATH`의 `python3` / `python`(Python 3.10+)
 
-`-Dturboism.python.enabled=false`로 Python 호스트를 비활성화할 수 있습니다. 워커 핸드셰이크 시간 제한은 `-Dturboism.python.startupTimeoutMillis`로 조정합니다(기본 `15000` ms, `250`–`60000` ms 범위). `<turboism.home>/python` 내부의 심볼릭 링크 및 Windows 리파스 포인트는 fail-closed로 거부됩니다. 런타임은 생성된 SDK 파일과 공유 메모리 영역을 `<turboism.home>/state/runtime/python`에 배치합니다.
+`-Dturboism.python.enabled=false`로 Python 호스트를 비활성화할 수 있습니다. 워커 핸드셰이크 시간 제한은 `-Dturboism.python.startupTimeoutMillis`로 조정합니다(기본 `15000` ms, `250`–`60000` ms 범위). `-Dturboism.python.sandbox.failClosed=true`(기본 `false`)를 설정하면 현재 호스트 커널이나 환경에서 OS 수준 샌드박스 프리미티브를 사용할 수 없을 때 fail-closed 방식으로 시작을 거부합니다. `<turboism.home>/python` 내부의 심볼릭 링크 및 Windows 리파스 포인트는 fail-closed로 거부됩니다. 런타임은 생성된 SDK 파일과 공유 메모리 영역을 `<turboism.home>/state/runtime/python`에 배치합니다.
 
 ## Python SDK 패키지
 
@@ -249,9 +249,13 @@ Turboism은 Python 플러그인을 설치하거나 로드할 때 `pip`를 호출
 }
 ```
 
-스타터 템플릿의 `scripts/build.py`를 사용하면 `requirements.txt`에서 `pip install --target vendor`를 실행하고 `.git`, `.venv`, `__pycache__`를 제외해 ZIP을 생성할 수 있습니다:
+`turboism-sdk`에 포함된 공식 `turboism-plugin package .` 명령(`python -m turboism.plugin_cli package .`로도 실행 가능)을 사용하는 것이 권장됩니다. `--skip-vendor`를 지정하지 않는 한 `requirements.txt`를 `vendorDir`에 설치하고, 오프라인 사전 검사를 수행한 뒤 `.git`, `.venv`, `__pycache__`, `scripts/`, `tests/`를 제외한 결정적 `.zip`을 생성합니다. `turboism-python-plugin-template`의 `scripts/build.py`는 이 패키징 단계를 감싸는 템플릿 래퍼 스크립트입니다:
 
 ```bash
+# 권장: 공식 turboism-plugin CLI
+turboism-plugin package .
+
+# 스타터 템플릿 래퍼 대안
 .venv/bin/python scripts/build.py
 ```
 
@@ -266,35 +270,61 @@ Turboism은 Python 플러그인을 설치하거나 로드할 때 `pip`를 호출
 
 ## Python 플러그인 패키징 및 설치
 
-`plugin.json`, 진입 파일, 도우미 모듈, 선택적 `vendor/` 디렉터리, 선택적 README 파일을 포함하는 ZIP 아카이브를 만듭니다. `plugin.json`을 ZIP 루트 또는 하나의 최상위 폴더에 두세요. 설치 프로그램은 최상위 폴더 한 겹을 풉니다.
+`plugin.json`, 선택적 루트 `cubism-versions.json`, 진입 파일, 도우미 모듈, 선택적 `vendor/` 디렉터리, 선택적 README 파일을 포함하는 ZIP 아카이브를 만듭니다. `plugin.json`을 ZIP 루트 또는 하나의 최상위 폴더에 두세요. 설치 프로그램은 최상위 폴더 한 겹을 풉니다.
 
 ```text
 angle-tools/
 ├── plugin.json
+├── cubism-versions.json  # environment.requiresCubism이 true일 때 사전 검사에 필요
 ├── main.py
 ├── helpers.py
-├── vendor/          # 선택 사항(python.vendorDir 선언 시)
+├── vendor/               # 선택 사항(python.vendorDir 선언 시)
 └── README.md
 ```
 
+### 공식 `turboism-plugin` CLI
+
+`turboism-sdk`를 설치하면 서드파티 의존성이 없는 `turboism-plugin` 콘솔 스크립트(`python -m turboism.plugin_cli`로도 실행 가능)가 등록되며 세 가지 하위 명령을 제공합니다:
+
+- `turboism-plugin init` — 명시적 `--requires-cubism`, 선택적 `--cubism-versions` / `--full-feature-versions`(루트 `cubism-versions.json` 생성), `--ui`(`none`/`swing`/`embedded`), `--requires-python`, `--vendor-dir`, `--turboism-api`, `--category`, `--yes`/`--non-interactive` 옵션과 함께 Python 플러그인 프로젝트를 스캐폴딩하거나 재식별하며 단위 테스트 스타터와 mypy/pyright 설정도 생성합니다.
+- `turboism-plugin validate [target]`(기본값 `.`) — 플러그인 소스 디렉터리 또는 패키징된 `.zip` 아카이브에 대해 `PythonPluginManifestReader`, `PythonPluginZipInstaller`, 플러그인 디렉터리 사전 검사와 일치하는 오프라인 검증을 실행합니다. `--json`으로 기계 판독 가능한 결과를 출력할 수 있습니다.
+- `turboism-plugin package [source_dir]`(기본값 `.`) — 먼저 검증을 수행하고 필요 시 `requirements.txt`를 `vendorDir`에 번들(`--skip-vendor`로 생략 가능)한 뒤 결정적 `.zip`(고정 ZipInfo 타임스탬프, 정규화된 POSIX 권한, 사전순 항목 정렬)과 `.sha256` 체크섬 사이드카(`--no-sha256`로 생략 가능, `-o`/`--output`으로 출력 경로 지정)를 생성합니다.
+
 ```bash
-# 권장: 스타터 템플릿 패키저(requirements.txt 번들링 및 ZIP 검증 포함)
+# 권장: 공식 turboism-plugin CLI
+turboism-plugin init --id dev.example.angle-tools --name "Angle Tools" --requires-cubism --cubism-versions 5.3.05
+turboism-plugin validate .
+turboism-plugin package .
+
+# 동일한 모듈 진입점
+python -m turboism.plugin_cli validate .
+
+# 스타터 템플릿 래퍼 대안
 .venv/bin/python scripts/build.py
-
-# 또는 Linux / macOS에서 수동 패키징
-zip -r angle-tools.zip angle-tools
 ```
 
-```powershell
-# Windows PowerShell
-Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
+### 루트 `cubism-versions.json` 사이드카
+
+Java 플러그인 JAR가 Cubism 버전 메타데이터를 `META-INF/turboism/cubism-versions.json`에 두는 것과 달리, Python 플러그인 디렉터리와 `.zip` 아카이브는 **루트 `cubism-versions.json`**(`plugin.json`과 같은 위치 또는 `.zip` 내부의 단일 최상위 폴더 안)에 둡니다:
+
+```json title="cubism-versions.json"
+{
+  "format": "turboism.plugin-cubism-versions/v1",
+  "plugin": "dev.example.angle-tools",
+  "supportedVersions": ["5.3.05"],
+  "fullFeatureVersions": ["5.3.05"]
+}
 ```
+
+- `format`은 `"turboism.plugin-cubism-versions/v1"`이어야 하며 `plugin`은 `plugin.json`의 `id`와 일치해야 합니다.
+- `supportedVersions`는 중복 없는 `MAJOR.MINOR.PATCH` 문자열의 비어 있지 않은 배열(각 최대 32자, 최대 **256**개 버전)이어야 합니다. 선택적 `fullFeatureVersions`도 동일한 규칙을 따르며 `supportedVersions`의 부분집합이어야 합니다.
+- 파일 크기는 최대 **64 KiB**입니다. 플러그인 디렉터리에서 `cubism-versions.json`은 일반 파일이어야 하며 심볼릭 링크, Windows 재분석 지점(reparse point), 또는 격리 디렉터리를 벗어나는 경로는 fail-closed 방식으로 거부됩니다.
 
 - 배포 단계별 크기 상한은 서로 다릅니다: 로컬 Python ZIP 설치, 플러그인 디렉터리 사전 검사, Beta(`>= 0.70.19-beta.1`) 데스크톱 카탈로그 검증기(`PluginCatalogVerifier`) 모두 Python `.zip`에 대해 압축 **32 MiB**(압축 해제 128 MiB, 항목 2,048개, `plugin.json` 최대 64 KiB) 상한을 적용하며, 플러그인 디렉터리 마법사의 원본 분할 업로드(정규화 전)는 최대 **128 MiB**까지 허용합니다. (Stable `<= 0.70.16` 데스크톱 클라이언트는 Java `.jar`에 대해 **16 MiB** 카탈로그 검증 상한을 적용합니다.)
 - UTF-8 안전 상대 경로를 사용합니다. 설치 프로그램은 절대 경로, 드라이브 콜론, 상위 경로 탐색, 링크를 거부합니다. 루트나 단일 최상위 폴더에 `plugin.json`이 없는 ZIP도 거부합니다.
 - `.git`, `.venv`, `__pycache__`, 편집기 상태, 빌드 캐시를 제외합니다.
 - ZIP 설치 프로그램은 설치 전에 `language`, `plugin.json`, 권한 ID, `turboismApi`, 진입 파일을 검증합니다. 같은 ID의 기존 플러그인을 교체하고 예약된 `dev.turboism.core` ID를 거부합니다.
-- 플러그인 세부 정보용 `README.md`를 포함하세요. 세부 정보 보기는 `README_zh.md`, `readme.md`, `README.txt` 후보(최대 1 MiB)도 읽습니다. 플러그인 디렉터리는 추가로 `README_ja.md`와 `README_ko.md`를 허용합니다.
+- 플러그인 세부 정보용 `README.md`를 포함하세요. 로컬 세부 정보 보기(`PythonPluginZipInstaller`)와 플러그인 디렉터리 모두 로캘에 따라 `README_zh.md`, `README_ja.md`, `README_ko.md`를 우선 읽고, 없을 경우 `README.md`, `readme.md`, `README.txt`로 대체합니다(각 최대 1 MiB, 심볼릭 링크가 아닌 일반 파일).
 
 패키지 설치 및 확인:
 
