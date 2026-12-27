@@ -1,7 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, ExternalLink, Flag, SquarePen } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  Copy,
+  ExternalLink,
+  FileText,
+  Flag,
+  RotateCw,
+  SquarePen,
+  X,
+} from "lucide-react";
+import { fetchAndCopyMarkdown } from "@/lib/copy-markdown.mjs";
 
 export interface PageActionLabels {
   toolbarLabel: string;
@@ -9,6 +20,11 @@ export interface PageActionLabels {
   copyingMarkdown: string;
   copiedMarkdown: string;
   copyMarkdownError: string;
+  copyMarkdownErrorHint: string;
+  viewMarkdown: string;
+  openRawMarkdown: string;
+  retryCopyMarkdown: string;
+  dismissError: string;
   editOnGithub: string;
   reportIssue: string;
 }
@@ -22,14 +38,23 @@ export interface DocsPageActionsProps {
 
 type CopyState = "idle" | "copying" | "copied" | "error";
 
+interface CopyRecord {
+  url: string;
+  state: CopyState;
+}
+
 const markdownCache = new Map<string, string>();
 
 const ACTION_ITEM_CLASS =
-  "inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--tb-border)] bg-[var(--tb-paper)] px-3 py-1.5 text-xs font-medium text-[var(--tb-muted-on-soft)] transition-colors hover:border-[var(--tb-violet)] hover:bg-[var(--tb-soft)] hover:text-[var(--tb-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--tb-border)] bg-[var(--tb-paper)] px-3 py-2 text-xs font-medium text-[var(--tb-muted-on-soft)] transition-colors hover:border-[var(--tb-violet)] hover:bg-[var(--tb-soft)] hover:text-[var(--tb-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]";
+
+const RECOVERY_ACTION_CLASS =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-red-300 bg-white px-3 py-2 text-xs font-medium text-red-900 transition-colors hover:border-red-500 hover:bg-red-100/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]";
 
 export function DocsPageActions({ markdownUrl, editUrl, issueUrl, labels }: DocsPageActionsProps) {
-  const [copyState, setCopyState] = useState<CopyState>("idle");
+  const [copyRecord, setCopyRecord] = useState<CopyRecord>({ url: markdownUrl, state: "idle" });
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyState: CopyState = copyRecord.url === markdownUrl ? copyRecord.state : "idle";
 
   useEffect(() => {
     return () => {
@@ -37,42 +62,46 @@ export function DocsPageActions({ markdownUrl, editUrl, issueUrl, labels }: Docs
         clearTimeout(resetTimerRef.current);
       }
     };
-  }, []);
+  }, [markdownUrl]);
 
-  async function handleCopyMarkdown() {
-    if (copyState === "copying") return;
+  function clearResetTimer() {
     if (resetTimerRef.current) {
       clearTimeout(resetTimerRef.current);
       resetTimerRef.current = null;
     }
+  }
 
-    setCopyState("copying");
-    try {
-      let markdown = markdownCache.get(markdownUrl);
-      if (markdown === undefined) {
-        const response = await fetch(markdownUrl, {
-          headers: { Accept: "text/markdown, text/plain;q=0.9" },
-        });
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        markdown = await response.text();
-        markdownCache.set(markdownUrl, markdown);
-      }
+  function handleDismissError() {
+    clearResetTimer();
+    setCopyRecord({ url: markdownUrl, state: "idle" });
+  }
 
-      if (!navigator.clipboard?.writeText) {
-        throw new Error("Clipboard API unavailable");
-      }
-      await navigator.clipboard.writeText(markdown);
-      setCopyState("copied");
-    } catch {
-      setCopyState("error");
+  async function handleCopyMarkdown() {
+    if (copyState === "copying") return;
+    clearResetTimer();
+
+    const targetUrl = markdownUrl;
+    setCopyRecord({ url: targetUrl, state: "copying" });
+
+    const result = await fetchAndCopyMarkdown({
+      markdownUrl: targetUrl,
+      cache: markdownCache,
+    });
+
+    if (result.ok) {
+      setCopyRecord({ url: targetUrl, state: "copied" });
+      resetTimerRef.current = setTimeout(() => {
+        setCopyRecord((prev) =>
+          prev.url === targetUrl && prev.state === "copied"
+            ? { url: targetUrl, state: "idle" }
+            : prev,
+        );
+        resetTimerRef.current = null;
+      }, 2500);
+      return;
     }
 
-    resetTimerRef.current = setTimeout(() => {
-      setCopyState("idle");
-      resetTimerRef.current = null;
-    }, 2500);
+    setCopyRecord({ url: targetUrl, state: "error" });
   }
 
   const copyLabel =
@@ -88,7 +117,7 @@ export function DocsPageActions({ markdownUrl, editUrl, issueUrl, labels }: Docs
     copyState === "copied"
       ? labels.copiedMarkdown
       : copyState === "error"
-        ? labels.copyMarkdownError
+        ? `${labels.copyMarkdownError}. ${labels.copyMarkdownErrorHint}`
         : "";
 
   return (
@@ -96,47 +125,106 @@ export function DocsPageActions({ markdownUrl, editUrl, issueUrl, labels }: Docs
       role="group"
       aria-label={labels.toolbarLabel}
       data-docs-page-actions=""
-      className="flex flex-wrap items-center gap-2 border-b border-[var(--tb-border)] pb-4"
+      className="flex flex-col gap-3 border-b border-[var(--tb-border)] pb-4"
     >
-      <button
-        type="button"
-        onClick={handleCopyMarkdown}
-        disabled={copyState === "copying"}
-        data-copy-markdown=""
-        data-copy-state={copyState}
-        className={`${ACTION_ITEM_CLASS} cursor-pointer disabled:cursor-wait disabled:opacity-70`}
-      >
-        {copyState === "copied" ? (
-          <Check className="size-3.5 shrink-0 text-[var(--tb-deep)]" aria-hidden="true" />
-        ) : (
-          <Copy className="size-3.5 shrink-0" aria-hidden="true" />
-        )}
-        <span>{copyLabel}</span>
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={handleCopyMarkdown}
+          disabled={copyState === "copying"}
+          data-copy-markdown=""
+          data-copy-state={copyState}
+          className={`${ACTION_ITEM_CLASS} cursor-pointer disabled:cursor-wait disabled:opacity-70`}
+        >
+          {copyState === "copied" ? (
+            <Check className="size-3.5 shrink-0 text-[var(--tb-deep)]" aria-hidden="true" />
+          ) : copyState === "error" ? (
+            <AlertCircle className="size-3.5 shrink-0 text-red-700" aria-hidden="true" />
+          ) : (
+            <Copy className="size-3.5 shrink-0" aria-hidden="true" />
+          )}
+          <span>{copyLabel}</span>
+        </button>
 
-      <a
-        href={editUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-edit-on-github=""
-        className={ACTION_ITEM_CLASS}
-      >
-        <SquarePen className="size-3.5 shrink-0" aria-hidden="true" />
-        <span>{labels.editOnGithub}</span>
-        <ExternalLink className="size-3 shrink-0 opacity-75" aria-hidden="true" />
-      </a>
+        <a
+          href={markdownUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-view-markdown=""
+          className={ACTION_ITEM_CLASS}
+        >
+          <FileText className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>{labels.viewMarkdown}</span>
+          <ExternalLink className="size-3 shrink-0 opacity-75" aria-hidden="true" />
+        </a>
 
-      <a
-        href={issueUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-report-docs-issue=""
-        className={ACTION_ITEM_CLASS}
-      >
-        <Flag className="size-3.5 shrink-0" aria-hidden="true" />
-        <span>{labels.reportIssue}</span>
-        <ExternalLink className="size-3 shrink-0 opacity-75" aria-hidden="true" />
-      </a>
+        <a
+          href={editUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-edit-on-github=""
+          className={ACTION_ITEM_CLASS}
+        >
+          <SquarePen className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>{labels.editOnGithub}</span>
+          <ExternalLink className="size-3 shrink-0 opacity-75" aria-hidden="true" />
+        </a>
+
+        <a
+          href={issueUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-report-docs-issue=""
+          className={ACTION_ITEM_CLASS}
+        >
+          <Flag className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>{labels.reportIssue}</span>
+          <ExternalLink className="size-3 shrink-0 opacity-75" aria-hidden="true" />
+        </a>
+      </div>
+
+      {copyState === "error" ? (
+        <div
+          data-copy-error-panel=""
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-300 bg-red-50/90 px-3.5 py-2.5 text-xs text-red-900"
+        >
+          <p className="my-0 flex items-center gap-2 font-medium">
+            <AlertCircle className="size-4 shrink-0 text-red-700" aria-hidden="true" />
+            <span>{labels.copyMarkdownErrorHint}</span>
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={markdownUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-copy-error-open-markdown=""
+              className={RECOVERY_ACTION_CLASS}
+            >
+              <FileText className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>{labels.openRawMarkdown}</span>
+              <ExternalLink className="size-3 shrink-0 opacity-75" aria-hidden="true" />
+            </a>
+            <button
+              type="button"
+              onClick={handleCopyMarkdown}
+              data-copy-error-retry=""
+              className={`${RECOVERY_ACTION_CLASS} cursor-pointer`}
+            >
+              <RotateCw className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>{labels.retryCopyMarkdown}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleDismissError}
+              data-copy-error-dismiss=""
+              className={`${RECOVERY_ACTION_CLASS} cursor-pointer`}
+            >
+              <X className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>{labels.dismissError}</span>
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       <span role="status" aria-live="polite" className="sr-only">
         {liveAnnouncement}
