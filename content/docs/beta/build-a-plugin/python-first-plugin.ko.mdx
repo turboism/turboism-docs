@@ -70,6 +70,21 @@ cd angle-buddy
       "id": "turboism.action.register",
       "scope": "application",
       "reason": "Registers the Nudge Angle X action."
+    },
+    {
+      "id": "turboism.event.subscribe",
+      "scope": "application",
+      "reason": "Subscribes to dev.example.angle-updated custom events."
+    },
+    {
+      "id": "turboism.event.publish",
+      "scope": "application",
+      "reason": "Publishes dev.example.angle-updated custom events."
+    },
+    {
+      "id": "turboism.file.write",
+      "scope": "application",
+      "reason": "Persists last-angle.txt under PluginStorage STATE root."
     }
   ],
   "eventExports": [
@@ -92,6 +107,17 @@ cd angle-buddy
 ```
 
 로컬 런타임과 플러그인 디렉터리 사전 검사 모두 `schemaVersion` `2`–`5`를 허용합니다(v2 레거시 축약 형식과 v3–v5 표준 필드 규칙은 [Python SDK 및 플러그인](./python-sdk) 참고).
+
+`plugin.json`에서 `"environment": { "requiresCubism": true, ... }`를 선언하므로, Plugin Directory 사전 검사는 지원하는 Cubism Editor 버전을 명시한 `cubism-versions.json` 사이드카 파일을 저장소 루트에 요구합니다(`fullFeatureVersions`는 `supportedVersions`의 부분집합이어야 하며, 실제로 테스트한 버전만 나열하세요):
+
+```json title="cubism-versions.json"
+{
+  "format": "turboism.plugin-cubism-versions/v1",
+  "plugin": "dev.example.angle-buddy",
+  "supportedVersions": ["5.3.05"],
+  "fullFeatureVersions": ["5.3.05"]
+}
+```
 
 ## 3. 수명 주기, 저장소 경계 및 사용자 정의 이벤트 구현
 
