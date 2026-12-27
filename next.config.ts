@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   basePath: "/docs",
   reactStrictMode: true,
   allowedDevOrigins: ["localhost", "*.trycloudflare.com"],
+  outputFileTracingIncludes: {
+    "/api/search": ["./lib/generated/sdk-symbols-*.json"],
+  },
   async rewrites() {
     return [
       {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { createI18nSearchAPI, createSearchAPI } from "fumadocs-core/search/server";
@@ -17,6 +17,21 @@ import {
   createChannelSearchHandler,
   normalizeSearchLocale,
 } from "../lib/search-route.mjs";
+import {
+  DEFAULT_FUSED_SDK_LIMIT,
+  DEFAULT_SEARCH_SCOPE,
+  loadChannelSdkSymbolIndex,
+  mergeSearchResults,
+  normalizeSearchScope,
+  prepareSdkSymbolIndex,
+  searchSdkSymbols,
+  splitIdentifierTokens,
+} from "../lib/sdk-symbol-search.mjs";
+import {
+  buildChannelSdkSymbolIndexes,
+  parseJavadocSearchIndex,
+  parsePythonSearchIndex,
+} from "../scripts/build-sdk-symbol-index.mjs";
 import { CHANNEL_BETA, CHANNEL_STABLE, getChannelFromPathname } from "../lib/channel-routing.mjs";
 import {
   buildOppositeChannelSearchUrl,
@@ -941,6 +956,346 @@ test("LazyChannelSearchDialog renders accessible dismissible skeleton only when 
   }
 });
 
+test("buildChannelSdkSymbolIndexes extracts version-aligned Stable/Beta Java and Python indexes and rejects malformed scripts", () => {
+  const stablePub = JSON.parse(
+    readFileSync(path.join(REPO_ROOT, "public", "api", "sdk", "publication.json"), "utf8"),
+  );
+  const betaJavaPub = JSON.parse(
+    readFileSync(path.join(REPO_ROOT, "public", "api", "sdk-beta", "publication.json"), "utf8"),
+  );
+  const betaPythonPub = JSON.parse(
+    readFileSync(path.join(REPO_ROOT, "public", "api", "python-sdk", "publication.json"), "utf8"),
+  );
+
+  const { stableIndex, betaIndex } = buildChannelSdkSymbolIndexes(REPO_ROOT);
+
+  assert.equal(stableIndex.sources.java.version, stablePub.version);
+  assert.equal(stableIndex.sources.java.basePath, "/docs/sdk");
+  assert.equal(stableIndex.sources.java.counts.packages, 70);
+  assert.equal(stableIndex.sources.java.counts.types, 1183);
+  assert.equal(stableIndex.sources.java.counts.members, 9014);
+  assert.equal(stableIndex.sources.python, undefined);
+
+  assert.equal(betaIndex.sources.java.version, betaJavaPub.version);
+  assert.equal(betaIndex.sources.java.basePath, "/docs/sdk-beta");
+  assert.equal(betaIndex.sources.java.counts.packages, 73);
+  assert.equal(betaIndex.sources.java.counts.types, 1478);
+  assert.equal(betaIndex.sources.java.counts.members, 11873);
+
+  assert.equal(betaIndex.sources.python.version, betaPythonPub.version);
+  assert.equal(betaIndex.sources.python.basePath, "/docs/python-sdk");
+  assert.equal(betaIndex.sources.python.counts.modules, 83);
+  assert.equal(betaIndex.sources.python.counts.symbols, 12884);
+
+  // Malformed static indexes must fail explicitly
+  assert.throws(
+    () => parseJavadocSearchIndex("window.broken = [];", "typeSearchIndex", "bad-type"),
+    /Malformed Javadoc index/,
+  );
+  assert.throws(
+    () =>
+      parseJavadocSearchIndex("typeSearchIndex = {not: 'array'};", "typeSearchIndex", "bad-json"),
+    /Malformed JSON|expected top-level JSON array/,
+  );
+  assert.throws(
+    () => parsePythonSearchIndex("window.pdocSearch = function() {};", "bad-python"),
+    /missing "const data = "/,
+  );
+  assert.throws(
+    () => parsePythonSearchIndex('const data = {"m": "not-array"};\n', "bad-python-shape"),
+    /expected \{ m: string\[\], e: array\[\] \}/,
+  );
+});
+
+test("searchSdkSymbols supports exact, prefix, camelCase, dotted package/module matching, real HTML URLs, and scope filtering", () => {
+  assert.equal(normalizeSearchScope("JAVA"), "java");
+  assert.equal(normalizeSearchScope("python"), "python");
+  assert.equal(normalizeSearchScope("docs"), "docs");
+  assert.equal(normalizeSearchScope("unknown-scope"), DEFAULT_SEARCH_SCOPE);
+  assert.deepEqual(splitIdentifierTokens("ActionRegistry"), ["action", "registry"]);
+  assert.deepEqual(splitIdentifierTokens("Action.default_shortcut"), [
+    "action",
+    "default",
+    "shortcut",
+  ]);
+
+  const { stableIndex, betaIndex } = buildChannelSdkSymbolIndexes(REPO_ROOT);
+  const stablePrepared = prepareSdkSymbolIndex(stableIndex);
+  const betaPrepared = prepareSdkSymbolIndex(betaIndex);
+
+  // 1. Exact Java type lookup on Stable
+  const stableActionRegistry = searchSdkSymbols(stablePrepared, "ActionRegistry", {
+    scope: "all",
+    includeScore: true,
+  });
+  assert.ok(stableActionRegistry.length > 0);
+  assert.equal(stableActionRegistry[0].sdk.language, "java");
+  assert.equal(stableActionRegistry[0].sdk.kind, "type");
+  assert.equal(stableActionRegistry[0].sdk.symbol, "ActionRegistry");
+  assert.equal(
+    stableActionRegistry[0].url,
+    "/docs/sdk/dev/turboism/sdk/action/ActionRegistry.html",
+  );
+  assert.equal(
+    existsSync(
+      path.join(REPO_ROOT, "public", "api", "sdk", "dev/turboism/sdk/action/ActionRegistry.html"),
+    ),
+    true,
+  );
+
+  // 2. CamelCase split query ("action registry") finds ActionRegistry
+  const camelHits = searchSdkSymbols(stablePrepared, "action registry", { scope: "java" });
+  assert.ok(camelHits.some((item) => item.sdk.symbol === "ActionRegistry"));
+
+  // 3. Java member anchor URL check (constructor / method)
+  const memberHits = searchSdkSymbols(stablePrepared, "AbstractTurboismPlugin", {
+    scope: "java",
+    limit: 20,
+  });
+  const ctorHit = memberHits.find(
+    (item) => item.sdk.kind === "member" && item.sdk.symbol === "AbstractTurboismPlugin()",
+  );
+  assert.ok(ctorHit, "Expected constructor member hit for AbstractTurboismPlugin()");
+  assert.equal(
+    ctorHit.url,
+    "/docs/sdk/dev/turboism/sdk/plugin/AbstractTurboismPlugin.html#%3Cinit%3E()",
+  );
+
+  // 4. Python SDK module and symbol lookup on Beta
+  const betaPythonModuleHits = searchSdkSymbols(betaPrepared, "turboism.action", {
+    scope: "all",
+    includeScore: true,
+  });
+  assert.ok(betaPythonModuleHits.length > 0);
+  assert.equal(betaPythonModuleHits[0].sdk.language, "python");
+  assert.equal(betaPythonModuleHits[0].sdk.kind, "module");
+  assert.equal(betaPythonModuleHits[0].url, "/docs/python-sdk/turboism/action.html");
+  assert.equal(
+    existsSync(path.join(REPO_ROOT, "public", "api", "python-sdk", "turboism/action.html")),
+    true,
+  );
+
+  // 5. Beta-only Java package lookup
+  const exprPoseBeta = searchSdkSymbols(betaPrepared, "dev.turboism.sdk.cubism.expressionpose", {
+    scope: "java",
+  });
+  assert.ok(exprPoseBeta.length > 0);
+  assert.equal(
+    exprPoseBeta[0].url,
+    "/docs/sdk-beta/dev/turboism/sdk/cubism/expressionpose/package-summary.html",
+  );
+  assert.equal(
+    searchSdkSymbols(stablePrepared, "dev.turboism.sdk.cubism.expressionpose", { scope: "java" })
+      .length,
+    0,
+  );
+
+  // 6. Scope filtering: python on Stable returns empty; docs returns empty
+  assert.deepEqual(searchSdkSymbols(stablePrepared, "action", { scope: "python" }), []);
+  assert.deepEqual(searchSdkSymbols(betaPrepared, "ActionRegistry", { scope: "docs" }), []);
+
+  // 7. Broad query caps SDK results in scope=all and preserves MDX guides first
+  const broadSdk = searchSdkSymbols(betaPrepared, "model", {
+    scope: "all",
+    includeScore: true,
+  });
+  assert.equal(broadSdk.length, DEFAULT_FUSED_SDK_LIMIT);
+  const fakeDocs = [
+    { id: "doc-1", type: "page", url: "/en/beta/use/models", content: "Models" },
+    { id: "doc-2", type: "page", url: "/en/beta/build-a-plugin/model-api", content: "Model API" },
+  ];
+  const mergedBroad = mergeSearchResults({ docsResults: fakeDocs, sdkResults: broadSdk });
+  assert.equal(mergedBroad[0].id, "doc-1");
+  assert.equal(mergedBroad[1].id, "doc-2");
+  assert.equal(mergedBroad.length, fakeDocs.length + DEFAULT_FUSED_SDK_LIMIT);
+});
+
+test("createChannelSearchHandler fuses MDX + SDK symbols, honors scope, caches per channel, and supports Stable->Beta Python probing", async () => {
+  const stableRecords = collectMdxFiles(STABLE_CONTENT_ROOT).map(
+    parseMdxRecord(STABLE_CONTENT_ROOT, ""),
+  );
+  const betaRecords = collectMdxFiles(BETA_CONTENT_ROOT).map(
+    parseMdxRecord(BETA_CONTENT_ROOT, "/beta"),
+  );
+
+  let docsCalls = 0;
+  let sdkCalls = 0;
+
+  const GET = createChannelSearchHandler({
+    createStableHandler: (locale) => {
+      docsCalls += 1;
+      return createSearchAPI("advanced", {
+        indexes: stableRecords.filter((record) => record.locale === locale),
+        ...createSearchLocaleOptions(locale),
+      });
+    },
+    createBetaHandler: (locale) => {
+      docsCalls += 1;
+      return createSearchAPI("advanced", {
+        indexes: betaRecords.filter((record) => record.locale === locale),
+        ...createSearchLocaleOptions(locale),
+      });
+    },
+    searchSdkSymbols: async ({ channel, query, scope, limit, includeScore }) => {
+      sdkCalls += 1;
+      const index = await loadChannelSdkSymbolIndex(channel, REPO_ROOT);
+      return searchSdkSymbols(index, query, { scope, limit, includeScore });
+    },
+  });
+
+  // 1. Stable zh search for ActionRegistry returns both MDX docs and Stable Java SDK symbol
+  const stableRes = await GET(
+    new Request("https://turboism.dev/docs/api/search?query=ActionRegistry&tag=stable&locale=zh"),
+  );
+  assert.equal(stableRes.status, 200);
+  assert.equal(stableRes.headers.get("cache-control"), SEARCH_CACHE_CONTROL);
+  const stableHits = await stableRes.json();
+  assert.ok(
+    stableHits.some(
+      (item) =>
+        item.sdk?.language === "java" &&
+        item.url === "/docs/sdk/dev/turboism/sdk/action/ActionRegistry.html",
+    ),
+    "Expected Stable zh search for ActionRegistry to include Stable Java SDK link",
+  );
+  assert.ok(
+    stableHits.some((item) => !item.sdk && item.url.startsWith("/zh/")),
+    "Expected Stable zh search for ActionRegistry to include zh MDX docs",
+  );
+
+  // 2. Beta en search for turboism.action returns Python SDK module and symbols
+  const betaPyRes = await GET(
+    new Request("https://turboism.dev/docs/api/search?query=turboism.action&tag=beta&locale=en"),
+  );
+  assert.equal(betaPyRes.status, 200);
+  assert.equal(betaPyRes.headers.get("cache-control"), SEARCH_CACHE_CONTROL);
+  const betaPyHits = await betaPyRes.json();
+  assert.ok(
+    betaPyHits.some(
+      (item) =>
+        item.sdk?.language === "python" && item.url === "/docs/python-sdk/turboism/action.html",
+    ),
+    "Expected Beta en search for turboism.action to return Python SDK module link",
+  );
+
+  // 3. Stable search for Beta-only package and Python SDK scope returns zero results; opposite-channel probe discovers Beta hits
+  const stableExprPoseRes = await GET(
+    new Request(
+      "https://turboism.dev/docs/api/search?query=dev.turboism.sdk.cubism.expressionpose&tag=stable&locale=en",
+    ),
+  );
+  assert.deepEqual(await stableExprPoseRes.json(), []);
+
+  const exprPoseProbe = await probeOppositeChannel({
+    api: "/docs/api/search",
+    query: "dev.turboism.sdk.cubism.expressionpose",
+    locale: "en",
+    targetChannel: CHANNEL_BETA,
+    origin: "https://turboism.dev",
+    fetchImpl: (url) => GET(new Request(url)),
+  });
+  assert.equal(exprPoseProbe.status, "found");
+  assert.equal(exprPoseProbe.targetChannel, CHANNEL_BETA);
+  assert.ok(exprPoseProbe.hitCount > 0);
+
+  const stablePyAllRes = await GET(
+    new Request("https://turboism.dev/docs/api/search?query=turboism.action&tag=stable&locale=en"),
+  );
+  assert.deepEqual(await stablePyAllRes.json(), []);
+
+  const pyAllProbeResult = await probeOppositeChannel({
+    api: "/docs/api/search",
+    query: "turboism.action",
+    locale: "en",
+    targetChannel: CHANNEL_BETA,
+    origin: "https://turboism.dev",
+    fetchImpl: (url) => GET(new Request(url)),
+  });
+  assert.equal(pyAllProbeResult.status, "found");
+  assert.equal(pyAllProbeResult.targetChannel, CHANNEL_BETA);
+  assert.ok(pyAllProbeResult.hitCount > 0);
+
+  const stablePyScopedRes = await GET(
+    new Request(
+      "https://turboism.dev/docs/api/search?query=turboism.action&tag=stable&locale=en&scope=python",
+    ),
+  );
+  assert.deepEqual(await stablePyScopedRes.json(), []);
+
+  const pyProbeResult = await probeOppositeChannel({
+    api: "/docs/api/search",
+    query: "turboism.action",
+    locale: "en",
+    targetChannel: CHANNEL_BETA,
+    scope: "python",
+    origin: "https://turboism.dev",
+    fetchImpl: (url) => GET(new Request(url)),
+  });
+  assert.equal(pyProbeResult.status, "found");
+  assert.equal(pyProbeResult.targetChannel, CHANNEL_BETA);
+  assert.ok(pyProbeResult.hitCount > 0);
+
+  // 4. scope=docs skips SDK search; scope=java skips MDX initialization for new locale
+  const sdkCallsBeforeDocs = sdkCalls;
+  const docsOnlyRes = await GET(
+    new Request(
+      "https://turboism.dev/docs/api/search?query=ActionRegistry&tag=stable&locale=en&scope=docs",
+    ),
+  );
+  const docsOnlyHits = await docsOnlyRes.json();
+  assert.equal(sdkCalls, sdkCallsBeforeDocs);
+  assert.ok(docsOnlyHits.every((item) => !item.sdk));
+
+  const docsCallsBeforeJava = docsCalls;
+  const javaOnlyRes = await GET(
+    new Request(
+      "https://turboism.dev/docs/api/search?query=ActionRegistry&tag=stable&locale=ko&scope=java",
+    ),
+  );
+  const javaOnlyHits = await javaOnlyRes.json();
+  assert.equal(docsCalls, docsCallsBeforeJava, "scope=java should not initialize MDX handler");
+  assert.ok(javaOnlyHits.length > 0 && javaOnlyHits.every((item) => item.sdk?.language === "java"));
+
+  // 5. buildOppositeChannelSearchUrl forwards non-default scope
+  assert.equal(
+    buildOppositeChannelSearchUrl({
+      api: "/docs/api/search",
+      query: "turboism.action",
+      locale: "en",
+      targetChannel: CHANNEL_BETA,
+      scope: "python",
+      origin: "https://turboism.dev",
+    }),
+    "https://turboism.dev/docs/api/search?query=turboism.action&locale=en&tag=beta&scope=python",
+  );
+});
+
+test("ChannelSearchDialog renders scope filters, source badges, static SDK navigation, and 4-locale SDK copy", () => {
+  const dialog = readFileSync(
+    path.join(REPO_ROOT, "components", "channel-search-dialog.tsx"),
+    "utf8",
+  );
+  const searchCopy = readFileSync(
+    path.join(REPO_ROOT, "components", "channel-search-copy.ts"),
+    "utf8",
+  );
+
+  assert.match(dialog, /data-search-scope-bar/);
+  assert.match(dialog, /data-search-scope=/);
+  assert.match(dialog, /data-search-result-source=/);
+  assert.match(dialog, /window\.location\.assign\(rawItem\.url\)/);
+
+  const copyMapSection = searchCopy.slice(searchCopy.indexOf("export const channelSearchCopy"));
+  for (const key of ["scopeAll", "scopeDocs", "scopeJava", "scopePython", "symbolKinds"]) {
+    const matches = copyMapSection.match(new RegExp(`\\b${key}:`, "g")) ?? [];
+    assert.equal(
+      matches.length,
+      LOCALES.length,
+      `Expected ${key} in all ${LOCALES.length} locales in channel-search-copy.ts`,
+    );
+  }
+});
+
 test("ChannelSearchDialog renders accessible error alert with retry counter when query.error is set", () => {
   const dialog = readFileSync(
     path.join(REPO_ROOT, "components", "channel-search-dialog.tsx"),
@@ -950,8 +1305,8 @@ test("ChannelSearchDialog renders accessible error alert with retry counter when
   assert.match(dialog, /const \[retryCount,\s*setRetryCount\] = useState\(0\)/);
   assert.match(
     dialog,
-    /useMemo\(\(\)\s*=>\s*\{[\s\S]*fetchClient\([\s\S]*retryCount[\s\S]*\},\s*\[api,\s*locale,\s*currentChannel,\s*retryCount\]\)/,
-    "ChannelSearchDialog must refresh fetchClient and its deps when retryCount increments",
+    /useMemo\(\s*\(\)\s*=>[\s\S]*createScopedSearchClient\([\s\S]*retryCount[\s\S]*\),\s*\[api,\s*locale,\s*currentChannel,\s*scope,\s*retryCount\],?\s*\)/,
+    "ChannelSearchDialog must refresh createScopedSearchClient and its deps when retryCount increments",
   );
   assert.match(
     dialog,

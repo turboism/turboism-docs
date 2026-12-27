@@ -1,6 +1,7 @@
 import { createFromSource } from "fumadocs-core/search/server";
 import type { DocChannel } from "@/lib/channels";
 import { i18n, type Language } from "@/lib/i18n";
+import { loadChannelSdkSymbolIndex, searchSdkSymbols } from "@/lib/sdk-symbol-search.mjs";
 import { createChannelSearchHandler } from "@/lib/search-route.mjs";
 import { createSearchLocaleOptions } from "@/lib/search-tokenizer.mjs";
 import type { stableSource as StableSource } from "@/lib/source-stable";
@@ -37,4 +38,8 @@ export const GET = createChannelSearchHandler({
   locales: i18n.languages,
   createStableHandler: (locale) => createChannelLocaleHandler("stable", locale as Language),
   createBetaHandler: (locale) => createChannelLocaleHandler("beta", locale as Language),
+  searchSdkSymbols: async ({ channel, query, scope, limit, includeScore }) => {
+    const index = await loadChannelSdkSymbolIndex(channel);
+    return searchSdkSymbols(index, query, { scope, limit, includeScore });
+  },
 });

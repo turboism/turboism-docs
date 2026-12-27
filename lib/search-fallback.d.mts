@@ -1,4 +1,5 @@
 import type { DocChannel } from "./channel-routing.mjs";
+import type { SearchScope } from "./search-scope.mjs";
 
 export const DEFAULT_OPPOSITE_PROBE_DELAY_MS: number;
 
@@ -24,6 +25,7 @@ export function buildOppositeChannelSearchUrl(params: {
   query: string;
   locale?: string;
   targetChannel: DocChannel;
+  scope?: SearchScope;
   origin?: string;
 }): string;
 
@@ -32,6 +34,7 @@ export function probeOppositeChannel(params: {
   query: string;
   locale?: string;
   targetChannel: DocChannel;
+  scope?: SearchScope;
   signal?: AbortSignal;
   fetchImpl?: typeof fetch;
   origin?: string;
