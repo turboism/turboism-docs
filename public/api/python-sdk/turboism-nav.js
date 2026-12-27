@@ -1,4 +1,12 @@
 (() => {
+ const BRAND_LOCALES=["en","zh","ja","ko"];
+ const DEFAULT_BRAND_DOCS_HREF="https://turboism.dev/docs";
+ const DOCS_BASE_HREF="https://turboism.dev/docs";
+ const THOUSAND_THRESHOLD=1000;
+ const COMPACT_HUNDRED_THOUSAND=100000;
+ const MILLION_THRESHOLD=1000000;
+ const MILLION_ROUNDING_BOUNDARY=999950;
+ const DEFAULT_GITHUB_STAR_LABELS={"githubLabel":"Turboism GitHub","githubTitle":"GitHub","githubStarSingular":"star","githubStarPlural":"stars","githubStarsTitle":"GitHub ({count} {unit})"};
  const persistLanguagePreference=function persistLanguagePreference(language) {
   if (typeof window === "undefined" || !["en", "zh", "ja", "ko"].includes(language)) return;
   const name = "turboism-language";
@@ -120,16 +128,94 @@
     }
   };
 };
- const labels={"en":{"home":"Home","features":"Features","docs":"Docs","sdk":"SDK","plugins":"Plugins","thanks":"Thanks","download":"Download","menu":"Navigation and language","nav":"Turboism sites","skipToMain":"Skip to main content","sponsor":"Sponsor","about":"About","legal":"Legal","privacy":"Privacy","terms":"Terms"},"zh":{"home":"首页","features":"功能演示","docs":"文档","sdk":"SDK","plugins":"插件","thanks":"致谢","download":"下载","menu":"导航与语言","nav":"Turboism 站点","skipToMain":"跳至正文内容","sponsor":"赞助","about":"关于","legal":"法律条款","privacy":"隐私权政策","terms":"服务条款"},"ko":{"home":"홈","features":"기능 데모","docs":"문서","sdk":"SDK","plugins":"플러그인","thanks":"감사의 말","download":"다운로드","menu":"탐색 및 언어","nav":"Turboism 사이트","skipToMain":"본문으로 바로가기","sponsor":"후원","about":"소개","legal":"법적 고지","privacy":"개인정보 처리방침","terms":"이용약관"},"ja":{"home":"ホーム","features":"機能デモ","docs":"ドキュメント","sdk":"SDK","plugins":"プラグイン","thanks":"謝辞","download":"ダウンロード","menu":"ナビゲーションと言語","nav":"Turboism サイト","skipToMain":"メインコンテンツへスキップ","sponsor":"支援","about":"概要","legal":"法的情報","privacy":"プライバシーポリシー","terms":"利用規約"}};
+ const normalizeBrandLocale=function normalizeBrandLocale(locale) {
+  return BRAND_LOCALES.includes(locale) ? locale : "en";
+};
+ const resolveBrandDocsHref=function resolveBrandDocsHref(locale = "en", baseHref = DEFAULT_BRAND_DOCS_HREF) {
+  const safeLocale = normalizeBrandLocale(locale);
+  const cleanBase = String(baseHref || DEFAULT_BRAND_DOCS_HREF).replace(/\/+$/, "");
+  return `${cleanBase}/${safeLocale}`;
+};
+ const isValidStarCount=function isValidStarCount(value) {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+};
+ const formatGitHubStars=function formatGitHubStars(count) {
+  if (!isValidStarCount(count)) return "";
+  if (count < THOUSAND_THRESHOLD) return String(count);
+  if (count < MILLION_ROUNDING_BOUNDARY) {
+    if (count >= COMPACT_HUNDRED_THOUSAND) {
+      return `${Math.round(count / THOUSAND_THRESHOLD)}k`;
+    }
+    const scaled = (count / THOUSAND_THRESHOLD).toFixed(1);
+    return `${scaled.endsWith(".0") ? scaled.slice(0, -2) : scaled}k`;
+  }
+  const scaled = (count / MILLION_THRESHOLD).toFixed(1);
+  return `${scaled.endsWith(".0") ? scaled.slice(0, -2) : scaled}m`;
+};
+ const formatGitHubStarCopy=function formatGitHubStarCopy(count, labels = DEFAULT_GITHUB_STAR_LABELS, locale = "en") {
+  const copy = { ...DEFAULT_GITHUB_STAR_LABELS, ...(labels ?? {}) };
+  if (!isValidStarCount(count)) {
+    return {
+      formatted: "",
+      exact: "",
+      suffix: "",
+      title: copy.githubTitle,
+    };
+  }
+  const formatted = formatGitHubStars(count);
+  const numberLocale = locale === "zh" ? "zh-CN" : locale || "en-US";
+  const exact = count.toLocaleString(numberLocale);
+  const unit = count === 1 ? copy.githubStarSingular : copy.githubStarPlural;
+  return {
+    formatted,
+    exact,
+    suffix: ` ${unit}`,
+    title: copy.githubStarsTitle.replace("{count}", exact).replace("{unit}", unit),
+  };
+};
+ const applyGitHubStarsToLink=function applyGitHubStarsToLink(
+  link,
+  count,
+  labels = DEFAULT_GITHUB_STAR_LABELS,
+  locale = "en",
+) {
+  if (!link || !isValidStarCount(count)) return;
+  const { formatted, suffix, title } = formatGitHubStarCopy(count, labels, locale);
+  const badge = link.querySelector?.("[data-tb-github-stars]");
+  if (badge) badge.textContent = formatted;
+  const suffixNode = link.querySelector?.("[data-tb-github-stars-suffix]");
+  if (suffixNode) suffixNode.textContent = suffix;
+  link.setAttribute?.("data-tb-github-stars-count", String(count));
+  link.setAttribute?.("data-stars-loaded", "true");
+  link.setAttribute?.("title", title);
+};
+ const labels={"en":{"home":"Home","features":"Features","docs":"Docs","sdk":"SDK","plugins":"Plugins","thanks":"Thanks","download":"Download","changelog":"Changelog","menu":"Navigation and language","nav":"Turboism sites","language":"Language","skipToMain":"Skip to main content","sponsor":"Sponsor","about":"About","legal":"Legal","privacy":"Privacy","terms":"Terms","githubLabel":"Turboism GitHub","githubTitle":"GitHub","githubStarSingular":"star","githubStarPlural":"stars","githubStarsTitle":"GitHub ({count} {unit})"},"zh":{"home":"首页","features":"功能演示","docs":"文档","sdk":"SDK","plugins":"插件","thanks":"致谢","download":"下载","changelog":"更新日志","menu":"导航与语言","nav":"Turboism 站点","language":"语言","skipToMain":"跳至正文内容","sponsor":"赞助","about":"关于","legal":"法律条款","privacy":"隐私权政策","terms":"服务条款","githubLabel":"Turboism GitHub 仓库","githubTitle":"GitHub 仓库","githubStarSingular":"个星标","githubStarPlural":"个星标","githubStarsTitle":"GitHub（{count} {unit}）"},"ko":{"home":"홈","features":"기능 데모","docs":"문서","sdk":"SDK","plugins":"플러그인","thanks":"감사의 말","download":"다운로드","changelog":"변경 기록","menu":"탐색 및 언어","nav":"Turboism 사이트","language":"언어","skipToMain":"본문으로 바로가기","sponsor":"후원","about":"소개","legal":"법적 고지","privacy":"개인정보 처리방침","terms":"이용약관","githubLabel":"Turboism GitHub 저장소","githubTitle":"GitHub 저장소","githubStarSingular":"스타","githubStarPlural":"스타","githubStarsTitle":"GitHub ({count} {unit})"},"ja":{"home":"ホーム","features":"機能デモ","docs":"ドキュメント","sdk":"SDK","plugins":"プラグイン","thanks":"謝辞","download":"ダウンロード","changelog":"変更履歴","menu":"ナビゲーションと言語","nav":"Turboism サイト","language":"言語","skipToMain":"メインコンテンツへスキップ","sponsor":"支援","about":"概要","legal":"法的情報","privacy":"プライバシーポリシー","terms":"利用規約","githubLabel":"Turboism GitHub リポジトリ","githubTitle":"GitHub リポジトリ","githubStarSingular":"スター","githubStarPlural":"スター","githubStarsTitle":"GitHub（{count} {unit}）"}};
  const header=document.querySelector('[data-turboism-nav]'); if(!header)return;
  attachMenu(header);
+ const docsSuffix=header.getAttribute('data-tb-docs-suffix')||'';
+ const docsOverride=header.getAttribute('data-tb-docs-override')||'';
  const change=(locale,persist)=>{if(!labels[locale])return;header.lang=locale==='zh'?'zh-CN':locale;
-  header.querySelectorAll('[data-tb-label]').forEach(link=>link.textContent=labels[locale][link.dataset.tbLabel]);
-  document.querySelectorAll('[data-turboism-skip]').forEach(link=>link.textContent=labels[locale].skipToMain);
-  header.querySelectorAll('nav').forEach(nav=>nav.setAttribute('aria-label',labels[locale].nav));
-  header.querySelector('summary').setAttribute('aria-label',labels[locale].menu);
+  header.setAttribute('data-tb-locale',locale);
+  const text=labels[locale];
+  header.querySelectorAll('[data-tb-label]').forEach(link=>link.textContent=text[link.dataset.tbLabel]);
+  const docsHref=docsOverride||resolveBrandDocsHref(locale,DOCS_BASE_HREF)+docsSuffix;
+  header.querySelectorAll('[data-tb-label="docs"]').forEach(link=>link.setAttribute('href',docsHref));
+  header.querySelectorAll('nav').forEach(nav=>nav.setAttribute('aria-label',text.nav));
+  header.querySelectorAll('.tb-locale').forEach(group=>group.setAttribute('aria-label',text.language));
+  header.querySelector('summary')?.setAttribute('aria-label',text.menu);
+  header.querySelectorAll('[data-tb-github]').forEach(link=>{
+   const labelNode=link.querySelector('[data-tb-github-label]');
+   if(labelNode)labelNode.textContent=text.githubLabel;
+   const rawCount=link.getAttribute('data-tb-github-stars-count');
+   const parsed=rawCount!==null?Number(rawCount):NaN;
+   if(isValidStarCount(parsed))applyGitHubStarsToLink(link,parsed,text,locale);
+   else link.setAttribute('title',text.githubTitle);
+  });
   header.querySelectorAll('[data-tb-lang]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.tbLang===locale)));
   if(persist)persistLanguagePreference(locale);
+  if(typeof CustomEvent==='function'&&typeof window!=='undefined'&&typeof window.dispatchEvent==='function'){
+   window.dispatchEvent(new CustomEvent('turboism:locale-change',{detail:{locale}}));
+  }
  };
  const saved=readLanguagePreference();change(saved||'en',false);
  header.querySelectorAll('[data-tb-lang]').forEach(button=>button.addEventListener('click',()=>change(button.dataset.tbLang,true)));
@@ -233,7 +319,7 @@
     doc.removeEventListener("keydown", key);
     node.removeEventListener("focusout", focusOut);
   };
-};document.querySelectorAll('[data-tb-qq]').forEach(node=>attachQQ(node));})();(()=>{const GITHUB_STARS_ENDPOINT="https://turboism.dev/api/github-stars";const GITHUB_STARS_LOCAL_PATH="/api/github-stars";const GITHUB_REPO_API_URL="https://api.github.com/repos/turboism/Turboism";const STAR_CACHE_STORAGE_KEY="turboism-github-stars-v1";const STAR_CACHE_TTL_MS=900000;const STAR_FETCH_TIMEOUT_MS=5000;const APEX_ORIGINS=["https://turboism.dev","https://www.turboism.dev"];const THOUSAND_THRESHOLD=1000;const COMPACT_HUNDRED_THOUSAND=100000;const MILLION_THRESHOLD=1000000;const MILLION_ROUNDING_BOUNDARY=999950;const LOCALHOST_ORIGIN_PATTERN=/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i;let inFlightStarsPromise=null;const isValidStarCount=function isValidStarCount(value) {
+};document.querySelectorAll('[data-tb-qq]').forEach(node=>attachQQ(node));})();(()=>{const GITHUB_STARS_ENDPOINT="https://turboism.dev/api/github-stars";const GITHUB_STARS_LOCAL_PATH="/api/github-stars";const GITHUB_REPO_API_URL="https://api.github.com/repos/turboism/Turboism";const STAR_CACHE_STORAGE_KEY="turboism-github-stars-v1";const STAR_CACHE_TTL_MS=900000;const STAR_FETCH_TIMEOUT_MS=5000;const APEX_ORIGINS=["https://turboism.dev","https://www.turboism.dev"];const THOUSAND_THRESHOLD=1000;const COMPACT_HUNDRED_THOUSAND=100000;const MILLION_THRESHOLD=1000000;const MILLION_ROUNDING_BOUNDARY=999950;const LOCALHOST_ORIGIN_PATTERN=/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i;const DEFAULT_GITHUB_STAR_LABELS={"githubLabel":"Turboism GitHub","githubTitle":"GitHub","githubStarSingular":"star","githubStarPlural":"stars","githubStarsTitle":"GitHub ({count} {unit})"};const LABELS_BY_LOCALE={"en":{"home":"Home","features":"Features","docs":"Docs","sdk":"SDK","plugins":"Plugins","thanks":"Thanks","download":"Download","changelog":"Changelog","menu":"Navigation and language","nav":"Turboism sites","language":"Language","skipToMain":"Skip to main content","sponsor":"Sponsor","about":"About","legal":"Legal","privacy":"Privacy","terms":"Terms","githubLabel":"Turboism GitHub","githubTitle":"GitHub","githubStarSingular":"star","githubStarPlural":"stars","githubStarsTitle":"GitHub ({count} {unit})"},"zh":{"home":"首页","features":"功能演示","docs":"文档","sdk":"SDK","plugins":"插件","thanks":"致谢","download":"下载","changelog":"更新日志","menu":"导航与语言","nav":"Turboism 站点","language":"语言","skipToMain":"跳至正文内容","sponsor":"赞助","about":"关于","legal":"法律条款","privacy":"隐私权政策","terms":"服务条款","githubLabel":"Turboism GitHub 仓库","githubTitle":"GitHub 仓库","githubStarSingular":"个星标","githubStarPlural":"个星标","githubStarsTitle":"GitHub（{count} {unit}）"},"ko":{"home":"홈","features":"기능 데모","docs":"문서","sdk":"SDK","plugins":"플러그인","thanks":"감사의 말","download":"다운로드","changelog":"변경 기록","menu":"탐색 및 언어","nav":"Turboism 사이트","language":"언어","skipToMain":"본문으로 바로가기","sponsor":"후원","about":"소개","legal":"법적 고지","privacy":"개인정보 처리방침","terms":"이용약관","githubLabel":"Turboism GitHub 저장소","githubTitle":"GitHub 저장소","githubStarSingular":"스타","githubStarPlural":"스타","githubStarsTitle":"GitHub ({count} {unit})"},"ja":{"home":"ホーム","features":"機能デモ","docs":"ドキュメント","sdk":"SDK","plugins":"プラグイン","thanks":"謝辞","download":"ダウンロード","changelog":"変更履歴","menu":"ナビゲーションと言語","nav":"Turboism サイト","language":"言語","skipToMain":"メインコンテンツへスキップ","sponsor":"支援","about":"概要","legal":"法的情報","privacy":"プライバシーポリシー","terms":"利用規約","githubLabel":"Turboism GitHub リポジトリ","githubTitle":"GitHub リポジトリ","githubStarSingular":"スター","githubStarPlural":"スター","githubStarsTitle":"GitHub（{count} {unit}）"}};let inFlightStarsPromise=null;const isValidStarCount=function isValidStarCount(value) {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 };const formatGitHubStars=function formatGitHubStars(count) {
   if (!isValidStarCount(count)) return "";
@@ -355,16 +441,41 @@
     return latest;
   }
   return cached ? cached.stars : null;
-};const applyGitHubStarsToLink=function applyGitHubStarsToLink(link, count) {
-  if (!link || !isValidStarCount(count)) return;
+};const formatGitHubStarCopy=function formatGitHubStarCopy(count, labels = DEFAULT_GITHUB_STAR_LABELS, locale = "en") {
+  const copy = { ...DEFAULT_GITHUB_STAR_LABELS, ...(labels ?? {}) };
+  if (!isValidStarCount(count)) {
+    return {
+      formatted: "",
+      exact: "",
+      suffix: "",
+      title: copy.githubTitle,
+    };
+  }
   const formatted = formatGitHubStars(count);
-  const exact = count.toLocaleString("en-US");
+  const numberLocale = locale === "zh" ? "zh-CN" : locale || "en-US";
+  const exact = count.toLocaleString(numberLocale);
+  const unit = count === 1 ? copy.githubStarSingular : copy.githubStarPlural;
+  return {
+    formatted,
+    exact,
+    suffix: ` ${unit}`,
+    title: copy.githubStarsTitle.replace("{count}", exact).replace("{unit}", unit),
+  };
+};const applyGitHubStarsToLink=function applyGitHubStarsToLink(
+  link,
+  count,
+  labels = DEFAULT_GITHUB_STAR_LABELS,
+  locale = "en",
+) {
+  if (!link || !isValidStarCount(count)) return;
+  const { formatted, suffix, title } = formatGitHubStarCopy(count, labels, locale);
   const badge = link.querySelector?.("[data-tb-github-stars]");
   if (badge) badge.textContent = formatted;
-  const suffix = link.querySelector?.("[data-tb-github-stars-suffix]");
-  if (suffix) suffix.textContent = ` ${count === 1 ? "star" : "stars"}`;
+  const suffixNode = link.querySelector?.("[data-tb-github-stars-suffix]");
+  if (suffixNode) suffixNode.textContent = suffix;
+  link.setAttribute?.("data-tb-github-stars-count", String(count));
   link.setAttribute?.("data-stars-loaded", "true");
-  link.setAttribute?.("title", `GitHub (${exact} stars)`);
+  link.setAttribute?.("title", title);
 };const attachGitHubStars=function attachGitHubStars(root, options = {}) {
   const link = root?.matches?.("[data-tb-github]")
     ? root
@@ -374,10 +485,106 @@
   void loadGitHubStars({
     ...options,
     onUpdate: (count) => {
-      if (active) applyGitHubStarsToLink(link, count);
+      if (!active) return;
+      const locale =
+        options.getLocale?.(link) ??
+        link.closest?.("[data-tb-locale]")?.getAttribute?.("data-tb-locale") ??
+        options.locale ??
+        "en";
+      const labels =
+        options.labelsByLocale?.[locale] ?? options.labelsByLocale?.en ?? options.labels;
+      applyGitHubStarsToLink(link, count, labels, locale);
     },
   });
   return () => {
     active = false;
   };
-};document.querySelectorAll('[data-tb-github]').forEach(node=>attachGitHubStars(node));})();
+};document.querySelectorAll('[data-tb-github]').forEach(node=>attachGitHubStars(node,{labelsByLocale:LABELS_BY_LOCALE}));})();
+(() => {
+ const SDK_COPY={"en":{"contextLabel":"SDK channel context","kindJava":"Java Javadoc","kindPython":"Python SDK","switchBetaJava":"Beta Java","switchBetaPython":"Beta Python","switchStableJava":"Stable Java","backToBetaDocs":"Back to Beta Docs","backToStableDocs":"Back to Docs","pdocNavToggleLabel":"Modules & API","pdocNavOpen":"Open module navigation","pdocNavClose":"Close module navigation"},"zh":{"contextLabel":"SDK 通道上下文","kindJava":"Java Javadoc","kindPython":"Python SDK","switchBetaJava":"Beta Java","switchBetaPython":"Beta Python","switchStableJava":"Stable Java","backToBetaDocs":"返回 Beta 文档","backToStableDocs":"返回文档","pdocNavToggleLabel":"模块与 API","pdocNavOpen":"展开模块导航","pdocNavClose":"收起模块导航"},"ja":{"contextLabel":"SDK チャンネルコンテキスト","kindJava":"Java Javadoc","kindPython":"Python SDK","switchBetaJava":"Beta Java","switchBetaPython":"Beta Python","switchStableJava":"Stable Java","backToBetaDocs":"Beta ドキュメントに戻る","backToStableDocs":"ドキュメントに戻る","pdocNavToggleLabel":"モジュールと API","pdocNavOpen":"モジュールナビゲーションを開く","pdocNavClose":"モジュールナビゲーションを閉じる"},"ko":{"contextLabel":"SDK 채널 컨텍스트","kindJava":"Java Javadoc","kindPython":"Python SDK","switchBetaJava":"Beta Java","switchBetaPython":"Beta Python","switchStableJava":"Stable Java","backToBetaDocs":"Beta 문서로 돌아가기","backToStableDocs":"문서로 돌아가기","pdocNavToggleLabel":"모듈 및 API","pdocNavOpen":"모듈 탐색 열기","pdocNavClose":"모듈 탐색 닫기"}};
+ const header=document.querySelector('[data-turboism-nav]');
+ const contextBar=document.querySelector('[data-turboism-sdk-context]');
+ const pdocNav=document.querySelector('nav.pdoc');
+ const pdocToggle=pdocNav?pdocNav.querySelector('[data-tb-pdoc-nav-toggle]'):null;
+ const pdocPanel=pdocNav?pdocNav.querySelector('[data-tb-pdoc-nav-panel]'):null;
+ const getLocale=()=>{
+  const raw=header?.getAttribute('data-tb-locale')||'en';
+  return SDK_COPY[raw]?raw:'en';
+ };
+ const updatePdocToggleLabel=(locale)=>{
+  if(!pdocToggle)return;
+  const copy=SDK_COPY[locale]||SDK_COPY.en;
+  const expanded=pdocToggle.getAttribute('aria-expanded')==='true';
+  pdocToggle.setAttribute('aria-label',expanded?copy.pdocNavClose:copy.pdocNavOpen);
+ };
+ const applySdkLocale=(locale)=>{
+  const safe=SDK_COPY[locale]?locale:'en';
+  const copy=SDK_COPY[safe];
+  if(contextBar){
+   contextBar.lang=safe==='zh'?'zh-CN':safe;
+   contextBar.setAttribute('aria-label',copy.contextLabel);
+  }
+  document.querySelectorAll('[data-tb-sdk-docs-link]').forEach(link=>{
+   const base=(link.getAttribute('data-sdk-docs-base')||'/docs').replace(/\/+$/,'');
+   const suffix=link.getAttribute('data-sdk-docs-suffix')||'';
+   link.setAttribute('href',base+'/'+safe+suffix);
+  });
+  document.querySelectorAll('[data-tb-sdk-text]').forEach(node=>{
+   const key=node.getAttribute('data-tb-sdk-text');
+   if(key&&copy[key])node.textContent=copy[key];
+  });
+  updatePdocToggleLabel(safe);
+ };
+ applySdkLocale(getLocale());
+ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+  window.addEventListener('turboism:locale-change',(event)=>{
+   applySdkLocale(event?.detail?.locale||getLocale());
+  });
+ }
+ if(pdocNav&&pdocToggle){
+  let open=false;
+  const setOpen=(next)=>{
+   open=Boolean(next);
+   pdocToggle.setAttribute('aria-expanded',String(open));
+   if(open)pdocNav.setAttribute('data-pdoc-nav-open','true');
+   else pdocNav.removeAttribute('data-pdoc-nav-open');
+   updatePdocToggleLabel(getLocale());
+  };
+  setOpen(false);
+  pdocToggle.addEventListener('click',()=>setOpen(!open));
+  if(typeof document.addEventListener==='function'){
+   document.addEventListener('keydown',(event)=>{
+    if(event.key==='Escape'&&open){
+     event.preventDefault?.();
+     setOpen(false);
+     pdocToggle.focus?.();
+    }
+   });
+  }
+  if(pdocPanel&&typeof pdocPanel.addEventListener==='function'){
+   pdocPanel.addEventListener('click',(event)=>{
+    const target=event?.target;
+    if(open&&target&&typeof target.closest==='function'&&target.closest('a[href]')){
+     setOpen(false);
+    }
+   });
+  }
+  const desktopMedia=typeof window!=='undefined'&&typeof window.matchMedia==='function'?window.matchMedia('(min-width: 770px)'):null;
+  if(desktopMedia&&typeof desktopMedia.addEventListener==='function'){
+   desktopMedia.addEventListener('change',(event)=>{if(event.matches&&open)setOpen(false);});
+  }
+ }
+ const ensurePdocMainAnchor=()=>{
+  const main=document.querySelector('main.pdoc');
+  if(!main)return;
+  if(main.id!=='sdk-main-content')main.id='sdk-main-content';
+  if(!main.hasAttribute('tabindex'))main.setAttribute('tabindex','-1');
+ };
+ if(pdocNav||document.querySelector('main.pdoc')){
+  ensurePdocMainAnchor();
+  if(typeof MutationObserver==='function'&&document.body){
+   const observer=new MutationObserver(()=>{ensurePdocMainAnchor();});
+   observer.observe(document.body,{childList:true});
+  }
+ }
+})();

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import type { ReactNode } from "react";
+import { AccessibleDocsLayout } from "@/components/accessible-docs-layout";
 import {
   ChannelSwitcher,
   ChannelSwitcherProvider,
@@ -8,7 +8,7 @@ import {
 } from "@/components/channel-switcher";
 import type { DocChannel } from "@/lib/channels";
 import { getMissingChannelSlugs, getSourceByChannel } from "@/lib/source";
-import { baseOptions, channelUiLabels } from "@/lib/layout.shared";
+import { baseOptions, channelUiLabels, sidebarDialogLabels } from "@/lib/layout.shared";
 import { isLanguage } from "@/lib/i18n";
 
 export async function DocsChannelLayout({
@@ -50,8 +50,9 @@ export async function DocsChannelLayout({
 
   return (
     <ChannelSwitcherProvider missingTargetSlugs={missingTargetSlugs} labels={switcherLabels}>
-      <DocsLayout
+      <AccessibleDocsLayout
         {...baseOptions(lang)}
+        dialogLabel={sidebarDialogLabels[lang]}
         tree={activeSource.getPageTree(lang)}
         sidebar={{
           className: "bg-white/95 lg:bg-white/60 backdrop-blur-md",
@@ -66,7 +67,7 @@ export async function DocsChannelLayout({
         containerProps={{ className: "bg-transparent" }}
       >
         {children}
-      </DocsLayout>
+      </AccessibleDocsLayout>
     </ChannelSwitcherProvider>
   );
 }

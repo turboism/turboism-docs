@@ -7,23 +7,24 @@ description: schema v4 マニフェスト、PluginPaths ストレージ、Plugin
 
 フルライフサイクル Python プラグインには Turboism 0.70.17 Beta 以降、`PluginCustomEvent` および非同期ベイクヘルパーには `0.70.19` 以降が必要です。
 
-## 1. スターターテンプレートから初期化する
+## 1. プロジェクトを初期化する
 
-[`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template) をクローンしてセットアップスクリプトを実行し、エディターが `turboism-sdk` の `.pyi` スタブを解決できるようにします：
+仮想環境に `turboism-sdk` をインストールし、公式 `turboism-plugin` CLI（`python -m turboism.plugin_cli` でも起動可能）でプロジェクトを初期化します。`plugin.json`、ルートの `cubism-versions.json`、単体テストのひな形、型チェック設定が生成されます：
 
 ```bash
-git clone https://github.com/turboism/turboism-python-plugin-template.git angle-buddy
+python3 -m venv .venv
+.venv/bin/pip install turboism-sdk
+
+.venv/bin/turboism-plugin init \
+  --dir angle-buddy \
+  --id dev.example.angle-buddy \
+  --name "Angle Buddy" \
+  --requires-cubism \
+  --cubism-versions 5.3.05
 cd angle-buddy
-
-# macOS / Linux: .venv を作成し Beta 版 turboism-sdk wheel をインストール
-./scripts/setup.sh --channel beta
-
-# Windows（PowerShell）:
-# .\scripts\setup.ps1 -Channel beta
-
-# または仮想環境に PyPI から直接インストール:
-# pip install turboism-sdk
 ```
+
+あるいは、独立スターターテンプレート [`turboism/turboism-python-plugin-template`](https://github.com/turboism/turboism-python-plugin-template) をクローンし、テンプレートラッパーのセットアップスクリプト（macOS/Linux は `./scripts/setup.sh --channel beta`、Windows PowerShell は `.\scripts\setup.ps1 -Channel beta`）で `.venv` 作成と Beta 版 `turboism-sdk` wheel の導入を行うこともできます。
 
 ## 2. 正規の schema v4 マニフェストを作成する
 
@@ -70,6 +71,21 @@ cd angle-buddy
       "id": "turboism.action.register",
       "scope": "application",
       "reason": "Registers the Nudge Angle X action."
+    },
+    {
+      "id": "turboism.event.subscribe",
+      "scope": "application",
+      "reason": "Subscribes to dev.example.angle-updated custom events."
+    },
+    {
+      "id": "turboism.event.publish",
+      "scope": "application",
+      "reason": "Publishes dev.example.angle-updated custom events."
+    },
+    {
+      "id": "turboism.file.write",
+      "scope": "application",
+      "reason": "Persists last-angle.txt under PluginStorage STATE root."
     }
   ],
   "eventExports": [
@@ -91,7 +107,16 @@ cd angle-buddy
 }
 ```
 
-ローカルランタイムと Plugin Directory プリフライトはどちらも `schemaVersion` `2`–`5` を受け入れます（v2 の旧省略記法と v3–v5 の正規フィールド規約は [Python SDK とプラグイン](./python-sdk)を参照してください）。
+ローカルランタイムと Plugin Directory プリフライトはどちらも `schemaVersion` `2`–`5` を受け入れます（v2 の旧省略記法と v3–v5 の正規フィールド規約は [Python SDK とプラグイン](./python-sdk)を参照してください）。`plugin.json` で `"environment": { "requiresCubism": true, ... }` を宣言しているため、Plugin Directory プリフライトでは対応する Cubism Editor バージョンを宣言する通常ファイル `cubism-versions.json` サイドカーをリポジトリルートに配置する必要があります（Java JAR の `META-INF/turboism/cubism-versions.json` とは配置先が異なり、`fullFeatureVersions` は `supportedVersions` のサブセットとし、実際にテストしたバージョンのみを記載してください）：
+
+```json title="cubism-versions.json"
+{
+  "format": "turboism.plugin-cubism-versions/v1",
+  "plugin": "dev.example.angle-buddy",
+  "supportedVersions": ["5.3.05"],
+  "fullFeatureVersions": ["5.3.05"]
+}
+```
 
 ## 3. ライフサイクル、ストレージ境界、カスタムイベントを実装する
 
@@ -187,13 +212,16 @@ def trigger_async_physics_bake(ctx, options):
     return future
 ```
 
-## 5. パッケージ化・インストール・Cubism Editor での検証
+## 5. 検証・パッケージ化・インストール・Cubism Editor での確認
 
-スターターテンプレートのパッケージャーで配布用 `.zip` をビルドします（`requirements.txt` の依存を `vendor/` に同梱し、`.git`・`.venv`・`__pycache__` を除外します）：
+`turboism-plugin` を使用してオフラインプリフライト検証を行い、決定論的な `.zip` アーカイブ（および対応する `.sha256` チェックサムサイドカー）をビルドします：
 
 ```bash
-.venv/bin/python scripts/build.py
+turboism-plugin validate .
+turboism-plugin package .
 ```
+
+`turboism-plugin package .` は `plugin.json` とルートの `cubism-versions.json` を検証し、必要に応じて `requirements.txt` の依存関係を `vendor/` へ同梱し、`.git`・`.venv`・`__pycache__`・`scripts/`・`tests/` を除外して `dist/<id>-<version>.zip` と `dist/<id>-<version>.zip.sha256` を出力します。（`turboism-python-plugin-template` から始めた場合、`.venv/bin/python scripts/build.py` はパッケージ化をラップするテンプレートスクリプトとして利用できます。）
 
 アーカイブをインストールして確認します：
 

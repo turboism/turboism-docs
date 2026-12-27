@@ -227,6 +227,174 @@ const KIND_TO_CODE = {
   variable: 3,
 };
 
+export const DEFAULT_SEARCH_RESULT_LIMIT = 10;
+export const DEFAULT_SEARCH_DEBOUNCE_MS = 80;
+
+/**
+ * Renders the lightweight window.pdocSearch runtime around an already pre-sorted JSON payload
+ * (`{ m: modules, e: entries }`, where `e` is ordered by `fullname.localeCompare`).
+ */
+export function renderLightweightPythonSearchScript(payloadJson) {
+  return [
+    "window.pdocSearch = (function () {",
+    `  const data = ${payloadJson};`,
+    '  const kinds = ["module", "class", "function", "variable"];',
+    "  const kindBonus = [20, 15, 10, 5];",
+    `  const defaultLimit = ${DEFAULT_SEARCH_RESULT_LIMIT};`,
+    "  let prepared = null;",
+    "  function ensurePrepared() {",
+    "    if (prepared) return prepared;",
+    "    const modules = data.m;",
+    "    const entries = data.e;",
+    "    prepared = new Array(entries.length);",
+    "    for (let i = 0; i < entries.length; i += 1) {",
+    "      const entry = entries[i];",
+    "      const modulename = modules[entry[0]];",
+    "      const qualname = entry[1];",
+    '      const fullname = qualname ? modulename + "." + qualname : modulename;',
+    "      const kindCode = entry[2];",
+    "      const summary = entry[3];",
+    "      const dotSource = qualname || modulename;",
+    '      const lastDot = dotSource.lastIndexOf(".");',
+    "      const leaf = (lastDot === -1 ? dotSource : dotSource.slice(lastDot + 1)) || fullname;",
+    "      prepared[i] = {",
+    "        modulename,",
+    "        qualname,",
+    "        fullname,",
+    "        fullLen: fullname.length,",
+    "        kindCode,",
+    '        kind: kinds[kindCode] || "variable",',
+    "        summary,",
+    "        leafLow: leaf.toLowerCase(),",
+    "        qualLow: qualname.toLowerCase(),",
+    "        fullLow: fullname.toLowerCase(),",
+    "        sumLow: summary.toLowerCase(),",
+    "      };",
+    "    }",
+    "    return prepared;",
+    "  }",
+    "  function materialize(item, score) {",
+    "    return {",
+    "      ref: item.fullname,",
+    "      score,",
+    "      doc: {",
+    "        fullname: item.fullname,",
+    "        qualname: item.qualname,",
+    "        modulename: item.modulename,",
+    "        kind: item.kind,",
+    '        doc: item.summary ? "<p>" + item.summary + "</p>" : "",',
+    '        funcdef: item.kind === "function" ? "def" : "",',
+    '        signature: item.kind === "function" ? "()" : "",',
+    "      },",
+    "    };",
+    "  }",
+    "  function attachTotalMatches(results, totalMatches) {",
+    '    Object.defineProperty(results, "totalMatches", {',
+    "      value: totalMatches,",
+    "      enumerable: false,",
+    "      configurable: true,",
+    "    });",
+    "    return results;",
+    "  }",
+    "  return function pdocSearch(term, limitOrOptions) {",
+    '    const raw = typeof term === "string" ? term.trim().toLowerCase() : "";',
+    "    if (!raw) return attachTotalMatches([], 0);",
+    "    const tokens = raw.split(/[\\s.,:/()]+/).filter(Boolean);",
+    "    if (tokens.length === 0) return attachTotalMatches([], 0);",
+    "    const items = ensurePrepared();",
+    '    const rawLimit = typeof limitOrOptions === "object" && limitOrOptions !== null ? limitOrOptions.limit : limitOrOptions;',
+    "    const maxResults =",
+    "      rawLimit === Infinity",
+    "        ? items.length",
+    '        : typeof rawLimit === "number" && Number.isFinite(rawLimit)',
+    "          ? Math.max(0, Math.floor(rawLimit))",
+    "          : defaultLimit;",
+    "    const useBoundedBuffer = maxResults <= 64;",
+    "    const topItems = useBoundedBuffer ? new Array(maxResults) : null;",
+    "    const topScores = useBoundedBuffer ? new Array(maxResults) : null;",
+    "    const topLens = useBoundedBuffer ? new Array(maxResults) : null;",
+    "    const overflowMatches = useBoundedBuffer ? null : [];",
+    "    let topCount = 0;",
+    "    let totalMatches = 0;",
+    "    const tokenCount = tokens.length;",
+    "    for (let i = 0; i < items.length; i += 1) {",
+    "      const item = items[i];",
+    "      let score = 0;",
+    "      let matchedAll = true;",
+    "      for (let t = 0; t < tokenCount; t += 1) {",
+    "        const token = tokens[t];",
+    "        if (item.leafLow === token || item.qualLow === token || item.fullLow === token) {",
+    "          score += 1000;",
+    "        } else if (item.leafLow.startsWith(token) || item.qualLow.startsWith(token)) {",
+    "          score += 400;",
+    "        } else if (item.qualLow.includes(token)) {",
+    "          score += 200;",
+    "        } else if (item.fullLow.includes(token)) {",
+    "          score += 100;",
+    "        } else if (item.sumLow.includes(token)) {",
+    "          score += 25;",
+    "        } else {",
+    "          matchedAll = false;",
+    "          break;",
+    "        }",
+    "      }",
+    "      if (!matchedAll) continue;",
+    "      if (item.fullLow === raw || item.qualLow === raw || item.leafLow === raw) score += 500;",
+    "      score += kindBonus[item.kindCode] || 0;",
+    "      totalMatches += 1;",
+    "      if (maxResults === 0) continue;",
+    "      const fullLen = item.fullLen;",
+    "      if (useBoundedBuffer) {",
+    "        if (topCount === maxResults) {",
+    "          const worstScore = topScores[maxResults - 1];",
+    "          if (score < worstScore || (score === worstScore && fullLen >= topLens[maxResults - 1])) {",
+    "            continue;",
+    "          }",
+    "        }",
+    "        let pos = topCount < maxResults ? topCount : maxResults - 1;",
+    "        if (topCount < maxResults) topCount += 1;",
+    "        while (pos > 0) {",
+    "          const prevScore = topScores[pos - 1];",
+    "          if (score > prevScore || (score === prevScore && fullLen < topLens[pos - 1])) {",
+    "            topItems[pos] = topItems[pos - 1];",
+    "            topScores[pos] = prevScore;",
+    "            topLens[pos] = topLens[pos - 1];",
+    "            pos -= 1;",
+    "          } else {",
+    "            break;",
+    "          }",
+    "        }",
+    "        topItems[pos] = item;",
+    "        topScores[pos] = score;",
+    "        topLens[pos] = fullLen;",
+    "      } else {",
+    "        overflowMatches.push({ item, score, fullLen, index: i });",
+    "      }",
+    "    }",
+    "    if (useBoundedBuffer) {",
+    "      const results = new Array(topCount);",
+    "      for (let i = 0; i < topCount; i += 1) {",
+    "        results[i] = materialize(topItems[i], topScores[i]);",
+    "      }",
+    "      return attachTotalMatches(results, totalMatches);",
+    "    }",
+    "    overflowMatches.sort((a, b) => {",
+    "      if (b.score !== a.score) return b.score - a.score;",
+    "      if (a.fullLen !== b.fullLen) return a.fullLen - b.fullLen;",
+    "      return a.index - b.index;",
+    "    });",
+    "    const count = Math.min(maxResults, overflowMatches.length);",
+    "    const results = new Array(count);",
+    "    for (let i = 0; i < count; i += 1) {",
+    "      results[i] = materialize(overflowMatches[i].item, overflowMatches[i].score);",
+    "    }",
+    "    return attachTotalMatches(results, totalMatches);",
+    "  };",
+    "})();",
+    "",
+  ].join("\n");
+}
+
 /**
  * Builds a lightweight client-side window.pdocSearch script replacing pdoc's prebuilt elasticlunr bundle.
  * Drops private modules/symbols, full HTML doc bodies, default_value, and prebuilt inverted trees while
@@ -275,98 +443,174 @@ export function buildLightweightPythonSearchScript(rawDocs) {
   ]);
 
   const payload = JSON.stringify({ m: modules, e: entries });
-  const script = [
-    "window.pdocSearch = (function () {",
-    `  const data = ${payload};`,
-    '  const kinds = ["module", "class", "function", "variable"];',
-    "  const kindBonus = [20, 15, 10, 5];",
-    "  let prepared = null;",
-    "  function ensurePrepared() {",
-    "    if (prepared) return prepared;",
-    "    const modules = data.m;",
-    "    prepared = data.e.map((entry) => {",
-    "      const modulename = modules[entry[0]];",
-    "      const qualname = entry[1];",
-    '      const fullname = qualname ? modulename + "." + qualname : modulename;',
-    "      const kindCode = entry[2];",
-    "      const summary = entry[3];",
-    '      const leaf = (qualname ? qualname.split(".").pop() : modulename.split(".").pop()) || fullname;',
-    "      return {",
-    "        modulename,",
-    "        qualname,",
-    "        fullname,",
-    "        kindCode,",
-    '        kind: kinds[kindCode] || "variable",',
-    "        summary,",
-    "        leafLow: leaf.toLowerCase(),",
-    "        qualLow: qualname.toLowerCase(),",
-    "        fullLow: fullname.toLowerCase(),",
-    "        sumLow: summary.toLowerCase(),",
-    "      };",
-    "    });",
-    "    return prepared;",
-    "  }",
-    "  return function pdocSearch(term) {",
-    '    const raw = typeof term === "string" ? term.trim().toLowerCase() : "";',
-    "    if (!raw) return [];",
-    "    const tokens = raw.split(/[\\s.,:/()]+/).filter(Boolean);",
-    "    if (tokens.length === 0) return [];",
-    "    const items = ensurePrepared();",
-    "    const matches = [];",
-    "    for (let i = 0; i < items.length; i += 1) {",
-    "      const item = items[i];",
-    "      let score = 0;",
-    "      let matchedAll = true;",
-    "      for (let t = 0; t < tokens.length; t += 1) {",
-    "        const token = tokens[t];",
-    "        if (item.leafLow === token || item.qualLow === token || item.fullLow === token) {",
-    "          score += 1000;",
-    "        } else if (item.leafLow.startsWith(token) || item.qualLow.startsWith(token)) {",
-    "          score += 400;",
-    "        } else if (item.qualLow.includes(token)) {",
-    "          score += 200;",
-    "        } else if (item.fullLow.includes(token)) {",
-    "          score += 100;",
-    "        } else if (item.sumLow.includes(token)) {",
-    "          score += 25;",
-    "        } else {",
-    "          matchedAll = false;",
-    "          break;",
-    "        }",
-    "      }",
-    "      if (!matchedAll) continue;",
-    "      if (item.fullLow === raw || item.qualLow === raw || item.leafLow === raw) score += 500;",
-    "      score += kindBonus[item.kindCode] || 0;",
-    "      matches.push({ item, score });",
-    "    }",
-    "    matches.sort((a, b) => {",
-    "      if (b.score !== a.score) return b.score - a.score;",
-    "      if (a.item.fullname.length !== b.item.fullname.length) return a.item.fullname.length - b.item.fullname.length;",
-    "      return a.item.fullname.localeCompare(b.item.fullname);",
-    "    });",
-    "    return matches.map(({ item, score }) => ({",
-    "      ref: item.fullname,",
-    "      score,",
-    "      doc: {",
-    "        fullname: item.fullname,",
-    "        qualname: item.qualname,",
-    "        modulename: item.modulename,",
-    "        kind: item.kind,",
-    '        doc: item.summary ? "<p>" + item.summary + "</p>" : "",',
-    '        funcdef: item.kind === "function" ? "def" : "",',
-    '        signature: item.kind === "function" ? "()" : "",',
-    "      },",
-    "    }));",
-    "  };",
-    "})();",
-    "",
-  ].join("\n");
+  const script = renderLightweightPythonSearchScript(payload);
 
   return {
     script,
     modules,
     symbolCount: publicDocs.length,
   };
+}
+
+const PDOC_SEARCH_PATCH_MARKER = "const SEARCH_DEBOUNCE_MS =";
+
+const PDOC_INPUT_LISTENER_PATTERN =
+  /([ \t]*)const searchBox = document\.querySelector\("\.pdoc input\[type=search\]"\);\r?\n\1searchBox\.addEventListener\("input", function \(\) \{\r?\n\1    let url = new URL\(window\.location\);\r?\n\1    if \(searchBox\.value\.trim\(\)\) \{\r?\n\1        url\.hash = "";\r?\n\1        url\.searchParams\.set\("search", searchBox\.value\);\r?\n\1    \} else \{\r?\n\1        url\.searchParams\.delete\("search"\);\r?\n\1    \}\r?\n\1    history\.replaceState\("", "", url\.toString\(\)\);\r?\n\1    onInput\(\);\r?\n\1\}\);\r?\n\1window\.addEventListener\("popstate", onInput\);/;
+
+const PDOC_ON_INPUT_START_PATTERN =
+  /([ \t]*)function onInput\(\) \{\r?\n\1    setContent\(\(\(\) => \{/;
+
+const PDOC_RESULTS_RENDER_PATTERN =
+  /([ \t]*)const results = search\(term\);\r?\n\r?\n\1let html;\r?\n\1if \(results\.length === 0\) \{\r?\n\1    html = `No search results for '\$\{escapeHTML\(term\)\}'\.`\r?\n\1\} else \{\r?\n\1    html = `<h4>\$\{results\.length\} search result\$\{results\.length > 1 \? "s" : ""\} for '\$\{escapeHTML\(term\)\}'\.<\/h4>`;\r?\n\1\}/;
+
+const PDOC_KEYDOWN_PATTERN =
+  /([ \t]*)searchBox\.addEventListener\("keydown", e => \{\r?\n\1    if \(\["ArrowDown", "ArrowUp", "Enter"\]\.includes\(e\.key\)\) \{\r?\n\1        let focused = currentContent\.querySelector\("\.search-result\.focused"\);\r?\n\1        if \(!focused\) \{\r?\n\1            currentContent\.querySelector\("\.search-result"\)\.classList\.add\("focused"\);\r?\n\1        \} else if \(/;
+
+/**
+ * Patches a pdoc-generated HTML page's inline search script to use bounded Top-K results
+ * (`results.totalMatches`) and debounced input scheduling with immediate execution on clear,
+ * initial `?search=` load, `popstate`, and keyboard navigation flush.
+ */
+export function patchPythonSdkSearchHtml(html) {
+  if (
+    typeof html !== "string" ||
+    html.includes(PDOC_SEARCH_PATCH_MARKER) ||
+    !html.includes('const searchBox = document.querySelector(".pdoc input[type=search]");')
+  ) {
+    return html;
+  }
+
+  let updated = html;
+  let matchedAll = true;
+
+  if (PDOC_INPUT_LISTENER_PATTERN.test(updated)) {
+    updated = updated.replace(PDOC_INPUT_LISTENER_PATTERN, (_, indent) =>
+      [
+        `${indent}const searchBox = document.querySelector(".pdoc input[type=search]");`,
+        `${indent}const SEARCH_DEBOUNCE_MS = ${DEFAULT_SEARCH_DEBOUNCE_MS};`,
+        `${indent}let pendingInputTimer = null;`,
+        `${indent}function cancelScheduledInput() {`,
+        `${indent}    if (pendingInputTimer !== null) {`,
+        `${indent}        clearTimeout(pendingInputTimer);`,
+        `${indent}        pendingInputTimer = null;`,
+        `${indent}    }`,
+        `${indent}}`,
+        `${indent}function scheduleInput() {`,
+        `${indent}    cancelScheduledInput();`,
+        `${indent}    pendingInputTimer = setTimeout(() => {`,
+        `${indent}        pendingInputTimer = null;`,
+        `${indent}        onInput();`,
+        `${indent}    }, SEARCH_DEBOUNCE_MS);`,
+        `${indent}}`,
+        `${indent}searchBox.addEventListener("input", function () {`,
+        `${indent}    let url = new URL(window.location);`,
+        `${indent}    const hasTerm = Boolean(searchBox.value.trim());`,
+        `${indent}    if (hasTerm) {`,
+        `${indent}        url.hash = "";`,
+        `${indent}        url.searchParams.set("search", searchBox.value);`,
+        `${indent}    } else {`,
+        `${indent}        url.searchParams.delete("search");`,
+        `${indent}    }`,
+        `${indent}    history.replaceState("", "", url.toString());`,
+        `${indent}    if (hasTerm) {`,
+        `${indent}        scheduleInput();`,
+        `${indent}    } else {`,
+        `${indent}        cancelScheduledInput();`,
+        `${indent}        onInput();`,
+        `${indent}    }`,
+        `${indent}});`,
+        `${indent}window.addEventListener("popstate", function () {`,
+        `${indent}    cancelScheduledInput();`,
+        `${indent}    onInput();`,
+        `${indent}});`,
+      ].join("\n"),
+    );
+  } else {
+    matchedAll = false;
+  }
+
+  if (PDOC_ON_INPUT_START_PATTERN.test(updated)) {
+    updated = updated.replace(PDOC_ON_INPUT_START_PATTERN, (_, indent) =>
+      [
+        `${indent}function onInput() {`,
+        `${indent}    cancelScheduledInput();`,
+        `${indent}    setContent((() => {`,
+      ].join("\n"),
+    );
+  } else {
+    matchedAll = false;
+  }
+
+  if (PDOC_RESULTS_RENDER_PATTERN.test(updated)) {
+    updated = updated.replace(PDOC_RESULTS_RENDER_PATTERN, (_, indent) =>
+      [
+        `${indent}const results = search(term, ${DEFAULT_SEARCH_RESULT_LIMIT});`,
+        `${indent}const totalMatches = typeof results.totalMatches === "number" ? results.totalMatches : results.length;`,
+        "",
+        `${indent}let html;`,
+        `${indent}if (totalMatches === 0) {`,
+        `${indent}    html = \`No search results for '\${escapeHTML(term)}'.\``,
+        `${indent}} else {`,
+        `${indent}    html = \`<h4>\${totalMatches} search result\${totalMatches > 1 ? "s" : ""} for '\${escapeHTML(term)}'.</h4>\`;`,
+        `${indent}}`,
+      ].join("\n"),
+    );
+  } else {
+    matchedAll = false;
+  }
+
+  if (PDOC_KEYDOWN_PATTERN.test(updated)) {
+    updated = updated.replace(PDOC_KEYDOWN_PATTERN, (_, indent) =>
+      [
+        `${indent}searchBox.addEventListener("keydown", e => {`,
+        `${indent}    if (["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) {`,
+        `${indent}        if (pendingInputTimer !== null) {`,
+        `${indent}            cancelScheduledInput();`,
+        `${indent}            onInput();`,
+        `${indent}        }`,
+        `${indent}        let focused = currentContent.querySelector(".search-result.focused");`,
+        `${indent}        if (!focused) {`,
+        `${indent}            const firstResult = currentContent.querySelector(".search-result");`,
+        `${indent}            if (firstResult) {`,
+        `${indent}                firstResult.classList.add("focused");`,
+        `${indent}            }`,
+        `${indent}        } else if (`,
+      ].join("\n"),
+    );
+  } else {
+    matchedAll = false;
+  }
+
+  if (!matchedAll) {
+    throw new Error("Unable to patch pdoc inline search script; template structure changed.");
+  }
+
+  return updated;
+}
+
+/** Recursively patches all pdoc module HTML pages in a directory to use debounced Top-K search. */
+export function patchPythonSdkSearchPages(directory) {
+  let patchedCount = 0;
+
+  const visit = (current) => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const fullPath = join(current, entry.name);
+      if (entry.isDirectory()) {
+        visit(fullPath);
+        continue;
+      }
+      if (!entry.isFile() || !entry.name.endsWith(".html")) continue;
+      const original = readFileSync(fullPath, "utf8");
+      const patched = patchPythonSdkSearchHtml(original);
+      if (patched !== original) {
+        writeFileSync(fullPath, patched, "utf8");
+        patchedCount += 1;
+      }
+    }
+  };
+
+  visit(directory);
+  return patchedCount;
 }
 
 /** Builds structured metadata for the published Python SDK API reference. */
@@ -666,6 +910,7 @@ async function runCli(argv) {
       symbolCount,
     } = buildLightweightPythonSearchScript(rawDocs);
     writeFileSync(searchJsPath, lightweightSearchJs, "utf8");
+    const patchedHtmlCount = patchPythonSdkSearchPages(stagingDir);
 
     const { blockedMatches, htmlFileCount, searchJsBytes } =
       scanPythonDocsForBlockedContent(stagingDir);
@@ -690,7 +935,7 @@ async function runCli(argv) {
     console.log(`Excluded private modules: ${privateModules.join(", ")}`);
     console.log(`Public modules: ${modules.length}`);
     console.log(`Indexed public symbols: ${symbolCount}`);
-    console.log(`HTML pages: ${htmlFileCount}`);
+    console.log(`HTML pages: ${htmlFileCount} (search UI patched: ${patchedHtmlCount})`);
     console.log(`search.js size: ${searchJsBytes} bytes`);
 
     if (!sync) {

@@ -45,6 +45,9 @@ export async function renderDocPageMarkdown(
     channelLabel: channelMeta.label,
     sourcePath,
     body,
+    channel,
+    language,
+    pagePath: page.path,
   });
 }
 
@@ -90,6 +93,9 @@ export async function generateStableLlmsFull(): Promise<string> {
         channelLabel: stableMeta.label,
         sourcePath,
         body,
+        channel: CHANNEL_STABLE,
+        language: "en",
+        pagePath: page.path,
       });
       return {
         slugString: page.slugs.join("/"),

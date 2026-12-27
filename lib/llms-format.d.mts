@@ -24,7 +24,16 @@ export declare function parseLlmsMdxSlug(
   slug: readonly string[] | undefined,
 ): ParsedLlmsMdxSlug | null;
 
-export declare function cleanProcessedMarkdown(markdown: string): string;
+export interface CleanMarkdownOptions {
+  channel?: DocChannel;
+  language?: "en" | "zh" | "ja" | "ko";
+  pagePath?: string;
+}
+
+export declare function cleanProcessedMarkdown(
+  markdown: string,
+  options?: CleanMarkdownOptions,
+): string;
 
 export declare function formatPageMarkdown(options: {
   title: string;
@@ -33,6 +42,9 @@ export declare function formatPageMarkdown(options: {
   channelLabel?: string;
   sourcePath?: string;
   body: string;
+  channel?: DocChannel;
+  language?: "en" | "zh" | "ja" | "ko";
+  pagePath?: string;
 }): string;
 
 export declare function buildLlmsIndex(options: {

@@ -232,3 +232,92 @@ test("sync-sdk-docs.yml stages docs-channels.json and guards PR creation permiss
     "fallback cleanup must only delete remote branch when remote_sha was empty before push",
   );
 });
+
+test("sync-sdk-docs.yml runs local diff short-circuit and preflight credential checks before heavy builds", () => {
+  const syncWorkflow = readFileSync(path.join(WORKFLOWS_DIR, "sync-sdk-docs.yml"), "utf8");
+
+  const beforeSteps = syncWorkflow.split(/^\s*steps:/m)[0];
+  assert.equal(
+    beforeSteps.includes("SDK_SYNC_PR_TOKEN"),
+    false,
+    "SDK_SYNC_PR_TOKEN must not be exposed at workflow or job level",
+  );
+
+  const targetsIndex = syncWorkflow.indexOf(
+    "- name: Resolve approved Java Stable, Java Beta, and Python SDK targets",
+  );
+  const gateIndex = syncWorkflow.indexOf("- name: Decide whether SDK sync is required");
+  const mintIndex = syncWorkflow.indexOf("- name: Mint GitHub App token for SDK sync PRs");
+  const preflightIndex = syncWorkflow.indexOf("- name: Preflight verify SDK sync PR credentials");
+  const checkoutStableIndex = syncWorkflow.indexOf(
+    "- name: Check out immutable Java Stable SDK source",
+  );
+  const releaseCheckIndex = syncWorkflow.indexOf(
+    "- name: Install dependencies and verify release checks",
+  );
+
+  assert.ok(targetsIndex !== -1, "expected target resolution step");
+  assert.ok(gateIndex !== -1, "expected sync_gate short-circuit step");
+  assert.ok(mintIndex !== -1, "expected GitHub App token minting step");
+  assert.ok(preflightIndex !== -1, "expected preflight credential verification step");
+  assert.ok(checkoutStableIndex !== -1, "expected Java Stable checkout step");
+  assert.ok(releaseCheckIndex !== -1, "expected release:check step");
+
+  assert.ok(targetsIndex < gateIndex, "targets step must precede sync_gate");
+  assert.ok(gateIndex < mintIndex, "sync_gate must precede GitHub App token minting");
+  assert.ok(mintIndex < preflightIndex, "token minting must precede preflight credential check");
+  assert.ok(
+    preflightIndex < checkoutStableIndex,
+    "preflight credential check must run before cross-repo checkouts",
+  );
+  assert.ok(
+    checkoutStableIndex < releaseCheckIndex,
+    "cross-repo checkouts must precede release:check",
+  );
+
+  assert.match(syncWorkflow, /node scripts\/publish-sdk-api\.mjs check-local/);
+  assert.match(syncWorkflow, /node scripts\/publish-sdk-api\.mjs check-beta/);
+  assert.match(syncWorkflow, /node scripts\/publish-sdk-api\.mjs check-python/);
+
+  const preflightStepMatch = syncWorkflow.match(
+    /-\s+name:\s+Preflight verify SDK sync PR credentials\r?\n([\s\S]*?)(?=\r?\n\s+-\s+name:|\s*$)/,
+  );
+  assert.ok(preflightStepMatch, "expected Preflight verify SDK sync PR credentials step");
+  const preflightStep = preflightStepMatch[1];
+
+  const envSectionMatch = preflightStep.match(/\benv:\r?\n([\s\S]*?)\r?\n\s+run:/);
+  assert.ok(envSectionMatch, "expected env: block before run: in preflight step");
+  const envSection = envSectionMatch[1];
+
+  assert.match(
+    envSection,
+    /GH_TOKEN:\s+\$\{\{.*secrets\.SDK_SYNC_PR_TOKEN\s*\|\|\s*github\.token\s*\}\}/,
+    "preflight step env must declare GH_TOKEN with secrets.SDK_SYNC_PR_TOKEN || github.token fallback",
+  );
+  assert.match(
+    envSection,
+    /HAS_SDK_SYNC_PR_TOKEN:\s+\$\{\{\s*secrets\.SDK_SYNC_PR_TOKEN\s*!=\s*''\s*\}\}/,
+    "preflight step env must declare HAS_SDK_SYNC_PR_TOKEN",
+  );
+  assert.match(
+    envSection,
+    /ALLOW_DEFAULT_TOKEN_PR:\s+\$\{\{\s*vars\.SDK_SYNC_ALLOW_DEFAULT_TOKEN_PR\s*\}\}/,
+    "preflight step env must declare ALLOW_DEFAULT_TOKEN_PR",
+  );
+  assert.match(
+    envSection,
+    /GITHUB_REPOSITORY:\s+\$\{\{\s*github\.repository\s*\}\}/,
+    "preflight step env must declare GITHUB_REPOSITORY",
+  );
+
+  assert.match(
+    preflightStep,
+    /gh api "repos\/\$\{GITHUB_REPOSITORY\}"/,
+    "preflight step must verify dedicated tokens against repos/${GITHUB_REPOSITORY}",
+  );
+  assert.match(
+    preflightStep,
+    /if \[ -z "\$OPEN_PR_NUMBER" \] && \[ "\$allow_default_token_pr" != "true" \]; then/,
+    "preflight step must abort when falling back to github.token without an open PR or explicit opt-in",
+  );
+});

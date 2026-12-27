@@ -1918,17 +1918,16 @@ test("checkPythonSdkSnippets validates turboism.* imports against generated HTML
   });
 });
 
-test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits and 16 MiB Stable desktop verifier cap across all locales", () => {
+test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits, 16 MiB Stable desktop verifier cap, and shipped directory capabilities across all locales", () => {
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "stable");
+    const sharedCapabilities =
+      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 55 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility 3 MiB localStorage";
     const validPages = {
-      "": "Normalized Java `.jar` up to 32 MiB compressed / 128 MiB uncompressed. Stable (`<= 0.70.16`) desktop catalog verifier cap is 16 MiB.",
-      ".zh":
-        "规范化 Java `.jar` 压缩上限 32 MiB、解压上限 128 MiB。Stable（`<= 0.70.16`）桌面端目录校验器上限为 16 MiB。",
-      ".ja":
-        "正規化 Java `.jar` は圧縮後 32 MiB、展開後 128 MiB。Stable（`<= 0.70.16`）デスクトップカタログ検証器は 16 MiB。",
-      ".ko":
-        "정규화 Java `.jar` 압축 32 MiB, 비압축 128 MiB. Stable(`<= 0.70.16`) 데스크톱 카탈로그 검증기 상한은 16 MiB.",
+      "": `Normalized Java \`.jar\` up to 32 MiB compressed / 128 MiB uncompressed. Stable (\`<= 0.70.16\`) desktop catalog verifier cap is 16 MiB. ${sharedCapabilities}`,
+      ".zh": `规范化 Java \`.jar\` 压缩上限 32 MiB、解压上限 128 MiB。Stable（\`<= 0.70.16\`）桌面端目录校验器上限为 16 MiB。${sharedCapabilities}`,
+      ".ja": `正規化 Java \`.jar\` は圧縮後 32 MiB、展開後 128 MiB。Stable（\`<= 0.70.16\`）デスクトップカタログ検証器は 16 MiB。${sharedCapabilities}`,
+      ".ko": `정규화 Java \`.jar\` 압축 32 MiB, 비압축 128 MiB. Stable(\`<= 0.70.16\`) 데스크톱 카탈로그 검증기 상한은 16 MiB. ${sharedCapabilities}`,
     };
     for (const [suffix, body] of Object.entries(validPages)) {
       writeFixtureFile(contentRoot, `build-a-plugin/publish${suffix}.mdx`, body);
@@ -1939,7 +1938,7 @@ test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits and 16 M
       writeFixtureFile(
         contentRoot,
         `build-a-plugin/publish${suffix}.mdx`,
-        "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed.",
+        "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed. skipped-python",
       );
     }
     const errors = checkStablePublishDocs(contentRoot);
@@ -1949,53 +1948,76 @@ test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits and 16 M
       assert.ok(errors.some((msg) => msg.includes("400 MiB") && msg.includes(pubFile)));
       assert.ok(errors.some((msg) => msg.includes('"32 MiB"') && msg.includes(pubFile)));
       assert.ok(errors.some((msg) => msg.includes('"0.70.16"') && msg.includes(pubFile)));
+      assert.ok(
+        errors.some((msg) => msg.includes('"POST /api/media/upload"') && msg.includes(pubFile)),
+      );
+      assert.ok(
+        errors.some(
+          (msg) =>
+            msg.includes('"META-INF/turboism/changelog/CHANGELOG.md"') && msg.includes(pubFile),
+        ),
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"isKnownPermissionId"') && msg.includes(pubFile)),
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"needs-security-review"') && msg.includes(pubFile)),
+      );
+      assert.ok(errors.some((msg) => msg.includes('"localStorage"') && msg.includes(pubFile)));
+      assert.ok(errors.some((msg) => msg.includes('"skipped-python"') && msg.includes(pubFile)));
     }
   });
 });
 
-test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB verifier caps, requiresCubism default false, schemaVersion 2-only claims, skipped audits, and .jar-only GitHub Release claims across all locales", () => {
+test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB verifier caps, requiresCubism default false, schemaVersion 2-only claims, skipped audits, missing capability docs, and .jar-only GitHub Release claims across all locales", () => {
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "beta");
+    const sharedCapabilities =
+      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 55 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility 3 MiB localStorage skipped-python skipped_python_audit";
     const validPublishPages = {
       "": [
         "## Prepare a Java plugin JAR",
         "- Normalized Java JAR up to 32 MiB compressed / 128 MiB uncompressed; Beta (`>= 0.70.19-beta.1`) desktop verifier accepts 32 MiB, Stable (`<= 0.70.16`) accepts 16 MiB.",
         "## Prepare a Python plugin ZIP",
-        '- Put `plugin.json` (`schemaVersion` `2`–`5`, `language: "py"` or `"python"`, at most 64 KiB) at root.',
+        "- Use `turboism-plugin` to validate and package root `cubism-versions.json` (`turboism.plugin-cubism-versions/v1`).",
+        '- Put `plugin.json` (`schemaVersion` `2`–`5`, `language: "py"` or `"python"`, at most 64 KiB) at root with `i18n` `.properties` bundles and `CHANGELOG.md`.',
         "- Both local runtime and Plugin Directory enforce 32 MiB / 128 MiB / 2,048 entries.",
         '- Preflight and runtime default `environment.requiresCubism` to `true`; set `"environment": { "requiresCubism": false }` for non-Cubism plugins and run scanPythonZip.',
         "## Submit through the Plugin Directory wizard",
-        "- **GitHub Release Import** links one Java `.jar` (32 MiB) or Python `.zip` (32 MiB) asset.",
+        `- **GitHub Release Import** links one Java \`.jar\` (32 MiB) or Python \`.zip\` (32 MiB) asset. ${sharedCapabilities}`,
       ].join("\n"),
       ".zh": [
         "## 准备 Java 插件 JAR",
         "- 规范化 Java JAR 上限 32 MiB / 128 MiB；Beta（`>= 0.70.19-beta.1`）校验器为 32 MiB，Stable（`<= 0.70.16`）为 16 MiB。",
         "## 准备 Python 插件 ZIP",
-        "- 将 `plugin.json`（`schemaVersion` `2`–`5`）放在根目录。",
+        "- 使用 `turboism-plugin` 校验并打包根目录 `cubism-versions.json`（`turboism.plugin-cubism-versions/v1`）。",
+        "- 将 `plugin.json`（`schemaVersion` `2`–`5`）放在根目录，支持 `i18n` `.properties` 与 `CHANGELOG.md`。",
         "- 本地运行时与插件目录均限制 32 MiB / 128 MiB / 2,048。",
         "- 预检与运行时均将 `environment.requiresCubism` 默认设为 `true`，并运行 scanPythonZip。",
         "## 通过插件目录向导提交",
-        "- **GitHub Release 导入** 关联 Java `.jar`（32 MiB）或 Python `.zip`（32 MiB）资产。",
+        `- **GitHub Release 导入** 关联 Java \`.jar\`（32 MiB）或 Python \`.zip\`（32 MiB）资产。${sharedCapabilities}`,
       ].join("\n"),
       ".ja": [
         "## Java プラグイン JAR を準備する",
         "- 正規化 Java JAR は 32 MiB / 128 MiB。Beta（`>= 0.70.19-beta.1`）検証器は 32 MiB、Stable（`<= 0.70.16`）は 16 MiB。",
         "## Python プラグイン ZIP を準備する",
-        "- `plugin.json`（`schemaVersion` `2`–`5`）をルートに置きます。",
+        "- `turboism-plugin` でルート `cubism-versions.json`（`turboism.plugin-cubism-versions/v1`）を検証・パッケージ化します。",
+        "- `plugin.json`（`schemaVersion` `2`–`5`）をルートに置き、`i18n` の `.properties` と `CHANGELOG.md` を含めます。",
         "- ローカルと Plugin Directory はどちらも 32 MiB / 128 MiB / 2,048。",
         "- プリフライトとランタイムは `environment.requiresCubism` を既定で `true` とし scanPythonZip を実行します。",
         "## Plugin Directory ウィザードで提出する",
-        "- **GitHub Release Import** は Java `.jar`（32 MiB）または Python `.zip`（32 MiB）アセットをリンクします。",
+        `- **GitHub Release Import** は Java \`.jar\`（32 MiB）または Python \`.zip\`（32 MiB）アセットをリンクします。${sharedCapabilities}`,
       ].join("\n"),
       ".ko": [
         "## Java 플러그인 JAR 준비",
         "- 정규화 Java JAR은 32 MiB / 128 MiB. Beta(`>= 0.70.19-beta.1`) 검증기는 32 MiB, Stable(`<= 0.70.16`)은 16 MiB.",
         "## Python 플러그인 ZIP 준비",
-        "- `plugin.json`(`schemaVersion` `2`–`5`)을 루트에 둡니다.",
+        "- `turboism-plugin`으로 루트 `cubism-versions.json`(`turboism.plugin-cubism-versions/v1`)을 검증하고 패키징합니다.",
+        "- `plugin.json`(`schemaVersion` `2`–`5`)을 루트에 두고 `i18n` `.properties`와 `CHANGELOG.md`를 포함합니다.",
         "- 로컬과 플러그인 디렉터리 모두 32 MiB / 128 MiB / 2,048.",
         "- 사전 검사와 런타임 모두 `environment.requiresCubism` 기본값을 `true`로 처리하며 scanPythonZip을 실행합니다.",
         "## 플러그인 디렉터리 마법사로 제출",
-        "- **GitHub Release 가져오기**는 Java `.jar`(32 MiB) 또는 Python `.zip`(32 MiB) 자산을 연결합니다.",
+        `- **GitHub Release 가져오기**는 Java \`.jar\`(32 MiB) 또는 Python \`.zip\`(32 MiB) 자산을 연결합니다. ${sharedCapabilities}`,
       ].join("\n"),
     };
     const validPythonSdkPages = {
@@ -2194,6 +2216,44 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         `Expected stale preflight requiresCubism default false violation in ${pubFile}`,
       );
       assert.ok(
+        errors.some((msg) => msg.includes('"turboism-plugin"') && msg.includes(pubFile)),
+        `Expected missing turboism-plugin violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"cubism-versions.json"') && msg.includes(pubFile)),
+        `Expected missing cubism-versions.json violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some(
+          (msg) => msg.includes('"turboism.plugin-cubism-versions/v1"') && msg.includes(pubFile),
+        ),
+        `Expected missing turboism.plugin-cubism-versions/v1 violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"POST /api/media/upload"') && msg.includes(pubFile)),
+        `Expected missing media upload capability token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"isKnownPermissionId"') && msg.includes(pubFile)),
+        `Expected missing permission allowlist token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"needs-security-review"') && msg.includes(pubFile)),
+        `Expected missing auto-merge security label token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"skipped-python"') && msg.includes(pubFile)),
+        `Expected missing skipped-python token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('".properties"') && msg.includes(pubFile)),
+        `Expected missing .properties i18n token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"CHANGELOG.md"') && msg.includes(pubFile)),
+        `Expected missing Python ZIP CHANGELOG.md token violation in ${pubFile}`,
+      );
+      assert.ok(
         errors.some((msg) => msg.includes("100 MiB") && msg.includes(sdkFile)),
         `Expected stale 100 MiB violation in ${sdkFile}`,
       );
@@ -2364,16 +2424,255 @@ test("checkPythonSdkSnippets fails when a referenced top-level runtime helper is
   });
 });
 
+test("checkPythonSdkSnippets enforces same-page plugin.json permissions and cubism-versions.json consistency", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs", "beta");
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism.html",
+      '<section id="subscribe_event"></section>',
+    );
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism/event.html",
+      '<section id="PluginCustomEvent"></section>',
+    );
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism/storage.html",
+      '<section id="StoragePath"></section><section id="StorageRoot"></section>',
+    );
+
+    const samplePythonPlugin = [
+      '```python title="main.py"',
+      "from turboism import subscribe_event",
+      "from turboism.event import PluginCustomEvent",
+      "from turboism.storage import StoragePath, StorageRoot",
+      "",
+      "class DemoPlugin:",
+      "    @subscribe_event(PluginCustomEvent)",
+      "    def on_event(self, event):",
+      "        pass",
+      "",
+      "    def enable(self):",
+      '        self.ctx.storage().write_utf8_atomic(StoragePath(StorageRoot.STATE, "s.txt"), "ok")',
+      '        self.ctx.event_bus().publish(PluginCustomEvent("dev.example.demo", "evt", "1.0.0", {}))',
+      "```",
+    ].join("\n");
+
+    // 1. Complete canonical schema v4 tutorial with all permissions and cubism-versions.json passes.
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/valid-v4.mdx",
+      [
+        "---",
+        "title: Valid v4",
+        "description: Valid v4",
+        "---",
+        '```json title="plugin.json"',
+        JSON.stringify(
+          {
+            schemaVersion: 4,
+            id: "dev.example.demo",
+            language: "py",
+            entry: "main.py:DemoPlugin",
+            environment: { requiresCubism: true, ui: "swing" },
+            permissions: [
+              { id: "turboism.event.subscribe", scope: "application", reason: "Subscribe." },
+              { id: "turboism.event.publish", scope: "application", reason: "Publish." },
+              { id: "turboism.file.write", scope: "application", reason: "Write state." },
+            ],
+          },
+          null,
+          2,
+        ),
+        "```",
+        '```json title="cubism-versions.json"',
+        JSON.stringify(
+          {
+            format: "turboism.plugin-cubism-versions/v1",
+            plugin: "dev.example.demo",
+            supportedVersions: ["5.3.05"],
+            fullFeatureVersions: ["5.3.05"],
+          },
+          null,
+          2,
+        ),
+        "```",
+        samplePythonPlugin,
+        "Run `.venv/bin/python scripts/build.py` and see [Publishing Plugins](./publish).",
+        "",
+      ].join("\n"),
+    );
+
+    // 2. Legacy schema v2 string permission array and requiresCubism: false pass without cubism-versions.json.
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/valid-v2-no-cubism.mdx",
+      [
+        "---",
+        "title: Valid v2",
+        "description: Valid v2",
+        "---",
+        '```json title="plugin.json"',
+        JSON.stringify(
+          {
+            schemaVersion: 2,
+            id: "dev.example.demo-v2",
+            language: "py",
+            entry: "main.py:DemoPlugin",
+            environment: { requiresCubism: false },
+            permissions: [
+              "turboism.event.subscribe",
+              "turboism.event.publish",
+              "turboism.file.write",
+            ],
+          },
+          null,
+          2,
+        ),
+        "```",
+        samplePythonPlugin,
+        "Run `.venv/bin/python scripts/build.py`.",
+        "",
+      ].join("\n"),
+    );
+
+    // 3. Partial excerpt without full plugin.json does not trigger false positives.
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/partial-excerpt.mdx",
+      [
+        "---",
+        "title: Excerpt",
+        "description: Excerpt",
+        "---",
+        '```json title="plugin.json (excerpt)"',
+        JSON.stringify({ python: { requiresPython: ">=3.10", vendorDir: "vendor" } }, null, 2),
+        "```",
+        samplePythonPlugin,
+        "Run `.venv/bin/python scripts/build.py`.",
+        "",
+      ].join("\n"),
+    );
+
+    assert.deepEqual(checkPythonSdkSnippets(dir, contentRoot), []);
+
+    // 4. Negative cases: missing event.subscribe, event.publish, file.write, and cubism-versions.json (explicit & default).
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/missing-permissions-and-sidecar.mdx",
+      [
+        "---",
+        "title: Missing Perms",
+        "description: Missing Perms",
+        "---",
+        '```json title="plugin.json"',
+        JSON.stringify(
+          {
+            schemaVersion: 4,
+            id: "dev.example.broken",
+            language: "py",
+            entry: "main.py:DemoPlugin",
+            environment: { requiresCubism: true, ui: "swing" },
+            permissions: [
+              { id: "turboism.action.register", scope: "application", reason: "Action only." },
+            ],
+          },
+          null,
+          2,
+        ),
+        "```",
+        samplePythonPlugin,
+        "Run `.venv/bin/python scripts/build.py` and see [Publishing Plugins](./publish).",
+        "",
+      ].join("\n"),
+    );
+
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/missing-default-cubism-sidecar.mdx",
+      [
+        "---",
+        "title: Default Cubism",
+        "description: Default Cubism",
+        "---",
+        '```json title="plugin.json"',
+        JSON.stringify(
+          {
+            schemaVersion: 4,
+            id: "dev.example.default-cubism",
+            language: "py",
+            entry: "main.py:DemoPlugin",
+            permissions: [
+              { id: "turboism.event.subscribe", scope: "application", reason: "Subscribe." },
+              { id: "turboism.event.publish", scope: "application", reason: "Publish." },
+              { id: "turboism.file.write", scope: "application", reason: "Write state." },
+            ],
+          },
+          null,
+          2,
+        ),
+        "```",
+        samplePythonPlugin,
+        "Run `.venv/bin/python scripts/build.py`.",
+        "",
+      ].join("\n"),
+    );
+
+    const errors = checkPythonSdkSnippets(dir, contentRoot);
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("turboism.event.subscribe") &&
+          msg.includes("build-a-plugin/missing-permissions-and-sidecar.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("turboism.event.publish") &&
+          msg.includes("build-a-plugin/missing-permissions-and-sidecar.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("turboism.file.write") &&
+          msg.includes("build-a-plugin/missing-permissions-and-sidecar.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("cubism-versions.json") &&
+          msg.includes("build-a-plugin/missing-permissions-and-sidecar.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("cubism-versions.json") &&
+          msg.includes("build-a-plugin/missing-default-cubism-sidecar.mdx"),
+      ),
+    );
+  });
+});
+
 test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial, key-mechanisms, and 0.70.19 SDK coverage across locales", () => {
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "beta");
     const validContent = {
       "build-a-plugin/python-sdk":
-        "format category tags resources i18n capabilities lifecycle eventExports eventImports eventContracts normalizeLegacyV2 PluginCustomEvent SdkInputStream PluginPaths configDir dataDir cacheDir stateDir bake_physics_async bake_motion_sync_async IllegalStateException failure_boundary no_failure_interception",
+        "format category tags resources i18n capabilities lifecycle eventExports eventImports eventContracts normalizeLegacyV2 PluginCustomEvent SdkInputStream PluginPaths configDir dataDir cacheDir stateDir bake_physics_async bake_motion_sync_async IllegalStateException failure_boundary no_failure_interception turboism-plugin python -m turboism.plugin_cli cubism-versions.json turboism.plugin-cubism-versions/v1 README_ja.md README_ko.md -Dturboism.python.sandbox.failClosed",
       "build-a-plugin/python-first-plugin":
-        "schemaVersion lifecycle PluginPaths PluginCustomEvent SdkInputStream bake_physics_async scripts/build.py",
+        "schemaVersion lifecycle PluginPaths PluginCustomEvent SdkInputStream bake_physics_async turboism-plugin turboism-plugin validate turboism-plugin package cubism-versions.json turboism.plugin-cubism-versions/v1",
       "build-a-plugin/overview": "lifecycle.hotReload ./python-first-plugin",
-      "build-a-plugin/local-development": "lifecycle.hotReload schemaVersion",
+      "build-a-plugin/local-development":
+        "lifecycle.hotReload schemaVersion turboism-plugin cubism-versions.json turboism.plugin-cubism-versions/v1",
+      "build-a-plugin/quick-start": "turboism-plugin cubism-versions.json",
+      "build-a-plugin/manifest":
+        "META-INF/turboism/cubism-versions.json cubism-versions.json turboism.plugin-cubism-versions/v1",
       "build-a-plugin/plugin-interfaces": "@subscribe_event PluginCustomEvent",
       "build-a-plugin/key-mechanisms/lifecycle-and-cleanup":
         "PythonHostManager @subscribe_event ctx.disposable_scope() lifecycle.hotReload",
@@ -2393,6 +2692,12 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
     assert.deepEqual(checkBetaPythonParityDocs(contentRoot), []);
 
     writeFixtureFile(contentRoot, "build-a-plugin/python-sdk.ko.mdx", "incomplete");
+    writeFixtureFile(contentRoot, "build-a-plugin/quick-start.ja.mdx", "Java only");
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/manifest.zh.mdx",
+      "META-INF/turboism/cubism-versions.json only",
+    );
     writeFixtureFile(contentRoot, "reference/sdk-api.ja.mdx", "0.70.18-beta.1 only");
     writeFixtureFile(contentRoot, "build-a-plugin/plugin-interfaces.zh.mdx", "Java only");
     writeFixtureFile(
@@ -2409,6 +2714,50 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
         (msg) =>
           msg.includes('Missing required Python parity term "SdkInputStream"') &&
           msg.includes("build-a-plugin/python-sdk.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "turboism-plugin"') &&
+          msg.includes("build-a-plugin/python-sdk.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "README_ja.md"') &&
+          msg.includes("build-a-plugin/python-sdk.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "README_ko.md"') &&
+          msg.includes("build-a-plugin/python-sdk.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes(
+            'Missing required Python parity term "-Dturboism.python.sandbox.failClosed"',
+          ) && msg.includes("build-a-plugin/python-sdk.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "turboism-plugin"') &&
+          msg.includes("build-a-plugin/quick-start.ja.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes(
+            'Missing required Python parity term "turboism.plugin-cubism-versions/v1"',
+          ) && msg.includes("build-a-plugin/manifest.zh.mdx"),
       ),
     );
     assert.ok(
