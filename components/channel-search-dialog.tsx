@@ -274,7 +274,7 @@ export function ChannelSearchDialog({
       <SearchDialogContent>
         <SearchDialogHeader>
           <SearchDialogIcon />
-          <SearchDialogInput />
+          <SearchDialogInput aria-label={copy.searchInputLabel} />
           <SearchDialogClose />
         </SearchDialogHeader>
         <SearchDialogList
@@ -283,9 +283,27 @@ export function ChannelSearchDialog({
         />
         <SearchDialogFooter>
           {tags.length > 0 && (
-            <TagsList tag={currentChannel} onTagChange={setTag} allowClear={allowClear}>
+            <TagsList
+              tag={currentChannel}
+              onTagChange={setTag}
+              allowClear={allowClear}
+              role="group"
+              aria-label={copy.channelFilterGroupLabel}
+              className="gap-1.5"
+            >
               {tags.map((item) => (
-                <TagsListItem key={item.value} value={item.value}>
+                <TagsListItem
+                  key={item.value}
+                  value={item.value}
+                  tabIndex={0}
+                  aria-pressed={item.value === currentChannel}
+                  className="inline-flex min-h-7 items-center px-2.5 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]"
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.stopPropagation();
+                    }
+                  }}
+                >
                   {item.name}
                 </TagsListItem>
               ))}

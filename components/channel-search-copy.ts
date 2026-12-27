@@ -6,6 +6,8 @@ const BETA_VERSION = CHANNEL_MANIFEST.channels.beta.version;
 
 export interface ChannelSearchCopy {
   dialogTitle: string;
+  searchInputLabel: string;
+  channelFilterGroupLabel: string;
   loadingLabel: string;
   closeLabel: string;
   stableLabel: string;
@@ -26,6 +28,8 @@ export interface ChannelSearchCopy {
 export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
   en: {
     dialogTitle: "Search documentation",
+    searchInputLabel: "Search documentation",
+    channelFilterGroupLabel: "Documentation channel filter",
     loadingLabel: "Loading search…",
     closeLabel: "Close search",
     stableLabel: "Stable",
@@ -46,6 +50,8 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
   },
   zh: {
     dialogTitle: "搜索文档",
+    searchInputLabel: "搜索文档",
+    channelFilterGroupLabel: "文档通道筛选",
     loadingLabel: "正在加载搜索…",
     closeLabel: "关闭搜索",
     stableLabel: "稳定版",
@@ -66,6 +72,8 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
   },
   ja: {
     dialogTitle: "ドキュメントを検索",
+    searchInputLabel: "ドキュメントを検索",
+    channelFilterGroupLabel: "ドキュメントチャンネル絞り込み",
     loadingLabel: "検索を読み込み中…",
     closeLabel: "検索を閉じる",
     stableLabel: "安定版",
@@ -87,6 +95,8 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
   },
   ko: {
     dialogTitle: "문서 검색",
+    searchInputLabel: "문서 검색",
+    channelFilterGroupLabel: "문서 채널 필터",
     loadingLabel: "검색을 불러오는 중…",
     closeLabel: "검색 닫기",
     stableLabel: "안정판",
