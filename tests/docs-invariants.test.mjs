@@ -1846,7 +1846,7 @@ test("checkPythonSdkSnippets validates turboism.* imports against generated HTML
     const contentRoot = path.join(dir, "content", "docs", "beta");
     writeFixtureFile(
       dir,
-      "public/api/python-sdk/turboism/_runtime.html",
+      "public/api/python-sdk/turboism.html",
       '<section id="authoring_transaction"></section><section id="subscribe_event"></section>',
     );
     writeFixtureFile(
@@ -2295,12 +2295,7 @@ test("checkPythonSdkSnippets resolves 0.70.19 Python SDK exports from generated 
     writeFixtureFile(
       dir,
       "public/api/python-sdk/turboism.html",
-      '<section id="SdkFuture"></section>',
-    );
-    writeFixtureFile(
-      dir,
-      "public/api/python-sdk/turboism/_runtime.html",
-      '<section id="SdkInputStream"></section><section id="subscribe_event"></section><section id="register_event_subscribers"></section>',
+      '<section id="SdkFuture"></section><section id="SdkInputStream"></section><section id="subscribe_event"></section><section id="register_event_subscribers"></section>',
     );
     writeFixtureFile(
       dir,
@@ -2316,8 +2311,7 @@ test("checkPythonSdkSnippets resolves 0.70.19 Python SDK exports from generated 
         "description: Python SDK",
         "---",
         "```python",
-        "from turboism import SdkInputStream, register_event_subscribers, subscribe_event",
-        "from turboism._runtime import SdkInputStream as RuntimeStream",
+        "from turboism import SdkFuture, SdkInputStream, register_event_subscribers, subscribe_event",
         "from turboism.event import PluginCustomEvent",
         "",
         "class Helper:",
@@ -2386,6 +2380,46 @@ test("checkPythonSdkSnippets resolves 0.70.19 Python SDK exports from generated 
           msg.includes("Duplicate entrypoint event subscriber registration") &&
           msg.includes("build-a-plugin/bad-duplicate-subscriber.mdx"),
       ),
+    );
+  });
+});
+
+test("checkPythonSdkSnippets fails when a referenced top-level runtime helper is missing from turboism.html (no static fallback)", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs", "beta");
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism.html",
+      '<section id="SdkFuture"></section><section id="subscribe_event"></section>',
+    );
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism/event.html",
+      '<section id="PluginCustomEvent"></section>',
+    );
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/python-sdk.mdx",
+      [
+        "---",
+        "title: Python SDK",
+        "description: Python SDK",
+        "---",
+        "```python",
+        "from turboism import authoring_transaction, SdkInputStream",
+        "```",
+        "",
+      ].join("\n"),
+    );
+
+    const errors = checkPythonSdkSnippets(dir, contentRoot);
+    assert.ok(
+      errors.some((msg) => msg.includes('Unknown Python SDK symbol "authoring_transaction"')),
+      `Expected missing authoring_transaction error, got: ${errors.join("; ")}`,
+    );
+    assert.ok(
+      errors.some((msg) => msg.includes('Unknown Python SDK symbol "SdkInputStream"')),
+      `Expected missing SdkInputStream error, got: ${errors.join("; ")}`,
     );
   });
 });
