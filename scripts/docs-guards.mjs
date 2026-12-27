@@ -2072,6 +2072,13 @@ const STALE_ARCHIVE_LIMIT_PATTERNS = [
   { label: "stale 100 MiB normalized archive limit", pattern: /\b100\s*MiB\b/i },
   { label: "stale 400 MiB uncompressed archive limit", pattern: /\b400\s*MiB\b/i },
 ];
+const STALE_PERMISSION_COUNT_PATTERNS = [
+  {
+    label: "stale 55 canonical SDK permissions claim",
+    pattern:
+      /(?:\*\*)?55(?:\*\*)?\s*(?:canonical\s+SDK\s+permission|项规范\s*SDK\s*权限|種類の正規\s*SDK\s*permission|개\s*표준\s*SDK\s*권한)/i,
+  },
+];
 const STALE_BETA_VERIFIER_CAP_PATTERNS = [
   {
     label: "stale unconditional 16 MiB Beta desktop verifier cap",
@@ -2139,21 +2146,35 @@ const SHARED_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
   "altText",
   "META-INF/turboism/changelog/CHANGELOG.md",
   "64 KiB",
-  "55",
+  "60",
   "isKnownPermissionId",
   "needs-security-review",
   "evaluateAutoMergeEligibility",
+  "missing_security_audit",
   "3 MiB",
   "localStorage",
 ]);
 const BETA_ONLY_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
   "skipped-python",
   "skipped_python_audit",
+  "NFKC",
+  "SENSITIVE_DUNDER_ATTRS",
+  "MAX_ALIAS_PASSES",
+  "MAX_ALIAS_HOPS",
 ]);
 const BETA_PYTHON_SECTION_CAPABILITY_TOKENS = Object.freeze([
   "CHANGELOG.md",
   ".properties",
   "i18n",
+  "100",
+  ".pyc",
+  ".pyo",
+  ".whl",
+  ".egg",
+  ".so",
+  ".pyd",
+  ".dll",
+  ".dylib",
 ]);
 const STABLE_FORBIDDEN_PUBLISH_TOKENS = Object.freeze(["skipped-python", "skipped_python_audit"]);
 
@@ -2179,7 +2200,10 @@ export function checkStablePublishDocs(contentRoot, requiredLocales = DEFAULT_RE
       continue;
     }
     const raw = readFileSync(filePath, "utf8");
-    for (const { label, pattern } of STALE_ARCHIVE_LIMIT_PATTERNS) {
+    for (const { label, pattern } of [
+      ...STALE_ARCHIVE_LIMIT_PATTERNS,
+      ...STALE_PERMISSION_COUNT_PATTERNS,
+    ]) {
       if (pattern.test(raw)) {
         errors.push(`Found ${label} in ${rel}`);
       }
@@ -2222,6 +2246,7 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       ...STALE_ARCHIVE_LIMIT_PATTERNS,
       ...STALE_BETA_VERIFIER_CAP_PATTERNS,
       ...STALE_PREFLIGHT_REQUIRES_CUBISM_FALSE_PATTERNS,
+      ...STALE_PERMISSION_COUNT_PATTERNS,
     ]) {
       if (pattern.test(raw)) {
         errors.push(`Found ${label} in ${rel}`);

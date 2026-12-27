@@ -20,7 +20,7 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 - 使用描述符 schema 版本 3、4 或 5。插件目录预检会拒绝 schema 版本 2。
 - `id` 使用小写反向域名。不要使用保留的 `dev.turboism.*` 命名空间或 `dev.turboism.core`。
 - `version` 使用严格的 `MAJOR.MINOR.PATCH`，并且高于该插件所有已发布版本。
-- 为插件用到的每个权限声明准确的 `reason`。插件目录预检与目录构建会通过 `isKnownPermissionId` 严格校验 **55** 项规范 SDK 权限 ID，未知权限 ID 将被直接拒绝。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射。每项检测到的敏感调用都需要有匹配的已声明权限。
+- 为插件用到的每个权限声明准确的 `reason`。插件目录预检与目录构建会通过 `isKnownPermissionId` 严格校验 **60** 项规范 SDK 权限 ID（含 Cubism 历史/剪贴板/纹理图集/导出拦截与观测权限），未知权限 ID 将被直接拒绝。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射。每项检测到的敏感调用都需要有匹配的已声明权限。
 - 当 `environment.requiresCubism` 为 `true` 时，在 `META-INF/turboism/cubism-versions.json` 中声明已测试的 Editor 版本。
 - 不要把 SDK、Runtime、测试框架和 Live2D 类打入 JAR。第三方提交不要包含嵌套 JAR、agent 类、`META-INF/turboism/hooks` 或 `META-INF/turboism/contracts/`。为兼容 Stable（`<= 0.70.16`）桌面端目录校验器，通过目录分发的 JAR 应控制在 16 MiB 以内（参见[产物大小限制](#产物大小限制)）。
 - 在 `META-INF/turboism/readme/` 下放置 README 文件：英文使用 `README.md`，可选 `README_zh.md`、`README_ja.md` 和 `README_ko.md`。每个文件不得超过 1 MiB。上传文件夹或 ZIP 时，向导也会读取外层的 `README*.md` 文件作为回退。
@@ -58,12 +58,19 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 
 - 可在向导或控制台中通过 `POST /api/media/upload` 上传可选的展示图片。
 - 支持格式：**PNG**、**WebP** 与 **JPEG**，单图不超过 **2 MiB**，尺寸范围为 **64x64** 至 **4096x4096** 像素。
-- 每个插件最多配置 **1** 张封面与 **6** 张截图（共 **7** 项媒体），可选 `altText` 上限为 **200** 个字符。
+- 每个插件最多配置 **1** 张封面与 **6** 张截图（共 **7** 项媒体），可选 `altText` 上限为 **200** 个字符。上传的图片会在插件详情页支持交互式画廊灯箱预览。
+
+### 公开页面与社区能力
+
+- **评分与版本评价**：登录用户可在插件详情页提交 1–5 星评分与按版本关联的评价，已验证的插件所有者可发布官方作者回复。
+- **发现与筛选**：公开目录提供常驻分类筛选与多标签交集筛选，并在版本列表中支持多语言变更日志内联预览。
+- **安全与举报**：每个插件页面均提供预填举报与安全通告链接，方便社区反馈与漏洞上报。
 
 ### PR 自动合并安全门禁
 
-预检与 CI 校验通过后，`evaluateAutoMergeEligibility` 会判断目录机器人是否可以自动合并审核 Pull Request，或必须添加 `needs-security-review` 标签转入维护者人工安全审核。命中以下任一条件时将阻止自动合并：
+预检与 CI 校验通过后，`evaluateAutoMergeEligibility` 会判断目录机器人是否可以自动合并审核 Pull Request，或必须添加 `needs-security-review` 标签转入维护者人工安全审核。命中以下任一条件时将按 fail-closed 原则阻止自动合并：
 
+- 缺少静态安全审计报告（`!manifest?.bytecodeAudit`，记录为 `missing_security_audit`）。
 - 静态安全审计返回 `high` 风险等级。
 - 归档中检测到未声明的敏感能力。
 - 插件包包含原生扩展二进制文件。
