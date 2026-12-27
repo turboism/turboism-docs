@@ -16,7 +16,7 @@ Turboism resolves the CPython 3.10+ interpreter in the following order (`PythonH
 3. `TURBOISM_PYTHON_EXECUTABLE` environment variable
 4. `python3` / `python` on system `PATH` (Python 3.10+)
 
-Disable the host with `-Dturboism.python.enabled=false`. Override the worker handshake timeout with `-Dturboism.python.startupTimeoutMillis` (default `15000` ms, clamped to `250`–`60000` ms). Symbolic links and Windows reparse points inside confined `<turboism.home>/python` paths are rejected fail-closed. The runtime materializes generated SDK files and shared-memory arenas under `<turboism.home>/state/runtime/python`.
+Disable the host with `-Dturboism.python.enabled=false`. Override the worker handshake timeout with `-Dturboism.python.startupTimeoutMillis` (default `15000` ms, clamped to `250`–`60000` ms). Set `-Dturboism.python.sandbox.failClosed=true` (default `false`) to enforce fail-closed startup when an OS-level sandbox primitive is unavailable on the current host kernel or environment. Symbolic links and Windows reparse points inside confined `<turboism.home>/python` paths are rejected fail-closed. The runtime materializes generated SDK files and shared-memory arenas under `<turboism.home>/state/runtime/python`.
 
 ## Python SDK package
 
@@ -249,9 +249,13 @@ Turboism never invokes `pip` or accesses the network when installing or loading 
 }
 ```
 
-Use the starter template's `scripts/build.py` (which runs `pip install --target vendor` from `requirements.txt` and packages the ZIP while excluding `.git`, `.venv`, and `__pycache__`):
+Use the official `turboism-plugin package .` command from `turboism-sdk` (also invokable as `python -m turboism.plugin_cli package .`), which installs `requirements.txt` into `vendorDir` (unless `--skip-vendor` is passed), runs offline preflight validation, and builds a deterministic `.zip` while excluding `.git`, `.venv`, `__pycache__`, `scripts/`, and `tests/`. In `turboism-python-plugin-template`, `scripts/build.py` provides a template wrapper around this packaging step:
 
 ```bash
+# Recommended: official turboism-plugin CLI
+turboism-plugin package .
+
+# Starter template wrapper alternative
 .venv/bin/python scripts/build.py
 ```
 
@@ -266,35 +270,61 @@ Worker processes run under layered OS confinement (`PythonWorkerSandbox`) combin
 
 ## Package and install a Python plugin
 
-Build a ZIP archive that contains `plugin.json`, the entry file, helper modules, optional `vendor/` directory, and optional README files. Put `plugin.json` at the ZIP root or inside one top-level folder; the installer unwraps one top-level folder.
+Build a ZIP archive that contains `plugin.json`, optional root `cubism-versions.json`, the entry file, helper modules, optional `vendor/` directory, and optional README files. Put `plugin.json` at the ZIP root or inside one top-level folder; the installer unwraps one top-level folder.
 
 ```text
 angle-tools/
 ├── plugin.json
+├── cubism-versions.json  # required when environment.requiresCubism is true for directory preflight
 ├── main.py
 ├── helpers.py
-├── vendor/          # optional, when python.vendorDir is declared
+├── vendor/               # optional, when python.vendorDir is declared
 └── README.md
 ```
 
+### Official `turboism-plugin` CLI
+
+Installing `turboism-sdk` registers the zero-dependency `turboism-plugin` console script (also runnable as `python -m turboism.plugin_cli`) with three subcommands:
+
+- `turboism-plugin init` — scaffolds or re-identifies a Python plugin project with explicit `--requires-cubism`, optional `--cubism-versions` / `--full-feature-versions` (writing root `cubism-versions.json`), `--ui` (`none`/`swing`/`embedded`), `--requires-python`, `--vendor-dir`, `--turboism-api`, `--category`, and `--yes`/`--non-interactive`, plus unit test starters and mypy/pyright configs.
+- `turboism-plugin validate [target]` (default `.`) — runs offline preflight checks on a plugin source directory or packaged `.zip` archive aligned with `PythonPluginManifestReader`, `PythonPluginZipInstaller`, and Plugin Directory preflight; pass `--json` for machine-readable output.
+- `turboism-plugin package [source_dir]` (default `.`) — validates first, vendors `requirements.txt` into `vendorDir` (unless `--skip-vendor`), and builds a deterministic `.zip` (fixed ZipInfo timestamps, normalized POSIX permissions, lexicographical entry order) plus a `.sha256` checksum sidecar (unless `--no-sha256`, custom path via `-o`/`--output`).
+
 ```bash
-# Recommended: starter template packager (handles requirements.txt vendoring + ZIP checks)
+# Recommended: official turboism-plugin CLI
+turboism-plugin init --id dev.example.angle-tools --name "Angle Tools" --requires-cubism --cubism-versions 5.3.05
+turboism-plugin validate .
+turboism-plugin package .
+
+# Equivalent module entry point
+python -m turboism.plugin_cli validate .
+
+# Starter template wrapper alternative
 .venv/bin/python scripts/build.py
-
-# Or package manually on Linux / macOS
-zip -r angle-tools.zip angle-tools
 ```
 
-```powershell
-# Windows PowerShell
-Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
+### Root `cubism-versions.json` sidecar
+
+Unlike Java plugin JARs, which place Cubism version metadata at `META-INF/turboism/cubism-versions.json`, Python plugin directories and `.zip` archives place it at the **root `cubism-versions.json`** (next to `plugin.json`, or inside the single top-level folder of a `.zip`):
+
+```json title="cubism-versions.json"
+{
+  "format": "turboism.plugin-cubism-versions/v1",
+  "plugin": "dev.example.angle-tools",
+  "supportedVersions": ["5.3.05"],
+  "fullFeatureVersions": ["5.3.05"]
+}
 ```
+
+- `format` must be `"turboism.plugin-cubism-versions/v1"` and `plugin` must equal the `id` in `plugin.json`.
+- `supportedVersions` must be a non-empty array of deduplicated `MAJOR.MINOR.PATCH` strings (each at most 32 characters, at most **256** versions). Optional `fullFeatureVersions` follows the same rules and must be a subset of `supportedVersions`.
+- File size must be at most **64 KiB**. In plugin directories, `cubism-versions.json` must be a regular file; symbolic links and Windows reparse points (or paths escaping confinement) are rejected fail-closed.
 
 - Size limits differ by distribution stage: local Python ZIP installs, Plugin Directory preflight, and the Beta (`>= 0.70.19-beta.1`) desktop catalog verifier (`PluginCatalogVerifier`) all enforce **32 MiB** compressed (128 MiB uncompressed, 2,048 entries, 64 KiB `plugin.json`) for Python `.zip` packages, while raw chunked uploads in the Plugin Directory wizard accept up to **128 MiB** before normalization. (Stable desktop clients `<= 0.70.16` enforce a **16 MiB** catalog verifier cap for Java `.jar` packages.)
 - Use UTF-8 safe relative paths. The installer rejects absolute paths, drive colons, traversal segments, and links; it also rejects a ZIP without `plugin.json` at the root or in one top-level folder.
 - Exclude `.git`, `.venv`, `__pycache__`, editor state, and build caches.
 - The ZIP installer validates `language`, `plugin.json`, its permission IDs, `turboismApi`, and the entry file before install. It replaces an existing plugin with the same ID and refuses the reserved `dev.turboism.core` ID.
-- Include `README.md` for plugin details. The details view also reads `README_zh.md`, `readme.md`, and `README.txt` candidates up to 1 MiB; the Plugin Directory additionally accepts `README_ja.md` and `README_ko.md`.
+- Include `README.md` for plugin details. Both the local details view (`PythonPluginZipInstaller`) and the Plugin Directory read locale-specific `README_zh.md`, `README_ja.md`, and `README_ko.md` before falling back to `README.md`, `readme.md`, and `README.txt` (each up to 1 MiB, regular files without symlinks).
 
 Install and verify the package:
 
