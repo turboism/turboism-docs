@@ -1995,6 +1995,9 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       uncompressedLimit,
       betaMinVersion,
       stableMaxVersion,
+      "turboism-plugin",
+      "cubism-versions.json",
+      "turboism.plugin-cubism-versions/v1",
       ...SHARED_PUBLISH_CAPABILITY_TOKENS,
       ...BETA_ONLY_PUBLISH_CAPABILITY_TOKENS,
     ]) {
@@ -2139,6 +2142,13 @@ const BETA_PYTHON_PARITY_RULES = [
       "IllegalStateException",
       "failure_boundary",
       "no_failure_interception",
+      "turboism-plugin",
+      "python -m turboism.plugin_cli",
+      "cubism-versions.json",
+      "turboism.plugin-cubism-versions/v1",
+      "README_ja.md",
+      "README_ko.md",
+      "-Dturboism.python.sandbox.failClosed",
     ],
   },
   {
@@ -2150,7 +2160,11 @@ const BETA_PYTHON_PARITY_RULES = [
       "PluginCustomEvent",
       "SdkInputStream",
       "bake_physics_async",
-      "scripts/build.py",
+      "turboism-plugin",
+      "turboism-plugin validate",
+      "turboism-plugin package",
+      "cubism-versions.json",
+      "turboism.plugin-cubism-versions/v1",
     ],
   },
   {
@@ -2159,7 +2173,25 @@ const BETA_PYTHON_PARITY_RULES = [
   },
   {
     baseName: join("build-a-plugin", "local-development"),
-    requiredTokens: ["lifecycle.hotReload", "schemaVersion"],
+    requiredTokens: [
+      "lifecycle.hotReload",
+      "schemaVersion",
+      "turboism-plugin",
+      "cubism-versions.json",
+      "turboism.plugin-cubism-versions/v1",
+    ],
+  },
+  {
+    baseName: join("build-a-plugin", "quick-start"),
+    requiredTokens: ["turboism-plugin", "cubism-versions.json"],
+  },
+  {
+    baseName: join("build-a-plugin", "manifest"),
+    requiredTokens: [
+      "META-INF/turboism/cubism-versions.json",
+      "cubism-versions.json",
+      "turboism.plugin-cubism-versions/v1",
+    ],
   },
   {
     baseName: join("build-a-plugin", "plugin-interfaces"),

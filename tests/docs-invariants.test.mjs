@@ -1979,6 +1979,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         "## Prepare a Java plugin JAR",
         "- Normalized Java JAR up to 32 MiB compressed / 128 MiB uncompressed; Beta (`>= 0.70.19-beta.1`) desktop verifier accepts 32 MiB, Stable (`<= 0.70.16`) accepts 16 MiB.",
         "## Prepare a Python plugin ZIP",
+        "- Use `turboism-plugin` to validate and package root `cubism-versions.json` (`turboism.plugin-cubism-versions/v1`).",
         '- Put `plugin.json` (`schemaVersion` `2`–`5`, `language: "py"` or `"python"`, at most 64 KiB) at root with `i18n` `.properties` bundles and `CHANGELOG.md`.',
         "- Both local runtime and Plugin Directory enforce 32 MiB / 128 MiB / 2,048 entries.",
         '- Preflight and runtime default `environment.requiresCubism` to `true`; set `"environment": { "requiresCubism": false }` for non-Cubism plugins and run scanPythonZip.',
@@ -1989,6 +1990,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         "## 准备 Java 插件 JAR",
         "- 规范化 Java JAR 上限 32 MiB / 128 MiB；Beta（`>= 0.70.19-beta.1`）校验器为 32 MiB，Stable（`<= 0.70.16`）为 16 MiB。",
         "## 准备 Python 插件 ZIP",
+        "- 使用 `turboism-plugin` 校验并打包根目录 `cubism-versions.json`（`turboism.plugin-cubism-versions/v1`）。",
         "- 将 `plugin.json`（`schemaVersion` `2`–`5`）放在根目录，支持 `i18n` `.properties` 与 `CHANGELOG.md`。",
         "- 本地运行时与插件目录均限制 32 MiB / 128 MiB / 2,048。",
         "- 预检与运行时均将 `environment.requiresCubism` 默认设为 `true`，并运行 scanPythonZip。",
@@ -1999,6 +2001,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         "## Java プラグイン JAR を準備する",
         "- 正規化 Java JAR は 32 MiB / 128 MiB。Beta（`>= 0.70.19-beta.1`）検証器は 32 MiB、Stable（`<= 0.70.16`）は 16 MiB。",
         "## Python プラグイン ZIP を準備する",
+        "- `turboism-plugin` でルート `cubism-versions.json`（`turboism.plugin-cubism-versions/v1`）を検証・パッケージ化します。",
         "- `plugin.json`（`schemaVersion` `2`–`5`）をルートに置き、`i18n` の `.properties` と `CHANGELOG.md` を含めます。",
         "- ローカルと Plugin Directory はどちらも 32 MiB / 128 MiB / 2,048。",
         "- プリフライトとランタイムは `environment.requiresCubism` を既定で `true` とし scanPythonZip を実行します。",
@@ -2009,6 +2012,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         "## Java 플러그인 JAR 준비",
         "- 정규화 Java JAR은 32 MiB / 128 MiB. Beta(`>= 0.70.19-beta.1`) 검증기는 32 MiB, Stable(`<= 0.70.16`)은 16 MiB.",
         "## Python 플러그인 ZIP 준비",
+        "- `turboism-plugin`으로 루트 `cubism-versions.json`(`turboism.plugin-cubism-versions/v1`)을 검증하고 패키징합니다.",
         "- `plugin.json`(`schemaVersion` `2`–`5`)을 루트에 두고 `i18n` `.properties`와 `CHANGELOG.md`를 포함합니다.",
         "- 로컬과 플러그인 디렉터리 모두 32 MiB / 128 MiB / 2,048.",
         "- 사전 검사와 런타임 모두 `environment.requiresCubism` 기본값을 `true`로 처리하며 scanPythonZip을 실행합니다.",
@@ -2210,6 +2214,20 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       assert.ok(
         errors.some((msg) => msg.includes("requiresCubism default false") && msg.includes(pubFile)),
         `Expected stale preflight requiresCubism default false violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"turboism-plugin"') && msg.includes(pubFile)),
+        `Expected missing turboism-plugin violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"cubism-versions.json"') && msg.includes(pubFile)),
+        `Expected missing cubism-versions.json violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some(
+          (msg) => msg.includes('"turboism.plugin-cubism-versions/v1"') && msg.includes(pubFile),
+        ),
+        `Expected missing turboism.plugin-cubism-versions/v1 violation in ${pubFile}`,
       );
       assert.ok(
         errors.some((msg) => msg.includes('"POST /api/media/upload"') && msg.includes(pubFile)),
@@ -2612,11 +2630,15 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
     const contentRoot = path.join(dir, "content", "docs", "beta");
     const validContent = {
       "build-a-plugin/python-sdk":
-        "format category tags resources i18n capabilities lifecycle eventExports eventImports eventContracts normalizeLegacyV2 PluginCustomEvent SdkInputStream PluginPaths configDir dataDir cacheDir stateDir bake_physics_async bake_motion_sync_async IllegalStateException failure_boundary no_failure_interception",
+        "format category tags resources i18n capabilities lifecycle eventExports eventImports eventContracts normalizeLegacyV2 PluginCustomEvent SdkInputStream PluginPaths configDir dataDir cacheDir stateDir bake_physics_async bake_motion_sync_async IllegalStateException failure_boundary no_failure_interception turboism-plugin python -m turboism.plugin_cli cubism-versions.json turboism.plugin-cubism-versions/v1 README_ja.md README_ko.md -Dturboism.python.sandbox.failClosed",
       "build-a-plugin/python-first-plugin":
-        "schemaVersion lifecycle PluginPaths PluginCustomEvent SdkInputStream bake_physics_async scripts/build.py",
+        "schemaVersion lifecycle PluginPaths PluginCustomEvent SdkInputStream bake_physics_async turboism-plugin turboism-plugin validate turboism-plugin package cubism-versions.json turboism.plugin-cubism-versions/v1",
       "build-a-plugin/overview": "lifecycle.hotReload ./python-first-plugin",
-      "build-a-plugin/local-development": "lifecycle.hotReload schemaVersion",
+      "build-a-plugin/local-development":
+        "lifecycle.hotReload schemaVersion turboism-plugin cubism-versions.json turboism.plugin-cubism-versions/v1",
+      "build-a-plugin/quick-start": "turboism-plugin cubism-versions.json",
+      "build-a-plugin/manifest":
+        "META-INF/turboism/cubism-versions.json cubism-versions.json turboism.plugin-cubism-versions/v1",
       "build-a-plugin/plugin-interfaces": "@subscribe_event PluginCustomEvent",
       "build-a-plugin/key-mechanisms/lifecycle-and-cleanup":
         "PythonHostManager @subscribe_event ctx.disposable_scope() lifecycle.hotReload",
@@ -2636,6 +2658,12 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
     assert.deepEqual(checkBetaPythonParityDocs(contentRoot), []);
 
     writeFixtureFile(contentRoot, "build-a-plugin/python-sdk.ko.mdx", "incomplete");
+    writeFixtureFile(contentRoot, "build-a-plugin/quick-start.ja.mdx", "Java only");
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/manifest.zh.mdx",
+      "META-INF/turboism/cubism-versions.json only",
+    );
     writeFixtureFile(contentRoot, "reference/sdk-api.ja.mdx", "0.70.18-beta.1 only");
     writeFixtureFile(contentRoot, "build-a-plugin/plugin-interfaces.zh.mdx", "Java only");
     writeFixtureFile(
@@ -2652,6 +2680,50 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
         (msg) =>
           msg.includes('Missing required Python parity term "SdkInputStream"') &&
           msg.includes("build-a-plugin/python-sdk.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "turboism-plugin"') &&
+          msg.includes("build-a-plugin/python-sdk.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "README_ja.md"') &&
+          msg.includes("build-a-plugin/python-sdk.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "README_ko.md"') &&
+          msg.includes("build-a-plugin/python-sdk.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes(
+            'Missing required Python parity term "-Dturboism.python.sandbox.failClosed"',
+          ) && msg.includes("build-a-plugin/python-sdk.ko.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "turboism-plugin"') &&
+          msg.includes("build-a-plugin/quick-start.ja.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes(
+            'Missing required Python parity term "turboism.plugin-cubism-versions/v1"',
+          ) && msg.includes("build-a-plugin/manifest.zh.mdx"),
       ),
     );
     assert.ok(

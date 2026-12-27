@@ -16,7 +16,7 @@ Turboism は次の順序で CPython 3.10+ インタープリタを解決しま�
 3. `TURBOISM_PYTHON_EXECUTABLE` 環境変数
 4. システム `PATH` 上の `python3` / `python`（Python 3.10+）
 
-`-Dturboism.python.enabled=false` で Python ホストを無効にできます。起動ハンドシェイクのタイムアウトは `-Dturboism.python.startupTimeoutMillis` で変更します（既定 `15000` ms、`250`–`60000` ms にクランプ）。`<turboism.home>/python` 内のシンボリックリンクおよび Windows リパースポイントは fail-closed で拒否されます。ランタイムは生成 SDK ファイルと共有メモリアリーナを `<turboism.home>/state/runtime/python` に展開します。
+`-Dturboism.python.enabled=false` で Python ホストを無効にできます。起動ハンドシェイクのタイムアウトは `-Dturboism.python.startupTimeoutMillis` で変更します（既定 `15000` ms、`250`–`60000` ms にクランプ）。`-Dturboism.python.sandbox.failClosed=true`（既定 `false`）を設定すると、現在のホストカーネルや環境で OS レベルのサンドボックスプリミティブが利用できない場合に起動を fail-closed で中止します。`<turboism.home>/python` 内のシンボリックリンクおよび Windows リパースポイントは fail-closed で拒否されます。ランタイムは生成 SDK ファイルと共有メモリアリーナを `<turboism.home>/state/runtime/python` に展開します。
 
 ## Python SDK パッケージ
 
@@ -249,9 +249,13 @@ Turboism は Python プラグインのインストール時や読み込み時に
 }
 ```
 
-スターターテンプレートの `scripts/build.py` を使用すると、`requirements.txt` から `pip install --target vendor` を実行し、`.git`・`.venv`・`__pycache__` を除外して ZIP を作成できます：
+`turboism-sdk` に同梱の公式 `turboism-plugin package .` コマンド（`python -m turboism.plugin_cli package .` でも起動可能）を使用することを推奨します。`requirements.txt` を `vendorDir` にインストールし（`--skip-vendor` 指定時は省略）、オフラインプリフライト検証を行ったうえで `.git`・`.venv`・`__pycache__`・`scripts/`・`tests/` を除外した決定論的 `.zip` を作成します。`turboism-python-plugin-template` の `scripts/build.py` はこのパッケージ化をラップするテンプレートスクリプトです：
 
 ```bash
+# 推奨: 公式 turboism-plugin CLI
+turboism-plugin package .
+
+# スターターテンプレートのラッパー代替手段
 .venv/bin/python scripts/build.py
 ```
 
@@ -266,35 +270,61 @@ Turboism は Python プラグインのインストール時や読み込み時に
 
 ## Python プラグインをパッケージしてインストールする
 
-`plugin.json`、入口ファイル、補助モジュール、任意の `vendor/` ディレクトリ、任意の README ファイルを含む ZIP アーカイブを作成します。`plugin.json` は ZIP のルートまたは単一のトップレベルフォルダーに置きます。インストーラーは 1 層のトップレベルフォルダーを展開します。
+`plugin.json`、任意のルート `cubism-versions.json`、入口ファイル、補助モジュール、任意の `vendor/` ディレクトリ、任意の README ファイルを含む ZIP アーカイブを作成します。`plugin.json` は ZIP のルートまたは単一のトップレベルフォルダーに置きます。インストーラーは 1 層のトップレベルフォルダーを展開します。
 
 ```text
 angle-tools/
 ├── plugin.json
+├── cubism-versions.json  # environment.requiresCubism が true のときプリフライトで必要
 ├── main.py
 ├── helpers.py
-├── vendor/          # 任意（python.vendorDir 宣言時）
+├── vendor/               # 任意（python.vendorDir 宣言時）
 └── README.md
 ```
 
+### 公式 `turboism-plugin` CLI
+
+`turboism-sdk` をインストールすると、外部依存なしの `turboism-plugin` コンソールスクリプト（`python -m turboism.plugin_cli` でも実行可能）が登録され、3 つのサブコマンドを利用できます：
+
+- `turboism-plugin init` — 明示的な `--requires-cubism`、任意の `--cubism-versions` / `--full-feature-versions`（ルート `cubism-versions.json` を生成）、`--ui`（`none`/`swing`/`embedded`）、`--requires-python`、`--vendor-dir`、`--turboism-api`、`--category`、`--yes`/`--non-interactive` を指定して Python プラグインプロジェクトを初期化または再識別し、単体テストひな形と mypy/pyright 設定も生成します。
+- `turboism-plugin validate [target]`（既定 `.`）— プラグインのソースディレクトリまたはパッケージ済み `.zip` に対して、`PythonPluginManifestReader`、`PythonPluginZipInstaller`、および Plugin Directory プリフライトに整合したオフライン検証を実行します。`--json` で JSON 形式の結果を出力できます。
+- `turboism-plugin package [source_dir]`（既定 `.`）— まず検証を実行し、必要に応じて `requirements.txt` を `vendorDir` へ同梱し（`--skip-vendor` で省略可）、決定論的な `.zip`（固定 ZipInfo タイムスタンプ、正規化 POSIX パーミッション、辞書順エントリ）と `.sha256` チェックサムサイドカー（`--no-sha256` で省略可、`-o`/`--output` で出力先指定）を生成します。
+
 ```bash
-# 推奨: スターターテンプレートのパッケージャー（requirements.txt の同梱と ZIP 検証を実施）
+# 推奨: 公式 turboism-plugin CLI
+turboism-plugin init --id dev.example.angle-tools --name "Angle Tools" --requires-cubism --cubism-versions 5.3.05
+turboism-plugin validate .
+turboism-plugin package .
+
+# 同等のモジュールエントリポイント
+python -m turboism.plugin_cli validate .
+
+# スターターテンプレートのラッパー代替手段
 .venv/bin/python scripts/build.py
-
-# または Linux / macOS で手動パッケージ化
-zip -r angle-tools.zip angle-tools
 ```
 
-```powershell
-# Windows PowerShell
-Compress-Archive -Path .\angle-tools -DestinationPath .\angle-tools.zip
+### ルート `cubism-versions.json` サイドカー
+
+Java プラグイン JAR が `META-INF/turboism/cubism-versions.json` に Cubism バージョンメタデータを配置するのに対し、Python プラグインのディレクトリおよび `.zip` アーカイブは**ルートの `cubism-versions.json`**（`plugin.json` と同じ階層、または `.zip` 内の単一トップレベルフォルダー直下）に配置します：
+
+```json title="cubism-versions.json"
+{
+  "format": "turboism.plugin-cubism-versions/v1",
+  "plugin": "dev.example.angle-tools",
+  "supportedVersions": ["5.3.05"],
+  "fullFeatureVersions": ["5.3.05"]
+}
 ```
+
+- `format` は `"turboism.plugin-cubism-versions/v1"` とし、`plugin` は `plugin.json` の `id` と一致させる必要があります。
+- `supportedVersions` は重複しない `MAJOR.MINOR.PATCH` 文字列の空でない配列（各 32 文字以下、最大 **256** バージョン）とします。任意の `fullFeatureVersions` も同じ規則に従い、`supportedVersions` の部分集合である必要があります。
+- ファイルサイズは最大 **64 KiB** です。プラグインディレクトリでは `cubism-versions.json` は通常ファイルである必要があり、シンボリックリンク、Windows リパースポイント、または制限ディレクトリ外へのパスは fail-closed で拒否されます。
 
 - サイズ上限は配布段階ごとに異なります。ローカル Python ZIP インストール、Plugin Directory プリフライト、および Beta（`>= 0.70.19-beta.1`）のデスクトップカタログ検証器（`PluginCatalogVerifier`）はいずれも Python `.zip` に圧縮後 **32 MiB**（展開後 128 MiB、エントリ数 2,048、`plugin.json` 最大 64 KiB）の上限を適用します。Plugin Directory ウィザードの生の分割アップロード（正規化前）は最大 **128 MiB** です。（Stable `<= 0.70.16` のデスクトップクライアントは Java `.jar` に対して **16 MiB** のカタログ検証上限を適用します。）
 - UTF-8 で安全な相対パスを使用します。インストーラーは絶対パス、ドライブのコロン、上位パス参照、リンクを拒否します。ルートまたは単一トップレベルフォルダーに `plugin.json` がない ZIP も拒否します。
 - `.git`、`.venv`、`__pycache__`、エディター状態、ビルドキャッシュを除外します。
 - ZIP インストーラーはインストール前に `language`、`plugin.json`、その permission ID、`turboismApi`、入口ファイルを検証します。同じ ID の既存プラグインを置き換え、予約済みの `dev.turboism.core` ID を拒否します。
-- プラグイン詳細用に `README.md` を含めます。詳細ビューは `README_zh.md`、`readme.md`、`README.txt` 候補（最大 1 MiB）も読み取ります。Plugin Directory はさらに `README_ja.md` と `README_ko.md` を受け付けます。
+- プラグイン詳細用に `README.md` を含めます。ローカル詳細ビュー（`PythonPluginZipInstaller`）と Plugin Directory の双方が、ロケールに応じて `README_zh.md`、`README_ja.md`、`README_ko.md` を優先的に読み取り、見つからない場合に `README.md`、`readme.md`、`README.txt` へフォールバックします（各最大 1 MiB、シンボリックリンク不可の通常ファイル）。
 
 パッケージをインストールして確認します：
 
