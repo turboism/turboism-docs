@@ -192,7 +192,7 @@ test("docs layout wires localized search trigger and docs page labels mobile Sid
 
   assert.match(stableLayout, /<DocsChannelLayout\b[\s\S]*CHANNEL_STABLE/);
   assert.match(betaLayout, /<DocsChannelLayout\b[\s\S]*CHANNEL_BETA/);
-  assert.match(channelLayout, /<DocsLayout\b[\s\S]*baseOptions\(lang\)/);
+  assert.match(channelLayout, /<AccessibleDocsLayout\b[\s\S]*baseOptions\(lang\)/);
   assert.match(docsPage, /<SidebarTrigger[\s\S]*aria-label=\{sidebarTriggerLabels\[lang\]\}/);
 
   for (const locale of LOCALES) {

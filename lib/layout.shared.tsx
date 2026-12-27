@@ -24,6 +24,13 @@ export const sidebarTriggerLabels: Record<Language, string> = {
   ko: "탐색 사이드바 열기",
 };
 
+export const sidebarDialogLabels: Record<Language, string> = {
+  en: "Navigation sidebar",
+  zh: "导航侧边栏",
+  ja: "ナビゲーションサイドバー",
+  ko: "탐색 사이드바",
+};
+
 export const pageActionLabels: Record<Language, PageActionLabels> = {
   en: {
     toolbarLabel: "Page actions",
