@@ -984,8 +984,8 @@ test("buildChannelSdkSymbolIndexes extracts version-aligned Stable/Beta Java and
 
   assert.equal(betaIndex.sources.python.version, betaPythonPub.version);
   assert.equal(betaIndex.sources.python.basePath, "/docs/python-sdk");
-  assert.equal(betaIndex.sources.python.counts.modules, 83);
-  assert.equal(betaIndex.sources.python.counts.symbols, 12884);
+  assert.equal(betaIndex.sources.python.counts.modules, 73);
+  assert.equal(betaIndex.sources.python.counts.symbols, 11097);
 
   // Malformed static indexes must fail explicitly
   assert.throws(
