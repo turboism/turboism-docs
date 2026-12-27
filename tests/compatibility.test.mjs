@@ -4,6 +4,10 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  COMPATIBILITY_UI_STRINGS,
+  resolvePartialFeatureParts,
+} from "../lib/compatibility-shared.mjs";
+import {
   buildCompatibilityData,
   localizeOfficialSourceUrl,
   normalizeOfficialSource,
@@ -376,6 +380,7 @@ test("sync-compatibility fails closed on missing or malformed inputs", () => {
 });
 
 const tablesSource = readFileSync("components/compatibility-tables.tsx", "utf8");
+const sharedCompatibilitySource = readFileSync("lib/compatibility-shared.mjs", "utf8");
 
 test("all four locales define localized captions for all five compatibility tables", () => {
   const captionKeys = [
@@ -387,16 +392,18 @@ test("all four locales define localized captions for all five compatibility tabl
   ];
 
   for (const locale of ["en", "zh", "ja", "ko"]) {
-    const localePattern = new RegExp(`\\b${locale}:\\s*\\{([\\s\\S]*?)\\n  \\},`);
-    const localeMatch = tablesSource.match(localePattern);
-    assert.ok(localeMatch, `UI_STRINGS must define locale "${locale}"`);
+    const strings = COMPATIBILITY_UI_STRINGS[locale];
+    assert.ok(strings, `COMPATIBILITY_UI_STRINGS must define locale "${locale}"`);
 
     for (const key of captionKeys) {
-      const valuePattern = new RegExp(`\\b${key}:\\s*(?:\\n\\s*)?"([^"]+)"`);
-      const valueMatch = localeMatch[1].match(valuePattern);
+      assert.equal(
+        typeof strings[key],
+        "string",
+        `COMPATIBILITY_UI_STRINGS.${locale}.${key} must be a string`,
+      );
       assert.ok(
-        valueMatch && valueMatch[1].trim().length > 0,
-        `UI_STRINGS.${locale}.${key} must be a non-empty string`,
+        strings[key].trim().length > 0,
+        `COMPATIBILITY_UI_STRINGS.${locale}.${key} must be a non-empty string`,
       );
     }
   }
@@ -552,9 +559,16 @@ test("CompatibilityPluginTable uses human-readable names, filters bundled plugin
   assert.match(tablesSource, /\{plugin\.name\}/);
   assert.doesNotMatch(tablesSource, /<code>\{plugin\.directory\}<\/code>/);
 
-  assert.match(tablesSource, /locale === "ja"\s*\?\s*off\.nameJa/);
-  assert.match(tablesSource, /locale === "ko"\s*\?\s*off\.nameKo/);
-  assert.match(tablesSource, /off\.urls\?\.\[locale\]/);
+  assert.match(tablesSource, /resolvePartialFeatureParts\(/);
+  const sampleNote = data.plugins
+    .flatMap((plugin) => plugin.partialFeatures)
+    .find((feature) => feature.boundaryPrefix && feature.officialSource);
+  assert.ok(sampleNote, "Expected at least one partial feature with officialSource");
+  for (const locale of LOCALES) {
+    const parts = resolvePartialFeatureParts(sampleNote, locale);
+    assert.equal(parts.suffixUrl, sampleNote.officialSource.urls[locale]);
+    assert.ok(parts.suffixText && parts.suffixText.length > 0);
+  }
 
   const forbiddenTerms = [
     "validation/cubism-version-matrix/campaign-jobs.json",
@@ -577,6 +591,10 @@ test("CompatibilityPluginTable uses human-readable names, filters bundled plugin
     assert.ok(
       !tablesSource.includes(term),
       `components/compatibility-tables.tsx must not expose internal CI or compiler term "${term}"`,
+    );
+    assert.ok(
+      !sharedCompatibilitySource.includes(term),
+      `lib/compatibility-shared.mjs must not expose internal CI or compiler term "${term}"`,
     );
   }
 });
