@@ -92,7 +92,7 @@ public final class ParameterPeekPlugin implements TurboismPlugin {
 - **アクション**は、安定した ID（`parameterpeek.report`）、ラベル、ハンドラーを持ちます。挙動の単位であり、キーボードショートカット、メニュー、ツールバー、コンテキストメニューに割り当てられます。
 - **メニュー contribution** は、スラッシュ区切りのメニューパスを、アクション ID と順序番号に結び付けます。
 
-アクション ID は安定した識別子として扱い、リリースをまたいで変更しないでください。名前を変えると別のアクションになります。ここでは、メニューパス `Tools/Parameter Peek` はローカライズカタログから取得されるため、メニューのテキストを翻訳できます。ツールバー、コンテキストメニュー、設定ページについては[プラグインインターフェース](/docs/build-a-plugin/plugin-interfaces)を参照してください。
+アクション ID は安定した識別子として扱い、リリースをまたいで変更しないでください。名前を変えると別のアクションになります。ここでは、メニューパス `Plugins/Parameter Peek` はローカライズカタログから取得されるため、メニューのテキストを翻訳できます。`Plugins` セグメントは **Turboism** メニュー内でインストール済み plugin が command を並べる共通グループで、`Parameter Peek` は plugin 自身の submenu です。ツールバー、コンテキストメニュー、設定ページについては[プラグインインターフェース](/docs/build-a-plugin/plugin-interfaces)を参照してください。
 
 ハンドラーは、ステータスバーサービスが存在すると決めつけず、`context.services().find(...)` を使用します。`find` は `Optional` を返すため、ホストがそのサービスを提供しない場合でも、プラグインは静かに縮退します。これが重要な理由は、[permission と可用性](/docs/build-a-plugin/key-mechanisms/permissions-and-availability)で説明しています。
 
@@ -104,7 +104,7 @@ public final class ParameterPeekPlugin implements TurboismPlugin {
 plugin.name=Parameter Peek
 plugin.description=Reports how many parameters the active model has and how often they change.
 parameterpeek.action.report=Parameter Peek: Report
-parameterpeek.menu=Tools/Parameter Peek
+parameterpeek.menu=Plugins/Parameter Peek
 parameterpeek.hello=Hello from Parameter Peek!
 ```
 
@@ -144,7 +144,7 @@ parameterpeek.hello=Hello from Parameter Peek!
     {
       "id": "turboism.ui.menu.contribute",
       "scope": "application",
-      "reason": "Adds the report command to the Tools menu."
+      "reason": "Adds the report command to the Turboism Plugins menu."
     },
     {
       "id": "turboism.ui.status.notify",

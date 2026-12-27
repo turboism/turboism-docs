@@ -75,6 +75,16 @@ Event、UI descriptor、snapshot、selection、configuration value、task reques
 
 ユーザーの挙動はまず Action として登録し、その action ID に menu、toolbar、panel、context-menu contribution を結び付けます。これにより host UI を必要とせずに挙動をテストできます。
 
+## 設定と入口は共有された画面に置く
+
+plugin は Runtime や他のインストール済み plugin と同じ menu と settings surface を共有するため、どこに置くかは製品の取り決めであり、ローカルな流儀の問題ではありません。
+
+- **永続設定は Plugin Settings に置きます。** editor 付きの typed `config()` で値を登録すると **Turboism → プラグイン設定…** に表示されます。より豊富なページが必要な場合は `SettingsRegistry` を使います。2 つ目の preferences window、独自の options dialog、ユーザーが後から見つけるべき値を保持する初回起動 prompt を作らないでください。
+- **機能の入口は「プラグイン」の下に置きます。** command は **Turboism → プラグイン** の下にある、その plugin 自身の submenu に入れます。plugin を有効化しても menu bar の構成が変わらないようにしてください。
+- **独立した top-level menu は大きな機能のためのものです。** ワークフロー全体を導入する plugin は独自の top-level menu を持てますが、単一の command、panel の toggle、1 つの export option では足りません。Runtime 所有の **プラグイン設定…**、**Turboism 設定…**、**キーバインド…**、**ログ…**、**バージョン情報** と並べて項目を追加しないでください。
+
+plugin が内部の記録のために永続化する内容は、新しいユーザー向け settings surface ではなく、plugin 所有の config、state、cache path に置きます。
+
 ## 最小の実際の契約をテストする
 
 lifecycle logging だけを行う plugin には constructor/lifecycle test が必要です。registration を持つ plugin では recording/fake `PluginContext` を使い、次を検証してください。
@@ -99,4 +109,6 @@ host-version に関する主張には、プロジェクトのより高リスク�
 - [ ] configuration、storage、user file が正しい service を使っている。
 - [ ] 管理されていない thread、executor、timer、host object、reflection bridge が存在しない。
 - [ ] write が Editor の所有権と Undo semantics を維持している。
+- [ ] 永続設定が plugin 所有の preferences window ではなく Plugin Settings に表示される。
+- [ ] 機能の入口が Turboism → プラグイン の下にあり、plugin 所有の top-level menu は大きな機能に限られている。
 - [ ] 最小の focused test が実際の契約を検証している。

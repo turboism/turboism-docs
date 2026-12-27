@@ -75,6 +75,16 @@ Do not leak:
 
 Register user behavior as an Action, then bind menu, toolbar, panel, or context-menu contributions to its action ID. This keeps behavior testable without requiring the host UI.
 
+## Place settings and entry points in shared surfaces
+
+A plugin shares its menu and settings surface with the runtime and with every other installed plugin, so placement is part of the product contract rather than a local style choice.
+
+- **Persistent settings belong in Plugin Settings.** Register the value through typed `config()` with an editor and it appears under **Turboism → Plugin Settings…**; use `SettingsRegistry` when you need a richer tab. Do not add a second preferences window, your own options dialog, or a first-run prompt that owns a value the user must be able to find later.
+- **Entry points belong under Plugins.** Put commands in a submenu named after the plugin inside the **Turboism → Plugins** submenu. Enabling a plugin should add capability without rearranging the menu bar.
+- **A separate top-level menu is reserved for a large feature.** A plugin that introduces a whole workflow may earn its own top-level menu; a single command, a panel toggle, or one export option does not. Never add an item beside the runtime-owned **Plugin Settings…**, **Turboism Settings…**, **Keybindings…**, **Logs…**, or **About** entries.
+
+Bookkeeping a plugin persists for itself stays in its plugin-owned config, state, or cache paths instead of a new user-facing settings surface.
+
 ## Test the smallest real contract
 
 A plugin with only lifecycle logging needs a constructor/lifecycle test. A plugin with registrations should use a recording/fake `PluginContext` and verify:
@@ -99,4 +109,6 @@ Host-version claims require the project's higher-risk validation workflow; fake 
 - [ ] Configuration, storage, and user files use the correct service.
 - [ ] No unmanaged thread, executor, timer, host object, or reflection bridge exists.
 - [ ] Writes preserve Editor ownership and Undo semantics.
+- [ ] Persistent settings appear in Plugin Settings instead of a plugin-owned preferences window.
+- [ ] Entry points sit under Turboism → Plugins, and a plugin-owned top-level menu is reserved for large features.
 - [ ] The smallest focused test exercises the actual contract.
