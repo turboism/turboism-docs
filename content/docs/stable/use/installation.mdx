@@ -93,7 +93,11 @@ ZIP manual installs have no uninstaller and do not enable official-BAT integrati
 
 ## Verify the download
 
-Each package has a `.sha256` sidecar with the same filename plus `.sha256`. For example, in PowerShell:
+Downloads started on [turboism.dev/download](https://turboism.dev/download) automatically verify the downloaded bytes in your browser with Web Crypto (`crypto.subtle.digest("SHA-256")`, up to 512 MiB per file) before saving the file. If automatic verification is unavailable (for example, due to browser Web Crypto support, CORS/network restrictions, or the 512 MiB limit) or bypassed, verify the saved file manually before running it.
+
+You can verify a file you already downloaded directly on [turboism.dev/download](https://turboism.dev/download) by expanding **File details & SHA-256** on the package card and choosing **Verify local file**, or check it manually from the command line.
+
+Each package also has a `.sha256` sidecar with the same filename plus `.sha256`. For example, in PowerShell:
 
 ```powershell
 Get-FileHash ".\TurboismInstaller-<version>.exe" -Algorithm SHA256
