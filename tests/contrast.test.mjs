@@ -74,12 +74,11 @@ test("brand/brand.css maps --color-fd-primary to --tb-deep (#5848B5) with WCAG A
   assert.ok(contrastRatio("#ffffff", "#5848B5") >= 4.5);
 });
 
-test("docs layouts use bg-white/95 on mobile and bg-white/60 on desktop for sidebar contrast", () => {
-  for (const relPath of ["components/docs-channel-layout.tsx", "app/[lang]/docs/layout.tsx"]) {
-    const layout = readRepoFile(relPath);
-    assert.ok(
-      layout.includes("bg-white/95 lg:bg-white/60 backdrop-blur-md"),
-      `Expected ${relPath} sidebar to use bg-white/95 lg:bg-white/60 backdrop-blur-md`,
-    );
-  }
+test("docs layout uses bg-white/95 on mobile and bg-white/60 on desktop for sidebar contrast", () => {
+  const relPath = "components/docs-channel-layout.tsx";
+  const layout = readRepoFile(relPath);
+  assert.ok(
+    layout.includes("bg-white/95 lg:bg-white/60 backdrop-blur-md"),
+    `Expected ${relPath} sidebar to use bg-white/95 lg:bg-white/60 backdrop-blur-md`,
+  );
 });

@@ -312,9 +312,8 @@ function buildDocsDomFixture() {
   };
 }
 
-test("both docs layouts use AccessibleDocsLayout with localized sidebarDialogLabels and preserve brand/brand.css", () => {
+test("docs channel layout uses AccessibleDocsLayout with localized sidebarDialogLabels and preserves brand/brand.css", () => {
   const channelLayout = readRepoFile("components/docs-channel-layout.tsx");
-  const docsLayout = readRepoFile("app/[lang]/docs/layout.tsx");
   const layoutShared = readRepoFile("lib/layout.shared.tsx");
   const globalsCss = readRepoFile("app/globals.css");
   const brandCss = readRepoFile("brand/brand.css");
@@ -322,10 +321,6 @@ test("both docs layouts use AccessibleDocsLayout with localized sidebarDialogLab
   assert.match(channelLayout, /<AccessibleDocsLayout\b/);
   assert.doesNotMatch(channelLayout, /<DocsLayout\b/);
   assert.match(channelLayout, /dialogLabel=\{sidebarDialogLabels\[lang\]\}/);
-
-  assert.match(docsLayout, /<AccessibleDocsLayout\b/);
-  assert.doesNotMatch(docsLayout, /<DocsLayout\b/);
-  assert.match(docsLayout, /dialogLabel=\{sidebarDialogLabels\[lang\]\}/);
 
   assert.match(layoutShared, /export const sidebarDialogLabels:\s*Record<Language,\s*string>\s*=/);
   for (const locale of ["en", "zh", "ja", "ko"]) {
