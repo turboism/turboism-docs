@@ -23,7 +23,11 @@ export const ROBOTS_DISALLOW_PATHS = [
   `${DOCS_BASE_PATH}/api/search`,
   `${DOCS_BASE_PATH}/sdk-beta`,
   `${DOCS_BASE_PATH}/api/sdk-beta`,
+  `${DOCS_BASE_PATH}/python-sdk`,
+  `${DOCS_BASE_PATH}/api/python-sdk`,
   `${DOCS_BASE_PATH}/llms.mdx/*/beta`,
+  `${DOCS_BASE_PATH}/*/beta.mdx`,
+  `${DOCS_BASE_PATH}/*/beta/*.mdx`,
 ] as const;
 
 export const OG_LOCALE_BY_LANGUAGE: Record<Language, string> = {
