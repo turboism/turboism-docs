@@ -74,6 +74,68 @@ test("404 routes own a single top-level main landmark, h1, and localized Violet 
   assert.match(footer, /<BrandFooter\s+locale=\{language\}\s*\/>/);
 });
 
+test("error boundaries own a single top-level main landmark, h1, localized Violet V4 shell, and safe error handling", () => {
+  const globalError = readRepoFile("app/global-error.tsx");
+  assert.match(globalError, /^\s*["']use client["'];/m);
+  assert.equal(countMatches(globalError, /<main\b/g), 1);
+  assert.equal(countMatches(globalError, /<h1\b/g), 1);
+  assert.match(globalError, /<main\b[^>]*id="main-content"[^>]*tabIndex=\{-1\}/s);
+  assert.match(globalError, /<html\b/);
+  assert.match(globalError, /<body\b/);
+  assert.match(globalError, /brandFontVariables/);
+  assert.match(globalError, /<BrandHeader\b/);
+  assert.match(globalError, /<BrandFooter\b/);
+  assert.match(globalError, /readLanguagePreference\(/);
+  assert.match(globalError, /persistLanguagePreference\(/);
+  assert.match(globalError, /console\.error\(error\)/);
+  assert.match(globalError, /reset\(\)/);
+  assert.match(globalError, /min-h-11/);
+  assert.match(globalError, /focus-visible:outline-2/);
+  assert.doesNotMatch(globalError, /error\.stack|error\.message/);
+
+  const localeError = readRepoFile("app/[lang]/error.tsx");
+  assert.match(localeError, /^\s*["']use client["'];/m);
+  assert.equal(countMatches(localeError, /<main\b/g), 1);
+  assert.equal(countMatches(localeError, /<h1\b/g), 1);
+  assert.match(localeError, /<main\b[^>]*id="main-content"[^>]*tabIndex=\{-1\}/s);
+  assert.doesNotMatch(localeError, /<html\b|<body\b/);
+  assert.match(localeError, /useLanguage\(\)/);
+  assert.match(localeError, /getChannelFromPathname\(pathname\)/);
+  assert.match(localeError, /<OpenSearchButton\b/);
+  assert.match(localeError, /console\.error\(error\)/);
+  assert.match(localeError, /reset\(\)/);
+  assert.match(localeError, /min-h-11/);
+  assert.match(localeError, /focus-visible:outline-2/);
+  assert.doesNotMatch(localeError, /error\.stack|error\.message/);
+
+  const errorCopy = readRepoFile("components/docs-error-copy.ts");
+  assert.doesNotMatch(errorCopy, /@\/lib\/layout\.shared/);
+  for (const locale of ["en", "zh", "ja", "ko"]) {
+    assert.match(
+      errorCopy,
+      new RegExp(`^\\s*${locale}:\\s*\\{`, "m"),
+      `components/docs-error-copy.ts must define localized copy for ${locale}`,
+    );
+  }
+  for (const field of [
+    "eyebrow",
+    "title",
+    "description",
+    "retryAction",
+    "homeAction",
+    "stableHomeAction",
+    "betaHomeAction",
+    "searchAction",
+    "digestLabel",
+  ]) {
+    assert.equal(
+      countMatches(errorCopy, new RegExp(`\\b${field}:\\s*(?:["'\`]|\\n)`, "g")),
+      4,
+      `components/docs-error-copy.ts must define ${field} for all four locales`,
+    );
+  }
+});
+
 test("MDX table override wraps Markdown tables in a keyboard-focusable, focus-visible scroll container with localized label", () => {
   const mdx = readRepoFile("components/mdx.tsx");
   assert.match(mdx, /SCROLLABLE_TABLE_LABELS\s*:\s*Record<Language,\s*string>/);

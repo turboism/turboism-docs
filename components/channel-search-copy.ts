@@ -19,6 +19,9 @@ export interface ChannelSearchCopy {
   noResultsTitle: string;
   noResultsBothChannels: string;
   noResultsFallbackHint: string;
+  searchErrorTitle: string;
+  searchErrorDescription: string;
+  retryAction: string;
   formatFoundSummary: (targetName: string, targetVersion: string, count: number) => string;
   formatSwitchAction: (targetName: string, targetVersion: string, count: number) => string;
 }
@@ -39,6 +42,10 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     noResultsTitle: "No results found",
     noResultsBothChannels: "No matching documents were found in Stable or Beta.",
     noResultsFallbackHint: "Try another keyword or switch documentation channels below.",
+    searchErrorTitle: "Search is temporarily unavailable",
+    searchErrorDescription:
+      "Could not reach the search service. Check your connection and try again.",
+    retryAction: "Try again",
     formatFoundSummary: (targetName, targetVersion, count) =>
       `${count} ${count === 1 ? "result" : "results"} found in ${targetName} ${targetVersion}.`,
     formatSwitchAction: (targetName, targetVersion, count) =>
@@ -59,6 +66,9 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     noResultsTitle: "未找到结果",
     noResultsBothChannels: "稳定版与 Beta 通道均未找到匹配的文档。",
     noResultsFallbackHint: "请尝试其他关键词，或在下方切换文档通道。",
+    searchErrorTitle: "搜索暂时不可用",
+    searchErrorDescription: "未能连接到搜索服务，请检查网络连接后重试。",
+    retryAction: "重试",
     formatFoundSummary: (targetName, targetVersion, count) =>
       `当前通道暂无结果，但在 ${targetName} ${targetVersion} 中找到 ${count} 条匹配结果。`,
     formatSwitchAction: (targetName, targetVersion, count) =>
@@ -80,6 +90,10 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     noResultsBothChannels:
       "安定版とベータ版のどちらのチャンネルでも一致するドキュメントは見つかりませんでした。",
     noResultsFallbackHint: "別のキーワードを試すか、下のチャンネルを切り替えてください。",
+    searchErrorTitle: "検索を一時的に利用できません",
+    searchErrorDescription:
+      "検索サービスに接続できませんでした。接続を確認してもう一度お試しください。",
+    retryAction: "再試行",
     formatFoundSummary: (targetName, targetVersion, count) =>
       `現在のチャンネルには一致がありませんが、${targetName} ${targetVersion} で ${count} 件見つかりました。`,
     formatSwitchAction: (targetName, targetVersion, count) =>
@@ -100,6 +114,10 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     noResultsTitle: "검색 결과가 없습니다",
     noResultsBothChannels: "안정판과 베타 채널 모두에서 일치하는 문서를 찾지 못했습니다.",
     noResultsFallbackHint: "다른 키워드를 입력하거나 아래에서 문서 채널을 전환해 보세요.",
+    searchErrorTitle: "검색을 일시적으로 사용할 수 없습니다",
+    searchErrorDescription:
+      "검색 서비스에 연결할 수 없습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.",
+    retryAction: "다시 시도",
     formatFoundSummary: (targetName, targetVersion, count) =>
       `현재 채널에는 결과가 없지만 ${targetName} ${targetVersion}에서 ${count}개의 결과를 찾았습니다.`,
     formatSwitchAction: (targetName, targetVersion, count) =>
