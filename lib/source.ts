@@ -12,8 +12,6 @@ import { stableSource } from "@/lib/source-stable";
 
 export { betaSource, stableSource };
 
-export const source = stableSource;
-
 export function getSourceByChannel(channel: DocChannel) {
   return channel === CHANNEL_BETA ? betaSource : stableSource;
 }

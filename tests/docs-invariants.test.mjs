@@ -1738,14 +1738,9 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
   assert.doesNotMatch(switcher, /outline-blue-600|bg-blue-600|backdrop-blur/);
   assert.doesNotMatch(banner, /outline-blue-600/);
 
-  const docsLayout = readFileSync(
-    path.join(REPO_ROOT, "app", "[lang]", "docs", "layout.tsx"),
-    "utf8",
-  );
   for (const [label, source] of [
     ["lib/docs-page.tsx", docsPage],
     ["components/docs-channel-layout.tsx", channelLayout],
-    ["app/[lang]/docs/layout.tsx", docsLayout],
   ]) {
     assert.doesNotMatch(
       source,
@@ -1762,6 +1757,11 @@ test("channel dropdown switcher exposes accessible controls on sidebar and mobil
       );
     }
   }
+  assert.equal(
+    existsSync(path.join(REPO_ROOT, "app", "[lang]", "docs", "layout.tsx")),
+    false,
+    "unused app/[lang]/docs/layout.tsx must be removed",
+  );
   assert.equal(
     existsSync(path.join(REPO_ROOT, "components", "thanks-star-link.tsx")),
     false,
