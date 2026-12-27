@@ -917,4 +917,34 @@ test("LazyChannelSearchDialog renders accessible dismissible skeleton only when 
       `components/channel-search-copy.ts must define localized copy for ${locale}`,
     );
   }
+  for (const field of ["searchErrorTitle", "searchErrorDescription", "retryAction"]) {
+    const matches = [...searchCopy.matchAll(new RegExp(`\\b${field}:\\s*(?:["']|\\n)`, "g"))];
+    assert.equal(
+      matches.length,
+      LOCALES.length,
+      `components/channel-search-copy.ts must define ${field} for all four locales`,
+    );
+  }
+});
+
+test("ChannelSearchDialog renders accessible error alert with retry counter when query.error is set", () => {
+  const dialog = readFileSync(
+    path.join(REPO_ROOT, "components", "channel-search-dialog.tsx"),
+    "utf8",
+  );
+
+  assert.match(dialog, /const \[retryCount,\s*setRetryCount\] = useState\(0\)/);
+  assert.match(
+    dialog,
+    /useMemo\(\(\)\s*=>\s*\{[\s\S]*fetchClient\([\s\S]*retryCount[\s\S]*\},\s*\[api,\s*locale,\s*currentChannel,\s*retryCount\]\)/,
+    "ChannelSearchDialog must refresh fetchClient and its deps when retryCount increments",
+  );
+  assert.match(
+    dialog,
+    /\{query\.error \? \([\s\S]*role="alert"[\s\S]*copy\.searchErrorTitle[\s\S]*copy\.searchErrorDescription[\s\S]*onClick=\{handleRetry\}[\s\S]*copy\.retryAction[\s\S]*\) : \([\s\S]*<SearchDialogList\b/,
+    "ChannelSearchDialog must render a role='alert' error panel with retry action instead of SearchDialogList when query.error is present",
+  );
+  assert.match(dialog, /data-search-error=""/);
+  assert.match(dialog, /data-search-retry=""/);
+  assert.match(dialog, /min-h-11/);
 });

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Loader2, SearchX } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2, RotateCcw, SearchX } from "lucide-react";
 import { useDocsSearch } from "fumadocs-core/search/client";
 import { fetchClient } from "fumadocs-core/search/client/fetch";
 import { useOnChange } from "fumadocs-core/utils/use-on-change";
@@ -75,20 +75,28 @@ export function ChannelSearchDialog({
   const currentChannel: DocChannel = tag === CHANNEL_BETA ? CHANNEL_BETA : CHANNEL_STABLE;
   const oppositeChannel = getOppositeChannel(currentChannel);
 
-  const client = useMemo(
-    () =>
-      fetchClient({
-        api,
-        locale,
-        tag: currentChannel,
-      }),
-    [api, locale, currentChannel],
-  );
+  const [retryCount, setRetryCount] = useState(0);
+
+  const client = useMemo(() => {
+    const baseClient = fetchClient({
+      api,
+      locale,
+      tag: currentChannel,
+    });
+    return {
+      ...baseClient,
+      deps: [...(baseClient.deps ?? []), retryCount],
+    };
+  }, [api, locale, currentChannel, retryCount]);
 
   const { search, setSearch, query } = useDocsSearch({
     client,
     delayMs,
   });
+
+  const handleRetry = () => {
+    setRetryCount((count) => count + 1);
+  };
 
   const defaultItems = useMemo(() => {
     if (links.length === 0) return null;
@@ -277,10 +285,40 @@ export function ChannelSearchDialog({
           <SearchDialogInput />
           <SearchDialogClose />
         </SearchDialogHeader>
-        <SearchDialogList
-          items={query.data !== "empty" ? query.data : defaultItems}
-          Empty={renderEmpty}
-        />
+        {query.error ? (
+          <div
+            role="alert"
+            data-search-error=""
+            className="flex flex-col items-center justify-center gap-3 px-4 py-10 text-center"
+          >
+            <AlertCircle className="size-5 text-red-600" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-fd-foreground">{copy.searchErrorTitle}</p>
+              <p className="max-w-sm text-xs text-fd-muted-foreground">
+                {copy.searchErrorDescription}
+              </p>
+            </div>
+            <button
+              type="button"
+              data-search-retry=""
+              disabled={query.isLoading}
+              onClick={handleRetry}
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--tb-violet)] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[var(--tb-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {query.isLoading ? (
+                <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+              ) : (
+                <RotateCcw className="size-4 shrink-0" aria-hidden="true" />
+              )}
+              <span>{copy.retryAction}</span>
+            </button>
+          </div>
+        ) : (
+          <SearchDialogList
+            items={query.data !== "empty" ? query.data : defaultItems}
+            Empty={renderEmpty}
+          />
+        )}
         <SearchDialogFooter>
           {tags.length > 0 && (
             <TagsList tag={currentChannel} onTagChange={setTag} allowClear={allowClear}>
