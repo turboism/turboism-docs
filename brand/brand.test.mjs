@@ -452,6 +452,122 @@ test("staticHeaderScript compiles cleanly and wires attachMenu, localized docs/l
   assert.doesNotMatch(shell, /aria-label="Language"/);
 });
 
+test("renderStaticHeader supports channel overrides without mutating navigation.json and preserves docsSuffix in staticHeaderScript", () => {
+  const betaHtml = renderStaticHeader(null, "en", {
+    skipHref: null,
+    docsSuffix: "/beta",
+  });
+  assert.doesNotMatch(betaHtml, /aria-current="page"/);
+  assert.ok(
+    betaHtml.includes('data-tb-docs-suffix="/beta"'),
+    "beta header should expose data-tb-docs-suffix",
+  );
+  assert.ok(
+    betaHtml.includes('href="https://turboism.dev/docs/en/beta" data-tb-label="docs"'),
+    "beta header docs link should include /beta suffix",
+  );
+  assert.ok(
+    betaHtml.includes('href="https://turboism.dev/sdk/index.html" data-tb-label="sdk">SDK</a>'),
+    "beta header sdk link should not carry aria-current=page",
+  );
+
+  const overriddenHtml = renderStaticHeader("sdk", "zh", {
+    skipHref: null,
+    linkOverrides: {
+      docs: "https://turboism.dev/docs/zh/beta",
+      sdk: "https://turboism.dev/docs/sdk-beta/index.html",
+    },
+  });
+  assert.ok(
+    overriddenHtml.includes('href="https://turboism.dev/docs/zh/beta" data-tb-label="docs"'),
+  );
+  assert.ok(
+    overriddenHtml.includes(
+      'href="https://turboism.dev/docs/sdk-beta/index.html" data-tb-label="sdk" aria-current="page"',
+    ),
+  );
+
+  // staticHeaderScript should preserve data-tb-docs-suffix when switching locales
+  const docsLink = {
+    dataset: { tbLabel: "docs" },
+    textContent: "Docs",
+    attrs: new Map([["href", "https://turboism.dev/docs/en/beta"]]),
+    setAttribute(k, v) {
+      this.attrs.set(k, v);
+    },
+  };
+  const langButtons = ["en", "zh", "ja", "ko"].map((value) => {
+    const handlers = new Map();
+    return {
+      dataset: { tbLang: value },
+      attrs: new Map(),
+      setAttribute(k, v) {
+        this.attrs.set(k, v);
+      },
+      addEventListener(type, fn) {
+        handlers.set(type, fn);
+      },
+      click() {
+        handlers.get("click")?.();
+      },
+    };
+  });
+  const headerNode = {
+    lang: "en",
+    attrs: new Map([
+      ["data-tb-locale", "en"],
+      ["data-tb-docs-suffix", "/beta"],
+    ]),
+    getAttribute(k) {
+      return this.attrs.has(k) ? this.attrs.get(k) : null;
+    },
+    setAttribute(k, v) {
+      this.attrs.set(k, v);
+    },
+    matches() {
+      return false;
+    },
+    querySelector() {
+      return null;
+    },
+    querySelectorAll(sel) {
+      if (sel === "[data-tb-label]") return [docsLink];
+      if (sel === '[data-tb-label="docs"]') return [docsLink];
+      if (sel === "[data-tb-lang]") return langButtons;
+      return [];
+    },
+  };
+  const dispatched = [];
+  new Function("document", "window", "localStorage", "fetch", staticHeaderScript)(
+    {
+      cookie: "",
+      querySelector: (sel) => (sel === "[data-turboism-nav]" ? headerNode : null),
+      querySelectorAll: () => [],
+      addEventListener() {},
+    },
+    {
+      location: {
+        hostname: "turboism.dev",
+        protocol: "https:",
+        pathname: "/docs/sdk-beta/index.html",
+      },
+      dispatchEvent(ev) {
+        dispatched.push(ev);
+      },
+    },
+    null,
+    undefined,
+  );
+  for (const [idx, locale] of ["en", "zh", "ja", "ko"].entries()) {
+    langButtons[idx].click();
+    assert.equal(docsLink.attrs.get("href"), `https://turboism.dev/docs/${locale}/beta`);
+  }
+  assert.ok(
+    dispatched.some((ev) => ev?.type === "turboism:locale-change" && ev?.detail?.locale === "ko"),
+    "staticHeaderScript should dispatch turboism:locale-change event",
+  );
+});
+
 test("formatGitHubStars formats exact and compact star counts", () => {
   assert.equal(formatGitHubStars(0), "0");
   assert.equal(formatGitHubStars(20), "20");
