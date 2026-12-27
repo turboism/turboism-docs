@@ -71,6 +71,21 @@ cd angle-buddy
       "id": "turboism.action.register",
       "scope": "application",
       "reason": "Registers the Nudge Angle X action."
+    },
+    {
+      "id": "turboism.event.subscribe",
+      "scope": "application",
+      "reason": "Subscribes to dev.example.angle-updated custom events."
+    },
+    {
+      "id": "turboism.event.publish",
+      "scope": "application",
+      "reason": "Publishes dev.example.angle-updated custom events."
+    },
+    {
+      "id": "turboism.file.write",
+      "scope": "application",
+      "reason": "Persists last-angle.txt under PluginStorage STATE root."
     }
   ],
   "eventExports": [
@@ -92,7 +107,7 @@ cd angle-buddy
 }
 ```
 
-本地运行时与插件目录预检均接受 `schemaVersion` `2`–`5`（v2 遗留简写与 v3–v5 规范字段规则见 [Python SDK 与插件](./python-sdk)）。由于 `environment.requiresCubism` 为 `true`，请同时在项目根目录保留常规文件 `cubism-versions.json` 侧车（不同于 Java JAR 中放在 `META-INF/turboism/cubism-versions.json`）：
+本地运行时与插件目录预检均接受 `schemaVersion` `2`–`5`（v2 遗留简写与 v3–v5 规范字段规则见 [Python SDK 与插件](./python-sdk)）。由于 `plugin.json` 声明了 `"environment": { "requiresCubism": true, ... }`，Plugin Directory 预检要求在仓库根目录保留常规文件 `cubism-versions.json` 侧车（不同于 Java JAR 中放在 `META-INF/turboism/cubism-versions.json`），以声明兼容的 Cubism Editor 版本（`fullFeatureVersions` 必须是 `supportedVersions` 的子集，且仅列出实际测试过的版本）：
 
 ```json title="cubism-versions.json"
 {

@@ -71,6 +71,21 @@ cd angle-buddy
       "id": "turboism.action.register",
       "scope": "application",
       "reason": "Registers the Nudge Angle X action."
+    },
+    {
+      "id": "turboism.event.subscribe",
+      "scope": "application",
+      "reason": "Subscribes to dev.example.angle-updated custom events."
+    },
+    {
+      "id": "turboism.event.publish",
+      "scope": "application",
+      "reason": "Publishes dev.example.angle-updated custom events."
+    },
+    {
+      "id": "turboism.file.write",
+      "scope": "application",
+      "reason": "Persists last-angle.txt under PluginStorage STATE root."
     }
   ],
   "eventExports": [
@@ -92,7 +107,7 @@ cd angle-buddy
 }
 ```
 
-ローカルランタイムと Plugin Directory プリフライトはどちらも `schemaVersion` `2`–`5` を受け入れます（v2 の旧省略記法と v3–v5 の正規フィールド規約は [Python SDK とプラグイン](./python-sdk)を参照してください）。`environment.requiresCubism` が `true` のため、プロジェクトルートに通常ファイルとして `cubism-versions.json` サイドカーも配置します（Java JAR の `META-INF/turboism/cubism-versions.json` とは配置先が異なります）：
+ローカルランタイムと Plugin Directory プリフライトはどちらも `schemaVersion` `2`–`5` を受け入れます（v2 の旧省略記法と v3–v5 の正規フィールド規約は [Python SDK とプラグイン](./python-sdk)を参照してください）。`plugin.json` で `"environment": { "requiresCubism": true, ... }` を宣言しているため、Plugin Directory プリフライトでは対応する Cubism Editor バージョンを宣言する通常ファイル `cubism-versions.json` サイドカーをリポジトリルートに配置する必要があります（Java JAR の `META-INF/turboism/cubism-versions.json` とは配置先が異なり、`fullFeatureVersions` は `supportedVersions` のサブセットとし、実際にテストしたバージョンのみを記載してください）：
 
 ```json title="cubism-versions.json"
 {

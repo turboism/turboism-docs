@@ -1483,7 +1483,9 @@ export function checkInstallerContractDocs(
   return errors;
 }
 
-const PYTHON_FENCED_BLOCK = /^(`{3,})(?:python|py)(?:[ \t][^\n]*)?\n([\s\S]*?)^\1$/gm;
+const PYTHON_FENCED_BLOCK = /^(`{3,})(?:python|py)([ \t][^\n]*)?\n([\s\S]*?)^\1$/gm;
+const JSON_FENCED_BLOCK = /^(`{3,})jsonc?([ \t][^\n]*)?\n([\s\S]*?)^\1$/gm;
+const FENCE_TITLE_ATTR = /\btitle="([^"]+)"/;
 const PYTHON_FROM_PAREN_IMPORT =
   /^[ \t]*from[ \t]+(turboism(?:\.[A-Za-z_][A-Za-z0-9_]*)*)[ \t]+import[ \t]*\(([\s\S]*?)\)/gm;
 const PYTHON_FROM_LINE_IMPORT =
@@ -1595,8 +1597,109 @@ function parsePythonImportTargets(rawTargets) {
 const PYTHON_DECORATOR_SUBSCRIBE_EVENT = /@subscribe_event\b/;
 const PYTHON_SELF_REGISTER_SUBSCRIBERS =
   /\bregister_event_subscribers\s*\([^)]*,\s*(?:target\s*=\s*)?self\s*\)/;
+const PYTHON_MANIFEST_PERMISSION_CHECKS = [
+  {
+    permission: "turboism.event.subscribe",
+    label: "@subscribe_event",
+    pattern: PYTHON_DECORATOR_SUBSCRIBE_EVENT,
+  },
+  {
+    permission: "turboism.event.publish",
+    label: "event_bus().publish(...)",
+    pattern: /\bevent_bus\(\)\s*\.\s*publish\s*\(/,
+  },
+  {
+    permission: "turboism.file.write",
+    label: "storage().write_*",
+    pattern: /\bstorage\(\)\s*\.\s*write_/,
+  },
+];
+const PYTHON_PLUGIN_PACKAGING_OR_PUBLISH =
+  /\bscripts\/build\.py\b|\(\.\/publish\)|\/build-a-plugin\/publish\b|\bPlugin\s+Directory\b/;
 
-/** Verifies fenced Python snippets importing turboism.* modules match generated Python SDK HTML docs. */
+function extractPythonPluginManifests(raw) {
+  const manifests = [];
+  let hasScriptManifest = false;
+
+  for (const match of raw.matchAll(JSON_FENCED_BLOCK)) {
+    const meta = match[2] ?? "";
+    const title = meta.match(FENCE_TITLE_ATTR)?.[1] ?? "";
+    if (/script\.json/i.test(title)) {
+      hasScriptManifest = true;
+      continue;
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(match[3]);
+    } catch {
+      continue;
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) continue;
+
+    const isPythonLanguage = parsed.language === "py" || parsed.language === "python";
+    const hasPluginShape =
+      typeof parsed.id === "string" &&
+      parsed.id.trim().length > 0 &&
+      typeof parsed.entry === "string" &&
+      parsed.entry.trim().length > 0;
+    if (!isPythonLanguage || !hasPluginShape) continue;
+
+    const permissions = new Set();
+    if (Array.isArray(parsed.permissions)) {
+      for (const entry of parsed.permissions) {
+        if (typeof entry === "string" && entry.trim().length > 0) {
+          permissions.add(entry.trim());
+        } else if (
+          entry &&
+          typeof entry === "object" &&
+          typeof entry.id === "string" &&
+          entry.id.trim().length > 0
+        ) {
+          permissions.add(entry.id.trim());
+        }
+      }
+    }
+
+    const [entryFile, entrySymbol = ""] = parsed.entry.trim().split(":", 2);
+    manifests.push({
+      title,
+      id: parsed.id.trim(),
+      entryFile: entryFile.trim(),
+      entrySymbol: entrySymbol.trim(),
+      permissions,
+      requiresCubism: parsed.environment?.requiresCubism !== false,
+    });
+  }
+
+  return { manifests, hasScriptManifest };
+}
+
+function matchPythonBlocksForManifest(manifest, pythonBlocks, isSinglePluginPage) {
+  if (manifest.entrySymbol) {
+    const escapedSymbol = manifest.entrySymbol.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const symbolDefPattern = new RegExp(`\\b(?:class|def)\\s+${escapedSymbol}\\b`);
+    const symbolMatches = pythonBlocks.filter((block) => symbolDefPattern.test(block.code));
+    if (symbolMatches.length > 0) {
+      return symbolMatches;
+    }
+  }
+
+  const titleMatches = pythonBlocks.filter(
+    (block) => block.title && block.title === manifest.entryFile,
+  );
+  if (titleMatches.length > 0) {
+    return titleMatches;
+  }
+
+  if (isSinglePluginPage) {
+    return pythonBlocks.filter((block) => !block.title);
+  }
+
+  return [];
+}
+
+/** Verifies fenced Python snippets importing turboism.* modules match generated Python SDK HTML docs and same-page plugin.json manifests. */
 export function checkPythonSdkSnippets(repoRoot, contentRoot, options = {}) {
   const { pythonSdkDir = join(repoRoot, PUBLIC_PYTHON_SDK_DIR) } = options;
   const errors = [];
@@ -1611,9 +1714,13 @@ export function checkPythonSdkSnippets(repoRoot, contentRoot, options = {}) {
     if (!filePath.endsWith(".mdx")) continue;
     const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
     const raw = readFileSync(filePath, "utf8");
+    const pythonBlocks = [];
 
     for (const fenceMatch of raw.matchAll(PYTHON_FENCED_BLOCK)) {
-      const code = fenceMatch[2];
+      const meta = fenceMatch[2] ?? "";
+      const title = meta.match(FENCE_TITLE_ATTR)?.[1] ?? "";
+      const code = fenceMatch[3];
+      pythonBlocks.push({ title, code });
       const fromImports = [];
 
       if (
@@ -1662,6 +1769,41 @@ export function checkPythonSdkSnippets(repoRoot, contentRoot, options = {}) {
             errors.push(`Unknown Python SDK module "${importedModule}" imported in ${rel}`);
           }
         }
+      }
+    }
+
+    if (pythonBlocks.length === 0) continue;
+
+    const { manifests, hasScriptManifest } = extractPythonPluginManifests(raw);
+    if (manifests.length === 0) continue;
+
+    const isSinglePluginPage = manifests.length === 1 && !hasScriptManifest;
+    for (const manifest of manifests) {
+      const matchedBlocks = matchPythonBlocksForManifest(
+        manifest,
+        pythonBlocks,
+        isSinglePluginPage,
+      );
+      if (matchedBlocks.length > 0) {
+        const combinedCode = matchedBlocks.map((block) => block.code).join("\n");
+        for (const { permission, label, pattern } of PYTHON_MANIFEST_PERMISSION_CHECKS) {
+          if (pattern.test(combinedCode) && !manifest.permissions.has(permission)) {
+            errors.push(
+              `Python plugin manifest "${manifest.id}" is missing required permission "${permission}" for ${label} in ${rel}`,
+            );
+          }
+        }
+      }
+
+      if (
+        isSinglePluginPage &&
+        manifest.requiresCubism &&
+        PYTHON_PLUGIN_PACKAGING_OR_PUBLISH.test(raw) &&
+        !raw.includes("cubism-versions.json")
+      ) {
+        errors.push(
+          `Python plugin tutorial "${manifest.id}" requires Cubism (requiresCubism: true or default) and includes packaging/publishing steps without documenting cubism-versions.json in ${rel}`,
+        );
       }
     }
   }
@@ -1752,7 +1894,33 @@ const STALE_GITHUB_RELEASE_JAR_ONLY_PATTERNS = [
   /16\s*MiB\s*이하의\s*`?\.jar`?\s*자산|`?\.jar`?\s*자산만\s*표시/,
 ];
 
-/** Verifies Stable publishing docs across all locales stay aligned with the 32 MiB / 128 MiB directory contract and 16 MiB Stable desktop verifier cap. */
+const SHARED_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
+  "POST /api/media/upload",
+  "2 MiB",
+  "64x64",
+  "4096x4096",
+  "altText",
+  "META-INF/turboism/changelog/CHANGELOG.md",
+  "64 KiB",
+  "55",
+  "isKnownPermissionId",
+  "needs-security-review",
+  "evaluateAutoMergeEligibility",
+  "3 MiB",
+  "localStorage",
+]);
+const BETA_ONLY_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
+  "skipped-python",
+  "skipped_python_audit",
+]);
+const BETA_PYTHON_SECTION_CAPABILITY_TOKENS = Object.freeze([
+  "CHANGELOG.md",
+  ".properties",
+  "i18n",
+]);
+const STABLE_FORBIDDEN_PUBLISH_TOKENS = Object.freeze(["skipped-python", "skipped_python_audit"]);
+
+/** Verifies Stable publishing docs across all locales stay aligned with the 32 MiB / 128 MiB directory contract, 16 MiB Stable desktop verifier cap, and shipped directory capabilities without leaking Beta-only Python rules. */
 export function checkStablePublishDocs(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
   const errors = [];
   const requiredTokens = [
@@ -1760,6 +1928,7 @@ export function checkStablePublishDocs(contentRoot, requiredLocales = DEFAULT_RE
     `${PUBLISH_CONTRACT_BASELINE.javaJar.maxUncompressedMiB} MiB`,
     `${PUBLISH_CONTRACT_BASELINE.desktopCatalogVerifier.stableMaxMiB} MiB`,
     PUBLISH_CONTRACT_BASELINE.desktopCatalogVerifier.stableMaxVersion,
+    ...SHARED_PUBLISH_CAPABILITY_TOKENS,
   ];
 
   for (const filePath of localizedGuidePaths(
@@ -1783,12 +1952,17 @@ export function checkStablePublishDocs(contentRoot, requiredLocales = DEFAULT_RE
         errors.push(`Missing required Stable publish contract token "${token}" in ${rel}`);
       }
     }
+    for (const forbidden of STABLE_FORBIDDEN_PUBLISH_TOKENS) {
+      if (raw.includes(forbidden)) {
+        errors.push(`Found Beta-only publish token "${forbidden}" in Stable guide ${rel}`);
+      }
+    }
   }
 
   return errors;
 }
 
-/** Verifies Beta publishing, Python SDK, and troubleshooting docs across all locales stay aligned on Java/Python archive limits, Beta 32 MiB verifier cap, requiresCubism default, schemaVersion 2-5, auditing, and GitHub Release imports. */
+/** Verifies Beta publishing, Python SDK, and troubleshooting docs across all locales stay aligned on Java/Python archive limits, Beta 32 MiB verifier cap, requiresCubism default, schemaVersion 2-5, auditing, shipped directory capabilities, and GitHub Release imports. */
 export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
   const errors = [];
   const betaMinVersion = PUBLISH_CONTRACT_BASELINE.desktopCatalogVerifier.betaMinVersion;
@@ -1824,6 +1998,8 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       "turboism-plugin",
       "cubism-versions.json",
       "turboism.plugin-cubism-versions/v1",
+      ...SHARED_PUBLISH_CAPABILITY_TOKENS,
+      ...BETA_ONLY_PUBLISH_CAPABILITY_TOKENS,
     ]) {
       if (!raw.includes(token)) {
         errors.push(`Missing required Beta publish contract token "${token}" in ${rel}`);
@@ -1848,6 +2024,11 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       for (const { label, pattern } of STALE_PYTHON_PREFLIGHT_PATTERNS) {
         if (pattern.test(pythonSection)) {
           errors.push(`Found ${label} in ${rel}`);
+        }
+      }
+      for (const token of BETA_PYTHON_SECTION_CAPABILITY_TOKENS) {
+        if (!pythonSection.includes(token)) {
+          errors.push(`Missing required Beta Python ZIP capability token "${token}" in ${rel}`);
         }
       }
     }

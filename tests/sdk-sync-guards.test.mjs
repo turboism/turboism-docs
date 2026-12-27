@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -16,6 +24,8 @@ import {
 } from "../scripts/sync-sdk-api.mjs";
 import {
   DEFAULT_MAX_SEARCH_JS_BYTES,
+  DEFAULT_SEARCH_DEBOUNCE_MS,
+  DEFAULT_SEARCH_RESULT_LIMIT,
   PYTHON_SYNC_USAGE,
   buildLightweightPythonSearchScript,
   buildPdocArgs,
@@ -23,6 +33,8 @@ import {
   discoverPrivatePythonSubmodules,
   extractPdocSearchDocuments,
   parsePythonSyncArgs,
+  patchPythonSdkSearchHtml,
+  patchPythonSdkSearchPages,
   scanPythonDocsForBlockedContent,
 } from "../scripts/sync-python-sdk-api.mjs";
 
@@ -446,4 +458,350 @@ test("buildPythonSdkMetadata returns sorted public modules and committed python-
     committedMeta.modules.some((mod) => mod.split(".").some((seg) => seg.startsWith("_"))),
     false,
   );
+});
+
+function referenceFullLocaleCompareSearch(items, term) {
+  const kindBonus = { module: 20, class: 15, function: 10, variable: 5 };
+  const raw = typeof term === "string" ? term.trim().toLowerCase() : "";
+  if (!raw) return [];
+  const tokens = raw.split(/[\s.,:/()]+/).filter(Boolean);
+  if (tokens.length === 0) return [];
+
+  const matches = [];
+  for (const item of items) {
+    const leaf =
+      (item.qualname ? item.qualname.split(".").pop() : item.modulename.split(".").pop()) ||
+      item.fullname;
+    const leafLow = leaf.toLowerCase();
+    const qualLow = item.qualname.toLowerCase();
+    const fullLow = item.fullname.toLowerCase();
+    const sumLow = item.summary.toLowerCase();
+
+    let score = 0;
+    let matchedAll = true;
+    for (const token of tokens) {
+      if (leafLow === token || qualLow === token || fullLow === token) {
+        score += 1000;
+      } else if (leafLow.startsWith(token) || qualLow.startsWith(token)) {
+        score += 400;
+      } else if (qualLow.includes(token)) {
+        score += 200;
+      } else if (fullLow.includes(token)) {
+        score += 100;
+      } else if (sumLow.includes(token)) {
+        score += 25;
+      } else {
+        matchedAll = false;
+        break;
+      }
+    }
+    if (!matchedAll) continue;
+    if (fullLow === raw || qualLow === raw || leafLow === raw) score += 500;
+    score += kindBonus[item.kind] || 0;
+    matches.push({ item, score });
+  }
+
+  matches.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (a.item.fullname.length !== b.item.fullname.length) {
+      return a.item.fullname.length - b.item.fullname.length;
+    }
+    return a.item.fullname.localeCompare(b.item.fullname);
+  });
+
+  return matches.map(({ item, score }) => ({
+    ref: item.fullname,
+    score,
+    doc: {
+      fullname: item.fullname,
+      qualname: item.qualname,
+      modulename: item.modulename,
+      kind: item.kind,
+      doc: item.summary ? `<p>${item.summary}</p>` : "",
+      funcdef: item.kind === "function" ? "def" : "",
+      signature: item.kind === "function" ? "()" : "",
+    },
+  }));
+}
+
+test("bounded Top-K window.pdocSearch matches full localeCompare ranking on tie-score, tie-length, and multi-token queries", () => {
+  // Deliberately unsorted input with many equal-score, equal-length ties across kinds and modules.
+  const rawDocs = [
+    {
+      modulename: "turboism.zeta",
+      qualname: "NodeItem",
+      kind: "class",
+      doc: "<p>Handles node mesh.</p>",
+    },
+    {
+      modulename: "turboism.beta",
+      qualname: "NodeItem",
+      kind: "class",
+      doc: "<p>Handles node mesh.</p>",
+    },
+    {
+      modulename: "turboism.alfa",
+      qualname: "NodeItem",
+      kind: "class",
+      doc: "<p>Handles node mesh.</p>",
+    },
+    {
+      modulename: "turboism.gama",
+      qualname: "NodeItem",
+      kind: "class",
+      doc: "<p>Handles node mesh.</p>",
+    },
+    {
+      modulename: "turboism.delt",
+      qualname: "NodeItem",
+      kind: "class",
+      doc: "<p>Handles node mesh.</p>",
+    },
+    {
+      modulename: "turboism.epsi",
+      qualname: "NodeItem",
+      kind: "class",
+      doc: "<p>Handles node mesh.</p>",
+    },
+    {
+      modulename: "turboism.iota",
+      qualname: "NodeItem",
+      kind: "class",
+      doc: "<p>Handles node mesh.</p>",
+    },
+    {
+      modulename: "turboism.kapa",
+      qualname: "NodeItem",
+      kind: "class",
+      doc: "<p>Handles node mesh.</p>",
+    },
+    {
+      modulename: "turboism.lmbd",
+      qualname: "NodeItem",
+      kind: "class",
+      doc: "<p>Handles node mesh.</p>",
+    },
+    {
+      modulename: "turboism.omic",
+      qualname: "NodeItem",
+      kind: "class",
+      doc: "<p>Handles node mesh.</p>",
+    },
+    {
+      modulename: "turboism.sigm",
+      qualname: "NodeItem",
+      kind: "class",
+      doc: "<p>Handles node mesh.</p>",
+    },
+    {
+      modulename: "turboism.thea",
+      qualname: "NodeItem",
+      kind: "class",
+      doc: "<p>Handles node mesh.</p>",
+    },
+    {
+      modulename: "turboism.cubism",
+      qualname: "Node",
+      kind: "function",
+      doc: "<p>Returns node mesh.</p>",
+    },
+    {
+      modulename: "turboism.cubism",
+      qualname: "NodeTree",
+      kind: "class",
+      doc: "<p>Tree of node mesh items.</p>",
+    },
+    {
+      modulename: "turboism.cubism",
+      qualname: "node_value",
+      kind: "variable",
+      doc: "<p>Default node mesh value.</p>",
+    },
+    { modulename: "turboism.node", qualname: "", kind: "module", doc: "<p>Node mesh module.</p>" },
+    {
+      modulename: "turboism.ui",
+      qualname: "Panel",
+      kind: "class",
+      doc: "<p>Displays node mesh diagnostics.</p>",
+    },
+  ];
+
+  const { script } = buildLightweightPythonSearchScript(rawDocs);
+  const sandbox = { window: {} };
+  vm.runInNewContext(script, sandbox);
+
+  const normalizedItems = rawDocs.map((doc) => ({
+    modulename: doc.modulename,
+    qualname: doc.qualname,
+    fullname: doc.qualname ? `${doc.modulename}.${doc.qualname}` : doc.modulename,
+    kind: doc.kind,
+    summary: doc.doc.replace(/<[^>]+>/g, "").trim(),
+  }));
+
+  for (const query of ["NodeItem", "node", "node mesh", "turboism", "missing_symbol", "   "]) {
+    const expectedAll = referenceFullLocaleCompareSearch(normalizedItems, query);
+    const actualDefault = sandbox.window.pdocSearch(query);
+
+    assert.equal(actualDefault.totalMatches, expectedAll.length, `totalMatches for "${query}"`);
+    assert.ok(actualDefault.length <= DEFAULT_SEARCH_RESULT_LIMIT);
+    assert.deepEqual(
+      structuredClone(Array.from(actualDefault)),
+      expectedAll.slice(0, DEFAULT_SEARCH_RESULT_LIMIT),
+    );
+
+    const actualTop3 = sandbox.window.pdocSearch(query, 3);
+    assert.equal(actualTop3.totalMatches, expectedAll.length);
+    assert.deepEqual(structuredClone(Array.from(actualTop3)), expectedAll.slice(0, 3));
+
+    const actualOpt5 = sandbox.window.pdocSearch(query, { limit: 5 });
+    assert.equal(actualOpt5.totalMatches, expectedAll.length);
+    assert.deepEqual(structuredClone(Array.from(actualOpt5)), expectedAll.slice(0, 5));
+
+    const actualZero = sandbox.window.pdocSearch(query, 0);
+    assert.equal(actualZero.totalMatches, expectedAll.length);
+    assert.deepEqual(structuredClone(Array.from(actualZero)), []);
+
+    const actualAll = sandbox.window.pdocSearch(query, Infinity);
+    assert.equal(actualAll.totalMatches, expectedAll.length);
+    assert.deepEqual(structuredClone(Array.from(actualAll)), expectedAll);
+  }
+});
+
+test("committed public/api/python-sdk/search.js preserves pre-sort order and bounded Top-K equivalence", () => {
+  const searchJsPath = path.join(REPO_ROOT, "public", "api", "python-sdk", "search.js");
+  const script = readFileSync(searchJsPath, "utf8");
+  const marker = "  const data = ";
+  const start = script.indexOf(marker);
+  assert.notEqual(start, -1);
+  const end = script.indexOf(";\n", start + marker.length);
+  assert.notEqual(end, -1);
+  const payload = JSON.parse(script.slice(start + marker.length, end));
+  const kinds = ["module", "class", "function", "variable"];
+
+  const items = [];
+  let prevFullname = null;
+  for (const [modIdx, qualname, kindCode, summary] of payload.e) {
+    const modulename = payload.m[modIdx];
+    const fullname = qualname ? `${modulename}.${qualname}` : modulename;
+    if (prevFullname !== null) {
+      assert.ok(
+        prevFullname.localeCompare(fullname) <= 0,
+        `search.js payload is not pre-sorted: ${prevFullname} > ${fullname}`,
+      );
+    }
+    prevFullname = fullname;
+    items.push({
+      modulename,
+      qualname,
+      fullname,
+      kind: kinds[kindCode] || "variable",
+      summary,
+    });
+  }
+
+  const sandbox = { window: {} };
+  vm.runInNewContext(script, sandbox);
+
+  for (const query of ["a", "c", "cubism", "cubism model"]) {
+    const expected = referenceFullLocaleCompareSearch(items, query);
+    const actual = sandbox.window.pdocSearch(query);
+    assert.equal(actual.length, Math.min(DEFAULT_SEARCH_RESULT_LIMIT, expected.length));
+    assert.equal(actual.totalMatches, expected.length);
+    assert.deepEqual(
+      structuredClone(Array.from(actual)),
+      expected.slice(0, DEFAULT_SEARCH_RESULT_LIMIT),
+    );
+  }
+});
+
+test("patchPythonSdkSearchHtml patches pdoc search UI idempotently and all 73 committed Python SDK HTML pages are patched", () => {
+  const sampleHtml = [
+    '<!doctype html><html><body><main class="pdoc"></main><script>',
+    '    const searchBox = document.querySelector(".pdoc input[type=search]");',
+    '    searchBox.addEventListener("input", function () {',
+    "        let url = new URL(window.location);",
+    "        if (searchBox.value.trim()) {",
+    '            url.hash = "";',
+    '            url.searchParams.set("search", searchBox.value);',
+    "        } else {",
+    '            url.searchParams.delete("search");',
+    "        }",
+    '        history.replaceState("", "", url.toString());',
+    "        onInput();",
+    "    });",
+    '    window.addEventListener("popstate", onInput);',
+    "    function onInput() {",
+    "        setContent((() => {",
+    "            const results = search(term);",
+    "",
+    "            let html;",
+    "            if (results.length === 0) {",
+    "                html = `No search results for '${escapeHTML(term)}'.`",
+    "            } else {",
+    '                html = `<h4>${results.length} search result${results.length > 1 ? "s" : ""} for \'${escapeHTML(term)}\'.</h4>`;',
+    "            }",
+    "            for (let result of results.slice(0, 10)) {}",
+    "        })());",
+    "    }",
+    '    searchBox.addEventListener("keydown", e => {',
+    '        if (["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) {',
+    '            let focused = currentContent.querySelector(".search-result.focused");',
+    "            if (!focused) {",
+    '                currentContent.querySelector(".search-result").classList.add("focused");',
+    "            } else if (false) {}",
+    "        }",
+    "    });",
+    "</script></body></html>",
+  ].join("\n");
+
+  const patched = patchPythonSdkSearchHtml(sampleHtml);
+  assert.notEqual(patched, sampleHtml);
+  assert.ok(patched.includes(`const SEARCH_DEBOUNCE_MS = ${DEFAULT_SEARCH_DEBOUNCE_MS};`));
+  assert.ok(patched.includes(`const results = search(term, ${DEFAULT_SEARCH_RESULT_LIMIT});`));
+  assert.ok(
+    patched.includes(
+      'const totalMatches = typeof results.totalMatches === "number" ? results.totalMatches : results.length;',
+    ),
+  );
+  assert.ok(patched.includes("scheduleInput();"));
+  assert.ok(patched.includes("cancelScheduledInput();"));
+  assert.equal(patchPythonSdkSearchHtml(patched), patched, "patching must be idempotent");
+
+  const fixture = mkdtempSync(path.join(tmpdir(), "turboism-py-patch-"));
+  try {
+    writeFileSync(path.join(fixture, "index.html"), "<!doctype html><html></html>");
+    writeFileSync(path.join(fixture, "turboism.html"), sampleHtml);
+    assert.equal(patchPythonSdkSearchPages(fixture), 1);
+    assert.equal(patchPythonSdkSearchPages(fixture), 0);
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+
+  // Verify every committed Python SDK module HTML page (excluding index.html redirect) is patched.
+  const pythonSdkDir = path.join(REPO_ROOT, "public", "api", "python-sdk");
+  const htmlFiles = [];
+  const collectHtml = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) collectHtml(fullPath);
+      else if (entry.isFile() && entry.name.endsWith(".html")) htmlFiles.push(fullPath);
+    }
+  };
+  collectHtml(pythonSdkDir);
+
+  let modulePages = 0;
+  for (const file of htmlFiles) {
+    if (path.relative(pythonSdkDir, file) === "index.html") continue;
+    modulePages += 1;
+    const html = readFileSync(file, "utf8");
+    assert.ok(
+      html.includes(`const SEARCH_DEBOUNCE_MS = ${DEFAULT_SEARCH_DEBOUNCE_MS};`),
+      `Missing debounced search patch in ${file}`,
+    );
+    assert.ok(
+      html.includes(`const results = search(term, ${DEFAULT_SEARCH_RESULT_LIMIT});`),
+      `Missing bounded Top-K search call in ${file}`,
+    );
+  }
+  assert.equal(modulePages, 73);
 });
