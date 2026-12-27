@@ -1,4 +1,5 @@
 import defaultMdxComponents from "fumadocs-ui/mdx";
+import { Check } from "lucide-react";
 import type { MDXComponents } from "mdx/types";
 import type { ComponentProps, ReactElement } from "react";
 import { CollapsibleCodeBlock, CollapsiblePre } from "@/components/collapsible-code-block";
@@ -27,6 +28,14 @@ const SCROLLABLE_TABLE_LABELS: Record<Language, string> = {
   ja: "スクロール可能な表",
   ko: "스크롤 가능한 표",
 };
+const TASK_LIST_COMPLETED_LABELS: Record<Language, string> = {
+  en: "Completed:",
+  zh: "已完成：",
+  ja: "完了：",
+  ko: "완료됨:",
+};
+const TASK_LIST_CHECKBOX_BASE_CLASS =
+  "mr-2 inline-flex size-4 shrink-0 items-center justify-center rounded-[4px] border align-[-0.1875em]";
 
 type HeadingTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 type HeadingProps = ComponentProps<typeof defaultMdxComponents.h1>;
@@ -59,7 +68,9 @@ const headingComponents = {
 /** Returns MDX component overrides with channel-aware relative link resolution. */
 export function getMDXComponents(components?: MDXComponents, linkContext?: MdxLinkContext) {
   const activeChannel: DocChannel = linkContext?.channel ?? "stable";
-  const tableLabel = SCROLLABLE_TABLE_LABELS[linkContext?.language ?? "en"];
+  const activeLanguage: Language = linkContext?.language ?? "en";
+  const tableLabel = SCROLLABLE_TABLE_LABELS[activeLanguage];
+  const taskCompletedLabel = TASK_LIST_COMPLETED_LABELS[activeLanguage];
   return {
     ...defaultMdxComponents,
     ...headingComponents,
@@ -125,6 +136,29 @@ export function getMDXComponents(components?: MDXComponents, linkContext?: MdxLi
           <CollapsiblePre>{props.children}</CollapsiblePre>
         </CollapsibleCodeBlock>
       );
+    },
+    input: (props: ComponentProps<"input">) => {
+      if (props.type === "checkbox" && props.disabled) {
+        const isChecked = Boolean(props.checked ?? props.defaultChecked);
+        return (
+          <>
+            <span
+              aria-hidden="true"
+              data-task-checkbox=""
+              data-checked={isChecked ? "true" : "false"}
+              className={
+                isChecked
+                  ? `${TASK_LIST_CHECKBOX_BASE_CLASS} border-fd-primary bg-fd-primary text-fd-primary-foreground`
+                  : `${TASK_LIST_CHECKBOX_BASE_CLASS} border-fd-muted-foreground/60 bg-fd-background`
+              }
+            >
+              {isChecked ? <Check className="size-3" strokeWidth={2.75} /> : null}
+            </span>
+            {isChecked ? <span className="sr-only">{taskCompletedLabel}</span> : null}
+          </>
+        );
+      }
+      return <input {...props} />;
     },
     table: (props: ComponentProps<"table">) => (
       <div role="group" aria-label={tableLabel} tabIndex={0} className={SCROLLABLE_TABLE_CLASS}>

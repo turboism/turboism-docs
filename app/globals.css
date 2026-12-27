@@ -129,3 +129,14 @@ div[data-state]:has(+ #nd-sidebar-mobile) {
 [data-radix-popper-content-wrapper] {
   z-index: 80 !important;
 }
+/* Render GFM task lists without duplicate disc bullets while preserving nested indentation. */
+ul.contains-task-list {
+  list-style-type: none;
+  padding-inline-start: 0;
+}
+ul.contains-task-list ul.contains-task-list {
+  padding-inline-start: 1.5rem;
+}
+li.task-list-item {
+  padding-inline-start: 0;
+}
