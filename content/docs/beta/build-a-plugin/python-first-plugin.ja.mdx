@@ -70,6 +70,21 @@ cd angle-buddy
       "id": "turboism.action.register",
       "scope": "application",
       "reason": "Registers the Nudge Angle X action."
+    },
+    {
+      "id": "turboism.event.subscribe",
+      "scope": "application",
+      "reason": "Subscribes to dev.example.angle-updated custom events."
+    },
+    {
+      "id": "turboism.event.publish",
+      "scope": "application",
+      "reason": "Publishes dev.example.angle-updated custom events."
+    },
+    {
+      "id": "turboism.file.write",
+      "scope": "application",
+      "reason": "Persists last-angle.txt under PluginStorage STATE root."
     }
   ],
   "eventExports": [
@@ -92,6 +107,17 @@ cd angle-buddy
 ```
 
 ローカルランタイムと Plugin Directory プリフライトはどちらも `schemaVersion` `2`–`5` を受け入れます（v2 の旧省略記法と v3–v5 の正規フィールド規約は [Python SDK とプラグイン](./python-sdk)を参照してください）。
+
+`plugin.json` で `"environment": { "requiresCubism": true, ... }` を宣言しているため、Plugin Directory プリフライトでは対応する Cubism Editor バージョンを宣言する `cubism-versions.json` サイドカーファイルをリポジトリルートに配置する必要があります（`fullFeatureVersions` は `supportedVersions` のサブセットとし、実際にテストしたバージョンのみを記載してください）：
+
+```json title="cubism-versions.json"
+{
+  "format": "turboism.plugin-cubism-versions/v1",
+  "plugin": "dev.example.angle-buddy",
+  "supportedVersions": ["5.3.05"],
+  "fullFeatureVersions": ["5.3.05"]
+}
+```
 
 ## 3. ライフサイクル、ストレージ境界、カスタムイベントを実装する
 

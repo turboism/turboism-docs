@@ -70,6 +70,21 @@ Replace `plugin.json` at the repository root with a canonical `schemaVersion: 4`
       "id": "turboism.action.register",
       "scope": "application",
       "reason": "Registers the Nudge Angle X action."
+    },
+    {
+      "id": "turboism.event.subscribe",
+      "scope": "application",
+      "reason": "Subscribes to dev.example.angle-updated custom events."
+    },
+    {
+      "id": "turboism.event.publish",
+      "scope": "application",
+      "reason": "Publishes dev.example.angle-updated custom events."
+    },
+    {
+      "id": "turboism.file.write",
+      "scope": "application",
+      "reason": "Persists last-angle.txt under PluginStorage STATE root."
     }
   ],
   "eventExports": [
@@ -92,6 +107,17 @@ Replace `plugin.json` at the repository root with a canonical `schemaVersion: 4`
 ```
 
 Both the local runtime and Plugin Directory preflight accept `schemaVersion` `2`–`5` (see [Python SDK & Plugins](./python-sdk) for the v2 legacy shorthand vs. v3–v5 canonical field rules).
+
+Because `plugin.json` declares `"environment": { "requiresCubism": true, ... }`, Plugin Directory preflight requires a `cubism-versions.json` sidecar file at the repository root declaring the Cubism Editor versions your plugin supports (`fullFeatureVersions` must be a subset of `supportedVersions`; list only versions you have actually tested):
+
+```json title="cubism-versions.json"
+{
+  "format": "turboism.plugin-cubism-versions/v1",
+  "plugin": "dev.example.angle-buddy",
+  "supportedVersions": ["5.3.05"],
+  "fullFeatureVersions": ["5.3.05"]
+}
+```
 
 ## 3. Implement lifecycle, storage boundaries, and custom events
 

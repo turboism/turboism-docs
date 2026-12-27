@@ -2330,6 +2330,241 @@ test("checkPythonSdkSnippets resolves 0.70.19 Python SDK exports from generated 
   });
 });
 
+test("checkPythonSdkSnippets enforces same-page plugin.json permissions and cubism-versions.json consistency", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs", "beta");
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism.html",
+      '<section id="subscribe_event"></section>',
+    );
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism/event.html",
+      '<section id="PluginCustomEvent"></section>',
+    );
+    writeFixtureFile(
+      dir,
+      "public/api/python-sdk/turboism/storage.html",
+      '<section id="StoragePath"></section><section id="StorageRoot"></section>',
+    );
+
+    const samplePythonPlugin = [
+      '```python title="main.py"',
+      "from turboism import subscribe_event",
+      "from turboism.event import PluginCustomEvent",
+      "from turboism.storage import StoragePath, StorageRoot",
+      "",
+      "class DemoPlugin:",
+      "    @subscribe_event(PluginCustomEvent)",
+      "    def on_event(self, event):",
+      "        pass",
+      "",
+      "    def enable(self):",
+      '        self.ctx.storage().write_utf8_atomic(StoragePath(StorageRoot.STATE, "s.txt"), "ok")',
+      '        self.ctx.event_bus().publish(PluginCustomEvent("dev.example.demo", "evt", "1.0.0", {}))',
+      "```",
+    ].join("\n");
+
+    // 1. Complete canonical schema v4 tutorial with all permissions and cubism-versions.json passes.
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/valid-v4.mdx",
+      [
+        "---",
+        "title: Valid v4",
+        "description: Valid v4",
+        "---",
+        '```json title="plugin.json"',
+        JSON.stringify(
+          {
+            schemaVersion: 4,
+            id: "dev.example.demo",
+            language: "py",
+            entry: "main.py:DemoPlugin",
+            environment: { requiresCubism: true, ui: "swing" },
+            permissions: [
+              { id: "turboism.event.subscribe", scope: "application", reason: "Subscribe." },
+              { id: "turboism.event.publish", scope: "application", reason: "Publish." },
+              { id: "turboism.file.write", scope: "application", reason: "Write state." },
+            ],
+          },
+          null,
+          2,
+        ),
+        "```",
+        '```json title="cubism-versions.json"',
+        JSON.stringify(
+          {
+            format: "turboism.plugin-cubism-versions/v1",
+            plugin: "dev.example.demo",
+            supportedVersions: ["5.3.05"],
+            fullFeatureVersions: ["5.3.05"],
+          },
+          null,
+          2,
+        ),
+        "```",
+        samplePythonPlugin,
+        "Run `.venv/bin/python scripts/build.py` and see [Publishing Plugins](./publish).",
+        "",
+      ].join("\n"),
+    );
+
+    // 2. Legacy schema v2 string permission array and requiresCubism: false pass without cubism-versions.json.
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/valid-v2-no-cubism.mdx",
+      [
+        "---",
+        "title: Valid v2",
+        "description: Valid v2",
+        "---",
+        '```json title="plugin.json"',
+        JSON.stringify(
+          {
+            schemaVersion: 2,
+            id: "dev.example.demo-v2",
+            language: "py",
+            entry: "main.py:DemoPlugin",
+            environment: { requiresCubism: false },
+            permissions: [
+              "turboism.event.subscribe",
+              "turboism.event.publish",
+              "turboism.file.write",
+            ],
+          },
+          null,
+          2,
+        ),
+        "```",
+        samplePythonPlugin,
+        "Run `.venv/bin/python scripts/build.py`.",
+        "",
+      ].join("\n"),
+    );
+
+    // 3. Partial excerpt without full plugin.json does not trigger false positives.
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/partial-excerpt.mdx",
+      [
+        "---",
+        "title: Excerpt",
+        "description: Excerpt",
+        "---",
+        '```json title="plugin.json (excerpt)"',
+        JSON.stringify({ python: { requiresPython: ">=3.10", vendorDir: "vendor" } }, null, 2),
+        "```",
+        samplePythonPlugin,
+        "Run `.venv/bin/python scripts/build.py`.",
+        "",
+      ].join("\n"),
+    );
+
+    assert.deepEqual(checkPythonSdkSnippets(dir, contentRoot), []);
+
+    // 4. Negative cases: missing event.subscribe, event.publish, file.write, and cubism-versions.json (explicit & default).
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/missing-permissions-and-sidecar.mdx",
+      [
+        "---",
+        "title: Missing Perms",
+        "description: Missing Perms",
+        "---",
+        '```json title="plugin.json"',
+        JSON.stringify(
+          {
+            schemaVersion: 4,
+            id: "dev.example.broken",
+            language: "py",
+            entry: "main.py:DemoPlugin",
+            environment: { requiresCubism: true, ui: "swing" },
+            permissions: [
+              { id: "turboism.action.register", scope: "application", reason: "Action only." },
+            ],
+          },
+          null,
+          2,
+        ),
+        "```",
+        samplePythonPlugin,
+        "Run `.venv/bin/python scripts/build.py` and see [Publishing Plugins](./publish).",
+        "",
+      ].join("\n"),
+    );
+
+    writeFixtureFile(
+      contentRoot,
+      "build-a-plugin/missing-default-cubism-sidecar.mdx",
+      [
+        "---",
+        "title: Default Cubism",
+        "description: Default Cubism",
+        "---",
+        '```json title="plugin.json"',
+        JSON.stringify(
+          {
+            schemaVersion: 4,
+            id: "dev.example.default-cubism",
+            language: "py",
+            entry: "main.py:DemoPlugin",
+            permissions: [
+              { id: "turboism.event.subscribe", scope: "application", reason: "Subscribe." },
+              { id: "turboism.event.publish", scope: "application", reason: "Publish." },
+              { id: "turboism.file.write", scope: "application", reason: "Write state." },
+            ],
+          },
+          null,
+          2,
+        ),
+        "```",
+        samplePythonPlugin,
+        "Run `.venv/bin/python scripts/build.py`.",
+        "",
+      ].join("\n"),
+    );
+
+    const errors = checkPythonSdkSnippets(dir, contentRoot);
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("turboism.event.subscribe") &&
+          msg.includes("build-a-plugin/missing-permissions-and-sidecar.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("turboism.event.publish") &&
+          msg.includes("build-a-plugin/missing-permissions-and-sidecar.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("turboism.file.write") &&
+          msg.includes("build-a-plugin/missing-permissions-and-sidecar.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("cubism-versions.json") &&
+          msg.includes("build-a-plugin/missing-permissions-and-sidecar.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes("cubism-versions.json") &&
+          msg.includes("build-a-plugin/missing-default-cubism-sidecar.mdx"),
+      ),
+    );
+  });
+});
+
 test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial, key-mechanisms, and 0.70.19 SDK coverage across locales", () => {
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "beta");

@@ -70,6 +70,21 @@ cd angle-buddy
       "id": "turboism.action.register",
       "scope": "application",
       "reason": "Registers the Nudge Angle X action."
+    },
+    {
+      "id": "turboism.event.subscribe",
+      "scope": "application",
+      "reason": "Subscribes to dev.example.angle-updated custom events."
+    },
+    {
+      "id": "turboism.event.publish",
+      "scope": "application",
+      "reason": "Publishes dev.example.angle-updated custom events."
+    },
+    {
+      "id": "turboism.file.write",
+      "scope": "application",
+      "reason": "Persists last-angle.txt under PluginStorage STATE root."
     }
   ],
   "eventExports": [
@@ -92,6 +107,17 @@ cd angle-buddy
 ```
 
 本地运行时与插件目录预检均接受 `schemaVersion` `2`–`5`（v2 遗留简写与 v3–v5 规范字段规则见 [Python SDK 与插件](./python-sdk)）。
+
+由于 `plugin.json` 声明了 `"environment": { "requiresCubism": true, ... }`，Plugin Directory 预检要求在仓库根目录提供 `cubism-versions.json` 侧车文件以声明兼容的 Cubism Editor 版本（`fullFeatureVersions` 必须是 `supportedVersions` 的子集，且仅列出实际测试过的版本）：
+
+```json title="cubism-versions.json"
+{
+  "format": "turboism.plugin-cubism-versions/v1",
+  "plugin": "dev.example.angle-buddy",
+  "supportedVersions": ["5.3.05"],
+  "fullFeatureVersions": ["5.3.05"]
+}
+```
 
 ## 3. 实现生命周期、存储边界与自定义事件
 
