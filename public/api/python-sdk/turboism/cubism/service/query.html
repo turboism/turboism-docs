@@ -1307,18 +1307,42 @@ the canonical "nothing selected, nothing open" summary - every optional empty an
     }
 
     const searchBox = document.querySelector(".pdoc input[type=search]");
+    const SEARCH_DEBOUNCE_MS = 80;
+    let pendingInputTimer = null;
+    function cancelScheduledInput() {
+        if (pendingInputTimer !== null) {
+            clearTimeout(pendingInputTimer);
+            pendingInputTimer = null;
+        }
+    }
+    function scheduleInput() {
+        cancelScheduledInput();
+        pendingInputTimer = setTimeout(() => {
+            pendingInputTimer = null;
+            onInput();
+        }, SEARCH_DEBOUNCE_MS);
+    }
     searchBox.addEventListener("input", function () {
         let url = new URL(window.location);
-        if (searchBox.value.trim()) {
+        const hasTerm = Boolean(searchBox.value.trim());
+        if (hasTerm) {
             url.hash = "";
             url.searchParams.set("search", searchBox.value);
         } else {
             url.searchParams.delete("search");
         }
         history.replaceState("", "", url.toString());
+        if (hasTerm) {
+            scheduleInput();
+        } else {
+            cancelScheduledInput();
+            onInput();
+        }
+    });
+    window.addEventListener("popstate", function () {
+        cancelScheduledInput();
         onInput();
     });
-    window.addEventListener("popstate", onInput);
 
 
     let search, searchErr;
@@ -1349,6 +1373,7 @@ the canonical "nothing selected, nothing open" summary - every optional empty an
     }
 
     function onInput() {
+        cancelScheduledInput();
         setContent((() => {
             const term = getSearchTerm();
             if (!term) {
@@ -1363,13 +1388,14 @@ the canonical "nothing selected, nothing open" summary - every optional empty an
 
             window.scrollTo({top: 0, left: 0, behavior: 'auto'});
 
-            const results = search(term);
+            const results = search(term, 10);
+            const totalMatches = typeof results.totalMatches === "number" ? results.totalMatches : results.length;
 
             let html;
-            if (results.length === 0) {
+            if (totalMatches === 0) {
                 html = `No search results for '${escapeHTML(term)}'.`
             } else {
-                html = `<h4>${results.length} search result${results.length > 1 ? "s" : ""} for '${escapeHTML(term)}'.</h4>`;
+                html = `<h4>${totalMatches} search result${totalMatches > 1 ? "s" : ""} for '${escapeHTML(term)}'.</h4>`;
             }
             for (let result of results.slice(0, 10)) {
                 let doc = result.doc;
@@ -1426,9 +1452,16 @@ the canonical "nothing selected, nothing open" summary - every optional empty an
 
     searchBox.addEventListener("keydown", e => {
         if (["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) {
+            if (pendingInputTimer !== null) {
+                cancelScheduledInput();
+                onInput();
+            }
             let focused = currentContent.querySelector(".search-result.focused");
             if (!focused) {
-                currentContent.querySelector(".search-result").classList.add("focused");
+                const firstResult = currentContent.querySelector(".search-result");
+                if (firstResult) {
+                    firstResult.classList.add("focused");
+                }
             } else if (
                 e.key === "ArrowDown"
                 && focused.nextElementSibling
