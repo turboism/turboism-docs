@@ -154,3 +154,27 @@ test("MDX table override wraps Markdown tables in a keyboard-focusable, focus-vi
     "table override must appear before ...components so caller overrides still take precedence",
   );
 });
+
+test("MDX input override replaces disabled GFM task-list checkboxes with accessible status indicators", () => {
+  const mdx = readRepoFile("components/mdx.tsx");
+  const css = readRepoFile("app/globals.css");
+  const labelsMatch = mdx.match(
+    /TASK_LIST_COMPLETED_LABELS\s*:\s*Record<Language,\s*string>\s*=\s*\{[\s\S]*?\};/,
+  );
+  assert.ok(labelsMatch, "components/mdx.tsx must define TASK_LIST_COMPLETED_LABELS");
+  assert.match(labelsMatch[0], /\ben:\s*["'][^"']+["']/);
+  assert.match(labelsMatch[0], /\bzh:\s*["'][^"']+["']/);
+  assert.match(labelsMatch[0], /\bja:\s*["'][^"']+["']/);
+  assert.match(labelsMatch[0], /\bko:\s*["'][^"']+["']/);
+  assert.match(mdx, /input:\s*\(props:\s*ComponentProps<"input">\)\s*=>\s*\{/);
+  assert.match(mdx, /props\.type\s*===\s*["']checkbox["']\s*&&\s*props\.disabled/);
+  assert.match(mdx, /props\.checked\s*\?\?\s*props\.defaultChecked/);
+  assert.match(mdx, /aria-hidden="true"/);
+  assert.match(mdx, /<span className="sr-only">\{taskCompletedLabel\}<\/span>/);
+  assert.match(mdx, /return <input \{\.\.\.props\} \/>;/);
+  assert.ok(
+    mdx.indexOf('input: (props: ComponentProps<"input">)') < mdx.indexOf("...components,"),
+    "input override must appear before ...components so caller overrides still take precedence",
+  );
+  assert.match(css, /ul\.contains-task-list\s*\{[\s\S]*list-style-type:\s*none;/);
+});

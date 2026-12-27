@@ -3,6 +3,7 @@
 @import "fumadocs-ui/css/preset.css";
 html {
   scrollbar-gutter: stable;
+  scroll-padding-top: var(--tb-sticky-offset);
 }
 html > body[data-scroll-locked] {
   margin-right: 0px !important;
@@ -10,6 +11,24 @@ html > body[data-scroll-locked] {
 }
 :root {
   --fd-banner-height: 5rem;
+  --tb-sticky-offset: calc(var(--tb-header-height) + 1rem);
+}
+@media (width < 80rem) {
+  html:has([data-toc-popover]) {
+    --tb-sticky-offset: calc(
+      var(--tb-header-height) + var(--tb-toc-popover-height, 2.5625rem) + 1rem
+    );
+    scroll-padding-top: var(--tb-sticky-offset);
+  }
+}
+#nd-page :is(h1, h2, h3, h4, h5, h6)[id],
+#nd-page [class*="group/heading"],
+#nd-page [id] {
+  scroll-margin-top: var(--tb-sticky-offset);
+}
+[data-toc-popover-trigger]:focus-visible {
+  outline: 2px solid var(--tb-violet);
+  outline-offset: -2px;
 }
 /* Retain the existing dark syntax-highlighted code windows. */
 :is(pre, figure).shiki {
@@ -128,4 +147,15 @@ div[data-state]:has(+ #nd-sidebar-mobile) {
 /* Keep Radix popovers (such as LanguageSelect) above the elevated mobile drawer. */
 [data-radix-popper-content-wrapper] {
   z-index: 80 !important;
+}
+/* Render GFM task lists without duplicate disc bullets while preserving nested indentation. */
+ul.contains-task-list {
+  list-style-type: none;
+  padding-inline-start: 0;
+}
+ul.contains-task-list ul.contains-task-list {
+  padding-inline-start: 1.5rem;
+}
+li.task-list-item {
+  padding-inline-start: 0;
 }

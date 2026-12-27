@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { CHANNEL_BETA, CHANNEL_STABLE } from "../lib/channel-routing.mjs";
+import { copyMarkdownText, fetchAndCopyMarkdown } from "../lib/copy-markdown.mjs";
 import {
   DOCS_GITHUB_REPO,
   DOCS_ISSUE_LABEL,
@@ -176,15 +177,191 @@ test("buildPageMarkdownPath formats Stable and Beta root and nested .mdx routes"
   );
 });
 
-test("pageActionLabels provides all four locales and DocsPageActions is omitted on CrossChannelRecovery", () => {
+test("pageActionLabels provides all four locales with View Markdown and error recovery copy, and DocsPageActions is omitted on CrossChannelRecovery", () => {
   const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
   assert.match(layoutShared, /export const pageActionLabels: Record<Language, PageActionLabels>/);
+
+  const requiredLabelKeys = [
+    "toolbarLabel",
+    "copyMarkdown",
+    "copyingMarkdown",
+    "copiedMarkdown",
+    "copyMarkdownError",
+    "copyMarkdownErrorHint",
+    "viewMarkdown",
+    "openRawMarkdown",
+    "retryCopyMarkdown",
+    "dismissError",
+    "editOnGithub",
+    "reportIssue",
+  ];
+
+  const labelsBlockMatch = layoutShared.match(
+    /export const pageActionLabels: Record<Language, PageActionLabels> = \{([\s\S]*?)\n\};/,
+  );
+  assert.ok(labelsBlockMatch, "Expected pageActionLabels definition in lib/layout.shared.tsx");
+  const labelsBlock = labelsBlockMatch[1];
+
   for (const locale of ["en", "zh", "ja", "ko"]) {
-    assert.match(layoutShared, new RegExp(`\\b${locale}:\\s*\\{[\\s\\S]*?copyMarkdown:`));
+    const localeMatch = labelsBlock.match(
+      new RegExp(`\\b${locale}:\\s*\\{([\\s\\S]*?)\\n\\s*\\},`),
+    );
+    assert.ok(localeMatch, `Expected locale "${locale}" block in pageActionLabels`);
+    const localeBody = localeMatch[1];
+    for (const key of requiredLabelKeys) {
+      assert.match(
+        localeBody,
+        new RegExp(`\\b${key}:\\s*"[^"]+"`),
+        `Expected non-empty "${key}" label for locale "${locale}"`,
+      );
+    }
   }
+
+  const actionsComponent = readFileSync(
+    path.join(REPO_ROOT, "components", "docs-page-actions.tsx"),
+    "utf8",
+  );
+  assert.match(actionsComponent, /data-copy-markdown=""/);
+  assert.match(actionsComponent, /data-view-markdown=""/);
+  assert.match(actionsComponent, /data-edit-on-github=""/);
+  assert.match(actionsComponent, /data-report-docs-issue=""/);
+  assert.match(actionsComponent, /data-copy-error-panel=""/);
+  assert.match(actionsComponent, /data-copy-error-open-markdown=""/);
+  assert.match(actionsComponent, /data-copy-error-retry=""/);
+  assert.match(actionsComponent, /data-copy-error-dismiss=""/);
+  assert.match(actionsComponent, /aria-live="polite"/);
+  assert.match(actionsComponent, /min-h-11/);
 
   const docsPage = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
   const recoveryIndex = docsPage.indexOf("<CrossChannelRecovery");
   const actionsIndex = docsPage.indexOf("<DocsPageActions");
   assert.ok(recoveryIndex > 0 && actionsIndex > recoveryIndex);
+});
+
+test("copyMarkdownText uses navigator.clipboard.writeText when available and reports clipboard failure on rejection", async () => {
+  const written = [];
+  const okResult = await copyMarkdownText("# Hello", {
+    navigator: {
+      clipboard: {
+        writeText: async (text) => {
+          written.push(text);
+        },
+      },
+    },
+  });
+  assert.deepEqual(okResult, { ok: true, method: "clipboard" });
+  assert.deepEqual(written, ["# Hello"]);
+
+  const failedResult = await copyMarkdownText("# Denied", {
+    navigator: {
+      clipboard: {
+        writeText: async () => {
+          throw new Error("Permission denied");
+        },
+      },
+    },
+  });
+  assert.deepEqual(failedResult, { ok: false, method: "clipboard", reason: "clipboard" });
+});
+
+test("copyMarkdownText falls back to off-screen textarea execCommand when Clipboard API is unavailable", async () => {
+  let appendedNode = null;
+  let removed = false;
+  let selected = false;
+  let execCommandCalls = 0;
+
+  const mockDocument = {
+    activeElement: { focus: () => {} },
+    body: {
+      appendChild(node) {
+        appendedNode = node;
+      },
+    },
+    createElement(tag) {
+      assert.equal(tag, "textarea");
+      return {
+        value: "",
+        style: {},
+        setAttribute() {},
+        focus() {},
+        select() {
+          selected = true;
+        },
+        setSelectionRange() {},
+        remove() {
+          removed = true;
+        },
+      };
+    },
+    execCommand(cmd) {
+      execCommandCalls++;
+      assert.equal(cmd, "copy");
+      return true;
+    },
+  };
+
+  const fallbackOk = await copyMarkdownText("# Fallback", {
+    navigator: {},
+    document: mockDocument,
+  });
+  assert.deepEqual(fallbackOk, { ok: true, method: "execCommand" });
+  assert.equal(appendedNode?.value, "# Fallback");
+  assert.equal(selected, true);
+  assert.equal(removed, true);
+  assert.equal(execCommandCalls, 1);
+
+  const fallbackFail = await copyMarkdownText("# Fails", {
+    navigator: {},
+    document: {
+      ...mockDocument,
+      execCommand: () => false,
+    },
+  });
+  assert.deepEqual(fallbackFail, { ok: false, method: "execCommand", reason: "clipboard" });
+});
+
+test("fetchAndCopyMarkdown handles HTTP errors, caches successful fetches, and recovers on retry", async () => {
+  const cache = new Map();
+  let fetchCount = 0;
+
+  const failedFetch = await fetchAndCopyMarkdown({
+    markdownUrl: "/docs/en/use/compatibility.mdx",
+    cache,
+    fetchImpl: async () => {
+      fetchCount++;
+      return { ok: false, status: 503, text: async () => "" };
+    },
+    copyImpl: async () => ({ ok: true, method: "clipboard" }),
+  });
+  assert.deepEqual(failedFetch, { ok: false, reason: "fetch" });
+  assert.equal(cache.size, 0);
+
+  const failedClipboard = await fetchAndCopyMarkdown({
+    markdownUrl: "/docs/en/use/compatibility.mdx",
+    cache,
+    fetchImpl: async () => {
+      fetchCount++;
+      return { ok: true, status: 200, text: async () => "# Compatibility\n" };
+    },
+    copyImpl: async () => ({ ok: false, method: "clipboard", reason: "clipboard" }),
+  });
+  assert.deepEqual(failedClipboard, { ok: false, reason: "clipboard" });
+  assert.equal(cache.get("/docs/en/use/compatibility.mdx"), "# Compatibility\n");
+
+  const copiedText = [];
+  const retrySuccess = await fetchAndCopyMarkdown({
+    markdownUrl: "/docs/en/use/compatibility.mdx",
+    cache,
+    fetchImpl: async () => {
+      fetchCount++;
+      throw new Error("Should reuse cached Markdown instead of refetching");
+    },
+    copyImpl: async (text) => {
+      copiedText.push(text);
+      return { ok: true, method: "clipboard" };
+    },
+  });
+  assert.deepEqual(retrySuccess, { ok: true, method: "clipboard" });
+  assert.deepEqual(copiedText, ["# Compatibility\n"]);
+  assert.equal(fetchCount, 2);
 });
