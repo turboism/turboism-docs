@@ -6,6 +6,8 @@ import {
   useDocsPage,
   type DocsPageProps,
 } from "fumadocs-ui/layouts/docs/page";
+import { TOC, TOCProvider } from "fumadocs-ui/layouts/docs/page/slots/toc";
+import { DocsMobileTocPopover } from "@/components/docs-mobile-toc-popover";
 
 export interface DocsArticlePageProps extends DocsPageProps {
   pageActions?: ReactNode;
@@ -40,6 +42,11 @@ export function DocsArticlePage({ pageActions, children, ...props }: DocsArticle
       slots={{
         ...props.slots,
         container: DocsMainContainer,
+        toc: props.slots?.toc ?? {
+          provider: TOCProvider,
+          main: TOC,
+          popover: DocsMobileTocPopover,
+        },
       }}
     >
       {children}
