@@ -20,10 +20,11 @@ Plugin Directory はキュレーション方式です。`reviewed-third-party` �
 - 記述子の schema version 3、4、または 5 を使用します。ディレクトリのプリフライトは schema version 2 を拒否します。
 - 小文字の逆ドメイン形式の `id` を使用します。予約済みの `dev.turboism.*` 名前空間と `dev.turboism.core` は使用できません。
 - `version` は厳密な `MAJOR.MINOR.PATCH` 形式にし、そのプラグインの公開済みすべてのバージョンより高くします。
-- プラグインが使うすべての permission を正確な `reason` 付きで宣言します。プリフライトはプロセス実行、ネットワークアクセス、ファイルシステムアクセス、ネイティブまたは unsafe API、動的ロードまたはリフレクションをバイトコード監査します。検出された各機密呼び出しには、一致する宣言済み permission が必要です。
+- プラグインが使うすべての permission を正確な `reason` 付きで宣言します。ディレクトリのプリフライトとカタログビルドは `isKnownPermissionId` によって **55** 種類の正規 SDK permission ID を厳格に検証し、未知の permission ID を拒否します。プリフライトはプロセス実行、ネットワークアクセス、ファイルシステムアクセス、ネイティブまたは unsafe API、動的ロードまたはリフレクションをバイトコード監査します。検出された各機密呼び出しには、一致する宣言済み permission が必要です。
 - `environment.requiresCubism` が `true` の場合は、テスト済みの Editor バージョンを `META-INF/turboism/cubism-versions.json` に宣言します。
 - SDK、Runtime、テストフレームワーク、Live2D のクラスを JAR に含めないでください。サードパーティ提出ではネストした JAR、agent クラス、`META-INF/turboism/hooks`、`META-INF/turboism/contracts/` を追加しません。Beta（`>= 0.70.19-beta.1`）向けカタログ配布 JAR は 32 MiB 以下に保ち、Stable（`<= 0.70.16`）も対象とする場合のみ 16 MiB 以下に保ってください（[成果物サイズの上限](#成果物サイズの上限)を参照）。
 - README ファイルを `META-INF/turboism/readme/` に配置します。英語は `README.md`、任意で `README_zh.md`、`README_ja.md`、`README_ko.md` です。各ファイルは 1 MiB 以下に保ちます。ウィザードはフォルダーまたは ZIP アップロードの外側にある `README*.md` もフォールバックとして読み取ります。
+- バージョン別の変更履歴を `META-INF/turboism/changelog/CHANGELOG.md`（英語）および同ディレクトリ内の任意の `CHANGELOG_zh.md`、`CHANGELOG_ja.md`、`CHANGELOG_ko.md` として配置します。各ファイルは **64 KiB** 以下に保ちます。提出ウィザードとプラグイン詳細ページはリリースごとにこれらのローカライズ済み変更履歴を表示します。
 
 ## Python プラグイン ZIP を準備する
 
@@ -32,9 +33,11 @@ Plugin Directory はキュレーション方式です。`reviewed-third-party` �
 - `plugin.json`（`schemaVersion` `2`–`5`、`language: "py"` または `"python"`、最大 64 KiB）を ZIP のルートまたは単一のトップレベルフォルダーに置き、入口の `.py` ファイルと補助モジュールを含めます。
 - ローカルランタイムのインストールと Plugin Directory はどちらも同じ Python `.zip` 上限（圧縮後 32 MiB 以下・展開後 128 MiB 以下・エントリ数 2,048 以下）を適用します（ウィザードの生の分割アップロードは正規化前最大 128 MiB）。Beta（`>= 0.70.19-beta.1`）のデスクトップカタログ検証器（`PluginCatalogVerifier`）も最大 32 MiB のカタログ配布パッケージに対応しています（[成果物サイズの上限](#成果物サイズの上限)を参照）。
 - 絶対パス、上位ディレクトリ参照、シンボリックリンクを含まない安全な相対パスを使用します。`.git`、`.venv`、`__pycache__`、エディター状態、ビルドキャッシュを除外します。
-- 文書化された Python manifest フィールド（任意の `python` オブジェクトと `requiresPython` / `vendorDir` を含む）のみを使用します。プリフライトは未知のフィールドを拒否し、`vendorDir` がアーカイブ内の安全な相対ディレクトリであり、上位参照やシンボリックリンクを含まないことを検証します。
+- 文書化された Python manifest フィールド（任意の `python` オブジェクトと `requiresPython` / `vendorDir` を含む）のみを使用します。プリフライトは未知のフィールドを拒否し、`vendorDir` がアーカイブ内の安全な相対ディレクトリであり、上位参照やシンボリックリンクを含まないことを検証します。従来の v2 省略表記（トップレベル `hotReload`、文字列の `permissions`、文字列の `authors`、`permissions[].reason` の省略、依存関係の `versionRange`/`optional`）は `schemaVersion` が `2` の場合のみ許可されます。`schemaVersion` `3`–`5` では正規フィールド（`category`、`lifecycle.hotReload`、空でない `reason` を持つオブジェクト形式の permission、オブジェクト形式の author、依存関係の `version`/`type`）と任意の `i18n` オブジェクト（`baseName` および `locales`）の検証が必要です。宣言する permission ID はすべて **55** 種類の正規 SDK permission ID（`isKnownPermissionId`）に含まれている必要があります。
+- `plugin.json` で `i18n` を宣言すると、プリフライトは ZIP 内から該当する `.properties` ローカライズバンドル（`<baseName>.properties` および `<baseName>_<locale>.properties`）を自動抽出し、ローカライズされた `plugin.name` と `plugin.description` を設定します。
 - プリフライトとランタイムの既定値に注意してください。`environment` または `environment.requiresCubism` が省略または `null` の場合、Plugin Directory プリフライトとランタイム（`PythonPluginManifestReader.normalize`）の双方が `environment.requiresCubism` を `true` として扱います（プリフライトでは `cubism-versions.json` の検証が必要になります）。Cubism に依存しない Python プラグインは `"environment": { "requiresCubism": false }` を明示する必要があります。`turboismApi` の既定値は `[0.70.0,1.0.0)` です。正規の permission ID と Python ランタイム互換の下限 `0.70.17` 以上（例: `"[0.70.17,)"`）を指定してください。
 - パッケージのルートまたは単一のトップレベルフォルダーに `README.md` を含め、任意で `README_zh.md`、`README_ja.md`、`README_ko.md` を含めます。各ファイルは 1 MiB 以下にします。
+- ZIP のルートまたは単一のトップレベルフォルダーにバージョン別変更履歴として `CHANGELOG.md`（および任意の `CHANGELOG_zh.md`、`CHANGELOG_ja.md`、`CHANGELOG_ko.md`）を含めます。各ファイルは **64 KiB** 以下にします。
 - ディレクトリのプリフライトは `environment.requiresCubism` を `cubism-versions.json` と照合して検証し（`true` の場合）、後述の L2 Python AST 機能スキャンを実行します。正規化されたリリースは runtime `python`、別のカテゴリを選ばない限りカテゴリ `workflow`、タグ `python` として記録されます。
 
 ## Python AST 機能スキャン
@@ -70,6 +73,26 @@ Beta（`>= 0.70.19-beta.1`）デスクトップクライアントは Plugin Dire
 4. ディレクトリカードと README プレビューを確認し、パッケージの正当な公開権限を持つことを確認します。
 5. 提出します。直接アップロードはディレクトリリポジトリの不変なホスト Release としてステージされ、ディレクトリボットがレビュー Pull Request を作成します。自動検証に合格すると、ボットは Pull Request をマージして新しい署名済みカタログ世代を公開できます。
 6. ディレクトリダッシュボードまたは Pull Request で提出状況を追跡します。
+
+### 再開可能な分割アップロードとローカル下書き
+
+- **3 MiB** を超えるアップロードでは、**3 MiB** チャンク・**4** 並列転送と自動リトライが自動的に有効になります。チャンク受信証の有効期限は **30 分** です。
+- ウィザードは分割アップロードの進捗とメタデータ上書きフォームの下書きをブラウザーの `localStorage` に保存するため、中断後も最初からやり直さずに再開できます。
+
+### プラグインメディアギャラリー
+
+- ウィザードまたはダッシュボードから `POST /api/media/upload` を通じて任意の掲載画像をアップロードできます。
+- 対応形式は **PNG**、**WebP**、**JPEG** で、1 画像あたり最大 **2 MiB**、サイズは **64x64**〜**4096x4096** ピクセルです。
+- プラグインごとにカバー画像 **1** 枚とスクリーンショット **6** 枚（合計 **7** 点）まで登録でき、任意の `altText` は最大 **200** 文字です。
+
+### PR 自動マージのセキュリティゲート
+
+プリフライトと CI 検証に合格した後、`evaluateAutoMergeEligibility` がレビュー Pull Request を自動マージできるか、それとも `needs-security-review` ラベルを付与してメンテナーの手動セキュリティレビューへ回すかを判定します。次の 4 条件のいずれかに該当すると自動マージはブロックされます。
+
+- 静的セキュリティ監査が `high` リスクレベルを報告した場合。
+- アーカイブ内で未宣言の機密機能が検出された場合。
+- パッケージにネイティブ拡張バイナリが含まれる場合。
+- Python の静的 AST 監査がスキップされた場合（`skipped-python`、`skipped_python_audit` として記録）。
 
 ## 命名・所有権・URL ルール
 

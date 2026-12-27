@@ -1918,17 +1918,16 @@ test("checkPythonSdkSnippets validates turboism.* imports against generated HTML
   });
 });
 
-test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits and 16 MiB Stable desktop verifier cap across all locales", () => {
+test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits, 16 MiB Stable desktop verifier cap, and shipped directory capabilities across all locales", () => {
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "stable");
+    const sharedCapabilities =
+      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 55 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility 3 MiB localStorage";
     const validPages = {
-      "": "Normalized Java `.jar` up to 32 MiB compressed / 128 MiB uncompressed. Stable (`<= 0.70.16`) desktop catalog verifier cap is 16 MiB.",
-      ".zh":
-        "规范化 Java `.jar` 压缩上限 32 MiB、解压上限 128 MiB。Stable（`<= 0.70.16`）桌面端目录校验器上限为 16 MiB。",
-      ".ja":
-        "正規化 Java `.jar` は圧縮後 32 MiB、展開後 128 MiB。Stable（`<= 0.70.16`）デスクトップカタログ検証器は 16 MiB。",
-      ".ko":
-        "정규화 Java `.jar` 압축 32 MiB, 비압축 128 MiB. Stable(`<= 0.70.16`) 데스크톱 카탈로그 검증기 상한은 16 MiB.",
+      "": `Normalized Java \`.jar\` up to 32 MiB compressed / 128 MiB uncompressed. Stable (\`<= 0.70.16\`) desktop catalog verifier cap is 16 MiB. ${sharedCapabilities}`,
+      ".zh": `规范化 Java \`.jar\` 压缩上限 32 MiB、解压上限 128 MiB。Stable（\`<= 0.70.16\`）桌面端目录校验器上限为 16 MiB。${sharedCapabilities}`,
+      ".ja": `正規化 Java \`.jar\` は圧縮後 32 MiB、展開後 128 MiB。Stable（\`<= 0.70.16\`）デスクトップカタログ検証器は 16 MiB。${sharedCapabilities}`,
+      ".ko": `정규화 Java \`.jar\` 압축 32 MiB, 비압축 128 MiB. Stable(\`<= 0.70.16\`) 데스크톱 카탈로그 검증기 상한은 16 MiB. ${sharedCapabilities}`,
     };
     for (const [suffix, body] of Object.entries(validPages)) {
       writeFixtureFile(contentRoot, `build-a-plugin/publish${suffix}.mdx`, body);
@@ -1939,7 +1938,7 @@ test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits and 16 M
       writeFixtureFile(
         contentRoot,
         `build-a-plugin/publish${suffix}.mdx`,
-        "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed.",
+        "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed. skipped-python",
       );
     }
     const errors = checkStablePublishDocs(contentRoot);
@@ -1949,53 +1948,72 @@ test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits and 16 M
       assert.ok(errors.some((msg) => msg.includes("400 MiB") && msg.includes(pubFile)));
       assert.ok(errors.some((msg) => msg.includes('"32 MiB"') && msg.includes(pubFile)));
       assert.ok(errors.some((msg) => msg.includes('"0.70.16"') && msg.includes(pubFile)));
+      assert.ok(
+        errors.some((msg) => msg.includes('"POST /api/media/upload"') && msg.includes(pubFile)),
+      );
+      assert.ok(
+        errors.some(
+          (msg) =>
+            msg.includes('"META-INF/turboism/changelog/CHANGELOG.md"') && msg.includes(pubFile),
+        ),
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"isKnownPermissionId"') && msg.includes(pubFile)),
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"needs-security-review"') && msg.includes(pubFile)),
+      );
+      assert.ok(errors.some((msg) => msg.includes('"localStorage"') && msg.includes(pubFile)));
+      assert.ok(errors.some((msg) => msg.includes('"skipped-python"') && msg.includes(pubFile)));
     }
   });
 });
 
-test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB verifier caps, requiresCubism default false, schemaVersion 2-only claims, skipped audits, and .jar-only GitHub Release claims across all locales", () => {
+test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB verifier caps, requiresCubism default false, schemaVersion 2-only claims, skipped audits, missing capability docs, and .jar-only GitHub Release claims across all locales", () => {
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "beta");
+    const sharedCapabilities =
+      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 55 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility 3 MiB localStorage skipped-python skipped_python_audit";
     const validPublishPages = {
       "": [
         "## Prepare a Java plugin JAR",
         "- Normalized Java JAR up to 32 MiB compressed / 128 MiB uncompressed; Beta (`>= 0.70.19-beta.1`) desktop verifier accepts 32 MiB, Stable (`<= 0.70.16`) accepts 16 MiB.",
         "## Prepare a Python plugin ZIP",
-        '- Put `plugin.json` (`schemaVersion` `2`–`5`, `language: "py"` or `"python"`, at most 64 KiB) at root.',
+        '- Put `plugin.json` (`schemaVersion` `2`–`5`, `language: "py"` or `"python"`, at most 64 KiB) at root with `i18n` `.properties` bundles and `CHANGELOG.md`.',
         "- Both local runtime and Plugin Directory enforce 32 MiB / 128 MiB / 2,048 entries.",
         '- Preflight and runtime default `environment.requiresCubism` to `true`; set `"environment": { "requiresCubism": false }` for non-Cubism plugins and run scanPythonZip.',
         "## Submit through the Plugin Directory wizard",
-        "- **GitHub Release Import** links one Java `.jar` (32 MiB) or Python `.zip` (32 MiB) asset.",
+        `- **GitHub Release Import** links one Java \`.jar\` (32 MiB) or Python \`.zip\` (32 MiB) asset. ${sharedCapabilities}`,
       ].join("\n"),
       ".zh": [
         "## 准备 Java 插件 JAR",
         "- 规范化 Java JAR 上限 32 MiB / 128 MiB；Beta（`>= 0.70.19-beta.1`）校验器为 32 MiB，Stable（`<= 0.70.16`）为 16 MiB。",
         "## 准备 Python 插件 ZIP",
-        "- 将 `plugin.json`（`schemaVersion` `2`–`5`）放在根目录。",
+        "- 将 `plugin.json`（`schemaVersion` `2`–`5`）放在根目录，支持 `i18n` `.properties` 与 `CHANGELOG.md`。",
         "- 本地运行时与插件目录均限制 32 MiB / 128 MiB / 2,048。",
         "- 预检与运行时均将 `environment.requiresCubism` 默认设为 `true`，并运行 scanPythonZip。",
         "## 通过插件目录向导提交",
-        "- **GitHub Release 导入** 关联 Java `.jar`（32 MiB）或 Python `.zip`（32 MiB）资产。",
+        `- **GitHub Release 导入** 关联 Java \`.jar\`（32 MiB）或 Python \`.zip\`（32 MiB）资产。${sharedCapabilities}`,
       ].join("\n"),
       ".ja": [
         "## Java プラグイン JAR を準備する",
         "- 正規化 Java JAR は 32 MiB / 128 MiB。Beta（`>= 0.70.19-beta.1`）検証器は 32 MiB、Stable（`<= 0.70.16`）は 16 MiB。",
         "## Python プラグイン ZIP を準備する",
-        "- `plugin.json`（`schemaVersion` `2`–`5`）をルートに置きます。",
+        "- `plugin.json`（`schemaVersion` `2`–`5`）をルートに置き、`i18n` の `.properties` と `CHANGELOG.md` を含めます。",
         "- ローカルと Plugin Directory はどちらも 32 MiB / 128 MiB / 2,048。",
         "- プリフライトとランタイムは `environment.requiresCubism` を既定で `true` とし scanPythonZip を実行します。",
         "## Plugin Directory ウィザードで提出する",
-        "- **GitHub Release Import** は Java `.jar`（32 MiB）または Python `.zip`（32 MiB）アセットをリンクします。",
+        `- **GitHub Release Import** は Java \`.jar\`（32 MiB）または Python \`.zip\`（32 MiB）アセットをリンクします。${sharedCapabilities}`,
       ].join("\n"),
       ".ko": [
         "## Java 플러그인 JAR 준비",
         "- 정규화 Java JAR은 32 MiB / 128 MiB. Beta(`>= 0.70.19-beta.1`) 검증기는 32 MiB, Stable(`<= 0.70.16`)은 16 MiB.",
         "## Python 플러그인 ZIP 준비",
-        "- `plugin.json`(`schemaVersion` `2`–`5`)을 루트에 둡니다.",
+        "- `plugin.json`(`schemaVersion` `2`–`5`)을 루트에 두고 `i18n` `.properties`와 `CHANGELOG.md`를 포함합니다.",
         "- 로컬과 플러그인 디렉터리 모두 32 MiB / 128 MiB / 2,048.",
         "- 사전 검사와 런타임 모두 `environment.requiresCubism` 기본값을 `true`로 처리하며 scanPythonZip을 실행합니다.",
         "## 플러그인 디렉터리 마법사로 제출",
-        "- **GitHub Release 가져오기**는 Java `.jar`(32 MiB) 또는 Python `.zip`(32 MiB) 자산을 연결합니다.",
+        `- **GitHub Release 가져오기**는 Java \`.jar\`(32 MiB) 또는 Python \`.zip\`(32 MiB) 자산을 연결합니다. ${sharedCapabilities}`,
       ].join("\n"),
     };
     const validPythonSdkPages = {
@@ -2192,6 +2210,30 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       assert.ok(
         errors.some((msg) => msg.includes("requiresCubism default false") && msg.includes(pubFile)),
         `Expected stale preflight requiresCubism default false violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"POST /api/media/upload"') && msg.includes(pubFile)),
+        `Expected missing media upload capability token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"isKnownPermissionId"') && msg.includes(pubFile)),
+        `Expected missing permission allowlist token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"needs-security-review"') && msg.includes(pubFile)),
+        `Expected missing auto-merge security label token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"skipped-python"') && msg.includes(pubFile)),
+        `Expected missing skipped-python token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('".properties"') && msg.includes(pubFile)),
+        `Expected missing .properties i18n token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"CHANGELOG.md"') && msg.includes(pubFile)),
+        `Expected missing Python ZIP CHANGELOG.md token violation in ${pubFile}`,
       );
       assert.ok(
         errors.some((msg) => msg.includes("100 MiB") && msg.includes(sdkFile)),

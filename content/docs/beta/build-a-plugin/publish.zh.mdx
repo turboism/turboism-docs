@@ -20,10 +20,11 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 - 使用描述符 schema 版本 3、4 或 5。插件目录预检会拒绝 schema 版本 2。
 - `id` 使用小写反向域名。不要使用保留的 `dev.turboism.*` 命名空间或 `dev.turboism.core`。
 - `version` 使用严格的 `MAJOR.MINOR.PATCH`，并且高于该插件所有已发布版本。
-- 为插件用到的每个权限声明准确的 `reason`。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射。每项检测到的敏感调用都需要有匹配的已声明权限。
+- 为插件用到的每个权限声明准确的 `reason`。插件目录预检与目录构建会通过 `isKnownPermissionId` 严格校验 **55** 项规范 SDK 权限 ID，未知权限 ID 将被直接拒绝。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射。每项检测到的敏感调用都需要有匹配的已声明权限。
 - 当 `environment.requiresCubism` 为 `true` 时，在 `META-INF/turboism/cubism-versions.json` 中声明已测试的 Editor 版本。
 - 不要把 SDK、Runtime、测试框架和 Live2D 类打入 JAR。第三方提交不要包含嵌套 JAR、agent 类、`META-INF/turboism/hooks` 或 `META-INF/turboism/contracts/`。面向 Beta（`>= 0.70.19-beta.1`）分发时，通过目录分发的 JAR 上限为 32 MiB；若需同时兼容 Stable（`<= 0.70.16`），请控制在 16 MiB 以内（参见[产物大小限制](#产物大小限制)）。
 - 在 `META-INF/turboism/readme/` 下放置 README 文件：英文使用 `README.md`，可选 `README_zh.md`、`README_ja.md` 和 `README_ko.md`。每个文件不得超过 1 MiB。上传文件夹或 ZIP 时，向导也会读取外层的 `README*.md` 文件作为回退。
+- 在 `META-INF/turboism/changelog/CHANGELOG.md`（英文）及同目录可选的 `CHANGELOG_zh.md`、`CHANGELOG_ja.md`、`CHANGELOG_ko.md` 中打包版本更新日志。每个文件不得超过 **64 KiB**。提交向导与插件详情页会按版本渲染这些本地化更新日志。
 
 ## 准备 Python 插件 ZIP
 
@@ -32,9 +33,11 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 - 将 `plugin.json`（`schemaVersion` `2`–`5`、`language: "py"` 或 `"python"`，最大 64 KiB）放在 ZIP 根目录或单一顶层文件夹中，并包含入口 `.py` 文件和辅助模块。
 - 本地运行时安装与插件目录对 Python `.zip` 执行一致的上限：压缩后不超过 32 MiB、解压后不超过 128 MiB、条目数不超过 2,048（向导的原始分片上传在规范化前仍接受最大 128 MiB）。Beta（`>= 0.70.19-beta.1`）桌面端目录校验器（`PluginCatalogVerifier`）同样支持最大 32 MiB 的目录分发包（参见[产物大小限制](#产物大小限制)）。
 - 仅使用安全的相对路径，不得包含绝对路径、目录穿越片段或符号链接。排除 `.git`、`.venv`、`__pycache__`、编辑器状态和构建缓存。
-- 仅使用文档列出的 Python manifest 字段（包括可选的 `python` 对象及其 `requiresPython` 和 `vendorDir`）；预检会拒绝未知字段，并校验 `vendorDir` 是归档内安全存在的相对目录且不含路径穿越或符号链接。
+- 仅使用文档列出的 Python manifest 字段（包括可选的 `python` 对象及其 `requiresPython` 和 `vendorDir`）；预检会拒绝未知字段，并校验 `vendorDir` 是归档内安全存在的相对目录且不含路径穿越或符号链接。旧版 v2 简写字段（顶层 `hotReload`、字符串 `permissions`、字符串 `authors`、可省略的 `permissions[].reason` 以及依赖项 `versionRange`/`optional`）仅在 `schemaVersion` 为 `2` 时允许；`schemaVersion` `3`–`5` 必须使用规范字段（`category`、`lifecycle.hotReload`、带非空 `reason` 的对象权限、对象作者及依赖项 `version`/`type`）并校验可选 `i18n` 对象（`baseName` 与 `locales`）。所有声明的权限 ID 同样必须属于 **55** 项规范 SDK 权限 ID（`isKnownPermissionId`）。
+- 当 `plugin.json` 声明了 `i18n` 时，预检会自动从 ZIP 中提取对应的 `.properties` 多语包（`<baseName>.properties` 与 `<baseName>_<locale>.properties`），用于填充本地化 `plugin.name` 与 `plugin.description`。
 - 注意预检与运行时默认值：当 `environment` 或 `environment.requiresCubism` 省略或为 `null` 时，插件目录预检与运行时（`PythonPluginManifestReader.normalize`）均将 `environment.requiresCubism` 默认设为 `true`（预检会据此强制校验 `cubism-versions.json`）。不依赖 Cubism 的 Python 插件必须显式声明 `"environment": { "requiresCubism": false }`。省略 `turboismApi` 时默认为 `[0.70.0,1.0.0)`；请声明规范的权限 ID 并将 `turboismApi` 设置为下限至少为 `0.70.17` 的范围（例如 `"[0.70.17,)"`）以确保 Python 运行时兼容。
 - 在包根目录或单一顶层文件夹中包含 `README.md`，可选 `README_zh.md`、`README_ja.md` 和 `README_ko.md`。每个文件不得超过 1 MiB。
+- 在 ZIP 根目录或单一顶层文件夹中包含版本更新日志 `CHANGELOG.md`（及可选的 `CHANGELOG_zh.md`、`CHANGELOG_ja.md` 和 `CHANGELOG_ko.md`）。每个文件不得超过 **64 KiB**。
 - 插件目录预检会结合 `cubism-versions.json` 校验 `environment.requiresCubism`（为 `true` 时），并运行下文所述的 L2 Python AST 能力扫描。规范化后的发布会记录为运行时 `python`、默认分类 `workflow`（除非你选择其他分类）以及 `python` 标签。
 
 ## Python AST 能力扫描
@@ -70,6 +73,26 @@ Beta（`>= 0.70.19-beta.1`）桌面客户端支持最大 **32 MiB** 的目录分
 4. 检查目录卡片和 README 预览，然后确认你拥有该包的合法发布权限。
 5. 提交。直接上传的包会作为不可变的托管 Release 暂存到插件目录仓库，然后目录机器人创建审核 Pull Request。自动校验通过后，机器人可以合并该 Pull Request 并发布新的签名目录代次。
 6. 在插件目录控制台或 Pull Request 中跟踪提交状态。
+
+### 断点续传与本地草稿恢复
+
+- 超过 **3 MiB** 的上传会自动启用 **3 MiB** 分片与 **4** 路并发上传，并支持自动重试；分片凭据有效期为 **30 分钟**。
+- 向导会将分片上传进度和元数据覆盖表单草稿持久化至浏览器 `localStorage`，网络中断或刷新后可直接恢复，无需重头开始。
+
+### 插件媒体画廊
+
+- 可在向导或控制台中通过 `POST /api/media/upload` 上传可选的展示图片。
+- 支持格式：**PNG**、**WebP** 与 **JPEG**，单图不超过 **2 MiB**，尺寸范围为 **64x64** 至 **4096x4096** 像素。
+- 每个插件最多配置 **1** 张封面与 **6** 张截图（共 **7** 项媒体），可选 `altText` 上限为 **200** 个字符。
+
+### PR 自动合并安全门禁
+
+预检与 CI 校验通过后，`evaluateAutoMergeEligibility` 会判断目录机器人是否可以自动合并审核 Pull Request，或必须添加 `needs-security-review` 标签转入维护者人工安全审核。命中以下 4 类任一条件时将阻止自动合并：
+
+- 静态安全审计返回 `high` 风险等级。
+- 归档中检测到未声明的敏感能力。
+- 插件包包含原生扩展二进制文件。
+- Python 静态 AST 审计被跳过（`skipped-python`，记录为 `skipped_python_audit`）。
 
 ## 命名、归属与 URL 规则
 
