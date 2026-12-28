@@ -106,3 +106,35 @@ test("compatibility tables use --tb-muted-on-soft (#605674) with WCAG AA contras
     "Expected components/compatibility-tables.tsx to use text-[var(--tb-muted-on-soft)]",
   );
 });
+
+test("Java Javadoc hover/focus link colors meet WCAG AA contrast on brand surfaces", () => {
+  const brandCss = readRepoFile("brand/brand.css");
+  assert.ok(brandCss.includes("--tb-deep:#5848B5"));
+  assert.ok(brandCss.includes("--tb-violet:#6A5ACD"));
+  assert.ok(brandCss.includes("--tb-soft:#F1EEF9"));
+  assert.ok(brandCss.includes("--tb-paper:#FCFBF7"));
+  assert.ok(brandCss.includes("--tb-yellow:#EEE8AA"));
+
+  for (const bg of ["#F1EEF9", "#FCFBF7", "#FFFFFF", "#EEE8AA"]) {
+    assert.ok(
+      contrastRatio("#5848B5", bg) >= 4.5,
+      `Expected --tb-deep (#5848B5) on ${bg} to meet WCAG AA (>= 4.5:1)`,
+    );
+  }
+  assert.ok(
+    contrastRatio("#FFFFFF", "#6A5ACD") >= 4.5,
+    "Expected #FFFFFF on --tb-violet (#6A5ACD) to meet WCAG AA (>= 4.5:1)",
+  );
+
+  const styleScript = readRepoFile("scripts/style-sdk-api.mjs");
+  assert.ok(
+    styleScript.includes(
+      ".flex-content a[href]:hover,.flex-content a[href]:focus,.flex-content .caption a[href]:active,.sub-nav a[href]:hover,.sub-nav a[href]:focus{color:var(--tb-deep);text-decoration:underline}",
+    ),
+  );
+  assert.ok(
+    styleScript.includes(
+      ".top-nav a[href]:hover,.top-nav a[href]:focus{color:#fff;text-decoration:underline}",
+    ),
+  );
+});

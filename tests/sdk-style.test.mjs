@@ -563,3 +563,57 @@ test("turboism-nav.js syncs locale links/labels, manages pdoc mobile nav with Es
     rmSync(workspace, { recursive: true, force: true });
   }
 });
+
+test("SDK styling emits Java Javadoc hover/focus contrast overrides and >=24px nav link targets without altering pdoc selectors", () => {
+  const fixture = mkdtempSync(path.join(tmpdir(), "turboism-sdk-javadoc-a11y-"));
+  try {
+    const file = path.join(fixture, "index.html");
+    writeFileSync(
+      file,
+      '<!DOCTYPE HTML><html lang="en"><head><title>Overview</title></head><body><div class="flex-box"><div class="flex-content"><main role="main"><h1>API</h1></main></div></div></body></html>',
+    );
+    const res = spawnSync(process.execPath, [script, fixture], { cwd: site, encoding: "utf8" });
+    assert.equal(res.status, 0);
+    const css = readFileSync(path.join(fixture, "turboism-brand.css"), "utf8");
+
+    assert.ok(
+      css.includes(
+        ".flex-content a[href]:hover,.flex-content a[href]:focus,.flex-content .caption a[href]:active,.sub-nav a[href]:hover,.sub-nav a[href]:focus{color:var(--tb-deep);text-decoration:underline}",
+      ),
+      "Expected Java Javadoc content and sub-nav hover/focus links to use --tb-deep with underline",
+    );
+    assert.ok(
+      css.includes(
+        ".top-nav a[href]:hover,.top-nav a[href]:focus{color:#fff;text-decoration:underline}",
+      ),
+      "Expected .top-nav hover/focus links to remain #fff with underline",
+    );
+    assert.ok(
+      css.includes(".top-nav a:focus-visible{outline:2px solid #fff;outline-offset:2px}"),
+      "Expected .top-nav links to define a high-contrast :focus-visible outline",
+    );
+    assert.match(
+      css,
+      /\.top-nav ul\.nav-list a\{[^}]*min-height:24px[^}]*min-width:24px/,
+      "Expected .top-nav nav-list links to enforce >=24x24px target size",
+    );
+    assert.match(
+      css,
+      /\.sub-nav ul\.sub-nav-list a\{[^}]*min-height:24px[^}]*min-width:24px/,
+      "Expected .sub-nav sub-nav-list links to enforce >=24x24px target size",
+    );
+    assert.ok(
+      css.includes(
+        ".pdoc{--text:var(--tb-ink);--muted:var(--tb-muted);--link:var(--tb-violet);--link-hover:var(--tb-deep)",
+      ),
+      "Expected Python pdoc CSS variables to remain intact",
+    );
+    assert.doesNotMatch(
+      css,
+      /\.pdoc[^}]*min-height:24px/,
+      "Java Javadoc target-size rules must not leak into .pdoc selectors",
+    );
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});
