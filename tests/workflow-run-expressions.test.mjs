@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
@@ -320,4 +322,180 @@ test("sync-sdk-docs.yml runs local diff short-circuit and preflight credential c
     /if \[ -z "\$OPEN_PR_NUMBER" \] && \[ "\$allow_default_token_pr" != "true" \]; then/,
     "preflight step must abort when falling back to github.token without an open PR or explicit opt-in",
   );
+});
+
+function extractSyncGateRunScript(syncWorkflow) {
+  const gateStepMatch = syncWorkflow.match(
+    /-\s+name:\s+Decide whether SDK sync is required\r?\n([\s\S]*?)(?=\r?\n\s+-\s+name:|\s*$)/,
+  );
+  assert.ok(gateStepMatch, "expected Decide whether SDK sync is required step");
+  const gateStep = gateStepMatch[1];
+
+  const runSectionMatch = gateStep.match(/\brun:\s*\|\r?\n([\s\S]*)$/);
+  assert.ok(runSectionMatch, "expected run: | block in sync_gate step");
+
+  const lines = runSectionMatch[1].split(/\r?\n/);
+  const nonEmptyIndents = lines
+    .filter((line) => line.trim() !== "")
+    .map((line) => line.length - line.trimStart().length);
+  const minIndent = Math.min(...nonEmptyIndents);
+  return lines.map((line) => (line.length >= minIndent ? line.slice(minIndent) : "")).join("\n");
+}
+
+function runSyncGateScenario({
+  script,
+  eventName,
+  forceSync = "",
+  stableChanged = "false",
+  betaChanged = "false",
+  pythonChanged = "false",
+  javaVersion = "0.70.16",
+  remoteSha = "",
+  headSha = "d05302db00000000000000000000000000000000",
+  prNumber = "",
+}) {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "sync-gate-test-"));
+  try {
+    const binDir = path.join(tmpDir, "bin");
+    const outputFile = path.join(tmpDir, "github-output.txt");
+    const summaryFile = path.join(tmpDir, "github-summary.md");
+    const gitStub = path.join(tmpDir, "git");
+    const ghStub = path.join(tmpDir, "gh");
+
+    writeFileSync(outputFile, "", "utf8");
+    writeFileSync(summaryFile, "", "utf8");
+
+    writeFileSync(
+      gitStub,
+      [
+        "#!/usr/bin/env bash",
+        "set -euo pipefail",
+        'if [ "${1:-}" = "ls-remote" ]; then',
+        '  if [ -n "${STUB_REMOTE_SHA:-}" ]; then',
+        '    printf "%s\\trefs/heads/automation/sync-sdk-docs-%s\\n" "$STUB_REMOTE_SHA" "$JAVA_VERSION"',
+        "  fi",
+        "  exit 0",
+        "fi",
+        'if [ "${1:-}" = "rev-parse" ] && [ "${2:-}" = "HEAD" ]; then',
+        '  printf "%s\\n" "$STUB_HEAD_SHA"',
+        "  exit 0",
+        "fi",
+        'echo "unexpected git invocation: $*" >&2',
+        "exit 1",
+      ].join("\n"),
+      "utf8",
+    );
+    chmodSync(gitStub, 0o755);
+
+    writeFileSync(
+      ghStub,
+      [
+        "#!/usr/bin/env bash",
+        "set -euo pipefail",
+        'if [ "${1:-}" = "pr" ] && [ "${2:-}" = "list" ]; then',
+        '  if [ -n "${STUB_PR_NUMBER:-}" ]; then',
+        '    printf "%s\\n" "$STUB_PR_NUMBER"',
+        "  fi",
+        "  exit 0",
+        "fi",
+        'echo "unexpected gh invocation: $*" >&2',
+        "exit 1",
+      ].join("\n"),
+      "utf8",
+    );
+    chmodSync(ghStub, 0o755);
+
+    const stdout = execFileSync("bash", ["-c", script], {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        PATH: `${tmpDir}:${binDir}:${process.env.PATH ?? ""}`,
+        EVENT_NAME: eventName,
+        FORCE_SYNC: forceSync,
+        STABLE_CHANGED: stableChanged,
+        BETA_CHANGED: betaChanged,
+        PYTHON_CHANGED: pythonChanged,
+        JAVA_VERSION: javaVersion,
+        GITHUB_OUTPUT: outputFile,
+        GITHUB_STEP_SUMMARY: summaryFile,
+        STUB_REMOTE_SHA: remoteSha,
+        STUB_HEAD_SHA: headSha,
+        STUB_PR_NUMBER: prNumber,
+      },
+    });
+
+    const outputs = Object.fromEntries(
+      readFileSync(outputFile, "utf8")
+        .trim()
+        .split(/\r?\n/)
+        .filter(Boolean)
+        .map((line) => {
+          const sep = line.indexOf("=");
+          return [line.slice(0, sep), line.slice(sep + 1)];
+        }),
+    );
+    const summary = readFileSync(summaryFile, "utf8");
+    return { stdout, outputs, summary };
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+test("sync-sdk-docs.yml sync_gate ignores stale orphaned branches when no SDK versions changed", () => {
+  const syncWorkflow = readFileSync(path.join(WORKFLOWS_DIR, "sync-sdk-docs.yml"), "utf8");
+  const script = extractSyncGateRunScript(syncWorkflow);
+
+  assert.doesNotMatch(
+    script,
+    /elif \[ "\$has_orphaned_branch" = "true" \]; then\s*\n\s*should_sync="true"/,
+    "sync_gate must not bypass has_version_change via has_orphaned_branch",
+  );
+  assert.match(
+    script,
+    /::notice::/,
+    "sync_gate must emit a ::notice:: when ignoring a stale remote branch",
+  );
+
+  const staleSha = "3e497cae00000000000000000000000000000000";
+
+  // 1. Scheduled run with no version changes and a stale remote branch (no open PR) must skip.
+  const scheduledStale = runSyncGateScenario({
+    script,
+    eventName: "schedule",
+    remoteSha: staleSha,
+  });
+  assert.equal(scheduledStale.outputs.should_sync, "false");
+  assert.equal(scheduledStale.outputs.branch, "automation/sync-sdk-docs-0.70.16");
+  assert.match(scheduledStale.stdout, /::notice::.*automation\/sync-sdk-docs-0\.70\.16/);
+  assert.match(scheduledStale.summary, /SDK Sync Skipped/);
+  assert.match(scheduledStale.summary, /Stale remote branch.*automation\/sync-sdk-docs-0\.70\.16/);
+
+  // 2. Manual dispatch with force_sync=false, no version changes, and stale branch must skip.
+  const dispatchNoForce = runSyncGateScenario({
+    script,
+    eventName: "workflow_dispatch",
+    forceSync: "false",
+    remoteSha: staleSha,
+  });
+  assert.equal(dispatchNoForce.outputs.should_sync, "false");
+  assert.match(dispatchNoForce.stdout, /::notice::.*automation\/sync-sdk-docs-0\.70\.16/);
+  assert.match(dispatchNoForce.summary, /Stale remote branch/);
+
+  // 3. Manual dispatch with force_sync=true must still run.
+  const dispatchForce = runSyncGateScenario({
+    script,
+    eventName: "workflow_dispatch",
+    forceSync: "true",
+    remoteSha: staleSha,
+  });
+  assert.equal(dispatchForce.outputs.should_sync, "true");
+
+  // 4. Scheduled run with a real SDK version change must still run.
+  const scheduledVersionChange = runSyncGateScenario({
+    script,
+    eventName: "schedule",
+    betaChanged: "true",
+    remoteSha: staleSha,
+  });
+  assert.equal(scheduledVersionChange.outputs.should_sync, "true");
 });

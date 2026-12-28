@@ -77,7 +77,7 @@ jobs:
           fi
 
           should_sync="false"
-          reason="all SDK channels are already synced and no pending sync branch needs a PR"
+          reason="all SDK channels are already synced"
           if [ "$EVENT_NAME" != "schedule" ] && [ "${FORCE_SYNC:-true}" != "false" ]; then
             should_sync="true"
             reason="manual workflow_dispatch run"
@@ -85,8 +85,8 @@ jobs:
             should_sync="true"
             reason="one or more SDK channels advanced (stable=${STABLE_CHANGED:-false}, beta=${BETA_CHANGED:-false}, python=${PYTHON_CHANGED:-false})"
           elif [ "$has_orphaned_branch" = "true" ]; then
-            should_sync="true"
-            reason="existing sync branch '${branch}' has no open pull request"
+            reason="all SDK channels are already synced; ignoring stale remote branch '${branch}' with no open pull request"
+            echo "::notice::All SDK channels are already synced; ignoring stale remote branch '${branch}' (${remote_sha}) with no open pull request. Delete it manually if it is no longer needed."
           fi
 
           {
@@ -103,6 +103,9 @@ jobs:
               printf -- '- **Reason**: %s\n' "$reason"
               printf -- '- **Target branch**: `%s`\n' "$branch"
               printf -- '- **Channel diff**: stable=`%s`, beta=`%s`, python=`%s`\n' "${STABLE_CHANGED:-false}" "${BETA_CHANGED:-false}" "${PYTHON_CHANGED:-false}"
+              if [ "$has_orphaned_branch" = "true" ]; then
+                printf -- '- **Stale remote branch**: `%s` (`%s`, no open PR; ignored because all SDK channels are already synced)\n' "$branch" "$remote_sha"
+              fi
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
