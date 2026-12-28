@@ -55,15 +55,26 @@ test("split channel optional catch-all documentation routes handle locale roots 
   assert.match(page, /title:\s*page\.data\.title/);
 });
 
+test("StandaloneDocsShell owns the shared Violet V4 standalone document shell, single main landmark, and language preference sync", () => {
+  const shell = readRepoFile("components/standalone-docs-shell.tsx");
+  assert.match(shell, /^\s*["']use client["'];/m);
+  assert.equal(countMatches(shell, /<main\b/g), 1);
+  assert.match(shell, /<main\b[^>]*id="main-content"[^>]*tabIndex=\{-1\}/s);
+  assert.match(shell, /<html\b/);
+  assert.match(shell, /<body\b/);
+  assert.match(shell, /brandFontVariables/);
+  assert.match(shell, /<BrandHeader\b/);
+  assert.match(shell, /<BrandFooter\b/);
+  assert.match(shell, /readLanguagePreference\(/);
+  assert.match(shell, /persistLanguagePreference\(/);
+});
+
 test("404 routes own a single top-level main landmark, h1, and localized Violet V4 shell", () => {
   const notFound = readRepoFile("app/not-found.tsx");
-  assert.equal(countMatches(notFound, /<main\b/g), 1);
+  assert.match(notFound, /<StandaloneDocsShell\b/);
   assert.equal(countMatches(notFound, /<h1\b/g), 1);
-  assert.match(notFound, /<html\b/);
-  assert.match(notFound, /<body\b/);
-  assert.match(notFound, /brandFontVariables/);
-  assert.match(notFound, /<BrandHeader\b/);
-  assert.match(notFound, /<BrandFooter\b/);
+  assert.equal(countMatches(notFound, /<main\b/g), 0);
+  assert.doesNotMatch(notFound, /<html\b|<body\b/);
 
   const localeNotFound = readRepoFile("app/[lang]/not-found.tsx");
   assert.equal(countMatches(localeNotFound, /<main\b/g), 1);
@@ -77,16 +88,10 @@ test("404 routes own a single top-level main landmark, h1, and localized Violet 
 test("error boundaries own a single top-level main landmark, h1, localized Violet V4 shell, and safe error handling", () => {
   const globalError = readRepoFile("app/global-error.tsx");
   assert.match(globalError, /^\s*["']use client["'];/m);
-  assert.equal(countMatches(globalError, /<main\b/g), 1);
+  assert.match(globalError, /<StandaloneDocsShell\b/);
   assert.equal(countMatches(globalError, /<h1\b/g), 1);
-  assert.match(globalError, /<main\b[^>]*id="main-content"[^>]*tabIndex=\{-1\}/s);
-  assert.match(globalError, /<html\b/);
-  assert.match(globalError, /<body\b/);
-  assert.match(globalError, /brandFontVariables/);
-  assert.match(globalError, /<BrandHeader\b/);
-  assert.match(globalError, /<BrandFooter\b/);
-  assert.match(globalError, /readLanguagePreference\(/);
-  assert.match(globalError, /persistLanguagePreference\(/);
+  assert.equal(countMatches(globalError, /<main\b/g), 0);
+  assert.doesNotMatch(globalError, /<html\b|<body\b/);
   assert.match(globalError, /console\.error\(error\)/);
   assert.match(globalError, /reset\(\)/);
   assert.match(globalError, /min-h-11/);
