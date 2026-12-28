@@ -8,12 +8,16 @@ import {
   isValidElement,
   useCallback,
   useContext,
+  useEffect,
+  useId,
   useMemo,
+  useRef,
   useState,
 } from "react";
-import { ChevronDown } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, Clipboard } from "lucide-react";
 import { useLanguage } from "@/components/language-provider";
 import { extractLeadingCommentSummary } from "@/lib/code-summary.mjs";
+import { copyMarkdownText } from "@/lib/copy-markdown.mjs";
 import type { Language } from "@/lib/i18n";
 
 const languageNames: Record<string, string> = {
@@ -57,6 +61,9 @@ type CodeBlockLocaleLabels = {
   code: string;
   lines: string;
   line: string;
+  copyCode: string;
+  copiedCode: string;
+  copyCodeError: string;
   descriptions: Record<string, string>;
 };
 
@@ -65,6 +72,9 @@ const codeBlockLabels: Record<Language, CodeBlockLocaleLabels> = {
     code: "코드",
     lines: "줄",
     line: "줄",
+    copyCode: "코드 복사",
+    copiedCode: "코드가 복사되었습니다",
+    copyCodeError: "코드 복사에 실패했습니다",
     descriptions: {
       bash: "셸 명령",
       java: "Java 예제",
@@ -86,6 +96,9 @@ const codeBlockLabels: Record<Language, CodeBlockLocaleLabels> = {
     code: "Code",
     lines: "lines",
     line: "line",
+    copyCode: "Copy code",
+    copiedCode: "Code copied",
+    copyCodeError: "Failed to copy code",
     descriptions: {
       bash: "Shell command",
       java: "Java example",
@@ -107,6 +120,9 @@ const codeBlockLabels: Record<Language, CodeBlockLocaleLabels> = {
     code: "代码",
     lines: "行",
     line: "行",
+    copyCode: "复制代码",
+    copiedCode: "已复制代码",
+    copyCodeError: "复制代码失败",
     descriptions: {
       bash: "命令行示例",
       java: "Java 示例",
@@ -128,6 +144,9 @@ const codeBlockLabels: Record<Language, CodeBlockLocaleLabels> = {
     code: "コード",
     lines: "行",
     line: "行",
+    copyCode: "コードをコピー",
+    copiedCode: "コードをコピーしました",
+    copyCodeError: "コードのコピーに失敗しました",
     descriptions: {
       bash: "コマンド例",
       java: "Java の例",
@@ -146,6 +165,10 @@ const codeBlockLabels: Record<Language, CodeBlockLocaleLabels> = {
     },
   },
 };
+
+const COPY_RESET_DELAY_MS = 1500;
+const COPY_BUTTON_CLASS =
+  "inline-flex items-center justify-center rounded-md p-1 text-sm font-medium transition-colors duration-100 hover:text-fd-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring disabled:pointer-events-none disabled:opacity-50 data-checked:text-fd-accent-foreground [&_svg]:size-4";
 
 const EMPTY_METADATA: CodeMetadata = {};
 
@@ -222,13 +245,32 @@ function describeCode(
   return descriptions[language] ?? fallback;
 }
 
+type CopyStatus = "idle" | "copied" | "error";
+
+function extractCodeTextFromFigure(figure: HTMLElement | null): string | null {
+  const pre = figure?.getElementsByTagName("pre").item(0);
+  if (!pre) return null;
+  const clone = pre.cloneNode(true) as HTMLElement;
+  clone.querySelectorAll(".nd-copy-ignore").forEach((node) => {
+    node.replaceWith("\n");
+  });
+  return clone.textContent ?? "";
+}
+
 type CollapsibleCodeBlockContextValue = {
   open: boolean;
   onToggle: () => void;
   summary: string;
+  summaryId: string;
+  viewportId: string;
   lineCount: number;
   lineLabel: string;
   languageName: string;
+  showCopyButton: boolean;
+  copyStatus: CopyStatus;
+  copyLabel: string;
+  copyAnnouncement: string;
+  onCopy: () => void;
 };
 
 const CollapsibleCodeBlockContext = createContext<CollapsibleCodeBlockContextValue | null>(null);
@@ -243,16 +285,22 @@ function CollapsibleCodeBlockToolbar({
   const context = useContext(CollapsibleCodeBlockContext);
   if (!context) return null;
 
+  const isCopied = context.copyStatus === "copied";
+  const isError = context.copyStatus === "error";
+
   return (
     <div className={`code-block-toolbar ${className ?? ""}`}>
       <button
         type="button"
         className="code-block-toggle"
         aria-expanded={context.open}
+        aria-controls={context.viewportId}
         onClick={context.onToggle}
       >
         <ChevronDown aria-hidden="true" />
-        <span className="code-block-summary">{context.summary}</span>
+        <span id={context.summaryId} className="code-block-summary">
+          {context.summary}
+        </span>
         <span className="code-block-meta">
           <span>
             {context.lineCount} {context.lineLabel}
@@ -260,7 +308,29 @@ function CollapsibleCodeBlockToolbar({
           <span>{context.languageName}</span>
         </span>
       </button>
-      {copyButton}
+      {context.showCopyButton ? (
+        <button
+          type="button"
+          className={COPY_BUTTON_CLASS}
+          aria-label={context.copyLabel}
+          data-checked={isCopied ? "true" : undefined}
+          data-copy-status={context.copyStatus}
+          onClick={context.onCopy}
+        >
+          {isCopied ? (
+            <Check aria-hidden="true" />
+          ) : isError ? (
+            <AlertCircle aria-hidden="true" />
+          ) : (
+            <Clipboard aria-hidden="true" />
+          )}
+        </button>
+      ) : (
+        copyButton
+      )}
+      <span role="status" aria-live="polite" className="sr-only">
+        {context.copyAnnouncement}
+      </span>
     </div>
   );
 }
@@ -276,7 +346,9 @@ type CollapsibleCodeBlockProps = ComponentProps<typeof CodeBlock> & {
 };
 
 export function CollapsibleCodeBlock({
+  ref,
   title,
+  allowCopy = true,
   children,
   "data-code-language": sourceLanguage,
   "data-code-lines": sourceLineCount,
@@ -285,6 +357,17 @@ export function CollapsibleCodeBlock({
 }: CollapsibleCodeBlockProps) {
   const { language: pageLanguage } = useLanguage();
   const [open, setOpen] = useState(true);
+  const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
+  const [copyAnnouncement, setCopyAnnouncement] = useState("");
+  const generatedId = useId();
+  const figureRef = useRef<HTMLElement | null>(null);
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyRequestIdRef = useRef(0);
+
+  const showCopyButton = allowCopy !== false && allowCopy !== "false";
+  const viewportId = props.viewportProps?.id ?? `${generatedId}-viewport`;
+  const summaryId = `${generatedId}-summary`;
+
   const parsedSourceLineCount =
     sourceLineCount !== undefined && sourceLineCount !== "" ? Number(sourceLineCount) : Number.NaN;
   const hasSourceLineCount = Number.isFinite(parsedSourceLineCount);
@@ -322,33 +405,123 @@ export function CollapsibleCodeBlock({
   );
   const languageName = languageNames[normalizedLanguage] ?? language.toUpperCase();
   const lineLabel = lineCount === 1 ? labels.line : labels.lines;
+  const copyLabel =
+    copyStatus === "copied"
+      ? labels.copiedCode
+      : copyStatus === "error"
+        ? labels.copyCodeError
+        : labels.copyCode;
+
+  useEffect(() => {
+    return () => {
+      copyRequestIdRef.current += 1;
+      if (resetTimerRef.current) {
+        clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const mergedFigureRef = useCallback(
+    (node: HTMLElement | null) => {
+      figureRef.current = node;
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref && "current" in ref) {
+        ref.current = node;
+      }
+    },
+    [ref],
+  );
+
   const handleToggle = useCallback(() => {
     setOpen((value) => !value);
   }, []);
+
+  const handleCopy = useCallback(() => {
+    if (resetTimerRef.current) {
+      clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
+
+    const requestId = ++copyRequestIdRef.current;
+    // Clear first so consecutive copy clicks produce a DOM mutation for screen readers.
+    setCopyAnnouncement("");
+
+    const text = extractCodeTextFromFigure(figureRef.current);
+    if (text === null) {
+      setCopyStatus("error");
+      setCopyAnnouncement(labels.copyCodeError);
+      return;
+    }
+
+    void copyMarkdownText(text).then((result) => {
+      if (copyRequestIdRef.current !== requestId) return;
+
+      if (result.ok) {
+        setCopyStatus("copied");
+        setCopyAnnouncement(labels.copiedCode);
+        resetTimerRef.current = setTimeout(() => {
+          setCopyStatus((prev) => (prev === "copied" ? "idle" : prev));
+          setCopyAnnouncement((prev) => (prev === labels.copiedCode ? "" : prev));
+          resetTimerRef.current = null;
+        }, COPY_RESET_DELAY_MS);
+        return;
+      }
+
+      setCopyStatus("error");
+      setCopyAnnouncement(labels.copyCodeError);
+    });
+  }, [labels.copiedCode, labels.copyCodeError]);
+
   const toolbarContextValue = useMemo(
     () => ({
       open,
       onToggle: handleToggle,
       summary,
+      summaryId,
+      viewportId,
       lineCount,
       lineLabel,
       languageName,
+      showCopyButton,
+      copyStatus,
+      copyLabel,
+      copyAnnouncement,
+      onCopy: handleCopy,
     }),
-    [handleToggle, languageName, lineCount, lineLabel, open, summary],
+    [
+      copyAnnouncement,
+      copyLabel,
+      copyStatus,
+      handleCopy,
+      handleToggle,
+      languageName,
+      lineCount,
+      lineLabel,
+      open,
+      showCopyButton,
+      summary,
+      summaryId,
+      viewportId,
+    ],
   );
   const viewportProps = useMemo(
     () => ({
+      id: viewportId,
+      "aria-labelledby": props.viewportProps?.["aria-label"] ? undefined : summaryId,
       ...props.viewportProps,
       hidden: !open,
       "aria-hidden": !open,
     }),
-    [open, props.viewportProps],
+    [open, props.viewportProps, summaryId, viewportId],
   );
 
   return (
     <CollapsibleCodeBlockContext.Provider value={toolbarContextValue}>
       <CodeBlock
         {...props}
+        ref={mergedFigureRef}
+        allowCopy={false}
         data-code-language={sourceLanguage}
         data-code-lines={sourceLineCount}
         title={undefined}

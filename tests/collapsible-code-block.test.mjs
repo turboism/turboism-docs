@@ -47,19 +47,23 @@ function loadInstrumentedCollapsibleCodeBlock() {
   }).outputText;
 
   let currentLanguage = "en";
+  let copyHandler = async () => ({ ok: true, method: "clipboard" });
+  const copyCalls = [];
   const capturedActions = [];
   const capturedFigureProps = [];
 
-  const StubCodeBlock = ({ Actions, children, viewportProps, ...rest }) => {
+  const StubCodeBlock = ({ Actions, children, viewportProps, allowCopy = true, ...rest }) => {
     capturedActions.push(Actions);
-    capturedFigureProps.push(rest);
+    capturedFigureProps.push({ allowCopy, ...rest });
     return React.createElement(
       "figure",
       rest,
       Actions
         ? Actions({
             className: "fd-actions",
-            children: React.createElement("button", { type: "button", "data-copy": "" }, "Copy"),
+            children: allowCopy
+              ? React.createElement("button", { type: "button", "data-copy": "" }, "Copy")
+              : false,
           })
         : null,
       React.createElement("div", { role: "region", ...viewportProps }, children),
@@ -78,8 +82,23 @@ function loadInstrumentedCollapsibleCodeBlock() {
     if (id === "@/lib/code-summary.mjs") {
       return { extractLeadingCommentSummary };
     }
+    if (id === "@/lib/copy-markdown.mjs") {
+      return {
+        copyMarkdownText: async (text) => {
+          copyCalls.push(text);
+          return copyHandler(text);
+        },
+      };
+    }
     if (id === "lucide-react") {
-      return { ChevronDown: (props) => React.createElement("svg", props) };
+      return {
+        AlertCircle: (props) =>
+          React.createElement("svg", { "data-icon": "alert-circle", ...props }),
+        Check: (props) => React.createElement("svg", { "data-icon": "check", ...props }),
+        ChevronDown: (props) =>
+          React.createElement("svg", { "data-icon": "chevron-down", ...props }),
+        Clipboard: (props) => React.createElement("svg", { "data-icon": "clipboard", ...props }),
+      };
     }
     return require(id);
   };
@@ -92,15 +111,20 @@ function loadInstrumentedCollapsibleCodeBlock() {
     CollapsibleCodeBlock: mod.exports.CollapsibleCodeBlock,
     CollapsiblePre: mod.exports.CollapsiblePre,
     counters,
+    copyCalls,
     capturedActions,
     capturedFigureProps,
     setLanguage(lang) {
       currentLanguage = lang;
     },
+    setCopyHandler(handler) {
+      copyHandler = handler;
+    },
     reset() {
       counters.readTextCalls = 0;
       counters.readCodeMetadataCalls = 0;
       counters.describeCodeCalls = 0;
+      copyCalls.length = 0;
       capturedActions.length = 0;
       capturedFigureProps.length = 0;
     },
@@ -125,7 +149,7 @@ function makeHighlightedChildren(code, lang) {
 }
 
 function extractSummaryFromHtml(html) {
-  const match = html.match(/<span class="code-block-summary">([\s\S]*?)<\/span>/);
+  const match = html.match(/<span[^>]*class="code-block-summary"[^>]*>([\s\S]*?)<\/span>/);
   assert.ok(match, `Expected .code-block-summary in HTML: ${html}`);
   return match[1]
     .replaceAll("&amp;", "&")
@@ -486,6 +510,23 @@ test("toggling open preserves Actions/toolbar identity and runs 0 summary recomp
     useContext(ctx) {
       return ctx._currentValue;
     },
+    useId() {
+      const idx = hookIndex++;
+      if (!(idx in hooks)) {
+        hooks[idx] = `:r${idx}:`;
+      }
+      return hooks[idx];
+    },
+    useRef(initial) {
+      const idx = hookIndex++;
+      if (!(idx in hooks)) {
+        hooks[idx] = { current: initial };
+      }
+      return hooks[idx];
+    },
+    useEffect() {
+      hookIndex++;
+    },
     useState(initial) {
       const idx = hookIndex++;
       if (!(idx in hooks)) {
@@ -620,4 +661,331 @@ test("toggling open preserves Actions/toolbar identity and runs 0 summary recomp
   assert.equal(unchanged.codeBlockEl.props.Actions, first.codeBlockEl.props.Actions);
   assert.equal(unchanged.toolbarEl.props.children, copyButton);
   assert.equal(counters.describeCodeCalls, 1);
+});
+
+test("assigns unique viewport/summary IDs, links aria-labelledby and aria-controls, and respects viewportProps overrides", () => {
+  const harness = loadInstrumentedCollapsibleCodeBlock();
+  const { CollapsibleCodeBlock, capturedFigureProps } = harness;
+
+  const html = renderToStaticMarkup(
+    React.createElement(
+      React.Fragment,
+      null,
+      React.createElement(
+        CollapsibleCodeBlock,
+        {
+          "data-code-language": "java",
+          "data-code-lines": 2,
+          "data-code-comment": "First snippet",
+        },
+        makeHighlightedChildren("// First snippet\nint a = 1;", "java"),
+      ),
+      React.createElement(
+        CollapsibleCodeBlock,
+        {
+          "data-code-language": "java",
+          "data-code-lines": 2,
+          "data-code-comment": "First snippet",
+        },
+        makeHighlightedChildren("// First snippet\nint b = 2;", "java"),
+      ),
+    ),
+  );
+
+  // Underlying fumadocs-ui CodeBlock receives allowCopy={false} so toolbar renders the localized copy button.
+  assert.equal(capturedFigureProps.length, 2);
+  assert.equal(capturedFigureProps[0].allowCopy, false);
+  assert.equal(capturedFigureProps[1].allowCopy, false);
+
+  const toggleControls = [
+    ...html.matchAll(/class="code-block-toggle"[^>]*aria-controls="([^"]+)"/g),
+  ].map((m) => m[1]);
+  const summaryIds = [...html.matchAll(/<span id="([^"]+)" class="code-block-summary">/g)].map(
+    (m) => m[1],
+  );
+  const regionMatches = [
+    ...html.matchAll(/<div role="region" id="([^"]+)" aria-labelledby="([^"]+)"/g),
+  ];
+  const liveRegions = [
+    ...html.matchAll(/<span role="status" aria-live="polite" class="sr-only"><\/span>/g),
+  ];
+
+  assert.equal(toggleControls.length, 2, `Expected 2 toggle aria-controls attributes: ${html}`);
+  assert.equal(summaryIds.length, 2, `Expected 2 summary IDs: ${html}`);
+  assert.equal(regionMatches.length, 2, `Expected 2 named region viewports: ${html}`);
+  assert.equal(liveRegions.length, 2, `Expected 2 polite status live regions: ${html}`);
+
+  assert.notEqual(toggleControls[0], toggleControls[1], "Viewport IDs must be unique per instance");
+  assert.notEqual(summaryIds[0], summaryIds[1], "Summary IDs must be unique per instance");
+
+  for (let i = 0; i < 2; i++) {
+    assert.equal(regionMatches[i][1], toggleControls[i]);
+    assert.equal(regionMatches[i][2], summaryIds[i]);
+  }
+
+  // Respects caller-provided viewportProps id and aria-labelledby / aria-label overrides.
+  const customIdHtml = renderToStaticMarkup(
+    React.createElement(
+      CollapsibleCodeBlock,
+      {
+        "data-code-language": "json",
+        "data-code-lines": 1,
+        "data-code-comment": "",
+        viewportProps: { id: "custom-viewport", "aria-labelledby": "custom-heading" },
+      },
+      makeHighlightedChildren("{}", "json"),
+    ),
+  );
+  assert.match(customIdHtml, /aria-controls="custom-viewport"/);
+  assert.match(
+    customIdHtml,
+    /<div role="region" id="custom-viewport" aria-labelledby="custom-heading"/,
+  );
+
+  const customLabelHtml = renderToStaticMarkup(
+    React.createElement(
+      CollapsibleCodeBlock,
+      {
+        "data-code-language": "json",
+        "data-code-lines": 1,
+        "data-code-comment": "",
+        viewportProps: { "aria-label": "Custom code region" },
+      },
+      makeHighlightedChildren("{}", "json"),
+    ),
+  );
+  assert.match(customLabelHtml, /<div role="region" id="[^"]+" aria-label="Custom code region"/);
+  assert.doesNotMatch(customLabelHtml, /aria-labelledby=/);
+});
+
+test("renders localized copy button labels and announces copy success, failure, and consecutive copies across all four locales", async () => {
+  const harness = loadInstrumentedCollapsibleCodeBlock();
+  const { CollapsibleCodeBlock, copyCalls } = harness;
+
+  const expectedCopyCopy = {
+    ko: {
+      copy: "코드 복사",
+      copied: "코드가 복사되었습니다",
+      error: "코드 복사에 실패했습니다",
+    },
+    en: {
+      copy: "Copy code",
+      copied: "Code copied",
+      error: "Failed to copy code",
+    },
+    zh: {
+      copy: "复制代码",
+      copied: "已复制代码",
+      error: "复制代码失败",
+    },
+    ja: {
+      copy: "コードをコピー",
+      copied: "コードをコピーしました",
+      error: "コードのコピーに失敗しました",
+    },
+  };
+
+  for (const [locale, expected] of Object.entries(expectedCopyCopy)) {
+    harness.setLanguage(locale);
+    const html = renderToStaticMarkup(
+      React.createElement(
+        CollapsibleCodeBlock,
+        {
+          "data-code-language": "bash",
+          "data-code-lines": 1,
+          "data-code-comment": "",
+        },
+        makeHighlightedChildren("npm run build", "bash"),
+      ),
+    );
+    assert.ok(
+      html.includes(`aria-label="${expected.copy}"`),
+      `Expected localized copy button aria-label for locale=${locale}: ${html}`,
+    );
+    assert.ok(
+      html.includes('<span role="status" aria-live="polite" class="sr-only"></span>'),
+      `Expected empty polite status live region initially for locale=${locale}`,
+    );
+  }
+
+  // Exercise stateful copy success, .nd-copy-ignore filtering, consecutive re-announcement, and rejection.
+  const internals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+  assert.ok(internals, "Expected React 19 internal dispatcher slot");
+
+  const runStatefulLocaleCheck = async (locale, expected) => {
+    harness.reset();
+    harness.setLanguage(locale);
+    const hooks = [];
+    const stateHistory = [];
+    let hookIndex = 0;
+
+    const depsEqual = (prev, next) =>
+      Array.isArray(prev) &&
+      Array.isArray(next) &&
+      prev.length === next.length &&
+      prev.every((item, i) => Object.is(item, next[i]));
+
+    const effectCleanups = [];
+    const dispatcher = {
+      useContext(ctx) {
+        return ctx._currentValue;
+      },
+      useId() {
+        const idx = hookIndex++;
+        if (!(idx in hooks)) hooks[idx] = `:copy-${locale}-${idx}:`;
+        return hooks[idx];
+      },
+      useRef(initial) {
+        const idx = hookIndex++;
+        if (!(idx in hooks)) hooks[idx] = { current: initial };
+        return hooks[idx];
+      },
+      useEffect(effect) {
+        const idx = hookIndex++;
+        if (!(idx in hooks)) {
+          hooks[idx] = true;
+          const cleanup = effect();
+          if (typeof cleanup === "function") effectCleanups.push(cleanup);
+        }
+      },
+      useState(initial) {
+        const idx = hookIndex++;
+        if (!(idx in hooks)) {
+          hooks[idx] = typeof initial === "function" ? initial() : initial;
+        }
+        const setState = (updater) => {
+          const next = typeof updater === "function" ? updater(hooks[idx]) : updater;
+          hooks[idx] = next;
+          stateHistory.push({ idx, value: next });
+        };
+        return [hooks[idx], setState];
+      },
+      useMemo(factory, deps) {
+        const idx = hookIndex++;
+        const entry = hooks[idx];
+        if (!entry || !depsEqual(entry.deps, deps)) {
+          const value = factory();
+          hooks[idx] = { value, deps };
+          return value;
+        }
+        return entry.value;
+      },
+      useCallback(fn, deps) {
+        const idx = hookIndex++;
+        const entry = hooks[idx];
+        if (!entry || !depsEqual(entry.deps, deps)) {
+          hooks[idx] = { value: fn, deps };
+          return fn;
+        }
+        return entry.value;
+      },
+    };
+
+    const props = {
+      "data-code-language": "bash",
+      "data-code-lines": 2,
+      "data-code-comment": "Run tests",
+      children: makeHighlightedChildren("# Run tests\nnpm test", "bash"),
+    };
+
+    const renderOnce = () => {
+      hookIndex = 0;
+      const prev = internals.H;
+      internals.H = dispatcher;
+      try {
+        const providerEl = CollapsibleCodeBlock(props);
+        return {
+          contextValue: providerEl.props.value,
+          codeBlockEl: providerEl.props.children,
+        };
+      } finally {
+        internals.H = prev;
+      }
+    };
+
+    const initial = renderOnce();
+    assert.equal(initial.contextValue.copyLabel, expected.copy);
+    assert.equal(initial.contextValue.copyAnnouncement, "");
+
+    // Attach a mock <figure> with a <pre> containing a .nd-copy-ignore node.
+    let replacedWith = null;
+    const mockPre = {
+      cloneNode() {
+        return {
+          querySelectorAll(selector) {
+            assert.equal(selector, ".nd-copy-ignore");
+            return [
+              {
+                replaceWith(value) {
+                  replacedWith = value;
+                },
+              },
+            ];
+          },
+          get textContent() {
+            return replacedWith === "\n" ? "line1\nline2" : "line1IGNOREDline2";
+          },
+        };
+      },
+    };
+    const mockFigure = {
+      getElementsByTagName(tag) {
+        assert.equal(tag, "pre");
+        return { item: (i) => (i === 0 ? mockPre : null) };
+      },
+    };
+    initial.codeBlockEl.props.ref(mockFigure);
+
+    const flushAsync = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    try {
+      // 1. Successful copy
+      harness.setCopyHandler(async () => ({ ok: true, method: "clipboard" }));
+      initial.contextValue.onCopy();
+      await flushAsync();
+
+      assert.equal(copyCalls.at(-1), "line1\nline2");
+      const afterSuccess = renderOnce();
+      assert.equal(afterSuccess.contextValue.copyStatus, "copied");
+      assert.equal(afterSuccess.contextValue.copyLabel, expected.copied);
+      assert.equal(afterSuccess.contextValue.copyAnnouncement, expected.copied);
+
+      // 2. Consecutive copy clears live region first before re-announcing
+      stateHistory.length = 0;
+      afterSuccess.contextValue.onCopy();
+      await flushAsync();
+
+      const announcementUpdates = stateHistory
+        .filter((entry) => entry.value === "" || entry.value === expected.copied)
+        .map((entry) => entry.value);
+      assert.deepEqual(
+        announcementUpdates,
+        ["", expected.copied],
+        `Consecutive copy must clear and re-write announcement for locale=${locale}`,
+      );
+
+      // 3. Clipboard rejection announces localized failure
+      harness.setCopyHandler(async () => ({
+        ok: false,
+        method: "clipboard",
+        reason: "clipboard",
+      }));
+      const beforeError = renderOnce();
+      beforeError.contextValue.onCopy();
+      await flushAsync();
+
+      const afterError = renderOnce();
+      assert.equal(afterError.contextValue.copyStatus, "error");
+      assert.equal(afterError.contextValue.copyLabel, expected.error);
+      assert.equal(afterError.contextValue.copyAnnouncement, expected.error);
+    } finally {
+      for (const cleanup of effectCleanups) {
+        cleanup();
+      }
+    }
+  };
+
+  for (const [locale, expected] of Object.entries(expectedCopyCopy)) {
+    await runStatefulLocaleCheck(locale, expected);
+  }
 });
