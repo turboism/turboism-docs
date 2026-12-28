@@ -44,7 +44,7 @@ disable / shutdown:         reverse manifest order
 
 每个全生命周期 Python 插件都运行在各自**独立的伴生 CPython 工作进程**（`PythonHostManager`）中，并与插件的 `DisposableScope` 绑定。工作进程实现同样的四个可选钩子（`init(ctx)`、`enable()`、`disable()`、`shutdown()`），在模块加载、`init(ctx)` 或 `enable()` 期间发生任何失败都会回滚插件并干净终止其工作进程。
 
-在 `init(ctx)` 执行前，内核会自动预发现 Python 插件入口点上的所有 `@subscribe_event` 方法（`PythonPluginBridge`）并接入运行时事件管线，与 Java `@SubscribeEvent` 语义对齐。这些入口点订阅会在插件禁用或卸载时自动注销。**切勿**再对入口点调用 `register_event_subscribers(self.ctx, self)`（否则会导致重复回调）。手动 `register_event_subscribers(ctx, helper)` 仅用于独立的非入口点辅助对象，并需将返回的注册项登记到 `ctx.disposable_scope()`。
+在 `PL_ENABLE` 阶段（`init(ctx)` 完成之后、紧接 `enable()` 运行之前），Python 工作进程会自动对插件入口点调用 `register_event_subscribers` 以注册所有 `@subscribe_event` 方法，并在 `PL_DISABLE` 和 `PL_SHUTDOWN` 阶段自动关闭这些入口点注册项。**切勿**再对入口点调用 `register_event_subscribers(self.ctx, self)`（否则会导致重复回调）。手动 `register_event_subscribers(ctx, helper)` 仅用于独立的非入口点辅助对象，并需将返回的注册项登记到 `ctx.disposable_scope()`。
 
 ## 注册项与可处置作用域
 
@@ -83,14 +83,14 @@ context.disposableScope().register(action);
 
 ## 常见错误
 
-| 错误                                                              | 后果                                                        | 修复                                               |
-| ----------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------- |
-| 在 `init()` 中注册操作                                            | 禁用时被撤销，而重新启用不一定会再次运行 `init`。           | 在 `enable()` 中注册。                             |
-| 忘记 `disposableScope().register(...)` / `ctx.disposable_scope()` | 禁用后注册项仍然存在，并可能钉住 ClassLoader 或工作进程。   | 把每个句柄都放入作用域。                           |
-| 对 Python 入口点调用 `register_event_subscribers(self.ctx, self)` | 内核已自动绑定入口点 `@subscribe_event`，导致回调双倍触发。 | 入口点依赖内核自动发现；仅对独立辅助对象手动注册。 |
-| 在 `enable()` 中吞掉异常                                          | 插件看起来已启用，却缺少一半功能。                          | 让异常传播，使 Runtime 能够回滚。                  |
-| 在字段中持有 `Parameter` 或其他模型对象                           | 文档切换后它会默认拒绝。                                    | 每次都从 `context.cubism()` 重新解析。             |
-| 自己启动线程或定时器                                              | 它不受 Runtime 控制，禁用后仍然存活。                       | 使用 `context.tasks()` 并把句柄放入作用域。        |
+| 错误                                                              | 后果                                                                               | 修复                                                        |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 在 `init()` 中注册操作                                            | 禁用时被撤销，而重新启用不一定会再次运行 `init`。                                  | 在 `enable()` 中注册。                                      |
+| 忘记 `disposableScope().register(...)` / `ctx.disposable_scope()` | 禁用后注册项仍然存在，并可能钉住 ClassLoader 或工作进程。                          | 把每个句柄都放入作用域。                                    |
+| 对 Python 入口点调用 `register_event_subscribers(self.ctx, self)` | 工作进程在 `PL_ENABLE` 阶段已自动注册入口点 `@subscribe_event`，导致回调双倍触发。 | 入口点依赖 `PL_ENABLE` 自动注册；仅对独立辅助对象手动注册。 |
+| 在 `enable()` 中吞掉异常                                          | 插件看起来已启用，却缺少一半功能。                                                 | 让异常传播，使 Runtime 能够回滚。                           |
+| 在字段中持有 `Parameter` 或其他模型对象                           | 文档切换后它会默认拒绝。                                                           | 每次都从 `context.cubism()` 重新解析。                      |
+| 自己启动线程或定时器                                              | 它不受 Runtime 控制，禁用后仍然存活。                                              | 使用 `context.tasks()` 并把句柄放入作用域。                 |
 
 ## 另请参阅
 

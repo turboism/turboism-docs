@@ -84,7 +84,7 @@ public void onParameterChanged(final ParameterValueEvent.On event) {
 
 사용 가능한 우선순위: `HIGHEST`, `HIGH`, `NORMAL`, `LOW`, `LOWEST`.
 
-Python 플러그인 진입점에서도 `@subscribe_event`는 동일한 자동 검색 및 수명 주기 정리 시맨틱을 따릅니다. 커널이 진입점 핸들러를 자동으로 사전 검색하고 비활성화·언로드 시 자동 해제하므로 진입점에 `register_event_subscribers(self.ctx, self)`를 호출하지 마세요(`register_event_subscribers(ctx, helper)`는 진입점이 아닌 별도 헬퍼 객체에만 사용합니다):
+Python 플러그인 진입점에서도 `@subscribe_event`는 자동 수명 주기 등록 및 정리 시맨틱을 제공합니다. `PL_ENABLE` 단계(`enable()` 실행 직전)에서 Python 워커가 진입점에 대해 자동으로 `register_event_subscribers`를 호출해 핸들러를 등록하고 `PL_DISABLE` / `PL_SHUTDOWN` 시 닫으므로 진입점에 `register_event_subscribers(self.ctx, self)`를 호출하지 마세요(`register_event_subscribers(ctx, helper)`는 진입점이 아닌 별도 헬퍼 객체에만 사용합니다):
 
 ```python
 from turboism import subscribe_event

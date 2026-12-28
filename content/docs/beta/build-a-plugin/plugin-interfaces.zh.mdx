@@ -84,7 +84,7 @@ public void onParameterChanged(final ParameterValueEvent.On event) {
 
 优先级可选：`HIGHEST`、`HIGH`、`NORMAL`、`LOW`、`LOWEST`。
 
-Python 插件入口点使用 `@subscribe_event` 同样具备内核自动发现与生命周期清理语义——内核会在加载阶段自动预发现入口点处理器并在禁用或卸载时自动注销，无需对入口点调用 `register_event_subscribers(self.ctx, self)`（`register_event_subscribers(ctx, helper)` 仅用于独立的非入口点辅助对象）：
+Python 插件入口点使用 `@subscribe_event` 同样具备自动生命周期注册与清理语义——在 `PL_ENABLE` 阶段（紧接 `enable()` 之前），Python 工作进程会自动对入口点调用 `register_event_subscribers` 注册处理器，并在 `PL_DISABLE` / `PL_SHUTDOWN` 时自动关闭，无需对入口点调用 `register_event_subscribers(self.ctx, self)`（`register_event_subscribers(ctx, helper)` 仅用于独立的非入口点辅助对象）：
 
 ```python
 from turboism import subscribe_event
