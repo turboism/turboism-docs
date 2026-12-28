@@ -54,10 +54,16 @@ const RECOVERY_ACTION_CLASS =
 export function DocsPageActions({ markdownUrl, editUrl, issueUrl, labels }: DocsPageActionsProps) {
   const [copyRecord, setCopyRecord] = useState<CopyRecord>({ url: markdownUrl, state: "idle" });
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyButtonRef = useRef<HTMLButtonElement | null>(null);
+  const isCopyingRef = useRef(false);
+  const copyRequestIdRef = useRef(0);
   const copyState: CopyState = copyRecord.url === markdownUrl ? copyRecord.state : "idle";
+  const isCopying = copyState === "copying";
 
   useEffect(() => {
     return () => {
+      copyRequestIdRef.current += 1;
+      isCopyingRef.current = false;
       if (resetTimerRef.current) {
         clearTimeout(resetTimerRef.current);
       }
@@ -74,34 +80,52 @@ export function DocsPageActions({ markdownUrl, editUrl, issueUrl, labels }: Docs
   function handleDismissError() {
     clearResetTimer();
     setCopyRecord({ url: markdownUrl, state: "idle" });
+    copyButtonRef.current?.focus();
+  }
+
+  function handleRetryCopyMarkdown() {
+    copyButtonRef.current?.focus();
+    void handleCopyMarkdown();
   }
 
   async function handleCopyMarkdown() {
-    if (copyState === "copying") return;
+    if (copyState === "copying" || isCopyingRef.current) return;
+    isCopyingRef.current = true;
+    const requestId = ++copyRequestIdRef.current;
     clearResetTimer();
 
     const targetUrl = markdownUrl;
     setCopyRecord({ url: targetUrl, state: "copying" });
 
-    const result = await fetchAndCopyMarkdown({
-      markdownUrl: targetUrl,
-      cache: markdownCache,
-    });
+    try {
+      const result = await fetchAndCopyMarkdown({
+        markdownUrl: targetUrl,
+        cache: markdownCache,
+      });
 
-    if (result.ok) {
-      setCopyRecord({ url: targetUrl, state: "copied" });
-      resetTimerRef.current = setTimeout(() => {
-        setCopyRecord((prev) =>
-          prev.url === targetUrl && prev.state === "copied"
-            ? { url: targetUrl, state: "idle" }
-            : prev,
-        );
-        resetTimerRef.current = null;
-      }, 2500);
-      return;
+      if (copyRequestIdRef.current !== requestId) {
+        return;
+      }
+
+      if (result.ok) {
+        setCopyRecord({ url: targetUrl, state: "copied" });
+        resetTimerRef.current = setTimeout(() => {
+          setCopyRecord((prev) =>
+            prev.url === targetUrl && prev.state === "copied"
+              ? { url: targetUrl, state: "idle" }
+              : prev,
+          );
+          resetTimerRef.current = null;
+        }, 2500);
+        return;
+      }
+
+      setCopyRecord({ url: targetUrl, state: "error" });
+    } finally {
+      if (copyRequestIdRef.current === requestId) {
+        isCopyingRef.current = false;
+      }
     }
-
-    setCopyRecord({ url: targetUrl, state: "error" });
   }
 
   const copyLabel =
@@ -129,12 +153,14 @@ export function DocsPageActions({ markdownUrl, editUrl, issueUrl, labels }: Docs
     >
       <div className="flex flex-wrap items-center gap-2">
         <button
+          ref={copyButtonRef}
           type="button"
           onClick={handleCopyMarkdown}
-          disabled={copyState === "copying"}
+          aria-disabled={isCopying || undefined}
+          aria-busy={isCopying || undefined}
           data-copy-markdown=""
           data-copy-state={copyState}
-          className={`${ACTION_ITEM_CLASS} cursor-pointer disabled:cursor-wait disabled:opacity-70`}
+          className={`${ACTION_ITEM_CLASS} cursor-pointer aria-disabled:cursor-wait aria-disabled:opacity-70`}
         >
           {copyState === "copied" ? (
             <Check className="size-3.5 shrink-0 text-[var(--tb-deep)]" aria-hidden="true" />
@@ -206,7 +232,7 @@ export function DocsPageActions({ markdownUrl, editUrl, issueUrl, labels }: Docs
             </a>
             <button
               type="button"
-              onClick={handleCopyMarkdown}
+              onClick={handleRetryCopyMarkdown}
               data-copy-error-retry=""
               className={`${RECOVERY_ACTION_CLASS} cursor-pointer`}
             >
