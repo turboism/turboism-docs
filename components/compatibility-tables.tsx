@@ -387,7 +387,7 @@ export function CompatibilityReleaseTable({
                   <td>{s.channelLabels[rel.channel]}</td>
                   <td>
                     <code>{rel.cubismRange}</code>{" "}
-                    <span className="text-slate-500 text-xs">
+                    <span className="text-[var(--tb-muted-on-soft)] text-xs">
                       (
                       {isAll
                         ? s.allReviewedVersionsNote(rel.cubismVersions.length)
@@ -503,7 +503,7 @@ function renderCoverageCell(cell: MinorCoverageCell, locale: Language) {
       <span title={s.statusFullLabel}>
         <span aria-hidden="true">✓</span>
         <span className="sr-only">{s.statusFullLabel}</span>{" "}
-        <span className="text-slate-500 text-xs">
+        <span className="text-[var(--tb-muted-on-soft)] text-xs">
           ({cell.total}/{cell.total})
         </span>
       </span>
@@ -511,7 +511,7 @@ function renderCoverageCell(cell: MinorCoverageCell, locale: Language) {
   }
   if (cell.status === "none") {
     return (
-      <span className="text-slate-500" title={s.statusNoneLabel}>
+      <span className="text-[var(--tb-muted-on-soft)]" title={s.statusNoneLabel}>
         <span aria-hidden="true">✗</span>
         <span className="sr-only">{s.statusNoneLabel}</span>{" "}
         <span className="text-xs">(0/{cell.total})</span>
@@ -523,7 +523,7 @@ function renderCoverageCell(cell: MinorCoverageCell, locale: Language) {
       <span title={s.statusPartialLabel}>
         <span aria-hidden="true">◐ → ✓</span>
         <span className="sr-only">{s.statusPartialLabel}</span> <code>{cell.fullFrom}+</code>{" "}
-        <span className="text-slate-500 text-xs">
+        <span className="text-[var(--tb-muted-on-soft)] text-xs">
           ({cell.minAdmitted}–{cell.maxAdmitted}/{cell.total})
         </span>
       </span>
@@ -533,7 +533,7 @@ function renderCoverageCell(cell: MinorCoverageCell, locale: Language) {
     <span title={s.statusPartialLabel}>
       <span aria-hidden="true">◐</span>
       <span className="sr-only">{s.statusPartialLabel}</span>{" "}
-      <span className="text-slate-500 text-xs">
+      <span className="text-[var(--tb-muted-on-soft)] text-xs">
         ({cell.maxAdmitted}/{cell.total})
       </span>
     </span>
@@ -592,7 +592,7 @@ export function CompatibilityCapabilityTable({
         </table>
       </ScrollableTableRegion>
 
-      <p className="text-slate-500 text-xs">{s.legendText}</p>
+      <p className="text-[var(--tb-muted-on-soft)] text-xs">{s.legendText}</p>
 
       <ScrollableTableRegion caption={s.capabilityGroupTableCaption}>
         <table>
