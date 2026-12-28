@@ -231,6 +231,15 @@ test("pageActionLabels provides all four locales with View Markdown and error re
   assert.match(actionsComponent, /data-copy-error-dismiss=""/);
   assert.match(actionsComponent, /aria-live="polite"/);
   assert.match(actionsComponent, /min-h-11/);
+  assert.doesNotMatch(actionsComponent, /\sdisabled=\{copyState === "copying"\}/);
+  assert.doesNotMatch(actionsComponent, /\sdisabled=/);
+  assert.match(actionsComponent, /aria-disabled=/);
+  assert.match(actionsComponent, /aria-busy=/);
+  assert.match(actionsComponent, /aria-disabled:cursor-wait/);
+  assert.match(actionsComponent, /aria-disabled:opacity-70/);
+  assert.match(actionsComponent, /copyButtonRef\s*=\s*useRef<HTMLButtonElement \| null>\(null\)/);
+  assert.match(actionsComponent, /ref=\{copyButtonRef\}/);
+  assert.match(actionsComponent, /copyButtonRef\.current\?\.focus\(\)/);
 
   const docsPage = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
   const recoveryIndex = docsPage.indexOf("<CrossChannelRecovery");
