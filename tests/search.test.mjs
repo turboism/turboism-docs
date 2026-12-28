@@ -1110,6 +1110,125 @@ test("searchSdkSymbols supports exact, prefix, camelCase, dotted package/module 
   assert.equal(mergedBroad.length, fakeDocs.length + DEFAULT_FUSED_SDK_LIMIT);
 });
 
+test("prepareSdkSymbolIndex defers id, url, and camelTokens while preserving exact id/url formatting and camelCase boundary edge cases", () => {
+  const { stableIndex, betaIndex } = buildChannelSdkSymbolIndexes(REPO_ROOT);
+  const stablePrepared = prepareSdkSymbolIndex(stableIndex);
+  const betaPrepared = prepareSdkSymbolIndex(betaIndex);
+
+  assert.equal(stablePrepared.javaBasePath, "/docs/sdk");
+  assert.equal(betaPrepared.javaBasePath, "/docs/sdk-beta");
+  assert.equal(betaPrepared.pythonBasePath, "/docs/python-sdk");
+
+  for (const prepared of [stablePrepared, betaPrepared]) {
+    assert.ok(prepared.items.length > 0);
+    for (let i = 0; i < prepared.items.length; i += 1) {
+      const entry = prepared.items[i];
+      assert.equal("id" in entry, false, "Prepared entry must not eagerly materialize id");
+      assert.equal("url" in entry, false, "Prepared entry must not eagerly materialize url");
+      assert.equal(
+        "camelTokens" in entry,
+        false,
+        "Prepared entry must not eagerly materialize camelTokens",
+      );
+      assert.equal(entry.index, i);
+      assert.equal(typeof entry.anchor, "string");
+    }
+  }
+
+  // Synthetic edge cases: index 0 with empty anchor, acronyms, digits, parens, null owner, package/module
+  const syntheticPrepared = prepareSdkSymbolIndex({
+    channel: "beta",
+    sources: {
+      java: { basePath: "/docs/sdk-beta" },
+      python: { basePath: "/docs/python-sdk" },
+    },
+    containers: ["dev.turboism.net", "turboism.http_utils"],
+    owners: ["URLParser", "HTTP2Server"],
+    entries: [
+      // index 0 with empty anchor must produce ":0" in id
+      [0, 1, "URLParser", 0, -1, "", "Parses URLs"],
+      // member with parens and acronym owner
+      [0, 2, "parseURL(String,int)", 0, 0, "parseURL(java.lang.String,int)", ""],
+      // digit-to-uppercase boundary
+      [0, 1, "HTTP2Server", 0, -1, "", ""],
+      // package kind (scans container, owner is null)
+      [0, 0, "dev.turboism.net", 0, -1, "", ""],
+      // python module kind (scans snake_case container)
+      [1, 3, "turboism.http_utils", 1, -1, "", ""],
+    ],
+  });
+
+  const urlParserHits = searchSdkSymbols(syntheticPrepared, "url parser", {
+    scope: "java",
+    includeScore: true,
+  });
+  assert.equal(urlParserHits[0].sdk.symbol, "URLParser");
+  assert.equal(
+    urlParserHits[0].id,
+    "sdk:beta:java:type:dev.turboism.net::URLParser:0",
+    "Empty anchor at index 0 must format id suffix as :0",
+  );
+  assert.equal(urlParserHits[0].url, "/docs/sdk-beta/dev/turboism/net/URLParser.html");
+  // Exact 2-token camelCase match (480) + "url" leaf startsWith (220) + "parser" leaf includes (160) + type kind bonus (60)
+  assert.equal(urlParserHits[0]._score, 920);
+
+  const methodHits = searchSdkSymbols(syntheticPrepared, "parse url", {
+    scope: "java",
+    includeScore: true,
+  });
+  const parseMethod = methodHits.find((item) => item.sdk.symbol === "parseURL(String,int)");
+  assert.ok(parseMethod, "Expected parenthesized method parseURL(String,int) to match 'parse url'");
+  assert.equal(
+    parseMethod.id,
+    "sdk:beta:java:member:dev.turboism.net:URLParser:parseURL(String,int):parseURL(java.lang.String,int)",
+  );
+  assert.equal(
+    parseMethod.url,
+    "/docs/sdk-beta/dev/turboism/net/URLParser.html#parseURL(java.lang.String,int)",
+  );
+  // Parameter type inside parens must not match as a symbol token
+  assert.equal(searchSdkSymbols(syntheticPrepared, "parseURL String", { scope: "java" }).length, 0);
+
+  const http2Hits = searchSdkSymbols(syntheticPrepared, "http2 server", {
+    scope: "java",
+    includeScore: true,
+  });
+  assert.equal(http2Hits[0].sdk.symbol, "HTTP2Server");
+  assert.equal(http2Hits[0].id, "sdk:beta:java:type:dev.turboism.net::HTTP2Server:2");
+  assert.equal(http2Hits[0]._score, 920);
+
+  const pyModHits = searchSdkSymbols(syntheticPrepared, "http utils", {
+    scope: "python",
+    includeScore: true,
+  });
+  assert.equal(pyModHits[0].sdk.kind, "module");
+  assert.equal(
+    pyModHits[0].id,
+    "sdk:beta:python:module:turboism.http_utils::turboism.http_utils:4",
+  );
+  assert.equal(pyModHits[0].url, "/docs/python-sdk/turboism/http_utils.html");
+
+  // Real index id/url & cross-channel equivalence checks
+  const stableExact = searchSdkSymbols(stablePrepared, "ActionRegistry", { scope: "java" })[0];
+  const betaExact = searchSdkSymbols(betaPrepared, "ActionRegistry", { scope: "java" })[0];
+  assert.ok(
+    stableExact.id.startsWith("sdk:stable:java:type:dev.turboism.sdk.action::ActionRegistry:"),
+  );
+  assert.ok(betaExact.id.startsWith("sdk:beta:java:type:dev.turboism.sdk.action::ActionRegistry:"));
+  assert.equal(stableExact.url, "/docs/sdk/dev/turboism/sdk/action/ActionRegistry.html");
+  assert.equal(betaExact.url, "/docs/sdk-beta/dev/turboism/sdk/action/ActionRegistry.html");
+
+  const stableCamel = searchSdkSymbols(stablePrepared, "action registry", { scope: "java" });
+  const camelType = stableCamel.find((item) => item.sdk.symbol === "ActionRegistry");
+  assert.ok(camelType);
+  assert.equal(camelType.id, stableExact.id);
+  assert.equal(camelType.url, stableExact.url);
+
+  const betaPyMod = searchSdkSymbols(betaPrepared, "turboism.action", { scope: "python" })[0];
+  assert.ok(betaPyMod.id.startsWith("sdk:beta:python:module:turboism.action::turboism.action:"));
+  assert.equal(betaPyMod.url, "/docs/python-sdk/turboism/action.html");
+});
+
 test("createChannelSearchHandler fuses MDX + SDK symbols, honors scope, caches per channel, and supports Stable->Beta Python probing", async () => {
   const stableRecords = collectMdxFiles(STABLE_CONTENT_ROOT).map(
     parseMdxRecord(STABLE_CONTENT_ROOT, ""),
