@@ -44,7 +44,7 @@ disable / shutdown:         reverse manifest order
 
 모든 전체 수명 주기 Python 플러그인은 플러그인의 `DisposableScope`에 바인딩된 각자의 **전용 동반 CPython 워커**(`PythonHostManager`) 안에서 실행됩니다. 워커는 동일한 네 가지 선택적 훅(`init(ctx)`, `enable()`, `disable()`, `shutdown()`)을 구현하며, 모듈 로드·`init(ctx)`·`enable()` 중 어느 단계에서든 실패하면 플러그인이 롤백되고 워커가 깔끔하게 종료됩니다.
 
-`init(ctx)`가 실행되기 전에 커널은 Python 플러그인 진입점의 모든 `@subscribe_event` 메서드를 사전 검색(`PythonPluginBridge`)하여 Java `@SubscribeEvent`와 동일한 시맨틱으로 런타임 이벤트 파이프라인에 연결합니다. 이러한 진입점 구독은 플러그인이 비활성화되거나 언로드될 때 자동으로 해제됩니다. 진입점에 대해 `register_event_subscribers(self.ctx, self)`를 **함께 호출하지 마세요**(중복 콜백이 등록됩니다). 수동 `register_event_subscribers(ctx, helper)`는 진입점 외의 별도 헬퍼 객체에만 사용하고 반환된 등록을 `ctx.disposable_scope()`에 등록하세요.
+`PL_ENABLE` 단계(`init(ctx)` 완료 후 `enable()` 실행 직전)에서 Python 워커는 플러그인 진입점에 대해 자동으로 `register_event_subscribers`를 호출하여 모든 `@subscribe_event` 메서드를 등록하며, `PL_DISABLE` 및 `PL_SHUTDOWN` 시 이러한 진입점 등록을 자동으로 닫습니다. 진입점에 대해 `register_event_subscribers(self.ctx, self)`를 **함께 호출하지 마세요**(중복 콜백이 등록됩니다). 수동 `register_event_subscribers(ctx, helper)`는 진입점 외의 별도 헬퍼 객체에만 사용하고 반환된 등록을 `ctx.disposable_scope()`에 등록하세요.
 
 ## 등록과 disposable 스코프
 
@@ -83,14 +83,14 @@ context.disposableScope().register(action);
 
 ## 흔한 실수
 
-| 실수                                                                | 영향                                                                                | 해결 방법                                                          |
-| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `init()`에서 액션 등록                                              | 비활성화 시 철회되며, 다시 활성화할 때 `init`이 반드시 다시 실행되는 것은 아닙니다. | `enable()`에서 등록하세요.                                         |
-| `disposableScope().register(...)` / `ctx.disposable_scope()` 누락   | 비활성화 후에도 등록이 남아 ClassLoader나 워커를 붙잡아 둘 수 있습니다.             | 모든 핸들을 등록하세요.                                            |
-| Python 진입점에서 `register_event_subscribers(self.ctx, self)` 호출 | 커널이 자동 검색한 `@subscribe_event`와 중복되어 콜백이 두 번 실행됩니다.           | 진입점은 커널 자동 검색에 맡기고 별도 헬퍼 객체만 수동 등록하세요. |
-| `enable()`에서 예외를 삼킴                                          | 플러그인이 활성화된 것처럼 보이지만 기능의 절반이 빠져 있습니다.                    | Runtime이 롤백할 수 있도록 예외를 전파하세요.                      |
-| `Parameter` 등 모델 오브젝트를 필드에 보관                          | 문서 전환 후 안전하게 실패(fail closed)합니다.                                      | 매번 `context.cubism()`에서 다시 해석하세요.                       |
-| 직접 스레드나 타이머 시작                                           | Runtime의 통제 밖에 있으며 비활성화 후에도 살아남습니다.                            | `context.tasks()`를 사용하고 핸들을 등록하세요.                    |
+| 실수                                                                | 영향                                                                                     | 해결 방법                                                                 |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `init()`에서 액션 등록                                              | 비활성화 시 철회되며, 다시 활성화할 때 `init`이 반드시 다시 실행되는 것은 아닙니다.      | `enable()`에서 등록하세요.                                                |
+| `disposableScope().register(...)` / `ctx.disposable_scope()` 누락   | 비활성화 후에도 등록이 남아 ClassLoader나 워커를 붙잡아 둘 수 있습니다.                  | 모든 핸들을 등록하세요.                                                   |
+| Python 진입점에서 `register_event_subscribers(self.ctx, self)` 호출 | 워커가 `PL_ENABLE` 시 자동 등록한 `@subscribe_event`와 중복되어 콜백이 두 번 실행됩니다. | 진입점은 `PL_ENABLE` 자동 등록에 맡기고 별도 헬퍼 객체만 수동 등록하세요. |
+| `enable()`에서 예외를 삼킴                                          | 플러그인이 활성화된 것처럼 보이지만 기능의 절반이 빠져 있습니다.                         | Runtime이 롤백할 수 있도록 예외를 전파하세요.                             |
+| `Parameter` 등 모델 오브젝트를 필드에 보관                          | 문서 전환 후 안전하게 실패(fail closed)합니다.                                           | 매번 `context.cubism()`에서 다시 해석하세요.                              |
+| 직접 스레드나 타이머 시작                                           | Runtime의 통제 밖에 있으며 비활성화 후에도 살아남습니다.                                 | `context.tasks()`를 사용하고 핸들을 등록하세요.                           |
 
 ## 참고
 
