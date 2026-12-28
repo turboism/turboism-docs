@@ -82,3 +82,27 @@ test("docs layout uses bg-white/95 on mobile and bg-white/60 on desktop for side
     `Expected ${relPath} sidebar to use bg-white/95 lg:bg-white/60 backdrop-blur-md`,
   );
 });
+
+test("compatibility tables use --tb-muted-on-soft (#605674) with WCAG AA contrast instead of text-slate-500", () => {
+  const brandCss = readRepoFile("brand/brand.css");
+  assert.ok(brandCss.includes("--tb-muted-on-soft:#605674"));
+  assert.ok(brandCss.includes("--tb-soft:#F1EEF9"));
+
+  for (const bg of ["#ffffff", "#F1EEF9"]) {
+    assert.ok(
+      contrastRatio("#605674", bg) >= 4.5,
+      `Expected --tb-muted-on-soft (#605674) on ${bg} to meet WCAG AA (>= 4.5:1)`,
+    );
+  }
+
+  const compatibilityTables = readRepoFile("components/compatibility-tables.tsx");
+  assert.doesNotMatch(
+    compatibilityTables,
+    /\btext-slate-500\b/,
+    "Expected components/compatibility-tables.tsx to not use text-slate-500",
+  );
+  assert.ok(
+    compatibilityTables.includes("text-[var(--tb-muted-on-soft)]"),
+    "Expected components/compatibility-tables.tsx to use text-[var(--tb-muted-on-soft)]",
+  );
+});
