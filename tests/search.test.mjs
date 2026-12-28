@@ -32,6 +32,14 @@ import {
   parseJavadocSearchIndex,
   parsePythonSearchIndex,
 } from "../scripts/build-sdk-symbol-index.mjs";
+import {
+  SEARCH_SCOPE_ALL,
+  SEARCH_SCOPE_DOCS,
+  SEARCH_SCOPE_JAVA,
+  SEARCH_SCOPE_PYTHON,
+  coerceSearchScopeForChannel,
+  getAvailableSearchScopes,
+} from "../lib/search-scope.mjs";
 import { CHANNEL_BETA, CHANNEL_STABLE, getChannelFromPathname } from "../lib/channel-routing.mjs";
 import {
   buildOppositeChannelSearchUrl,
@@ -674,15 +682,15 @@ test("ChannelSearchDialog syncs channel tag on pathname switches and wires debou
   assert.match(dialog, /getChannelFromPathname\(pathname\)/);
   assert.match(
     dialog,
-    /useOnChange\(activeChannel,\s*\(nextChannel\)\s*=>\s*\{\s*setTag\(nextChannel\);?\s*\}\)/,
-    "ChannelSearchDialog must reset the selected channel tag when pathname switches between Stable and Beta",
+    /useOnChange\(activeChannel,\s*\(nextChannel\)\s*=>\s*\{\s*handleChannelChange\(nextChannel\);?\s*\}\)/,
+    "ChannelSearchDialog must reset the selected channel tag and coerce scope when pathname switches between Stable and Beta",
   );
   assert.match(dialog, /useDocsSearch\(/);
   assert.match(dialog, /new AbortController\(\)/);
   assert.match(dialog, /controller\.abort\(\)/);
   assert.match(dialog, /shouldProbeOppositeChannel\(/);
   assert.match(dialog, /probeOppositeChannel\(/);
-  assert.match(dialog, /onClick=\{\(\) => setTag\(oppositeChannel\)\}/);
+  assert.match(dialog, /onClick=\{\(\) => handleChannelChange\(oppositeChannel\)\}/);
 
   assert.equal(getChannelFromPathname("/en"), CHANNEL_STABLE);
   assert.equal(getChannelFromPathname("/en/build-a-plugin/graaljs-scripts"), CHANNEL_STABLE);
@@ -1305,7 +1313,7 @@ test("ChannelSearchDialog renders accessible error alert with retry counter when
   assert.match(dialog, /const \[retryCount,\s*setRetryCount\] = useState\(0\)/);
   assert.match(
     dialog,
-    /useMemo\(\s*\(\)\s*=>[\s\S]*createScopedSearchClient\([\s\S]*retryCount[\s\S]*\),\s*\[api,\s*locale,\s*currentChannel,\s*scope,\s*retryCount\],?\s*\)/,
+    /useMemo\(\s*\(\)\s*=>[\s\S]*createScopedSearchClient\([\s\S]*retryCount[\s\S]*\),\s*\[api,\s*locale,\s*currentChannel,\s*effectiveScope,\s*retryCount\],?\s*\)/,
     "ChannelSearchDialog must refresh createScopedSearchClient and its deps when retryCount increments",
   );
   assert.match(
@@ -1354,4 +1362,128 @@ test("ChannelSearchDialog provides accessible input label, keyboard-reachable ch
     /onKeyDown=\{\(event\)\s*=>\s*\{\s*if\s*\(event\.key === "Enter"\)\s*\{\s*event\.stopPropagation\(\);\s*\}\s*\}\}/,
     "ChannelSearchDialog must stop Enter keydown propagation on TagsListItem so SearchDialogList does not intercept it",
   );
+});
+
+test("getAvailableSearchScopes and coerceSearchScopeForChannel isolate Python SDK scope to Beta", () => {
+  assert.deepEqual(getAvailableSearchScopes(CHANNEL_STABLE), [
+    SEARCH_SCOPE_ALL,
+    SEARCH_SCOPE_DOCS,
+    SEARCH_SCOPE_JAVA,
+  ]);
+  assert.deepEqual(getAvailableSearchScopes(CHANNEL_BETA), [
+    SEARCH_SCOPE_ALL,
+    SEARCH_SCOPE_DOCS,
+    SEARCH_SCOPE_JAVA,
+    SEARCH_SCOPE_PYTHON,
+  ]);
+  assert.deepEqual(getAvailableSearchScopes(undefined), [
+    SEARCH_SCOPE_ALL,
+    SEARCH_SCOPE_DOCS,
+    SEARCH_SCOPE_JAVA,
+  ]);
+
+  assert.equal(
+    coerceSearchScopeForChannel(SEARCH_SCOPE_PYTHON, CHANNEL_STABLE),
+    SEARCH_SCOPE_ALL,
+    "Python scope must coerce back to all on Stable",
+  );
+  assert.equal(coerceSearchScopeForChannel("PYTHON", CHANNEL_STABLE), SEARCH_SCOPE_ALL);
+  assert.equal(coerceSearchScopeForChannel(SEARCH_SCOPE_JAVA, CHANNEL_STABLE), SEARCH_SCOPE_JAVA);
+  assert.equal(coerceSearchScopeForChannel(SEARCH_SCOPE_DOCS, CHANNEL_STABLE), SEARCH_SCOPE_DOCS);
+  assert.equal(coerceSearchScopeForChannel(SEARCH_SCOPE_PYTHON, CHANNEL_BETA), SEARCH_SCOPE_PYTHON);
+  assert.equal(coerceSearchScopeForChannel("invalid-scope", CHANNEL_BETA), SEARCH_SCOPE_ALL);
+
+  // Opposite-channel probe must be skipped when Beta searches Python SDK (unavailable on Stable)
+  assert.equal(
+    shouldProbeOppositeChannel({
+      open: true,
+      query: "nonexistent_py_symbol",
+      isLoading: false,
+      results: [],
+      activeChannel: CHANNEL_BETA,
+      scope: SEARCH_SCOPE_PYTHON,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldProbeOppositeChannel({
+      open: true,
+      query: "ActionRegistry",
+      isLoading: false,
+      results: [],
+      activeChannel: CHANNEL_BETA,
+      scope: SEARCH_SCOPE_JAVA,
+    }),
+    true,
+  );
+  assert.equal(
+    shouldProbeOppositeChannel({
+      open: true,
+      query: "ActionRegistry",
+      isLoading: false,
+      results: [],
+      activeChannel: CHANNEL_STABLE,
+      scope: SEARCH_SCOPE_DOCS,
+    }),
+    true,
+  );
+});
+
+test("ChannelSearchDialog enforces channel-aware scopes, narrow-scope empty recovery, docs highlights/breadcrumbs, native SDK anchor links, and skeleton scope bar", () => {
+  const dialog = readFileSync(
+    path.join(REPO_ROOT, "components", "channel-search-dialog.tsx"),
+    "utf8",
+  );
+  const searchCopy = readFileSync(
+    path.join(REPO_ROOT, "components", "channel-search-copy.ts"),
+    "utf8",
+  );
+  const lazyWrapper = readFileSync(
+    path.join(REPO_ROOT, "components", "lazy-channel-search-dialog.tsx"),
+    "utf8",
+  );
+
+  // 1. Channel-aware scope bar and unified channel-change coercion
+  assert.match(dialog, /getAvailableSearchScopes\(\s*currentChannel,?\s*\)/);
+  assert.match(dialog, /coerceSearchScopeForChannel\(prevScope,\s*resolvedChannel\)/);
+  assert.match(dialog, /onTagChange=\{handleChannelChange\}/);
+
+  // 2. Narrow-scope empty state with one-click reset button and 4-locale copy completeness
+  assert.match(dialog, /data-search-empty-scope=\{effectiveScope\}/);
+  assert.match(dialog, /data-search-reset-scope=""/);
+  assert.match(dialog, /onClick=\{\(\) => setScope\(SEARCH_SCOPE_ALL\)\}/);
+  assert.match(dialog, /copy\.formatNoResultsInScope\(activeScopeLabel\)/);
+  assert.match(dialog, /copy\.formatNoResultsInScopeBothChannels\(activeScopeLabel\)/);
+
+  const copyMapSection = searchCopy.slice(searchCopy.indexOf("export const channelSearchCopy"));
+  for (const key of [
+    "resetScopeAction",
+    "formatNoResultsInScope",
+    "formatNoResultsInScopeBothChannels",
+  ]) {
+    const matches = copyMapSection.match(new RegExp(`\\b${key}:`, "g")) ?? [];
+    assert.equal(
+      matches.length,
+      LOCALES.length,
+      `Expected ${key} in all ${LOCALES.length} locales in channel-search-copy.ts`,
+    );
+  }
+
+  // 3. Docs results preserve keyword highlighting and breadcrumbs alongside sourceDocs badge
+  assert.match(dialog, /renderHighlightedContent\(item\.content,\s*item\.contentWithHighlights\)/);
+  assert.match(dialog, /data-search-result-breadcrumbs=""/);
+  assert.match(dialog, /item\.breadcrumbs\.map\(/);
+
+  // 4. SDK symbol results render native <a href> via useSearchList without nesting inside <button>
+  assert.match(dialog, /function SdkSearchResultListItem\(/);
+  assert.match(dialog, /useSearchList\(\)/);
+  assert.match(
+    dialog,
+    /<a[\s\S]*?href=\{sdkItem\.url\}[\s\S]*?data-search-result-url=\{sdkItem\.url\}/,
+  );
+  assert.match(dialog, /event\.metaKey\s*\|\|\s*event\.ctrlKey/);
+
+  // 5. Lazy search dialog skeleton reserves scope bar placeholder height
+  assert.match(lazyWrapper, /data-search-scope-bar-skeleton=""/);
+  assert.match(lazyWrapper, /getAvailableSearchScopes\(activeChannel\)/);
 });
