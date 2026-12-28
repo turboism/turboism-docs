@@ -22,10 +22,17 @@ export interface SdkSearchResultItem {
   sdk: SdkSymbolMetadata;
 }
 
+export interface PreparedSdkSymbolPartition {
+  items: unknown[];
+  trigrams: Map<string, Uint32Array>;
+  exact: Map<string, Uint32Array>;
+}
+
 export interface PreparedSdkSymbolIndex {
   channel: DocChannel;
   sources: Record<string, unknown>;
   items: unknown[];
+  partitions: Record<SdkLanguage, PreparedSdkSymbolPartition>;
 }
 
 export declare const SEARCH_SCOPE_ALL: "all";

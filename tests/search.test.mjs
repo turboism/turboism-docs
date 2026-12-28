@@ -1355,3 +1355,374 @@ test("ChannelSearchDialog provides accessible input label, keyboard-reachable ch
     "ChannelSearchDialog must stop Enter keydown propagation on TagsListItem so SearchDialogList does not intercept it",
   );
 });
+
+/**
+ * Standalone reference implementation of the original linear-scan SDK symbol
+ * scorer used to verify 100% behavioral equivalence of the inverted-index
+ * candidate pruning and scoring hot-path refactor.
+ */
+function referenceLinearSearchSdkSymbols(preparedIndex, rawQuery, options = {}) {
+  const scope = normalizeSearchScope(options.scope);
+  if (scope === "docs") return [];
+  const trimmed = typeof rawQuery === "string" ? rawQuery.trim() : "";
+  if (trimmed.length === 0) return [];
+
+  const maxResults =
+    typeof options.limit === "number" && options.limit >= 0
+      ? options.limit
+      : scope === "all"
+        ? DEFAULT_FUSED_SDK_LIMIT
+        : 30;
+  if (maxResults === 0) return [];
+
+  const kindBonus = {
+    type: 60,
+    class: 60,
+    package: 50,
+    module: 50,
+    member: 20,
+    function: 20,
+    variable: 10,
+  };
+  const matchCamel = (queryTokens, entryTokens) => {
+    if (queryTokens.length === 0 || entryTokens.length === 0) return 0;
+    let exactHits = 0;
+    let prefixHits = 0;
+    for (const qt of queryTokens) {
+      let best = 0;
+      for (const et of entryTokens) {
+        if (et === qt) {
+          best = 2;
+          break;
+        }
+        if (et.startsWith(qt)) {
+          best = Math.max(best, 1);
+        }
+      }
+      if (best === 0) return 0;
+      if (best === 2) exactHits += 1;
+      else prefixHits += 1;
+    }
+    if (exactHits === queryTokens.length && queryTokens.length === entryTokens.length) return 480;
+    if (exactHits === queryTokens.length) return 400;
+    return 300 + exactHits * 30 + prefixHits * 10;
+  };
+
+  const rawLower = trimmed.toLowerCase();
+  const terms = rawLower.split(/\s+/).filter(Boolean);
+  const queryTokens = splitIdentifierTokens(trimmed);
+  const languageFilter = scope === "java" ? "java" : scope === "python" ? "python" : null;
+  const top = [];
+
+  for (const entry of preparedIndex.items) {
+    if (languageFilter && entry.language !== languageFilter) continue;
+
+    let score = 0;
+    let isExact = false;
+    const isContainerKind = entry.kind === "package" || entry.kind === "module";
+    const isTypeKind = entry.kind === "type" || entry.kind === "class";
+    const hasSymbolPunctuationOrCase = /[A-Z._()]/.test(trimmed);
+
+    const matchesQualified =
+      entry.qualifiedLower === rawLower ||
+      (entry.ownerLeafLower && entry.ownerLeafLower === rawLower);
+    const matchesLeaf =
+      !isContainerKind && (entry.leafLower === rawLower || entry.nameNoParensLower === rawLower);
+
+    if (matchesQualified || matchesLeaf) {
+      isExact = matchesQualified || isTypeKind || hasSymbolPunctuationOrCase;
+      score += 1200;
+      if (isTypeKind) score += 140;
+      else if (isContainerKind) score += 120;
+    } else if (
+      entry.leafLower.startsWith(rawLower) ||
+      entry.nameNoParensLower.startsWith(rawLower) ||
+      (entry.ownerLeafLower && entry.ownerLeafLower.startsWith(rawLower)) ||
+      entry.qualifiedLower.startsWith(rawLower)
+    ) {
+      score += 550;
+    }
+
+    if (queryTokens.length > 0) {
+      const camelScore = matchCamel(queryTokens, entry.camelTokens);
+      if (camelScore > 0) score += camelScore;
+    }
+
+    let allTermsMatched = true;
+    for (const term of terms) {
+      if (
+        entry.leafLower === term ||
+        entry.nameNoParensLower === term ||
+        entry.qualifiedLower === term
+      ) {
+        score += 320;
+      } else if (
+        entry.leafLower.startsWith(term) ||
+        entry.nameNoParensLower.startsWith(term) ||
+        entry.qualifiedLower.startsWith(term)
+      ) {
+        score += 220;
+      } else if (entry.leafLower.includes(term) || entry.nameNoParensLower.includes(term)) {
+        score += 160;
+      } else if (entry.qualifiedLower.includes(term)) {
+        score += 110;
+      } else if (term.length >= 3 && entry.summaryLower && entry.summaryLower.includes(term)) {
+        score += 30;
+      } else {
+        const matchedCamel = entry.camelTokens.some((et) => et.startsWith(term));
+        if (matchedCamel) {
+          score += 140;
+        } else {
+          allTermsMatched = false;
+          break;
+        }
+      }
+    }
+    if (!allTermsMatched || score === 0) continue;
+    score += kindBonus[entry.kind] ?? 0;
+
+    if (top.length === maxResults) {
+      const worst = top[maxResults - 1];
+      if (score < worst.score || (score === worst.score && entry.nameLen >= worst.entry.nameLen)) {
+        continue;
+      }
+    }
+    let pos = top.length < maxResults ? top.length : maxResults - 1;
+    if (top.length < maxResults) top.push(null);
+    while (pos > 0) {
+      const prev = top[pos - 1];
+      const better =
+        score > prev.score ||
+        (score === prev.score && entry.nameLen < prev.entry.nameLen) ||
+        (score === prev.score &&
+          entry.nameLen === prev.entry.nameLen &&
+          entry.qualifiedLen < prev.entry.qualifiedLen);
+      if (better) {
+        top[pos] = prev;
+        pos -= 1;
+      } else {
+        break;
+      }
+    }
+    top[pos] = { entry, score, isExact };
+  }
+
+  return top.map(({ entry, score, isExact }) => {
+    const item = {
+      id: entry.id,
+      type: "page",
+      url: entry.url,
+      content: entry.name,
+      sdk: {
+        language: entry.language,
+        kind: entry.kind,
+        symbol: entry.name,
+        container: entry.container,
+        owner: entry.owner,
+        summary: entry.summary,
+      },
+    };
+    if (options.includeScore) {
+      return { ...item, _score: score, _exact: isExact };
+    }
+    return item;
+  });
+}
+
+test("prepareSdkSymbolIndex builds per-language Uint32Array inverted indexes and prunes candidates during search", () => {
+  const { stableIndex, betaIndex } = buildChannelSdkSymbolIndexes(REPO_ROOT);
+  const stablePrepared = prepareSdkSymbolIndex(stableIndex);
+  const betaPrepared = prepareSdkSymbolIndex(betaIndex);
+
+  // Partition integrity & backward-compatible items array
+  assert.equal(stablePrepared.partitions.java.items.length, stablePrepared.items.length);
+  assert.equal(stablePrepared.partitions.python.items.length, 0);
+  assert.equal(
+    betaPrepared.partitions.java.items.length + betaPrepared.partitions.python.items.length,
+    betaPrepared.items.length,
+  );
+  assert.ok(betaPrepared.partitions.java.trigrams instanceof Map);
+  assert.ok(betaPrepared.partitions.python.trigrams instanceof Map);
+  assert.ok(betaPrepared.partitions.java.exact instanceof Map);
+  assert.ok(betaPrepared.partitions.python.exact instanceof Map);
+
+  // Posting lists must be strictly ascending Uint32Arrays
+  const actPosting = betaPrepared.partitions.java.trigrams.get("act");
+  assert.ok(actPosting instanceof Uint32Array && actPosting.length > 0);
+  for (let i = 1; i < actPosting.length; i += 1) {
+    assert.ok(actPosting[i] > actPosting[i - 1], "trigram posting list must be strictly ascending");
+  }
+  const exactPosting = betaPrepared.partitions.java.exact.get("actionregistry");
+  assert.ok(exactPosting instanceof Uint32Array && exactPosting.length > 0);
+
+  // Instrument partition item accesses to assert inverted-index pruning and language isolation
+  let javaReads = 0;
+  let pythonReads = 0;
+  const wrapItems = (arr, onRead) =>
+    new Proxy(arr, {
+      get(target, prop, receiver) {
+        if (typeof prop === "string" && /^\d+$/.test(prop)) {
+          onRead();
+        }
+        return Reflect.get(target, prop, receiver);
+      },
+    });
+
+  const instrumentedBeta = {
+    ...betaPrepared,
+    partitions: {
+      java: {
+        ...betaPrepared.partitions.java,
+        items: wrapItems(betaPrepared.partitions.java.items, () => {
+          javaReads += 1;
+        }),
+      },
+      python: {
+        ...betaPrepared.partitions.python,
+        items: wrapItems(betaPrepared.partitions.python.items, () => {
+          pythonReads += 1;
+        }),
+      },
+    },
+  };
+
+  // 1. Specific 3-gram query evaluates only a tiny fraction of 24,521 symbols
+  javaReads = 0;
+  pythonReads = 0;
+  const regHits = searchSdkSymbols(instrumentedBeta, "ActionRegistry", {
+    scope: "all",
+    includeScore: true,
+  });
+  assert.ok(regHits.length > 0);
+  assert.ok(
+    javaReads + pythonReads < 200,
+    `Expected inverted index to prune ActionRegistry candidates below 200, got ${javaReads + pythonReads}`,
+  );
+
+  // 2. Zero-hit query short-circuits on missing trigram with 0 item evaluations
+  javaReads = 0;
+  pythonReads = 0;
+  assert.deepEqual(searchSdkSymbols(instrumentedBeta, "xyznotfound", { scope: "all" }), []);
+  assert.equal(javaReads, 0, "Zero-hit query must not scan Java items");
+  assert.equal(pythonReads, 0, "Zero-hit query must not scan Python items");
+
+  // 3. Single-language scope completely skips the opposite partition
+  javaReads = 0;
+  pythonReads = 0;
+  const pyOnly = searchSdkSymbols(instrumentedBeta, "turboism.action", { scope: "python" });
+  assert.ok(pyOnly.length > 0);
+  assert.equal(javaReads, 0, "scope=python must not touch Java partition");
+  assert.ok(pythonReads > 0 && pythonReads < 500);
+
+  // 4. Short-term (< 3 chars) query falls back to target language partition only
+  javaReads = 0;
+  pythonReads = 0;
+  const shortJava = searchSdkSymbols(instrumentedBeta, "ab", { scope: "java" });
+  assert.ok(shortJava.length > 0);
+  assert.equal(javaReads, betaPrepared.partitions.java.items.length);
+  assert.equal(pythonReads, 0, "Short-term scope=java fallback must not touch Python partition");
+});
+
+test("searchSdkSymbols matches reference linear scan 100% across real Stable/Beta indexes, scopes, and query shapes", () => {
+  const { stableIndex, betaIndex } = buildChannelSdkSymbolIndexes(REPO_ROOT);
+  const stablePrepared = prepareSdkSymbolIndex(stableIndex);
+  const betaPrepared = prepareSdkSymbolIndex(betaIndex);
+
+  const scopes = ["all", "java", "python", "docs"];
+  const queries = [
+    "a",
+    "ab",
+    "id",
+    "ActionRegistry",
+    "AbstractTurboismPlugin",
+    "ActionRegistry.Action",
+    "action registry",
+    "get parameter value",
+    "turboism.action",
+    "dev.turboism.sdk.cubism.expressionpose",
+    "model",
+    "get id",
+    "action menu",
+    "model parameter",
+    "xyznotfound",
+  ];
+
+  for (const [label, prepared] of [
+    ["stable", stablePrepared],
+    ["beta", betaPrepared],
+  ]) {
+    for (const scope of scopes) {
+      for (const query of queries) {
+        const actual = searchSdkSymbols(prepared, query, { scope, includeScore: true });
+        const expected = referenceLinearSearchSdkSymbols(prepared, query, {
+          scope,
+          includeScore: true,
+        });
+        assert.deepEqual(
+          actual,
+          expected,
+          `Result/score mismatch on ${label} scope=${scope} query=${JSON.stringify(query)}`,
+        );
+      }
+    }
+  }
+});
+
+test("searchSdkSymbols 3-gram index preserves 100% recall across leaf, nameNoParens, ownerLeaf, qualified, camelTokens, summary, and container-name branches", () => {
+  const syntheticRaw = {
+    schemaVersion: 1,
+    channel: "beta",
+    sources: {
+      java: { version: "1.0.0", basePath: "/docs/sdk-beta" },
+      python: { version: "1.0.0", basePath: "/docs/python-sdk" },
+    },
+    containers: ["dev.example.pkg", "pypkg.submod"],
+    owners: ["OwnerWidget"],
+    entries: [
+      // Java package whose name differs from container
+      [0, 0, "custompkgalias", 0, -1, "", "Package summary mentioning zephyr"],
+      // Java type with camelCase tokens and summary-only keyword
+      [0, 1, "CamelTokenSymbol", 0, -1, "", "Handles kaleidoscope interpolation"],
+      // Java member with parens and owner
+      [0, 2, "computeValue(int, String)", 0, 0, "computeValue(int,java.lang.String)", ""],
+      // Python module
+      [1, 3, "pypkg.submod", 1, -1, "", "Python module summary with nebula"],
+      // Python function with snake_case and summary-only keyword
+      [1, 5, "render_frame_buffer", 1, -1, "", "Flushes vertex pipeline"],
+    ],
+  };
+
+  const prepared = prepareSdkSymbolIndex(syntheticRaw);
+  const testCases = [
+    ["custompkgalias", "java", "custompkgalias"],
+    ["zephyr", "java", "custompkgalias"],
+    ["CamelTokenSymbol", "java", "CamelTokenSymbol"],
+    ["cam tok", "java", "CamelTokenSymbol"],
+    ["kaleidoscope", "java", "CamelTokenSymbol"],
+    ["computeValue", "java", "computeValue(int, String)"],
+    ["OwnerWidget.computeValue", "java", "computeValue(int, String)"],
+    ["dev.example.pkg.OwnerWidget.computeValue", "java", "computeValue(int, String)"],
+    ["nebula", "python", "pypkg.submod"],
+    ["render frame", "python", "render_frame_buffer"],
+    ["vertex", "python", "render_frame_buffer"],
+    ["co", "java", "computeValue(int, String)"],
+    ["re", "python", "render_frame_buffer"],
+  ];
+
+  for (const [query, scope, expectedSymbol] of testCases) {
+    const actual = searchSdkSymbols(prepared, query, { scope, includeScore: true });
+    const expected = referenceLinearSearchSdkSymbols(prepared, query, {
+      scope,
+      includeScore: true,
+    });
+    assert.deepEqual(
+      actual,
+      expected,
+      `Synthetic equivalence mismatch for query=${JSON.stringify(query)} scope=${scope}`,
+    );
+    assert.ok(
+      actual.some((item) => item.sdk.symbol === expectedSymbol),
+      `Expected ${expectedSymbol} for query=${JSON.stringify(query)} scope=${scope}`,
+    );
+  }
+});
