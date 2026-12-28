@@ -286,7 +286,10 @@ test("repository passes all live documentation, runtime, exception, channel, ins
     if (channel === "beta") {
       assert.deepEqual(checkPythonSdkSnippets(REPO_ROOT, contentRoot), []);
       assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
-      assert.deepEqual(checkBetaPythonParityDocs(contentRoot), []);
+      assert.deepEqual(
+        checkBetaPythonParityDocs(contentRoot, undefined, { repoRoot: REPO_ROOT }),
+        [],
+      );
       assert.deepEqual(checkBetaCompatibilityAndPluginDocs(REPO_ROOT, contentRoot), []);
       assert.deepEqual(checkBetaJavadocLinks(contentRoot), []);
     }
@@ -912,6 +915,173 @@ test("checkChannelContentGuards enforces Beta release-tag feature gates for turb
       dir,
       "lib/compatibility/beta-data.json",
       JSON.stringify({ sourceCommitFull: "f09cf8bf7e10587cd1e2c01c477649925dc39bfc" }, null, 2),
+    );
+    assert.deepEqual(checkChannelContentGuards(dir), []);
+  });
+});
+
+test("checkChannelContentGuards enforces Beta release-tag feature gates for @subscribe_event failure boundaries and entrypoint pre-discovery across all 4 locales", () => {
+  withTempDir((dir) => {
+    const betaFeatureGates = {
+      pythonSubscribeEventFailureBoundary: {
+        minVersion: "0.70.19-beta.2",
+        blockedSourceCommits: ["2b475824707265681f384c9e9502f0c43e5097f5"],
+        upstreamCommits: ["16e29851e9faf537d5bb83b0f8e935f397a61d34"],
+      },
+      pythonEntrypointEventPrediscovery: {
+        minVersion: "0.70.19-beta.2",
+        blockedSourceCommits: ["2b475824707265681f384c9e9502f0c43e5097f5"],
+        upstreamCommits: ["16e29851e9faf537d5bb83b0f8e935f397a61d34"],
+      },
+    };
+    const makeManifest = (betaVersion) => ({
+      format: "turboism-docs.channels/v1",
+      retiredVersions: ["0.67.4", "5.3.04"],
+      channels: {
+        stable: {
+          version: "0.70.16",
+          contentDir: "content/docs/stable",
+          disallowedVersionPrefixes: ["0.70.17", "0.70.18", "0.70.19"],
+        },
+        beta: {
+          version: betaVersion,
+          contentDir: "content/docs/beta",
+          noindex: true,
+          disallowedVersionPrefixes: ["0.70.17", "0.70.18"],
+          featureGates: betaFeatureGates,
+        },
+      },
+    });
+
+    writeFixtureFile(
+      dir,
+      "docs-channels.json",
+      JSON.stringify(makeManifest("0.70.19-beta.1"), null, 2),
+    );
+    writeFixtureFile(
+      dir,
+      "lib/compatibility/beta-data.json",
+      JSON.stringify({ sourceCommitFull: "2b475824707265681f384c9e9502f0c43e5097f5" }, null, 2),
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/ok.mdx",
+      "---\ntitle: Stable\ndescription: Stable\n---\nSupports 0.70.16.\n",
+    );
+
+    // Allowed 0.70.19-beta.1 Python PL_ENABLE wording and Java @SubscribeEvent prose
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/build-a-plugin/valid-beta1.mdx",
+      "---\ntitle: Valid Beta 1\ndescription: Valid\n---\nDuring `PL_ENABLE`, the Python worker calls `register_event_subscribers` on the entrypoint for `@subscribe_event` methods and closes them on `PL_DISABLE` / `PL_SHUTDOWN`. Java entrypoints use `@SubscribeEvent` with `turboism-event-processor`.\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/build-a-plugin/valid-beta1.zh.mdx",
+      "---\ntitle: 有效文档\ndescription: 有效\n---\n在 `PL_ENABLE` 阶段，Python 工作进程自动对入口点调用 `register_event_subscribers` 注册 `@subscribe_event` 方法，并在 `PL_DISABLE` 时关闭。\n",
+    );
+
+    // Blocked leaks across all 4 locales
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/build-a-plugin/failure-boundary-leak.mdx",
+      "---\ntitle: Failure Boundary\ndescription: Leak\n---\nPass `failure_boundary='demo'` to `@subscribe_event`.\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/build-a-plugin/no-interception-leak.zh.mdx",
+      "---\ntitle: No Interception\ndescription: Leak\n---\n传入 `no_failure_interception=True` 可跳过集中式故障拦截。\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/build-a-plugin/bridge-leak.mdx",
+      "---\ntitle: Bridge\ndescription: Leak\n---\nThe kernel discovers handlers through `PythonPluginBridge`.\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/build-a-plugin/prediscover-en.mdx",
+      "---\ntitle: EN Leak\ndescription: Leak\n---\nBefore `init(ctx)` executes, the kernel pre-discovers all `@subscribe_event` methods on the entrypoint.\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/build-a-plugin/prediscover-zh.zh.mdx",
+      "---\ntitle: ZH Leak\ndescription: Leak\n---\n在 `init(ctx)` 执行前，内核会自动预发现入口点上的 `@subscribe_event` 方法。\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/build-a-plugin/prediscover-ja.ja.mdx",
+      "---\ntitle: JA Leak\ndescription: Leak\n---\n`init(ctx)` の実行前に、カーネルはエントリポイント上の `@subscribe_event` メソッドを事前検出します。\n",
+    );
+    writeFixtureFile(
+      dir,
+      "content/docs/beta/build-a-plugin/prediscover-ko.ko.mdx",
+      "---\ntitle: KO Leak\ndescription: Leak\n---\n`init(ctx)`가 실행되기 전에 커널이 진입점의 `@subscribe_event` 메서드를 자동으로 사전 검색합니다.\n",
+    );
+
+    const beta1Errors = checkChannelContentGuards(dir);
+    assert.ok(!beta1Errors.some((msg) => msg.includes("valid-beta1")), beta1Errors.join("\n"));
+    assert.ok(
+      beta1Errors.some(
+        (msg) =>
+          msg.includes("pythonSubscribeEventFailureBoundary") &&
+          msg.includes("failure_boundary") &&
+          msg.includes("failure-boundary-leak.mdx"),
+      ),
+      beta1Errors.join("\n"),
+    );
+    assert.ok(
+      beta1Errors.some(
+        (msg) =>
+          msg.includes("pythonSubscribeEventFailureBoundary") &&
+          msg.includes("no_failure_interception") &&
+          msg.includes("no-interception-leak.zh.mdx"),
+      ),
+      beta1Errors.join("\n"),
+    );
+    for (const file of [
+      "bridge-leak.mdx",
+      "prediscover-en.mdx",
+      "prediscover-zh.zh.mdx",
+      "prediscover-ja.ja.mdx",
+      "prediscover-ko.ko.mdx",
+    ]) {
+      assert.ok(
+        beta1Errors.some(
+          (msg) => msg.includes("pythonEntrypointEventPrediscovery") && msg.includes(file),
+        ),
+        `Expected pythonEntrypointEventPrediscovery error for ${file}, got:\n${beta1Errors.join("\n")}`,
+      );
+    }
+
+    // Bumping Beta version to 0.70.19-beta.2 while beta-data.json still points to the v0.70.19-beta.1 commit stays blocked.
+    writeFixtureFile(
+      dir,
+      "docs-channels.json",
+      JSON.stringify(makeManifest("0.70.19-beta.2"), null, 2),
+    );
+    const staleCommitErrors = checkChannelContentGuards(dir);
+    assert.ok(
+      staleCommitErrors.some(
+        (msg) =>
+          msg.includes("2b475824707265681f384c9e9502f0c43e5097f5") &&
+          msg.includes("failure-boundary-leak.mdx"),
+      ),
+      staleCommitErrors.join("\n"),
+    );
+    assert.ok(
+      staleCommitErrors.some(
+        (msg) =>
+          msg.includes("2b475824707265681f384c9e9502f0c43e5097f5") &&
+          msg.includes("prediscover-ko.ko.mdx"),
+      ),
+      staleCommitErrors.join("\n"),
+    );
+
+    // Upgrading both Beta version (>= 0.70.19-beta.2) and beta-data.json sourceCommitFull unblocks both gates.
+    writeFixtureFile(
+      dir,
+      "lib/compatibility/beta-data.json",
+      JSON.stringify({ sourceCommitFull: "16e29851e9faf537d5bb83b0f8e935f397a61d34" }, null, 2),
     );
     assert.deepEqual(checkChannelContentGuards(dir), []);
   });
@@ -2859,7 +3029,7 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
     const contentRoot = path.join(dir, "content", "docs", "beta");
     const validContent = {
       "build-a-plugin/python-sdk":
-        "format category tags resources i18n capabilities lifecycle eventExports eventImports eventContracts normalizeLegacyV2 PluginCustomEvent SdkInputStream PluginPaths configDir dataDir cacheDir stateDir bake_physics_async bake_motion_sync_async IllegalStateException failure_boundary no_failure_interception README_ja.md README_ko.md",
+        "format category tags resources i18n capabilities lifecycle eventExports eventImports eventContracts normalizeLegacyV2 PluginCustomEvent SdkInputStream PluginPaths configDir dataDir cacheDir stateDir bake_physics_async bake_motion_sync_async IllegalStateException README_ja.md README_ko.md",
       "build-a-plugin/python-first-plugin":
         "schemaVersion lifecycle PluginPaths PluginCustomEvent SdkInputStream bake_physics_async scripts/build.py",
       "build-a-plugin/overview": "lifecycle.hotReload ./python-first-plugin",
@@ -2874,7 +3044,7 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
       "build-a-plugin/key-mechanisms/threads-and-tasks":
         "submit(PluginTaskRequest) SdkFuture bake_physics_async bake_motion_sync_async\nNote: scheduleWithFixedDelay(FixedDelayTaskRequest) is deprecated; do not use it in new plugins.",
       "reference/sdk-api":
-        "/docs/python-sdk/index.html PluginCustomEvent SdkInputStream PluginPaths bakePhysicsAsync 0.70.19 dev.turboism.sdk.cubism.expressionpose dev.turboism.sdk.ui.surface failure_boundary no_failure_interception",
+        "/docs/python-sdk/index.html PluginCustomEvent SdkInputStream PluginPaths bakePhysicsAsync 0.70.19 dev.turboism.sdk.cubism.expressionpose dev.turboism.sdk.ui.surface",
     };
 
     for (const [base, body] of Object.entries(validContent)) {
@@ -2883,6 +3053,41 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
       }
     }
     assert.deepEqual(checkBetaPythonParityDocs(contentRoot), []);
+
+    // When pythonSubscribeEventFailureBoundary is unlocked (>= 0.70.19-beta.2), missing failure_boundary / no_failure_interception are flagged.
+    const unlockedManifest = {
+      channels: {
+        beta: {
+          version: "0.70.19-beta.2",
+          featureGates: {
+            pythonSubscribeEventFailureBoundary: {
+              minVersion: "0.70.19-beta.2",
+              blockedSourceCommits: ["2b475824707265681f384c9e9502f0c43e5097f5"],
+            },
+          },
+        },
+      },
+    };
+    const gatedErrors = checkBetaPythonParityDocs(contentRoot, undefined, {
+      repoRoot: dir,
+      manifest: unlockedManifest,
+    });
+    assert.ok(
+      gatedErrors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "failure_boundary"') &&
+          msg.includes("build-a-plugin/python-sdk.mdx"),
+      ),
+      gatedErrors.join("\n"),
+    );
+    assert.ok(
+      gatedErrors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "no_failure_interception"') &&
+          msg.includes("reference/sdk-api.ko.mdx"),
+      ),
+      gatedErrors.join("\n"),
+    );
 
     writeFixtureFile(contentRoot, "build-a-plugin/python-sdk.ko.mdx", "incomplete");
     writeFixtureFile(

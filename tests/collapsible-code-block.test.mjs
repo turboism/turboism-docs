@@ -135,6 +135,14 @@ function extractSummaryFromHtml(html) {
     .replaceAll("&#x27;", "'");
 }
 
+function extractLanguageNameFromHtml(html) {
+  const match = html.match(
+    /<span class="code-block-meta"><span>[\s\S]*?<\/span><span>([\s\S]*?)<\/span><\/span>/,
+  );
+  assert.ok(match, `Expected language label in .code-block-meta: ${html}`);
+  return match[1];
+}
+
 test("source.config.ts attaches data-code-comment and components/mdx.tsx forwards it", () => {
   const sourceConfig = readFileSync(path.join(REPO_ROOT, "source.config.ts"), "utf8");
   const mdx = readFileSync(path.join(REPO_ROOT, "components", "mdx.tsx"), "utf8");
@@ -314,7 +322,7 @@ test("parity between build-time precomputed metadata and runtime fallback across
     },
     {
       name: "untitled unknown language without comment",
-      lang: "properties",
+      lang: "unknownlang",
       code: "key=value",
     },
   ];
@@ -352,6 +360,105 @@ test("parity between build-time precomputed metadata and runtime fallback across
         extractSummaryFromHtml(precomputedHtml),
         extractSummaryFromHtml(fallbackHtml),
         `Summary mismatch for locale=${locale}, case=${c.name}`,
+      );
+    }
+  }
+});
+
+test("maps python, powershell, properties, aliases, casing, tsx, and unknown fallback across all four locales", () => {
+  const harness = loadInstrumentedCollapsibleCodeBlock();
+  const { CollapsibleCodeBlock } = harness;
+
+  const expectedByLocale = {
+    ko: {
+      python: "Python 예제",
+      powershell: "PowerShell 명령",
+      properties: "Properties 설정",
+      bash: "셸 명령",
+      javascript: "JavaScript 예제",
+      yaml: "YAML 설정",
+      markdown: "Markdown 내용",
+      typescript: "TypeScript 예제",
+      fallback: "코드",
+    },
+    en: {
+      python: "Python example",
+      powershell: "PowerShell command",
+      properties: "Properties configuration",
+      bash: "Shell command",
+      javascript: "JavaScript example",
+      yaml: "YAML configuration",
+      markdown: "Markdown context",
+      typescript: "TypeScript example",
+      fallback: "Code",
+    },
+    zh: {
+      python: "Python 示例",
+      powershell: "PowerShell 命令",
+      properties: "Properties 配置",
+      bash: "命令行示例",
+      javascript: "JavaScript 示例",
+      yaml: "YAML 配置",
+      markdown: "Markdown 上下文",
+      typescript: "TypeScript 示例",
+      fallback: "代码",
+    },
+    ja: {
+      python: "Python の例",
+      powershell: "PowerShell コマンド",
+      properties: "Properties 設定",
+      bash: "コマンド例",
+      javascript: "JavaScript の例",
+      yaml: "YAML 設定",
+      markdown: "Markdown コンテキスト",
+      typescript: "TypeScript の例",
+      fallback: "コード",
+    },
+  };
+
+  const cases = [
+    { inputLang: "python", expectedName: "Python", descKey: "python" },
+    { inputLang: "Python", expectedName: "Python", descKey: "python" },
+    { inputLang: "py", expectedName: "Python", descKey: "python" },
+    { inputLang: "powershell", expectedName: "PowerShell", descKey: "powershell" },
+    { inputLang: "PS1", expectedName: "PowerShell", descKey: "powershell" },
+    { inputLang: "pwsh", expectedName: "PowerShell", descKey: "powershell" },
+    { inputLang: "properties", expectedName: "Properties", descKey: "properties" },
+    { inputLang: "sh", expectedName: "Bash", descKey: "bash" },
+    { inputLang: "shell", expectedName: "Bash", descKey: "bash" },
+    { inputLang: "js", expectedName: "JavaScript", descKey: "javascript" },
+    { inputLang: "yml", expectedName: "YAML", descKey: "yaml" },
+    { inputLang: "md", expectedName: "Markdown", descKey: "markdown" },
+    { inputLang: "ts", expectedName: "TypeScript", descKey: "typescript" },
+    { inputLang: "tsx", expectedName: "TSX", descKey: "typescript" },
+    { inputLang: "TSX", expectedName: "TSX", descKey: "typescript" },
+    { inputLang: "unknownlang", expectedName: "UNKNOWNLANG", descKey: "fallback" },
+  ];
+
+  for (const [locale, expected] of Object.entries(expectedByLocale)) {
+    harness.setLanguage(locale);
+    for (const c of cases) {
+      const html = renderToStaticMarkup(
+        React.createElement(
+          CollapsibleCodeBlock,
+          {
+            "data-code-language": c.inputLang,
+            "data-code-lines": 1,
+            "data-code-comment": "",
+          },
+          makeHighlightedChildren("x = 1", c.inputLang),
+        ),
+      );
+
+      assert.equal(
+        extractLanguageNameFromHtml(html),
+        c.expectedName,
+        `Language name mismatch for locale=${locale}, inputLang=${c.inputLang}`,
+      );
+      assert.equal(
+        extractSummaryFromHtml(html),
+        expected[c.descKey],
+        `Summary mismatch for locale=${locale}, inputLang=${c.inputLang}`,
       );
     }
   }

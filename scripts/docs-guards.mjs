@@ -26,6 +26,27 @@ const BETA_PYTHON_CLI_PATTERNS = [
   /(?<![A-Za-z0-9_-])turboism-plugin(?![A-Za-z0-9_-])/i,
   /\b(?:python(?:3)?\s+-m\s+)?turboism\.plugin_cli\b/i,
 ];
+const BETA_PYTHON_SUBSCRIBE_EVENT_FAILURE_BOUNDARY_PATTERNS = [
+  /\bfailure_boundary\b/,
+  /\bno_failure_interception\b/,
+];
+const BETA_PYTHON_ENTRYPOINT_EVENT_PREDISCOVERY_PATTERNS = [
+  /\bPythonPluginBridge\b/,
+  /\bpre-?discover(?:s|ed|ing|y)?\b[^\n]{0,120}@subscribe_event|@subscribe_event[^\n]{0,120}\bpre-?discover(?:s|ed|ing|y)?\b/i,
+  /\bbefore\s+`?init\s*\(\s*ctx\s*\)`?[^\n]{0,120}@subscribe_event/i,
+  /\bkernel\b[^\n]{0,80}(?:auto(?:matically)?[- ]?(?:pre-?)?discover(?:s|ed|ing|y)?|auto-?wires?)[^\n]{0,120}@subscribe_event|@subscribe_event[^\n]{0,120}\bkernel\b[^\n]{0,60}(?:auto(?:matically)?[- ]?(?:pre-?)?discover(?:s|ed|ing|y)?|auto-?wires?)/i,
+  /预发现[^\n]{0,80}@subscribe_event|@subscribe_event[^\n]{0,80}预发现/,
+  /在\s*`?init\s*\(\s*ctx\s*\)`?\s*(?:执行)?(?:之)?前[^\n]{0,80}@subscribe_event/,
+  /内核[^\n]{0,40}自动(?:预)?发现[^\n]{0,80}@subscribe_event|@subscribe_event[^\n]{0,80}内核[^\n]{0,30}自动(?:预)?发现/,
+  /内核[^\n]{0,30}自动绑定[^\n]{0,40}@subscribe_event|入口点依赖内核自动发现/,
+  /事前検出[^\n]{0,80}@subscribe_event|@subscribe_event[^\n]{0,80}事前検出/,
+  /`?init\s*\(\s*ctx\s*\)`?\s*の(?:実行)?前に[^\n]{0,80}@subscribe_event/,
+  /カーネル(?:が|は)[^\n]{0,40}自動(?:的に)?(?:事前)?検出[^\n]{0,80}@subscribe_event|@subscribe_event[^\n]{0,80}カーネル(?:が|は)[^\n]{0,30}自動(?:的に)?(?:事前)?検出/,
+  /사전\s*검색[^\n]{0,80}@subscribe_event|@subscribe_event[^\n]{0,80}사전\s*검색/,
+  /`?init\s*\(\s*ctx\s*\)`?(?:가|이)?\s*(?:실행)?되기\s*전에[^\n]{0,80}@subscribe_event/,
+  /커널(?:이|은|는)[^\n]{0,40}자동(?:으로)?\s*(?:사전\s*)?검색[^\n]{0,80}@subscribe_event|@subscribe_event[^\n]{0,80}커널(?:이|은|는)[^\n]{0,30}자동(?:으로)?\s*(?:사전\s*)?검색/,
+  /커널\s*자동\s*검색/,
+];
 const JAVA_SIDECAR_PATH_PATTERN = /META-INF\/turboism\/cubism-versions\.json/gi;
 const BARE_CUBISM_VERSIONS_PATTERN = /\bcubism-versions\.json\b/i;
 const PYTHON_CONTEXT_PATTERN = /\bpython\b|turboism\.plugin_cli|requirements\.txt|\.py\b/i;
@@ -1350,6 +1371,18 @@ export function checkChannelContentGuards(repoRoot, manifestOverride = null, opt
     manifest,
     options,
   );
+  const betaSubscribeEventFailureBoundaryGate = evaluateBetaFeatureGate(
+    repoRoot,
+    "pythonSubscribeEventFailureBoundary",
+    manifest,
+    options,
+  );
+  const betaEntrypointEventPrediscoveryGate = evaluateBetaFeatureGate(
+    repoRoot,
+    "pythonEntrypointEventPrediscovery",
+    manifest,
+    options,
+  );
 
   for (const [channelId, channelConfig] of Object.entries(manifest.channels ?? {})) {
     const contentRoot = join(repoRoot, channelConfig.contentDir);
@@ -1421,6 +1454,34 @@ export function checkChannelContentGuards(repoRoot, manifestOverride = null, opt
           errors.push(
             `Unreleased Beta feature "pythonRootCubismVersionsSidecar" term "cubism-versions.json" found in beta doc ${rel} (${betaSidecarGate.reason})`,
           );
+        }
+        if (
+          betaSubscribeEventFailureBoundaryGate.configured &&
+          !betaSubscribeEventFailureBoundaryGate.enabled
+        ) {
+          for (const pattern of BETA_PYTHON_SUBSCRIBE_EVENT_FAILURE_BOUNDARY_PATTERNS) {
+            const match = raw.match(pattern);
+            if (match) {
+              errors.push(
+                `Unreleased Beta feature "pythonSubscribeEventFailureBoundary" term "${match[0].trim()}" found in beta doc ${rel} (${betaSubscribeEventFailureBoundaryGate.reason})`,
+              );
+              break;
+            }
+          }
+        }
+        if (
+          betaEntrypointEventPrediscoveryGate.configured &&
+          !betaEntrypointEventPrediscoveryGate.enabled
+        ) {
+          for (const pattern of BETA_PYTHON_ENTRYPOINT_EVENT_PREDISCOVERY_PATTERNS) {
+            const match = raw.match(pattern);
+            if (match) {
+              errors.push(
+                `Unreleased Beta feature "pythonEntrypointEventPrediscovery" term "${match[0].trim()}" found in beta doc ${rel} (${betaEntrypointEventPrediscoveryGate.reason})`,
+              );
+              break;
+            }
+          }
         }
       }
     }
@@ -2399,11 +2460,12 @@ const BETA_PYTHON_PARITY_RULES = [
       "bake_physics_async",
       "bake_motion_sync_async",
       "IllegalStateException",
-      "failure_boundary",
-      "no_failure_interception",
       "README_ja.md",
       "README_ko.md",
     ],
+    gatedTokens: {
+      pythonSubscribeEventFailureBoundary: ["failure_boundary", "no_failure_interception"],
+    },
   },
   {
     baseName: join("build-a-plugin", "python-first-plugin"),
@@ -2475,9 +2537,10 @@ const BETA_PYTHON_PARITY_RULES = [
       "0.70.19",
       "dev.turboism.sdk.cubism.expressionpose",
       "dev.turboism.sdk.ui.surface",
-      "failure_boundary",
-      "no_failure_interception",
     ],
+    gatedTokens: {
+      pythonSubscribeEventFailureBoundary: ["failure_boundary", "no_failure_interception"],
+    },
   },
 ];
 
@@ -2485,10 +2548,23 @@ const DEPRECATION_CONTEXT_PATTERN =
   /deprecated|avoid|do\s+not\s+use|legacy|已弃用|废弃|不要使用|旧式|非推奨|使用しないで|旧|지원\s*중단|사용하지\s*마세요|레거시/i;
 
 /** Verifies Beta Python SDK, tutorial, overview, local-development, key-mechanisms, and SDK API docs maintain parity across all locales. */
-export function checkBetaPythonParityDocs(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
+export function checkBetaPythonParityDocs(
+  contentRoot,
+  requiredLocales = DEFAULT_REQUIRED_LOCALES,
+  options = {},
+) {
   const errors = [];
+  const { repoRoot = null, manifest = null } = options;
 
-  for (const { baseName, requiredTokens } of BETA_PYTHON_PARITY_RULES) {
+  for (const { baseName, requiredTokens, gatedTokens } of BETA_PYTHON_PARITY_RULES) {
+    const activeTokens = [...requiredTokens];
+    if (gatedTokens && (repoRoot || manifest)) {
+      for (const [featureId, tokens] of Object.entries(gatedTokens)) {
+        if (evaluateBetaFeatureGate(repoRoot ?? "", featureId, manifest, options).enabled) {
+          activeTokens.push(...tokens);
+        }
+      }
+    }
     for (const filePath of localizedGuidePaths(contentRoot, baseName, requiredLocales)) {
       const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
       if (!existsSync(filePath)) {
@@ -2496,7 +2572,7 @@ export function checkBetaPythonParityDocs(contentRoot, requiredLocales = DEFAULT
         continue;
       }
       const raw = readFileSync(filePath, "utf8");
-      for (const token of requiredTokens) {
+      for (const token of activeTokens) {
         if (!raw.includes(token)) {
           errors.push(`Missing required Python parity term "${token}" in ${rel}`);
         }

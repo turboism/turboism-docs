@@ -24,6 +24,9 @@ const languageNames: Record<string, string> = {
   kotlin: "Kotlin",
   markdown: "Markdown",
   plaintext: "Text",
+  powershell: "PowerShell",
+  properties: "Properties",
+  python: "Python",
   text: "Text",
   ts: "TypeScript",
   tsx: "TSX",
@@ -31,6 +34,24 @@ const languageNames: Record<string, string> = {
   xml: "XML",
   yaml: "YAML",
 };
+
+const languageAliases: Record<string, string> = {
+  js: "javascript",
+  md: "markdown",
+  ps1: "powershell",
+  pwsh: "powershell",
+  py: "python",
+  sh: "bash",
+  shell: "bash",
+  ts: "typescript",
+  yml: "yaml",
+};
+
+function normalizeLanguage(language: string): string {
+  const lower = language.trim().toLowerCase();
+  if (!lower) return "text";
+  return languageAliases[lower] ?? lower;
+}
 
 type CodeBlockLocaleLabels = {
   code: string;
@@ -52,6 +73,9 @@ const codeBlockLabels: Record<Language, CodeBlockLocaleLabels> = {
       kotlin: "Kotlin 설정",
       markdown: "Markdown 내용",
       plaintext: "텍스트 예제",
+      powershell: "PowerShell 명령",
+      properties: "Properties 설정",
+      python: "Python 예제",
       text: "텍스트 예제",
       typescript: "TypeScript 예제",
       xml: "XML 설정",
@@ -70,6 +94,9 @@ const codeBlockLabels: Record<Language, CodeBlockLocaleLabels> = {
       kotlin: "Kotlin configuration",
       markdown: "Markdown context",
       plaintext: "Text example",
+      powershell: "PowerShell command",
+      properties: "Properties configuration",
+      python: "Python example",
       text: "Text example",
       typescript: "TypeScript example",
       xml: "XML configuration",
@@ -88,6 +115,9 @@ const codeBlockLabels: Record<Language, CodeBlockLocaleLabels> = {
       kotlin: "Kotlin 配置",
       markdown: "Markdown 上下文",
       plaintext: "文本示例",
+      powershell: "PowerShell 命令",
+      properties: "Properties 配置",
+      python: "Python 示例",
       text: "文本示例",
       typescript: "TypeScript 示例",
       xml: "XML 配置",
@@ -106,6 +136,9 @@ const codeBlockLabels: Record<Language, CodeBlockLocaleLabels> = {
       kotlin: "Kotlin 設定",
       markdown: "Markdown コンテキスト",
       plaintext: "テキスト例",
+      powershell: "PowerShell コマンド",
+      properties: "Properties 設定",
+      python: "Python の例",
       text: "テキスト例",
       typescript: "TypeScript の例",
       xml: "XML 設定",
@@ -270,14 +303,24 @@ export function CollapsibleCodeBlock({
     [children, needsCodeText],
   );
   const language = sourceLanguage ?? metadata.language ?? "text";
+  const normalizedLanguage = normalizeLanguage(language);
+  const descriptionLanguage = normalizedLanguage === "tsx" ? "typescript" : normalizedLanguage;
   const lineCount =
     resolvedLineCount ?? (code === undefined || code.length === 0 ? 0 : code.split("\n").length);
   const labels = codeBlockLabels[pageLanguage];
   const summary = useMemo(
-    () => describeCode(title, language, code, sourceComment, labels.descriptions, labels.code),
-    [code, labels.code, labels.descriptions, language, sourceComment, title],
+    () =>
+      describeCode(
+        title,
+        descriptionLanguage,
+        code,
+        sourceComment,
+        labels.descriptions,
+        labels.code,
+      ),
+    [code, descriptionLanguage, labels.code, labels.descriptions, sourceComment, title],
   );
-  const languageName = languageNames[language] ?? language.toUpperCase();
+  const languageName = languageNames[normalizedLanguage] ?? language.toUpperCase();
   const lineLabel = lineCount === 1 ? labels.line : labels.lines;
   const handleToggle = useCallback(() => {
     setOpen((value) => !value);

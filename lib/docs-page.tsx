@@ -231,7 +231,12 @@ export async function DocsChannelPage({
         >
           <PanelLeft className="size-5" aria-hidden="true" />
         </SidebarTrigger>
-        <ChannelSwitcher variant="compact" language={lang} initialChannel={channel} />
+        <ChannelSwitcher
+          variant="compact"
+          language={lang}
+          initialChannel={channel}
+          hideFallbackNotice={Boolean(stableTarget)}
+        />
       </div>
       {stableTarget && (
         <BetaPrereleaseBanner

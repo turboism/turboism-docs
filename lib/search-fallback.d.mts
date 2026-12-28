@@ -18,6 +18,7 @@ export function shouldProbeOppositeChannel(params: {
   results: unknown;
   error?: unknown;
   activeChannel: string | undefined;
+  scope?: SearchScope;
 }): boolean;
 
 export function buildOppositeChannelSearchUrl(params: {

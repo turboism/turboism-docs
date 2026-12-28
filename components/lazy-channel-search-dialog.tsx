@@ -2,10 +2,20 @@
 
 import { createContext, useContext, useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { Search } from "lucide-react";
 import type { DefaultSearchDialogProps } from "fumadocs-ui/components/dialog/search-default";
 import { channelSearchCopy } from "@/components/channel-search-copy";
 import { useLanguage } from "@/components/language-provider";
+import { getChannelFromPathname } from "@/lib/channels";
+import { getAvailableSearchScopes, type SearchScope } from "@/lib/search-scope.mjs";
+
+const SKELETON_SCOPE_WIDTHS: Record<SearchScope, string> = {
+  all: "w-10",
+  docs: "w-12",
+  java: "w-[74px]",
+  python: "w-[86px]",
+};
 
 interface LazySearchDialogContextValue {
   open: boolean;
@@ -22,6 +32,9 @@ const LazySearchDialogContext = createContext<LazySearchDialogContextValue>({
  * dimensions while the dynamic ChannelSearchDialog chunk is downloading.
  */
 export function SearchDialogSkeleton({ open, onOpenChange }: LazySearchDialogContextValue) {
+  const pathname = usePathname() ?? "";
+  const activeChannel = getChannelFromPathname(pathname);
+  const availableScopes = getAvailableSearchScopes(activeChannel);
   const { language } = useLanguage();
   const copy = channelSearchCopy[language];
 
@@ -77,6 +90,19 @@ export function SearchDialogSkeleton({ open, onOpenChange }: LazySearchDialogCon
           >
             ESC
           </button>
+        </div>
+
+        <div
+          data-search-scope-bar-skeleton=""
+          aria-hidden="true"
+          className="flex flex-wrap items-center gap-1.5 border-b bg-fd-secondary/30 px-3 py-2"
+        >
+          {availableScopes.map((scopeValue) => (
+            <div
+              key={scopeValue}
+              className={`h-[26px] animate-pulse rounded-md bg-fd-muted ${SKELETON_SCOPE_WIDTHS[scopeValue]}`}
+            />
+          ))}
         </div>
 
         <div className="flex flex-col gap-2.5 p-3" aria-hidden="true">
