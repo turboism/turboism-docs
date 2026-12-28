@@ -79,6 +79,7 @@ export interface ChannelSwitcherProps {
   initialChannel: DocChannel;
   missingTargetSlugs?: readonly string[];
   labels?: ChannelSwitcherLabels;
+  hideFallbackNotice?: boolean;
 }
 
 interface ChannelAppearance {
@@ -131,6 +132,7 @@ export function ChannelSwitcher({
   missingTargetSlugs,
   labels: labelsProp,
   variant = VARIANT_SIDEBAR,
+  hideFallbackNotice = false,
 }: ChannelSwitcherProps) {
   const pathname = usePathname() ?? "";
   const contextMissingSlugs = useContext(ChannelMissingSlugsContext);
@@ -400,7 +402,7 @@ export function ChannelSwitcher({
         )}
       </div>
 
-      {inactiveFallbackNote && (
+      {!hideFallbackNotice && inactiveFallbackNote && (
         <p
           data-channel-fallback-notice=""
           className={
