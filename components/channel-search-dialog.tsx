@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { AlertCircle, ArrowRight, Loader2, RotateCcw, SearchX } from "lucide-react";
-import type { SortedResult } from "fumadocs-core/search";
+import { AlertCircle, ArrowRight, ChevronRight, Loader2, RotateCcw, SearchX } from "lucide-react";
+import type { HighlightedText, SortedResult } from "fumadocs-core/search";
 import { useDocsSearch } from "fumadocs-core/search/client";
 import { useOnChange } from "fumadocs-core/utils/use-on-change";
 import { useI18n } from "fumadocs-ui/contexts/i18n";
@@ -21,6 +21,7 @@ import {
   SearchDialogOverlay,
   TagsList,
   TagsListItem,
+  useSearchList,
   type SearchItemType,
 } from "fumadocs-ui/components/dialog/search";
 import {
@@ -41,6 +42,8 @@ import {
   SEARCH_SCOPE_DOCS,
   SEARCH_SCOPE_JAVA,
   SEARCH_SCOPE_PYTHON,
+  coerceSearchScopeForChannel,
+  getAvailableSearchScopes,
   type SdkSearchResultItem,
   type SearchScope,
 } from "@/lib/search-scope.mjs";
@@ -112,6 +115,39 @@ function createScopedSearchClient({
   };
 }
 
+function renderHighlightedContent(
+  content: ReactNode,
+  contentWithHighlights?: HighlightedText<ReactNode>[],
+): ReactNode {
+  if (Array.isArray(contentWithHighlights) && contentWithHighlights.length > 0) {
+    return contentWithHighlights.map((segment, index) =>
+      segment.styles?.highlight ? (
+        <mark key={index} className="bg-transparent text-fd-primary underline">
+          {segment.content}
+        </mark>
+      ) : (
+        <Fragment key={index}>{segment.content}</Fragment>
+      ),
+    );
+  }
+
+  if (typeof content === "string" && content.includes("<mark>")) {
+    const parts = content.split(/(<mark>[\s\S]*?<\/mark>)/gi);
+    return parts.map((part, index) => {
+      if (/^<mark>[\s\S]*<\/mark>$/i.test(part)) {
+        return (
+          <mark key={index} className="bg-transparent text-fd-primary underline">
+            {part.slice(6, -7)}
+          </mark>
+        );
+      }
+      return <Fragment key={index}>{part}</Fragment>;
+    });
+  }
+
+  return content;
+}
+
 function renderSdkSymbolNode(item: SdkSearchResultItem, copy: ChannelSearchCopy) {
   const { sdk } = item;
   const isPython = sdk.language === "python";
@@ -129,12 +165,7 @@ function renderSdkSymbolNode(item: SdkSearchResultItem, copy: ChannelSearchCopy)
     : "border-amber-300/90 bg-amber-50 text-amber-950";
 
   return (
-    <div
-      data-search-result-source={sdk.language}
-      data-search-result-kind={sdk.kind}
-      data-search-result-url={item.url}
-      className="flex min-w-0 flex-col gap-0.5"
-    >
+    <div className="flex min-w-0 flex-col gap-0.5">
       <div className="flex items-center justify-between gap-2">
         <span className="truncate font-mono text-sm font-medium text-fd-foreground">
           {sdk.symbol}
@@ -157,6 +188,59 @@ function renderSdkSymbolNode(item: SdkSearchResultItem, copy: ChannelSearchCopy)
         <span className="truncate text-xs text-fd-muted-foreground/90">{sdk.summary}</span>
       )}
     </div>
+  );
+}
+
+function SdkSearchResultListItem({
+  itemId,
+  sdkItem,
+  copy,
+  onClose,
+}: {
+  itemId: string;
+  sdkItem: SdkSearchResultItem;
+  copy: ChannelSearchCopy;
+  onClose: () => void;
+}) {
+  const { active: activeId, setActive } = useSearchList();
+  const active = itemId === activeId;
+
+  const setAnchorRef = useCallback(
+    (element: HTMLAnchorElement | null) => {
+      if (active && element) {
+        element.scrollIntoView({ block: "nearest" });
+      }
+    },
+    [active],
+  );
+
+  return (
+    <a
+      ref={setAnchorRef}
+      href={sdkItem.url}
+      data-active={active ? "true" : "false"}
+      data-search-result-source={sdkItem.sdk.language}
+      data-search-result-kind={sdkItem.sdk.kind}
+      data-search-result-url={sdkItem.url}
+      onPointerMove={() => setActive(itemId)}
+      onClick={(event) => {
+        if (
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          event.button !== 0
+        ) {
+          return;
+        }
+        onClose();
+      }}
+      className={`relative block shrink-0 select-none overflow-hidden rounded-lg px-2.5 py-2 text-start text-sm no-underline ${
+        active ? "bg-fd-accent text-fd-accent-foreground" : ""
+      }`}
+    >
+      {renderSdkSymbolNode(sdkItem, copy)}
+    </a>
   );
 }
 
@@ -185,13 +269,21 @@ export function ChannelSearchDialog({
   const copy = channelSearchCopy[resolvedLanguage];
 
   const [tag, setTag] = useState<string | undefined>(defaultTag ?? activeChannel);
-  useOnChange(activeChannel, (nextChannel) => {
-    setTag(nextChannel);
-  });
-
   const [scope, setScope] = useState<SearchScope>(SEARCH_SCOPE_ALL);
 
+  const handleChannelChange = useCallback((nextChannel: string | undefined) => {
+    const resolvedChannel: DocChannel =
+      nextChannel === CHANNEL_BETA ? CHANNEL_BETA : CHANNEL_STABLE;
+    setTag(nextChannel);
+    setScope((prevScope) => coerceSearchScopeForChannel(prevScope, resolvedChannel));
+  }, []);
+
+  useOnChange(activeChannel, (nextChannel) => {
+    handleChannelChange(nextChannel);
+  });
+
   const currentChannel: DocChannel = tag === CHANNEL_BETA ? CHANNEL_BETA : CHANNEL_STABLE;
+  const effectiveScope = coerceSearchScopeForChannel(scope, currentChannel);
   const oppositeChannel = getOppositeChannel(currentChannel);
 
   const [retryCount, setRetryCount] = useState(0);
@@ -202,10 +294,10 @@ export function ChannelSearchDialog({
         api,
         locale,
         tag: currentChannel,
-        scope,
+        scope: effectiveScope,
         retryCount,
       }),
-    [api, locale, currentChannel, scope, retryCount],
+    [api, locale, currentChannel, effectiveScope, retryCount],
   );
 
   const { search, setSearch, query } = useDocsSearch({
@@ -227,19 +319,24 @@ export function ChannelSearchDialog({
     }));
   }, [links]);
 
-  const listItems = useMemo<SearchItemType[] | null>(() => {
+  const { listItems, sdkItemsById } = useMemo<{
+    listItems: SearchItemType[] | null;
+    sdkItemsById: Map<string, SdkSearchResultItem>;
+  }>(() => {
+    const sdkMap = new Map<string, SdkSearchResultItem>();
     if (query.data === "empty") {
-      return defaultItems;
+      return { listItems: defaultItems, sdkItemsById: sdkMap };
     }
     if (!Array.isArray(query.data)) {
-      return null;
+      return { listItems: null, sdkItemsById: sdkMap };
     }
-    return query.data.map((rawItem): SearchItemType => {
+    const items = query.data.map((rawItem): SearchItemType => {
       if (isSdkSearchResult(rawItem)) {
+        sdkMap.set(rawItem.id, rawItem);
         return {
           type: "action",
           id: rawItem.id,
-          node: renderSdkSymbolNode(rawItem, copy),
+          node: null,
           onSelect: () => {
             window.location.assign(rawItem.url);
           },
@@ -247,7 +344,8 @@ export function ChannelSearchDialog({
       }
       return rawItem;
     });
-  }, [query.data, defaultItems, copy]);
+    return { listItems: items, sdkItemsById: sdkMap };
+  }, [query.data, defaultItems]);
 
   const canProbe = shouldProbeOppositeChannel({
     open,
@@ -256,9 +354,12 @@ export function ChannelSearchDialog({
     results: query.data,
     error: query.error,
     activeChannel: currentChannel,
+    scope: effectiveScope,
   });
 
-  const probeKey = canProbe ? `${currentChannel}:${locale ?? ""}:${scope}:${search.trim()}` : null;
+  const probeKey = canProbe
+    ? `${currentChannel}:${locale ?? ""}:${effectiveScope}:${search.trim()}`
+    : null;
   const [probeState, setProbeState] = useState<ProbeState | null>(null);
 
   useEffect(() => {
@@ -283,7 +384,7 @@ export function ChannelSearchDialog({
         query: search,
         locale,
         targetChannel,
-        scope,
+        scope: effectiveScope,
         signal: controller.signal,
       }).then((result) => {
         if (controller.signal.aborted || result.status === "aborted") return;
@@ -300,18 +401,25 @@ export function ChannelSearchDialog({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [probeKey, api, search, locale, currentChannel, scope, delayMs]);
+  }, [probeKey, api, search, locale, currentChannel, effectiveScope, delayMs]);
 
   const activeProbe = probeState && probeState.key === probeKey ? probeState : null;
   const targetDisplay = getChannelSearchDisplay(copy, oppositeChannel);
   const isTargetBeta = oppositeChannel === CHANNEL_BETA;
 
-  const scopeOptions: Array<{ value: SearchScope; label: string }> = [
-    { value: SEARCH_SCOPE_ALL, label: copy.scopeAll },
-    { value: SEARCH_SCOPE_DOCS, label: copy.scopeDocs },
-    { value: SEARCH_SCOPE_JAVA, label: copy.scopeJava },
-    { value: SEARCH_SCOPE_PYTHON, label: copy.scopePython },
-  ];
+  const scopeLabels: Record<SearchScope, string> = {
+    [SEARCH_SCOPE_ALL]: copy.scopeAll,
+    [SEARCH_SCOPE_DOCS]: copy.scopeDocs,
+    [SEARCH_SCOPE_JAVA]: copy.scopeJava,
+    [SEARCH_SCOPE_PYTHON]: copy.scopePython,
+  };
+  const scopeOptions: Array<{ value: SearchScope; label: string }> = getAvailableSearchScopes(
+    currentChannel,
+  ).map((value) => ({
+    value,
+    label: scopeLabels[value],
+  }));
+  const activeScopeLabel = scopeLabels[effectiveScope];
 
   const renderEmpty = () => {
     if (activeProbe?.status === "checking") {
@@ -379,7 +487,7 @@ export function ChannelSearchDialog({
               <button
                 type="button"
                 data-switch-search-channel={oppositeChannel}
-                onClick={() => setTag(oppositeChannel)}
+                onClick={() => handleChannelChange(oppositeChannel)}
                 className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--tb-violet)] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[var(--tb-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]"
               >
                 <span>
@@ -393,6 +501,38 @@ export function ChannelSearchDialog({
               </button>
             </div>
           </div>
+        </div>
+      );
+    }
+
+    if (effectiveScope !== SEARCH_SCOPE_ALL) {
+      const scopeEmptyMessage =
+        activeProbe?.status === "empty"
+          ? copy.formatNoResultsInScopeBothChannels(activeScopeLabel)
+          : copy.formatNoResultsInScope(activeScopeLabel);
+
+      return (
+        <div
+          data-search-empty-scope={effectiveScope}
+          className="flex flex-col items-center justify-center gap-2 px-4 py-10 text-center"
+        >
+          <SearchX className="size-5 text-fd-muted-foreground" aria-hidden="true" />
+          <p className="text-sm font-medium text-fd-foreground">{copy.noResultsTitle}</p>
+          <p className="max-w-sm text-xs text-fd-muted-foreground">{scopeEmptyMessage}</p>
+          <button
+            type="button"
+            data-search-reset-scope=""
+            onClick={() => setScope(SEARCH_SCOPE_ALL)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.stopPropagation();
+              }
+            }}
+            className="mt-1 inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--tb-border)] bg-[var(--tb-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--tb-violet)] transition-colors hover:bg-[var(--tb-violet)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]"
+          >
+            <RotateCcw className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>{copy.resetScopeAction}</span>
+          </button>
         </div>
       );
     }
@@ -441,7 +581,7 @@ export function ChannelSearchDialog({
           className="flex flex-wrap items-center gap-1.5 px-3 py-2 bg-fd-secondary/30"
         >
           {scopeOptions.map((option) => {
-            const active = scope === option.value;
+            const active = effectiveScope === option.value;
             return (
               <button
                 key={option.value}
@@ -494,6 +634,21 @@ export function ChannelSearchDialog({
             items={listItems}
             Empty={renderEmpty}
             Item={({ item, onClick }) => {
+              if (item.type === "action") {
+                const sdkItem = sdkItemsById.get(item.id);
+                if (sdkItem) {
+                  return (
+                    <SdkSearchResultListItem
+                      itemId={item.id}
+                      sdkItem={sdkItem}
+                      copy={copy}
+                      onClose={() => onOpenChange(false)}
+                    />
+                  );
+                }
+                return <SearchDialogListItem item={item} onClick={onClick} />;
+              }
+
               if (item.type === "page") {
                 return (
                   <SearchDialogListItem
@@ -501,9 +656,27 @@ export function ChannelSearchDialog({
                     onClick={onClick}
                     data-search-result-source="docs"
                   >
+                    {item.breadcrumbs && item.breadcrumbs.length > 0 && (
+                      <div
+                        data-search-result-breadcrumbs=""
+                        className="mb-0.5 inline-flex flex-wrap items-center gap-0.5 text-xs text-fd-muted-foreground"
+                      >
+                        {item.breadcrumbs.map((crumb, index) => (
+                          <Fragment key={index}>
+                            {index > 0 && (
+                              <ChevronRight
+                                className="size-3.5 shrink-0 rtl:rotate-180"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span>{crumb}</span>
+                          </Fragment>
+                        ))}
+                      </div>
+                    )}
                     <div className="flex items-center justify-between gap-2">
                       <span className="min-w-0 truncate font-medium text-fd-foreground">
-                        {typeof item.content === "string" ? item.content : item.content}
+                        {renderHighlightedContent(item.content, item.contentWithHighlights)}
                       </span>
                       <span className="inline-flex shrink-0 items-center rounded border border-[var(--tb-border)] bg-[var(--tb-soft)] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[var(--tb-violet)]">
                         {copy.sourceDocs}
@@ -512,7 +685,14 @@ export function ChannelSearchDialog({
                   </SearchDialogListItem>
                 );
               }
-              return <SearchDialogListItem item={item} onClick={onClick} />;
+
+              return (
+                <SearchDialogListItem
+                  item={item}
+                  onClick={onClick}
+                  data-search-result-source="docs"
+                />
+              );
             }}
           />
         )}
@@ -520,7 +700,7 @@ export function ChannelSearchDialog({
           {tags.length > 0 && (
             <TagsList
               tag={currentChannel}
-              onTagChange={setTag}
+              onTagChange={handleChannelChange}
               allowClear={allowClear}
               role="group"
               aria-label={copy.channelFilterGroupLabel}
