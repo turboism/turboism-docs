@@ -64,6 +64,11 @@ test("404 routes own a single top-level main landmark, h1, and localized Violet 
   assert.match(notFound, /brandFontVariables/);
   assert.match(notFound, /<BrandHeader\b/);
   assert.match(notFound, /<BrandFooter\b/);
+  assert.match(notFound, /text-\[var\(--tb-muted-on-soft\)\]/);
+  assert.match(notFound, /data-not-found-home-action=""/);
+  assert.match(notFound, /data-not-found-switch-channel-action=""/);
+  assert.match(notFound, /min-h-11/);
+  assert.match(notFound, /focus-visible:outline-2/);
 
   const localeNotFound = readRepoFile("app/[lang]/not-found.tsx");
   assert.equal(countMatches(localeNotFound, /<main\b/g), 1);
