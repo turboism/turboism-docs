@@ -31,6 +31,9 @@ export interface ChannelSearchCopy {
   noResultsTitle: string;
   noResultsBothChannels: string;
   noResultsFallbackHint: string;
+  resetScopeAction: string;
+  formatNoResultsInScope: (scopeLabel: string) => string;
+  formatNoResultsInScopeBothChannels: (scopeLabel: string) => string;
   searchErrorTitle: string;
   searchErrorDescription: string;
   retryAction: string;
@@ -73,6 +76,11 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     noResultsTitle: "No results found",
     noResultsBothChannels: "No matching documents or SDK symbols were found in Stable or Beta.",
     noResultsFallbackHint: "Try another keyword or switch scope and documentation channels below.",
+    resetScopeAction: "Search all sources",
+    formatNoResultsInScope: (scopeLabel) =>
+      `No matching results were found in ${scopeLabel}. Try searching all sources or another keyword.`,
+    formatNoResultsInScopeBothChannels: (scopeLabel) =>
+      `No matching results were found in ${scopeLabel} across Stable or Beta.`,
     searchErrorTitle: "Search is temporarily unavailable",
     searchErrorDescription:
       "Could not reach the search service. Check your connection and try again.",
@@ -116,6 +124,11 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     noResultsTitle: "未找到结果",
     noResultsBothChannels: "稳定版与 Beta 通道均未找到匹配的文档或 SDK 符号。",
     noResultsFallbackHint: "请尝试其他关键词，或切换搜索范围与下方文档通道。",
+    resetScopeAction: "搜索全部范围",
+    formatNoResultsInScope: (scopeLabel) =>
+      `在「${scopeLabel}」范围内未找到匹配结果，可尝试搜索全部范围或更换关键词。`,
+    formatNoResultsInScopeBothChannels: (scopeLabel) =>
+      `稳定版与 Beta 通道的「${scopeLabel}」范围内均未找到匹配结果。`,
     searchErrorTitle: "搜索暂时不可用",
     searchErrorDescription: "未能连接到搜索服务，请检查网络连接后重试。",
     retryAction: "重试",
@@ -159,6 +172,11 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     noResultsBothChannels:
       "安定版とベータ版のどちらのチャンネルでも一致するドキュメントや SDK シンボルは見つかりませんでした。",
     noResultsFallbackHint: "別のキーワードを試すか、検索対象や下のチャンネルを切り替えてください。",
+    resetScopeAction: "すべての対象を検索",
+    formatNoResultsInScope: (scopeLabel) =>
+      `「${scopeLabel}」では一致する結果が見つかりませんでした。すべての対象を検索するか、別のキーワードをお試しください。`,
+    formatNoResultsInScopeBothChannels: (scopeLabel) =>
+      `安定版とベータ版のどちらの「${scopeLabel}」でも一致する結果は見つかりませんでした。`,
     searchErrorTitle: "検索を一時的に利用できません",
     searchErrorDescription:
       "検索サービスに接続できませんでした。接続を確認してもう一度お試しください。",
@@ -203,6 +221,11 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     noResultsBothChannels:
       "안정판과 베타 채널 모두에서 일치하는 문서나 SDK 심볼을 찾지 못했습니다.",
     noResultsFallbackHint: "다른 키워드를 입력하거나 검색 범위와 아래 문서 채널을 전환해 보세요.",
+    resetScopeAction: "전체 범위에서 검색",
+    formatNoResultsInScope: (scopeLabel) =>
+      `'${scopeLabel}' 범위에서 일치하는 결과를 찾지 못했습니다. 전체 범위에서 검색하거나 다른 키워드를 입력해 보세요.`,
+    formatNoResultsInScopeBothChannels: (scopeLabel) =>
+      `안정판과 베타 채널 모두의 '${scopeLabel}' 범위에서 일치하는 결과를 찾지 못했습니다.`,
     searchErrorTitle: "검색을 일시적으로 사용할 수 없습니다",
     searchErrorDescription:
       "검색 서비스에 연결할 수 없습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.",

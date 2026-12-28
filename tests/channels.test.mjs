@@ -430,8 +430,12 @@ test("docs-page probes opposite channel before notFound and outputs noindex meta
   }
 });
 
-test("BetaPrereleaseBanner and compact ChannelSwitcher expose fallback notices transparently", () => {
+test("BetaPrereleaseBanner and compact ChannelSwitcher expose fallback notices transparently without mobile Beta duplication", () => {
   const docsPage = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
+  const channelLayout = readFileSync(
+    path.join(REPO_ROOT, "components", "docs-channel-layout.tsx"),
+    "utf8",
+  );
   const banner = readFileSync(
     path.join(REPO_ROOT, "components", "beta-prerelease-banner.tsx"),
     "utf8",
@@ -448,15 +452,31 @@ test("BetaPrereleaseBanner and compact ChannelSwitcher expose fallback notices t
     "lib/docs-page.tsx must pass isFallback to BetaPrereleaseBanner",
   );
 
+  assert.match(switcher, /hideFallbackNotice\?:\s*boolean/);
+  assert.match(switcher, /hideFallbackNotice\s*=\s*false/);
   assert.doesNotMatch(
     switcher,
     /variant === VARIANT_SIDEBAR && inactiveFallbackNote/,
     "ChannelSwitcher must render inactiveFallbackNote in compact mode as well as sidebar mode",
   );
-  assert.match(switcher, /\{inactiveFallbackNote && \([\s\S]*data-channel-fallback-notice=/);
+  assert.match(
+    switcher,
+    /\{!hideFallbackNotice && inactiveFallbackNote && \([\s\S]*data-channel-fallback-notice=/,
+  );
+  assert.match(
+    docsPage,
+    /<ChannelSwitcher[\s\S]*variant="compact"[\s\S]*hideFallbackNotice=\{Boolean\(stableTarget\)\}[\s\S]*\{stableTarget && \(\s*<BetaPrereleaseBanner/,
+    "lib/docs-page.tsx must suppress the compact ChannelSwitcher fallback notice when BetaPrereleaseBanner is rendered immediately below it",
+  );
+  assert.doesNotMatch(
+    channelLayout,
+    /hideFallbackNotice/,
+    "sidebar ChannelSwitcher in docs-channel-layout.tsx must keep showing fallback notices",
+  );
 });
 
-test("locale 404 boundary preserves active channel context and exposes home, search, and channel switch actions", () => {
+test("root and locale 404 boundaries align on contrast, icons, and dual-channel recovery actions", () => {
+  const rootNotFound = readFileSync(path.join(REPO_ROOT, "app", "not-found.tsx"), "utf8");
   const localeNotFound = readFileSync(
     path.join(REPO_ROOT, "app", "[lang]", "not-found.tsx"),
     "utf8",
@@ -468,6 +488,26 @@ test("locale 404 boundary preserves active channel context and exposes home, sea
   const openSearch = readFileSync(
     path.join(REPO_ROOT, "components", "open-search-button.tsx"),
     "utf8",
+  );
+
+  assert.match(rootNotFound, /text-\[var\(--tb-muted-on-soft\)\]/);
+  assert.doesNotMatch(rootNotFound, /text-\[var\(--tb-muted\)\]/);
+  assert.match(rootNotFound, /import\s+\{\s*ArrowRight,\s*Home\s*\}\s+from\s+["']lucide-react["']/);
+  assert.match(rootNotFound, /import\s+\{\s*CHANNEL_BETA\s*\}\s+from\s+["']@\/lib\/channels["']/);
+  assert.match(rootNotFound, /<Home\b/);
+  assert.match(rootNotFound, /<ArrowRight\b/);
+  assert.match(rootNotFound, /href=\{`\/\$\{locale\}`\}/);
+  assert.match(rootNotFound, /href=\{`\/\$\{locale\}\/\$\{CHANNEL_BETA\}`\}/);
+  assert.match(rootNotFound, /copy\.stableHomeAction/);
+  assert.match(rootNotFound, /copy\.switchToBetaAction/);
+  assert.match(rootNotFound, /data-not-found-home-action=""/);
+  assert.match(rootNotFound, /data-not-found-switch-channel-action=""/);
+  assert.match(rootNotFound, /min-h-11/);
+  assert.match(rootNotFound, /focus-visible:outline-2/);
+  assert.doesNotMatch(
+    rootNotFound,
+    /OpenSearchButton|useSearchContext/,
+    "root app/not-found.tsx renders outside app/[lang]/layout.tsx and must not depend on search context",
   );
 
   assert.match(localeNotFound, /getChannelFromPathname\(pathname\)/);
