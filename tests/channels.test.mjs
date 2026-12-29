@@ -532,3 +532,58 @@ test("root and locale 404 boundaries align on contrast, icons, and dual-channel 
     assert.equal(matches.length, 5, `Expected interface + 4 localized entries for ${key}`);
   }
 });
+
+test("checkChannelContentGuards enforces every Stable disallowedTerms entry from docs-channels.json including PYTHON_* and PythonInterpreterPreflight without false positives", () => {
+  const liveManifest = JSON.parse(readFileSync(path.join(REPO_ROOT, "docs-channels.json"), "utf8"));
+  assert.deepEqual(checkChannelContentGuards(REPO_ROOT), []);
+
+  const stableTerms = liveManifest.channels.stable.disallowedTerms;
+  assert.ok(stableTerms.length > 0, "Expected non-empty Stable disallowedTerms");
+
+  const tempRoot = mkdtempSync(path.join(tmpdir(), "turboism-disallowed-terms-"));
+  try {
+    mkdirSync(path.join(tempRoot, "content", "docs", "stable"), { recursive: true });
+    mkdirSync(path.join(tempRoot, "content", "docs", "beta"), { recursive: true });
+
+    const manifest = {
+      retiredVersions: [],
+      channels: {
+        stable: {
+          id: "stable",
+          version: liveManifest.channels.stable.version,
+          contentDir: "content/docs/stable",
+          disallowedVersionPrefixes: [],
+          disallowedTerms: stableTerms,
+        },
+        beta: {
+          id: "beta",
+          version: liveManifest.channels.beta.version,
+          contentDir: "content/docs/beta",
+          disallowedVersionPrefixes: [],
+          disallowedTerms: [],
+        },
+      },
+    };
+
+    const samples = [
+      ...stableTerms.map((term) => ({ term, snippet: `Avoid using ${term} in stable docs.` })),
+      { term: "python", snippet: "Encountered `PYTHON_RUNTIME_UNAVAILABLE` at startup." },
+      { term: "python", snippet: "See `PythonInterpreterPreflight` for details." },
+    ];
+
+    for (const { term, snippet } of samples) {
+      writeFileSync(
+        path.join(tempRoot, "content", "docs", "stable", "sample.mdx"),
+        `---\ntitle: Sample\n---\n\n${snippet}\n`,
+        "utf8",
+      );
+      const issues = checkChannelContentGuards(tempRoot, manifest);
+      assert.ok(
+        issues.some((msg) => msg.includes(`Disallowed term "${term}"`)),
+        `Expected checkChannelContentGuards to reject "${snippet}" via term "${term}", got: ${JSON.stringify(issues)}`,
+      );
+    }
+  } finally {
+    rmSync(tempRoot, { recursive: true, force: true });
+  }
+});

@@ -60,11 +60,11 @@ Turboism은 [GitHub Releases](https://github.com/turboism/Turboism/releases)와 
 `TurboismInstaller-<version>.exe`를 실행하세요. Windows에서 권장되는 방식입니다:
 
 - 사용자 단위로 실행됩니다. UAC로 권한을 상승하는 것은 Cubism 공식 BAT 통합 단계뿐입니다.
-- 파일이나 구성을 변경하기 전에 실행 중인 Cubism Editor 또는 Turboism Java 프로세스(`Win32_Process`)를 확인합니다. 작업을 저장하고 Cubism을 종료하도록 안내하며, 취소하면 **종료 코드 3**으로 설치를 중단합니다.
+- 파일이나 구성을 변경하기 전에 실행 중인 Cubism Editor 또는 Turboism Java 프로세스(`Win32_Process`)를 확인합니다. 작업을 저장하고 Cubism을 종료하도록 안내하며, 취소하면 **[종료 코드 3](/docs/beta/reference/error-codes#installer-exit-codes)**으로 설치를 중단합니다. 전체 종료 코드(`2`·`3`·`4`·`6`)는 [설치 관리자 종료 코드](/docs/beta/reference/error-codes#installer-exit-codes)를 참고하세요.
 - 기본적으로 `%LOCALAPPDATA%\Turboism`에 설치하며 다른 디렉터리를 선택할 수 있습니다.
 - **공식 플러그인 선택** 페이지에서 기본 제공 플러그인의 메타데이터와 README를 확인하고 비활성화할 플러그인의 선택을 해제할 수 있습니다(`disabled-plugins.txt`를 거쳐 `config.json`의 `disabledPlugins`에 저장).
 - 설치된 Cubism Editor를 검색하고 다른 설치 폴더를 가져올 수 있습니다. 찾지 못해도 Turboism은 설치되며 나중에 구성할 수 있습니다.
-- 시작 메뉴 바로 가기, 바탕 화면 바로 가기, Cubism 공식 BAT 통합을 선택할 수 있습니다. BAT 통합은 기본 선택되어 있고 해제할 수 있으며, 존재 여부 보호가 포함된 관리 블록을 추가하고 멱등적으로 동작하며(BAT에 사용자 결정이 필요한 경우 설치 자체는 성공하면서 주의 알림으로 `configure_turboism.ps1`이 **종료 코드 6**으로 종료), 제거 시 사용자 편집을 보존하는 블록 단위 정리를 수행합니다.
+- 시작 메뉴 바로 가기, 바탕 화면 바로 가기, Cubism 공식 BAT 통합을 선택할 수 있습니다. BAT 통합은 기본 선택되어 있고 해제할 수 있으며, 존재 여부 보호가 포함된 관리 블록을 추가하고 멱등적으로 동작하며(BAT에 사용자 결정이 필요한 경우 설치 자체는 성공하면서 주의 알림으로 `configure_turboism.ps1`이 **[종료 코드 6](/docs/beta/reference/error-codes#installer-exit-codes)**으로 종료), 제거 시 사용자 편집을 보존하는 블록 단위 정리를 수행합니다.
 - Cubism은 번들 Java로 시작합니다(설치 마법사에는 GraalVM 다운로드 단계가 없습니다). 나중에 GraalVM을 사용하려면 Cubism의 **Turboism 설정 > 성능**에서 GraalVM을 선택하고 **다운로드 및 설치**를 실행하거나 로컬 사용자 지정 경로를 지정하세요.
 - 현재 사용자의 프로그램 및 기능에 제거 항목을 등록합니다.
 - 기존 설치를 업그레이드합니다. 새 설치 프로그램을 다시 실행하면 현재 퍼스트 파티 플러그인을 설치하고 기존 `disabledPlugins` 설정을 유지합니다.

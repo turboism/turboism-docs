@@ -40,7 +40,7 @@ Windows 安装器按当前用户安装，依次包含以下页面：
 
    如果三项全部取消，安装器会警告 Turboism 将无法通过任何常规启动路径激活。
 
-7. **安装**：在修改文件或配置之前，安装器会检查正在运行的 Cubism Editor 或 Turboism Java 进程（`SecCheckCubismClosed`），提示保存并关闭 Cubism（取消则以**退出码 3** 中止安装），然后校验并安装载荷。
+7. **安装**：在修改文件或配置之前，安装器会检查正在运行的 Cubism Editor 或 Turboism Java 进程（`SecCheckCubismClosed`），提示保存并关闭 Cubism（取消则以**[退出码 3](/docs/beta/reference/error-codes#installer-exit-codes)** 中止安装；完整列表见[安装器退出码](/docs/beta/reference/error-codes#installer-exit-codes)），然后校验并安装载荷。
 8. **完成**：可选择启动 Turboism 或打开安装目录。Cubism 默认使用内置 Java，向导中不包含 GraalVM 安装页；如需使用 GraalVM，请在 Cubism 中打开 **Turboism 设置 > 性能**，选择 GraalVM 并点击**下载并安装**，或指定本地 GraalVM 路径。
 
 ### Cubism 官方 BAT 集成
@@ -49,7 +49,7 @@ Windows 安装器按当前用户安装，依次包含以下页面：
 
 - 可在启动选项页取消勾选；开始菜单快捷方式与其相互独立。
 - 托管区块包含针对 `launch-cubism-turboism.ps1` 和 `turboism-agent.jar` 的存在性检查，即使未运行卸载程序就直接移动或删除了 Turboism，Cubism 仍可正常启动；托管启动会保留继承的 `JAVA_TOOL_OPTIONS`（仅移除过期的 Turboism 选项），不会在 BAT 中固化 JVM 偏好设置。
-- 集成操作是幂等的，绝不会静默覆盖自定义编辑：当某个 BAT 文件需要用户决策时，`configure_turboism.ps1` 会以**退出码 6** 退出作为注意提示，而安装本身仍然成功。
+- 集成操作是幂等的，绝不会静默覆盖自定义编辑：当某个 BAT 文件需要用户决策时，`configure_turboism.ps1` 会以**[退出码 6](/docs/beta/reference/error-codes#installer-exit-codes)** 退出作为注意提示，而安装本身仍然成功。
 - 卸载采用区块级清理：若 BAT 在集成后被编辑过，只会移除 Turboism 托管区块并保留所有用户或第三方修改（当无法确认原始归属时保留备份）。
 - 静默安装同样会应用该集成。
 - 只有集成这一步会通过 UAC 提权；其余安装过程无需管理员权限。

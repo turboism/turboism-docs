@@ -1,10 +1,13 @@
 {
   "format": "turboism-docs.error-codes/v1",
-  "sourceCommit": "6c3702f4f",
-  "sourceCommitFull": "6c3702f4f90b01d2aa39420764f88cec5bb89ad0",
+  "channel": "beta",
+  "sourceRef": "v0.70.19-beta.1",
+  "sourceCommit": "2b4758247",
+  "sourceCommitFull": "2b475824707265681f384c9e9502f0c43e5097f5",
   "sourceFiles": {
-    "shellResultLocalizer": "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java",
     "kernelReportSnapshotFactory": "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java",
+    "coordinatedPluginUpdateService": "runtime/src/main/java/dev/turboism/pluginmanagement/CoordinatedPluginUpdateService.java",
+    "pythonInterpreterPreflight": "runtime/src/main/java/dev/turboism/kernel/PythonInterpreterPreflight.java",
     "installerNsi": "packaging/windows-installer/installer.nsi",
     "configureTurboism": "packaging/windows-installer/configure_turboism.ps1"
   },
@@ -77,7 +80,10 @@
       "anchor": "dependency_failed",
       "group": "startup-plugin-loading",
       "sources": [
-        "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java"
+        "runtime/src/main/java/dev/turboism/kernel/KernelPluginLoadCoordinator.java",
+        "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java",
+        "runtime/src/main/java/dev/turboism/kernel/report/KernelReportVariantValidator.java",
+        "runtime/src/main/java/dev/turboism/shell/PluginManagementWindows.java"
       ],
       "fallbackMessage": "Required plugin dependency could not be resolved or loaded."
     },
@@ -86,6 +92,7 @@
       "anchor": "dependency_load_failed",
       "group": "startup-plugin-loading",
       "sources": [
+        "runtime/src/main/java/dev/turboism/kernel/KernelPluginLoadCoordinator.java",
         "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java"
       ],
       "fallbackMessage": "Required plugin dependency could not be resolved or loaded."
@@ -95,33 +102,17 @@
       "anchor": "duplicate_plugin_id",
       "group": "startup-plugin-loading",
       "sources": [
+        "runtime/src/main/java/dev/turboism/kernel/KernelPluginDiscovery.java",
         "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java"
       ],
       "fallbackMessage": "Plugin ID is duplicated by another artifact."
-    },
-    {
-      "code": "PLUGIN_DEPENDENCY_INCOMPATIBLE",
-      "anchor": "plugin_dependency_incompatible",
-      "group": "startup-plugin-loading",
-      "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.dependency-incompatible"
-    },
-    {
-      "code": "PLUGIN_DEPENDENCY_MISSING",
-      "anchor": "plugin_dependency_missing",
-      "group": "startup-plugin-loading",
-      "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.dependency-missing"
     },
     {
       "code": "PLUGIN_DESCRIPTOR_MISSING",
       "anchor": "plugin_descriptor_missing",
       "group": "startup-plugin-loading",
       "sources": [
+        "runtime/src/main/java/dev/turboism/kernel/KernelPluginDiscovery.java",
         "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java"
       ],
       "fallbackMessage": "Plugin descriptor is missing."
@@ -131,25 +122,29 @@
       "anchor": "plugin_incompatible",
       "group": "startup-plugin-loading",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.incompatible"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java"
+      ]
     },
     {
       "code": "PLUGIN_META_BAD_VERSION_RANGE",
       "anchor": "plugin_meta_bad_version_range",
       "group": "startup-plugin-loading",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.turboism-api-incompatible"
+        "runtime/src/main/java/dev/turboism/core/descriptor/PluginDescriptorParser.java",
+        "runtime/src/main/java/dev/turboism/distribution/LocalPluginJarPreparer.java",
+        "runtime/src/main/java/dev/turboism/distribution/LocalPluginPackageInspector.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PythonPluginZipInstaller.java"
+      ]
     },
     {
       "code": "PLUGIN_RESERVED_ID",
       "anchor": "plugin_reserved_id",
       "group": "startup-plugin-loading",
       "sources": [
-        "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java"
+        "runtime/src/main/java/dev/turboism/kernel/KernelPluginDiscovery.java",
+        "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PendingPluginOperations.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PythonPluginZipInstaller.java"
       ],
       "fallbackMessage": "External plugin declared a Runtime-reserved identity."
     },
@@ -158,461 +153,399 @@
       "anchor": "plugin_retired_id",
       "group": "startup-plugin-loading",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.retired-id"
+        "runtime/src/main/java/dev/turboism/core/plugin/PluginJarContract.java",
+        "runtime/src/main/java/dev/turboism/kernel/KernelPluginDiscovery.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PythonPluginZipInstaller.java"
+      ]
     },
     {
       "code": "TURBOISM_API_INCOMPATIBLE",
       "anchor": "turboism_api_incompatible",
       "group": "startup-plugin-loading",
       "sources": [
+        "runtime/src/main/java/dev/turboism/kernel/KernelPluginDiscovery.java",
         "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java",
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PythonPluginZipInstaller.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
       ],
-      "fallbackMessage": "Plugin API range is incompatible.",
-      "i18nKey": "plugins.result.turboism-api-incompatible"
+      "fallbackMessage": "Plugin API range is incompatible."
     },
     {
       "code": "DESCRIPTOR_SHA256_MISMATCH",
       "anchor": "descriptor_sha256_mismatch",
       "group": "plugin-install-verification",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.verification-failed"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java"
+      ]
     },
     {
       "code": "PLUGIN_ARTIFACT_HASH_MISMATCH",
       "anchor": "plugin_artifact_hash_mismatch",
       "group": "plugin-install-verification",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.verification-failed"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
     },
     {
       "code": "PLUGIN_ARTIFACT_SIZE_MISMATCH",
       "anchor": "plugin_artifact_size_mismatch",
       "group": "plugin-install-verification",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.verification-failed"
-    },
-    {
-      "code": "PLUGIN_DOWNGRADE_NOT_ALLOWED",
-      "anchor": "plugin_downgrade_not_allowed",
-      "group": "plugin-install-verification",
-      "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.downgrade-not-allowed"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
     },
     {
       "code": "PLUGIN_HOT_UPDATE_ROLLED_BACK",
       "anchor": "plugin_hot_update_rolled_back",
       "group": "plugin-install-verification",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.hot-update-rolled-back"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
     },
     {
       "code": "PLUGIN_ID_MISMATCH",
       "anchor": "plugin_id_mismatch",
       "group": "plugin-install-verification",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.verification-failed"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java"
+      ]
     },
     {
       "code": "PLUGIN_INSTALL_BUSY",
       "anchor": "plugin_install_busy",
       "group": "plugin-install-verification",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.pending-busy"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
     },
     {
       "code": "PLUGIN_INSTALL_CANCELLED",
       "anchor": "plugin_install_cancelled",
       "group": "plugin-install-verification",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.install-cancelled"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
     },
     {
       "code": "PLUGIN_INSTALL_FAILED",
       "anchor": "plugin_install_failed",
       "group": "plugin-install-verification",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.install-failed"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
     },
     {
       "code": "PLUGIN_STAGE_FAILED",
       "anchor": "plugin_stage_failed",
       "group": "plugin-install-verification",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.install-failed"
+        "runtime/src/main/java/dev/turboism/distribution/LocalPluginJarPreparer.java",
+        "runtime/src/main/java/dev/turboism/distribution/LocalPluginPackageInspector.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PythonPluginZipInstaller.java"
+      ]
     },
     {
       "code": "PLUGIN_STAGE_REJECTED",
       "anchor": "plugin_stage_rejected",
       "group": "plugin-install-verification",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.install-failed"
-    },
-    {
-      "code": "PLUGIN_UNSUPPORTED_PACKAGE_FORMAT",
-      "anchor": "plugin_unsupported_package_format",
-      "group": "plugin-install-verification",
-      "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.unsupported-package-format"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PendingPluginOperations.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PythonPluginZipInstaller.java"
+      ]
     },
     {
       "code": "PLUGIN_VERSION_MISMATCH",
       "anchor": "plugin_version_mismatch",
       "group": "plugin-install-verification",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.verification-failed"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java"
+      ]
     },
     {
       "code": "PLUGIN_ZIP_EXTRACT_FAILED",
       "anchor": "plugin_zip_extract_failed",
       "group": "plugin-install-verification",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.package-invalid"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PythonPluginZipInstaller.java"
+      ]
     },
     {
       "code": "PLUGIN_ZIP_TOO_LARGE",
       "anchor": "plugin_zip_too_large",
       "group": "plugin-install-verification",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.package-too-large"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PythonPluginZipInstaller.java"
+      ]
     },
     {
       "code": "PLUGIN_ZIP_UNREADABLE",
       "anchor": "plugin_zip_unreadable",
       "group": "plugin-install-verification",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.package-invalid"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PythonPluginZipInstaller.java"
+      ]
     },
     {
       "code": "PYTHON_PLUGIN_ZIP_INVALID",
       "anchor": "python_plugin_zip_invalid",
       "group": "plugin-install-verification",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.package-invalid"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PythonPluginZipInstaller.java"
+      ]
     },
     {
       "code": "DOWNLOAD_CANCELLED",
       "anchor": "download_cancelled",
       "group": "download-mirror-network",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "updates.error.download_cancelled"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/CoordinatedPluginUpdateService.java"
+      ]
     },
     {
       "code": "PLUGIN_DOWNLOAD_CANCELLED",
       "anchor": "plugin_download_cancelled",
       "group": "download-mirror-network",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "market.status.cancelled"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginAutoUpdater.java",
+        "runtime/src/main/java/dev/turboism/shell/PluginMarketWindow.java"
+      ]
     },
     {
       "code": "PLUGIN_DOWNLOAD_CONNECTION_FAILED",
       "anchor": "plugin_download_connection_failed",
       "group": "download-mirror-network",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "updates.error.network"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
     },
     {
       "code": "PLUGIN_DOWNLOAD_DEADLINE_EXCEEDED",
       "anchor": "plugin_download_deadline_exceeded",
       "group": "download-mirror-network",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "updates.error.timeout"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
     },
     {
       "code": "PLUGIN_DOWNLOAD_FAILED",
       "anchor": "plugin_download_failed",
       "group": "download-mirror-network",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.download-failed"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/CoordinatedPluginUpdateService.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java"
+      ]
     },
     {
       "code": "PLUGIN_DOWNLOAD_HTTP_FAILED",
       "anchor": "plugin_download_http_failed",
       "group": "download-mirror-network",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "updates.error.server"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
     },
     {
       "code": "PLUGIN_DOWNLOAD_IO_FAILED",
       "anchor": "plugin_download_io_failed",
       "group": "download-mirror-network",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.download-failed"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java"
+      ]
     },
     {
       "code": "PLUGIN_DOWNLOAD_READ_FAILED",
       "anchor": "plugin_download_read_failed",
       "group": "download-mirror-network",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "updates.error.network"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
     },
     {
       "code": "PLUGIN_DOWNLOAD_READ_TIMEOUT",
       "anchor": "plugin_download_read_timeout",
       "group": "download-mirror-network",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "updates.error.timeout"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
     },
     {
       "code": "PLUGIN_DOWNLOAD_RESPONSE_TIMEOUT",
       "anchor": "plugin_download_response_timeout",
       "group": "download-mirror-network",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "updates.error.timeout"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
     },
     {
       "code": "PLUGIN_DOWNLOAD_WRITE_FAILED",
       "anchor": "plugin_download_write_failed",
       "group": "download-mirror-network",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.download-failed"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
     },
     {
       "code": "PLUGIN_MIRROR_UNAVAILABLE",
       "anchor": "plugin_mirror_unavailable",
       "group": "download-mirror-network",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "updates.error.server"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
     },
     {
       "code": "CONFLICT_PENDING_PLUGIN",
       "anchor": "conflict_pending_plugin",
       "group": "pending-queue-recovery",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "updates.error.pending_conflict"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/CoordinatedPluginUpdateService.java"
+      ]
     },
     {
       "code": "PLUGIN_FRAMEWORK_RECOVERY_PENDING",
       "anchor": "plugin_framework_recovery_pending",
       "group": "pending-queue-recovery",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.framework-recovery-pending"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java",
+        "validation/issue-50-updater/fixtures/HostRecoveryFixture.java"
+      ]
     },
     {
       "code": "PLUGIN_PENDING_BUSY",
       "anchor": "plugin_pending_busy",
       "group": "pending-queue-recovery",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.pending-busy"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
     },
     {
       "code": "PLUGIN_PENDING_CONFLICT",
       "anchor": "plugin_pending_conflict",
       "group": "pending-queue-recovery",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.pending-conflict"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java"
+      ]
     },
     {
       "code": "PLUGIN_PENDING_EMPTY",
       "anchor": "plugin_pending_empty",
       "group": "pending-queue-recovery",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.pending-empty"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PendingPluginOperations.java"
+      ]
     },
     {
       "code": "PLUGIN_PENDING_RECOVERY_REQUIRED",
       "anchor": "plugin_pending_recovery_required",
       "group": "pending-queue-recovery",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.pending-recovery-required"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PendingPluginOperations.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginAutoUpdater.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
     },
     {
       "code": "PLUGIN_PENDING_REVIEW_REQUIRED",
       "anchor": "plugin_pending_review_required",
       "group": "pending-queue-recovery",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "updates.error.pending_review"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/CoordinatedPluginUpdateService.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PendingPluginOperations.java"
+      ]
     },
     {
       "code": "PLUGIN_PENDING_UNAVAILABLE",
       "anchor": "plugin_pending_unavailable",
       "group": "pending-queue-recovery",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.pending-unavailable"
+        "core/contract/src/main/java/dev/turboism/internal/core/CorePluginManagement.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
     },
     {
       "code": "PLUGIN_PENDING_WORKER_REQUIRED",
       "anchor": "plugin_pending_worker_required",
       "group": "pending-queue-recovery",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.pending-unavailable"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
     },
     {
       "code": "PLUGIN_BATCH_EMPTY",
       "anchor": "plugin_batch_empty",
       "group": "batch-operations-protection",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.batch-empty"
-    },
-    {
-      "code": "PLUGIN_BATCH_PARTIAL_FAILED",
-      "anchor": "plugin_batch_partial_failed",
-      "group": "batch-operations-protection",
-      "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.batch-partial-failed"
-    },
-    {
-      "code": "PLUGIN_BATCH_UNINSTALL_FAILED",
-      "anchor": "plugin_batch_uninstall_failed",
-      "group": "batch-operations-protection",
-      "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.batch-uninstall-failed"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PendingPluginOperations.java"
+      ]
     },
     {
       "code": "PLUGIN_CONFIG_REJECTED",
       "anchor": "plugin_config_rejected",
       "group": "batch-operations-protection",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.config-rejected"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
     },
     {
       "code": "PLUGIN_CORE_PROTECTED",
       "anchor": "plugin_core_protected",
       "group": "batch-operations-protection",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.core-protected"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PendingPluginOperations.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
     },
     {
       "code": "PLUGIN_NOT_INSTALLED",
       "anchor": "plugin_not_installed",
       "group": "batch-operations-protection",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.not-installed"
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
     },
     {
       "code": "PLUGIN_OPERATION_FAILED",
       "anchor": "plugin_operation_failed",
       "group": "batch-operations-protection",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "updates.error.unknown"
+        "runtime/src/main/java/dev/turboism/shell/CoreShell.java",
+        "runtime/src/main/java/dev/turboism/shell/PluginManagementWindows.java"
+      ]
     },
     {
       "code": "PLUGIN_OPERATION_REJECTED",
       "anchor": "plugin_operation_rejected",
       "group": "batch-operations-protection",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "updates.error.unknown"
+        "core/contract/src/main/java/dev/turboism/internal/core/CorePluginManagement.java"
+      ]
     },
     {
       "code": "PYTHON_RUNTIME_UNAVAILABLE",
       "anchor": "python_runtime_unavailable",
       "group": "python-interpreter-preflight",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.python-runtime-unavailable"
+        "runtime/src/main/java/dev/turboism/kernel/PythonInterpreterPreflight.java"
+      ]
     },
     {
       "code": "PYTHON_VERSION_INCOMPATIBLE",
       "anchor": "python_version_incompatible",
       "group": "python-interpreter-preflight",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.python-version-incompatible"
+        "runtime/src/main/java/dev/turboism/kernel/PythonInterpreterPreflight.java"
+      ]
     },
     {
       "code": "PYTHON_VERSION_UNAVAILABLE",
       "anchor": "python_version_unavailable",
       "group": "python-interpreter-preflight",
       "sources": [
-        "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"
-      ],
-      "i18nKey": "plugins.result.python-version-unavailable"
+        "runtime/src/main/java/dev/turboism/kernel/PythonInterpreterPreflight.java"
+      ]
     }
   ]
 }

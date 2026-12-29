@@ -1,0 +1,464 @@
+{
+  "format": "turboism-docs.error-codes/v1",
+  "channel": "stable",
+  "sourceRef": "v0.70.16",
+  "sourceCommit": "4125271d5",
+  "sourceCommitFull": "4125271d55697b08de4c23dd714da771626c4c77",
+  "sourceFiles": {
+    "kernelReportSnapshotFactory": "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java",
+    "coordinatedPluginUpdateService": "runtime/src/main/java/dev/turboism/pluginmanagement/CoordinatedPluginUpdateService.java",
+    "installerNsi": "packaging/windows-installer/installer.nsi",
+    "configureTurboism": "packaging/windows-installer/configure_turboism.ps1"
+  },
+  "groups": [
+    "installer-exit-codes",
+    "startup-plugin-loading",
+    "plugin-install-verification",
+    "download-mirror-network",
+    "pending-queue-recovery",
+    "batch-operations-protection"
+  ],
+  "installerExitCodes": [
+    {
+      "code": "2",
+      "numericCode": 2,
+      "anchor": "exit-code-2",
+      "group": "installer-exit-codes",
+      "sources": [
+        "packaging/windows-installer/installer.nsi"
+      ],
+      "symbols": [
+        "SetErrorLevel 2"
+      ]
+    },
+    {
+      "code": "3",
+      "numericCode": 3,
+      "anchor": "exit-code-3",
+      "group": "installer-exit-codes",
+      "sources": [
+        "packaging/windows-installer/installer.nsi",
+        "packaging/windows-installer/configure_turboism.ps1"
+      ],
+      "symbols": [
+        "SetErrorLevel 3",
+        "ElevationCanceledExitCode"
+      ]
+    },
+    {
+      "code": "4",
+      "numericCode": 4,
+      "anchor": "exit-code-4",
+      "group": "installer-exit-codes",
+      "sources": [
+        "packaging/windows-installer/configure_turboism.ps1"
+      ],
+      "symbols": [
+        "ElevationTimeoutExitCode"
+      ]
+    },
+    {
+      "code": "6",
+      "numericCode": 6,
+      "anchor": "exit-code-6",
+      "group": "installer-exit-codes",
+      "sources": [
+        "packaging/windows-installer/installer.nsi",
+        "packaging/windows-installer/configure_turboism.ps1"
+      ],
+      "symbols": [
+        "BAT_INTEGRATION_ATTENTION_EXIT_CODE",
+        "BatIntegrationAttentionExitCode"
+      ]
+    }
+  ],
+  "runtimeErrorCodes": [
+    {
+      "code": "DEPENDENCY_FAILED",
+      "anchor": "dependency_failed",
+      "group": "startup-plugin-loading",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/kernel/KernelPluginLoadCoordinator.java",
+        "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java",
+        "runtime/src/main/java/dev/turboism/kernel/report/KernelReportVariantValidator.java"
+      ],
+      "fallbackMessage": "Required plugin dependency could not be resolved or loaded."
+    },
+    {
+      "code": "DEPENDENCY_LOAD_FAILED",
+      "anchor": "dependency_load_failed",
+      "group": "startup-plugin-loading",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/kernel/KernelPluginLoadCoordinator.java",
+        "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java"
+      ],
+      "fallbackMessage": "Required plugin dependency could not be resolved or loaded."
+    },
+    {
+      "code": "DUPLICATE_PLUGIN_ID",
+      "anchor": "duplicate_plugin_id",
+      "group": "startup-plugin-loading",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/kernel/KernelPluginDiscovery.java",
+        "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java"
+      ],
+      "fallbackMessage": "Plugin ID is duplicated by another artifact."
+    },
+    {
+      "code": "PLUGIN_DESCRIPTOR_MISSING",
+      "anchor": "plugin_descriptor_missing",
+      "group": "startup-plugin-loading",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/kernel/KernelPluginDiscovery.java",
+        "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java"
+      ],
+      "fallbackMessage": "Plugin descriptor is missing."
+    },
+    {
+      "code": "PLUGIN_INCOMPATIBLE",
+      "anchor": "plugin_incompatible",
+      "group": "startup-plugin-loading",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_META_BAD_VERSION_RANGE",
+      "anchor": "plugin_meta_bad_version_range",
+      "group": "startup-plugin-loading",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/core/descriptor/PluginDescriptorParser.java",
+        "runtime/src/main/java/dev/turboism/distribution/LocalPluginJarPreparer.java",
+        "runtime/src/main/java/dev/turboism/distribution/LocalPluginPackageInspector.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_RESERVED_ID",
+      "anchor": "plugin_reserved_id",
+      "group": "startup-plugin-loading",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/kernel/KernelPluginDiscovery.java",
+        "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PendingPluginOperations.java"
+      ],
+      "fallbackMessage": "External plugin declared a Runtime-reserved identity."
+    },
+    {
+      "code": "PLUGIN_RETIRED_ID",
+      "anchor": "plugin_retired_id",
+      "group": "startup-plugin-loading",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/core/plugin/PluginJarContract.java"
+      ]
+    },
+    {
+      "code": "TURBOISM_API_INCOMPATIBLE",
+      "anchor": "turboism_api_incompatible",
+      "group": "startup-plugin-loading",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/kernel/KernelPluginDiscovery.java",
+        "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java"
+      ],
+      "fallbackMessage": "Plugin API range is incompatible."
+    },
+    {
+      "code": "DESCRIPTOR_SHA256_MISMATCH",
+      "anchor": "descriptor_sha256_mismatch",
+      "group": "plugin-install-verification",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_ARTIFACT_HASH_MISMATCH",
+      "anchor": "plugin_artifact_hash_mismatch",
+      "group": "plugin-install-verification",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_ARTIFACT_SIZE_MISMATCH",
+      "anchor": "plugin_artifact_size_mismatch",
+      "group": "plugin-install-verification",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_HOT_UPDATE_ROLLED_BACK",
+      "anchor": "plugin_hot_update_rolled_back",
+      "group": "plugin-install-verification",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_INSTALL_BUSY",
+      "anchor": "plugin_install_busy",
+      "group": "plugin-install-verification",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_INSTALL_CANCELLED",
+      "anchor": "plugin_install_cancelled",
+      "group": "plugin-install-verification",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_INSTALL_FAILED",
+      "anchor": "plugin_install_failed",
+      "group": "plugin-install-verification",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_STAGE_FAILED",
+      "anchor": "plugin_stage_failed",
+      "group": "plugin-install-verification",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/distribution/LocalPluginJarPreparer.java",
+        "runtime/src/main/java/dev/turboism/distribution/LocalPluginPackageInspector.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_STAGE_REJECTED",
+      "anchor": "plugin_stage_rejected",
+      "group": "plugin-install-verification",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PendingPluginOperations.java"
+      ]
+    },
+    {
+      "code": "DOWNLOAD_CANCELLED",
+      "anchor": "download_cancelled",
+      "group": "download-mirror-network",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/CoordinatedPluginUpdateService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_DOWNLOAD_CANCELLED",
+      "anchor": "plugin_download_cancelled",
+      "group": "download-mirror-network",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java",
+        "runtime/src/main/java/dev/turboism/shell/PluginMarketWindow.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_DOWNLOAD_CONNECTION_FAILED",
+      "anchor": "plugin_download_connection_failed",
+      "group": "download-mirror-network",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_DOWNLOAD_DEADLINE_EXCEEDED",
+      "anchor": "plugin_download_deadline_exceeded",
+      "group": "download-mirror-network",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_DOWNLOAD_FAILED",
+      "anchor": "plugin_download_failed",
+      "group": "download-mirror-network",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/CoordinatedPluginUpdateService.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_DOWNLOAD_HTTP_FAILED",
+      "anchor": "plugin_download_http_failed",
+      "group": "download-mirror-network",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_DOWNLOAD_IO_FAILED",
+      "anchor": "plugin_download_io_failed",
+      "group": "download-mirror-network",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_DOWNLOAD_READ_FAILED",
+      "anchor": "plugin_download_read_failed",
+      "group": "download-mirror-network",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_DOWNLOAD_READ_TIMEOUT",
+      "anchor": "plugin_download_read_timeout",
+      "group": "download-mirror-network",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_DOWNLOAD_RESPONSE_TIMEOUT",
+      "anchor": "plugin_download_response_timeout",
+      "group": "download-mirror-network",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_DOWNLOAD_WRITE_FAILED",
+      "anchor": "plugin_download_write_failed",
+      "group": "download-mirror-network",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_MIRROR_UNAVAILABLE",
+      "anchor": "plugin_mirror_unavailable",
+      "group": "download-mirror-network",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginCatalogClient.java"
+      ]
+    },
+    {
+      "code": "CONFLICT_PENDING_PLUGIN",
+      "anchor": "conflict_pending_plugin",
+      "group": "pending-queue-recovery",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/CoordinatedPluginUpdateService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_FRAMEWORK_RECOVERY_PENDING",
+      "anchor": "plugin_framework_recovery_pending",
+      "group": "pending-queue-recovery",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java",
+        "validation/issue-50-updater/fixtures/HostRecoveryFixture.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_PENDING_BUSY",
+      "anchor": "plugin_pending_busy",
+      "group": "pending-queue-recovery",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_PENDING_CONFLICT",
+      "anchor": "plugin_pending_conflict",
+      "group": "pending-queue-recovery",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_PENDING_EMPTY",
+      "anchor": "plugin_pending_empty",
+      "group": "pending-queue-recovery",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PendingPluginOperations.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_PENDING_RECOVERY_REQUIRED",
+      "anchor": "plugin_pending_recovery_required",
+      "group": "pending-queue-recovery",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PendingPluginOperations.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginAutoUpdater.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_PENDING_REVIEW_REQUIRED",
+      "anchor": "plugin_pending_review_required",
+      "group": "pending-queue-recovery",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/CoordinatedPluginUpdateService.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PendingPluginOperations.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_PENDING_UNAVAILABLE",
+      "anchor": "plugin_pending_unavailable",
+      "group": "pending-queue-recovery",
+      "sources": [
+        "core/contract/src/main/java/dev/turboism/internal/core/CorePluginManagement.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_PENDING_WORKER_REQUIRED",
+      "anchor": "plugin_pending_worker_required",
+      "group": "pending-queue-recovery",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_BATCH_EMPTY",
+      "anchor": "plugin_batch_empty",
+      "group": "batch-operations-protection",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PendingPluginOperations.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_CONFIG_REJECTED",
+      "anchor": "plugin_config_rejected",
+      "group": "batch-operations-protection",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_CORE_PROTECTED",
+      "anchor": "plugin_core_protected",
+      "group": "batch-operations-protection",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PendingPluginOperations.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_NOT_INSTALLED",
+      "anchor": "plugin_not_installed",
+      "group": "batch-operations-protection",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/pluginmanagement/PluginMarketService.java",
+        "runtime/src/main/java/dev/turboism/pluginmanagement/RuntimePluginManagementService.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_OPERATION_FAILED",
+      "anchor": "plugin_operation_failed",
+      "group": "batch-operations-protection",
+      "sources": [
+        "runtime/src/main/java/dev/turboism/shell/CoreShell.java"
+      ]
+    },
+    {
+      "code": "PLUGIN_OPERATION_REJECTED",
+      "anchor": "plugin_operation_rejected",
+      "group": "batch-operations-protection",
+      "sources": [
+        "core/contract/src/main/java/dev/turboism/internal/core/CorePluginManagement.java"
+      ]
+    }
+  ]
+}

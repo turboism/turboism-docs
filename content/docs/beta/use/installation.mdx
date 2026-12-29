@@ -60,11 +60,11 @@ The installer gates installation behind four explicit acknowledgements and a ful
 Run `TurboismInstaller-<version>.exe`. It is the recommended path on Windows:
 
 - Runs per-user. Only the official Cubism BAT integration step elevates through UAC.
-- Checks for running Cubism Editor or Turboism Java processes (`Win32_Process`) before modifying files or configuration; prompts you to save and close Cubism and aborts with **exit code 3** if you cancel.
+- Checks for running Cubism Editor or Turboism Java processes (`Win32_Process`) before modifying files or configuration; prompts you to save and close Cubism and aborts with **[exit code 3](/docs/beta/reference/error-codes#installer-exit-codes)** if you cancel. See [Installer Exit Codes](/docs/beta/reference/error-codes#installer-exit-codes) for all exit codes (`2`, `3`, `4`, `6`).
 - Installs to `%LOCALAPPDATA%\Turboism` by default; you can choose another directory.
 - Provides a **Select First-Party Plugins** page to preview each bundled plugin's metadata and README and uncheck plugins to disable (written via `disabled-plugins.txt` into `config.json` `disabledPlugins`).
 - Scans for installed Cubism Editors and lets you import another installation folder; if none is found, Turboism can still be installed and configured later.
-- Lets you choose Start-menu shortcuts, a desktop shortcut, and official Cubism BAT integration. BAT integration is pre-selected and can be unchecked; it adds an existence-guarded managed block, is idempotent (exiting `configure_turboism.ps1` with **exit code 6** as an attention hint when a BAT needs a user decision while the installation succeeds), and performs block-scoped removal on uninstall without overwriting user edits.
+- Lets you choose Start-menu shortcuts, a desktop shortcut, and official Cubism BAT integration. BAT integration is pre-selected and can be unchecked; it adds an existence-guarded managed block, is idempotent (exiting `configure_turboism.ps1` with **[exit code 6](/docs/beta/reference/error-codes#installer-exit-codes)** as an attention hint when a BAT needs a user decision while the installation succeeds), and performs block-scoped removal on uninstall without overwriting user edits.
 - Starts Cubism with its bundled Java (there is no GraalVM step in the wizard). To use GraalVM later, open **Turboism Settings > Performance** in Cubism and choose **Download and install**, or configure a custom local GraalVM path.
 - Registers uninstall in the current user's Programs and Features.
 - Upgrades existing installations: rerunning a newer installer installs the current first-party plugins and keeps existing `disabledPlugins` disabled.
