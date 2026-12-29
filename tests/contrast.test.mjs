@@ -138,3 +138,16 @@ test("Java Javadoc hover/focus link colors meet WCAG AA contrast on brand surfac
     ),
   );
 });
+
+test("search scope filter focus-visible outline (--tb-violet #6A5ACD) meets WCAG 2.2 SC 1.4.11 non-text contrast on light scope bar surfaces", () => {
+  const brandCss = readRepoFile("brand/brand.css");
+  assert.ok(brandCss.includes("--tb-violet:#6A5ACD"));
+  assert.ok(brandCss.includes("--tb-soft:#F1EEF9"));
+
+  for (const bg of ["#fcfbfd", "#F1EEF9", "#ffffff"]) {
+    assert.ok(
+      contrastRatio("#6A5ACD", bg) >= 3.0,
+      `Expected --tb-violet (#6A5ACD) focus outline on ${bg} to meet WCAG 2.2 SC 1.4.11 (>= 3:1)`,
+    );
+  }
+});
