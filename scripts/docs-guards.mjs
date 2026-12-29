@@ -2864,3 +2864,134 @@ export function checkBetaCompatibilityAndPluginDocs(repoRoot, contentRoot, optio
 
   return errors;
 }
+
+const ERROR_CODES_DEFAULT_PATH = join("lib", "error-codes", "data.json");
+const ERROR_CODES_FORMAT = "turboism-docs.error-codes/v1";
+
+function splitMarkdownTableRow(line) {
+  const trimmed = line.trim();
+  if (!trimmed.startsWith("|") || !trimmed.endsWith("|")) return null;
+  const cells = [];
+  let current = "";
+  let escaped = false;
+  for (let i = 1; i < trimmed.length - 1; i++) {
+    const ch = trimmed[i];
+    if (escaped) {
+      current += ch;
+      escaped = false;
+    } else if (ch === "\\") {
+      current += ch;
+      escaped = true;
+    } else if (ch === "|") {
+      cells.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  cells.push(current.trim());
+  return cells;
+}
+
+/**
+ * Verifies that every runtime error code and installer exit code in `lib/error-codes/data.json`
+ * is documented with a stable anchor ID and non-empty recovery steps across all locales of
+ * `reference/error-codes`.
+ */
+export function checkErrorCodesDocs(
+  repoRoot,
+  contentRoot,
+  manifestPath = join(repoRoot, ERROR_CODES_DEFAULT_PATH),
+  requiredLocales = DEFAULT_REQUIRED_LOCALES,
+) {
+  const errors = [];
+
+  if (!existsSync(manifestPath)) {
+    return [`Missing error codes catalog manifest: ${relative(repoRoot, manifestPath)}`];
+  }
+
+  let manifest;
+  try {
+    manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  } catch (error) {
+    return [
+      `Invalid error codes catalog JSON at ${relative(repoRoot, manifestPath)}: ${error.message}`,
+    ];
+  }
+
+  if (manifest.format !== ERROR_CODES_FORMAT) {
+    errors.push(`Unexpected error codes catalog format: ${manifest.format}`);
+  }
+  const runtimeCodes = Array.isArray(manifest.runtimeErrorCodes) ? manifest.runtimeErrorCodes : [];
+  const exitCodes = Array.isArray(manifest.installerExitCodes) ? manifest.installerExitCodes : [];
+  if (runtimeCodes.length === 0) {
+    errors.push("Error codes catalog must define non-empty runtimeErrorCodes");
+  }
+  if (exitCodes.length === 0) {
+    errors.push("Error codes catalog must define non-empty installerExitCodes");
+  }
+
+  const pagePaths = localizedGuidePaths(
+    contentRoot,
+    join("reference", "error-codes"),
+    requiredLocales,
+  );
+
+  for (const filePath of pagePaths) {
+    const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
+    if (!existsSync(filePath)) {
+      errors.push(`Missing error codes reference page: ${rel}`);
+      continue;
+    }
+
+    const raw = readFileSync(filePath, "utf8");
+    const lines = raw.split(/\r?\n/);
+
+    /** @type {Map<string, string[]>} */
+    const rowsByAnchor = new Map();
+    for (const line of lines) {
+      const cells = splitMarkdownTableRow(line);
+      if (!cells || cells.length < 5) continue;
+      const anchorMatch = cells[0].match(/id="([^"]+)"/);
+      if (anchorMatch) {
+        rowsByAnchor.set(anchorMatch[1], cells);
+      }
+    }
+
+    for (const entry of exitCodes) {
+      const cells = rowsByAnchor.get(entry.anchor);
+      if (!cells || !cells[0].includes(`\`${entry.code}\``)) {
+        errors.push(`Missing installer exit code "${entry.code}" (${entry.anchor}) in ${rel}`);
+        continue;
+      }
+      // Columns: Exit Code | Source | Trigger | Blocking | Recovery | Guide
+      const triggerCell = cells[2] ?? "";
+      const recoveryCell = cells[4] ?? "";
+      if (!triggerCell) {
+        errors.push(`Empty trigger description for installer exit code "${entry.code}" in ${rel}`);
+      }
+      if (!recoveryCell) {
+        errors.push(`Empty recovery steps for installer exit code "${entry.code}" in ${rel}`);
+      }
+    }
+
+    for (const entry of runtimeCodes) {
+      const cells = rowsByAnchor.get(entry.anchor);
+      if (!cells || !cells[0].includes(`\`${entry.code}\``)) {
+        errors.push(`Missing runtime error code "${entry.code}" (${entry.anchor}) in ${rel}`);
+        continue;
+      }
+      // Columns: Error Code | Trigger | Blocking | Recovery | Guide
+      const triggerCell = cells[1] ?? "";
+      const recoveryCell = cells[3] ?? "";
+      if (!triggerCell) {
+        errors.push(`Empty trigger description for runtime error code "${entry.code}" in ${rel}`);
+      }
+      if (!recoveryCell) {
+        errors.push(`Empty recovery steps for runtime error code "${entry.code}" in ${rel}`);
+      }
+    }
+  }
+
+  return errors;
+}

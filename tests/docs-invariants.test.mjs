@@ -22,6 +22,7 @@ import {
   checkChannelManifest,
   checkContentLinks,
   checkContentStructureParity,
+  checkErrorCodesDocs,
   checkGeneratedApiVersionParity,
   checkInstallerContractDocs,
   checkKnownExceptionsDocumented,
@@ -280,6 +281,7 @@ test("repository passes all live documentation, runtime, exception, channel, ins
       checkInstallerContractDocs(REPO_ROOT, contentRoot, undefined, undefined, { channel }),
       [],
     );
+    assert.deepEqual(checkErrorCodesDocs(REPO_ROOT, contentRoot), []);
     if (channel === "stable") {
       assert.deepEqual(checkStablePublishDocs(contentRoot), []);
     }
@@ -4326,6 +4328,108 @@ test("buildChannelSdkSymbolIndexes rejects missing or drifted python-sdk-metadat
     assert.throws(
       () => buildChannelSdkSymbolIndexes(dir),
       /Python SDK metadata symbolCount mismatch/,
+    );
+  });
+});
+
+test("checkErrorCodesDocs verifies all 60 runtime error codes and 4 installer exit codes and catches missing entries, missing locales, and empty recovery steps", () => {
+  const data = JSON.parse(
+    readFileSync(path.join(REPO_ROOT, "lib", "error-codes", "data.json"), "utf8"),
+  );
+  assert.equal(data.format, "turboism-docs.error-codes/v1");
+  assert.equal(data.runtimeErrorCodes.length, 60);
+  assert.deepEqual(
+    data.installerExitCodes.map((entry) => entry.code),
+    ["2", "3", "4", "6"],
+  );
+
+  withTempDir((dir) => {
+    const manifest = {
+      format: "turboism-docs.error-codes/v1",
+      sourceCommit: "000000000",
+      sourceCommitFull: "0000000000000000000000000000000000000000",
+      installerExitCodes: [
+        { code: "2", numericCode: 2, anchor: "exit-code-2", group: "installer-exit-codes" },
+      ],
+      runtimeErrorCodes: [
+        {
+          code: "PLUGIN_ARTIFACT_HASH_MISMATCH",
+          anchor: "plugin_artifact_hash_mismatch",
+          group: "plugin-install-verification",
+        },
+        {
+          code: "PLUGIN_DESCRIPTOR_MISSING",
+          anchor: "plugin_descriptor_missing",
+          group: "startup-plugin-loading",
+        },
+      ],
+    };
+    writeFixtureFile(dir, "lib/error-codes/data.json", JSON.stringify(manifest));
+
+    const validPage = [
+      "---",
+      "title: Error Codes",
+      "description: Error Codes",
+      "---",
+      "## Installer Exit Codes [#installer-exit-codes]",
+      "| Exit Code | Source | Trigger | Blocking | Recovery | Guide |",
+      "| --- | --- | --- | --- | --- | --- |",
+      '| <span id="exit-code-2" />`2` | `installer.nsi` | Config failed | Partial | Check logs | [Install](/docs/use/installation) |',
+      "",
+      "## Runtime",
+      "| Error Code | Trigger | Blocking | Recovery | Guide |",
+      "| --- | --- | --- | --- | --- |",
+      '| <span id="plugin_artifact_hash_mismatch" />`PLUGIN_ARTIFACT_HASH_MISMATCH` | Hash mismatch | Yes | Retry download | [Troubleshooting](/docs/troubleshooting) |',
+      '| <span id="plugin_descriptor_missing" />`PLUGIN_DESCRIPTOR_MISSING` | Missing descriptor | Yes | Add plugin.json | [Manifest](/docs/build-a-plugin/manifest) |',
+      "",
+    ].join("\n");
+
+    const contentRoot = path.join(dir, "content", "docs", "stable");
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(contentRoot, `reference/error-codes${suffix}.mdx`, validPage);
+    }
+    assert.deepEqual(checkErrorCodesDocs(dir, contentRoot), []);
+
+    // 1. Deleting a single runtime error code in zh fails
+    writeFixtureFile(
+      contentRoot,
+      "reference/error-codes.zh.mdx",
+      validPage.replace(/.*PLUGIN_ARTIFACT_HASH_MISMATCH.*\n/, ""),
+    );
+    const missingCodeErrors = checkErrorCodesDocs(dir, contentRoot);
+    assert.ok(
+      missingCodeErrors.some(
+        (msg) =>
+          msg.includes("PLUGIN_ARTIFACT_HASH_MISMATCH") && msg.includes("error-codes.zh.mdx"),
+      ),
+    );
+
+    // 2. Emptying a recovery cell in ja fails
+    writeFixtureFile(contentRoot, "reference/error-codes.zh.mdx", validPage);
+    writeFixtureFile(
+      contentRoot,
+      "reference/error-codes.ja.mdx",
+      validPage.replace("Add plugin.json", ""),
+    );
+    const emptyRecoveryErrors = checkErrorCodesDocs(dir, contentRoot);
+    assert.ok(
+      emptyRecoveryErrors.some(
+        (msg) =>
+          msg.includes("Empty recovery steps") &&
+          msg.includes("PLUGIN_DESCRIPTOR_MISSING") &&
+          msg.includes("error-codes.ja.mdx"),
+      ),
+    );
+
+    // 3. Removing a locale file completely fails
+    writeFixtureFile(contentRoot, "reference/error-codes.ja.mdx", validPage);
+    rmSync(path.join(contentRoot, "reference", "error-codes.ko.mdx"));
+    const missingLocaleErrors = checkErrorCodesDocs(dir, contentRoot);
+    assert.ok(
+      missingLocaleErrors.some(
+        (msg) =>
+          msg.includes("Missing error codes reference page") && msg.includes("error-codes.ko.mdx"),
+      ),
     );
   });
 });
