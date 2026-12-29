@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { AlertCircle, ArrowRight, ChevronRight, Loader2, RotateCcw, SearchX } from "lucide-react";
 import type { HighlightedText, SortedResult } from "fumadocs-core/search";
@@ -48,7 +48,10 @@ import {
   type SearchScope,
 } from "@/lib/search-scope.mjs";
 import {
+  DEFAULT_CLIENT_SEARCH_CACHE_MAX_SIZE,
   DEFAULT_OPPOSITE_PROBE_DELAY_MS,
+  createScopedSearchClient,
+  createSearchResultCache,
   getOppositeChannel,
   probeOppositeChannel,
   shouldProbeOppositeChannel,
@@ -65,7 +68,9 @@ type UnifiedSearchResult = SortedResult & {
   sdk?: SdkSearchResultItem["sdk"];
 };
 
-const clientSearchCache = new Map<string, UnifiedSearchResult[]>();
+const clientSearchCache = createSearchResultCache<UnifiedSearchResult[]>(
+  DEFAULT_CLIENT_SEARCH_CACHE_MAX_SIZE,
+);
 
 function isSdkSearchResult(item: unknown): item is SdkSearchResultItem {
   if (!item || typeof item !== "object") return false;
@@ -76,43 +81,6 @@ function isSdkSearchResult(item: unknown): item is SdkSearchResultItem {
     (candidate.sdk.language === "java" || candidate.sdk.language === "python") &&
     typeof candidate.url === "string",
   );
-}
-
-function createScopedSearchClient({
-  api,
-  locale,
-  tag,
-  scope,
-  retryCount,
-}: {
-  api: string;
-  locale?: string;
-  tag: DocChannel;
-  scope: SearchScope;
-  retryCount: number;
-}) {
-  return {
-    deps: [api, locale, tag, scope, retryCount],
-    async search(query: string): Promise<UnifiedSearchResult[]> {
-      const url = new URL(api, window.location.origin);
-      url.searchParams.set("query", query);
-      if (locale) {
-        url.searchParams.set("locale", locale);
-      }
-      url.searchParams.set("tag", tag);
-      if (scope !== SEARCH_SCOPE_ALL) {
-        url.searchParams.set("scope", scope);
-      }
-      const key = url.toString();
-      const cached = clientSearchCache.get(key);
-      if (cached) return cached;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(await res.text());
-      const result = (await res.json()) as UnifiedSearchResult[];
-      clientSearchCache.set(key, result);
-      return result;
-    },
-  };
 }
 
 function renderHighlightedContent(
@@ -287,6 +255,7 @@ export function ChannelSearchDialog({
   const oppositeChannel = getOppositeChannel(currentChannel);
 
   const [retryCount, setRetryCount] = useState(0);
+  const abortedWhileClosedRef = useRef(false);
 
   const client = useMemo(
     () =>
@@ -296,9 +265,32 @@ export function ChannelSearchDialog({
         tag: currentChannel,
         scope: effectiveScope,
         retryCount,
+        cache: clientSearchCache,
       }),
     [api, locale, currentChannel, effectiveScope, retryCount],
   );
+
+  useEffect(() => {
+    return () => {
+      client.abort();
+    };
+  }, [client]);
+
+  useEffect(() => {
+    if (!open) {
+      if (client.abort()) {
+        abortedWhileClosedRef.current = true;
+      }
+      return;
+    }
+
+    if (abortedWhileClosedRef.current) {
+      abortedWhileClosedRef.current = false;
+      queueMicrotask(() => {
+        setRetryCount((count) => count + 1);
+      });
+    }
+  }, [open, client]);
 
   const { search, setSearch, query } = useDocsSearch({
     client,
@@ -388,6 +380,13 @@ export function ChannelSearchDialog({
         signal: controller.signal,
       }).then((result) => {
         if (controller.signal.aborted || result.status === "aborted") return;
+        if (
+          (result.status === "found" || result.status === "empty") &&
+          result.url &&
+          Array.isArray(result.results)
+        ) {
+          clientSearchCache.set(result.url, result.results as UnifiedSearchResult[]);
+        }
         setProbeState({
           key: probeKey,
           status: result.status,
