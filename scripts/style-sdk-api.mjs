@@ -351,6 +351,14 @@ a:link,a:visited{color:var(--tb-violet)}.top-nav a:link,.top-nav a:visited{color
 .sub-nav ul.sub-nav-list{display:flex;flex-wrap:wrap;align-items:center}
 .sub-nav ul.sub-nav-list li{float:none;display:inline-flex;align-items:center;min-height:24px;padding-top:4px;padding-bottom:2px;box-sizing:border-box}
 .sub-nav ul.sub-nav-list a{display:inline-flex;align-items:center;min-height:24px;min-width:24px;padding:0 4px;box-sizing:border-box}
+.sub-nav .nav-list-search{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;box-sizing:border-box}
+.sub-nav .nav-list-search label{position:static;right:auto}
+.sub-nav .nav-list-search #search-input{position:static;right:auto;min-height:28px;max-width:100%;padding:2px 8px 2px 24px;background-position:6px center;border:1px solid var(--tb-muted);border-radius:4px;background-color:#fff;box-sizing:border-box}
+.sub-nav .nav-list-search #search-input:focus-visible{outline:2px solid var(--tb-violet);outline-offset:2px}
+.sub-nav .nav-list-search #reset-button{position:static;left:auto;top:auto;min-width:24px;min-height:24px;width:28px;height:28px;flex:0 0 auto;border:1px solid var(--tb-muted);border-radius:4px;background-color:#fff;background-position:center;background-repeat:no-repeat;background-size:12px;cursor:pointer;box-sizing:border-box}
+.sub-nav .nav-list-search #reset-button:hover:not(:disabled){border-color:var(--tb-violet);background-color:var(--tb-paper)}
+.sub-nav .nav-list-search #reset-button:focus-visible{outline:2px solid var(--tb-violet);outline-offset:2px}
+.sub-nav .nav-list-search #reset-button:disabled{cursor:default;opacity:.5}
 a.tb-skip-link,a.tb-skip-link:link,a.tb-skip-link:visited{position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%);color:#fff;background:var(--tb-ink);text-decoration:none}
 a.tb-skip-link[href]:focus,a.tb-skip-link[href]:focus-visible{position:fixed;top:12px;left:12px;z-index:70;width:auto;height:auto;overflow:visible;clip-path:none;padding:10px 16px;border-radius:6px;background:var(--tb-ink);color:#fff;font:600 14px/1.2 var(--tb-sans);text-decoration:none;outline:3px solid var(--tb-violet);outline-offset:2px;box-shadow:0 4px 12px rgba(48,41,75,.28)}
 .skip-nav:focus-within{position:fixed;top:12px;left:12px;z-index:70;overflow:visible}
