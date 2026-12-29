@@ -1,14 +1,16 @@
 {
   "format": "turboism-docs.directory-contract/v1",
-  "sourceCommit": "1acd0d9fb",
-  "sourceCommitFull": "1acd0d9fbe5924b747687fc52c2611132ce81d85",
+  "sourceCommit": "ac9d2bc61",
+  "sourceCommitFull": "ac9d2bc61788697d7fb2dd72c62286fe39c170ed",
   "sourceFiles": {
     "permissionIds": "lib/permissions/permission-ids.txt",
     "pythonAstRules": "lib/submissions/python-ast-rules.json",
-    "bytecodeScan": "lib/submissions/bytecode-scan.mjs"
+    "pythonAstScan": "lib/submissions/python-ast-scan.mjs",
+    "bytecodeScan": "lib/submissions/bytecode-scan.mjs",
+    "ownership": "lib/submissions/ownership.mjs"
   },
   "permissions": {
-    "canonicalCount": 72,
+    "canonicalCount": 81,
     "ids": [
       "turboism.action.register",
       "turboism.action.invoke",
@@ -57,6 +59,7 @@
       "turboism.cubism.psd-replace.intercept",
       "turboism.cubism.animation-resource.intercept",
       "turboism.cubism.parameter-structure.intercept",
+      "turboism.cubism.ow-viewer.intercept",
       "turboism.cubism.backup.observe",
       "turboism.cubism.backup.intercept",
       "turboism.cubism.export.observe",
@@ -68,6 +71,9 @@
       "turboism.action.invocation.observe",
       "turboism.action.invocation.intercept",
       "turboism.plugin.lifecycle.observe",
+      "turboism.plugin.catalog.read",
+      "turboism.plugin.package.inspect",
+      "turboism.plugin.dev.reload",
       "turboism.cubism.recent-file.read",
       "turboism.ui.recent-preview.contribute",
       "turboism.ui.recent-preview.manage",
@@ -79,9 +85,14 @@
       "turboism.host.unsafe",
       "turboism.network.fetch",
       "turboism.cubism.external-app-link.intercept",
+      "turboism.cubism.shape-copy-paste.intercept",
+      "turboism.cubism.animation-parameter-bookmark.intercept",
+      "turboism.cubism.mirror-relation.intercept",
       "turboism.process.run",
       "turboism.mcp.connection.read",
-      "turboism.mcp.connection.publish"
+      "turboism.mcp.connection.publish",
+      "turboism.cubism.archive.read",
+      "turboism.cubism.archive.write"
     ]
   },
   "pythonAst": {
@@ -130,6 +141,130 @@
         "utf-8-sig",
         "utf8-sig"
       ],
+      "filesystemModulesCount": 10,
+      "filesystemModules": [
+        "codecs",
+        "fileinput",
+        "tarfile",
+        "zipfile",
+        "gzip",
+        "bz2",
+        "lzma",
+        "shelve",
+        "dbm",
+        "sqlite3"
+      ],
+      "processModulesCount": 9,
+      "processModules": [
+        "subprocess",
+        "pty",
+        "_posixsubprocess",
+        "asyncio.subprocess",
+        "asyncio.create_subprocess_shell",
+        "asyncio.create_subprocess_exec",
+        "multiprocessing",
+        "concurrent.futures",
+        "_winapi"
+      ],
+      "osProcessAttrsCount": 23,
+      "osProcessAttrs": [
+        "system",
+        "popen",
+        "fork",
+        "forkpty",
+        "spawnl",
+        "spawnle",
+        "spawnlp",
+        "spawnlpe",
+        "spawnv",
+        "spawnve",
+        "spawnvp",
+        "spawnvpe",
+        "posix_spawn",
+        "posix_spawnp",
+        "execl",
+        "execle",
+        "execlp",
+        "execlpe",
+        "execv",
+        "execve",
+        "execvp",
+        "execvpe",
+        "startfile"
+      ],
+      "networkModulesCount": 25,
+      "networkModules": [
+        "socket",
+        "socketserver",
+        "ssl",
+        "http",
+        "http.client",
+        "http.server",
+        "urllib",
+        "urllib.request",
+        "urllib3",
+        "requests",
+        "httpx",
+        "aiohttp",
+        "ftplib",
+        "smtplib",
+        "poplib",
+        "imaplib",
+        "telnetlib",
+        "xmlrpc",
+        "xmlrpc.client",
+        "xmlrpc.server",
+        "websockets",
+        "webbrowser",
+        "asyncio.start_server",
+        "asyncio.open_connection",
+        "asyncio.create_connection"
+      ],
+      "dynamicModulesCount": 18,
+      "dynamicModules": [
+        "importlib",
+        "importlib.util",
+        "runpy",
+        "pickle",
+        "marshal",
+        "builtins",
+        "operator.attrgetter",
+        "sys.modules",
+        "timeit",
+        "cProfile",
+        "profile",
+        "code",
+        "codeop",
+        "pdb",
+        "bdb",
+        "doctest",
+        "trace",
+        "linecache"
+      ],
+      "pathlibReadMethodsCount": 6,
+      "pathlibReadMethods": [
+        "read_text",
+        "read_bytes",
+        "open",
+        "iterdir",
+        "glob",
+        "rglob"
+      ],
+      "pathlibWriteMethodsCount": 11,
+      "pathlibWriteMethods": [
+        "write_text",
+        "write_bytes",
+        "unlink",
+        "rmdir",
+        "mkdir",
+        "rename",
+        "replace",
+        "touch",
+        "chmod",
+        "symlink_to",
+        "hardlink_to"
+      ],
+      "pathlibPathOpenAudited": true,
       "maxAliasPasses": 8,
       "maxAliasHops": 16
     }
@@ -149,7 +284,13 @@
       "java.nio.channels.AsynchronousFileChannel",
       "java.nio.channels.AsynchronousSocketChannel",
       "java.io.FileInputStream",
-      "java.io.FileReader"
+      "java.io.FileReader",
+      "java.nio.file.spi.FileSystemProvider",
+      "java.lang.Runtime",
+      "java.beans.Expression",
+      "java.beans.Statement",
+      "java.beans.XMLDecoder",
+      "javax.tools.ToolProvider"
     ],
     "targetsByCategory": {
       "process_execution": [
@@ -178,6 +319,7 @@
       ],
       "filesystem_io": [
         "java.nio.file.Files",
+        "java.nio.file.spi.FileSystemProvider",
         "java.io.FileInputStream",
         "java.io.FileReader",
         "java.io.FileOutputStream",
@@ -195,7 +337,8 @@
         "sun.misc.Unsafe",
         "jdk.internal.misc.Unsafe",
         "java.lang.foreign.*",
-        "java.lang.System"
+        "java.lang.System",
+        "java.lang.Runtime"
       ],
       "dynamic_loading_or_reflection": [
         "java.net.URLClassLoader",
@@ -203,8 +346,28 @@
         "java.lang.reflect.*",
         "java.lang.invoke.MethodHandles$Lookup",
         "javax.script.*",
-        "java.lang.Class"
+        "java.lang.Class",
+        "java.beans.Expression",
+        "java.beans.Statement",
+        "java.beans.XMLDecoder",
+        "javax.tools.ToolProvider"
       ]
     }
+  },
+  "routing": {
+    "reservedRouteSlugsCount": 11,
+    "reservedRouteSlugs": [
+      "submit",
+      "dashboard",
+      "publishers",
+      "api",
+      "admin",
+      "auth",
+      "login",
+      "logout",
+      "not-found",
+      "sitemap.xml",
+      "robots.txt"
+    ]
   }
 }
