@@ -47,15 +47,32 @@ export declare function formatPageMarkdown(options: {
   pagePath?: string;
 }): string;
 
+export interface LlmsMcpSummaryMeta {
+  releaseVersion: string;
+  pluginVersion: string;
+  protocolVersion: string;
+  counts: {
+    tools: number;
+    resources: number;
+    templates: number;
+    prompts: number;
+  };
+}
+
 export declare function buildLlmsIndex(options: {
-  stableVersion: string;
+  channel?: DocChannel;
+  version?: string;
+  stableVersion?: string;
   cubismRange: string;
   docsBaseUrl: string;
   pages: readonly LlmsIndexPageEntry[];
+  mcpSummary?: LlmsMcpSummaryMeta;
 }): string;
 
 export declare function buildLlmsFull(options: {
-  stableVersion: string;
+  channel?: DocChannel;
+  version?: string;
+  stableVersion?: string;
   cubismRange: string;
   docsBaseUrl: string;
   pages: readonly LlmsFullPageEntry[];

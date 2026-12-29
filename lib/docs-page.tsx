@@ -17,6 +17,7 @@ import { getSourceByChannel, resolveChannelTargets } from "@/lib/source";
 import { isLanguage } from "@/lib/i18n";
 import { channelUiLabels, pageActionLabels, sidebarTriggerLabels } from "@/lib/layout.shared";
 import {
+  buildChannelLlmsPath,
   buildDocIssueUrl,
   buildEditOnGithubUrl,
   buildPageMarkdownPath,
@@ -211,6 +212,7 @@ export async function DocsChannelPage({
     channel,
     docSlug,
   })}`;
+  const llmsUrl = `${DOCS_BASE_PATH}${buildChannelLlmsPath(channel)}`;
 
   return (
     <DocsArticlePage
@@ -250,6 +252,7 @@ export async function DocsChannelPage({
       <DocsDescription>{page.data.description}</DocsDescription>
       <DocsPageActions
         markdownUrl={markdownUrl}
+        llmsUrl={llmsUrl}
         editUrl={editUrl}
         issueUrl={issueUrl}
         labels={pageActionLabels[lang]}

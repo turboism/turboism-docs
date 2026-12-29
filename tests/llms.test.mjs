@@ -335,8 +335,8 @@ test("next.config.ts, proxy.ts, and llms route handlers preserve dot-extension b
   assert.match(seoConfig, /\$\{DOCS_BASE_PATH\}\/api\/python-sdk/);
 });
 
-test("renderCustomMdxComponent expands all 9 registered components across channels and locales", () => {
-  assert.equal(SUPPORTED_LLMS_COMPONENTS.length, 9);
+test("renderCustomMdxComponent expands all 11 registered components across channels and locales", () => {
+  assert.equal(SUPPORTED_LLMS_COMPONENTS.length, 11);
 
   const stableData = getCompatibilityData(CHANNEL_STABLE);
   const betaData = getCompatibilityData(CHANNEL_BETA);

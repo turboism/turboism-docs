@@ -15,6 +15,7 @@ const SKELETON_SCOPE_WIDTHS: Record<SearchScope, string> = {
   docs: "w-12",
   java: "w-[74px]",
   python: "w-[86px]",
+  mcp: "w-12",
 };
 
 interface LazySearchDialogContextValue {
