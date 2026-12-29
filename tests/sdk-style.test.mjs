@@ -602,6 +602,43 @@ test("SDK styling emits Java Javadoc hover/focus contrast overrides and >=24px n
       /\.sub-nav ul\.sub-nav-list a\{[^}]*min-height:24px[^}]*min-width:24px/,
       "Expected .sub-nav sub-nav-list links to enforce >=24x24px target size",
     );
+    assert.match(
+      css,
+      /\.sub-nav \.nav-list-search\{[^}]*display:inline-flex[^}]*align-items:center[^}]*gap:6px/,
+      "Expected .sub-nav .nav-list-search to use non-overlapping inline-flex layout with gap",
+    );
+    assert.match(
+      css,
+      /\.sub-nav \.nav-list-search label\{[^}]*position:static[^}]*right:auto/,
+      "Expected .sub-nav .nav-list-search label to reset negative right offset",
+    );
+    assert.match(
+      css,
+      /\.sub-nav \.nav-list-search #search-input\{[^}]*position:static[^}]*right:auto[^}]*min-height:28px/,
+      "Expected #search-input to reset positioning and enforce >=24px minimum height",
+    );
+    assert.ok(
+      css.includes(
+        ".sub-nav .nav-list-search #search-input:focus-visible{outline:2px solid var(--tb-violet);outline-offset:2px}",
+      ),
+      "Expected #search-input to define a visible :focus-visible outline",
+    );
+    assert.match(
+      css,
+      /\.sub-nav \.nav-list-search #reset-button\{[^}]*position:static[^}]*left:auto[^}]*top:auto[^}]*min-width:24px[^}]*min-height:24px[^}]*width:28px[^}]*height:28px/,
+      "Expected #reset-button to reset overlapping offsets and enforce >=24x24px target size",
+    );
+    assert.ok(
+      css.includes(
+        ".sub-nav .nav-list-search #reset-button:focus-visible{outline:2px solid var(--tb-violet);outline-offset:2px}",
+      ),
+      "Expected #reset-button to define a visible :focus-visible outline",
+    );
+    assert.match(
+      css,
+      /\.sub-nav \.nav-list-search #reset-button:disabled\{[^}]*cursor:default/,
+      "Expected disabled #reset-button not to show a pointer cursor",
+    );
     assert.ok(
       css.includes(
         ".pdoc{--text:var(--tb-ink);--muted:var(--tb-muted);--link:var(--tb-violet);--link-hover:var(--tb-deep)",
