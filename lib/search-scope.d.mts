@@ -1,7 +1,8 @@
-export type SearchScope = "all" | "docs" | "java" | "python";
+export type SearchScope = "all" | "docs" | "java" | "python" | "mcp";
 export type SdkLanguage = "java" | "python";
 export type SdkSymbolKind =
   "package" | "type" | "member" | "module" | "class" | "function" | "variable";
+export type McpSearchKind = "tool" | "resource" | "template" | "prompt";
 
 export interface SdkSymbolMetadata {
   language: SdkLanguage;
@@ -20,10 +21,27 @@ export interface SdkSearchResultItem {
   sdk: SdkSymbolMetadata;
 }
 
+export interface McpSearchMetadata {
+  kind: McpSearchKind;
+  name: string;
+  domain: string;
+  effect: string | null;
+  summary: string;
+}
+
+export interface McpSearchResultItem {
+  id: string;
+  type: "page";
+  url: string;
+  content: string;
+  mcp: McpSearchMetadata;
+}
+
 export declare const SEARCH_SCOPE_ALL: "all";
 export declare const SEARCH_SCOPE_DOCS: "docs";
 export declare const SEARCH_SCOPE_JAVA: "java";
 export declare const SEARCH_SCOPE_PYTHON: "python";
+export declare const SEARCH_SCOPE_MCP: "mcp";
 export declare const DEFAULT_SEARCH_SCOPE: SearchScope;
 export declare const SUPPORTED_SEARCH_SCOPES: readonly SearchScope[];
 export declare const STABLE_SEARCH_SCOPES: readonly SearchScope[];

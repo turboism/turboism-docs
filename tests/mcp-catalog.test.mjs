@@ -1,0 +1,239 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { CHANNEL_BETA, CHANNEL_STABLE } from "../lib/channel-routing.mjs";
+import {
+  buildMcpLlmsSummary,
+  getMcpCatalogData,
+  groupMcpToolsByDomain,
+  renderMcpCatalogReferenceMarkdown,
+  renderMcpCatalogSummaryMarkdown,
+} from "../lib/mcp-catalog-shared.mjs";
+import {
+  buildMcpResultUrl,
+  fuseMcpSearchResults,
+  loadChannelMcpCatalogIndex,
+  searchMcpCatalog,
+} from "../lib/mcp-catalog-search.mjs";
+import { buildChannelLlmsPath } from "../lib/page-actions.mjs";
+import {
+  BETA_SEARCH_SCOPES,
+  SEARCH_SCOPE_MCP,
+  STABLE_SEARCH_SCOPES,
+  coerceSearchScopeForChannel,
+  getAvailableSearchScopes,
+  normalizeSearchScope,
+} from "../lib/search-scope.mjs";
+import { createChannelSearchHandler } from "../lib/search-route.mjs";
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+test("tracked and generated MCP catalogs exist for both Stable and Beta with valid schemas", () => {
+  for (const channel of [CHANNEL_STABLE, CHANNEL_BETA]) {
+    const trackedPath = path.join(REPO_ROOT, "lib", "mcp", `catalog-${channel}.json`);
+    const generatedPath = path.join(REPO_ROOT, "lib", "generated", `mcp-catalog-${channel}.json`);
+    assert.ok(existsSync(trackedPath), `Missing tracked catalog: ${trackedPath}`);
+    assert.ok(existsSync(generatedPath), `Missing generated index: ${generatedPath}`);
+
+    const catalog = getMcpCatalogData(channel);
+    assert.equal(catalog.channel, channel);
+    assert.equal(catalog.protocolVersion, "2025-11-25");
+    assert.ok(catalog.tools.length >= 80, `${channel} should expose synced MCP tools`);
+    assert.ok(catalog.resources.length >= 15, `${channel} should expose synced MCP resources`);
+    assert.ok(catalog.resourceTemplates.length >= 2, `${channel} should expose resource templates`);
+    assert.ok(catalog.prompts.length >= 10, `${channel} should expose prompts`);
+    assert.ok(catalog.errorCodes.length >= 15, `${channel} should include structured error codes`);
+
+    const generated = JSON.parse(readFileSync(generatedPath, "utf8"));
+    assert.equal(generated.channel, channel);
+    assert.equal(
+      generated.entries.length,
+      catalog.tools.length +
+        catalog.resources.length +
+        catalog.resourceTemplates.length +
+        catalog.prompts.length,
+    );
+
+    const anchors = new Set();
+    for (const entry of generated.entries) {
+      assert.ok(entry.anchor, `Missing anchor for ${entry.name}`);
+      assert.ok(!anchors.has(entry.anchor), `Duplicate anchor: ${entry.anchor}`);
+      anchors.add(entry.anchor);
+    }
+  }
+});
+
+test("Stable MCP catalog excludes Beta-only terms and Beta catalog reflects expanded toolset", () => {
+  const stable = getMcpCatalogData(CHANNEL_STABLE);
+  const beta = getMcpCatalogData(CHANNEL_BETA);
+
+  assert.ok(
+    beta.tools.length > stable.tools.length,
+    `Expected Beta tools (${beta.tools.length}) > Stable tools (${stable.tools.length})`,
+  );
+  assert.ok(
+    stable.tools.some((t) => t.name === "turboism.model_objects.apply"),
+    "Stable catalog should include turboism.model_objects.apply",
+  );
+  assert.ok(
+    beta.tools.some((t) => t.name === "turboism.model_objects.read"),
+    "Beta catalog should include turboism.model_objects.read",
+  );
+  assert.ok(
+    beta.tools.some(
+      (t) => t.name === "turboism.transaction.execute" && t.effect === "TRANSACTION_CONTROL",
+    ),
+    "Transaction tool should carry TRANSACTION_CONTROL effect",
+  );
+
+  const stableSerialized = JSON.stringify(stable).toLowerCase();
+  assert.equal(
+    stableSerialized.includes("python-sdk"),
+    false,
+    "Stable catalog must not leak python-sdk",
+  );
+});
+
+test("MCP Markdown summary and reference render cleanly across all four locales", () => {
+  for (const locale of ["en", "zh", "ja", "ko"]) {
+    const summary = renderMcpCatalogSummaryMarkdown({ locale, channel: CHANNEL_STABLE });
+    assert.ok(summary.includes("2025-11-25"));
+    assert.ok(summary.includes("0.70.16"));
+
+    const reference = renderMcpCatalogReferenceMarkdown({ locale, channel: CHANNEL_BETA });
+    assert.ok(reference.includes("turboism.model_objects.read"));
+    assert.ok(reference.includes("turboism://active/document"));
+    assert.ok(reference.includes("STALE_STATE"));
+    assert.equal(/<[A-Z][A-Za-z0-9]*/.test(reference), false, "No raw JSX tags in Markdown output");
+  }
+
+  const groups = groupMcpToolsByDomain(getMcpCatalogData(CHANNEL_BETA));
+  assert.ok(groups.length >= 20, "Tools should be grouped across multiple domains");
+});
+
+test("buildMcpLlmsSummary generates channel-specific anchor links and security guidance", () => {
+  const stableSummary = buildMcpLlmsSummary({ channel: CHANNEL_STABLE, locale: "en" });
+  const betaSummary = buildMcpLlmsSummary({ channel: CHANNEL_BETA, locale: "en" });
+
+  assert.ok(stableSummary.includes("https://turboism.dev/docs/en/build-a-plugin/mcp#mcp-tool-"));
+  assert.ok(betaSummary.includes("https://turboism.dev/docs/en/beta/build-a-plugin/mcp#mcp-tool-"));
+  assert.ok(stableSummary.includes("TurboismMcpBridge"));
+  assert.ok(betaSummary.includes("127.0.0.1"));
+});
+
+test("MCP search scope is available in both Stable and Beta and ranks MCP entries accurately", async () => {
+  assert.equal(normalizeSearchScope("mcp"), SEARCH_SCOPE_MCP);
+  assert.ok(STABLE_SEARCH_SCOPES.includes(SEARCH_SCOPE_MCP));
+  assert.ok(BETA_SEARCH_SCOPES.includes(SEARCH_SCOPE_MCP));
+  assert.deepEqual(getAvailableSearchScopes(CHANNEL_STABLE), STABLE_SEARCH_SCOPES);
+  assert.equal(coerceSearchScopeForChannel("mcp", CHANNEL_STABLE), SEARCH_SCOPE_MCP);
+  assert.equal(coerceSearchScopeForChannel("mcp", CHANNEL_BETA), SEARCH_SCOPE_MCP);
+
+  const betaIndex = await loadChannelMcpCatalogIndex(CHANNEL_BETA);
+  const toolHits = searchMcpCatalog(betaIndex, "turboism.model_objects.read", {
+    locale: "zh",
+    limit: 5,
+  });
+  assert.ok(toolHits.length >= 1);
+  assert.equal(toolHits[0].mcp.name, "turboism.model_objects.read");
+  assert.equal(
+    toolHits[0].url,
+    buildMcpResultUrl({
+      channel: CHANNEL_BETA,
+      locale: "zh",
+      anchor: "mcp-tool-turboism-model-objects-read",
+    }),
+  );
+
+  const resourceHits = searchMcpCatalog(betaIndex, "turboism://active/document", {
+    locale: "en",
+    limit: 5,
+  });
+  assert.ok(resourceHits.length >= 1);
+  assert.equal(resourceHits[0].mcp.kind, "resource");
+  assert.equal(resourceHits[0].mcp.name, "turboism://active/document");
+});
+
+test("search route handles scope=mcp without invoking docs handler and fuses MCP hits in scope=all", async () => {
+  let docsCalls = 0;
+  const betaIndex = await loadChannelMcpCatalogIndex(CHANNEL_BETA);
+
+  const GET = createChannelSearchHandler({
+    createStableHandler: () => ({
+      GET: () => {
+        docsCalls += 1;
+        return Response.json([{ id: "doc-1", type: "page", url: "/docs/en/use", content: "Use" }]);
+      },
+    }),
+    createBetaHandler: () => ({
+      GET: () => {
+        docsCalls += 1;
+        return Response.json([
+          {
+            id: "doc-beta",
+            type: "page",
+            url: "/docs/en/beta/build-a-plugin/mcp",
+            content: "MCP turboism.transaction.execute",
+          },
+        ]);
+      },
+    }),
+    searchMcpCatalog: ({ locale, query, limit, includeScore }) =>
+      searchMcpCatalog(betaIndex, query, { locale, limit, includeScore }),
+  });
+
+  const mcpOnlyRes = await GET(
+    new Request(
+      "https://turboism.dev/docs/api/search?query=turboism.transaction.execute&tag=beta&scope=mcp&locale=ja",
+    ),
+  );
+  assert.equal(mcpOnlyRes.status, 200);
+  assert.equal(docsCalls, 0, "scope=mcp must skip docs handler");
+  const mcpOnlyBody = await mcpOnlyRes.json();
+  assert.ok(mcpOnlyBody.length >= 1);
+  assert.equal(mcpOnlyBody[0].mcp.name, "turboism.transaction.execute");
+  assert.ok(mcpOnlyBody[0].url.startsWith("/docs/ja/beta/build-a-plugin/mcp#"));
+
+  const allRes = await GET(
+    new Request(
+      "https://turboism.dev/docs/api/search?query=turboism.transaction.execute&tag=beta&scope=all&locale=en",
+    ),
+  );
+  assert.equal(allRes.status, 200);
+  assert.equal(docsCalls, 1);
+  const allBody = await allRes.json();
+  assert.ok(allBody.some((item) => item.mcp?.name === "turboism.transaction.execute"));
+  assert.ok(allBody.some((item) => item.id === "doc-beta"));
+});
+
+test("fuseMcpSearchResults promotes MCP identifier queries and strips internal _score", () => {
+  const fused = fuseMcpSearchResults({
+    mergedResults: [{ id: "doc-1", type: "page", url: "/docs/en/use", content: "Doc" }],
+    mcpResults: [
+      {
+        id: "mcp:beta:tool:turboism.transaction.execute",
+        type: "page",
+        url: "/docs/en/beta/build-a-plugin/mcp#mcp-tool-turboism-transaction-execute",
+        content: "turboism.transaction.execute",
+        mcp: {
+          kind: "tool",
+          name: "turboism.transaction.execute",
+          domain: "transaction",
+          effect: "TRANSACTION_CONTROL",
+          summary: "Execute transaction",
+        },
+        _score: 1200,
+      },
+    ],
+    query: "turboism.transaction.execute",
+  });
+  assert.equal(fused[0].id, "mcp:beta:tool:turboism.transaction.execute");
+  assert.equal("_score" in fused[0], false);
+});
+
+test("buildChannelLlmsPath returns channel-aware llms.txt paths", () => {
+  assert.equal(buildChannelLlmsPath(CHANNEL_STABLE), "/llms.txt");
+  assert.equal(buildChannelLlmsPath(CHANNEL_BETA), "/beta/llms.txt");
+});

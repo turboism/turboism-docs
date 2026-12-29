@@ -1,28 +1,95 @@
 ---
 title: MCP
-description: 将可信本地客户端连接到第一方 loopback MCP 插件。
+description: 将受信任的本地客户端连接到官方内置回环 MCP 插件，并浏览同步生成的 MCP 目录。
 ---
 
-MCP 由随包提供的第一方 Turboism MCP Server 插件提供。它是供可信本地外部客户端使用的集成路径，不是第四种进程内扩展类型，也不属于进程内 SDK 生命周期。
+MCP 由官方内置的 Turboism MCP Server 插件提供。它是面向受信任本地外部客户端的集成路径，不是第四种进程内扩展类型，也不属于进程内 SDK 生命周期。
+
+<McpCatalogSummary />
 
 ## 连接要求
 
-该插件仅监听 `127.0.0.1`（默认地址为 `http://127.0.0.1:43123/mcp`），并使用 `2025-11-25` 协议提供 MCP Streamable HTTP（支持与更早的受支持协议版本协商兼容）。默认情况下，只读 HTTP 方法无需凭据；修改类工具调用和会话关闭需要携带 `Authorization: Bearer <token>`，其中 `<token>` 为插件状态目录中 `mcp.token` 的内容（设置 `turboism.mcp.requireAuthForRead=true` 可将 bearer 令牌要求扩展到只读类 `tools/call` 请求）。
+该插件仅监听 `127.0.0.1`（默认端点 `http://127.0.0.1:43123/mcp`），通过协议 `2025-11-25`（兼容协商更早受支持版本）提供 MCP Streamable HTTP 服务。默认情况下，只读 HTTP 方法无需凭据；变更类工具调用与关闭会话必须附带 `Authorization: Bearer <token>`，其中 `<token>` 来自插件状态目录中的 `mcp.token`（设置 `turboism.mcp.requireAuthForRead=true` 可要求只读 `tools/call` 请求也必须提供 bearer 令牌）。
 
-对于本地客户端，推荐使用内置的 `TurboismMcpBridge`（位于插件状态目录中 `mcp.token` 旁的 `TurboismMcpBridge.java`），它会将 stdio 帧转发到 loopback endpoint 并自动附加 bearer 令牌，客户端无需直接接触令牌。生成的连接元数据只能交给同一台机器上你信任的客户端：任何获得令牌的人都可能通过可用的 MCP capability 执行操作。请把 `mcp.token` 和 `mcp-connection.json` 视为敏感的本地状态——不要复制、记录、分享、同步或发布其中的内容。
+对于本地客户端，推荐使用内置的 `TurboismMcpBridge`（位于插件状态目录中 `mcp.token` 旁的 `TurboismMcpBridge.java`），它会将 stdio 帧转发到本机回环端点并自动附带 bearer 令牌，使客户端无需直接接触令牌。请仅将生成的连接元数据提供给同一台机器上受信任的客户端：任何获取令牌的进程都可能通过可用 MCP 能力执行操作。请将 `mcp.token` 与 `mcp-connection.json` 视为敏感本地状态，切勿复制、记录、共享、同步或公开发布其内容。
 
 ## 连接本地客户端
 
-1. 启动 Turboism，确认内置的 **Turboism MCP Server** 插件已启用，并打开 **Turboism → MCP Connection**。Stable 0.70.16 的两种下载（Windows 安装程序和便携 ZIP）都包含全部内置第一方插件。
-2. **Stdio（推荐）：** 从 **Turboism → MCP Connection** 复制 **Stdio client config**，使用 `java` 启动 `TurboismMcpBridge.java`。桥接器会将 stdio 帧转发到本地服务器并自动附带 bearer 令牌。
-3. **直连 Streamable HTTP：** 在可信的本地 MCP 客户端中连接到显示的 loopback endpoint（默认 `http://127.0.0.1:43123/mcp`）。默认情况下只读请求无需令牌；修改类工具调用和会话关闭需要配置 `Authorization: Bearer <token>`（来自 `mcp.token`）。
-4. 让客户端完成 `initialize`，在会话中保留返回的 `MCP-Session-Id`，发送 `notifications/initialized`，并在后续请求中附带协商后的协议版本（默认 `2025-11-25`）。
-5. 仅使用已安装插件公开的操作。
+1. 启动 Turboism，确保内置的 **Turboism MCP Server** 插件已启用，然后打开 **Turboism → MCP Connection**。Stable 0.70.16 的两种下载包（Windows 安装程序与便携 ZIP）均已包含全部官方内置插件。
+2. **Stdio（推荐）：** 从 **Turboism → MCP Connection** 复制 **Stdio client config**，使用 `java` 启动 `TurboismMcpBridge.java`。桥接器会自动将 stdio 帧转发到本地服务器并附带 bearer 令牌。
+3. **直连 Streamable HTTP：** 将受信任的本地 MCP 客户端连接到界面显示的回环端点（默认 `http://127.0.0.1:43123/mcp`）。默认情况下只读请求无需令牌；变更类工具调用与关闭会话请配置 `Authorization: Bearer <token>`（来自 `mcp.token`）。
+4. 仅调用当前已安装插件公开的操作。
 
-endpoint、令牌、可用操作和客户端兼容性都与 capability 相关，并且可能因构建而异。如果客户端无法完成此序列，不要绕过 loopback 或认证控制。
+端点、令牌、可用操作及客户端兼容性均与能力状态相关，可能随构建版本变化。如果客户端无法完成该流程，切勿绕过回环或鉴权控制。
 
-## 保持扩展路径分离
+## 客户端配置示例
 
-当外部客户端需要受控的本地连接时，请使用 MCP。进程内的 SDK 生命周期和服务请使用 Java 插件。仅当 Java 调用方通过 `PluginContext.scripts()` 和 `ScriptService.run` 显式运行受限脚本时，才使用[GraalJS 脚本](./graaljs-scripts)。
+请将 `<path-to-TurboismMcpBridge.java>` 替换为 **Turboism → MCP Connection** 中显示的实际路径。由于 `TurboismMcpBridge.java` 会从插件状态目录本地读取 `mcp.token`，切勿将明文 bearer 令牌写入共享配置文件或版本库。
 
-ACP 由第一方 ACP Agent 插件提供。它直接通过原生适配器启动 `claude`、`codex` 和 `pi` CLI，同时支持 Gemini CLI、OpenCode、Devin CLI、Antigravity、DeepSeek Harness 等 ACP 兼容代理和自定义命令，并通过免凭据的本地 stdio 桥接连接 Turboism MCP。其输入栏提供项目访问开关（绿色 **Read** 会阻止经由 ACP 桥接的编辑；橙色 **Write** 允许参数绑定等编辑操作）以及可编辑的插件开发快捷命令（**Create a plugin**）。它独立于 Java 插件 API。
+### 通用 `mcpServers` JSON（Stdio）
+
+```json
+{
+  "mcpServers": {
+    "turboism": {
+      "command": "java",
+      "args": ["<path-to-TurboismMcpBridge.java>"]
+    }
+  }
+}
+```
+
+### Claude Code
+
+使用 Claude Code CLI 在本地项目或用户作用域注册 stdio 桥接器（或将通用 `mcpServers` 块写入 `.mcp.json`）：
+
+```bash
+claude mcp add --transport stdio turboism -- java "<path-to-TurboismMcpBridge.java>"
+```
+
+### Codex CLI
+
+在 `~/.codex/config.toml` 中添加 `[mcp_servers.turboism]` 配置项：
+
+```toml
+[mcp_servers.turboism]
+command = "java"
+args = ["<path-to-TurboismMcpBridge.java>"]
+```
+
+### Cursor
+
+在 `.cursor/mcp.json`（工作区）或 `~/.cursor/mcp.json`（全局）中添加 stdio 桥接器配置：
+
+```json
+{
+  "mcpServers": {
+    "turboism": {
+      "command": "java",
+      "args": ["<path-to-TurboismMcpBridge.java>"]
+    }
+  }
+}
+```
+
+## 鉴权与会话生命周期
+
+直连 Streamable HTTP 客户端在 `http://127.0.0.1:43123/mcp` 上遵循标准 MCP `2025-11-25` 握手流程：
+
+1. 发送包含 `initialize`（携带 `protocolVersion: "2025-11-25"` 与客户端能力）的 `POST /mcp` 请求。
+2. 读取响应头中的 `MCP-Session-Id` 以及协商后的 `protocolVersion`。
+3. 携带 `MCP-Session-Id` 与 `MCP-Protocol-Version: 2025-11-25` 发送 `notifications/initialized`。
+4. 在所有变更类工具调用、`DELETE /mcp` 会话关闭请求，以及启用 `turboism.mcp.requireAuthForRead=true` 时的只读请求上附带 `Authorization: Bearer <token>`（由本机 `mcp.token` 读取）。
+5. 在变更写入时传入 `expectedState`（CAS 守卫）；若文档或撤销历史已被其他操作修改，服务器将返回 `STALE_STATE`，以便客户端重新读取并安全重试。
+
+## 公开 MCP 目录
+
+下方目录在构建时从 Stable 0.70.16 对应的官方 Turboism MCP Server 插件同步生成。每个工具、资源、资源模板、Prompt 与错误码均提供稳定锚点链接，支持直接跳转与检索。
+
+<McpCatalogReference />
+
+## 保持扩展路径清晰分离
+
+外部客户端需要受控本地连接时使用 MCP。进程内 SDK 生命周期与服务使用 Java 插件。仅当 Java 调用方需要通过 `PluginContext.scripts()` 与 `ScriptService.run` 显式运行受限脚本时，才使用 [GraalJS 脚本](./graaljs-scripts)。
+
+ACP 由官方 ACP Agent 插件提供。它直接启动原生 `claude`、`codex` 与 `pi` CLI 适配器——以及 Gemini CLI、OpenCode、Devin CLI、Antigravity、DeepSeek Harness 和自定义命令等兼容 ACP 的代理——并通过无凭据 stdio 桥接器挂载 Turboism MCP。其输入栏包含项目访问切换（绿色 **只读** 阻止通过 ACP 桥接器写入；橙色 **写入** 允许参数绑定等编辑）以及可编辑的插件编写快捷命令（**Create a plugin**）。它与 Java 插件 API 相互独立。

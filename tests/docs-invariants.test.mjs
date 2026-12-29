@@ -2387,6 +2387,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       writeFixtureFile(contentRoot, `build-a-plugin/python-sdk${suffix}.mdx`, body);
       writeFixtureFile(contentRoot, `build-a-plugin/overview${suffix}.mdx`, body);
       writeFixtureFile(contentRoot, `build-a-plugin/llm-coding-context${suffix}.mdx`, body);
+      writeFixtureFile(contentRoot, `concepts/automation${suffix}.mdx`, body);
     }
     for (const [suffix, body] of Object.entries(validTroubleshootingPages)) {
       writeFixtureFile(contentRoot, `troubleshooting${suffix}.mdx`, body);
@@ -2509,6 +2510,11 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         `build-a-plugin/llm-coding-context${suffix}.mdx`,
         "Python plugins use `schemaVersion: 2`.",
       );
+      writeFixtureFile(
+        contentRoot,
+        `concepts/automation${suffix}.mdx`,
+        "Full-lifecycle Python plugins live under `plugins/<dir>/plugin.json` (`schemaVersion: 2`).",
+      );
     }
 
     const errors = checkBetaPublishDocs(contentRoot);
@@ -2524,6 +2530,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       const trbFile = `troubleshooting${suffix}.mdx`;
       const overviewFile = `build-a-plugin/overview${suffix}.mdx`;
       const llmFile = `build-a-plugin/llm-coding-context${suffix}.mdx`;
+      const automationFile = `concepts/automation${suffix}.mdx`;
       assert.ok(
         errors.some((msg) => msg.includes("100 MiB") && msg.includes(pubFile)),
         `Expected stale 100 MiB violation in ${pubFile}`,
@@ -2665,6 +2672,10 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       assert.ok(
         errors.some((msg) => msg.includes("schemaVersion: 2") && msg.includes(llmFile)),
         `Expected stale schemaVersion: 2 violation in ${llmFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("schemaVersion: 2") && msg.includes(automationFile)),
+        `Expected stale schemaVersion: 2 violation in ${automationFile}`,
       );
     }
   });
@@ -3078,7 +3089,7 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
       "build-a-plugin/key-mechanisms/threads-and-tasks":
         "submit(PluginTaskRequest) SdkFuture bake_physics_async bake_motion_sync_async\nNote: scheduleWithFixedDelay(FixedDelayTaskRequest) is deprecated; do not use it in new plugins.",
       "reference/sdk-api":
-        "/docs/python-sdk/index.html PluginCustomEvent SdkInputStream PluginPaths bakePhysicsAsync 0.70.19 dev.turboism.sdk.cubism.expressionpose dev.turboism.sdk.ui.surface",
+        "`Plugins` /docs/python-sdk/index.html PluginCustomEvent SdkInputStream PluginPaths bakePhysicsAsync 0.70.19 dev.turboism.sdk.cubism.expressionpose dev.turboism.sdk.ui.surface",
     };
 
     for (const [base, body] of Object.entries(validContent)) {
@@ -3167,6 +3178,13 @@ test("checkBetaPythonParityDocs enforces schema v3-v5, runtime parity, tutorial,
           msg.includes(
             'Missing required Python parity term "turboism.plugin-cubism-versions/v1"',
           ) && msg.includes("build-a-plugin/manifest.zh.mdx"),
+      ),
+    );
+    assert.ok(
+      errors.some(
+        (msg) =>
+          msg.includes('Missing required Python parity term "`Plugins`"') &&
+          msg.includes("reference/sdk-api.ja.mdx"),
       ),
     );
     assert.ok(

@@ -131,7 +131,9 @@ jobs:
         id: python-sdk-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: public/api/python-sdk
+          path: |
+            public/api/python-sdk
+            python-sdk-metadata.json
           key: ${{ runner.os }}-python-sdk-${{ steps.sdk.outputs.python_source_sha }}-${{ hashFiles('scripts/sync-python-sdk-api.mjs', 'scripts/sync-source-helpers.mjs', 'scripts/publish-sdk-api.mjs', 'sdk-publication.json') }}
 
       - name: Cache generated Beta SDK Javadoc
