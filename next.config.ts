@@ -6,7 +6,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   allowedDevOrigins: ["localhost", "*.trycloudflare.com"],
   outputFileTracingIncludes: {
-    "/api/search": ["./lib/generated/sdk-symbols-*.json", "./lib/generated/mcp-catalog-*.json"],
+    "/api/search": [
+      "./lib/generated/docs-search-*.json",
+      "./lib/generated/sdk-symbols-*.json",
+      "./lib/generated/mcp-catalog-*.json",
+    ],
   },
   async rewrites() {
     return [

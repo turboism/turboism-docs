@@ -6,8 +6,15 @@ export declare const SEARCH_ERROR_CACHE_CONTROL: string;
 export declare const DEFAULT_SEARCH_LOCALE: string;
 export declare const SUPPORTED_SEARCH_LOCALES: readonly string[];
 
+export interface DocsSearchOptions {
+  locale?: string;
+  limit?: number;
+  tag?: string | string[];
+}
+
 export interface SearchEndpoint {
-  GET: (request: Request) => Promise<Response> | Response;
+  GET?: (request: Request) => Promise<Response> | Response;
+  search?: (query: string, options?: DocsSearchOptions) => Promise<unknown[]> | unknown[];
 }
 
 export interface SdkSymbolSearchRequest {

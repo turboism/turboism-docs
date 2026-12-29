@@ -12,6 +12,19 @@ import {
   createSearchLocaleOptions,
 } from "../lib/search-tokenizer.mjs";
 import {
+  DOCS_SEARCH_INDEX_SCHEMA_VERSION,
+  createPrebuiltDocsSearchHandler,
+  loadChannelDocsSearchHandler,
+  restoreDocsSearchDatabase,
+} from "../lib/docs-search.mjs";
+import {
+  DOCS_SEARCH_CHANNELS,
+  DOCS_SEARCH_LOCALES,
+  getDocsSearchIndexFilename,
+  writeChannelDocsSearchIndexes,
+} from "../scripts/build-docs-search-index.mjs";
+import { readChannelDeletions } from "../scripts/compose-channels.mjs";
+import {
   DEFAULT_SEARCH_LOCALE,
   SEARCH_CACHE_CONTROL,
   SEARCH_ERROR_CACHE_CONTROL,
@@ -178,16 +191,40 @@ test("client components never import server-only @/lib/layout.shared", () => {
   );
 });
 
-test("search API route configures per-channel dynamic source imports and per-locale tokenizer options", () => {
+test("search API route decouples from MDX sources, loads prebuilt indexes, and wires build/tracing config", () => {
   const route = readFileSync(path.join(REPO_ROOT, "app", "api", "search", "route.ts"), "utf8");
+  const nextConfig = readFileSync(path.join(REPO_ROOT, "next.config.ts"), "utf8");
+  const pkg = JSON.parse(readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"));
+
   assert.doesNotMatch(
     route,
-    /^import\s+\{[^}]*(?:stableSource|betaSource)[^}]*\}\s+from\s+["']@\/lib\/source["']/m,
+    /lib\/source(?:-stable|-beta)?/,
+    "app/api/search/route.ts must not import lib/source, lib/source-stable, or lib/source-beta",
   );
-  assert.match(route, /import\(["']@\/lib\/source-stable["']\)/);
-  assert.match(route, /import\(["']@\/lib\/source-beta["']\)/);
-  assert.match(route, /source\.getPages\(locale\)/);
-  assert.match(route, /createSearchLocaleOptions\(locale\)/);
+  assert.doesNotMatch(
+    route,
+    /fumadocs-mdx/,
+    "app/api/search/route.ts must not import fumadocs-mdx",
+  );
+  assert.match(route, /loadChannelDocsSearchHandler/);
+  assert.match(route, /from\s+["']@\/lib\/docs-search\.mjs["']/);
+
+  assert.match(
+    nextConfig,
+    /outputFileTracingIncludes:\s*\{[\s\S]*["']\/api\/search["']:\s*\[[\s\S]*["']\.\/lib\/generated\/docs-search-\*\.json["']/,
+    "next.config.ts must include ./lib/generated/docs-search-*.json in outputFileTracingIncludes['/api/search']",
+  );
+
+  for (const scriptName of ["dev", "build", "release:check"]) {
+    const cmd = pkg.scripts[scriptName];
+    assert.ok(typeof cmd === "string", `Expected package.json script ${scriptName}`);
+    const composeIdx = cmd.indexOf("scripts/compose-channels.mjs");
+    const docsIndexIdx = cmd.indexOf("scripts/build-docs-search-index.mjs");
+    assert.ok(
+      composeIdx >= 0 && docsIndexIdx > composeIdx,
+      `Expected ${scriptName} to run scripts/build-docs-search-index.mjs after scripts/compose-channels.mjs`,
+    );
+  }
 
   const localeMap = createSearchLocaleMap();
   assert.deepEqual(Object.keys(localeMap).sort(), [...LOCALES].sort());
@@ -2168,5 +2205,287 @@ test("search API returns reference/error-codes for runtime error codes, fragment
         );
       }
     }
+  }
+});
+
+test("prebuilt docs search indexes generate all 8 channel-locale shards without processedMarkdown or deleted Beta pages", async () => {
+  const generatedDir = path.join(REPO_ROOT, "lib", "generated");
+  const expectedFiles = [];
+  for (const channel of DOCS_SEARCH_CHANNELS) {
+    for (const locale of DOCS_SEARCH_LOCALES) {
+      expectedFiles.push({
+        channel,
+        locale,
+        filePath: path.join(generatedDir, getDocsSearchIndexFilename(channel, locale)),
+      });
+    }
+  }
+
+  if (expectedFiles.some((entry) => !existsSync(entry.filePath))) {
+    await writeChannelDocsSearchIndexes(REPO_ROOT);
+  }
+
+  const deletedRelPaths = readChannelDeletions(REPO_ROOT);
+  const deletedSlugs = deletedRelPaths
+    .filter((relPath) => relPath.endsWith(".mdx"))
+    .map((relPath) => relPath.replace(/\.(zh|ja|ko)\.mdx$/, "").replace(/\.mdx$/, ""));
+
+  assert.equal(expectedFiles.length, 8);
+  for (const { channel, locale, filePath } of expectedFiles) {
+    assert.ok(existsSync(filePath), `Expected prebuilt index file ${filePath}`);
+    const raw = readFileSync(filePath, "utf8");
+    assert.equal(
+      raw.includes('"processedMarkdown"'),
+      false,
+      `Prebuilt index ${filePath} must not contain processedMarkdown`,
+    );
+
+    const parsed = JSON.parse(raw);
+    assert.equal(parsed.schemaVersion, DOCS_SEARCH_INDEX_SCHEMA_VERSION);
+    assert.equal(parsed.channel, channel);
+    assert.equal(parsed.locale, locale);
+    assert.equal(parsed.type, "advanced");
+    assert.equal(parsed.pageCount, channel === CHANNEL_STABLE ? 48 : 49);
+    assert.ok(parsed.data && typeof parsed.data === "object");
+
+    if (channel === CHANNEL_BETA && deletedSlugs.length > 0) {
+      const docsStore = parsed.data.docs?.docs ?? {};
+      const urls = Object.values(docsStore)
+        .filter((doc) => doc && typeof doc === "object" && typeof doc.url === "string")
+        .map((doc) => doc.url);
+      for (const deletedSlug of deletedSlugs) {
+        assert.equal(
+          urls.some((url) => url === `/${locale}/beta/${deletedSlug}`),
+          false,
+          `Deleted page /${locale}/beta/${deletedSlug} must not appear in Beta prebuilt index`,
+        );
+      }
+    }
+  }
+});
+
+test("prebuilt docs search indexes load without document tokenization and preserve recall across all 4 locales and both channels", async () => {
+  const generatedDir = path.join(REPO_ROOT, "lib", "generated");
+  if (!existsSync(path.join(generatedDir, getDocsSearchIndexFilename(CHANNEL_STABLE, "zh")))) {
+    await writeChannelDocsSearchIndexes(REPO_ROOT);
+  }
+
+  // Verify cold-start restoreDocsSearchDatabase does not invoke Intl.Segmenter on document content.
+  const OriginalSegmenter = Intl.Segmenter;
+  let segmenterCallsDuringLoad = 0;
+  Intl.Segmenter = class SpySegmenter extends OriginalSegmenter {
+    segment(input) {
+      segmenterCallsDuringLoad += 1;
+      return super.segment(input);
+    }
+  };
+
+  try {
+    const zhPayload = JSON.parse(
+      readFileSync(
+        path.join(generatedDir, getDocsSearchIndexFilename(CHANNEL_STABLE, "zh")),
+        "utf8",
+      ),
+    );
+    const db = restoreDocsSearchDatabase(zhPayload, "zh");
+    assert.ok(db);
+    assert.equal(
+      segmenterCallsDuringLoad,
+      0,
+      "Restoring a prebuilt CJK index must not tokenize documents during cold-start load",
+    );
+  } finally {
+    Intl.Segmenter = OriginalSegmenter;
+  }
+
+  const GET = createChannelSearchHandler({
+    createStableHandler: (locale) =>
+      loadChannelDocsSearchHandler(CHANNEL_STABLE, locale, generatedDir),
+    createBetaHandler: (locale) => loadChannelDocsSearchHandler(CHANNEL_BETA, locale, generatedDir),
+  });
+
+  const stableCases = [
+    { locale: "en", query: "plugin" },
+    { locale: "en", query: "GraalJS" },
+    { locale: "zh", query: "插件" },
+    { locale: "zh", query: "安装" },
+    { locale: "ja", query: "プラグイン" },
+    { locale: "ja", query: "ラグイン" },
+    { locale: "ko", query: "플러그인" },
+    { locale: "ko", query: "러그인" },
+  ];
+
+  for (const { locale, query } of stableCases) {
+    const reqUrl = new URL("https://turboism.dev/docs/api/search");
+    reqUrl.searchParams.set("query", query);
+    reqUrl.searchParams.set("locale", locale);
+    reqUrl.searchParams.set("tag", "stable");
+
+    const response = await GET(new Request(reqUrl));
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), SEARCH_CACHE_CONTROL);
+    const results = await response.json();
+    assert.ok(
+      Array.isArray(results) && results.length > 0,
+      `Expected prebuilt Stable results for ${locale} query "${query}"`,
+    );
+    assert.ok(
+      results.every(
+        (item) =>
+          (item.url === `/${locale}` ||
+            item.url.startsWith(`/${locale}/`) ||
+            item.url.startsWith(`/${locale}#`)) &&
+          !item.url.includes("/beta"),
+      ),
+      `Expected Stable prebuilt results for ${locale} query "${query}" to stay in /${locale}`,
+    );
+    assert.ok(
+      results.some((item) => typeof item.content === "string" && item.content.includes("<mark>")),
+      `Expected highlighted <mark> snippets for ${locale} query "${query}"`,
+    );
+  }
+
+  // Underscore error codes and fragments across all 4 locales
+  for (const locale of LOCALES) {
+    const query = locale === "en" ? "hash mismatch" : "HASH_MISMATCH";
+    const res = await GET(
+      new Request(
+        `https://turboism.dev/docs/api/search?query=${encodeURIComponent(query)}&locale=${locale}&tag=stable`,
+      ),
+    );
+    assert.equal(res.status, 200);
+    const results = await res.json();
+    assert.ok(
+      results.some((item) => item.url === `/${locale}/reference/error-codes`),
+      `Expected prebuilt Stable/${locale} query "${query}" to hit /${locale}/reference/error-codes`,
+    );
+  }
+
+  // Channel isolation: Beta Python guide appears only in Beta, Stable GraalJS guide appears in Stable
+  const betaPythonRes = await GET(
+    new Request("https://turboism.dev/docs/api/search?query=Python&locale=en&tag=beta"),
+  );
+  const betaPythonResults = await betaPythonRes.json();
+  assert.ok(
+    betaPythonResults.some((item) => item.url.includes("/en/beta/build-a-plugin/python-sdk")),
+    "Expected Beta prebuilt search for Python to hit /en/beta/build-a-plugin/python-sdk",
+  );
+  assert.ok(betaPythonResults.every((item) => item.url.startsWith("/en/beta/")));
+
+  const stablePythonRes = await GET(
+    new Request("https://turboism.dev/docs/api/search?query=Python&locale=en&tag=stable"),
+  );
+  const stablePythonResults = await stablePythonRes.json();
+  assert.ok(
+    stablePythonResults.every(
+      (item) => !item.url.includes("/beta/") && !item.url.includes("python-sdk"),
+    ),
+  );
+
+  // Empty query returns [] and unknown locale falls back to en
+  const emptyRes = await GET(
+    new Request("https://turboism.dev/docs/api/search?query=%20%20&locale=zh&tag=stable"),
+  );
+  assert.equal(emptyRes.status, 200);
+  assert.equal(emptyRes.headers.get("cache-control"), SEARCH_CACHE_CONTROL);
+  assert.deepEqual(await emptyRes.json(), []);
+
+  const invalidLocaleRes = await GET(
+    new Request("https://turboism.dev/docs/api/search?query=plugin&locale=invalid&tag=stable"),
+  );
+  assert.equal(invalidLocaleRes.status, 200);
+  const invalidLocaleResults = await invalidLocaleRes.json();
+  assert.ok(
+    invalidLocaleResults.length > 0 &&
+      invalidLocaleResults.every((item) => item.url.startsWith("/en/")),
+  );
+});
+
+test("createChannelSearchHandler scope=all uses direct handler.search() without calling handler.GET() or double JSON serialization", async () => {
+  let docsSearchCalls = 0;
+  let docsGetCalls = 0;
+  const originalResponseJson = Response.json;
+  let responseJsonCalls = 0;
+
+  Response.json = function trackedResponseJson(...args) {
+    responseJsonCalls += 1;
+    return originalResponseJson.apply(this, args);
+  };
+
+  try {
+    const GET = createChannelSearchHandler({
+      createStableHandler: () => ({
+        search: async (query, options) => {
+          docsSearchCalls += 1;
+          assert.equal(query, "ActionRegistry");
+          assert.equal(options?.locale, "zh");
+          return [
+            {
+              id: "/zh/reference/sdk-api",
+              type: "page",
+              url: "/zh/reference/sdk-api",
+              content: "<mark>ActionRegistry</mark> SDK Guide",
+            },
+          ];
+        },
+        GET: async () => {
+          docsGetCalls += 1;
+          throw new Error("handler.GET must not be invoked when handler.search is available");
+        },
+      }),
+      createBetaHandler: () => createPrebuiltDocsSearchHandler({ data: {} }, "en"),
+      searchSdkSymbols: async () => [
+        {
+          id: "sdk:stable:java:type:dev.turboism.sdk.action::ActionRegistry:1",
+          type: "page",
+          url: "/docs/sdk/dev/turboism/sdk/action/ActionRegistry.html",
+          content: "ActionRegistry",
+          sdk: { language: "java", symbol: "ActionRegistry", kind: "type" },
+          _score: 1000,
+        },
+      ],
+      searchMcpCatalog: async () => [
+        {
+          id: "mcp:stable:tool:list_actions",
+          type: "page",
+          url: "/docs/zh/build-a-plugin/mcp#tool-list-actions",
+          content: "list_actions",
+          mcp: { kind: "tool", name: "list_actions", domain: "actions" },
+          _score: 700,
+        },
+      ],
+    });
+
+    const response = await GET(
+      new Request("https://turboism.dev/docs/api/search?query=ActionRegistry&tag=stable&locale=zh"),
+    );
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), SEARCH_CACHE_CONTROL);
+    assert.equal(docsSearchCalls, 1, "scope=all must invoke handler.search() once");
+    assert.equal(docsGetCalls, 0, "scope=all must never invoke handler.GET()");
+    assert.equal(
+      responseJsonCalls,
+      1,
+      "scope=all must serialize merged results with Response.json() exactly once",
+    );
+
+    const results = await response.json();
+    assert.ok(results.some((item) => item.url === "/zh/reference/sdk-api"));
+    assert.ok(results.some((item) => item.sdk?.symbol === "ActionRegistry"));
+    assert.ok(results.some((item) => item.mcp?.name === "list_actions"));
+
+    // scope=docs also uses direct handler.search() and serializes once
+    responseJsonCalls = 0;
+    const docsOnlyRes = await GET(
+      new Request(
+        "https://turboism.dev/docs/api/search?query=ActionRegistry&tag=stable&locale=zh&scope=docs",
+      ),
+    );
+    assert.equal(docsOnlyRes.status, 200);
+    assert.equal(docsSearchCalls, 2);
+    assert.equal(docsGetCalls, 0);
+    assert.equal(responseJsonCalls, 1);
+  } finally {
+    Response.json = originalResponseJson;
   }
 });
