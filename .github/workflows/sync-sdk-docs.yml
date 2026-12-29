@@ -217,6 +217,14 @@ jobs:
           path: .python-sdk-source
           persist-credentials: false
 
+      - name: Check out plugin directory source
+        if: steps.sync_gate.outputs.should_sync == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: turboism/turboism-plugin-directory
+          path: .directory-source
+          persist-credentials: false
+
       - name: Set up Python and pdoc
         if: steps.sync_gate.outputs.should_sync == 'true'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -262,9 +270,35 @@ jobs:
         if: steps.sync_gate.outputs.should_sync == 'true'
         run: node scripts/sync-installer-contract.mjs --source=.sdk-source
 
+      - name: Sync documentation channel versions
+        if: steps.sync_gate.outputs.should_sync == 'true'
+        run: node scripts/sync-channels.mjs
+
+      - name: Sync plugin directory contract data
+        if: steps.sync_gate.outputs.should_sync == 'true'
+        run: node scripts/sync-directory-contract.mjs --source=.directory-source
+
+      - name: Sync Stable MCP catalog
+        if: steps.sync_gate.outputs.should_sync == 'true'
+        run: node scripts/sync-mcp-catalog.mjs --source-root=.sdk-source --channel=stable --stable-ref=HEAD
+
+      - name: Sync Beta MCP catalog
+        if: steps.sync_gate.outputs.should_sync == 'true' && steps.targets.outputs.beta_enabled == 'true'
+        run: node scripts/sync-mcp-catalog.mjs --source-root=.beta-sdk-source --channel=beta --beta-ref=HEAD
+
+      - name: Build MCP catalog index
+        if: steps.sync_gate.outputs.should_sync == 'true'
+        run: node scripts/build-mcp-catalog-index.mjs
+
+      - name: Sync error codes data and reference docs
+        if: steps.sync_gate.outputs.should_sync == 'true'
+        run: |
+          node scripts/sync-error-codes.mjs --source=.sdk-source
+          node scripts/generate-error-codes-docs.mjs
+
       - name: Clean temporary source checkouts
         if: always()
-        run: rm -rf .sdk-source .beta-sdk-source .python-sdk-source
+        run: rm -rf .sdk-source .beta-sdk-source .python-sdk-source .directory-source
 
       - name: Install dependencies and verify release checks
         if: steps.sync_gate.outputs.should_sync == 'true'
@@ -295,6 +329,14 @@ jobs:
             lib/compatibility/data.json
             lib/compatibility/beta-data.json
             lib/installer-contract/data.json
+            lib/directory-contract/data.json
+            lib/mcp/catalog-stable.json
+            lib/mcp/catalog-beta.json
+            lib/error-codes/data.json
+            content/docs/stable/reference/error-codes.mdx
+            content/docs/stable/reference/error-codes.zh.mdx
+            content/docs/stable/reference/error-codes.ja.mdx
+            content/docs/stable/reference/error-codes.ko.mdx
           )
           if [ -e public/api/sdk-beta ] || git ls-files --error-unmatch public/api/sdk-beta >/dev/null 2>&1; then
             paths+=(public/api/sdk-beta)
@@ -311,10 +353,10 @@ jobs:
           branch="automation/sync-sdk-docs-${JAVA_VERSION}"
           if [ "$BETA_ENABLED" = "true" ] && [ -n "$BETA_VERSION" ]; then
             pr_title="docs(sdk): sync Java ${JAVA_VERSION}, Beta ${BETA_VERSION}, and Python ${PYTHON_TAG} API reference"
-            pr_body="Automated sync of Java Stable SDK Javadoc (\`v${JAVA_VERSION}\`), Java Beta SDK Javadoc (\`v${BETA_VERSION}\`, \`noindex\`), Python SDK HTML reference (\`${PYTHON_TAG}\`), compatibility data, installer contract, and SDK metadata. Passed \`npm run release:check\`."
+            pr_body="Automated sync of Java Stable SDK Javadoc (\`v${JAVA_VERSION}\`), Java Beta SDK Javadoc (\`v${BETA_VERSION}\`, \`noindex\`), Python SDK HTML reference (\`${PYTHON_TAG}\`), compatibility data, installer contract, plugin directory contract, MCP catalog, error codes, and SDK metadata. Passed \`npm run release:check\`."
           else
             pr_title="docs(sdk): sync Java ${JAVA_VERSION} and Python ${PYTHON_TAG} API reference"
-            pr_body="Automated sync of Java SDK Javadoc (\`v${JAVA_VERSION}\`), Python SDK HTML reference (\`${PYTHON_TAG}\`), compatibility data, installer contract, and \`sdk-metadata.json\`. Passed \`npm run release:check\`."
+            pr_body="Automated sync of Java SDK Javadoc (\`v${JAVA_VERSION}\`), Python SDK HTML reference (\`${PYTHON_TAG}\`), compatibility data, installer contract, plugin directory contract, MCP catalog, error codes, and \`sdk-metadata.json\`. Passed \`npm run release:check\`."
           fi
 
           pr_number="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
