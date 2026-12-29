@@ -62,7 +62,7 @@ The installer gates installation behind four explicit acknowledgements and a ful
 Run `TurboismInstaller-<version>.exe`. It is the recommended path on Windows:
 
 - Runs per-user. Only the official Cubism BAT integration step elevates through UAC.
-- Checks for running Cubism Editor or Turboism Java processes (`Win32_Process`) before modifying files or configuration; prompts you to save and close Cubism and aborts with **exit code 3** if you cancel.
+- Checks for running Cubism Editor or Turboism Java processes (`Win32_Process`) before modifying files or configuration; prompts you to save and close Cubism and aborts with **[exit code 3](/docs/reference/error-codes#installer-exit-codes)** if you cancel. See the [Installer Exit Codes](/docs/reference/error-codes#installer-exit-codes) table for all exit codes (`2`, `3`, `4`, `6`).
 - Installs to `%LOCALAPPDATA%\Turboism` by default; you can choose another directory.
 - Provides a **Select First-Party Plugins** page to preview each bundled plugin's metadata and README and uncheck plugins to disable (written via `disabled-plugins.txt` into `config.json` `disabledPlugins`).
 - Scans for installed Cubism Editors and lets you import another installation folder; if none is found, Turboism can still be installed and configured later.

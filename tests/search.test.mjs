@@ -255,8 +255,8 @@ test("CJK tokenizer supports word, substring, and mixed Latin queries", () => {
 test("channel-scoped i18n search API isolates Stable and Beta indexes across all four locales", async () => {
   const stableFiles = collectMdxFiles(STABLE_CONTENT_ROOT);
   const betaFiles = collectMdxFiles(BETA_CONTENT_ROOT);
-  assert.equal(stableFiles.length, 188, "Expected all 188 Stable MDX files to be indexed");
-  assert.equal(betaFiles.length, 192, "Expected all 192 Beta MDX files to be indexed");
+  assert.equal(stableFiles.length, 192, "Expected all 192 Stable MDX files to be indexed");
+  assert.equal(betaFiles.length, 196, "Expected all 196 Beta MDX files to be indexed");
 
   const i18n = defineI18n({
     defaultLanguage: "en",
@@ -2084,4 +2084,89 @@ test("docs pages mount compact OpenSearchButton with 4-locale searchTriggerLabel
     /<DocsMobileControlBar\b[\s\S]*?<DocsTitle\b/,
     "Expected regular docs page to render DocsMobileControlBar",
   );
+});
+
+test("createCjkTokenizer emits full lowercase underscore identifier plus underscore-split subwords", () => {
+  for (const locale of ["zh", "ja", "ko"]) {
+    const tokenizer = createCjkTokenizer(locale);
+    const tokens = tokenizer.tokenize("错误码 PLUGIN_ARTIFACT_HASH_MISMATCH");
+    assert.ok(
+      tokens.includes("plugin_artifact_hash_mismatch"),
+      `Expected full lowercase error code token for ${locale}`,
+    );
+    for (const part of ["plugin", "artifact", "hash", "mismatch"]) {
+      assert.ok(tokens.includes(part), `Expected subword token "${part}" for ${locale}`);
+    }
+
+    const fragmentTokens = tokenizer.tokenize("HASH_MISMATCH");
+    assert.ok(fragmentTokens.includes("hash_mismatch"));
+    assert.ok(fragmentTokens.includes("hash"));
+    assert.ok(fragmentTokens.includes("mismatch"));
+  }
+});
+
+test("search API returns reference/error-codes for runtime error codes, fragments, and installer exit codes across all four locales and both channels", async () => {
+  const stableFiles = collectMdxFiles(STABLE_CONTENT_ROOT);
+  const betaFiles = collectMdxFiles(BETA_CONTENT_ROOT);
+  const i18n = defineI18n({
+    defaultLanguage: "en",
+    languages: LOCALES,
+    fallbackLanguage: "en",
+    hideLocale: "never",
+    parser: "dot",
+  });
+
+  const apis = [
+    {
+      channel: "stable",
+      prefix: "",
+      api: createI18nSearchAPI("advanced", {
+        i18n,
+        indexes: stableFiles.map(parseMdxRecord(STABLE_CONTENT_ROOT, "")),
+        localeMap: createSearchLocaleMap(),
+      }),
+    },
+    {
+      channel: "beta",
+      prefix: "/beta",
+      api: createI18nSearchAPI("advanced", {
+        i18n,
+        indexes: betaFiles.map(parseMdxRecord(BETA_CONTENT_ROOT, "/beta")),
+        localeMap: createSearchLocaleMap(),
+      }),
+    },
+  ];
+
+  const fullCodes = [
+    "PLUGIN_ARTIFACT_HASH_MISMATCH",
+    "PLUGIN_PENDING_RECOVERY_REQUIRED",
+    "PYTHON_RUNTIME_UNAVAILABLE",
+    "PLUGIN_DESCRIPTOR_MISSING",
+  ];
+  const exitCodes = ["2", "3", "4", "6"];
+
+  for (const { channel, prefix, api } of apis) {
+    for (const locale of LOCALES) {
+      const expectedUrl = `/${locale}${prefix}/reference/error-codes`;
+      const queries = [
+        ...fullCodes,
+        locale === "en" ? "hash mismatch" : "HASH_MISMATCH",
+        ...exitCodes,
+      ];
+
+      for (const query of queries) {
+        const reqUrl = new URL("https://turboism.dev/docs/api/search");
+        reqUrl.searchParams.set("query", query);
+        reqUrl.searchParams.set("locale", locale);
+
+        const response = await api.GET(new Request(reqUrl));
+        assert.equal(response.status, 200);
+        const results = await response.json();
+        assert.ok(
+          results.some((item) => item.url === expectedUrl),
+          `Expected ${channel}/${locale} query "${query}" to hit ${expectedUrl}, got: ${JSON.stringify(results.slice(0, 5).map((r) => r.url))}`,
+        );
+      }
+    }
+  }
 });
