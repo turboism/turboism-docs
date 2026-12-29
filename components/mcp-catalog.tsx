@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { CHANNEL_STABLE, type DocChannel } from "@/lib/channels";
 import type { Language } from "@/lib/i18n";
 import {
@@ -24,6 +25,19 @@ const EFFECT_BADGE_CLASS: Record<McpOperationEffect, string> = {
   TRANSACTION_CONTROL:
     "border-indigo-700/30 bg-indigo-500/10 text-indigo-900 dark:border-indigo-400/30 dark:text-indigo-200",
 };
+
+function McpScrollableTable({ labelledBy, children }: { labelledBy: string; children: ReactNode }) {
+  return (
+    <div
+      role="group"
+      aria-labelledby={labelledBy}
+      tabIndex={0}
+      className="overflow-x-auto rounded-lg border border-fd-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary"
+    >
+      {children}
+    </div>
+  );
+}
 
 export function McpCatalogSummary({ channel = CHANNEL_STABLE, locale = "en" }: McpCatalogProps) {
   const catalog = getMcpCatalogData(channel);
@@ -59,16 +73,22 @@ export function McpCatalogSummary({ channel = CHANNEL_STABLE, locale = "en" }: M
 
       <dl className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
         {stats.map((stat) => (
-          <a
+          <div
             key={stat.label}
-            href={stat.href}
-            className="rounded-lg border border-fd-border bg-fd-background px-3 py-2 transition-colors hover:border-fd-primary/50 hover:bg-fd-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary"
+            className="relative rounded-lg border border-fd-border bg-fd-background px-3 py-2 transition-colors hover:border-fd-primary/50 hover:bg-fd-accent/40 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-fd-primary"
           >
-            <dt className="text-xs text-fd-muted-foreground">{stat.label}</dt>
+            <dt className="text-xs text-fd-muted-foreground">
+              <a
+                href={stat.href}
+                className="text-fd-muted-foreground! after:absolute after:inset-0 after:rounded-lg focus-visible:underline focus-visible:outline-none!"
+              >
+                {stat.label}
+              </a>
+            </dt>
             <dd className="mt-0.5 text-lg font-semibold tabular-nums text-fd-foreground">
               {stat.value}
             </dd>
-          </a>
+          </div>
         ))}
       </dl>
 
@@ -161,13 +181,19 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
                 </span>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-fd-border">
+              <McpScrollableTable labelledBy={group.anchor}>
                 <table className="w-full border-collapse text-left text-sm">
                   <thead className="border-b border-fd-border bg-fd-muted/40 text-xs uppercase tracking-wide text-fd-muted-foreground">
                     <tr>
-                      <th className="px-3 py-2 font-medium">{s.colTool}</th>
-                      <th className="px-3 py-2 font-medium">{s.colEffect}</th>
-                      <th className="px-3 py-2 font-medium">{s.colDescription}</th>
+                      <th scope="col" className="px-3 py-2 font-medium">
+                        {s.colTool}
+                      </th>
+                      <th scope="col" className="px-3 py-2 font-medium">
+                        {s.colEffect}
+                      </th>
+                      <th scope="col" className="px-3 py-2 font-medium">
+                        {s.colDescription}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-fd-border">
@@ -217,7 +243,7 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </McpScrollableTable>
             </div>
           ))}
         </div>
@@ -230,12 +256,16 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
         >
           {s.resourcesSection} ({catalog.counts.resources})
         </h3>
-        <div className="overflow-x-auto rounded-lg border border-fd-border">
+        <McpScrollableTable labelledBy="mcp-catalog-resources">
           <table className="w-full border-collapse text-left text-sm">
             <thead className="border-b border-fd-border bg-fd-muted/40 text-xs uppercase tracking-wide text-fd-muted-foreground">
               <tr>
-                <th className="px-3 py-2 font-medium">{s.colUri}</th>
-                <th className="px-3 py-2 font-medium">{s.colDescription}</th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  {s.colUri}
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  {s.colDescription}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-fd-border">
@@ -260,7 +290,7 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
               ))}
             </tbody>
           </table>
-        </div>
+        </McpScrollableTable>
       </section>
 
       <section aria-labelledby="mcp-catalog-templates" className="space-y-3">
@@ -270,12 +300,16 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
         >
           {s.templatesSection} ({catalog.counts.templates})
         </h3>
-        <div className="overflow-x-auto rounded-lg border border-fd-border">
+        <McpScrollableTable labelledBy="mcp-catalog-templates">
           <table className="w-full border-collapse text-left text-sm">
             <thead className="border-b border-fd-border bg-fd-muted/40 text-xs uppercase tracking-wide text-fd-muted-foreground">
               <tr>
-                <th className="px-3 py-2 font-medium">{s.colUriTemplate}</th>
-                <th className="px-3 py-2 font-medium">{s.colDescription}</th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  {s.colUriTemplate}
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  {s.colDescription}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-fd-border">
@@ -300,7 +334,7 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
               ))}
             </tbody>
           </table>
-        </div>
+        </McpScrollableTable>
       </section>
 
       <section aria-labelledby="mcp-catalog-prompts" className="space-y-3">
@@ -310,12 +344,16 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
         >
           {s.promptsSection} ({catalog.counts.prompts})
         </h3>
-        <div className="overflow-x-auto rounded-lg border border-fd-border">
+        <McpScrollableTable labelledBy="mcp-catalog-prompts">
           <table className="w-full border-collapse text-left text-sm">
             <thead className="border-b border-fd-border bg-fd-muted/40 text-xs uppercase tracking-wide text-fd-muted-foreground">
               <tr>
-                <th className="px-3 py-2 font-medium">{s.colPrompt}</th>
-                <th className="px-3 py-2 font-medium">{s.colDescription}</th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  {s.colPrompt}
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  {s.colDescription}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-fd-border">
@@ -337,7 +375,7 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
               ))}
             </tbody>
           </table>
-        </div>
+        </McpScrollableTable>
       </section>
 
       <section aria-labelledby="mcp-catalog-errors" className="space-y-3">
@@ -347,14 +385,22 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
         >
           {s.errorsSection} ({catalog.counts.errorCodes})
         </h3>
-        <div className="overflow-x-auto rounded-lg border border-fd-border">
+        <McpScrollableTable labelledBy="mcp-catalog-errors">
           <table className="w-full border-collapse text-left text-sm">
             <thead className="border-b border-fd-border bg-fd-muted/40 text-xs uppercase tracking-wide text-fd-muted-foreground">
               <tr>
-                <th className="px-3 py-2 font-medium">{s.colErrorCode}</th>
-                <th className="px-3 py-2 font-medium">{s.colLayer}</th>
-                <th className="px-3 py-2 font-medium">{s.colDescription}</th>
-                <th className="px-3 py-2 font-medium">{s.colRecovery}</th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  {s.colErrorCode}
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  {s.colLayer}
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  {s.colDescription}
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  {s.colRecovery}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-fd-border">
@@ -382,7 +428,7 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
               ))}
             </tbody>
           </table>
-        </div>
+        </McpScrollableTable>
       </section>
     </div>
   );
