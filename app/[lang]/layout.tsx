@@ -77,7 +77,7 @@ export default async function LanguageLayout({
             theme={{ enabled: false }}
           >
             <SiteHeader />
-            <AnnouncementBanner />
+            <AnnouncementBanner locale={lang} />
             <div className="pt-20 flex-1">{children}</div>
             <SiteFooter />
           </RootProvider>
