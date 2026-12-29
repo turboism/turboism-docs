@@ -50,6 +50,36 @@ test("SDK styling removes only the Javadoc search autofocus, repeatably", () => 
     rmSync(fixture, { recursive: true, force: true });
   }
 });
+test("SDK styling guards search.js watermark reset against clobbering pre-typed input, repeatably", () => {
+  const fixture = mkdtempSync(path.join(tmpdir(), "turboism-sdk-search-wm-"));
+  try {
+    const search = path.join(fixture, "search.js");
+    const source = [
+      "$(function() {",
+      '    var search = $("#search-input");',
+      '    var reset = $("#reset-button");',
+      "    search.val('');",
+      '    search.prop("disabled", false);',
+      '    reset.prop("disabled", false);',
+      "    search.val(watermark).addClass('watermark');",
+      "    search.focus()[0].setSelectionRange(0, 0);",
+      "});",
+      "",
+    ].join("\n");
+    writeFileSync(search, source);
+    const run = () =>
+      spawnSync(process.execPath, [script, fixture], { cwd: site, encoding: "utf8" });
+    assert.equal(run().status, 0);
+    const styled = readFileSync(search, "utf8");
+    assert.ok(styled.includes("var hasUserInput = existingVal"));
+    assert.ok(styled.includes("if (!hasUserInput && document.activeElement !== search[0])"));
+    assert.doesNotMatch(styled, /setSelectionRange\(0, 0\)/);
+    assert.equal(run().status, 0);
+    assert.equal(readFileSync(search, "utf8"), styled);
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});
 test("SDK styling injects a visible skip link, normalizes Javadoc landmarks, and preserves redirect pages", () => {
   const fixture = mkdtempSync(path.join(tmpdir(), "turboism-sdk-a11y-"));
   try {
@@ -1026,6 +1056,523 @@ test("turboism-nav.js preserves window.location.hash on same-page switches, loca
     assert.equal(insertedBanner.removed, true);
     assert.equal(replacedUrls.length, 1);
     assert.equal(replacedUrls[0], "/docs/sdk/index.html#close()");
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test("SDK styling defers script.js, strips synchronous jQuery and eager loadScripts while preserving pathtoroot and redirect pages idempotently", () => {
+  const workspace = mkdtempSync(path.join(tmpdir(), "turboism-sdk-defer-"));
+  try {
+    const stableDir = path.join(workspace, "sdk");
+    const betaDir = path.join(workspace, "sdk-beta");
+    mkdirSync(path.join(stableDir, "dev/turboism/sdk"), { recursive: true });
+    mkdirSync(betaDir, { recursive: true });
+
+    const rootIndex = path.join(stableDir, "index.html");
+    const nestedClass = path.join(stableDir, "dev/turboism/sdk/CubismFacade.html");
+    const redirectPage = path.join(stableDir, "overview-summary.html");
+    const betaIndex = path.join(betaDir, "index.html");
+
+    writeFileSync(
+      rootIndex,
+      [
+        '<!DOCTYPE HTML><html lang="en"><head>',
+        "<title>Overview</title>",
+        '<link rel="stylesheet" type="text/css" href="script-dir/jquery-ui.min.css" title="Style">',
+        '<script type="text/javascript" src="script.js"></script>',
+        '<script type="text/javascript" src="script-dir/jquery-3.7.1.min.js"></script>',
+        '<script type="text/javascript" src="script-dir/jquery-ui.min.js"></script>',
+        "</head><body>",
+        '<script type="text/javascript">var pathtoroot = "./";',
+        "loadScripts(document, 'script');</script>",
+        '<div class="flex-box"><div class="flex-content"><main role="main"><h1>API</h1></main></div></div>',
+        "</body></html>",
+      ].join("\n"),
+    );
+
+    writeFileSync(
+      nestedClass,
+      [
+        '<!DOCTYPE HTML><html lang="en"><head>',
+        "<title>CubismFacade</title>",
+        '<script type="text/javascript" src="../../../script.js"></script>',
+        '<script type="text/javascript" src="../../../script-dir/jquery-3.7.1.min.js"></script>',
+        '<script type="text/javascript" src="../../../script-dir/jquery-ui.min.js"></script>',
+        "</head><body>",
+        '<script type="text/javascript">var evenRowColor = "even-row-color";',
+        'var oddRowColor = "odd-row-color";',
+        'var tableTab = "table-tab";',
+        'var activeTableTab = "active-table-tab";',
+        'var pathtoroot = "../../../";',
+        "loadScripts(document, 'script');</script>",
+        '<div class="flex-box"><div class="flex-content"><main role="main"><h1>CubismFacade</h1></main></div></div>',
+        "</body></html>",
+      ].join("\n"),
+    );
+
+    writeFileSync(
+      redirectPage,
+      [
+        '<!DOCTYPE HTML><html lang="en"><head>',
+        "<title>Redirect</title>",
+        "<script type=\"text/javascript\">window.location.replace('index.html')</script>",
+        '</head><body class="index-redirect-page">',
+        '<main role="main"><p><a href="index.html">index.html</a></p></main>',
+        "</body></html>",
+      ].join("\n"),
+    );
+
+    writeFileSync(
+      betaIndex,
+      [
+        '<!DOCTYPE HTML><html lang="en"><head>',
+        "<title>Beta Overview</title>",
+        '<script type="text/javascript" src="script.js"></script>',
+        '<script type="text/javascript" src="script-dir/jquery-3.7.1.min.js"></script>',
+        '<script type="text/javascript" src="script-dir/jquery-ui.min.js"></script>',
+        "</head><body>",
+        '<script type="text/javascript">var pathtoroot = "./";',
+        "loadScripts(document, 'script');</script>",
+        '<div class="flex-box"><div class="flex-content"><main role="main"><h1>Beta</h1></main></div></div>',
+        "</body></html>",
+      ].join("\n"),
+    );
+
+    const run = () =>
+      spawnSync(process.execPath, [script, stableDir, betaDir], {
+        cwd: site,
+        encoding: "utf8",
+      });
+
+    assert.equal(run().status, 0);
+
+    const rootHtml = readFileSync(rootIndex, "utf8");
+    const nestedHtml = readFileSync(nestedClass, "utf8");
+    const redirectHtml = readFileSync(redirectPage, "utf8");
+    const betaHtml = readFileSync(betaIndex, "utf8");
+
+    for (const [label, html, expectedScriptSrc, expectedPathToRoot] of [
+      ["root", rootHtml, "script.js", 'var pathtoroot = "./";'],
+      ["nested", nestedHtml, "../../../script.js", 'var pathtoroot = "../../../";'],
+      ["beta", betaHtml, "script.js", 'var pathtoroot = "./";'],
+    ]) {
+      assert.ok(
+        html.includes(`<script type="text/javascript" src="${expectedScriptSrc}" defer></script>`),
+        `${label} page must add defer to script.js`,
+      );
+      assert.doesNotMatch(
+        html,
+        /<script\b[^>]*jquery-3\.7\.1\.min\.js/i,
+        `${label} page must remove synchronous jquery script tag`,
+      );
+      assert.doesNotMatch(
+        html,
+        /<script\b[^>]*jquery-ui\.min\.js/i,
+        `${label} page must remove synchronous jquery-ui script tag`,
+      );
+      assert.doesNotMatch(
+        html,
+        /loadScripts\(/,
+        `${label} page must remove eager loadScripts() call`,
+      );
+      assert.ok(
+        html.includes(expectedPathToRoot),
+        `${label} page must preserve pathtoroot definition`,
+      );
+    }
+
+    assert.ok(
+      rootHtml.includes('href="script-dir/jquery-ui.min.css"'),
+      "jquery-ui stylesheet link must be preserved",
+    );
+    assert.ok(
+      nestedHtml.includes('var evenRowColor = "even-row-color";'),
+      "table-tab color variables must be preserved",
+    );
+    assert.ok(
+      redirectHtml.includes("window.location.replace('index.html')"),
+      "redirect page script must be preserved",
+    );
+
+    // Idempotency check on second run
+    assert.equal(run().status, 0);
+    assert.equal(readFileSync(rootIndex, "utf8"), rootHtml);
+    assert.equal(readFileSync(nestedClass, "utf8"), nestedHtml);
+    assert.equal(readFileSync(redirectPage, "utf8"), redirectHtml);
+    assert.equal(readFileSync(betaIndex, "utf8"), betaHtml);
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test("SDK styling patches script.js scroll throttle idempotently and throttles history.replaceState to 100ms", () => {
+  const fixture = mkdtempSync(path.join(tmpdir(), "turboism-sdk-scroll-"));
+  try {
+    const scriptFile = path.join(fixture, "script.js");
+    const rawScript = [
+      'document.addEventListener("DOMContentLoaded", function(e) {',
+      '    var contentDiv = document.querySelector("div.flex-content");',
+      '    contentDiv.addEventListener("scroll", function(e) {',
+      "        var timeoutID;",
+      "        if (!timeoutID) {",
+      "            timeoutID = setTimeout(function() {",
+      "                history.replaceState(contentDiv.scrollTop, document.title);",
+      "                timeoutID = null;",
+      "            }, 100);",
+      "        }",
+      "    });",
+      "    if (!location.hash) {",
+      "        history.replaceState(contentDiv.scrollTop, document.title);",
+      "    }",
+      "});",
+      "",
+    ].join("\n");
+    writeFileSync(scriptFile, rawScript);
+
+    const run = () =>
+      spawnSync(process.execPath, [script, fixture], { cwd: site, encoding: "utf8" });
+    assert.equal(run().status, 0);
+
+    const patched = readFileSync(scriptFile, "utf8");
+    assert.match(
+      patched,
+      /var timeoutID;\r?\n\s*contentDiv\.addEventListener\("scroll",\s*function\(e\)\s*\{\r?\n\s*if \(!timeoutID\)/,
+      "var timeoutID must be hoisted outside the scroll listener callback",
+    );
+    assert.match(
+      patched,
+      /\}, \{ passive: true \}\);/,
+      "scroll listener must pass { passive: true }",
+    );
+
+    // Repeatability / idempotency
+    assert.equal(run().status, 0);
+    assert.equal(readFileSync(scriptFile, "utf8"), patched);
+
+    // Runtime throttle verification using fake timers
+    let domReadyHandler = null;
+    let scrollHandler = null;
+    let scrollOptions = null;
+    const contentDiv = {
+      scrollTop: 0,
+      addEventListener(type, fn, opts) {
+        if (type === "scroll") {
+          scrollHandler = fn;
+          scrollOptions = opts;
+        }
+      },
+    };
+    const replaceStateCalls = [];
+    const scheduledTimers = [];
+    let nextTimerId = 1;
+    const mockDocument = {
+      title: "API",
+      addEventListener(type, fn) {
+        if (type === "DOMContentLoaded") domReadyHandler = fn;
+      },
+      querySelector(sel) {
+        return sel === "div.flex-content" ? contentDiv : null;
+      },
+    };
+    const mockHistory = {
+      replaceState(state, title) {
+        replaceStateCalls.push({ state, title });
+      },
+    };
+    const mockSetTimeout = (fn, ms) => {
+      const id = nextTimerId++;
+      scheduledTimers.push({ id, fn, ms });
+      return id;
+    };
+
+    new Function("document", "window", "history", "location", "setTimeout", patched)(
+      mockDocument,
+      { addEventListener() {} },
+      mockHistory,
+      { hash: "#top" },
+      mockSetTimeout,
+    );
+
+    assert.ok(domReadyHandler, "DOMContentLoaded listener must be registered");
+    domReadyHandler();
+    assert.deepEqual(scrollOptions, { passive: true });
+    assert.ok(scrollHandler, "scroll listener must be registered");
+
+    // 5 rapid scroll events before 100ms timer fires should schedule only 1 timer
+    for (let i = 1; i <= 5; i++) {
+      contentDiv.scrollTop = i * 50;
+      scrollHandler();
+    }
+    assert.equal(scheduledTimers.length, 1);
+    assert.equal(scheduledTimers[0].ms, 100);
+    assert.equal(replaceStateCalls.length, 0);
+
+    // Timer fires once with latest scrollTop and resets timeoutID
+    scheduledTimers[0].fn();
+    assert.equal(replaceStateCalls.length, 1);
+    assert.equal(replaceStateCalls[0].state, 250);
+
+    // Subsequent scroll after timer completes schedules a second timer
+    contentDiv.scrollTop = 400;
+    scrollHandler();
+    assert.equal(scheduledTimers.length, 2);
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});
+
+test("turboism-nav.js lazily loads Javadoc search dependencies on first interaction and replays pre-typed input", async () => {
+  const workspace = mkdtempSync(path.join(tmpdir(), "turboism-sdk-lazy-search-"));
+  try {
+    const stableDir = path.join(workspace, "sdk");
+    mkdirSync(stableDir, { recursive: true });
+    writeFileSync(
+      path.join(stableDir, "index.html"),
+      '<!DOCTYPE HTML><html><head><title>SDK</title></head><body><div class="flex-box"><main>API</main></div></body></html>',
+    );
+    const res = spawnSync(process.execPath, [script, stableDir], { cwd: site, encoding: "utf8" });
+    assert.equal(res.status, 0);
+    const navJs = readFileSync(path.join(stableDir, "turboism-nav.js"), "utf8");
+
+    const makeEmitter = () => {
+      const listeners = new Map();
+      return {
+        addEventListener(type, fn, opts) {
+          const list = listeners.get(type) ?? listeners.set(type, []).get(type);
+          list.push({ fn, once: Boolean(opts && typeof opts === "object" && opts.once) });
+        },
+        removeEventListener(type, fn) {
+          const list = listeners.get(type);
+          if (!list) return;
+          listeners.set(
+            type,
+            list.filter((entry) => entry.fn !== fn),
+          );
+        },
+        dispatch(type, ev = {}) {
+          const list = [...(listeners.get(type) ?? [])];
+          for (const entry of list) {
+            if (entry.once) this.removeEventListener(type, entry.fn);
+            entry.fn(ev);
+          }
+        },
+      };
+    };
+
+    const makeClassList = () => {
+      const set = new Set();
+      return {
+        add: (c) => set.add(c),
+        remove: (c) => set.delete(c),
+        contains: (c) => set.has(c),
+      };
+    };
+
+    const searchEmitter = makeEmitter();
+    let focusCalls = 0;
+    let selectionRange = null;
+    const searchInput = {
+      id: "search-input",
+      value: "search",
+      disabled: true,
+      classList: makeClassList(),
+      removedAttrs: [],
+      removeAttribute(attr) {
+        this.removedAttrs.push(attr);
+        if (attr === "disabled") this.disabled = false;
+      },
+      focus() {
+        focusCalls++;
+        mockDocument.activeElement = searchInput;
+      },
+      setSelectionRange(start, end) {
+        selectionRange = [start, end];
+      },
+      ...searchEmitter,
+    };
+
+    const resetEmitter = makeEmitter();
+    const resetButton = {
+      id: "reset-button",
+      value: "reset",
+      disabled: true,
+      removeAttribute(attr) {
+        if (attr === "disabled") this.disabled = false;
+      },
+      ...resetEmitter,
+    };
+
+    const injectedScripts = [];
+    const mockHead = {
+      appendChild(el) {
+        injectedScripts.push(el);
+        return el;
+      },
+    };
+
+    const mockDocument = {
+      readyState: "interactive",
+      cookie: "",
+      body: mockHead,
+      head: mockHead,
+      activeElement: null,
+      addEventListener() {},
+      getElementById(id) {
+        if (id === "search-input") return searchInput;
+        if (id === "reset-button") return resetButton;
+        return null;
+      },
+      querySelector(sel) {
+        const match = sel.match(/^script\[data-tb-lazy-search="(.+)"\]$/);
+        if (match) {
+          return (
+            injectedScripts.find((s) => s.attrs.get("data-tb-lazy-search") === match[1]) ?? null
+          );
+        }
+        return null;
+      },
+      querySelectorAll() {
+        return [];
+      },
+      createElement(tag) {
+        const em = makeEmitter();
+        const attrs = new Map();
+        return {
+          tagName: tag.toUpperCase(),
+          src: "",
+          type: "",
+          async: false,
+          attrs,
+          setAttribute(k, v) {
+            attrs.set(k, String(v));
+          },
+          getAttribute(k) {
+            return attrs.has(k) ? attrs.get(k) : null;
+          },
+          remove() {},
+          ...em,
+        };
+      },
+    };
+
+    const catcompleteCalls = [];
+    const mockWindow = {
+      pathtoroot: "../../../",
+      location: {
+        hostname: "turboism.dev",
+        protocol: "https:",
+        pathname: "/docs/sdk/dev/turboism/sdk/CubismFacade.html",
+      },
+      addEventListener() {},
+      dispatchEvent() {},
+    };
+
+    new Function("document", "window", "localStorage", "fetch", navJs)(
+      mockDocument,
+      mockWindow,
+      null,
+      undefined,
+    );
+
+    // 1. Before any interaction: inputs are enabled with watermark, NO autofocus, ZERO scripts injected
+    assert.equal(searchInput.disabled, false);
+    assert.equal(resetButton.disabled, false);
+    assert.equal(searchInput.value, "Search");
+    assert.equal(searchInput.classList.contains("watermark"), true);
+    assert.equal(focusCalls, 0, "must not autofocus #search-input on load");
+    assert.equal(injectedScripts.length, 0, "must not load search scripts before interaction");
+
+    // 2. User focuses and starts typing before scripts finish loading
+    mockDocument.activeElement = searchInput;
+    searchInput.dispatch("focus", { type: "focus" });
+    assert.equal(searchInput.value, "", "focus must clear watermark");
+    assert.equal(searchInput.classList.contains("watermark"), false);
+
+    searchInput.value = "Cubism";
+    searchInput.dispatch("input", { type: "input" });
+    searchInput.dispatch("keydown", { type: "keydown", key: "m" });
+
+    // Wait a microtask so the first sequential Promise step runs
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    // All 5 index files + jquery-3.7.1.min.js should be requested immediately (and only once!)
+    const initialSrcs = injectedScripts.map((s) => s.src);
+    assert.deepEqual(initialSrcs, [
+      "../../../module-search-index.js",
+      "../../../package-search-index.js",
+      "../../../type-search-index.js",
+      "../../../member-search-index.js",
+      "../../../tag-search-index.js",
+      "../../../script-dir/jquery-3.7.1.min.js",
+    ]);
+
+    // 3. Simulate jquery-3.7.1.min.js finishing -> triggers jquery-ui.min.js
+    const readyQueue = [];
+    const mock$ = (arg) => {
+      if (typeof arg === "function") {
+        readyQueue.push(arg);
+        return;
+      }
+      return {
+        val(next) {
+          if (arguments.length > 0) searchInput.value = next;
+          return this;
+        },
+        removeClass(cls) {
+          searchInput.classList.remove(cls);
+          return this;
+        },
+        trigger() {
+          return this;
+        },
+        catcomplete(cmd, term) {
+          catcompleteCalls.push({ cmd, term });
+          return this;
+        },
+      };
+    };
+    mockWindow.jQuery = mock$;
+    injectedScripts[5].dispatch("load");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    assert.equal(injectedScripts.length, 7);
+    assert.equal(injectedScripts[6].src, "../../../script-dir/jquery-ui.min.js");
+
+    // 4. Simulate jquery-ui.min.js finishing -> triggers search.js
+    mockWindow.jQuery.ui = { autocomplete: {} };
+    injectedScripts[6].dispatch("load");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    assert.equal(injectedScripts.length, 8);
+    assert.equal(injectedScripts[7].src, "../../../search.js");
+
+    // 5. Simulate search.js loading (which queues its own ready callback that resets value to watermark)
+    mock$(() => {
+      searchInput.value = "Search";
+      searchInput.classList.add("watermark");
+    });
+    injectedScripts[7].dispatch("load");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    // Flush jQuery ready queue in FIFO order (search.js ready first, then our replay callback)
+    while (readyQueue.length > 0) {
+      readyQueue.shift()();
+    }
+
+    assert.equal(
+      searchInput.value,
+      "Cubism",
+      "pre-typed query must be restored after search.js init",
+    );
+    assert.equal(searchInput.classList.contains("watermark"), false);
+    assert.deepEqual(selectionRange, [6, 6]);
+    assert.deepEqual(catcompleteCalls, [{ cmd: "search", term: "Cubism" }]);
+
+    // 6. Additional interactions must not inject duplicate scripts
+    searchInput.dispatch("pointerdown", { type: "pointerdown" });
+    searchInput.dispatch("focus", { type: "focus" });
+    assert.equal(injectedScripts.length, 8);
   } finally {
     rmSync(workspace, { recursive: true, force: true });
   }
