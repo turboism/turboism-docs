@@ -2416,6 +2416,7 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
   for (const baseName of [
     join("build-a-plugin", "overview"),
     join("build-a-plugin", "llm-coding-context"),
+    join("concepts", "automation"),
   ]) {
     for (const filePath of localizedGuidePaths(contentRoot, baseName, requiredLocales)) {
       const rel = relative(contentRoot, filePath).replaceAll("\\", "/");
@@ -2529,6 +2530,7 @@ const BETA_PYTHON_PARITY_RULES = [
   {
     baseName: join("reference", "sdk-api"),
     requiredTokens: [
+      "`Plugins`",
       "/docs/python-sdk/index.html",
       "PluginCustomEvent",
       "SdkInputStream",
