@@ -37,6 +37,7 @@ export interface ChannelSearchCopy {
   searchErrorTitle: string;
   searchErrorDescription: string;
   retryAction: string;
+  formatResultCount: (count: number) => string;
   formatFoundSummary: (targetName: string, targetVersion: string, count: number) => string;
   formatSwitchAction: (targetName: string, targetVersion: string, count: number) => string;
 }
@@ -85,6 +86,7 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     searchErrorDescription:
       "Could not reach the search service. Check your connection and try again.",
     retryAction: "Try again",
+    formatResultCount: (count) => `${count} ${count === 1 ? "result" : "results"} found.`,
     formatFoundSummary: (targetName, targetVersion, count) =>
       `${count} ${count === 1 ? "result" : "results"} found in ${targetName} ${targetVersion}.`,
     formatSwitchAction: (targetName, targetVersion, count) =>
@@ -132,6 +134,7 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     searchErrorTitle: "搜索暂时不可用",
     searchErrorDescription: "未能连接到搜索服务，请检查网络连接后重试。",
     retryAction: "重试",
+    formatResultCount: (count) => `找到 ${count} 条结果。`,
     formatFoundSummary: (targetName, targetVersion, count) =>
       `当前通道暂无结果，但在 ${targetName} ${targetVersion} 中找到 ${count} 条匹配结果。`,
     formatSwitchAction: (targetName, targetVersion, count) =>
@@ -181,6 +184,7 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     searchErrorDescription:
       "検索サービスに接続できませんでした。接続を確認してもう一度お試しください。",
     retryAction: "再試行",
+    formatResultCount: (count) => `${count} 件の結果が見つかりました。`,
     formatFoundSummary: (targetName, targetVersion, count) =>
       `現在のチャンネルには一致がありませんが、${targetName} ${targetVersion} で ${count} 件見つかりました。`,
     formatSwitchAction: (targetName, targetVersion, count) =>
@@ -230,6 +234,7 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     searchErrorDescription:
       "검색 서비스에 연결할 수 없습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.",
     retryAction: "다시 시도",
+    formatResultCount: (count) => `${count}개의 결과를 찾았습니다.`,
     formatFoundSummary: (targetName, targetVersion, count) =>
       `현재 채널에는 결과가 없지만 ${targetName} ${targetVersion}에서 ${count}개의 결과를 찾았습니다.`,
     formatSwitchAction: (targetName, targetVersion, count) =>

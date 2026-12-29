@@ -1606,3 +1606,86 @@ test("ChannelSearchDialog enforces channel-aware scopes, narrow-scope empty reco
   assert.match(lazyWrapper, /data-search-scope-bar-skeleton=""/);
   assert.match(lazyWrapper, /getAvailableSearchScopes\(activeChannel\)/);
 });
+
+test("ChannelSearchDialog blocks Enter hijacking on interactive buttons, announces status via persistent live region, and omits invalid aria-selected", () => {
+  const dialog = readFileSync(
+    path.join(REPO_ROOT, "components", "channel-search-dialog.tsx"),
+    "utf8",
+  );
+  const searchCopy = readFileSync(
+    path.join(REPO_ROOT, "components", "channel-search-copy.ts"),
+    "utf8",
+  );
+
+  // 1. Enter propagation is stopped on scope buttons, cross-channel switch button, and close button
+  assert.match(
+    dialog,
+    /function stopEnterPropagation\([\s\S]*?if\s*\(event\.key === "Enter"\)\s*\{\s*event\.stopPropagation\(\);\s*\}/,
+  );
+  assert.match(
+    dialog,
+    /<SearchDialogClose\s+onKeyDown=\{stopEnterPropagation\}\s*\/>/,
+    "SearchDialogClose must stop Enter propagation so SearchDialogList does not hijack close activation",
+  );
+  assert.match(
+    dialog,
+    /data-search-scope=\{option\.value\}[\s\S]*?onKeyDown=\{stopEnterPropagation\}/,
+    "Scope filter buttons must stop Enter propagation so SearchDialogList does not hijack scope selection",
+  );
+  assert.match(
+    dialog,
+    /data-switch-search-channel=\{oppositeChannel\}[\s\S]*?onKeyDown=\{stopEnterPropagation\}/,
+    "Cross-channel fallback button must stop Enter propagation so SearchDialogList does not swallow channel switch",
+  );
+  assert.doesNotMatch(
+    dialog,
+    /<SearchDialogInput[^>]*onKeyDown=/,
+    "SearchDialogInput must not block Enter propagation so ArrowDown/ArrowUp/Enter result selection keeps working",
+  );
+
+  // 2. Persistent role="status" live region covers results count & empty states without duplicating role="status" on checking
+  assert.match(
+    dialog,
+    /<div[\s\S]*?role="status"[\s\S]*?aria-live="polite"[\s\S]*?aria-atomic="true"[\s\S]*?data-search-status=""[\s\S]*?className="sr-only"[\s\S]*?>\s*\{statusMessage\}\s*<\/div>/,
+    "ChannelSearchDialog must mount a persistent visually-hidden role='status' live region",
+  );
+  assert.match(
+    dialog,
+    /if\s*\(!open\s*\|\|\s*isComposing\s*\|\|\s*!search\.trim\(\)\s*\|\|\s*query\.isLoading\s*\|\|\s*query\.error\)\s*\{\s*return "";\s*\}/,
+    "Live region must stay silent while closed, IME composing, empty query, loading, or showing role='alert' error",
+  );
+  assert.match(dialog, /copy\.formatResultCount\(query\.data\.length\)/);
+  assert.doesNotMatch(
+    dialog,
+    /role="status"[\s\S]{0,80}data-cross-channel-probe-status="checking"/,
+    "Checking placeholder must not duplicate role='status' alongside the persistent live region",
+  );
+  assert.doesNotMatch(
+    dialog,
+    /aria-live="polite"[\s\S]{0,80}data-cross-channel-probe-status="checking"/,
+    "Checking placeholder must not duplicate aria-live='polite' alongside the persistent live region",
+  );
+
+  // 3. formatResultCount exists in all 4 locales
+  const copyMapSection = searchCopy.slice(searchCopy.indexOf("export const channelSearchCopy"));
+  const resultCountMatches = copyMapSection.match(/\bformatResultCount:/g) ?? [];
+  assert.equal(
+    resultCountMatches.length,
+    LOCALES.length,
+    `Expected formatResultCount in all ${LOCALES.length} locales in channel-search-copy.ts`,
+  );
+
+  // 4. Every SearchDialogListItem render explicitly clears invalid aria-selected
+  const listItemTags = dialog.match(/<SearchDialogListItem\b[\s\S]*?>/g) ?? [];
+  assert.ok(
+    listItemTags.length >= 2,
+    "Expected SearchDialogListItem usages in ChannelSearchDialog",
+  );
+  for (const tag of listItemTags) {
+    assert.match(
+      tag,
+      /aria-selected=\{undefined\}/,
+      `Expected every SearchDialogListItem to pass aria-selected={undefined}, got: ${tag}`,
+    );
+  }
+});

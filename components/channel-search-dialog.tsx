@@ -1,6 +1,14 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { usePathname } from "next/navigation";
 import { AlertCircle, ArrowRight, ChevronRight, Loader2, RotateCcw, SearchX } from "lucide-react";
 import type { HighlightedText, SortedResult } from "fumadocs-core/search";
@@ -66,6 +74,12 @@ type UnifiedSearchResult = SortedResult & {
 };
 
 const clientSearchCache = new Map<string, UnifiedSearchResult[]>();
+
+function stopEnterPropagation(event: KeyboardEvent<HTMLElement>) {
+  if (event.key === "Enter") {
+    event.stopPropagation();
+  }
+}
 
 function isSdkSearchResult(item: unknown): item is SdkSearchResultItem {
   if (!item || typeof item !== "object") return false;
@@ -270,6 +284,13 @@ export function ChannelSearchDialog({
 
   const [tag, setTag] = useState<string | undefined>(defaultTag ?? activeChannel);
   const [scope, setScope] = useState<SearchScope>(SEARCH_SCOPE_ALL);
+  const [isComposing, setIsComposing] = useState(false);
+
+  useOnChange(open, (nextOpen) => {
+    if (!nextOpen) {
+      setIsComposing(false);
+    }
+  });
 
   const handleChannelChange = useCallback((nextChannel: string | undefined) => {
     const resolvedChannel: DocChannel =
@@ -421,12 +442,41 @@ export function ChannelSearchDialog({
   }));
   const activeScopeLabel = scopeLabels[effectiveScope];
 
+  const statusMessage = (() => {
+    if (!open || isComposing || !search.trim() || query.isLoading || query.error) {
+      return "";
+    }
+    if (!Array.isArray(query.data)) {
+      return "";
+    }
+    if (query.data.length > 0) {
+      return copy.formatResultCount(query.data.length);
+    }
+    if (activeProbe?.status === "checking") {
+      return `${copy.checkingPrefix}${targetDisplay.name} ${targetDisplay.version}${copy.checkingSuffix}`;
+    }
+    if (activeProbe?.status === "found") {
+      return copy.formatFoundSummary(
+        targetDisplay.name,
+        targetDisplay.version,
+        activeProbe.hitCount,
+      );
+    }
+    if (effectiveScope !== SEARCH_SCOPE_ALL) {
+      return activeProbe?.status === "empty"
+        ? copy.formatNoResultsInScopeBothChannels(activeScopeLabel)
+        : copy.formatNoResultsInScope(activeScopeLabel);
+    }
+    if (activeProbe?.status === "empty") {
+      return copy.noResultsBothChannels;
+    }
+    return copy.noResultsTitle;
+  })();
+
   const renderEmpty = () => {
     if (activeProbe?.status === "checking") {
       return (
         <div
-          role="status"
-          aria-live="polite"
           data-cross-channel-probe-status="checking"
           className="flex flex-col items-center justify-center gap-2 px-4 py-10 text-center text-sm text-fd-muted-foreground"
         >
@@ -488,6 +538,7 @@ export function ChannelSearchDialog({
                 type="button"
                 data-switch-search-channel={oppositeChannel}
                 onClick={() => handleChannelChange(oppositeChannel)}
+                onKeyDown={stopEnterPropagation}
                 className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--tb-violet)] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[var(--tb-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]"
               >
                 <span>
@@ -569,10 +620,13 @@ export function ChannelSearchDialog({
     >
       <SearchDialogOverlay />
       <SearchDialogContent>
-        <SearchDialogHeader>
+        <SearchDialogHeader
+          onCompositionStart={() => setIsComposing(true)}
+          onCompositionEnd={() => setIsComposing(false)}
+        >
           <SearchDialogIcon />
           <SearchDialogInput aria-label={copy.searchInputLabel} />
-          <SearchDialogClose />
+          <SearchDialogClose onKeyDown={stopEnterPropagation} />
         </SearchDialogHeader>
         <div
           role="group"
@@ -590,6 +644,7 @@ export function ChannelSearchDialog({
                 data-search-scope={option.value}
                 data-active={active ? "true" : "false"}
                 onClick={() => setScope(option.value)}
+                onKeyDown={stopEnterPropagation}
                 className={
                   active
                     ? "inline-flex cursor-pointer items-center rounded-md border border-[var(--tb-violet)] bg-[var(--tb-violet)] px-2.5 py-1 text-xs font-semibold text-white transition-colors"
@@ -646,7 +701,9 @@ export function ChannelSearchDialog({
                     />
                   );
                 }
-                return <SearchDialogListItem item={item} onClick={onClick} />;
+                return (
+                  <SearchDialogListItem item={item} onClick={onClick} aria-selected={undefined} />
+                );
               }
 
               if (item.type === "page") {
@@ -654,6 +711,7 @@ export function ChannelSearchDialog({
                   <SearchDialogListItem
                     item={item}
                     onClick={onClick}
+                    aria-selected={undefined}
                     data-search-result-source="docs"
                   >
                     {item.breadcrumbs && item.breadcrumbs.length > 0 && (
@@ -690,12 +748,22 @@ export function ChannelSearchDialog({
                 <SearchDialogListItem
                   item={item}
                   onClick={onClick}
+                  aria-selected={undefined}
                   data-search-result-source="docs"
                 />
               );
             }}
           />
         )}
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          data-search-status=""
+          className="sr-only"
+        >
+          {statusMessage}
+        </div>
         <SearchDialogFooter>
           {tags.length > 0 && (
             <TagsList
