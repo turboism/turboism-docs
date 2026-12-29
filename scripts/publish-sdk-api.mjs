@@ -461,13 +461,33 @@ export function validateLocalBetaJavaPublication(target, localPublished) {
   );
 }
 
+/** Validates that local Python SDK metadata JSON matches the resolved target. */
+export function validateLocalPythonMetadata(target, localMetadata) {
+  const metadataFile = target?.metadataFile || "python-sdk-metadata.json";
+  if (!localMetadata || typeof localMetadata !== "object" || Array.isArray(localMetadata)) {
+    throw new Error(`Missing or invalid local ${metadataFile}.`);
+  }
+  if (
+    localMetadata.version !== target.version ||
+    localMetadata.tag !== target.tag ||
+    localMetadata.commitSha !== target.sourceRevision
+  ) {
+    throw new Error(
+      `Local ${metadataFile} (version=${localMetadata.version ?? "unknown"}, tag=${localMetadata.tag ?? "unknown"}, commitSha=${localMetadata.commitSha ?? "unknown"}) does not match resolved target (version=${target.version}, tag=${target.tag}, sourceRevision=${target.sourceRevision}).`,
+    );
+  }
+}
+
 /** Validates that local public/api/python-sdk/publication.json matches the resolved target. */
-export function validateLocalPythonPublication(target, localPublished) {
+export function validateLocalPythonPublication(target, localPublished, localMetadata) {
   assertLocalPublicationIdentity(
     target,
     localPublished,
     `${PYTHON_SDK_OUTPUT_DIR}/publication.json`,
   );
+  if (localMetadata !== undefined) {
+    validateLocalPythonMetadata(target, localMetadata);
+  }
 }
 
 /** Builds arguments for `gh api`, optionally attaching a `--jq` field projection. */
@@ -590,7 +610,9 @@ export const CHANNELS = {
     changedOutputKey: "python_changed",
     needsPublication: needsPythonPublication,
     localPublicationPath: () => join(root, PYTHON_SDK_OUTPUT_DIR, "publication.json"),
+    localMetadataPath: (target) => (target.metadataFile ? join(root, target.metadataFile) : null),
     validateLocal: validateLocalPythonPublication,
+    validateLocalMetadata: validateLocalPythonMetadata,
     syncScript: "sync-python-sdk-api.mjs",
     syncArgs: (target) => [
       "--sync",
@@ -653,21 +675,33 @@ function resolveChannelTarget(channel) {
   return target;
 }
 
-function validateLocalChannelTarget(channel) {
+export function validateLocalChannelTarget(channel, { readJson = readJsonFile } = {}) {
   if (channel.optional && !channel.readPolicy(readPublicationPolicy())) {
     return null;
   }
-  const target = readJsonFile(channel.targetFile);
+  const target = readJson(channel.targetFile);
   const localPath = channel.localPublicationPath(target);
   let localPublished;
   try {
-    localPublished = readJsonFile(localPath);
+    localPublished = readJson(localPath);
   } catch {
     throw new Error(
       `Missing or unreadable local ${channel.label} publication identity: ${localPath}`,
     );
   }
   channel.validateLocal(target, localPublished);
+  if (channel.localMetadataPath && channel.validateLocalMetadata) {
+    const metadataPath = channel.localMetadataPath(target);
+    if (metadataPath) {
+      let localMetadata;
+      try {
+        localMetadata = readJson(metadataPath);
+      } catch {
+        throw new Error(`Missing or unreadable local ${channel.label} metadata: ${metadataPath}`);
+      }
+      channel.validateLocalMetadata(target, localMetadata);
+    }
+  }
   return target;
 }
 
