@@ -98,6 +98,24 @@ test("approved palette, shared fonts, and identical site navigation", () => {
   assert.ok(read("../app/layout.tsx").includes("@/brand/brand.css"));
 });
 
+test("brand footer links meet WCAG 2.2 minimum target size and alignment", () => {
+  const css = read("brand.css");
+  const footerLinkRule = css.match(/(?:^|\})\.tb-footer a\{([^}]+)\}/)?.[1] ?? "";
+  assert.ok(footerLinkRule.includes("display:inline-flex"), "footer links must use inline-flex");
+  assert.ok(footerLinkRule.includes("align-items:center"), "footer links must center-align text");
+  assert.ok(footerLinkRule.includes("min-height:24px"), "footer links must have min-height:24px");
+  assert.ok(footerLinkRule.includes("min-width:24px"), "footer links must have min-width:24px");
+  const footerSpanRule = css.match(/(?:^|\})\.tb-footer>div>span\{([^}]+)\}/)?.[1] ?? "";
+  assert.ok(
+    footerSpanRule.includes("display:inline-flex"),
+    "footer copyright span must use inline-flex",
+  );
+  assert.ok(
+    footerSpanRule.includes("align-items:center"),
+    "footer copyright span must center-align text",
+  );
+});
+
 function createMenuFixture({ hasTools = false } = {}) {
   const emitter = () => {
     const map = new Map();

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { Search } from "lucide-react";
@@ -15,6 +15,7 @@ const SKELETON_SCOPE_WIDTHS: Record<SearchScope, string> = {
   docs: "w-12",
   java: "w-[74px]",
   python: "w-[86px]",
+  mcp: "w-12",
 };
 
 interface LazySearchDialogContextValue {
@@ -139,7 +140,37 @@ const DynamicChannelSearchDialog = dynamic<DefaultSearchDialogProps>(
 /** Lazily loads the channel-scoped search dialog on demand when search is opened. */
 export function LazyChannelSearchDialog(props: DefaultSearchDialogProps) {
   const { open, onOpenChange } = props;
+  const pathname = usePathname() ?? "";
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const openPathnameRef = useRef<string | null>(null);
+  const wasOpenRef = useRef(false);
   const contextValue = useMemo(() => ({ open, onOpenChange }), [open, onOpenChange]);
+
+  useEffect(() => {
+    if (open && !wasOpenRef.current) {
+      triggerRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      openPathnameRef.current = pathname;
+    } else if (!open && wasOpenRef.current) {
+      const previousTrigger = triggerRef.current;
+      const openedAtPathname = openPathnameRef.current;
+      triggerRef.current = null;
+      openPathnameRef.current = null;
+
+      if (previousTrigger?.isConnected && openedAtPathname === pathname) {
+        previousTrigger.focus();
+        requestAnimationFrame(() => {
+          if (
+            previousTrigger.isConnected &&
+            (!document.activeElement || document.activeElement === document.body)
+          ) {
+            previousTrigger.focus();
+          }
+        });
+      }
+    }
+    wasOpenRef.current = open;
+  }, [open, pathname]);
 
   return (
     <LazySearchDialogContext.Provider value={contextValue}>

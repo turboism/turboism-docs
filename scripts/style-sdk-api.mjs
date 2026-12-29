@@ -3,13 +3,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderStaticHeader, staticHeaderScript } from "../brand/static-header.mjs";
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const targetRoots = process.argv[2]
-  ? [path.resolve(process.argv[2])]
-  : [
-      path.join(project, "public/api/sdk"),
-      path.join(project, "public/api/sdk-beta"),
-      path.join(project, "public/api/python-sdk"),
-    ];
+const targetRoots =
+  process.argv.length > 2
+    ? process.argv.slice(2).map((arg) => path.resolve(arg))
+    : [
+        path.join(project, "public/api/sdk"),
+        path.join(project, "public/api/sdk-beta"),
+        path.join(project, "public/api/python-sdk"),
+      ];
 const existingRoots = [];
 for (const candidate of targetRoots) {
   try {
@@ -48,6 +49,30 @@ const escapeHtml = (value) =>
     .replaceAll(">", "&gt;");
 
 const escapeRegExp = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const encodeRelativePath = (relativePath) =>
+  relativePath
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+
+async function collectHtmlManifest(root) {
+  const paths = new Set();
+  async function walk(directory) {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const fullPath = path.join(directory, entry.name);
+      if (entry.isDirectory()) {
+        await walk(fullPath);
+        continue;
+      }
+      if (!entry.isFile() || !entry.name.endsWith(".html")) continue;
+      const rel = path.relative(root, fullPath).split(path.sep).join("/");
+      paths.add(rel);
+    }
+  }
+  await walk(root);
+  return paths;
+}
 
 function resolveSdkContext(root) {
   const base = path.basename(root).toLowerCase();
@@ -103,6 +128,13 @@ const SDK_COPY = {
     pdocNavToggleLabel: "Modules & API",
     pdocNavOpen: "Open module navigation",
     pdocNavClose: "Close module navigation",
+    fallbackToStableRoot: "Beta-only page — Stable Java opens the Stable SDK home.",
+    fallbackToBetaRoot: "Stable-only page — Beta Java opens the Beta SDK home.",
+    fallbackBannerFromBeta:
+      "That API page is only available in Beta Java SDK, so you were redirected to the Stable SDK home.",
+    fallbackBannerFromStable:
+      "That API page is only available in Stable Java SDK, so you were redirected to the Beta SDK home.",
+    fallbackDismiss: "Dismiss notice",
   },
   zh: {
     contextLabel: "SDK 通道上下文",
@@ -116,6 +148,11 @@ const SDK_COPY = {
     pdocNavToggleLabel: "模块与 API",
     pdocNavOpen: "展开模块导航",
     pdocNavClose: "收起模块导航",
+    fallbackToStableRoot: "此页面仅存在于 Beta 通道，切换至 Stable Java 将打开稳定版 SDK 首页。",
+    fallbackToBetaRoot: "此页面仅存在于稳定版通道，切换至 Beta Java 将打开 Beta SDK 首页。",
+    fallbackBannerFromBeta: "原 API 页面仅存在于 Beta Java SDK，已为您跳转至稳定版 SDK 首页。",
+    fallbackBannerFromStable: "原 API 页面仅存在于稳定版 Java SDK，已为您跳转至 Beta SDK 首页。",
+    fallbackDismiss: "关闭提示",
   },
   ja: {
     contextLabel: "SDK チャンネルコンテキスト",
@@ -129,6 +166,15 @@ const SDK_COPY = {
     pdocNavToggleLabel: "モジュールと API",
     pdocNavOpen: "モジュールナビゲーションを開く",
     pdocNavClose: "モジュールナビゲーションを閉じる",
+    fallbackToStableRoot:
+      "このページは Beta 専用です。Stable Java に切り替えると安定版 SDK トップへ移動します。",
+    fallbackToBetaRoot:
+      "このページは安定版専用です。Beta Java に切り替えると Beta SDK トップへ移動します。",
+    fallbackBannerFromBeta:
+      "元の API ページは Beta Java SDK 専用のため、安定版 SDK トップへ移動しました。",
+    fallbackBannerFromStable:
+      "元の API ページは安定版 Java SDK 専用のため、Beta SDK トップへ移動しました。",
+    fallbackDismiss: "通知を閉じる",
   },
   ko: {
     contextLabel: "SDK 채널 컨텍스트",
@@ -142,40 +188,132 @@ const SDK_COPY = {
     pdocNavToggleLabel: "모듈 및 API",
     pdocNavOpen: "모듈 탐색 열기",
     pdocNavClose: "모듈 탐색 닫기",
+    fallbackToStableRoot:
+      "이 페이지는 Beta 전용입니다. Stable Java로 전환하면 안정판 SDK 홈으로 이동합니다.",
+    fallbackToBetaRoot:
+      "이 페이지는 안정판 전용입니다. Beta Java로 전환하면 Beta SDK 홈으로 이동합니다.",
+    fallbackBannerFromBeta:
+      "이전 API 페이지는 Beta Java SDK 전용이므로 안정판 SDK 홈으로 이동했습니다.",
+    fallbackBannerFromStable:
+      "이전 API 페이지는 안정판 Java SDK 전용이므로 Beta SDK 홈으로 이동했습니다.",
+    fallbackDismiss: "알림 닫기",
   },
 };
 
-function renderSdkContextBar(ctx) {
+function resolveJavaCounterpartSwitch(targetChannel, relativePath, counterpartManifest) {
+  const basePrefix = targetChannel === "beta" ? "/docs/sdk-beta" : "/docs/sdk";
+  const defaultHref = `${basePrefix}/index.html`;
+  if (!counterpartManifest || !relativePath) {
+    return { href: defaultHref, samePage: false, isFallback: false, fallbackKey: null };
+  }
+  if (counterpartManifest.has(relativePath)) {
+    return {
+      href: `${basePrefix}/${encodeRelativePath(relativePath)}`,
+      samePage: true,
+      isFallback: false,
+      fallbackKey: null,
+    };
+  }
+  const sourceParam = targetChannel === "beta" ? "from-stable" : "from-beta";
+  return {
+    href: `${defaultHref}?tb_sdk_fallback=${sourceParam}`,
+    samePage: false,
+    isFallback: true,
+    fallbackKey: targetChannel === "beta" ? "fallbackToBetaRoot" : "fallbackToStableRoot",
+  };
+}
+
+function renderSdkContextBar(ctx, relativePath = "", counterpartManifest = null) {
   const isBeta = ctx.channel === "beta";
+  const isJava = ctx.sdkKind === "java";
   const kindKey = ctx.sdkKind === "python" ? "kindPython" : "kindJava";
   const backKey = isBeta ? "backToBetaDocs" : "backToStableDocs";
+  const currentJavaHref =
+    isJava && relativePath
+      ? `${isBeta ? "/docs/sdk-beta" : "/docs/sdk"}/${encodeRelativePath(relativePath)}`
+      : isBeta
+        ? "/docs/sdk-beta/index.html"
+        : "/docs/sdk/index.html";
+  const counterpartTarget = isJava
+    ? resolveJavaCounterpartSwitch(isBeta ? "stable" : "beta", relativePath, counterpartManifest)
+    : null;
   const switchItems = isBeta
     ? [
         {
-          href: "/docs/sdk-beta/index.html",
+          href: isJava ? currentJavaHref : "/docs/sdk-beta/index.html",
           key: "switchBetaJava",
           current: ctx.sdkKind === "java",
+          samePage: false,
+          isFallback: false,
+          fallbackKey: null,
         },
         {
           href: "/docs/python-sdk/index.html",
           key: "switchBetaPython",
           current: ctx.sdkKind === "python",
+          samePage: false,
+          isFallback: false,
+          fallbackKey: null,
         },
-        { href: "/docs/sdk/index.html", key: "switchStableJava", current: false },
+        {
+          href: counterpartTarget ? counterpartTarget.href : "/docs/sdk/index.html",
+          key: "switchStableJava",
+          current: false,
+          samePage: Boolean(counterpartTarget?.samePage),
+          isFallback: Boolean(counterpartTarget?.isFallback),
+          fallbackKey: counterpartTarget?.fallbackKey || null,
+        },
       ]
     : [
-        { href: "/docs/sdk/index.html", key: "switchStableJava", current: true },
-        { href: "/docs/sdk-beta/index.html", key: "switchBetaJava", current: false },
-        { href: "/docs/python-sdk/index.html", key: "switchBetaPython", current: false },
+        {
+          href: currentJavaHref,
+          key: "switchStableJava",
+          current: true,
+          samePage: false,
+          isFallback: false,
+          fallbackKey: null,
+        },
+        {
+          href: counterpartTarget ? counterpartTarget.href : "/docs/sdk-beta/index.html",
+          key: "switchBetaJava",
+          current: false,
+          samePage: Boolean(counterpartTarget?.samePage),
+          isFallback: Boolean(counterpartTarget?.isFallback),
+          fallbackKey: counterpartTarget?.fallbackKey || null,
+        },
+        {
+          href: "/docs/python-sdk/index.html",
+          key: "switchBetaPython",
+          current: false,
+          samePage: false,
+          isFallback: false,
+          fallbackKey: null,
+        },
       ];
+  const fallbackItem = switchItems.find((item) => item.isFallback && item.fallbackKey);
   const switches = switchItems
-    .map(
-      (item) =>
-        `<a class="tb-sdk-switch" href="${item.href}" data-tb-sdk-text="${item.key}"${item.current ? ' aria-current="page"' : ""}>${escapeHtml(SDK_COPY.en[item.key])}</a>`,
-    )
+    .map((item) => {
+      const attrs = [
+        `class="tb-sdk-switch"`,
+        `href="${escapeHtml(item.href)}"`,
+        `data-tb-sdk-text="${item.key}"`,
+      ];
+      if (item.current) attrs.push('aria-current="page"');
+      if (item.samePage) attrs.push('data-tb-sdk-same-page="true"');
+      if (item.isFallback && item.fallbackKey) {
+        attrs.push('data-tb-sdk-fallback="true"');
+        attrs.push(`data-tb-sdk-fallback-key="${item.fallbackKey}"`);
+        attrs.push(`title="${escapeHtml(SDK_COPY.en[item.fallbackKey])}"`);
+        attrs.push('aria-describedby="tb-sdk-fallback-note"');
+      }
+      return `<a ${attrs.join(" ")}>${escapeHtml(SDK_COPY.en[item.key])}</a>`;
+    })
     .join("");
+  const fallbackNote = fallbackItem
+    ? `<span id="tb-sdk-fallback-note" class="tb-sdk-fallback-note" data-tb-sdk-fallback-note data-tb-sdk-text="${fallbackItem.fallbackKey}">${escapeHtml(SDK_COPY.en[fallbackItem.fallbackKey])}</span>`
+    : "";
   const backHref = `/docs/en${ctx.docsSuffix}`;
-  return `<div data-turboism-sdk-context data-sdk-channel="${ctx.channel}" data-sdk-kind="${ctx.sdkKind}" data-sdk-version="${escapeHtml(ctx.version)}" class="tb-sdk-context" role="region" aria-label="${escapeHtml(SDK_COPY.en.contextLabel)}"><span class="tb-sdk-context-meta"><span class="tb-sdk-badge" data-sdk-channel-badge="${ctx.channel}">${escapeHtml(ctx.channelLabel)}</span><span class="tb-sdk-kind" data-tb-sdk-text="${kindKey}">${escapeHtml(SDK_COPY.en[kindKey])}</span></span><span class="tb-sdk-context-links">${switches}<a class="tb-sdk-back" data-tb-sdk-docs-link data-sdk-docs-base="/docs" data-sdk-docs-suffix="${escapeHtml(ctx.docsSuffix)}" href="${escapeHtml(backHref)}" data-tb-sdk-text="${backKey}">${escapeHtml(SDK_COPY.en[backKey])}</a></span></div>`;
+  return `<div data-turboism-sdk-context data-sdk-channel="${ctx.channel}" data-sdk-kind="${ctx.sdkKind}" data-sdk-version="${escapeHtml(ctx.version)}" class="tb-sdk-context" role="region" aria-label="${escapeHtml(SDK_COPY.en.contextLabel)}"><span class="tb-sdk-context-meta"><span class="tb-sdk-badge" data-sdk-channel-badge="${ctx.channel}">${escapeHtml(ctx.channelLabel)}</span><span class="tb-sdk-kind" data-tb-sdk-text="${kindKey}">${escapeHtml(SDK_COPY.en[kindKey])}</span></span><span class="tb-sdk-context-links">${switches}<a class="tb-sdk-back" data-tb-sdk-docs-link data-sdk-docs-base="/docs" data-sdk-docs-suffix="${escapeHtml(ctx.docsSuffix)}" href="${escapeHtml(backHref)}" data-tb-sdk-text="${backKey}">${escapeHtml(SDK_COPY.en[backKey])}</a></span>${fallbackNote}</div>`;
 }
 
 const pdocToolbar = `<div data-turboism-pdoc-toolbar class="tb-pdoc-toolbar"><button type="button" id="tb-pdoc-nav-toggle" class="pdoc-button tb-pdoc-nav-toggle" data-tb-pdoc-nav-toggle aria-controls="tb-pdoc-nav-panel" aria-expanded="false" aria-label="${escapeHtml(SDK_COPY.en.pdocNavOpen)}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30" aria-hidden="true"><path stroke-linecap="round" stroke="currentColor" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"/></svg><span data-tb-sdk-text="pdocNavToggleLabel">${escapeHtml(SDK_COPY.en.pdocNavToggleLabel)}</span></button></div>`;
@@ -261,10 +399,80 @@ const sdkRuntimeScript = `(() => {
    const key=node.getAttribute('data-tb-sdk-text');
    if(key&&copy[key])node.textContent=copy[key];
   });
+  document.querySelectorAll('[data-tb-sdk-fallback-key]').forEach(node=>{
+   const key=node.getAttribute('data-tb-sdk-fallback-key');
+   if(key&&copy[key])node.setAttribute('title',copy[key]);
+  });
+  document.querySelectorAll('[data-tb-sdk-fallback-dismiss]').forEach(node=>{
+   node.setAttribute('aria-label',copy.fallbackDismiss);
+  });
   updatePdocToggleLabel(safe);
  };
+ const syncSwitchHashes=()=>{
+  const hash=typeof window!=='undefined'&&window.location&&typeof window.location.hash==='string'?window.location.hash:'';
+  document.querySelectorAll('.tb-sdk-switch[data-tb-sdk-same-page="true"]').forEach(link=>{
+   if(link.getAttribute('data-tb-sdk-fallback')==='true')return;
+   const existingBase=link.getAttribute('data-tb-sdk-base-href');
+   const baseHref=existingBase||(link.getAttribute('href')||'').split('#')[0];
+   if(!existingBase&&baseHref)link.setAttribute('data-tb-sdk-base-href',baseHref);
+   if(baseHref)link.setAttribute('href',hash?baseHref+hash:baseHref);
+  });
+ };
+ const initFallbackBanner=()=>{
+  if(!contextBar||typeof document.createElement!=='function')return;
+  if(document.querySelector('[data-tb-sdk-fallback-banner]'))return;
+  const search=typeof window!=='undefined'&&window.location&&typeof window.location.search==='string'?window.location.search:'';
+  if(!search||typeof URLSearchParams!=='function')return;
+  const params=new URLSearchParams(search);
+  const source=params.get('tb_sdk_fallback');
+  const textKey=source==='from-beta'?'fallbackBannerFromBeta':source==='from-stable'?'fallbackBannerFromStable':null;
+  if(!textKey)return;
+  const copy=SDK_COPY[getLocale()]||SDK_COPY.en;
+  const banner=document.createElement('div');
+  banner.className='tb-sdk-fallback-banner';
+  banner.setAttribute('data-tb-sdk-fallback-banner','true');
+  banner.setAttribute('role','status');
+  banner.setAttribute('aria-live','polite');
+  const textNode=document.createElement('span');
+  textNode.className='tb-sdk-fallback-banner-text';
+  textNode.setAttribute('data-tb-sdk-text',textKey);
+  textNode.textContent=copy[textKey];
+  const dismissBtn=document.createElement('button');
+  dismissBtn.type='button';
+  dismissBtn.className='tb-sdk-fallback-dismiss';
+  dismissBtn.setAttribute('data-tb-sdk-fallback-dismiss','true');
+  dismissBtn.setAttribute('aria-label',copy.fallbackDismiss);
+  dismissBtn.textContent='\u00d7';
+  dismissBtn.addEventListener('click',()=>{
+   banner.remove?.();
+   if(typeof window!=='undefined'&&window.history&&typeof window.history.replaceState==='function'){
+    try{
+     const nextParams=new URLSearchParams(window.location.search||'');
+     nextParams.delete('tb_sdk_fallback');
+     const nextSearch=nextParams.toString();
+     const nextUrl=(window.location.pathname||'')+(nextSearch?'?'+nextSearch:'')+(window.location.hash||'');
+     window.history.replaceState(null,'',nextUrl);
+    }catch{}
+   }
+  });
+  banner.appendChild(textNode);
+  banner.appendChild(dismissBtn);
+  if(typeof contextBar.insertAdjacentElement==='function'){
+   contextBar.insertAdjacentElement('afterend',banner);
+  }else if(contextBar.parentNode&&typeof contextBar.parentNode.insertBefore==='function'){
+   contextBar.parentNode.insertBefore(banner,contextBar.nextSibling||null);
+  }
+ };
+ initFallbackBanner();
  applySdkLocale(getLocale());
+ syncSwitchHashes();
+ document.querySelectorAll('.tb-sdk-switch[data-tb-sdk-same-page="true"]').forEach(link=>{
+  if(typeof link.addEventListener==='function'){
+   link.addEventListener('click',syncSwitchHashes);
+  }
+ });
  if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+  window.addEventListener('hashchange',syncSwitchHashes);
   window.addEventListener('turboism:locale-change',(event)=>{
    applySdkLocale(event?.detail?.locale||getLocale());
   });
@@ -336,6 +544,14 @@ html{scroll-padding-top:calc(var(--tb-header-height) + 5rem)}
 .tb-sdk-switch{display:inline-flex;align-items:center;padding:3px 9px;border-radius:6px;border:1px solid transparent;color:var(--tb-muted-on-soft)}
 .tb-sdk-switch:hover{color:var(--tb-violet);border-color:var(--tb-border);background:var(--tb-paper)}
 .tb-sdk-switch[aria-current=page]{background:var(--tb-paper);color:var(--tb-ink);border-color:var(--tb-border);font-weight:700}
+.tb-sdk-switch[data-tb-sdk-fallback=true]{border-style:dashed;border-color:var(--tb-border)}
+.tb-sdk-fallback-note{flex:1 0 100%;display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:6px;background:var(--tb-paper);border:1px solid var(--tb-border);color:var(--tb-ink);font-size:12px;line-height:1.4;box-sizing:border-box}
+.tb-sdk-fallback-note::before{content:"";width:7px;height:7px;border-radius:999px;background:var(--tb-yellow);border:1px solid var(--tb-ink);flex:0 0 auto}
+.tb-sdk-fallback-banner{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 20px;background:var(--tb-paper);border-bottom:1px solid var(--tb-border);border-left:4px solid var(--tb-yellow);color:var(--tb-ink);font:500 13px/1.4 var(--tb-sans);box-sizing:border-box}
+.tb-sdk-fallback-banner-text{min-width:0}
+.tb-sdk-fallback-dismiss{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;padding:0 8px;border:1px solid var(--tb-border);border-radius:6px;background:var(--tb-soft);color:var(--tb-ink);font:700 16px/1 var(--tb-sans);cursor:pointer;flex:0 0 auto}
+.tb-sdk-fallback-dismiss:hover{border-color:var(--tb-violet);color:var(--tb-violet);background:var(--tb-paper)}
+.tb-sdk-fallback-dismiss:focus-visible{outline:2px solid var(--tb-violet);outline-offset:2px}
 .tb-sdk-back{display:inline-flex;align-items:center;padding:3px 2px;font-weight:600;color:var(--tb-deep)}
 .tb-sdk-back:hover{text-decoration:underline}
 .top-nav{background:var(--tb-violet);padding:6px 10px;box-sizing:border-box}.sub-nav,.even-row-color{background:var(--tb-soft)}.odd-row-color{background:var(--tb-paper)}
@@ -351,6 +567,14 @@ a:link,a:visited{color:var(--tb-violet)}.top-nav a:link,.top-nav a:visited{color
 .sub-nav ul.sub-nav-list{display:flex;flex-wrap:wrap;align-items:center}
 .sub-nav ul.sub-nav-list li{float:none;display:inline-flex;align-items:center;min-height:24px;padding-top:4px;padding-bottom:2px;box-sizing:border-box}
 .sub-nav ul.sub-nav-list a{display:inline-flex;align-items:center;min-height:24px;min-width:24px;padding:0 4px;box-sizing:border-box}
+.sub-nav .nav-list-search{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;box-sizing:border-box}
+.sub-nav .nav-list-search label{position:static;right:auto}
+.sub-nav .nav-list-search #search-input{position:static;right:auto;min-height:28px;max-width:100%;padding:2px 8px 2px 24px;background-position:6px center;border:1px solid var(--tb-muted);border-radius:4px;background-color:#fff;box-sizing:border-box}
+.sub-nav .nav-list-search #search-input:focus-visible{outline:2px solid var(--tb-violet);outline-offset:2px}
+.sub-nav .nav-list-search #reset-button{position:static;left:auto;top:auto;min-width:24px;min-height:24px;width:28px;height:28px;flex:0 0 auto;border:1px solid var(--tb-muted);border-radius:4px;background-color:#fff;background-position:center;background-repeat:no-repeat;background-size:12px;cursor:pointer;box-sizing:border-box}
+.sub-nav .nav-list-search #reset-button:hover:not(:disabled){border-color:var(--tb-violet);background-color:var(--tb-paper)}
+.sub-nav .nav-list-search #reset-button:focus-visible{outline:2px solid var(--tb-violet);outline-offset:2px}
+.sub-nav .nav-list-search #reset-button:disabled{cursor:default;opacity:.5}
 a.tb-skip-link,a.tb-skip-link:link,a.tb-skip-link:visited{position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%);color:#fff;background:var(--tb-ink);text-decoration:none}
 a.tb-skip-link[href]:focus,a.tb-skip-link[href]:focus-visible{position:fixed;top:12px;left:12px;z-index:70;width:auto;height:auto;overflow:visible;clip-path:none;padding:10px 16px;border-radius:6px;background:var(--tb-ink);color:#fff;font:600 14px/1.2 var(--tb-sans);text-decoration:none;outline:3px solid var(--tb-violet);outline-offset:2px;box-shadow:0 4px 12px rgba(48,41,75,.28)}
 .skip-nav:focus-within{position:fixed;top:12px;left:12px;z-index:70;overflow:visible}
@@ -369,13 +593,18 @@ body:has(>nav.pdoc) header.tb-header+main,body:has(>nav.pdoc) header.tb-header+n
 const searchAutofocus = /^[ \t]*search\.focus\(\)\[0\]\.setSelectionRange\(0, 0\);\r?\n/m;
 let totalCount = 0;
 
-async function styleSdkRoot(root) {
+async function styleSdkRoot(root, javaManifests) {
   const ctx = resolveSdkContext(root);
   const header = renderStaticHeader(ctx.activeNav, "en", {
     skipHref: null,
     docsSuffix: ctx.docsSuffix,
   });
-  const contextBar = renderSdkContextBar(ctx);
+  const counterpartManifest =
+    ctx.sdkKind === "java"
+      ? ctx.channel === "beta"
+        ? javaManifests.stable
+        : javaManifests.beta
+      : null;
 
   await writeFile(path.join(root, "turboism-nav.js"), staticHeaderScript + "\n" + sdkRuntimeScript);
   await writeFile(path.join(root, "turboism-brand.css"), brand + adapter);
@@ -400,6 +629,8 @@ async function styleSdkRoot(root) {
       if (!entry.isFile() || !entry.name.endsWith(".html")) continue;
       const original = await readFile(file, "utf8");
       if (!/<\/head>/i.test(original) || !/<body\b/i.test(original)) continue;
+      const relativePath = path.relative(root, file).split(path.sep).join("/");
+      const contextBar = renderSdkContextBar(ctx, relativePath, counterpartManifest);
       let content = original
         .replace(/<link\b[^>]*data-turboism-style[^>]*>\s*/g, "")
         .replace(/<a\b[^>]*data-turboism-skip[^>]*>[\s\S]*?<\/a>\s*/g, "")
@@ -467,7 +698,15 @@ async function styleSdkRoot(root) {
   await visit(root);
 }
 
+const javaManifests = { stable: null, beta: null };
 for (const root of existingRoots) {
-  await styleSdkRoot(root);
+  const ctx = resolveSdkContext(root);
+  if (ctx.sdkKind === "java") {
+    javaManifests[ctx.channel] = await collectHtmlManifest(root);
+  }
+}
+
+for (const root of existingRoots) {
+  await styleSdkRoot(root, javaManifests);
 }
 console.log(`Styled ${totalCount} SDK HTML pages; API content and reference URLs preserved.`);

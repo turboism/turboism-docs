@@ -602,6 +602,43 @@ test("SDK styling emits Java Javadoc hover/focus contrast overrides and >=24px n
       /\.sub-nav ul\.sub-nav-list a\{[^}]*min-height:24px[^}]*min-width:24px/,
       "Expected .sub-nav sub-nav-list links to enforce >=24x24px target size",
     );
+    assert.match(
+      css,
+      /\.sub-nav \.nav-list-search\{[^}]*display:inline-flex[^}]*align-items:center[^}]*gap:6px/,
+      "Expected .sub-nav .nav-list-search to use non-overlapping inline-flex layout with gap",
+    );
+    assert.match(
+      css,
+      /\.sub-nav \.nav-list-search label\{[^}]*position:static[^}]*right:auto/,
+      "Expected .sub-nav .nav-list-search label to reset negative right offset",
+    );
+    assert.match(
+      css,
+      /\.sub-nav \.nav-list-search #search-input\{[^}]*position:static[^}]*right:auto[^}]*min-height:28px/,
+      "Expected #search-input to reset positioning and enforce >=24px minimum height",
+    );
+    assert.ok(
+      css.includes(
+        ".sub-nav .nav-list-search #search-input:focus-visible{outline:2px solid var(--tb-violet);outline-offset:2px}",
+      ),
+      "Expected #search-input to define a visible :focus-visible outline",
+    );
+    assert.match(
+      css,
+      /\.sub-nav \.nav-list-search #reset-button\{[^}]*position:static[^}]*left:auto[^}]*top:auto[^}]*min-width:24px[^}]*min-height:24px[^}]*width:28px[^}]*height:28px/,
+      "Expected #reset-button to reset overlapping offsets and enforce >=24x24px target size",
+    );
+    assert.ok(
+      css.includes(
+        ".sub-nav .nav-list-search #reset-button:focus-visible{outline:2px solid var(--tb-violet);outline-offset:2px}",
+      ),
+      "Expected #reset-button to define a visible :focus-visible outline",
+    );
+    assert.match(
+      css,
+      /\.sub-nav \.nav-list-search #reset-button:disabled\{[^}]*cursor:default/,
+      "Expected disabled #reset-button not to show a pointer cursor",
+    );
     assert.ok(
       css.includes(
         ".pdoc{--text:var(--tb-ink);--muted:var(--tb-muted);--link:var(--tb-violet);--link-hover:var(--tb-deep)",
@@ -615,5 +652,381 @@ test("SDK styling emits Java Javadoc hover/focus contrast overrides and >=24px n
     );
   } finally {
     rmSync(fixture, { recursive: true, force: true });
+  }
+});
+
+test("SDK styling builds dual-channel HTML manifests for bidirectional same-page links, channel-only fallback markers, idempotency, and single-dir compatibility", () => {
+  const workspace = mkdtempSync(path.join(tmpdir(), "turboism-sdk-dual-"));
+  try {
+    const stableDir = path.join(workspace, "sdk");
+    const betaDir = path.join(workspace, "sdk-beta");
+    const pythonDir = path.join(workspace, "python-sdk");
+
+    const sharedRel = "dev/turboism/sdk/cubism/CubismFacade.html";
+    const betaOnlyRel = "dev/turboism/sdk/cubism/command/EditorBlendShapeRequest.html";
+    const stableOnlyRel = "dev/turboism/sdk/LegacyOnly.html";
+
+    mkdirSync(path.join(stableDir, path.dirname(sharedRel)), { recursive: true });
+    mkdirSync(path.join(stableDir, path.dirname(stableOnlyRel)), { recursive: true });
+    mkdirSync(path.join(betaDir, path.dirname(sharedRel)), { recursive: true });
+    mkdirSync(path.join(betaDir, path.dirname(betaOnlyRel)), { recursive: true });
+    mkdirSync(pythonDir, { recursive: true });
+
+    const javadocPage = (title) =>
+      `<!DOCTYPE HTML><html lang="en"><head><title>${title}</title></head><body><div class="flex-box"><div class="flex-content"><main role="main"><h1 class="title">${title}</h1></main></div></div></body></html>`;
+
+    const stableSharedFile = path.join(stableDir, sharedRel);
+    const stableOnlyFile = path.join(stableDir, stableOnlyRel);
+    const betaSharedFile = path.join(betaDir, sharedRel);
+    const betaOnlyFile = path.join(betaDir, betaOnlyRel);
+    const pythonFile = path.join(pythonDir, "turboism.html");
+
+    writeFileSync(path.join(stableDir, "index.html"), javadocPage("Overview"));
+    writeFileSync(stableSharedFile, javadocPage("CubismFacade"));
+    writeFileSync(stableOnlyFile, javadocPage("LegacyOnly"));
+
+    writeFileSync(path.join(betaDir, "index.html"), javadocPage("Overview"));
+    writeFileSync(betaSharedFile, javadocPage("CubismFacade"));
+    writeFileSync(betaOnlyFile, javadocPage("EditorBlendShapeRequest"));
+
+    writeFileSync(
+      pythonFile,
+      '<!doctype html><html lang="en"><head><title>turboism</title></head><body><nav class="pdoc"><div></div></nav><main class="pdoc"></main></body></html>',
+    );
+
+    const runDual = () =>
+      spawnSync(process.execPath, [script, stableDir, betaDir, pythonDir], {
+        cwd: site,
+        encoding: "utf8",
+      });
+
+    assert.equal(runDual().status, 0);
+
+    const stableSharedHtml = readFileSync(stableSharedFile, "utf8");
+    const betaSharedHtml = readFileSync(betaSharedFile, "utf8");
+    const betaOnlyHtml = readFileSync(betaOnlyFile, "utf8");
+    const stableOnlyHtml = readFileSync(stableOnlyFile, "utf8");
+    const pythonHtml = readFileSync(pythonFile, "utf8");
+
+    // 1. Shared page links directly to counterpart same path in both directions
+    assert.ok(
+      stableSharedHtml.includes(
+        `href="/docs/sdk-beta/${sharedRel}" data-tb-sdk-text="switchBetaJava" data-tb-sdk-same-page="true"`,
+      ),
+      "Stable shared page must link directly to Beta same-path page",
+    );
+    assert.doesNotMatch(stableSharedHtml, /data-tb-sdk-fallback="true"/);
+    assert.ok(
+      stableSharedHtml.includes('href="/docs/python-sdk/index.html"'),
+      "Stable page must preserve Beta Python index link",
+    );
+
+    assert.ok(
+      betaSharedHtml.includes(
+        `href="/docs/sdk/${sharedRel}" data-tb-sdk-text="switchStableJava" data-tb-sdk-same-page="true"`,
+      ),
+      "Beta shared page must link directly to Stable same-path page",
+    );
+    assert.doesNotMatch(betaSharedHtml, /data-tb-sdk-fallback="true"/);
+    assert.ok(
+      betaSharedHtml.includes('href="/docs/python-sdk/index.html"'),
+      "Beta page must preserve Beta Python index link",
+    );
+
+    // 2. Beta-only page falls back to Stable index with query param and accessible fallback note
+    assert.ok(
+      betaOnlyHtml.includes(
+        'href="/docs/sdk/index.html?tb_sdk_fallback=from-beta" data-tb-sdk-text="switchStableJava" data-tb-sdk-fallback="true" data-tb-sdk-fallback-key="fallbackToStableRoot"',
+      ),
+      "Beta-only page must emit fallback href and attributes for Stable Java switch",
+    );
+    assert.ok(
+      betaOnlyHtml.includes('aria-describedby="tb-sdk-fallback-note"'),
+      "Beta-only fallback switch must reference fallback note via aria-describedby",
+    );
+    assert.ok(
+      betaOnlyHtml.includes(
+        'id="tb-sdk-fallback-note" class="tb-sdk-fallback-note" data-tb-sdk-fallback-note data-tb-sdk-text="fallbackToStableRoot"',
+      ),
+      "Beta-only page must render localized fallback note element",
+    );
+    assert.doesNotMatch(
+      betaOnlyHtml,
+      /data-tb-sdk-same-page="true"/,
+      "Beta-only page must not mark Stable switch as same-page",
+    );
+
+    // 3. Stable-only page falls back symmetrically to Beta index
+    assert.ok(
+      stableOnlyHtml.includes(
+        'href="/docs/sdk-beta/index.html?tb_sdk_fallback=from-stable" data-tb-sdk-text="switchBetaJava" data-tb-sdk-fallback="true" data-tb-sdk-fallback-key="fallbackToBetaRoot"',
+      ),
+      "Stable-only page must emit fallback href and attributes for Beta Java switch",
+    );
+    assert.ok(
+      stableOnlyHtml.includes('data-tb-sdk-text="fallbackToBetaRoot"'),
+      "Stable-only page must render fallbackToBetaRoot note",
+    );
+
+    // 4. Python SDK links remain unchanged
+    assert.ok(pythonHtml.includes('href="/docs/sdk-beta/index.html"'));
+    assert.ok(pythonHtml.includes('href="/docs/sdk/index.html"'));
+    assert.ok(pythonHtml.includes('href="/docs/python-sdk/index.html"'));
+    assert.doesNotMatch(pythonHtml, /data-tb-sdk-fallback="true"/);
+    assert.doesNotMatch(pythonHtml, /data-tb-sdk-same-page="true"/);
+
+    // 5. Repeatability / idempotency on second dual-channel run
+    assert.equal(runDual().status, 0);
+    assert.equal(readFileSync(stableSharedFile, "utf8"), stableSharedHtml);
+    assert.equal(readFileSync(betaSharedFile, "utf8"), betaSharedHtml);
+    assert.equal(readFileSync(betaOnlyFile, "utf8"), betaOnlyHtml);
+    assert.equal(readFileSync(stableOnlyFile, "utf8"), stableOnlyHtml);
+    assert.equal(readFileSync(pythonFile, "utf8"), pythonHtml);
+    assert.equal((betaOnlyHtml.match(/data-turboism-sdk-context/g) || []).length, 1);
+    assert.equal((betaOnlyHtml.match(/id="tb-sdk-fallback-note"/g) || []).length, 1);
+
+    // 6. Single-directory CLI mode falls back smoothly to index.html without counterpart dir
+    const singleRun = spawnSync(process.execPath, [script, betaDir], {
+      cwd: site,
+      encoding: "utf8",
+    });
+    assert.equal(singleRun.status, 0);
+    const singleBetaOnlyHtml = readFileSync(betaOnlyFile, "utf8");
+    assert.ok(
+      singleBetaOnlyHtml.includes(
+        'href="/docs/sdk/index.html" data-tb-sdk-text="switchStableJava"',
+      ),
+    );
+    assert.doesNotMatch(singleBetaOnlyHtml, /data-tb-sdk-fallback="true"/);
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test("turboism-nav.js preserves window.location.hash on same-page switches, localizes fallback copy in 4 locales, and renders a dismissible fallback banner", () => {
+  const workspace = mkdtempSync(path.join(tmpdir(), "turboism-sdk-switch-runtime-"));
+  try {
+    const stableDir = path.join(workspace, "sdk");
+    mkdirSync(stableDir, { recursive: true });
+    writeFileSync(
+      path.join(stableDir, "index.html"),
+      '<!DOCTYPE HTML><html><head><title>SDK</title></head><body><div class="flex-box"><main>API</main></div></body></html>',
+    );
+    const res = spawnSync(process.execPath, [script, stableDir], { cwd: site, encoding: "utf8" });
+    assert.equal(res.status, 0);
+    const navJs = readFileSync(path.join(stableDir, "turboism-nav.js"), "utf8");
+    assert.doesNotMatch(navJs, /\bsetInterval\b/, "turboism-nav.js must not use setInterval");
+
+    const makeEmitter = () => {
+      const listeners = new Map();
+      return {
+        addEventListener(type, fn) {
+          (listeners.get(type) ?? listeners.set(type, new Set()).get(type)).add(fn);
+        },
+        dispatch(type, ev = {}) {
+          for (const fn of [...(listeners.get(type) ?? [])]) fn(ev);
+        },
+      };
+    };
+
+    const makeEl = (tag = "div", initialAttrs = {}) => {
+      const attrs = new Map(Object.entries(initialAttrs));
+      const em = makeEmitter();
+      const el = {
+        tagName: tag.toUpperCase(),
+        className: "",
+        attrs,
+        children: [],
+        textContent: "",
+        removed: false,
+        getAttribute(k) {
+          return attrs.has(k) ? attrs.get(k) : null;
+        },
+        setAttribute(k, v) {
+          attrs.set(k, String(v));
+        },
+        removeAttribute(k) {
+          attrs.delete(k);
+        },
+        hasAttribute(k) {
+          return attrs.has(k);
+        },
+        appendChild(child) {
+          this.children.push(child);
+          return child;
+        },
+        remove() {
+          this.removed = true;
+        },
+        addEventListener: em.addEventListener,
+        dispatch: em.dispatch,
+      };
+      return el;
+    };
+
+    const windowEmitter = makeEmitter();
+    const samePageSwitch = makeEl("a", {
+      href: "/docs/sdk-beta/dev/turboism/sdk/cubism/CubismFacade.html",
+      "data-tb-sdk-same-page": "true",
+      "data-tb-sdk-text": "switchBetaJava",
+    });
+    const fallbackSwitch = makeEl("a", {
+      href: "/docs/sdk/index.html?tb_sdk_fallback=from-beta",
+      "data-tb-sdk-fallback": "true",
+      "data-tb-sdk-fallback-key": "fallbackToStableRoot",
+      "data-tb-sdk-text": "switchStableJava",
+      title: "Beta-only page — Stable Java opens the Stable SDK home.",
+    });
+    const fallbackNote = makeEl("span", {
+      id: "tb-sdk-fallback-note",
+      "data-tb-sdk-text": "fallbackToStableRoot",
+    });
+
+    let insertedBanner = null;
+    const contextBar = {
+      ...makeEl("div", { "aria-label": "SDK channel context" }),
+      insertAdjacentElement(position, node) {
+        if (position === "afterend") insertedBanner = node;
+      },
+    };
+
+    const langButtons = ["en", "zh", "ja", "ko"].map((value) => {
+      const btn = makeEl("button");
+      btn.dataset = { tbLang: value };
+      btn.click = () => btn.dispatch("click");
+      return btn;
+    });
+
+    const headerNode = {
+      ...makeEl("header", { "data-tb-locale": "en" }),
+      lang: "en",
+      matches: () => false,
+      querySelector: () => null,
+      querySelectorAll(sel) {
+        if (sel === "[data-tb-lang]") return langButtons;
+        return [];
+      },
+    };
+
+    const replacedUrls = [];
+    const mockWindow = {
+      location: {
+        hostname: "turboism.dev",
+        protocol: "https:",
+        pathname: "/docs/sdk/index.html",
+        search: "?tb_sdk_fallback=from-beta",
+        hash: "#getModel()",
+      },
+      history: {
+        replaceState(_state, _title, url) {
+          replacedUrls.push(url);
+        },
+      },
+      addEventListener: windowEmitter.addEventListener,
+      dispatchEvent(ev) {
+        windowEmitter.dispatch(ev.type, ev);
+      },
+    };
+
+    const allDynamicNodes = () => {
+      const nodes = [samePageSwitch, fallbackSwitch, fallbackNote];
+      if (insertedBanner && !insertedBanner.removed) {
+        nodes.push(insertedBanner, ...insertedBanner.children);
+      }
+      return nodes;
+    };
+
+    const mockDocument = {
+      cookie: "",
+      body: {},
+      createElement: (tag) => makeEl(tag),
+      addEventListener() {},
+      querySelector(sel) {
+        if (sel === "[data-turboism-nav]") return headerNode;
+        if (sel === "[data-turboism-sdk-context]") return contextBar;
+        if (sel === "[data-tb-sdk-fallback-banner]") {
+          return insertedBanner && !insertedBanner.removed ? insertedBanner : null;
+        }
+        return null;
+      },
+      querySelectorAll(sel) {
+        if (sel === '.tb-sdk-switch[data-tb-sdk-same-page="true"]') return [samePageSwitch];
+        if (sel === "[data-tb-sdk-text]") {
+          return allDynamicNodes().filter((n) => n.hasAttribute("data-tb-sdk-text"));
+        }
+        if (sel === "[data-tb-sdk-fallback-key]") {
+          return allDynamicNodes().filter((n) => n.hasAttribute("data-tb-sdk-fallback-key"));
+        }
+        if (sel === "[data-tb-sdk-fallback-dismiss]") {
+          return allDynamicNodes().filter((n) => n.hasAttribute("data-tb-sdk-fallback-dismiss"));
+        }
+        return [];
+      },
+    };
+
+    new Function("document", "window", "localStorage", "fetch", navJs)(
+      mockDocument,
+      mockWindow,
+      null,
+      undefined,
+    );
+
+    // 1. Initial hash is appended to same-page switch, while fallback switch stays untouched
+    assert.equal(
+      samePageSwitch.getAttribute("href"),
+      "/docs/sdk-beta/dev/turboism/sdk/cubism/CubismFacade.html#getModel()",
+    );
+    assert.equal(
+      fallbackSwitch.getAttribute("href"),
+      "/docs/sdk/index.html?tb_sdk_fallback=from-beta",
+    );
+
+    // 2. hashchange updates the same-page switch href without losing base path
+    mockWindow.location.hash = "#setExpression(java.lang.String)";
+    windowEmitter.dispatch("hashchange");
+    assert.equal(
+      samePageSwitch.getAttribute("href"),
+      "/docs/sdk-beta/dev/turboism/sdk/cubism/CubismFacade.html#setExpression(java.lang.String)",
+    );
+
+    // 3. click updates hash even if location.hash changed without hashchange
+    mockWindow.location.hash = "#close()";
+    samePageSwitch.dispatch("click");
+    assert.equal(
+      samePageSwitch.getAttribute("href"),
+      "/docs/sdk-beta/dev/turboism/sdk/cubism/CubismFacade.html#close()",
+    );
+
+    // 4. Fallback banner is rendered with role="status" and localized across all 4 locales
+    assert.ok(insertedBanner, "Expected fallback banner to be inserted after contextBar");
+    assert.equal(insertedBanner.getAttribute("role"), "status");
+    assert.equal(insertedBanner.getAttribute("aria-live"), "polite");
+    const [bannerText, dismissBtn] = insertedBanner.children;
+    assert.match(bannerText.textContent, /Beta Java SDK/);
+    assert.equal(dismissBtn.getAttribute("aria-label"), "Dismiss notice");
+
+    langButtons[1].click(); // zh
+    assert.match(fallbackNote.textContent, /稳定版 SDK 首页/);
+    assert.match(fallbackSwitch.getAttribute("title"), /稳定版 SDK 首页/);
+    assert.match(bannerText.textContent, /已为您跳转至稳定版 SDK 首页/);
+    assert.equal(dismissBtn.getAttribute("aria-label"), "关闭提示");
+
+    langButtons[2].click(); // ja
+    assert.match(fallbackNote.textContent, /安定版 SDK トップ/);
+    assert.match(bannerText.textContent, /安定版 SDK トップへ移動しました/);
+    assert.equal(dismissBtn.getAttribute("aria-label"), "通知を閉じる");
+
+    langButtons[3].click(); // ko
+    assert.match(fallbackNote.textContent, /안정판 SDK 홈/);
+    assert.match(bannerText.textContent, /안정판 SDK 홈으로 이동했습니다/);
+    assert.equal(dismissBtn.getAttribute("aria-label"), "알림 닫기");
+
+    // 5. Clicking dismiss removes the banner and strips tb_sdk_fallback from URL
+    dismissBtn.dispatch("click");
+    assert.equal(insertedBanner.removed, true);
+    assert.equal(replacedUrls.length, 1);
+    assert.equal(replacedUrls[0], "/docs/sdk/index.html#close()");
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
   }
 });

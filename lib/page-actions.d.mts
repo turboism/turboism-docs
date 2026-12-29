@@ -37,3 +37,5 @@ export declare function buildPageMarkdownPath(options: {
   channel: DocChannel;
   docSlug?: readonly string[];
 }): string;
+
+export declare function buildChannelLlmsPath(channel?: DocChannel): string;

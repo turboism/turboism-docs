@@ -23,6 +23,8 @@ import {
   shouldTriggerScheduledDeploy,
   pythonPublicationTarget,
   needsPythonPublication,
+  validateLocalChannelTarget,
+  validateLocalPythonMetadata,
   validateLocalPythonPublication,
   collectPublishedReleases,
   compareReleaseVersions,
@@ -1023,6 +1025,179 @@ test("checkLocalChannelRelease reports stable_changed accurately and outputs fal
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
   }
+});
+
+test("validateLocalPythonMetadata and validateLocalChannelTarget enforce Python SDK metadata parity", () => {
+  const pyTargetWithMeta = pythonPublicationTarget(
+    {
+      ...latestPythonPolicy,
+      python: { ...latestPythonPolicy.python, metadataFile: "python-sdk-metadata.json" },
+    },
+    betaRelease,
+    pythonSha,
+  );
+  const matchingPublication = {
+    repository: pyTargetWithMeta.repository,
+    channel: pyTargetWithMeta.channel,
+    version: pyTargetWithMeta.version,
+    tag: pyTargetWithMeta.tag,
+    sourceRevision: pyTargetWithMeta.sourceRevision,
+  };
+  const matchingMetadata = {
+    version: pyTargetWithMeta.version,
+    tag: pyTargetWithMeta.tag,
+    commitSha: pyTargetWithMeta.sourceRevision,
+  };
+
+  assert.doesNotThrow(() => validateLocalPythonMetadata(pyTargetWithMeta, matchingMetadata));
+  assert.doesNotThrow(() =>
+    validateLocalPythonPublication(pyTargetWithMeta, matchingPublication, matchingMetadata),
+  );
+
+  for (const invalidMetadata of [null, undefined, "invalid", 123, []]) {
+    assert.throws(
+      () => validateLocalPythonMetadata(pyTargetWithMeta, invalidMetadata),
+      /^Error: Missing or invalid local python-sdk-metadata\.json\.$/,
+    );
+  }
+
+  assert.throws(
+    () =>
+      validateLocalPythonMetadata(pyTargetWithMeta, {
+        ...matchingMetadata,
+        version: "0.70.17-beta.1",
+      }),
+    /Local python-sdk-metadata\.json .* does not match resolved target/,
+  );
+  assert.throws(
+    () =>
+      validateLocalPythonMetadata(pyTargetWithMeta, {
+        ...matchingMetadata,
+        tag: "v0.70.17-beta.1",
+      }),
+    /Local python-sdk-metadata\.json .* does not match resolved target/,
+  );
+  assert.throws(
+    () =>
+      validateLocalPythonMetadata(pyTargetWithMeta, {
+        ...matchingMetadata,
+        commitSha: "b".repeat(40),
+      }),
+    /Local python-sdk-metadata\.json .* does not match resolved target/,
+  );
+
+  const localPubPath = CHANNELS.python.localPublicationPath(pyTargetWithMeta);
+  const localMetaPath = CHANNELS.python.localMetadataPath(pyTargetWithMeta);
+  assert.ok(localMetaPath?.endsWith("python-sdk-metadata.json"));
+
+  const files = new Map([
+    [CHANNELS.python.targetFile, pyTargetWithMeta],
+    [localPubPath, matchingPublication],
+    [localMetaPath, matchingMetadata],
+  ]);
+  const readFromMap = (filePath) => {
+    if (!files.has(filePath)) {
+      throw new Error(`ENOENT: ${filePath}`);
+    }
+    return files.get(filePath);
+  };
+
+  assert.deepEqual(
+    validateLocalChannelTarget(CHANNELS.python, { readJson: readFromMap }),
+    pyTargetWithMeta,
+  );
+
+  files.delete(localMetaPath);
+  assert.throws(
+    () => validateLocalChannelTarget(CHANNELS.python, { readJson: readFromMap }),
+    /Missing or unreadable local Python SDK metadata/,
+  );
+
+  files.set(localMetaPath, { ...matchingMetadata, commitSha: "c".repeat(40) });
+  assert.throws(
+    () => validateLocalChannelTarget(CHANNELS.python, { readJson: readFromMap }),
+    /Local python-sdk-metadata\.json .* does not match resolved target/,
+  );
+
+  // When metadataFile is omitted from policy/target, metadata validation is skipped.
+  const pyTargetWithoutMeta = pythonPublicationTarget(latestPythonPolicy, betaRelease, pythonSha);
+  assert.equal(CHANNELS.python.localMetadataPath(pyTargetWithoutMeta), null);
+  const filesWithoutMeta = new Map([
+    [CHANNELS.python.targetFile, pyTargetWithoutMeta],
+    [localPubPath, matchingPublication],
+  ]);
+  assert.deepEqual(
+    validateLocalChannelTarget(CHANNELS.python, {
+      readJson: (filePath) => {
+        if (!filesWithoutMeta.has(filePath)) throw new Error(`ENOENT: ${filePath}`);
+        return filesWithoutMeta.get(filePath);
+      },
+    }),
+    pyTargetWithoutMeta,
+  );
+
+  // Committed Python SDK publication.json and python-sdk-metadata.json match each other.
+  const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const committedPub = JSON.parse(
+    readFileSync(join(repoRoot, "public", "api", "python-sdk", "publication.json"), "utf8"),
+  );
+  const committedMeta = JSON.parse(
+    readFileSync(join(repoRoot, "python-sdk-metadata.json"), "utf8"),
+  );
+  assert.doesNotThrow(() =>
+    validateLocalPythonMetadata(
+      { ...committedPub, metadataFile: "python-sdk-metadata.json" },
+      committedMeta,
+    ),
+  );
+});
+
+test("deploy.yml python-sdk-cache caches both python.outputDir and python.metadataFile", () => {
+  const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const committedPolicy = JSON.parse(readFileSync(join(repoRoot, "sdk-publication.json"), "utf8"));
+  const deployWorkflow = readFileSync(join(repoRoot, ".github", "workflows", "deploy.yml"), "utf8");
+
+  const lines = deployWorkflow.split(/\r?\n/);
+  const idIndex = lines.findIndex((line) => /^\s*id:\s*python-sdk-cache\s*$/.test(line));
+  assert.notEqual(idIndex, -1, "Expected python-sdk-cache step in .github/workflows/deploy.yml");
+
+  const stepIndent = lines[idIndex].match(/^(\s*)/)[1].length;
+  let stepEnd = lines.length;
+  for (let i = idIndex + 1; i < lines.length; i += 1) {
+    if (new RegExp(`^\\s{0,${Math.max(0, stepIndent - 2)}}-\\s+`).test(lines[i])) {
+      stepEnd = i;
+      break;
+    }
+  }
+  const stepLines = lines.slice(idIndex, stepEnd);
+
+  const pathIndex = stepLines.findIndex((line) => /^\s*path:\s*/.test(line));
+  assert.notEqual(pathIndex, -1, "Expected path field in python-sdk-cache step");
+
+  const pathLine = stepLines[pathIndex];
+  const pathIndent = pathLine.match(/^(\s*)/)[1].length;
+  const inlineValue = pathLine.replace(/^\s*path:\s*/, "").trim();
+  const cachedPaths = [];
+  if (inlineValue && !/^[|>][-+]?$/.test(inlineValue)) {
+    cachedPaths.push(inlineValue.replace(/^["']|["']$/g, ""));
+  } else {
+    for (let i = pathIndex + 1; i < stepLines.length; i += 1) {
+      const candidate = stepLines[i];
+      if (!candidate.trim()) continue;
+      const indent = candidate.match(/^(\s*)/)[1].length;
+      if (indent <= pathIndent) break;
+      cachedPaths.push(candidate.trim());
+    }
+  }
+
+  assert.ok(
+    cachedPaths.includes(committedPolicy.python.outputDir),
+    `python-sdk-cache path must include ${committedPolicy.python.outputDir}, got: ${JSON.stringify(cachedPaths)}`,
+  );
+  assert.ok(
+    cachedPaths.includes(committedPolicy.python.metadataFile),
+    `python-sdk-cache path must include ${committedPolicy.python.metadataFile}, got: ${JSON.stringify(cachedPaths)}`,
+  );
 });
 
 test("CLI rejects invalid subcommands and malformed argument counts with exact Usage message", () => {

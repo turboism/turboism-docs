@@ -7,8 +7,9 @@ import {
   type LlmsFullPageEntry,
   type LlmsIndexPageEntry,
 } from "@/lib/llms-format.mjs";
+import { buildMcpLlmsSummary, getMcpCatalogData } from "@/lib/mcp-catalog-shared.mjs";
 import { buildPageMarkdownPath, resolveTrackedDocSourcePath } from "@/lib/page-actions.mjs";
-import { DEFAULT_DESCRIPTION, DOCS_BASE_URL } from "@/lib/seo";
+import { DEFAULT_DESCRIPTION, DOCS_BASE_URL, SITE_ORIGIN } from "@/lib/seo";
 import { getSourceByChannel, stableSource } from "@/lib/source";
 
 type DocsPageEntry = NonNullable<ReturnType<typeof stableSource.getPage>>;
@@ -51,12 +52,17 @@ export async function renderDocPageMarkdown(
   });
 }
 
-export function generateStableLlmsIndex(): string {
-  const stableMeta = CHANNEL_MANIFEST.channels[CHANNEL_STABLE];
-  const pages: LlmsIndexPageEntry[] = stableSource.getPages("en").map((page) => {
+export function generateLlmsIndex(
+  channel: DocChannel = CHANNEL_STABLE,
+  language: Language = "en",
+): string {
+  const channelMeta = CHANNEL_MANIFEST.channels[channel];
+  const activeSource = getSourceByChannel(channel);
+  const mcpCatalog = getMcpCatalogData(channel);
+  const pages: LlmsIndexPageEntry[] = activeSource.getPages(language).map((page) => {
     const markdownPath = buildPageMarkdownPath({
-      language: "en",
-      channel: CHANNEL_STABLE,
+      language,
+      channel,
       docSlug: page.slugs,
     });
     return {
@@ -68,21 +74,32 @@ export function generateStableLlmsIndex(): string {
   });
 
   return buildLlmsIndex({
-    stableVersion: stableMeta.version,
-    cubismRange: stableMeta.cubismRange,
+    channel,
+    version: channelMeta.version,
+    cubismRange: channelMeta.cubismRange,
     docsBaseUrl: DOCS_BASE_URL,
     pages,
+    mcpSummary: {
+      releaseVersion: mcpCatalog.releaseVersion,
+      pluginVersion: mcpCatalog.pluginVersion,
+      protocolVersion: mcpCatalog.protocolVersion,
+      counts: mcpCatalog.counts,
+    },
   });
 }
 
-export async function generateStableLlmsFull(): Promise<string> {
-  const stableMeta = CHANNEL_MANIFEST.channels[CHANNEL_STABLE];
-  const stablePages = stableSource.getPages("en");
+export async function generateLlmsFull(
+  channel: DocChannel = CHANNEL_STABLE,
+  language: Language = "en",
+): Promise<string> {
+  const channelMeta = CHANNEL_MANIFEST.channels[channel];
+  const activeSource = getSourceByChannel(channel);
+  const channelPages = activeSource.getPages(language);
 
   const entries: LlmsFullPageEntry[] = await Promise.all(
-    stablePages.map(async (page) => {
+    channelPages.map(async (page) => {
       const sourcePath = resolveTrackedDocSourcePath({
-        channel: CHANNEL_STABLE,
+        channel,
         pagePath: page.path,
       });
       const body = await readPageProcessedBody(page);
@@ -90,11 +107,11 @@ export async function generateStableLlmsFull(): Promise<string> {
         title: page.data.title,
         description: page.data.description,
         canonicalUrl: `${DOCS_BASE_URL}${page.url}`,
-        channelLabel: stableMeta.label,
+        channelLabel: channelMeta.label,
         sourcePath,
         body,
-        channel: CHANNEL_STABLE,
-        language: "en",
+        channel,
+        language,
         pagePath: page.path,
       });
       return {
@@ -105,11 +122,31 @@ export async function generateStableLlmsFull(): Promise<string> {
   );
 
   return buildLlmsFull({
-    stableVersion: stableMeta.version,
-    cubismRange: stableMeta.cubismRange,
+    channel,
+    version: channelMeta.version,
+    cubismRange: channelMeta.cubismRange,
     docsBaseUrl: DOCS_BASE_URL,
     pages: entries,
   });
+}
+
+export function generateMcpLlmsSummary(
+  channel: DocChannel = CHANNEL_STABLE,
+  language: Language = "en",
+): string {
+  return buildMcpLlmsSummary({
+    channel,
+    locale: language,
+    baseUrl: SITE_ORIGIN,
+  });
+}
+
+export function generateStableLlmsIndex(): string {
+  return generateLlmsIndex(CHANNEL_STABLE, "en");
+}
+
+export async function generateStableLlmsFull(): Promise<string> {
+  return generateLlmsFull(CHANNEL_STABLE, "en");
 }
 
 export function getMarkdownResponseHeaders(channel: DocChannel): Record<string, string> {

@@ -41,9 +41,11 @@ import {
   SEARCH_SCOPE_ALL,
   SEARCH_SCOPE_DOCS,
   SEARCH_SCOPE_JAVA,
+  SEARCH_SCOPE_MCP,
   SEARCH_SCOPE_PYTHON,
   coerceSearchScopeForChannel,
   getAvailableSearchScopes,
+  type McpSearchResultItem,
   type SdkSearchResultItem,
   type SearchScope,
 } from "@/lib/search-scope.mjs";
@@ -66,6 +68,7 @@ interface ProbeState {
 
 type UnifiedSearchResult = SortedResult & {
   sdk?: SdkSearchResultItem["sdk"];
+  mcp?: McpSearchResultItem["mcp"];
 };
 
 const clientSearchCache = createSearchResultCache<UnifiedSearchResult[]>(
@@ -79,6 +82,17 @@ function isSdkSearchResult(item: unknown): item is SdkSearchResultItem {
     candidate.sdk &&
     typeof candidate.sdk === "object" &&
     (candidate.sdk.language === "java" || candidate.sdk.language === "python") &&
+    typeof candidate.url === "string",
+  );
+}
+
+function isMcpSearchResult(item: unknown): item is McpSearchResultItem {
+  if (!item || typeof item !== "object") return false;
+  const candidate = item as Partial<McpSearchResultItem>;
+  return Boolean(
+    candidate.mcp &&
+    typeof candidate.mcp === "object" &&
+    typeof candidate.mcp.name === "string" &&
     typeof candidate.url === "string",
   );
 }
@@ -212,6 +226,89 @@ function SdkSearchResultListItem({
   );
 }
 
+function renderMcpItemNode(item: McpSearchResultItem, copy: ChannelSearchCopy) {
+  const { mcp } = item;
+  const kindLabel = copy.mcpKinds[mcp.kind] ?? mcp.kind;
+  const subtitle = mcp.effect ? `${mcp.domain} · ${mcp.effect}` : mcp.domain;
+
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate font-mono text-sm font-medium text-fd-foreground">
+          {mcp.name}
+        </span>
+        <span className="flex shrink-0 items-center gap-1">
+          <span className="inline-flex items-center rounded border border-cyan-300/90 bg-cyan-50 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-cyan-950">
+            {copy.sourceMcp}
+          </span>
+          <span className="inline-flex items-center rounded border border-fd-border bg-fd-secondary px-1.5 py-0.5 text-[10px] font-medium leading-none text-fd-muted-foreground">
+            {kindLabel}
+          </span>
+        </span>
+      </div>
+      {subtitle && (
+        <span className="truncate font-mono text-xs text-fd-muted-foreground">{subtitle}</span>
+      )}
+      {mcp.summary && (
+        <span className="truncate text-xs text-fd-muted-foreground/90">{mcp.summary}</span>
+      )}
+    </div>
+  );
+}
+
+function McpSearchResultListItem({
+  itemId,
+  mcpItem,
+  copy,
+  onClose,
+}: {
+  itemId: string;
+  mcpItem: McpSearchResultItem;
+  copy: ChannelSearchCopy;
+  onClose: () => void;
+}) {
+  const { active: activeId, setActive } = useSearchList();
+  const active = itemId === activeId;
+
+  const setAnchorRef = useCallback(
+    (element: HTMLAnchorElement | null) => {
+      if (active && element) {
+        element.scrollIntoView({ block: "nearest" });
+      }
+    },
+    [active],
+  );
+
+  return (
+    <a
+      ref={setAnchorRef}
+      href={mcpItem.url}
+      data-active={active ? "true" : "false"}
+      data-search-result-source="mcp"
+      data-search-result-kind={mcpItem.mcp.kind}
+      data-search-result-url={mcpItem.url}
+      onPointerMove={() => setActive(itemId)}
+      onClick={(event) => {
+        if (
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          event.button !== 0
+        ) {
+          return;
+        }
+        onClose();
+      }}
+      className={`relative block shrink-0 select-none overflow-hidden rounded-lg px-2.5 py-2 text-start text-sm no-underline ${
+        active ? "bg-fd-accent text-fd-accent-foreground" : ""
+      }`}
+    >
+      {renderMcpItemNode(mcpItem, copy)}
+    </a>
+  );
+}
+
 /**
  * Channel-scoped docs search dialog with unified Java/Python SDK symbol search,
  * scope filtering, and on-demand opposite-channel fallback probing when the
@@ -311,16 +408,18 @@ export function ChannelSearchDialog({
     }));
   }, [links]);
 
-  const { listItems, sdkItemsById } = useMemo<{
+  const { listItems, sdkItemsById, mcpItemsById } = useMemo<{
     listItems: SearchItemType[] | null;
     sdkItemsById: Map<string, SdkSearchResultItem>;
+    mcpItemsById: Map<string, McpSearchResultItem>;
   }>(() => {
     const sdkMap = new Map<string, SdkSearchResultItem>();
+    const mcpMap = new Map<string, McpSearchResultItem>();
     if (query.data === "empty") {
-      return { listItems: defaultItems, sdkItemsById: sdkMap };
+      return { listItems: defaultItems, sdkItemsById: sdkMap, mcpItemsById: mcpMap };
     }
     if (!Array.isArray(query.data)) {
-      return { listItems: null, sdkItemsById: sdkMap };
+      return { listItems: null, sdkItemsById: sdkMap, mcpItemsById: mcpMap };
     }
     const items = query.data.map((rawItem): SearchItemType => {
       if (isSdkSearchResult(rawItem)) {
@@ -334,9 +433,20 @@ export function ChannelSearchDialog({
           },
         };
       }
+      if (isMcpSearchResult(rawItem)) {
+        mcpMap.set(rawItem.id, rawItem);
+        return {
+          type: "action",
+          id: rawItem.id,
+          node: null,
+          onSelect: () => {
+            window.location.assign(rawItem.url);
+          },
+        };
+      }
       return rawItem;
     });
-    return { listItems: items, sdkItemsById: sdkMap };
+    return { listItems: items, sdkItemsById: sdkMap, mcpItemsById: mcpMap };
   }, [query.data, defaultItems]);
 
   const canProbe = shouldProbeOppositeChannel({
@@ -411,6 +521,7 @@ export function ChannelSearchDialog({
     [SEARCH_SCOPE_DOCS]: copy.scopeDocs,
     [SEARCH_SCOPE_JAVA]: copy.scopeJava,
     [SEARCH_SCOPE_PYTHON]: copy.scopePython,
+    [SEARCH_SCOPE_MCP]: copy.scopeMcp,
   };
   const scopeOptions: Array<{ value: SearchScope; label: string }> = getAvailableSearchScopes(
     currentChannel,
@@ -640,6 +751,17 @@ export function ChannelSearchDialog({
                     <SdkSearchResultListItem
                       itemId={item.id}
                       sdkItem={sdkItem}
+                      copy={copy}
+                      onClose={() => onOpenChange(false)}
+                    />
+                  );
+                }
+                const mcpItem = mcpItemsById.get(item.id);
+                if (mcpItem) {
+                  return (
+                    <McpSearchResultListItem
+                      itemId={item.id}
+                      mcpItem={mcpItem}
                       copy={copy}
                       onClose={() => onOpenChange(false)}
                     />
