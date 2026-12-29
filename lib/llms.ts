@@ -1,11 +1,19 @@
-import { CHANNEL_BETA, CHANNEL_MANIFEST, CHANNEL_STABLE, type DocChannel } from "@/lib/channels";
-import type { Language } from "@/lib/i18n";
+import {
+  CHANNEL_BETA,
+  CHANNEL_MANIFEST,
+  CHANNEL_STABLE,
+  DOC_CHANNELS,
+  type DocChannel,
+} from "@/lib/channels";
+import { languages, type Language } from "@/lib/i18n";
 import {
   buildLlmsFull,
   buildLlmsIndex,
+  buildLlmsMdxStaticParams,
   formatPageMarkdown,
   type LlmsFullPageEntry,
   type LlmsIndexPageEntry,
+  type LlmsStaticParamEntry,
 } from "@/lib/llms-format.mjs";
 import { buildMcpLlmsSummary, getMcpCatalogData } from "@/lib/mcp-catalog-shared.mjs";
 import { buildPageMarkdownPath, resolveTrackedDocSourcePath } from "@/lib/page-actions.mjs";
@@ -13,6 +21,25 @@ import { DEFAULT_DESCRIPTION, DOCS_BASE_URL, SITE_ORIGIN } from "@/lib/seo";
 import { getSourceByChannel, stableSource } from "@/lib/source";
 
 type DocsPageEntry = NonNullable<ReturnType<typeof stableSource.getPage>>;
+
+export function generateLlmsMdxStaticParams(): Array<{ slug: string[] }> {
+  const entries: LlmsStaticParamEntry[] = [];
+
+  for (const channel of DOC_CHANNELS) {
+    const activeSource = getSourceByChannel(channel);
+    for (const language of languages) {
+      for (const page of activeSource.getPages(language)) {
+        entries.push({
+          channel,
+          language,
+          docSlug: page.slugs,
+        });
+      }
+    }
+  }
+
+  return buildLlmsMdxStaticParams(entries);
+}
 
 async function readPageProcessedBody(page: DocsPageEntry): Promise<string> {
   try {
