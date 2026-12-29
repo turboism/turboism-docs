@@ -1527,6 +1527,11 @@ test("ChannelSearchDialog provides accessible input label, keyboard-reachable ch
   );
   assert.match(
     dialog,
+    /data-search-scope=\{option\.value\}[\s\S]*?className=\{\s*active\s*\?\s*"[^"]*focus-visible:outline-2[^"]*focus-visible:outline-offset-2[^"]*focus-visible:outline-\[var\(--tb-violet\)\][^"]*"\s*:\s*"[^"]*focus-visible:outline-2[^"]*focus-visible:outline-offset-2[^"]*focus-visible:outline-\[var\(--tb-violet\)\][^"]*"\s*\}/,
+    "ChannelSearchDialog must explicitly declare brand violet focus-visible outline classes on button[data-search-scope] for both active and inactive states",
+  );
+  assert.match(
+    dialog,
     /onKeyDown=\{\(event\)\s*=>\s*\{\s*if\s*\(event\.key === "Enter"\)\s*\{\s*event\.stopPropagation\(\);\s*\}\s*\}\}/,
     "ChannelSearchDialog must stop Enter keydown propagation on TagsListItem so SearchDialogList does not intercept it",
   );

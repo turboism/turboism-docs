@@ -758,8 +758,8 @@ export function ChannelSearchDialog({
                 onKeyDown={stopEnterPropagation}
                 className={
                   active
-                    ? "inline-flex cursor-pointer items-center rounded-md border border-[var(--tb-violet)] bg-[var(--tb-violet)] px-2.5 py-1 text-xs font-semibold text-white transition-colors"
-                    : "inline-flex cursor-pointer items-center rounded-md border border-fd-border bg-fd-background px-2.5 py-1 text-xs font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+                    ? "inline-flex cursor-pointer items-center rounded-md border border-[var(--tb-violet)] bg-[var(--tb-violet)] px-2.5 py-1 text-xs font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]"
+                    : "inline-flex cursor-pointer items-center rounded-md border border-fd-border bg-fd-background px-2.5 py-1 text-xs font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]"
                 }
               >
                 {option.label}
