@@ -119,7 +119,7 @@ const TRIGGER_BASE_CLASS =
 
 const TRIGGER_SIZE_BY_VARIANT: Record<SwitcherVariant, string> = {
   [VARIANT_SIDEBAR]: "min-h-11 w-full px-3 py-2",
-  [VARIANT_COMPACT]: "min-h-11 px-3 py-2",
+  [VARIANT_COMPACT]: "min-h-11 max-w-full px-2.5 py-2 sm:px-3",
 };
 
 const OPTION_BASE_CLASS =
@@ -299,7 +299,7 @@ export function ChannelSwitcher({
         </p>
       )}
 
-      <div className="relative">
+      <div className="relative max-w-full">
         <button
           ref={triggerRef}
           id={triggerId}

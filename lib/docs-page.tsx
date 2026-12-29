@@ -11,11 +11,17 @@ import { CrossChannelRecovery } from "@/components/cross-channel-recovery";
 import { DocsArticlePage } from "@/components/docs-article-page";
 import { DocsPageActions } from "@/components/docs-page-actions";
 import { getMDXComponents } from "@/components/mdx";
+import { OpenSearchButton } from "@/components/open-search-button";
 import { TranslationFallbackCallout } from "@/components/translation-fallback-callout";
 import { CHANNEL_BETA, CHANNEL_MANIFEST, CHANNEL_STABLE, type DocChannel } from "@/lib/channels";
 import { getSourceByChannel, resolveChannelTargets } from "@/lib/source";
-import { isLanguage } from "@/lib/i18n";
-import { channelUiLabels, pageActionLabels, sidebarTriggerLabels } from "@/lib/layout.shared";
+import { isLanguage, type Language } from "@/lib/i18n";
+import {
+  channelUiLabels,
+  pageActionLabels,
+  searchTriggerLabels,
+  sidebarTriggerLabels,
+} from "@/lib/layout.shared";
 import {
   buildChannelLlmsPath,
   buildDocIssueUrl,
@@ -40,6 +46,36 @@ export interface DocsPageParams {
 
 function getOppositeChannel(channel: DocChannel): DocChannel {
   return channel === CHANNEL_BETA ? CHANNEL_STABLE : CHANNEL_BETA;
+}
+
+function DocsMobileControlBar({
+  lang,
+  channel,
+  hideFallbackNotice = false,
+}: {
+  lang: Language;
+  channel: DocChannel;
+  hideFallbackNotice?: boolean;
+}) {
+  return (
+    <div data-docs-mobile-controls="" className="flex items-start justify-between gap-2 md:hidden">
+      <div className="flex shrink-0 items-center gap-2">
+        <SidebarTrigger
+          aria-label={sidebarTriggerLabels[lang]}
+          className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-[var(--tb-border)] bg-white text-[var(--tb-muted)] shadow-xs transition-colors hover:border-[var(--tb-violet)] hover:bg-[var(--tb-soft)] hover:text-[var(--tb-violet)] focus-visible:ring-2 focus-visible:ring-[var(--tb-violet)] focus-visible:ring-offset-2"
+        >
+          <PanelLeft className="size-5" aria-hidden="true" />
+        </SidebarTrigger>
+        <OpenSearchButton variant="compact" label={searchTriggerLabels[lang]} />
+      </div>
+      <ChannelSwitcher
+        variant="compact"
+        language={lang}
+        initialChannel={channel}
+        hideFallbackNotice={hideFallbackNotice}
+      />
+    </div>
+  );
 }
 
 export function generateChannelStaticParams(channel: DocChannel) {
@@ -151,15 +187,7 @@ export async function DocsChannelPage({
           container: { className: "border-s border-[var(--tb-border)] bg-[var(--tb-paper)]" },
         }}
       >
-        <div className="flex items-start justify-between gap-3 md:hidden">
-          <SidebarTrigger
-            aria-label={sidebarTriggerLabels[lang]}
-            className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-[var(--tb-border)] bg-white text-[var(--tb-muted)] shadow-xs transition-colors hover:bg-[var(--tb-soft)] hover:text-[var(--tb-violet)] focus-visible:ring-2 focus-visible:ring-[var(--tb-violet)] focus-visible:ring-offset-2"
-          >
-            <PanelLeft className="size-5" aria-hidden="true" />
-          </SidebarTrigger>
-          <ChannelSwitcher variant="compact" language={lang} initialChannel={channel} />
-        </div>
+        <DocsMobileControlBar lang={lang} channel={channel} />
         <CrossChannelRecovery
           language={lang}
           activeChannel={channel}
@@ -226,20 +254,11 @@ export async function DocsChannelPage({
       {articleJsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: articleJsonLd }} />
       )}
-      <div className="flex items-start justify-between gap-3 md:hidden">
-        <SidebarTrigger
-          aria-label={sidebarTriggerLabels[lang]}
-          className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-[var(--tb-border)] bg-white text-[var(--tb-muted)] shadow-xs transition-colors hover:bg-[var(--tb-soft)] hover:text-[var(--tb-violet)] focus-visible:ring-2 focus-visible:ring-[var(--tb-violet)] focus-visible:ring-offset-2"
-        >
-          <PanelLeft className="size-5" aria-hidden="true" />
-        </SidebarTrigger>
-        <ChannelSwitcher
-          variant="compact"
-          language={lang}
-          initialChannel={channel}
-          hideFallbackNotice={Boolean(stableTarget)}
-        />
-      </div>
+      <DocsMobileControlBar
+        lang={lang}
+        channel={channel}
+        hideFallbackNotice={Boolean(stableTarget)}
+      />
       {stableTarget && (
         <BetaPrereleaseBanner
           language={lang}
