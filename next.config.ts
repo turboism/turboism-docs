@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   allowedDevOrigins: ["localhost", "*.trycloudflare.com"],
   outputFileTracingIncludes: {
-    "/api/search": ["./lib/generated/sdk-symbols-*.json"],
+    "/api/search": ["./lib/generated/sdk-symbols-*.json", "./lib/generated/mcp-catalog-*.json"],
   },
   async rewrites() {
     return [
@@ -70,6 +70,18 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/llms.mdx/:lang(en|zh|ja|ko)/beta/:path*",
+        headers: noindexHeaders,
+      },
+      {
+        source: "/beta/llms.txt",
+        headers: noindexHeaders,
+      },
+      {
+        source: "/beta/llms-full.txt",
+        headers: noindexHeaders,
+      },
+      {
+        source: "/beta/mcp-llms.txt",
         headers: noindexHeaders,
       },
     ];

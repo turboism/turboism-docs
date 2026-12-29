@@ -28,6 +28,9 @@ export const ROBOTS_DISALLOW_PATHS = [
   `${DOCS_BASE_PATH}/llms.mdx/*/beta`,
   `${DOCS_BASE_PATH}/*/beta.mdx`,
   `${DOCS_BASE_PATH}/*/beta/*.mdx`,
+  `${DOCS_BASE_PATH}/beta/llms.txt`,
+  `${DOCS_BASE_PATH}/beta/llms-full.txt`,
+  `${DOCS_BASE_PATH}/beta/mcp-llms.txt`,
 ] as const;
 
 export const OG_LOCALE_BY_LANGUAGE: Record<Language, string> = {

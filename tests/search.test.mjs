@@ -1488,17 +1488,20 @@ test("getAvailableSearchScopes and coerceSearchScopeForChannel isolate Python SD
     SEARCH_SCOPE_ALL,
     SEARCH_SCOPE_DOCS,
     SEARCH_SCOPE_JAVA,
+    "mcp",
   ]);
   assert.deepEqual(getAvailableSearchScopes(CHANNEL_BETA), [
     SEARCH_SCOPE_ALL,
     SEARCH_SCOPE_DOCS,
     SEARCH_SCOPE_JAVA,
     SEARCH_SCOPE_PYTHON,
+    "mcp",
   ]);
   assert.deepEqual(getAvailableSearchScopes(undefined), [
     SEARCH_SCOPE_ALL,
     SEARCH_SCOPE_DOCS,
     SEARCH_SCOPE_JAVA,
+    "mcp",
   ]);
 
   assert.equal(
