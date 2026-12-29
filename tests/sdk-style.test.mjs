@@ -639,6 +639,16 @@ test("SDK styling emits Java Javadoc hover/focus contrast overrides and >=24px n
       /\.sub-nav \.nav-list-search #reset-button:disabled\{[^}]*cursor:default/,
       "Expected disabled #reset-button not to show a pointer cursor",
     );
+    assert.match(
+      css,
+      /ul\.ui-autocomplete li\.result-item\{[^}]*min-height:28px[^}]*box-sizing:border-box/,
+      "Expected ul.ui-autocomplete li.result-item to enforce >=24px minimum height with border-box sizing",
+    );
+    assert.match(
+      css,
+      /ul\.ui-autocomplete li\.result-item \.ui-menu-item-wrapper\{[^}]*display:flex[^}]*align-items:center[^}]*min-height:28px[^}]*box-sizing:border-box/,
+      "Expected ul.ui-autocomplete li.result-item .ui-menu-item-wrapper to vertically center content with >=24px minimum height",
+    );
     assert.ok(
       css.includes(
         ".pdoc{--text:var(--tb-ink);--muted:var(--tb-muted);--link:var(--tb-violet);--link-hover:var(--tb-deep)",
