@@ -1,14 +1,14 @@
 {
   "format": "turboism-docs.directory-contract/v1",
-  "sourceCommit": "1acd0d9fb",
-  "sourceCommitFull": "1acd0d9fbe5924b747687fc52c2611132ce81d85",
+  "sourceCommit": "a1494d6ed",
+  "sourceCommitFull": "a1494d6edee5b51a3fadf8826520333c498244cd",
   "sourceFiles": {
     "permissionIds": "lib/permissions/permission-ids.txt",
     "pythonAstRules": "lib/submissions/python-ast-rules.json",
     "bytecodeScan": "lib/submissions/bytecode-scan.mjs"
   },
   "permissions": {
-    "canonicalCount": 72,
+    "canonicalCount": 82,
     "ids": [
       "turboism.action.register",
       "turboism.action.invoke",
@@ -57,6 +57,7 @@
       "turboism.cubism.psd-replace.intercept",
       "turboism.cubism.animation-resource.intercept",
       "turboism.cubism.parameter-structure.intercept",
+      "turboism.cubism.ow-viewer.intercept",
       "turboism.cubism.backup.observe",
       "turboism.cubism.backup.intercept",
       "turboism.cubism.export.observe",
@@ -68,6 +69,9 @@
       "turboism.action.invocation.observe",
       "turboism.action.invocation.intercept",
       "turboism.plugin.lifecycle.observe",
+      "turboism.plugin.catalog.read",
+      "turboism.plugin.package.inspect",
+      "turboism.plugin.dev.reload",
       "turboism.cubism.recent-file.read",
       "turboism.ui.recent-preview.contribute",
       "turboism.ui.recent-preview.manage",
@@ -79,9 +83,15 @@
       "turboism.host.unsafe",
       "turboism.network.fetch",
       "turboism.cubism.external-app-link.intercept",
+      "turboism.cubism.shape-copy-paste.intercept",
+      "turboism.cubism.animation-parameter-bookmark.intercept",
+      "turboism.cubism.mirror-relation.intercept",
       "turboism.process.run",
       "turboism.mcp.connection.read",
-      "turboism.mcp.connection.publish"
+      "turboism.mcp.connection.publish",
+      "turboism.cubism.archive.read",
+      "turboism.cubism.archive.write",
+      "turboism.cubism.archive.intercept"
     ]
   },
   "pythonAst": {
@@ -178,6 +188,7 @@
       ],
       "filesystem_io": [
         "java.nio.file.Files",
+        "java.nio.file.spi.FileSystemProvider",
         "java.io.FileInputStream",
         "java.io.FileReader",
         "java.io.FileOutputStream",
@@ -195,7 +206,8 @@
         "sun.misc.Unsafe",
         "jdk.internal.misc.Unsafe",
         "java.lang.foreign.*",
-        "java.lang.System"
+        "java.lang.System",
+        "java.lang.Runtime"
       ],
       "dynamic_loading_or_reflection": [
         "java.net.URLClassLoader",
@@ -203,7 +215,11 @@
         "java.lang.reflect.*",
         "java.lang.invoke.MethodHandles$Lookup",
         "javax.script.*",
-        "java.lang.Class"
+        "java.lang.Class",
+        "java.beans.Expression",
+        "java.beans.Statement",
+        "java.beans.XMLDecoder",
+        "javax.tools.ToolProvider"
       ]
     }
   }

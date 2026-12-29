@@ -2248,7 +2248,7 @@ test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits, 16 MiB 
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "stable");
     const sharedCapabilities =
-      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 72 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage java.awt.Desktop SocketFactory ServerSocketFactory AsynchronousFileChannel AsynchronousSocketChannel FileInputStream FileReader";
+      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 82 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage java.awt.Desktop SocketFactory ServerSocketFactory AsynchronousFileChannel AsynchronousSocketChannel FileInputStream FileReader";
     const validPages = {
       "": `Normalized Java \`.jar\` up to 32 MiB compressed / 128 MiB uncompressed. Stable (\`<= 0.70.16\`) desktop catalog verifier cap is 16 MiB. ${sharedCapabilities}`,
       ".zh": `规范化 Java \`.jar\` 压缩上限 32 MiB、解压上限 128 MiB。Stable（\`<= 0.70.16\`）桌面端目录校验器上限为 16 MiB。${sharedCapabilities}`,
@@ -2285,7 +2285,7 @@ test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits, 16 MiB 
       );
       assert.ok(errors.some((msg) => msg.includes('"32 MiB"') && msg.includes(pubFile)));
       assert.ok(errors.some((msg) => msg.includes('"0.70.16"') && msg.includes(pubFile)));
-      assert.ok(errors.some((msg) => msg.includes('"72"') && msg.includes(pubFile)));
+      assert.ok(errors.some((msg) => msg.includes('"82"') && msg.includes(pubFile)));
       assert.ok(errors.some((msg) => msg.includes('"java.awt.Desktop"') && msg.includes(pubFile)));
       assert.ok(
         errors.some((msg) => msg.includes('"missing_security_audit"') && msg.includes(pubFile)),
@@ -2315,7 +2315,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "beta");
     const sharedCapabilities =
-      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 72 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage java.awt.Desktop SocketFactory ServerSocketFactory AsynchronousFileChannel AsynchronousSocketChannel FileInputStream FileReader skipped-python skipped_python_audit NFKC SENSITIVE_DUNDER_ATTRS MAX_ALIAS_PASSES MAX_ALIAS_HOPS 14 __dict__ PEP 263 vars globals locals turboism.host.unsafe 1,024 32 MiB .py .pyw";
+      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 82 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage java.awt.Desktop SocketFactory ServerSocketFactory AsynchronousFileChannel AsynchronousSocketChannel FileInputStream FileReader skipped-python skipped_python_audit NFKC SENSITIVE_DUNDER_ATTRS MAX_ALIAS_PASSES MAX_ALIAS_HOPS 14 __dict__ PEP 263 vars globals locals turboism.host.unsafe 1,024 32 MiB .py .pyw";
     const pythonPreflightTokens = "100 .pyc .pyo .whl .egg .so .pyd .dll .dylib";
     const validPublishPages = {
       "": [
@@ -2580,8 +2580,8 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         `Expected stale 13 sensitive dunder attributes violation in ${pubFile}`,
       );
       assert.ok(
-        errors.some((msg) => msg.includes('"72"') && msg.includes(pubFile)),
-        `Expected missing 72 permission count violation in ${pubFile}`,
+        errors.some((msg) => msg.includes('"82"') && msg.includes(pubFile)),
+        `Expected missing 82 permission count violation in ${pubFile}`,
       );
       assert.ok(
         errors.some((msg) => msg.includes('"__dict__"') && msg.includes(pubFile)),
