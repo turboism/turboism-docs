@@ -43,8 +43,12 @@ import {
 } from "../lib/search-scope.mjs";
 import { CHANNEL_BETA, CHANNEL_STABLE, getChannelFromPathname } from "../lib/channel-routing.mjs";
 import {
+  DEFAULT_CLIENT_SEARCH_CACHE_MAX_SIZE,
   buildOppositeChannelSearchUrl,
+  createScopedSearchClient,
+  createSearchResultCache,
   getOppositeChannel,
+  isAbortError,
   probeOppositeChannel,
   shouldProbeOppositeChannel,
 } from "../lib/search-fallback.mjs";
@@ -820,6 +824,11 @@ test("probeOppositeChannel fetches opposite channel hits, supports AbortControll
     status: "found",
     targetChannel: CHANNEL_BETA,
     hitCount: 2,
+    url: "https://turboism.dev/docs/api/search?query=ScriptService&locale=en&tag=beta",
+    results: [
+      { id: "1", url: "/en/beta/build-a-plugin/python-sdk" },
+      { id: "2", url: "/en/beta/build-a-plugin/python-events" },
+    ],
   });
   assert.deepEqual(requestedUrls, [
     "https://turboism.dev/docs/api/search?query=ScriptService&locale=en&tag=beta",
@@ -838,6 +847,8 @@ test("probeOppositeChannel fetches opposite channel hits, supports AbortControll
     status: "empty",
     targetChannel: CHANNEL_STABLE,
     hitCount: 0,
+    url: "https://turboism.dev/docs/api/search?query=definitely-nonexistent-term&locale=ja&tag=stable",
+    results: [],
   });
 
   // 3. Aborted before fetch starts
@@ -1609,6 +1620,233 @@ test("ChannelSearchDialog enforces channel-aware scopes, narrow-scope empty reco
   // 5. Lazy search dialog skeleton reserves scope bar placeholder height
   assert.match(lazyWrapper, /data-search-scope-bar-skeleton=""/);
   assert.match(lazyWrapper, /getAvailableSearchScopes\(activeChannel\)/);
+});
+
+test("createSearchResultCache enforces bounded capacity with LRU eviction on reads and writes", () => {
+  assert.equal(DEFAULT_CLIENT_SEARCH_CACHE_MAX_SIZE, 100);
+
+  const cache = createSearchResultCache(3);
+  assert.equal(cache.maxSize, 3);
+
+  cache.set("k1", [{ id: "1" }]);
+  cache.set("k2", [{ id: "2" }]);
+  cache.set("k3", [{ id: "3" }]);
+  assert.equal(cache.size, 3);
+
+  // Reading k1 refreshes its recency, so k2 becomes the least recently used entry.
+  assert.deepEqual(cache.get("k1"), [{ id: "1" }]);
+
+  cache.set("k4", [{ id: "4" }]);
+  assert.equal(cache.size, 3);
+  assert.equal(cache.has("k2"), false, "LRU entry k2 should be evicted");
+  assert.equal(cache.has("k1"), true, "Recently read k1 should remain cached");
+  assert.equal(cache.has("k3"), true);
+  assert.equal(cache.has("k4"), true);
+
+  // Updating an existing key refreshes its recency without growing size.
+  cache.set("k3", [{ id: "3-updated" }]);
+  cache.set("k5", [{ id: "5" }]);
+  assert.equal(cache.size, 3);
+  assert.equal(cache.has("k1"), false, "Next LRU entry k1 should be evicted");
+  assert.deepEqual(cache.get("k3"), [{ id: "3-updated" }]);
+  assert.deepEqual([...cache.keys()], ["k4", "k5", "k3"]);
+});
+
+test("createScopedSearchClient aborts superseded and cancelled requests without throwing AbortError or caching failures", async () => {
+  const cache = createSearchResultCache(10);
+  const requests = [];
+  let abortedCount = 0;
+
+  const client = createScopedSearchClient({
+    api: "/docs/api/search",
+    locale: "en",
+    tag: CHANNEL_STABLE,
+    scope: SEARCH_SCOPE_ALL,
+    retryCount: 0,
+    cache,
+    origin: "https://turboism.dev",
+    fetchImpl: (url, init) => {
+      const record = { url: String(url), signal: init?.signal, resolve: null };
+      requests.push(record);
+      return new Promise((resolve, reject) => {
+        record.resolve = resolve;
+        init?.signal?.addEventListener("abort", () => {
+          abortedCount += 1;
+          const err = new Error("The operation was aborted");
+          err.name = "AbortError";
+          reject(err);
+        });
+      });
+    },
+  });
+
+  // 1. Rapid consecutive searches abort all earlier in-flight requests
+  const promises = [];
+  for (let i = 1; i <= 10; i += 1) {
+    promises.push(client.search(`query-${i}`));
+  }
+
+  assert.equal(requests.length, 10);
+  assert.equal(abortedCount, 9, "First 9 superseded requests must be aborted");
+  assert.equal(requests[9].signal?.aborted, false, "Latest request must stay active");
+
+  requests[9].resolve(Response.json([{ id: "final", url: "/en/use/overview" }]));
+  const settled = await Promise.all(promises);
+
+  for (let i = 0; i < 9; i += 1) {
+    assert.deepEqual(settled[i], [], "Aborted requests must resolve cleanly without throwing");
+  }
+  assert.deepEqual(settled[9], [{ id: "final", url: "/en/use/overview" }]);
+  assert.equal(cache.size, 1, "Only the completed final query should be cached");
+
+  // 2. Explicit client.abort() cancels in-flight request without caching or throwing
+  const pendingPromise = client.search("pending-close");
+  assert.equal(client.abort(), true);
+  assert.equal(client.abort(), false);
+  assert.deepEqual(await pendingPromise, []);
+  assert.equal(cache.size, 1, "Aborted request must not pollute cache");
+
+  // 3. Non-200 HTTP and network failures throw and do not write to cache so retries can recover
+  let attempt = 0;
+  const retryableClient = createScopedSearchClient({
+    api: "/docs/api/search",
+    locale: "en",
+    tag: CHANNEL_STABLE,
+    scope: SEARCH_SCOPE_ALL,
+    retryCount: 0,
+    cache,
+    origin: "https://turboism.dev",
+    fetchImpl: async () => {
+      attempt += 1;
+      if (attempt === 1) {
+        return new Response("Search unavailable", { status: 503 });
+      }
+      if (attempt === 2) {
+        throw new TypeError("Failed to fetch");
+      }
+      return Response.json([{ id: "recovered", url: "/en/use/overview" }]);
+    },
+  });
+
+  await assert.rejects(() => retryableClient.search("flaky"), /Search unavailable/);
+  await assert.rejects(() => retryableClient.search("flaky"), /Failed to fetch/);
+  assert.equal(
+    cache.has("https://turboism.dev/docs/api/search?query=flaky&locale=en&tag=stable"),
+    false,
+    "Failed requests must not be cached",
+  );
+  assert.deepEqual(await retryableClient.search("flaky"), [
+    { id: "recovered", url: "/en/use/overview" },
+  ]);
+  assert.equal(attempt, 3);
+  assert.equal(isAbortError(Object.assign(new Error("Aborted"), { name: "AbortError" })), true);
+  assert.equal(isAbortError(new TypeError("Failed to fetch")), false);
+});
+
+test("opposite-channel probe reuses parsed results in clientSearchCache so channel switch avoids duplicate fetch and JSON parse", async () => {
+  const cache = createSearchResultCache(10);
+  const payload = [
+    { id: "py-1", url: "/docs/python-sdk/turboism/action.html", content: "turboism.action" },
+    { id: "py-2", url: "/en/beta/build-a-plugin/python-sdk", content: "Python SDK" },
+  ];
+  const serializedPayload = JSON.stringify(payload);
+
+  let fetchCount = 0;
+  let parsedBytes = 0;
+  const fetchImpl = async () => {
+    fetchCount += 1;
+    return {
+      ok: true,
+      async json() {
+        parsedBytes += Buffer.byteLength(serializedPayload, "utf8");
+        return JSON.parse(serializedPayload);
+      },
+      async text() {
+        return serializedPayload;
+      },
+    };
+  };
+
+  // 1. Probe opposite channel (Beta) and populate shared LRU cache on success
+  const probe = await probeOppositeChannel({
+    api: "/docs/api/search",
+    query: "turboism.action",
+    locale: "en",
+    targetChannel: CHANNEL_BETA,
+    scope: SEARCH_SCOPE_ALL,
+    origin: "https://turboism.dev",
+    fetchImpl,
+  });
+  assert.equal(probe.status, "found");
+  assert.equal(probe.hitCount, 2);
+  assert.ok(probe.url);
+  assert.deepEqual(probe.results, payload);
+  cache.set(probe.url, probe.results);
+
+  // 2. Switching channel to Beta hits the cache with 0 extra fetches and 0 extra parsed bytes
+  const betaClient = createScopedSearchClient({
+    api: "/docs/api/search",
+    locale: "en",
+    tag: CHANNEL_BETA,
+    scope: SEARCH_SCOPE_ALL,
+    retryCount: 0,
+    cache,
+    origin: "https://turboism.dev",
+    fetchImpl,
+  });
+  const switchedResults = await betaClient.search("turboism.action");
+  assert.deepEqual(switchedResults, payload);
+  assert.equal(fetchCount, 1, "Probe + channel switch must execute only 1 fetch (baseline: 2)");
+  assert.equal(
+    parsedBytes,
+    Buffer.byteLength(serializedPayload, "utf8"),
+    "Probe + channel switch must parse JSON payload only once (baseline: 2x bytes)",
+  );
+
+  // 3. Modifying query or scope misses cache and triggers a fresh fetch
+  const docsScopedBetaClient = createScopedSearchClient({
+    api: "/docs/api/search",
+    locale: "en",
+    tag: CHANNEL_BETA,
+    scope: SEARCH_SCOPE_DOCS,
+    retryCount: 0,
+    cache,
+    origin: "https://turboism.dev",
+    fetchImpl,
+  });
+  await docsScopedBetaClient.search("turboism.action");
+  assert.equal(fetchCount, 2, "Different scope must miss cache and fetch fresh results");
+
+  // 4. Aborted or errored probes do not return cacheable url/results
+  const errorProbe = await probeOppositeChannel({
+    api: "/docs/api/search",
+    query: "errored",
+    locale: "en",
+    targetChannel: CHANNEL_BETA,
+    origin: "https://turboism.dev",
+    fetchImpl: async () => new Response("error", { status: 500 }),
+  });
+  assert.equal(errorProbe.status, "error");
+  assert.equal(errorProbe.url, undefined);
+  assert.equal(errorProbe.results, undefined);
+});
+
+test("ChannelSearchDialog wires bounded LRU cache, lifecycle abort cleanup, and probe cache write-back", () => {
+  const dialog = readFileSync(
+    path.join(REPO_ROOT, "components", "channel-search-dialog.tsx"),
+    "utf8",
+  );
+
+  assert.match(
+    dialog,
+    /createSearchResultCache<UnifiedSearchResult\[\]>\(\s*DEFAULT_CLIENT_SEARCH_CACHE_MAX_SIZE,?\s*\)/,
+  );
+  assert.match(dialog, /createScopedSearchClient\(\{[\s\S]*cache:\s*clientSearchCache/);
+  assert.match(dialog, /client\.abort\(\)/);
+  assert.match(
+    dialog,
+    /clientSearchCache\.set\(result\.url,\s*result\.results as UnifiedSearchResult\[\]\)/,
+  );
 });
 
 test("ChannelSearchDialog blocks Enter hijacking on interactive buttons, announces status via persistent live region, and omits invalid aria-selected", () => {
