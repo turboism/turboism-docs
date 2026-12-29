@@ -237,3 +237,58 @@ test("buildChannelLlmsPath returns channel-aware llms.txt paths", () => {
   assert.equal(buildChannelLlmsPath(CHANNEL_STABLE), "/llms.txt");
   assert.equal(buildChannelLlmsPath(CHANNEL_BETA), "/beta/llms.txt");
 });
+
+test("MCP catalog components preserve valid <dl> nesting, keyboard-scrollable tables, and th[scope=col]", () => {
+  const source = readFileSync(path.join(REPO_ROOT, "components", "mcp-catalog.tsx"), "utf8");
+
+  const dlMatch = source.match(/<dl\b[\s\S]*?<\/dl>/);
+  assert.ok(dlMatch, "McpCatalogSummary must render a <dl> element");
+  const dlBlock = dlMatch[0];
+  assert.doesNotMatch(
+    dlBlock,
+    /<a\b[^>]*>[\s\S]*?<dt\b/,
+    "<dl> must not directly wrap <dt>/<dd> inside an <a> element",
+  );
+  assert.match(
+    dlBlock,
+    /<div\b[\s\S]*?has-\[a:focus-visible\]:outline-2[\s\S]*?<dt\b[\s\S]*?<a\b[\s\S]*?after:absolute[\s\S]*?after:inset-0[\s\S]*?<\/a>[\s\S]*?<\/dt>[\s\S]*?<dd\b/,
+    "<dl> must wrap <dt>/<dd> pairs in a <div> with a stretched link inside <dt> and card-level focus-visible outline",
+  );
+
+  const wrapperMatch = source.match(/function McpScrollableTable\([\s\S]*?return\s*\([\s\S]*?\n\}/);
+  assert.ok(wrapperMatch, "components/mcp-catalog.tsx must define McpScrollableTable");
+  const wrapperBlock = wrapperMatch[0];
+  assert.match(wrapperBlock, /role="group"/);
+  assert.match(wrapperBlock, /aria-labelledby=\{labelledBy\}/);
+  assert.match(wrapperBlock, /tabIndex=\{0\}/);
+  assert.match(wrapperBlock, /overflow-x-auto/);
+  assert.match(
+    wrapperBlock,
+    /focus-visible:outline-2\s+focus-visible:outline-offset-2\s+focus-visible:outline-fd-primary/,
+  );
+
+  const expectedLabelledBy = [
+    "labelledBy={group.anchor}",
+    'labelledBy="mcp-catalog-resources"',
+    'labelledBy="mcp-catalog-templates"',
+    'labelledBy="mcp-catalog-prompts"',
+    'labelledBy="mcp-catalog-errors"',
+  ];
+  for (const prop of expectedLabelledBy) {
+    assert.ok(
+      source.includes(`<McpScrollableTable ${prop}>`),
+      `McpCatalogReference must wrap table with <McpScrollableTable ${prop}>`,
+    );
+  }
+  assert.equal(
+    (source.match(/<McpScrollableTable\b/g) ?? []).length,
+    (source.match(/<table\b/g) ?? []).length,
+    "Every <table> in components/mcp-catalog.tsx must be wrapped in McpScrollableTable",
+  );
+
+  const allThTags = source.match(/<th\b[^>]*>/g) ?? [];
+  assert.ok(allThTags.length >= 13, "Expected all reference table header cells to be present");
+  for (const thTag of allThTags) {
+    assert.match(thTag, /\bscope="col"/, `Every <th> must declare scope="col": ${thTag}`);
+  }
+});
