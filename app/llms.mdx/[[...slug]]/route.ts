@@ -1,6 +1,17 @@
 import type { NextRequest } from "next/server";
 import { parseLlmsMdxSlug } from "@/lib/llms-format.mjs";
-import { getMarkdownResponseHeaders, renderDocPageMarkdown } from "@/lib/llms";
+import {
+  generateLlmsMdxStaticParams,
+  getMarkdownResponseHeaders,
+  renderDocPageMarkdown,
+} from "@/lib/llms";
+
+export const revalidate = false;
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return generateLlmsMdxStaticParams();
+}
 
 export async function GET(
   _request: NextRequest,

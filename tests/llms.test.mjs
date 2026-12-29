@@ -27,10 +27,12 @@ import {
   LLM_CODING_CONTEXT_SLUG,
   buildLlmsFull,
   buildLlmsIndex,
+  buildLlmsMdxStaticParams,
   cleanProcessedMarkdown,
   formatPageMarkdown,
   parseLlmsMdxSlug,
 } from "../lib/llms-format.mjs";
+import { buildPageMarkdownPath } from "../lib/page-actions.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const CHANNEL_MANIFEST = JSON.parse(
@@ -734,4 +736,106 @@ test("compatibility-shared.mjs serves as the single source of truth for copy, fo
     assert.equal(parts.suffixUrl, sampleNote.officialSource.urls[locale]);
     assert.ok(parts.suffixText);
   }
+});
+
+test("buildLlmsMdxStaticParams expands root aliases, deduplicates entries, and filters unsupported locales/channels", () => {
+  const params = buildLlmsMdxStaticParams([
+    { channel: CHANNEL_STABLE, language: "en", docSlug: [] },
+    { channel: CHANNEL_STABLE, language: "en", docSlug: [] },
+    { channel: CHANNEL_STABLE, language: "zh", docSlug: ["use", "overview"] },
+    { channel: CHANNEL_BETA, language: "ja", docSlug: [] },
+    { channel: CHANNEL_BETA, language: "ko", docSlug: ["build-a-plugin", "python-sdk"] },
+    { channel: CHANNEL_STABLE, language: "fr", docSlug: ["use", "overview"] },
+    { channel: "nightly", language: "en", docSlug: ["use", "overview"] },
+  ]);
+
+  assert.deepEqual(params, [
+    { slug: ["en"] },
+    { slug: ["en", "index"] },
+    { slug: ["zh", "use", "overview"] },
+    { slug: ["ja", "beta"] },
+    { slug: ["ja", "beta", "index"] },
+    { slug: ["ko", "beta", "build-a-plugin", "python-sdk"] },
+  ]);
+});
+
+test("llms.mdx static params cover every Stable and Beta document across all 4 locales including root entries", () => {
+  function inferDocSlugFromRelativePath(relativePagePath) {
+    const withoutExt = relativePagePath.replace(/(?:\.(?:zh|ja|ko))?\.mdx$/, "");
+    const segments = withoutExt.split("/").filter(Boolean);
+    if (segments.length === 1 && segments[0] === "index") return [];
+    if (segments.length > 1 && segments[segments.length - 1] === "index") {
+      return segments.slice(0, -1);
+    }
+    return segments;
+  }
+
+  const stableDir = path.join(REPO_ROOT, "content", "docs", "stable");
+  const betaDir = path.join(REPO_ROOT, "content", "docs", ".channels", "beta");
+  const stableFiles = collectMdxFiles(stableDir);
+  const betaFiles = collectMdxFiles(betaDir);
+
+  assert.ok(stableFiles.length > 0, "Expected Stable .mdx files");
+  assert.ok(betaFiles.length > 0, "Expected Beta .mdx files");
+
+  const entries = [];
+  for (const [channel, rootDir, files] of [
+    [CHANNEL_STABLE, stableDir, stableFiles],
+    [CHANNEL_BETA, betaDir, betaFiles],
+  ]) {
+    for (const filePath of files) {
+      const relativePagePath = path.relative(rootDir, filePath).replaceAll(path.sep, "/");
+      entries.push({
+        channel,
+        language: inferLanguageFromFilename(relativePagePath),
+        docSlug: inferDocSlugFromRelativePath(relativePagePath),
+      });
+    }
+  }
+
+  const staticParams = buildLlmsMdxStaticParams(entries);
+  const paramKeys = new Set(staticParams.map((item) => item.slug.join("/")));
+
+  // Every document produces 1 canonical param, plus 1 explicit `index` alias per locale and channel root.
+  const expectedTotal = stableFiles.length + betaFiles.length + DOC_LANGUAGES.length * 2;
+  assert.equal(staticParams.length, expectedTotal);
+  assert.equal(paramKeys.size, expectedTotal);
+
+  for (const lang of DOC_LANGUAGES) {
+    assert.ok(paramKeys.has(lang), `Missing Stable root param [${lang}]`);
+    assert.ok(paramKeys.has(`${lang}/index`), `Missing Stable root index param [${lang}, "index"]`);
+    assert.ok(paramKeys.has(`${lang}/beta`), `Missing Beta root param [${lang}, "beta"]`);
+    assert.ok(
+      paramKeys.has(`${lang}/beta/index`),
+      `Missing Beta root index param [${lang}, "beta", "index"]`,
+    );
+  }
+
+  for (const entry of entries) {
+    const markdownPath = buildPageMarkdownPath(entry);
+    const rewrittenKey = markdownPath.replace(/^\//, "").replace(/\.mdx$/, "");
+    assert.ok(
+      paramKeys.has(rewrittenKey),
+      `Missing static param for rewritten markdown path ${markdownPath} (expected ${rewrittenKey})`,
+    );
+  }
+
+  for (const { slug } of staticParams) {
+    const parsed = parseLlmsMdxSlug(slug);
+    assert.ok(parsed, `Expected parseLlmsMdxSlug to parse static param ${JSON.stringify(slug)}`);
+  }
+});
+
+test("app/llms.mdx/[[...slug]]/route.ts enables build-time static prerendering with revalidate and dynamicParams", () => {
+  const routeSource = readFileSync(
+    path.join(REPO_ROOT, "app", "llms.mdx", "[[...slug]]", "route.ts"),
+    "utf8",
+  );
+  assert.match(routeSource, /export const revalidate = false;/);
+  assert.match(routeSource, /export const dynamicParams = false;/);
+  assert.match(routeSource, /export function generateStaticParams\(/);
+  assert.match(routeSource, /generateLlmsMdxStaticParams\(/);
+  assert.match(routeSource, /parseLlmsMdxSlug\(/);
+  assert.match(routeSource, /renderDocPageMarkdown\(/);
+  assert.match(routeSource, /getMarkdownResponseHeaders\(/);
 });

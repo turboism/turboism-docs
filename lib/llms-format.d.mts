@@ -8,6 +8,12 @@ export interface ParsedLlmsMdxSlug {
   docSlug: string[];
 }
 
+export interface LlmsStaticParamEntry {
+  language: "en" | "zh" | "ja" | "ko";
+  channel: DocChannel;
+  docSlug?: readonly string[];
+}
+
 export interface LlmsIndexPageEntry {
   slugString: string;
   title: string;
@@ -23,6 +29,10 @@ export interface LlmsFullPageEntry {
 export declare function parseLlmsMdxSlug(
   slug: readonly string[] | undefined,
 ): ParsedLlmsMdxSlug | null;
+
+export declare function buildLlmsMdxStaticParams(
+  entries: readonly LlmsStaticParamEntry[],
+): Array<{ slug: string[] }>;
 
 export interface CleanMarkdownOptions {
   channel?: DocChannel;
