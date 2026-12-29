@@ -20,7 +20,7 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 - 使用描述符 schema 版本 3、4 或 5。插件目录预检会拒绝 schema 版本 2。
 - `id` 使用小写反向域名。不要使用保留的 `dev.turboism.*` 命名空间或 `dev.turboism.core`。
 - `version` 使用严格的 `MAJOR.MINOR.PATCH`，并且高于该插件所有已发布版本。
-- 为插件用到的每个权限声明准确的 `reason`。插件目录预检与目录构建会通过 `isKnownPermissionId` 严格校验 **82** 项规范 SDK 权限 ID（含新增的 Cubism 拦截与观测权限，如历史、剪贴板、纹理图集、编辑会话、物理、网格编辑与导出），未知权限 ID 将被直接拒绝。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射，并覆盖 `java.awt.Desktop`、异步 NIO 通道（`AsynchronousFileChannel`、`AsynchronousSocketChannel`）、套接字工厂（`SocketFactory`、`ServerSocketFactory`）以及 `FileInputStream`/`FileReader` 等扩展 JDK 能力检查。每项检测到的敏感调用都需要有匹配的已声明权限。
+- 为插件用到的每个权限声明准确的 `reason`。插件目录预检与目录构建会通过 `isKnownPermissionId` 严格校验 **82** 项规范 SDK 权限 ID（含 Cubism 拦截与观测权限，如历史、剪贴板、纹理图集、编辑会话、物理、网格编辑、归档与导出），未知权限 ID 将被直接拒绝。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射，并覆盖 `java.awt.Desktop`、异步 NIO 通道（`AsynchronousFileChannel`、`AsynchronousSocketChannel`）、套接字工厂（`SocketFactory`、`ServerSocketFactory`）、`FileInputStream`/`FileReader`、`FileSystemProvider`、`Runtime.load`/`loadLibrary`、`java.beans.Expression`/`Statement`/`XMLDecoder` 以及 `javax.tools.ToolProvider` 等扩展 JDK 能力检查。每项检测到的敏感调用都需要有匹配的已声明权限。
 - 当 `environment.requiresCubism` 为 `true` 时，在 `META-INF/turboism/cubism-versions.json` 中声明已测试的 Editor 版本。
 - 不要把 SDK、Runtime、测试框架和 Live2D 类打入 JAR。第三方提交不要包含嵌套 JAR、agent 类、`META-INF/turboism/hooks` 或 `META-INF/turboism/contracts/`。面向 Beta（`>= 0.70.19-beta.1`）分发时，通过目录分发的 JAR 上限为 32 MiB；若需同时兼容 Stable（`<= 0.70.16`），请控制在 16 MiB 以内（参见[产物大小限制](#产物大小限制)）。
 - 在 `META-INF/turboism/readme/` 下放置 README 文件：英文使用 `README.md`，可选 `README_zh.md`、`README_ja.md` 和 `README_ko.md`。每个文件不得超过 1 MiB。上传文件夹或 ZIP 时，向导也会读取外层的 `README*.md` 文件作为回退。
@@ -57,6 +57,8 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 - **14 个敏感 dunder 属性**（`SENSITIVE_DUNDER_ATTRS`）：检测 `__class__`、`__mro__`、`__base__`、`__bases__`、`__subclasses__`、`__globals__`、`__builtins__`、`__import__`、`__loader__`、`__spec__`、`__code__`、`__closure__`、`__getattribute__` 与 `__dict__` 等自省或沙箱逃逸属性访问。
 - **命名空间反射内建函数**：调用或引用 `vars`、`globals`、`locals`（含 `builtins.*` 形式）会按 `dynamic_loading_or_reflection` 标记，并要求声明 `turboism.host.unsafe`。
 - **多跳别名追踪**：迭代解析链式模块与内建函数别名（`MAX_ALIAS_PASSES = 8`、`MAX_ALIAS_HOPS = 16`）。
+- **扩展模块能力分组**：覆盖 `filesystemModules`（10 项：`codecs`、`fileinput`、`tarfile`、`zipfile`、`gzip`、`bz2`、`lzma`、`shelve`、`dbm`、`sqlite3`）、`dynamicModules`（18 项，含 `importlib`、`runpy`、`pickle`、`timeit`、`cProfile`、`profile`、`code`、`codeop`、`pdb`、`bdb`、`doctest`、`trace`、`linecache`）、`processModules` 与 `osProcessAttrs`（如 `subprocess`、`asyncio.subprocess`、`multiprocessing`、`concurrent.futures`、`_winapi`、`os.startfile`）以及 `networkModules`（如 `socket`、`http.client`、`urllib.request`、`requests`、`httpx`、`aiohttp`、`websockets`、`webbrowser`、`asyncio.open_connection`）。
+- **`pathlib.Path.open` 按模式区分读写审计**：结合 `pathlibReadMethods` 与 `pathlibWriteMethods` 解析 `pathlib.Path.open` 的打开模式参数，只读模式对应 `turboism.file.read`，写入、追加或读写模式则要求声明 `turboism.file.write`（或同时声明读写权限）。
 
 ## 产物大小限制
 
@@ -112,8 +114,8 @@ Beta（`>= 0.70.19-beta.1`）桌面客户端支持最大 **32 MiB** 的目录分
 
 ## 命名、归属与 URL 规则
 
-- **第三方 Slug 命名空间与路由**：第三方插件的目录 slug 会按已验证的 GitHub 登录名加上作者命名空间 `<author>-<localSlug>`，避免不同作者之间冲突，对外路由为 `/<ownerLogin>/<localSlug>`。官方插件保持在 `/<slug>`。
-- **保留路由 Slug**：`submit`、`dashboard`、`api`、`admin`、`auth`、`login`、`logout`、`not-found`、`sitemap.xml` 与 `robots.txt` 为系统保留路径，不可申请。
+- **第三方 Slug 命名空间与路由**：第三方插件的目录 slug 会按已验证的 GitHub 登录名加上作者命名空间 `<author>-<localSlug>`，避免不同作者之间冲突，对外路由为 `/<ownerLogin>/<localSlug>`。官方插件保持在 `/<slug>`，发布者主页位于 `/publishers/<publisherSlug>`。
+- **保留路由 Slug**：`submit`、`dashboard`、`publishers`、`api`、`admin`、`auth`、`login`、`logout`、`not-found`、`sitemap.xml` 与 `robots.txt` 为系统保留路径，不可申请。
 - **反冒充展示昵称规则**：自定义作者展示名称须为 1–120 个字符，不得包含控制字符或双向覆盖字符，并在 NFKC 规范化后禁止包含官方或品牌保留词，如 `Turboism`、`Live2D`、`Cubism Inc`/`Official`/`Team`/`Staff`、`Official`、`Verified`、`Administrator`、`官方`、`公式` 和 `공식`。
 - **自定义 HTTPS URL 规范化**：自定义 `homepageUrl` 和 `supportUrl` 必须是有效的公开 `https://` 网址，长度不超过 2,048 个字符，不得包含控制字符、双向覆盖字符或内嵌凭据（`user:pass@`），且禁止指向 `localhost`、`.localhost`、回环/未指定 IP（`127.0.0.1`、`0.0.0.0`、`[::1]`）或不含点号的主机名。
 

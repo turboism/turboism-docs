@@ -217,6 +217,16 @@ jobs:
       - name: Refresh documentation channel versions
         run: node scripts/sync-channels.mjs
 
+      - name: Verify error codes freshness
+        run: node scripts/sync-error-codes.mjs --source=.sdk-source --check
+
+      - name: Verify Stable MCP catalog freshness
+        run: node scripts/sync-mcp-catalog.mjs --source-root=.sdk-source --channel=stable --stable-ref=HEAD --check
+
+      - name: Verify Beta MCP catalog freshness
+        if: steps.sdk.outputs.beta_enabled == 'true'
+        run: node scripts/sync-mcp-catalog.mjs --source-root=.beta-sdk-source --channel=beta --beta-ref=HEAD --check
+
       - name: Validate deployment configuration
         shell: bash
         env:

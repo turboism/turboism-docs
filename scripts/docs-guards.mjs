@@ -2174,6 +2174,21 @@ export const PUBLISH_CONTRACT_BASELINE = Object.freeze({
     allowedPep263Encodings: Object.freeze([
       ...DIRECTORY_CONTRACT.pythonAst.rules.allowedPep263Encodings,
     ]),
+    filesystemModulesCount: DIRECTORY_CONTRACT.pythonAst.rules.filesystemModulesCount,
+    filesystemModules: Object.freeze([...DIRECTORY_CONTRACT.pythonAst.rules.filesystemModules]),
+    processModulesCount: DIRECTORY_CONTRACT.pythonAst.rules.processModulesCount,
+    processModules: Object.freeze([...DIRECTORY_CONTRACT.pythonAst.rules.processModules]),
+    osProcessAttrsCount: DIRECTORY_CONTRACT.pythonAst.rules.osProcessAttrsCount,
+    osProcessAttrs: Object.freeze([...DIRECTORY_CONTRACT.pythonAst.rules.osProcessAttrs]),
+    networkModulesCount: DIRECTORY_CONTRACT.pythonAst.rules.networkModulesCount,
+    networkModules: Object.freeze([...DIRECTORY_CONTRACT.pythonAst.rules.networkModules]),
+    dynamicModulesCount: DIRECTORY_CONTRACT.pythonAst.rules.dynamicModulesCount,
+    dynamicModules: Object.freeze([...DIRECTORY_CONTRACT.pythonAst.rules.dynamicModules]),
+    pathlibReadMethodsCount: DIRECTORY_CONTRACT.pythonAst.rules.pathlibReadMethodsCount,
+    pathlibReadMethods: Object.freeze([...DIRECTORY_CONTRACT.pythonAst.rules.pathlibReadMethods]),
+    pathlibWriteMethodsCount: DIRECTORY_CONTRACT.pythonAst.rules.pathlibWriteMethodsCount,
+    pathlibWriteMethods: Object.freeze([...DIRECTORY_CONTRACT.pythonAst.rules.pathlibWriteMethods]),
+    pathlibPathOpenAudited: Boolean(DIRECTORY_CONTRACT.pythonAst.rules.pathlibPathOpenAudited),
     maxAliasPasses: DIRECTORY_CONTRACT.pythonAst.rules.maxAliasPasses,
     maxAliasHops: DIRECTORY_CONTRACT.pythonAst.rules.maxAliasHops,
   }),
@@ -2183,24 +2198,34 @@ export const PUBLISH_CONTRACT_BASELINE = Object.freeze({
       ...DIRECTORY_CONTRACT.javaBytecode.representativeTargets,
     ]),
   }),
+  routing: Object.freeze({
+    reservedRouteSlugsCount: DIRECTORY_CONTRACT.routing.reservedRouteSlugsCount,
+    reservedRouteSlugs: Object.freeze([...DIRECTORY_CONTRACT.routing.reservedRouteSlugs]),
+  }),
 });
 
 const STALE_ARCHIVE_LIMIT_PATTERNS = [
   { label: "stale 100 MiB normalized archive limit", pattern: /\b100\s*MiB\b/i },
   { label: "stale 400 MiB uncompressed archive limit", pattern: /\b400\s*MiB\b/i },
 ];
-const STALE_PERMISSION_COUNT_PATTERNS = [
-  {
-    label: "stale 55 canonical SDK permissions claim",
-    pattern:
-      /(?:\*\*)?55(?:\*\*)?\s*(?:canonical\s+SDK\s+permission|项规范\s*SDK\s*权限|種類の正規\s*SDK\s*permission|개\s*표준\s*SDK\s*권한)/i,
-  },
-  {
-    label: "stale 60 canonical SDK permissions claim",
-    pattern:
-      /(?:\*\*)?60(?:\*\*)?\s*(?:canonical\s+SDK\s+permission|项规范\s*SDK\s*权限|種類の正規\s*SDK\s*permission|개\s*표준\s*SDK\s*권한)/i,
-  },
-];
+const DECLARED_PERMISSION_COUNT_PATTERN =
+  /(?:\*\*)?(\d+)(?:\*\*)?\s*(?:canonical\s+SDK\s+permission|项规范\s*SDK\s*权限|種類の正規\s*SDK\s*permission|개\s*표준\s*SDK\s*권한)/gi;
+
+function checkDeclaredPermissionCounts(raw, rel) {
+  const errors = [];
+  const expected = PUBLISH_CONTRACT_BASELINE.canonicalPermissionCount;
+  const reported = new Set();
+  for (const match of raw.matchAll(DECLARED_PERMISSION_COUNT_PATTERN)) {
+    const declared = Number.parseInt(match[1], 10);
+    if (declared !== expected && !reported.has(declared)) {
+      reported.add(declared);
+      errors.push(
+        `Found stale ${declared} canonical SDK permissions claim (expected ${expected}) in ${rel}`,
+      );
+    }
+  }
+  return errors;
+}
 const STALE_DUNDER_COUNT_PATTERNS = [
   {
     label: "stale 13 sensitive dunder attributes claim",
@@ -2282,9 +2307,13 @@ const SHARED_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
   "missing_security_audit",
   "3 MiB",
   "localStorage",
-  ...PUBLISH_CONTRACT_BASELINE.javaBytecode.representativeTargets.map((target) =>
-    target === "java.awt.Desktop" ? target : target.slice(target.lastIndexOf(".") + 1),
-  ),
+  ...PUBLISH_CONTRACT_BASELINE.javaBytecode.representativeTargets.map((target) => {
+    if (target === "java.awt.Desktop") return target;
+    if (target === "java.lang.Runtime") return "loadLibrary";
+    return target.slice(target.lastIndexOf(".") + 1);
+  }),
+  "/publishers/<publisherSlug>",
+  ...PUBLISH_CONTRACT_BASELINE.routing.reservedRouteSlugs.map((slug) => `\`${slug}\``),
 ]);
 const BETA_ONLY_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
   "skipped-python",
@@ -2297,6 +2326,24 @@ const BETA_ONLY_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
   ...PUBLISH_CONTRACT_BASELINE.pythonAst.sensitiveDunderAttrs.filter((attr) => attr === "__dict__"),
   "PEP 263",
   ...PUBLISH_CONTRACT_BASELINE.pythonAst.namespaceReflectionBuiltins,
+  "filesystemModules",
+  ...PUBLISH_CONTRACT_BASELINE.pythonAst.filesystemModules.filter(
+    (mod) => mod === "sqlite3" || mod === "zipfile",
+  ),
+  "dynamicModules",
+  ...PUBLISH_CONTRACT_BASELINE.pythonAst.dynamicModules.filter(
+    (mod) => mod === "importlib" || mod === "timeit",
+  ),
+  "processModules",
+  ...PUBLISH_CONTRACT_BASELINE.pythonAst.processModules.filter(
+    (mod) => mod === "asyncio.subprocess",
+  ),
+  "osProcessAttrs",
+  "networkModules",
+  ...PUBLISH_CONTRACT_BASELINE.pythonAst.networkModules.filter((mod) => mod === "webbrowser"),
+  "pathlibReadMethods",
+  "pathlibWriteMethods",
+  ...(PUBLISH_CONTRACT_BASELINE.pythonAst.pathlibPathOpenAudited ? ["pathlib.Path.open"] : []),
   "turboism.host.unsafe",
   `${PUBLISH_CONTRACT_BASELINE.pythonAst.maxTotalVendoredPythonMiB} MiB`,
   ...PUBLISH_CONTRACT_BASELINE.pythonAst.pythonSourceExtensions,
@@ -2324,6 +2371,12 @@ const STABLE_FORBIDDEN_PUBLISH_TOKENS = Object.freeze([
   "SENSITIVE_DUNDER_ATTRS",
   "PEP 263",
   ".pyw",
+  "pathlib.Path.open",
+  "filesystemModules",
+  "dynamicModules",
+  "processModules",
+  "osProcessAttrs",
+  "networkModules",
 ]);
 
 /** Verifies Stable publishing docs across all locales stay aligned with the 32 MiB / 128 MiB directory contract, 16 MiB Stable desktop verifier cap, and shipped directory capabilities without leaking Beta-only Python rules. */
@@ -2348,14 +2401,12 @@ export function checkStablePublishDocs(contentRoot, requiredLocales = DEFAULT_RE
       continue;
     }
     const raw = readFileSync(filePath, "utf8");
-    for (const { label, pattern } of [
-      ...STALE_ARCHIVE_LIMIT_PATTERNS,
-      ...STALE_PERMISSION_COUNT_PATTERNS,
-    ]) {
+    for (const { label, pattern } of STALE_ARCHIVE_LIMIT_PATTERNS) {
       if (pattern.test(raw)) {
         errors.push(`Found ${label} in ${rel}`);
       }
     }
+    errors.push(...checkDeclaredPermissionCounts(raw, rel));
     for (const token of requiredTokens) {
       if (!raw.includes(token)) {
         errors.push(`Missing required Stable publish contract token "${token}" in ${rel}`);
@@ -2394,13 +2445,13 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       ...STALE_ARCHIVE_LIMIT_PATTERNS,
       ...STALE_BETA_VERIFIER_CAP_PATTERNS,
       ...STALE_PREFLIGHT_REQUIRES_CUBISM_FALSE_PATTERNS,
-      ...STALE_PERMISSION_COUNT_PATTERNS,
       ...STALE_DUNDER_COUNT_PATTERNS,
     ]) {
       if (pattern.test(raw)) {
         errors.push(`Found ${label} in ${rel}`);
       }
     }
+    errors.push(...checkDeclaredPermissionCounts(raw, rel));
     for (const token of [
       compressedLimit,
       uncompressedLimit,

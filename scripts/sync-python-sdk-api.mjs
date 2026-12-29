@@ -31,6 +31,7 @@ export const BASELINE_PRIVATE_PYTHON_MODULES = Object.freeze([
 ]);
 export const MIN_STRICT_PYTHON_ROOT_EXPORTS_VERSION = "0.70.19-beta.2";
 export const REQUIRED_ROOT_PYTHON_EXPORTS = Object.freeze([
+  "ClosableSdkObject",
   "DeferredAuthoringTransaction",
   "SdkEnum",
   "SdkEnumValue",
@@ -39,6 +40,7 @@ export const REQUIRED_ROOT_PYTHON_EXPORTS = Object.freeze([
   "SdkInputStream",
   "SdkObject",
   "SdkRecord",
+  "SdkWritableStream",
   "SharedArrayView",
   "active_context",
   "authoring_transaction",

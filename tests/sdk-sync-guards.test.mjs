@@ -488,6 +488,10 @@ test("buildPythonSdkMetadata returns sorted public modules and committed python-
 });
 
 test("validatePythonRootExports rejects missing root HTML/search exports, Java package leaks, and private search entries", () => {
+  assert.equal(REQUIRED_ROOT_PYTHON_EXPORTS.length, 16);
+  assert.ok(REQUIRED_ROOT_PYTHON_EXPORTS.includes("ClosableSdkObject"));
+  assert.ok(REQUIRED_ROOT_PYTHON_EXPORTS.includes("SdkWritableStream"));
+
   const fixture = mkdtempSync(path.join(tmpdir(), "turboism-py-root-exports-"));
   try {
     const allSections = REQUIRED_ROOT_PYTHON_EXPORTS.map(
@@ -509,26 +513,23 @@ test("validatePythonRootExports rejects missing root HTML/search exports, Java p
     writeFileSync(path.join(fixture, "search.js"), validSearchJs);
     assert.deepEqual(validatePythonRootExports(fixture), []);
 
-    // Missing symbol from turboism.html + Java Javadoc leak
-    const withoutAuthoring = REQUIRED_ROOT_PYTHON_EXPORTS.filter(
-      (sym) => sym !== "authoring_transaction",
+    // Missing symbols from turboism.html + Java Javadoc leak
+    const withoutMissingHtmlExports = REQUIRED_ROOT_PYTHON_EXPORTS.filter(
+      (sym) => sym !== "authoring_transaction" && sym !== "ClosableSdkObject",
     )
       .map((sym) => `<section id="${sym}"></section>`)
       .join("");
     writeFileSync(
       path.join(fixture, "turboism.html"),
-      `<html><body><main><p>Use dev.turboism.sdk.plugin.PluginContext.</p>${withoutAuthoring}</main></body></html>`,
+      `<html><body><main><p>Use dev.turboism.sdk.plugin.PluginContext.</p>${withoutMissingHtmlExports}</main></body></html>`,
     );
-    // Missing symbol from search.js + private module leak
+    // Missing symbols from search.js + private module leak
     const badSearchPayload = JSON.stringify({
       m: ["turboism", "turboism._runtime"],
       e: [
-        ...REQUIRED_ROOT_PYTHON_EXPORTS.filter((sym) => sym !== "SdkFuture").map((sym) => [
-          0,
-          sym,
-          1,
-          "",
-        ]),
+        ...REQUIRED_ROOT_PYTHON_EXPORTS.filter(
+          (sym) => sym !== "SdkFuture" && sym !== "SdkWritableStream",
+        ).map((sym) => [0, sym, 1, ""]),
         [1, "BridgeConnection", 1, ""],
       ],
     });
@@ -538,9 +539,15 @@ test("validatePythonRootExports rejects missing root HTML/search exports, Java p
     assert.ok(
       errors.some((msg) => msg.includes('Missing top-level export "authoring_transaction"')),
     );
+    assert.ok(errors.some((msg) => msg.includes('Missing top-level export "ClosableSdkObject"')));
     assert.ok(errors.some((msg) => msg.includes("dev.turboism.sdk.")));
     assert.ok(
       errors.some((msg) => msg.includes('Missing top-level search entry "turboism.SdkFuture"')),
+    );
+    assert.ok(
+      errors.some((msg) =>
+        msg.includes('Missing top-level search entry "turboism.SdkWritableStream"'),
+      ),
     );
     assert.ok(
       errors.some((msg) => msg.includes("Private module leaked into search.js: turboism._runtime")),

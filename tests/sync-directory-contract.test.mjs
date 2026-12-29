@@ -10,6 +10,7 @@ import {
   parseJavaBytecodeRules,
   parsePermissionIds,
   parsePythonAstRules,
+  parseReservedRouteSlugs,
   resolveDirectorySourceRoot,
 } from "../scripts/sync-directory-contract.mjs";
 
@@ -65,6 +66,24 @@ const SAMPLE_PYTHON_AST_RULES = JSON.stringify(
       ],
       namespaceReflectionBuiltins: ["vars", "globals", "locals"],
       allowedPep263Encodings: ["utf-8", "utf8", "utf-8-sig", "utf8-sig"],
+      filesystemModules: [
+        "codecs",
+        "fileinput",
+        "tarfile",
+        "zipfile",
+        "gzip",
+        "bz2",
+        "lzma",
+        "shelve",
+        "dbm",
+        "sqlite3",
+      ],
+      processModules: ["subprocess", "asyncio.subprocess", "multiprocessing", "_winapi"],
+      osProcessAttrs: ["system", "popen", "startfile"],
+      networkModules: ["socket", "http.client", "urllib.request", "webbrowser"],
+      dynamicModules: ["importlib", "runpy", "pickle", "timeit", "code", "pdb"],
+      pathlibReadMethods: ["read_text", "read_bytes", "open", "iterdir", "glob", "rglob"],
+      pathlibWriteMethods: ["write_text", "write_bytes", "unlink", "mkdir"],
       maxAliasPasses: 8,
       maxAliasHops: 16,
     },
@@ -72,6 +91,32 @@ const SAMPLE_PYTHON_AST_RULES = JSON.stringify(
   null,
   2,
 );
+
+const SAMPLE_PYTHON_AST_SCAN = `
+if (method === "open") {
+  const perms = args
+    ? resolveOpenPermissions(args, { modeArgIndex: 0 })
+    : [PERMISSION_FILE_READ, PERMISSION_FILE_WRITE];
+  addFinding(CAPABILITY_CATEGORIES.FILESYSTEM_IO, "pathlib.Path.open", perms);
+  return;
+}
+`;
+
+const SAMPLE_OWNERSHIP = `
+export const RESERVED_ROUTE_SLUGS = Object.freeze([
+  "submit",
+  "dashboard",
+  "publishers",
+  "api",
+  "admin",
+  "auth",
+  "login",
+  "logout",
+  "not-found",
+  "sitemap.xml",
+  "robots.txt",
+]);
+`;
 
 const SAMPLE_BYTECODE_SCAN = `
 const CAPABILITY_RULES = Object.freeze([
@@ -125,9 +170,51 @@ const CAPABILITY_RULES = Object.freeze([
     permissions: Object.freeze([PERMISSION_FILE_READ]),
   },
   {
+    category: CAPABILITY_CATEGORIES.FILESYSTEM_IO,
+    matchType: "exact",
+    owner: "java/nio/file/spi/FileSystemProvider",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_FILE_READ, PERMISSION_FILE_WRITE]),
+  },
+  {
     category: CAPABILITY_CATEGORIES.NATIVE_OR_UNSAFE,
     matchType: "prefix",
     owner: "java/lang/foreign/",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_HOST_UNSAFE]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.NATIVE_OR_UNSAFE,
+    matchType: "exact",
+    owner: "java/lang/Runtime",
+    methods: SYSTEM_NATIVE_LOAD_METHODS,
+    permissions: Object.freeze([PERMISSION_HOST_UNSAFE]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.DYNAMIC_LOADING_OR_REFLECTION,
+    matchType: "exact",
+    owner: "java/beans/Expression",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_HOST_UNSAFE]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.DYNAMIC_LOADING_OR_REFLECTION,
+    matchType: "exact",
+    owner: "java/beans/Statement",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_HOST_UNSAFE]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.DYNAMIC_LOADING_OR_REFLECTION,
+    matchType: "exact",
+    owner: "java/beans/XMLDecoder",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_HOST_UNSAFE]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.DYNAMIC_LOADING_OR_REFLECTION,
+    matchType: "exact",
+    owner: "javax/tools/ToolProvider",
     methods: null,
     permissions: Object.freeze([PERMISSION_HOST_UNSAFE]),
   },
@@ -139,7 +226,9 @@ function createFakeDirectoryRepo(
   {
     permissionIds = SAMPLE_PERMISSION_IDS,
     pythonAstRules = SAMPLE_PYTHON_AST_RULES,
+    pythonAstScan = SAMPLE_PYTHON_AST_SCAN,
     bytecodeScan = SAMPLE_BYTECODE_SCAN,
+    ownership = SAMPLE_OWNERSHIP,
     initGit = true,
   } = {},
 ) {
@@ -151,7 +240,9 @@ function createFakeDirectoryRepo(
     pythonAstRules,
     "utf8",
   );
+  writeFileSync(join(rootDir, "lib", "submissions", "python-ast-scan.mjs"), pythonAstScan, "utf8");
   writeFileSync(join(rootDir, "lib", "submissions", "bytecode-scan.mjs"), bytecodeScan, "utf8");
+  writeFileSync(join(rootDir, "lib", "submissions", "ownership.mjs"), ownership, "utf8");
 
   if (initGit) {
     execFileSync("git", ["init", "-q"], { cwd: rootDir });
@@ -180,8 +271,8 @@ test("parsePermissionIds ignores comments/blank lines and rejects duplicates or 
   assert.throws(() => parsePermissionIds("# only comments\n\n"), /Could not parse any canonical/);
 });
 
-test("parsePythonAstRules extracts quotas, dunder attrs, namespace reflection, and PEP 263 rules", () => {
-  const parsed = parsePythonAstRules(SAMPLE_PYTHON_AST_RULES);
+test("parsePythonAstRules extracts quotas, dunder attrs, module groups, pathlib.Path.open audit, and PEP 263 rules", () => {
+  const parsed = parsePythonAstRules(SAMPLE_PYTHON_AST_RULES, SAMPLE_PYTHON_AST_SCAN);
   assert.equal(parsed.quotas.maxPythonFileMiB, 2);
   assert.equal(parsed.quotas.maxTotalPythonMiB, 16);
   assert.equal(parsed.quotas.maxPythonFiles, 512);
@@ -193,6 +284,18 @@ test("parsePythonAstRules extracts quotas, dunder attrs, namespace reflection, a
   assert.ok(parsed.rules.sensitiveDunderAttrs.includes("__dict__"));
   assert.deepEqual(parsed.rules.namespaceReflectionBuiltins, ["vars", "globals", "locals"]);
   assert.deepEqual(parsed.rules.allowedPep263Encodings, ["utf-8", "utf8", "utf-8-sig", "utf8-sig"]);
+  assert.equal(parsed.rules.filesystemModulesCount, 10);
+  assert.ok(parsed.rules.filesystemModules.includes("sqlite3"));
+  assert.equal(parsed.rules.processModulesCount, 4);
+  assert.equal(parsed.rules.osProcessAttrsCount, 3);
+  assert.equal(parsed.rules.networkModulesCount, 4);
+  assert.equal(parsed.rules.dynamicModulesCount, 6);
+  assert.ok(parsed.rules.pathlibReadMethods.includes("open"));
+  assert.equal(parsed.rules.pathlibWriteMethodsCount, 4);
+  assert.equal(parsed.rules.pathlibPathOpenAudited, true);
+
+  const withoutScanSupport = parsePythonAstRules(SAMPLE_PYTHON_AST_RULES, "// no pathlib.open");
+  assert.equal(withoutScanSupport.rules.pathlibPathOpenAudited, false);
 });
 
 test("parseJavaBytecodeRules extracts normalized categories and verifies representative JDK targets", () => {
@@ -202,14 +305,46 @@ test("parseJavaBytecodeRules extracts normalized categories and verifies represe
     "network_io",
     "filesystem_io",
     "native_or_unsafe",
+    "dynamic_loading_or_reflection",
   ]);
   assert.ok(parsed.targetsByCategory.process_execution.includes("java.awt.Desktop"));
+  assert.ok(
+    parsed.targetsByCategory.filesystem_io.includes("java.nio.file.spi.FileSystemProvider"),
+  );
   assert.ok(parsed.targetsByCategory.native_or_unsafe.includes("java.lang.foreign.*"));
+  assert.ok(parsed.targetsByCategory.native_or_unsafe.includes("java.lang.Runtime"));
+  assert.ok(
+    parsed.targetsByCategory.dynamic_loading_or_reflection.includes("javax.tools.ToolProvider"),
+  );
   assert.ok(parsed.representativeTargets.includes("java.awt.Desktop"));
+  assert.ok(parsed.representativeTargets.includes("java.beans.XMLDecoder"));
 
   assert.throws(
     () => parseJavaBytecodeRules(SAMPLE_BYTECODE_SCAN.replace("java/awt/Desktop", "java/lang/Foo")),
     /java\.awt\.Desktop/,
+  );
+  assert.throws(
+    () =>
+      parseJavaBytecodeRules(
+        SAMPLE_BYTECODE_SCAN.replace("java/lang/Runtime", "java/lang/OtherNative"),
+      ),
+    /java\.lang\.Runtime/,
+  );
+});
+
+test("parseReservedRouteSlugs extracts RESERVED_ROUTE_SLUGS and rejects missing or duplicate entries", () => {
+  const parsed = parseReservedRouteSlugs(SAMPLE_OWNERSHIP);
+  assert.equal(parsed.reservedRouteSlugsCount, 11);
+  assert.ok(parsed.reservedRouteSlugs.includes("publishers"));
+  assert.ok(parsed.reservedRouteSlugs.includes("robots.txt"));
+
+  assert.throws(() => parseReservedRouteSlugs("export const OTHER = [];"), /RESERVED_ROUTE_SLUGS/);
+  assert.throws(
+    () =>
+      parseReservedRouteSlugs(
+        'export const RESERVED_ROUTE_SLUGS = Object.freeze(["submit", "submit"]);',
+      ),
+    /Duplicate slug/,
   );
 });
 
@@ -317,6 +452,23 @@ test("sync-directory-contract CLI writes snapshot and --check detects permission
         ),
       /Directory contract is out of date/,
     );
+    // Tampering with reserved route slugs causes --check to fail
+    const tamperedRoutes = structuredClone(generated);
+    tamperedRoutes.routing.reservedRouteSlugs = tamperedRoutes.routing.reservedRouteSlugs.filter(
+      (slug) => slug !== "publishers",
+    );
+    tamperedRoutes.routing.reservedRouteSlugsCount =
+      tamperedRoutes.routing.reservedRouteSlugs.length;
+    writeFileSync(outputPath, `${JSON.stringify(tamperedRoutes, null, 2)}\n`, "utf8");
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [SYNC_SCRIPT, "--check", `--source=${repoDir}`, `--output=${outputPath}`],
+          { encoding: "utf8", stdio: "pipe" },
+        ),
+      /Directory contract is out of date/,
+    );
   });
 });
 
@@ -342,12 +494,42 @@ test("checked-in lib/directory-contract/data.json matches expected schema and au
     "utf-8-sig",
     "utf8-sig",
   ]);
+  assert.equal(snapshot.pythonAst.rules.filesystemModulesCount, 10);
+  assert.ok(snapshot.pythonAst.rules.filesystemModules.includes("sqlite3"));
+  assert.equal(snapshot.pythonAst.rules.dynamicModulesCount, 18);
+  assert.ok(snapshot.pythonAst.rules.dynamicModules.includes("timeit"));
+  assert.equal(snapshot.pythonAst.rules.processModulesCount, 9);
+  assert.equal(snapshot.pythonAst.rules.osProcessAttrsCount, 23);
+  assert.equal(snapshot.pythonAst.rules.networkModulesCount, 25);
+  assert.ok(snapshot.pythonAst.rules.pathlibReadMethods.includes("open"));
+  assert.equal(snapshot.pythonAst.rules.pathlibWriteMethodsCount, 11);
+  assert.equal(snapshot.pythonAst.rules.pathlibPathOpenAudited, true);
   assert.ok(snapshot.javaBytecode.representativeTargets.includes("java.awt.Desktop"));
   assert.ok(
     snapshot.javaBytecode.representativeTargets.includes(
       "java.nio.channels.AsynchronousFileChannel",
     ),
   );
+  assert.ok(
+    snapshot.javaBytecode.targetsByCategory.filesystem_io.includes(
+      "java.nio.file.spi.FileSystemProvider",
+    ),
+  );
+  assert.ok(snapshot.javaBytecode.targetsByCategory.native_or_unsafe.includes("java.lang.Runtime"));
+  for (const target of [
+    "java.beans.Expression",
+    "java.beans.Statement",
+    "java.beans.XMLDecoder",
+    "javax.tools.ToolProvider",
+  ]) {
+    assert.ok(
+      snapshot.javaBytecode.targetsByCategory.dynamic_loading_or_reflection.includes(target),
+      `Expected ${target} in dynamic_loading_or_reflection`,
+    );
+  }
+  assert.equal(snapshot.routing.reservedRouteSlugsCount, 11);
+  assert.equal(snapshot.routing.reservedRouteSlugs.length, 11);
+  assert.ok(snapshot.routing.reservedRouteSlugs.includes("publishers"));
 });
 
 test("buildDirectoryContractData produces complete contract from fixture repository", () => {
@@ -357,6 +539,10 @@ test("buildDirectoryContractData produces complete contract from fixture reposit
     assert.equal(data.format, DIRECTORY_CONTRACT_FORMAT);
     assert.equal(data.permissions.canonicalCount, 4);
     assert.equal(data.pythonAst.rules.sensitiveDunderAttrsCount, 14);
-    assert.equal(data.javaBytecode.categories.length, 4);
+    assert.equal(data.pythonAst.rules.filesystemModulesCount, 10);
+    assert.equal(data.pythonAst.rules.pathlibPathOpenAudited, true);
+    assert.equal(data.javaBytecode.categories.length, 5);
+    assert.equal(data.routing.reservedRouteSlugsCount, 11);
+    assert.ok(data.routing.reservedRouteSlugs.includes("publishers"));
   });
 });
