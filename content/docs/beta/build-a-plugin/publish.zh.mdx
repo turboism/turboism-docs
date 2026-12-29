@@ -20,7 +20,7 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 - 使用描述符 schema 版本 3、4 或 5。插件目录预检会拒绝 schema 版本 2。
 - `id` 使用小写反向域名。不要使用保留的 `dev.turboism.*` 命名空间或 `dev.turboism.core`。
 - `version` 使用严格的 `MAJOR.MINOR.PATCH`，并且高于该插件所有已发布版本。
-- 为插件用到的每个权限声明准确的 `reason`。插件目录预检与目录构建会通过 `isKnownPermissionId` 严格校验 **60** 项规范 SDK 权限 ID（含 Cubism 历史/剪贴板/纹理图集/导出拦截与观测权限），未知权限 ID 将被直接拒绝。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射。每项检测到的敏感调用都需要有匹配的已声明权限。
+- 为插件用到的每个权限声明准确的 `reason`。插件目录预检与目录构建会通过 `isKnownPermissionId` 严格校验 **72** 项规范 SDK 权限 ID（含新增的 Cubism 拦截与观测权限，如历史、剪贴板、纹理图集、编辑会话、物理、网格编辑与导出），未知权限 ID 将被直接拒绝。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射，并覆盖 `java.awt.Desktop`、异步 NIO 通道（`AsynchronousFileChannel`、`AsynchronousSocketChannel`）、套接字工厂（`SocketFactory`、`ServerSocketFactory`）以及 `FileInputStream`/`FileReader` 等扩展 JDK 能力检查。每项检测到的敏感调用都需要有匹配的已声明权限。
 - 当 `environment.requiresCubism` 为 `true` 时，在 `META-INF/turboism/cubism-versions.json` 中声明已测试的 Editor 版本。
 - 不要把 SDK、Runtime、测试框架和 Live2D 类打入 JAR。第三方提交不要包含嵌套 JAR、agent 类、`META-INF/turboism/hooks` 或 `META-INF/turboism/contracts/`。面向 Beta（`>= 0.70.19-beta.1`）分发时，通过目录分发的 JAR 上限为 32 MiB；若需同时兼容 Stable（`<= 0.70.16`），请控制在 16 MiB 以内（参见[产物大小限制](#产物大小限制)）。
 - 在 `META-INF/turboism/readme/` 下放置 README 文件：英文使用 `README.md`，可选 `README_zh.md`、`README_ja.md` 和 `README_ko.md`。每个文件不得超过 1 MiB。上传文件夹或 ZIP 时，向导也会读取外层的 `README*.md` 文件作为回退。
@@ -33,7 +33,7 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 - 将 `plugin.json`（`schemaVersion` `2`–`5`、`language: "py"` 或 `"python"`，最大 64 KiB）放在 ZIP 根目录或单一顶层文件夹中，并包含入口 `.py` 文件和辅助模块。
 - 本地运行时安装与插件目录对 Python `.zip` 执行一致的上限：压缩后不超过 32 MiB、解压后不超过 128 MiB、条目数不超过 2,048（向导的原始分片上传在规范化前仍接受最大 128 MiB）。插件目录预检同时强制执行最大 **100** 倍压缩比上限，禁止归档中包含 `.pyc`、`.pyo`、`.whl`、`.egg` 后缀文件，并将 `.so`、`.pyd`、`.dll`、`.dylib` 原生扩展二进制文件识别为需要人工安全审核。Beta（`>= 0.70.19-beta.1`）桌面端目录校验器（`PluginCatalogVerifier`）同样支持最大 32 MiB 的目录分发包（参见[产物大小限制](#产物大小限制)）。
 - 仅使用安全的相对路径，不得包含绝对路径、目录穿越片段或符号链接。排除 `.git`、`.venv`、`__pycache__`、编辑器状态和构建缓存。
-- 仅使用文档列出的 Python manifest 字段（包括可选的 `python` 对象及其 `requiresPython` 和 `vendorDir`）；预检会拒绝未知字段，并校验 `vendorDir` 是归档内安全存在的相对目录且不含路径穿越或符号链接。旧版 v2 简写字段（顶层 `hotReload`、字符串 `permissions`、字符串 `authors`、可省略的 `permissions[].reason` 以及依赖项 `versionRange`/`optional`）仅在 `schemaVersion` 为 `2` 时允许；`schemaVersion` `3`–`5` 必须使用规范字段（`category`、`lifecycle.hotReload`、带非空 `reason` 的对象权限、对象作者及依赖项 `version`/`type`）并校验可选 `i18n` 对象（`baseName` 与 `locales`）。所有声明的权限 ID 同样必须属于 **60** 项规范 SDK 权限 ID（`isKnownPermissionId`）。
+- 仅使用文档列出的 Python manifest 字段（包括可选的 `python` 对象及其 `requiresPython` 和 `vendorDir`）；预检会拒绝未知字段，并校验 `vendorDir` 是归档内安全存在的相对目录且不含路径穿越或符号链接。旧版 v2 简写字段（顶层 `hotReload`、字符串 `permissions`、字符串 `authors`、可省略的 `permissions[].reason` 以及依赖项 `versionRange`/`optional`）仅在 `schemaVersion` 为 `2` 时允许；`schemaVersion` `3`–`5` 必须使用规范字段（`category`、`lifecycle.hotReload`、带非空 `reason` 的对象权限、对象作者及依赖项 `version`/`type`）并校验可选 `i18n` 对象（`baseName` 与 `locales`）。所有声明的权限 ID 同样必须属于 **72** 项规范 SDK 权限 ID（`isKnownPermissionId`）。
 - 当 `plugin.json` 声明了 `i18n` 时，预检会自动从 ZIP 中提取对应的 `.properties` 多语包（`<baseName>.properties` 与 `<baseName>_<locale>.properties`），用于填充本地化 `plugin.name` 与 `plugin.description`。
 - 注意预检与运行时默认值：当 `environment` 或 `environment.requiresCubism` 省略或为 `null` 时，插件目录预检与运行时（`PythonPluginManifestReader.normalize`）均将 `environment.requiresCubism` 默认设为 `true`。不依赖 Cubism 的 Python 插件必须显式声明 `"environment": { "requiresCubism": false }`。省略 `turboismApi` 时默认为 `[0.70.0,1.0.0)`；请声明规范的权限 ID 并将 `turboismApi` 设置为下限至少为 `0.70.17` 的范围（例如 `"[0.70.17,)"`）以确保 Python 运行时兼容。
 - 在包根目录或单一顶层文件夹中包含 `README.md`，可选 `README_zh.md`、`README_ja.md` 和 `README_ko.md`。每个文件不得超过 1 MiB。
@@ -44,15 +44,18 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 
 插件目录预检不会对 Python 插件跳过审计：它会对归档运行 L2 Python AST 能力扫描（`scanPythonZip`），并核对所有检测到的敏感调用是否都有对应的已声明权限。扫描器执行以下硬性上限：
 
-- **单文件上限**：单个 `.py` 文件 2 MiB
-- **Python 源码总计**：归档内所有 `.py` 文件合计 16 MiB
-- **文件数量**：最多 512 个 Python 文件
+- **单文件上限**：单个 `.py` 或 `.pyw` 源码文件 2 MiB
+- **Python 源码总计**：归档内所有非 vendor `.py` 与 `.pyw` 文件合计 16 MiB
+- **文件数量**：最多 512 个非 vendor Python 文件
+- **Vendor 目录独立配额**（`vendorDir`，默认 `vendor`）：最多 **1,024** 个 vendor Python 文件，总大小不超过 **32 MiB**
 - **AST 深度**：最大深度 128
 
 为防止静态分析绕过，Python AST 扫描器还会执行以下反绕过加固检查：
 
 - **NFKC Unicode 归一化**：对 PEP 3131 非 ASCII 标识符先执行 Unicode **NFKC** 归一化，再匹配关键字、内建函数与敏感能力。
-- **13 个敏感 dunder 属性**（`SENSITIVE_DUNDER_ATTRS`）：检测 `__class__`、`__mro__`、`__base__`、`__bases__`、`__subclasses__`、`__globals__`、`__builtins__`、`__import__`、`__loader__`、`__spec__`、`__code__`、`__closure__` 与 `__getattribute__` 等自省或沙箱逃逸属性访问。
+- **PEP 263 源码编码限制**：仅允许 UTF-8 编码声明（`utf-8`、`utf8`、`utf-8-sig`、`utf8-sig`）；非 UTF-8 的 PEP 263 编码声明会触发 fail-closed 的 `dynamic_loading_or_reflection` 告警并阻止 PR 自动合并。
+- **14 个敏感 dunder 属性**（`SENSITIVE_DUNDER_ATTRS`）：检测 `__class__`、`__mro__`、`__base__`、`__bases__`、`__subclasses__`、`__globals__`、`__builtins__`、`__import__`、`__loader__`、`__spec__`、`__code__`、`__closure__`、`__getattribute__` 与 `__dict__` 等自省或沙箱逃逸属性访问。
+- **命名空间反射内建函数**：调用或引用 `vars`、`globals`、`locals`（含 `builtins.*` 形式）会按 `dynamic_loading_or_reflection` 标记，并要求声明 `turboism.host.unsafe`。
 - **多跳别名追踪**：迭代解析链式模块与内建函数别名（`MAX_ALIAS_PASSES = 8`、`MAX_ALIAS_HOPS = 16`）。
 
 ## 产物大小限制
