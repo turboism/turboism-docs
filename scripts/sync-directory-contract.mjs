@@ -1,0 +1,367 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  parseRequiredOptionValue,
+  readGitCommit,
+  writeOrCheckJsonArtifact,
+} from "./sync-source-helpers.mjs";
+
+const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const defaultOutputPath = join(docsRoot, "lib", "directory-contract", "data.json");
+
+export const DIRECTORY_CONTRACT_FORMAT = "turboism-docs.directory-contract/v1";
+
+const PERMISSION_IDS_REL_PATH = join("lib", "permissions", "permission-ids.txt");
+const PYTHON_AST_RULES_REL_PATH = join("lib", "submissions", "python-ast-rules.json");
+const BYTECODE_SCAN_REL_PATH = join("lib", "submissions", "bytecode-scan.mjs");
+
+const BYTES_PER_MIB = 1024 * 1024;
+
+const BYTECODE_CATEGORY_MAP = Object.freeze({
+  PROCESS_EXECUTION: "process_execution",
+  NETWORK_IO: "network_io",
+  FILESYSTEM_IO: "filesystem_io",
+  NATIVE_OR_UNSAFE: "native_or_unsafe",
+  DYNAMIC_LOADING_OR_REFLECTION: "dynamic_loading_or_reflection",
+});
+
+const REPRESENTATIVE_BYTECODE_TARGETS = Object.freeze([
+  "java.awt.Desktop",
+  "javax.net.SocketFactory",
+  "javax.net.ServerSocketFactory",
+  "java.nio.channels.AsynchronousFileChannel",
+  "java.nio.channels.AsynchronousSocketChannel",
+  "java.io.FileInputStream",
+  "java.io.FileReader",
+]);
+
+function isUsableDirectorySourceRoot(resolved) {
+  return (
+    existsSync(join(resolved, PERMISSION_IDS_REL_PATH)) &&
+    existsSync(join(resolved, PYTHON_AST_RULES_REL_PATH)) &&
+    existsSync(join(resolved, BYTECODE_SCAN_REL_PATH))
+  );
+}
+
+/**
+ * Resolves the `turboism-plugin-directory` source repository root in deterministic order:
+ * 1. Explicit `sourceArgument` (fails closed without falling back if invalid).
+ * 2. `env.TURBOISM_PLUGIN_DIRECTORY_ROOT`.
+ * 3. Caller-provided `extraCandidates`.
+ * 4. Upward traversal from `docsRoot` checking `turboism-plugin-directory`.
+ */
+export function resolveDirectorySourceRoot({
+  sourceArgument,
+  rootDir = docsRoot,
+  env = process.env,
+  extraCandidates = [],
+} = {}) {
+  const notFoundMessage = `turboism-plugin-directory source repository with ${PERMISSION_IDS_REL_PATH}, ${PYTHON_AST_RULES_REL_PATH}, and ${BYTECODE_SCAN_REL_PATH} not found. Pass its directory or set TURBOISM_PLUGIN_DIRECTORY_ROOT.`;
+
+  if (sourceArgument) {
+    const resolved = resolve(sourceArgument);
+    if (!isUsableDirectorySourceRoot(resolved)) {
+      throw new Error(notFoundMessage);
+    }
+    return resolved;
+  }
+
+  const conventionalCandidates = [];
+  if (rootDir) {
+    let current = resolve(rootDir);
+    while (true) {
+      conventionalCandidates.push(join(current, "turboism-plugin-directory"));
+      const parent = dirname(current);
+      if (parent === current) {
+        break;
+      }
+      current = parent;
+    }
+  }
+
+  const rawCandidates = [
+    env?.TURBOISM_PLUGIN_DIRECTORY_ROOT,
+    ...extraCandidates,
+    ...conventionalCandidates,
+  ].filter(Boolean);
+
+  const seen = new Set();
+  for (const candidate of rawCandidates) {
+    const resolved = resolve(candidate);
+    if (seen.has(resolved)) {
+      continue;
+    }
+    seen.add(resolved);
+    if (isUsableDirectorySourceRoot(resolved)) {
+      return resolved;
+    }
+  }
+
+  throw new Error(notFoundMessage);
+}
+
+export function parsePermissionIds(source) {
+  const normalized = source.replace(/\r\n/g, "\n");
+  const ids = [];
+  const seen = new Set();
+
+  for (const rawLine of normalized.split("\n")) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) {
+      continue;
+    }
+    if (seen.has(line)) {
+      throw new Error(`Duplicate permission ID in permission-ids.txt: ${line}`);
+    }
+    seen.add(line);
+    ids.push(line);
+  }
+
+  if (ids.length === 0) {
+    throw new Error("Could not parse any canonical permission IDs from permission-ids.txt");
+  }
+
+  return {
+    canonicalCount: ids.length,
+    ids,
+  };
+}
+
+function requirePositiveInteger(value, label) {
+  if (!Number.isInteger(value) || value <= 0) {
+    throw new Error(`Expected positive integer for ${label}, got: ${value}`);
+  }
+  return value;
+}
+
+function requireNonEmptyStringArray(value, label) {
+  if (
+    !Array.isArray(value) ||
+    value.length === 0 ||
+    value.some((item) => typeof item !== "string" || item.trim().length === 0)
+  ) {
+    throw new Error(`Expected non-empty string array for ${label}`);
+  }
+  return [...value];
+}
+
+function bytesToWholeMiB(bytes, label) {
+  if (bytes % BYTES_PER_MIB !== 0) {
+    throw new Error(`Expected ${label} (${bytes}) to be an exact multiple of 1 MiB`);
+  }
+  return bytes / BYTES_PER_MIB;
+}
+
+export function parsePythonAstRules(source) {
+  const parsed = JSON.parse(source);
+  const quotas = parsed?.quotas;
+  const rules = parsed?.rules;
+
+  if (!quotas || typeof quotas !== "object") {
+    throw new Error("Missing quotas block in python-ast-rules.json");
+  }
+  if (!rules || typeof rules !== "object") {
+    throw new Error("Missing rules block in python-ast-rules.json");
+  }
+
+  const maxPythonFileBytes = requirePositiveInteger(
+    quotas.maxPythonFileBytes,
+    "quotas.maxPythonFileBytes",
+  );
+  const maxTotalPythonBytes = requirePositiveInteger(
+    quotas.maxTotalPythonBytes,
+    "quotas.maxTotalPythonBytes",
+  );
+  const maxPythonFiles = requirePositiveInteger(quotas.maxPythonFiles, "quotas.maxPythonFiles");
+  const maxVendoredPythonFiles = requirePositiveInteger(
+    quotas.maxVendoredPythonFiles,
+    "quotas.maxVendoredPythonFiles",
+  );
+  const maxTotalVendoredPythonBytes = requirePositiveInteger(
+    quotas.maxTotalVendoredPythonBytes,
+    "quotas.maxTotalVendoredPythonBytes",
+  );
+  const maxAstDepth = requirePositiveInteger(quotas.maxAstDepth, "quotas.maxAstDepth");
+  const defaultVendorDir =
+    typeof quotas.defaultVendorDir === "string" && quotas.defaultVendorDir.trim().length > 0
+      ? quotas.defaultVendorDir.trim()
+      : null;
+  if (!defaultVendorDir) {
+    throw new Error("Expected non-empty string for quotas.defaultVendorDir");
+  }
+  const pythonSourceExtensions = requireNonEmptyStringArray(
+    quotas.pythonSourceExtensions,
+    "quotas.pythonSourceExtensions",
+  );
+
+  const sensitiveDunderAttrs = requireNonEmptyStringArray(
+    rules.sensitiveDunderAttrs,
+    "rules.sensitiveDunderAttrs",
+  );
+  const namespaceReflectionBuiltins = requireNonEmptyStringArray(
+    rules.namespaceReflectionBuiltins,
+    "rules.namespaceReflectionBuiltins",
+  );
+  const allowedPep263Encodings = requireNonEmptyStringArray(
+    rules.allowedPep263Encodings,
+    "rules.allowedPep263Encodings",
+  );
+  const maxAliasPasses = requirePositiveInteger(rules.maxAliasPasses, "rules.maxAliasPasses");
+  const maxAliasHops = requirePositiveInteger(rules.maxAliasHops, "rules.maxAliasHops");
+
+  return {
+    quotas: {
+      maxPythonFileBytes,
+      maxPythonFileMiB: bytesToWholeMiB(maxPythonFileBytes, "quotas.maxPythonFileBytes"),
+      maxTotalPythonBytes,
+      maxTotalPythonMiB: bytesToWholeMiB(maxTotalPythonBytes, "quotas.maxTotalPythonBytes"),
+      maxPythonFiles,
+      maxVendoredPythonFiles,
+      maxTotalVendoredPythonBytes,
+      maxTotalVendoredPythonMiB: bytesToWholeMiB(
+        maxTotalVendoredPythonBytes,
+        "quotas.maxTotalVendoredPythonBytes",
+      ),
+      maxAstDepth,
+      defaultVendorDir,
+      pythonSourceExtensions,
+    },
+    rules: {
+      sensitiveDunderAttrsCount: sensitiveDunderAttrs.length,
+      sensitiveDunderAttrs,
+      namespaceReflectionBuiltins,
+      allowedPep263Encodings,
+      maxAliasPasses,
+      maxAliasHops,
+    },
+  };
+}
+
+function normalizeJvmOwner(owner, matchType) {
+  if (matchType === "prefix" || owner.endsWith("/")) {
+    return `${owner.replace(/\/+$/, "").replaceAll("/", ".")}.*`;
+  }
+  return owner.replaceAll("/", ".");
+}
+
+export function parseJavaBytecodeRules(source) {
+  const normalized = source.replace(/\r\n/g, "\n");
+  const rulesBlockMatch = normalized.match(
+    /const\s+CAPABILITY_RULES\s*=\s*Object\.freeze\(\[([\s\S]*?)\]\);/,
+  );
+  if (!rulesBlockMatch) {
+    throw new Error("Could not locate CAPABILITY_RULES in bytecode-scan.mjs");
+  }
+
+  const block = rulesBlockMatch[1];
+  const entryPattern =
+    /\{\s*category:\s*CAPABILITY_CATEGORIES\.([A-Z_]+)\s*,\s*matchType:\s*"(exact|prefix)"\s*,\s*owner:\s*"([^"]+)"[\s\S]*?\}/g;
+
+  const targetsByCategory = {};
+  const allTargets = new Set();
+  let match;
+  while ((match = entryPattern.exec(block)) !== null) {
+    const [, categoryKey, matchType, owner] = match;
+    const category = BYTECODE_CATEGORY_MAP[categoryKey];
+    if (!category) {
+      throw new Error(`Unknown CAPABILITY_CATEGORIES key in bytecode-scan.mjs: ${categoryKey}`);
+    }
+    const target = normalizeJvmOwner(owner, matchType);
+    if (!targetsByCategory[category]) {
+      targetsByCategory[category] = [];
+    }
+    if (!targetsByCategory[category].includes(target)) {
+      targetsByCategory[category].push(target);
+    }
+    allTargets.add(target);
+  }
+
+  const categories = Object.keys(targetsByCategory);
+  if (categories.length === 0) {
+    throw new Error("Could not extract any capability rules from bytecode-scan.mjs");
+  }
+
+  for (const requiredTarget of REPRESENTATIVE_BYTECODE_TARGETS) {
+    if (!allTargets.has(requiredTarget)) {
+      throw new Error(
+        `Expected representative JDK bytecode audit target "${requiredTarget}" not found in CAPABILITY_RULES`,
+      );
+    }
+  }
+
+  return {
+    categories,
+    representativeTargets: [...REPRESENTATIVE_BYTECODE_TARGETS],
+    targetsByCategory,
+  };
+}
+
+export function buildDirectoryContractData(sourceRoot) {
+  const permissionIdsPath = join(sourceRoot, PERMISSION_IDS_REL_PATH);
+  const pythonAstRulesPath = join(sourceRoot, PYTHON_AST_RULES_REL_PATH);
+  const bytecodeScanPath = join(sourceRoot, BYTECODE_SCAN_REL_PATH);
+
+  const permissionIdsSource = readFileSync(permissionIdsPath, "utf8");
+  const pythonAstRulesSource = readFileSync(pythonAstRulesPath, "utf8");
+  const bytecodeScanSource = readFileSync(bytecodeScanPath, "utf8");
+  const { short: sourceCommit, full: sourceCommitFull } = readGitCommit(sourceRoot);
+
+  const permissions = parsePermissionIds(permissionIdsSource);
+  const pythonAst = parsePythonAstRules(pythonAstRulesSource);
+  const javaBytecode = parseJavaBytecodeRules(bytecodeScanSource);
+
+  return {
+    format: DIRECTORY_CONTRACT_FORMAT,
+    sourceCommit,
+    sourceCommitFull,
+    sourceFiles: {
+      permissionIds: "lib/permissions/permission-ids.txt",
+      pythonAstRules: "lib/submissions/python-ast-rules.json",
+      bytecodeScan: "lib/submissions/bytecode-scan.mjs",
+    },
+    permissions,
+    pythonAst,
+    javaBytecode,
+  };
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  let sourceArgument;
+  let check = false;
+  let outputPath = defaultOutputPath;
+
+  for (const arg of args) {
+    if (arg === "--check") {
+      check = true;
+    } else if (arg.startsWith("--source=")) {
+      sourceArgument = parseRequiredOptionValue(arg, "--source");
+    } else if (arg.startsWith("--output=")) {
+      outputPath = resolve(parseRequiredOptionValue(arg, "--output"));
+    } else if (arg.startsWith("--")) {
+      throw new Error(`Unknown option: ${arg}`);
+    } else if (sourceArgument === undefined) {
+      sourceArgument = arg;
+    } else {
+      throw new Error(`Unexpected argument: ${arg}`);
+    }
+  }
+
+  const sourceRoot = resolveDirectorySourceRoot({ sourceArgument });
+  const data = buildDirectoryContractData(sourceRoot);
+  const summary = `(${data.permissions.canonicalCount} permissions, ${data.pythonAst.rules.sensitiveDunderAttrsCount} sensitive dunder attrs, ${data.javaBytecode.categories.length} bytecode categories)`;
+  writeOrCheckJsonArtifact({
+    outputPath,
+    data,
+    check,
+    artifactLabel: "Directory contract",
+    syncCommand: "npm run sync:directory-contract",
+    okMessage: `OK: ${outputPath} matches turboism-plugin-directory ${data.sourceCommit} ${summary}.`,
+    wroteMessage: `Wrote ${outputPath} from turboism-plugin-directory ${data.sourceCommit} ${summary}.`,
+  });
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}
