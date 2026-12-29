@@ -2246,7 +2246,7 @@ test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits, 16 MiB 
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "stable");
     const sharedCapabilities =
-      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 60 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage";
+      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 72 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage java.awt.Desktop SocketFactory ServerSocketFactory AsynchronousFileChannel AsynchronousSocketChannel FileInputStream FileReader";
     const validPages = {
       "": `Normalized Java \`.jar\` up to 32 MiB compressed / 128 MiB uncompressed. Stable (\`<= 0.70.16\`) desktop catalog verifier cap is 16 MiB. ${sharedCapabilities}`,
       ".zh": `规范化 Java \`.jar\` 压缩上限 32 MiB、解压上限 128 MiB。Stable（\`<= 0.70.16\`）桌面端目录校验器上限为 16 MiB。${sharedCapabilities}`,
@@ -2259,13 +2259,13 @@ test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits, 16 MiB 
     assert.deepEqual(checkStablePublishDocs(contentRoot), []);
 
     const stalePermissionPhrases = {
-      "": "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed. Enforces **55** canonical SDK permission IDs. skipped-python",
+      "": "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed. Enforces **55** canonical SDK permission IDs and **60** canonical SDK permission IDs. skipped-python",
       ".zh":
-        "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed. 严格校验 **55** 项规范 SDK 权限 ID。skipped-python",
+        "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed. 严格校验 **55** 项规范 SDK 权限 ID 与 **60** 项规范 SDK 权限 ID。skipped-python",
       ".ja":
-        "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed. **55** 種類の正規 SDK permission ID を検証。skipped-python",
+        "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed. **55** 種類の正規 SDK permission ID と **60** 種類の正規 SDK permission ID を検証。skipped-python",
       ".ko":
-        "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed. **55**개 표준 SDK 권한 ID를 검증. skipped-python",
+        "Normalized Java `.jar` up to 100 MiB compressed / 400 MiB uncompressed. **55**개 표준 SDK 권한 ID 및 **60**개 표준 SDK 권한 ID를 검증. skipped-python",
     };
     for (const [suffix, body] of Object.entries(stalePermissionPhrases)) {
       writeFixtureFile(contentRoot, `build-a-plugin/publish${suffix}.mdx`, body);
@@ -2278,9 +2278,13 @@ test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits, 16 MiB 
       assert.ok(
         errors.some((msg) => msg.includes("55 canonical SDK permissions") && msg.includes(pubFile)),
       );
+      assert.ok(
+        errors.some((msg) => msg.includes("60 canonical SDK permissions") && msg.includes(pubFile)),
+      );
       assert.ok(errors.some((msg) => msg.includes('"32 MiB"') && msg.includes(pubFile)));
       assert.ok(errors.some((msg) => msg.includes('"0.70.16"') && msg.includes(pubFile)));
-      assert.ok(errors.some((msg) => msg.includes('"60"') && msg.includes(pubFile)));
+      assert.ok(errors.some((msg) => msg.includes('"72"') && msg.includes(pubFile)));
+      assert.ok(errors.some((msg) => msg.includes('"java.awt.Desktop"') && msg.includes(pubFile)));
       assert.ok(
         errors.some((msg) => msg.includes('"missing_security_audit"') && msg.includes(pubFile)),
       );
@@ -2309,7 +2313,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
   withTempDir((dir) => {
     const contentRoot = path.join(dir, "content", "docs", "beta");
     const sharedCapabilities =
-      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 60 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage skipped-python skipped_python_audit NFKC SENSITIVE_DUNDER_ATTRS MAX_ALIAS_PASSES MAX_ALIAS_HOPS";
+      "POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 72 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage java.awt.Desktop SocketFactory ServerSocketFactory AsynchronousFileChannel AsynchronousSocketChannel FileInputStream FileReader skipped-python skipped_python_audit NFKC SENSITIVE_DUNDER_ATTRS MAX_ALIAS_PASSES MAX_ALIAS_HOPS 14 __dict__ PEP 263 vars globals locals turboism.host.unsafe 1,024 32 MiB .py .pyw";
     const pythonPreflightTokens = "100 .pyc .pyo .whl .egg .so .pyd .dll .dylib";
     const validPublishPages = {
       "": [
@@ -2395,7 +2399,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       "build-a-plugin/publish.mdx",
       [
         "## Prepare a Python plugin ZIP",
-        '- Put `plugin.json` (`schemaVersion: 2`, `language: "py"`) at root. Enforces **55** canonical SDK permission IDs.',
+        '- Put `plugin.json` (`schemaVersion: 2`, `language: "py"`) at root. Enforces **55** canonical SDK permission IDs and **60** canonical SDK permission IDs. Checks **13** sensitive dunder attributes.',
         "- Keep the ZIP at or below 16 MiB, uncompressed content at or below 64 MiB, and entries at or below 512.",
         "- Plugin Directory accepts up to 100 MiB compressed, 400 MiB uncompressed, and 65,536 entries.",
         "- Records requiresCubism: false, preflight defaults `requiresCubism` to `false`, and skips the JVM bytecode audit.",
@@ -2409,7 +2413,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       "build-a-plugin/publish.zh.mdx",
       [
         "## 准备 Python 插件 ZIP",
-        "- 将 `plugin.json`（`schemaVersion: 2`）放在根目录；插件目录允许 100 MiB / 400 MiB / 65,536，严格校验 **55** 项规范 SDK 权限 ID。",
+        "- 将 `plugin.json`（`schemaVersion: 2`）放在根目录；插件目录允许 100 MiB / 400 MiB / 65,536，严格校验 **55** 项规范 SDK 权限 ID 与 **60** 项规范 SDK 权限 ID，检测 **13** 个敏感 dunder 属性。",
         "- 插件目录预检缺省时会将 `requiresCubism` 默认设为 `false`，并跳过 JVM 字节码审计。",
         "- 在桌面端校验器上限提高前保持 16 MiB 以内。",
         "## 通过插件目录向导提交",
@@ -2421,7 +2425,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       "build-a-plugin/publish.ja.mdx",
       [
         "## Python プラグイン ZIP を準備する",
-        "- `plugin.json`（`schemaVersion: 2`）、Plugin Directory では 100 MiB / 400 MiB / 65,536、**55** 種類の正規 SDK permission ID を検証。",
+        "- `plugin.json`（`schemaVersion: 2`）、Plugin Directory では 100 MiB / 400 MiB / 65,536、**55** 種類の正規 SDK permission ID と **60** 種類の正規 SDK permission ID を検証、**13** 個の機密 dunder 属性。",
         "- Plugin Directory プリフライトは省略時に `requiresCubism` を `false` に設定し、JVM バイトコード監査はスキップします。",
         "- デスクトップ検証器の上限が引き上げられるまで 16 MiB 以下。",
         "## Plugin Directory ウィザードで提出する",
@@ -2433,7 +2437,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       "build-a-plugin/publish.ko.mdx",
       [
         "## Python 플러그인 ZIP 준비",
-        "- `plugin.json`(`schemaVersion: 2`), 플러그인 디렉터리는 100 MiB / 400 MiB / 65,536, **55**개 표준 SDK 권한 ID를 검증.",
+        "- `plugin.json`(`schemaVersion: 2`), 플러그인 디렉터리는 100 MiB / 400 MiB / 65,536, **55**개 표준 SDK 권한 ID 및 **60**개 표준 SDK 권한 ID를 검증, **13**개 민감 dunder 속성.",
         "- 플러그인 디렉터리 사전 검사는 생략 시 `requiresCubism`을 `false`로 기본 설정하고 JVM 바이트코드 감사는 건너뜁니다.",
         "- 데스크톱 검증기 상한이 올라갈 때까지 16 MiB 이하로 유지하세요.",
         "## 플러그인 디렉터리 마법사로 제출",
@@ -2562,6 +2566,36 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
       assert.ok(
         errors.some((msg) => msg.includes("55 canonical SDK permissions") && msg.includes(pubFile)),
         `Expected stale 55 canonical SDK permissions violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes("60 canonical SDK permissions") && msg.includes(pubFile)),
+        `Expected stale 60 canonical SDK permissions violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some(
+          (msg) => msg.includes("13 sensitive dunder attributes") && msg.includes(pubFile),
+        ),
+        `Expected stale 13 sensitive dunder attributes violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"72"') && msg.includes(pubFile)),
+        `Expected missing 72 permission count violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"__dict__"') && msg.includes(pubFile)),
+        `Expected missing __dict__ token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"PEP 263"') && msg.includes(pubFile)),
+        `Expected missing PEP 263 token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"java.awt.Desktop"') && msg.includes(pubFile)),
+        `Expected missing java.awt.Desktop token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"1,024"') && msg.includes(pubFile)),
+        `Expected missing 1,024 vendor quota violation in ${pubFile}`,
       );
       assert.ok(
         errors.some((msg) => msg.includes('"missing_security_audit"') && msg.includes(pubFile)),

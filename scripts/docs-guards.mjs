@@ -1,7 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { basename, dirname, extname, join, relative } from "node:path";
+import { basename, dirname, extname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { readChannelDeletions } from "./compose-channels.mjs";
 import { compareReleaseVersions } from "./publish-sdk-api.mjs";
+import { DIRECTORY_CONTRACT_FORMAT } from "./sync-directory-contract.mjs";
 import { MIN_STRICT_PYTHON_ROOT_EXPORTS_VERSION } from "./sync-python-sdk-api.mjs";
 import { isExactFilePattern } from "./sync-sdk-api.mjs";
 
@@ -2109,6 +2111,29 @@ export function checkPythonSdkSnippets(repoRoot, contentRoot, options = {}) {
   return errors;
 }
 
+const DIRECTORY_CONTRACT_DEFAULT_PATH = join("lib", "directory-contract", "data.json");
+
+function loadDirectoryContractSnapshot(
+  contractPath = resolve(
+    dirname(fileURLToPath(import.meta.url)),
+    "..",
+    DIRECTORY_CONTRACT_DEFAULT_PATH,
+  ),
+) {
+  const parsed = JSON.parse(readFileSync(contractPath, "utf8"));
+  if (parsed?.format !== DIRECTORY_CONTRACT_FORMAT) {
+    throw new Error(`Unexpected directory contract format at ${contractPath}: ${parsed?.format}`);
+  }
+  return parsed;
+}
+
+function buildOptionalCommaIntegerPattern(value) {
+  const formatted = value.toLocaleString("en-US");
+  return new RegExp(`\\b${formatted.replaceAll(",", ",?")}\\b`);
+}
+
+const DIRECTORY_CONTRACT = loadDirectoryContractSnapshot();
+
 export const PUBLISH_CONTRACT_BASELINE = Object.freeze({
   javaJar: Object.freeze({
     maxCompressedMiB: 32,
@@ -2127,6 +2152,37 @@ export const PUBLISH_CONTRACT_BASELINE = Object.freeze({
     betaMaxMiB: 32,
     betaMinVersion: "0.70.19-beta.1",
   }),
+  canonicalPermissionCount: DIRECTORY_CONTRACT.permissions.canonicalCount,
+  pythonAst: Object.freeze({
+    maxPythonFileMiB: DIRECTORY_CONTRACT.pythonAst.quotas.maxPythonFileMiB,
+    maxTotalPythonMiB: DIRECTORY_CONTRACT.pythonAst.quotas.maxTotalPythonMiB,
+    maxPythonFiles: DIRECTORY_CONTRACT.pythonAst.quotas.maxPythonFiles,
+    maxVendoredPythonFiles: DIRECTORY_CONTRACT.pythonAst.quotas.maxVendoredPythonFiles,
+    maxTotalVendoredPythonMiB: DIRECTORY_CONTRACT.pythonAst.quotas.maxTotalVendoredPythonMiB,
+    maxAstDepth: DIRECTORY_CONTRACT.pythonAst.quotas.maxAstDepth,
+    defaultVendorDir: DIRECTORY_CONTRACT.pythonAst.quotas.defaultVendorDir,
+    pythonSourceExtensions: Object.freeze([
+      ...DIRECTORY_CONTRACT.pythonAst.quotas.pythonSourceExtensions,
+    ]),
+    sensitiveDunderAttrsCount: DIRECTORY_CONTRACT.pythonAst.rules.sensitiveDunderAttrsCount,
+    sensitiveDunderAttrs: Object.freeze([
+      ...DIRECTORY_CONTRACT.pythonAst.rules.sensitiveDunderAttrs,
+    ]),
+    namespaceReflectionBuiltins: Object.freeze([
+      ...DIRECTORY_CONTRACT.pythonAst.rules.namespaceReflectionBuiltins,
+    ]),
+    allowedPep263Encodings: Object.freeze([
+      ...DIRECTORY_CONTRACT.pythonAst.rules.allowedPep263Encodings,
+    ]),
+    maxAliasPasses: DIRECTORY_CONTRACT.pythonAst.rules.maxAliasPasses,
+    maxAliasHops: DIRECTORY_CONTRACT.pythonAst.rules.maxAliasHops,
+  }),
+  javaBytecode: Object.freeze({
+    categories: Object.freeze([...DIRECTORY_CONTRACT.javaBytecode.categories]),
+    representativeTargets: Object.freeze([
+      ...DIRECTORY_CONTRACT.javaBytecode.representativeTargets,
+    ]),
+  }),
 });
 
 const STALE_ARCHIVE_LIMIT_PATTERNS = [
@@ -2138,6 +2194,18 @@ const STALE_PERMISSION_COUNT_PATTERNS = [
     label: "stale 55 canonical SDK permissions claim",
     pattern:
       /(?:\*\*)?55(?:\*\*)?\s*(?:canonical\s+SDK\s+permission|项规范\s*SDK\s*权限|種類の正規\s*SDK\s*permission|개\s*표준\s*SDK\s*권한)/i,
+  },
+  {
+    label: "stale 60 canonical SDK permissions claim",
+    pattern:
+      /(?:\*\*)?60(?:\*\*)?\s*(?:canonical\s+SDK\s+permission|项规范\s*SDK\s*权限|種類の正規\s*SDK\s*permission|개\s*표준\s*SDK\s*권한)/i,
+  },
+];
+const STALE_DUNDER_COUNT_PATTERNS = [
+  {
+    label: "stale 13 sensitive dunder attributes claim",
+    pattern:
+      /(?:\*\*)?13(?:\*\*)?\s*(?:sensitive\s+dunder\s+attribute|个敏感\s*dunder\s*属性|個の機密\s*dunder\s*属性|개\s*민감\s*dunder\s*속성)/i,
   },
 ];
 const STALE_BETA_VERIFIER_CAP_PATTERNS = [
@@ -2207,13 +2275,16 @@ const SHARED_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
   "altText",
   "META-INF/turboism/changelog/CHANGELOG.md",
   "64 KiB",
-  "60",
+  String(PUBLISH_CONTRACT_BASELINE.canonicalPermissionCount),
   "isKnownPermissionId",
   "needs-security-review",
   "evaluateAutoMergeEligibility",
   "missing_security_audit",
   "3 MiB",
   "localStorage",
+  ...PUBLISH_CONTRACT_BASELINE.javaBytecode.representativeTargets.map((target) =>
+    target === "java.awt.Desktop" ? target : target.slice(target.lastIndexOf(".") + 1),
+  ),
 ]);
 const BETA_ONLY_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
   "skipped-python",
@@ -2222,7 +2293,17 @@ const BETA_ONLY_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
   "SENSITIVE_DUNDER_ATTRS",
   "MAX_ALIAS_PASSES",
   "MAX_ALIAS_HOPS",
+  String(PUBLISH_CONTRACT_BASELINE.pythonAst.sensitiveDunderAttrsCount),
+  ...PUBLISH_CONTRACT_BASELINE.pythonAst.sensitiveDunderAttrs.filter((attr) => attr === "__dict__"),
+  "PEP 263",
+  ...PUBLISH_CONTRACT_BASELINE.pythonAst.namespaceReflectionBuiltins,
+  "turboism.host.unsafe",
+  `${PUBLISH_CONTRACT_BASELINE.pythonAst.maxTotalVendoredPythonMiB} MiB`,
+  ...PUBLISH_CONTRACT_BASELINE.pythonAst.pythonSourceExtensions,
 ]);
+const BETA_VENDOR_FILE_LIMIT_PATTERN = buildOptionalCommaIntegerPattern(
+  PUBLISH_CONTRACT_BASELINE.pythonAst.maxVendoredPythonFiles,
+);
 const BETA_PYTHON_SECTION_CAPABILITY_TOKENS = Object.freeze([
   "CHANGELOG.md",
   ".properties",
@@ -2237,7 +2318,13 @@ const BETA_PYTHON_SECTION_CAPABILITY_TOKENS = Object.freeze([
   ".dll",
   ".dylib",
 ]);
-const STABLE_FORBIDDEN_PUBLISH_TOKENS = Object.freeze(["skipped-python", "skipped_python_audit"]);
+const STABLE_FORBIDDEN_PUBLISH_TOKENS = Object.freeze([
+  "skipped-python",
+  "skipped_python_audit",
+  "SENSITIVE_DUNDER_ATTRS",
+  "PEP 263",
+  ".pyw",
+]);
 
 /** Verifies Stable publishing docs across all locales stay aligned with the 32 MiB / 128 MiB directory contract, 16 MiB Stable desktop verifier cap, and shipped directory capabilities without leaking Beta-only Python rules. */
 export function checkStablePublishDocs(contentRoot, requiredLocales = DEFAULT_REQUIRED_LOCALES) {
@@ -2308,6 +2395,7 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       ...STALE_BETA_VERIFIER_CAP_PATTERNS,
       ...STALE_PREFLIGHT_REQUIRES_CUBISM_FALSE_PATTERNS,
       ...STALE_PERMISSION_COUNT_PATTERNS,
+      ...STALE_DUNDER_COUNT_PATTERNS,
     ]) {
       if (pattern.test(raw)) {
         errors.push(`Found ${label} in ${rel}`);
@@ -2324,6 +2412,11 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       if (!raw.includes(token)) {
         errors.push(`Missing required Beta publish contract token "${token}" in ${rel}`);
       }
+    }
+    if (!BETA_VENDOR_FILE_LIMIT_PATTERN.test(raw)) {
+      errors.push(
+        `Missing required Beta publish contract vendor file quota "${PUBLISH_CONTRACT_BASELINE.pythonAst.maxVendoredPythonFiles.toLocaleString("en-US")}" in ${rel}`,
+      );
     }
 
     const sectionMatch = raw.match(PYTHON_ZIP_SECTION_PATTERN);
