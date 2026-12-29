@@ -14,7 +14,9 @@ export const DIRECTORY_CONTRACT_FORMAT = "turboism-docs.directory-contract/v1";
 
 const PERMISSION_IDS_REL_PATH = join("lib", "permissions", "permission-ids.txt");
 const PYTHON_AST_RULES_REL_PATH = join("lib", "submissions", "python-ast-rules.json");
+const PYTHON_AST_SCAN_REL_PATH = join("lib", "submissions", "python-ast-scan.mjs");
 const BYTECODE_SCAN_REL_PATH = join("lib", "submissions", "bytecode-scan.mjs");
+const OWNERSHIP_REL_PATH = join("lib", "submissions", "ownership.mjs");
 
 const BYTES_PER_MIB = 1024 * 1024;
 
@@ -34,13 +36,21 @@ const REPRESENTATIVE_BYTECODE_TARGETS = Object.freeze([
   "java.nio.channels.AsynchronousSocketChannel",
   "java.io.FileInputStream",
   "java.io.FileReader",
+  "java.nio.file.spi.FileSystemProvider",
+  "java.lang.Runtime",
+  "java.beans.Expression",
+  "java.beans.Statement",
+  "java.beans.XMLDecoder",
+  "javax.tools.ToolProvider",
 ]);
 
 function isUsableDirectorySourceRoot(resolved) {
   return (
     existsSync(join(resolved, PERMISSION_IDS_REL_PATH)) &&
     existsSync(join(resolved, PYTHON_AST_RULES_REL_PATH)) &&
-    existsSync(join(resolved, BYTECODE_SCAN_REL_PATH))
+    existsSync(join(resolved, PYTHON_AST_SCAN_REL_PATH)) &&
+    existsSync(join(resolved, BYTECODE_SCAN_REL_PATH)) &&
+    existsSync(join(resolved, OWNERSHIP_REL_PATH))
   );
 }
 
@@ -57,7 +67,7 @@ export function resolveDirectorySourceRoot({
   env = process.env,
   extraCandidates = [],
 } = {}) {
-  const notFoundMessage = `turboism-plugin-directory source repository with ${PERMISSION_IDS_REL_PATH}, ${PYTHON_AST_RULES_REL_PATH}, and ${BYTECODE_SCAN_REL_PATH} not found. Pass its directory or set TURBOISM_PLUGIN_DIRECTORY_ROOT.`;
+  const notFoundMessage = `turboism-plugin-directory source repository with ${PERMISSION_IDS_REL_PATH}, ${PYTHON_AST_RULES_REL_PATH}, ${PYTHON_AST_SCAN_REL_PATH}, ${BYTECODE_SCAN_REL_PATH}, and ${OWNERSHIP_REL_PATH} not found. Pass its directory or set TURBOISM_PLUGIN_DIRECTORY_ROOT.`;
 
   if (sourceArgument) {
     const resolved = resolve(sourceArgument);
@@ -153,7 +163,7 @@ function bytesToWholeMiB(bytes, label) {
   return bytes / BYTES_PER_MIB;
 }
 
-export function parsePythonAstRules(source) {
+export function parsePythonAstRules(source, scanSource = null) {
   const parsed = JSON.parse(source);
   const quotas = parsed?.quotas;
   const rules = parsed?.rules;
@@ -207,8 +217,31 @@ export function parsePythonAstRules(source) {
     rules.allowedPep263Encodings,
     "rules.allowedPep263Encodings",
   );
+  const filesystemModules = requireNonEmptyStringArray(
+    rules.filesystemModules,
+    "rules.filesystemModules",
+  );
+  const processModules = requireNonEmptyStringArray(rules.processModules, "rules.processModules");
+  const osProcessAttrs = requireNonEmptyStringArray(rules.osProcessAttrs, "rules.osProcessAttrs");
+  const networkModules = requireNonEmptyStringArray(rules.networkModules, "rules.networkModules");
+  const dynamicModules = requireNonEmptyStringArray(rules.dynamicModules, "rules.dynamicModules");
+  const pathlibReadMethods = requireNonEmptyStringArray(
+    rules.pathlibReadMethods,
+    "rules.pathlibReadMethods",
+  );
+  const pathlibWriteMethods = requireNonEmptyStringArray(
+    rules.pathlibWriteMethods,
+    "rules.pathlibWriteMethods",
+  );
   const maxAliasPasses = requirePositiveInteger(rules.maxAliasPasses, "rules.maxAliasPasses");
   const maxAliasHops = requirePositiveInteger(rules.maxAliasHops, "rules.maxAliasHops");
+
+  const hasScanPathlibOpenSupport =
+    scanSource === null
+      ? true
+      : /["']pathlib\.Path\.open["']/.test(scanSource) &&
+        /resolveOpenPermissions\s*\(/.test(scanSource);
+  const pathlibPathOpenAudited = pathlibReadMethods.includes("open") && hasScanPathlibOpenSupport;
 
   return {
     quotas: {
@@ -232,6 +265,21 @@ export function parsePythonAstRules(source) {
       sensitiveDunderAttrs,
       namespaceReflectionBuiltins,
       allowedPep263Encodings,
+      filesystemModulesCount: filesystemModules.length,
+      filesystemModules,
+      processModulesCount: processModules.length,
+      processModules,
+      osProcessAttrsCount: osProcessAttrs.length,
+      osProcessAttrs,
+      networkModulesCount: networkModules.length,
+      networkModules,
+      dynamicModulesCount: dynamicModules.length,
+      dynamicModules,
+      pathlibReadMethodsCount: pathlibReadMethods.length,
+      pathlibReadMethods,
+      pathlibWriteMethodsCount: pathlibWriteMethods.length,
+      pathlibWriteMethods,
+      pathlibPathOpenAudited,
       maxAliasPasses,
       maxAliasHops,
     },
@@ -289,6 +337,11 @@ export function parseJavaBytecodeRules(source) {
       );
     }
   }
+  if (!targetsByCategory.native_or_unsafe?.includes("java.lang.Runtime")) {
+    throw new Error(
+      'Expected representative JDK bytecode audit target "java.lang.Runtime" (load/loadLibrary) under native_or_unsafe in CAPABILITY_RULES',
+    );
+  }
 
   return {
     categories,
@@ -297,19 +350,59 @@ export function parseJavaBytecodeRules(source) {
   };
 }
 
+export function parseReservedRouteSlugs(source) {
+  const normalized = source.replace(/\r\n/g, "\n");
+  const blockMatch = normalized.match(
+    /export\s+const\s+RESERVED_ROUTE_SLUGS\s*=\s*Object\.freeze\(\[([\s\S]*?)\]\);/,
+  );
+  if (!blockMatch) {
+    throw new Error("Could not locate RESERVED_ROUTE_SLUGS in ownership.mjs");
+  }
+
+  const slugs = [];
+  const seen = new Set();
+  const stringPattern = /["']([^"']+)["']/g;
+  let match;
+  while ((match = stringPattern.exec(blockMatch[1])) !== null) {
+    const slug = match[1].trim();
+    if (!slug) {
+      throw new Error("Empty slug entry in RESERVED_ROUTE_SLUGS");
+    }
+    if (seen.has(slug)) {
+      throw new Error(`Duplicate slug in RESERVED_ROUTE_SLUGS: ${slug}`);
+    }
+    seen.add(slug);
+    slugs.push(slug);
+  }
+
+  if (slugs.length === 0) {
+    throw new Error("Could not parse any reserved route slugs from ownership.mjs");
+  }
+
+  return {
+    reservedRouteSlugsCount: slugs.length,
+    reservedRouteSlugs: slugs,
+  };
+}
+
 export function buildDirectoryContractData(sourceRoot) {
   const permissionIdsPath = join(sourceRoot, PERMISSION_IDS_REL_PATH);
   const pythonAstRulesPath = join(sourceRoot, PYTHON_AST_RULES_REL_PATH);
+  const pythonAstScanPath = join(sourceRoot, PYTHON_AST_SCAN_REL_PATH);
   const bytecodeScanPath = join(sourceRoot, BYTECODE_SCAN_REL_PATH);
+  const ownershipPath = join(sourceRoot, OWNERSHIP_REL_PATH);
 
   const permissionIdsSource = readFileSync(permissionIdsPath, "utf8");
   const pythonAstRulesSource = readFileSync(pythonAstRulesPath, "utf8");
+  const pythonAstScanSource = readFileSync(pythonAstScanPath, "utf8");
   const bytecodeScanSource = readFileSync(bytecodeScanPath, "utf8");
+  const ownershipSource = readFileSync(ownershipPath, "utf8");
   const { short: sourceCommit, full: sourceCommitFull } = readGitCommit(sourceRoot);
 
   const permissions = parsePermissionIds(permissionIdsSource);
-  const pythonAst = parsePythonAstRules(pythonAstRulesSource);
+  const pythonAst = parsePythonAstRules(pythonAstRulesSource, pythonAstScanSource);
   const javaBytecode = parseJavaBytecodeRules(bytecodeScanSource);
+  const routing = parseReservedRouteSlugs(ownershipSource);
 
   return {
     format: DIRECTORY_CONTRACT_FORMAT,
@@ -318,11 +411,14 @@ export function buildDirectoryContractData(sourceRoot) {
     sourceFiles: {
       permissionIds: "lib/permissions/permission-ids.txt",
       pythonAstRules: "lib/submissions/python-ast-rules.json",
+      pythonAstScan: "lib/submissions/python-ast-scan.mjs",
       bytecodeScan: "lib/submissions/bytecode-scan.mjs",
+      ownership: "lib/submissions/ownership.mjs",
     },
     permissions,
     pythonAst,
     javaBytecode,
+    routing,
   };
 }
 
@@ -350,7 +446,7 @@ function main() {
 
   const sourceRoot = resolveDirectorySourceRoot({ sourceArgument });
   const data = buildDirectoryContractData(sourceRoot);
-  const summary = `(${data.permissions.canonicalCount} permissions, ${data.pythonAst.rules.sensitiveDunderAttrsCount} sensitive dunder attrs, ${data.javaBytecode.categories.length} bytecode categories)`;
+  const summary = `(${data.permissions.canonicalCount} permissions, ${data.pythonAst.rules.sensitiveDunderAttrsCount} sensitive dunder attrs, ${data.pythonAst.rules.filesystemModulesCount} filesystem/${data.pythonAst.rules.dynamicModulesCount} dynamic Python AST modules, ${data.javaBytecode.categories.length} bytecode categories, ${data.routing.reservedRouteSlugsCount} reserved route slugs)`;
   writeOrCheckJsonArtifact({
     outputPath,
     data,
