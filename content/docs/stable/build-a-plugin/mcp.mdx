@@ -1,9 +1,11 @@
 ---
 title: MCP
-description: Connect a trusted local client to the first-party loopback MCP plugin.
+description: Connect a trusted local client to the first-party loopback MCP plugin and browse the synced MCP catalog.
 ---
 
 MCP is provided by the bundled first-party Turboism MCP Server plugin. It is an integration path for trusted local external clients, not a fourth in-process extension type and not part of the in-process SDK lifecycle.
+
+<McpCatalogSummary />
 
 ## Connection requirements
 
@@ -16,10 +18,75 @@ For local clients, the recommended path is the bundled `TurboismMcpBridge` (`Tur
 1. Start Turboism, make sure the bundled **Turboism MCP Server** plugin is enabled, and open **Turboism → MCP Connection**. Both Stable 0.70.16 downloads (the Windows installer and the portable ZIP) include every bundled first-party plugin.
 2. **Stdio (recommended):** Copy the **Stdio client config** from **Turboism → MCP Connection** to launch `TurboismMcpBridge.java` with `java`. The bridge forwards stdio frames to the local server and supplies the bearer token automatically.
 3. **Direct Streamable HTTP:** Connect a trusted local MCP client to the displayed loopback endpoint (default `http://127.0.0.1:43123/mcp`). Read-only requests work without a token by default; configure `Authorization: Bearer <token>` (from `mcp.token`) for mutating tool calls and session close.
-4. Have the client complete `initialize`, retain the `MCP-Session-Id` returned for the session, send `notifications/initialized`, and include the negotiated protocol version (`2025-11-25` by default) on later requests.
-5. Use only the operations the installed plugin exposes.
+4. Use only the operations the installed plugin exposes.
 
 The endpoint, token, available operations, and client compatibility are capability-sensitive and can change between builds. If a client cannot complete this sequence, do not bypass loopback or authentication controls.
+
+## Client configuration examples
+
+Replace `<path-to-TurboismMcpBridge.java>` with the exact path shown in **Turboism → MCP Connection**. Because `TurboismMcpBridge.java` reads `mcp.token` locally from the plugin state directory, do not paste raw bearer tokens into shared config files or source control.
+
+### Generic `mcpServers` JSON (Stdio)
+
+```json
+{
+  "mcpServers": {
+    "turboism": {
+      "command": "java",
+      "args": ["<path-to-TurboismMcpBridge.java>"]
+    }
+  }
+}
+```
+
+### Claude Code
+
+Register the stdio bridge in a local project or user scope with the Claude Code CLI (or place the generic `mcpServers` block in `.mcp.json`):
+
+```bash
+claude mcp add --transport stdio turboism -- java "<path-to-TurboismMcpBridge.java>"
+```
+
+### Codex CLI
+
+Add a `[mcp_servers.turboism]` entry to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.turboism]
+command = "java"
+args = ["<path-to-TurboismMcpBridge.java>"]
+```
+
+### Cursor
+
+Add the stdio bridge entry to `.cursor/mcp.json` (workspace) or `~/.cursor/mcp.json` (global):
+
+```json
+{
+  "mcpServers": {
+    "turboism": {
+      "command": "java",
+      "args": ["<path-to-TurboismMcpBridge.java>"]
+    }
+  }
+}
+```
+
+## Authentication and session lifecycle
+
+Direct Streamable HTTP clients follow the standard MCP `2025-11-25` handshake on `http://127.0.0.1:43123/mcp`:
+
+1. Send `POST /mcp` with `initialize` (including `protocolVersion: "2025-11-25"` and client capabilities).
+2. Read the returned `MCP-Session-Id` response header and the negotiated `protocolVersion`.
+3. Send `notifications/initialized` with `MCP-Session-Id` and `MCP-Protocol-Version: 2025-11-25`.
+4. Attach `Authorization: Bearer <token>` (read locally from `mcp.token`) on all mutating tool calls, session `DELETE /mcp` close requests, and—when `turboism.mcp.requireAuthForRead=true` is enabled—read requests as well.
+5. Pass `expectedState` (CAS guard) on mutating writes; if another action modified the document or undo history, the server returns `STALE_STATE` so the client can re-read and retry safely.
+
+## Public MCP catalog
+
+The catalog below is synced at build time from the first-party Turboism MCP Server plugin for Stable 0.70.16. Every tool, resource, resource template, prompt, and error code has a stable anchor link for direct navigation and search.
+
+<McpCatalogReference />
 
 ## Keep extension paths separate
 

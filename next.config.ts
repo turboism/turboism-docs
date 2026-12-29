@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   allowedDevOrigins: ["localhost", "*.trycloudflare.com"],
   outputFileTracingIncludes: {
-    "/api/search": ["./lib/generated/sdk-symbols-*.json"],
+    "/api/search": ["./lib/generated/sdk-symbols-*.json", "./lib/generated/mcp-catalog-*.json"],
   },
   async rewrites() {
     return [
@@ -39,7 +39,37 @@ const nextConfig: NextConfig = {
         value: "noindex, nofollow",
       },
     ];
+    const sdkAssetCacheHeaders = [
+      {
+        key: "Cache-Control",
+        value: "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+      },
+    ];
     return [
+      {
+        source: "/sdk/:path+.:ext(css|js)",
+        headers: sdkAssetCacheHeaders,
+      },
+      {
+        source: "/api/sdk/:path+.:ext(css|js)",
+        headers: sdkAssetCacheHeaders,
+      },
+      {
+        source: "/sdk-beta/:path+.:ext(css|js)",
+        headers: sdkAssetCacheHeaders,
+      },
+      {
+        source: "/api/sdk-beta/:path+.:ext(css|js)",
+        headers: sdkAssetCacheHeaders,
+      },
+      {
+        source: "/python-sdk/:path+.:ext(css|js)",
+        headers: sdkAssetCacheHeaders,
+      },
+      {
+        source: "/api/python-sdk/:path+.:ext(css|js)",
+        headers: sdkAssetCacheHeaders,
+      },
       {
         source: "/sdk-beta/:path*",
         headers: noindexHeaders,
@@ -70,6 +100,18 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/llms.mdx/:lang(en|zh|ja|ko)/beta/:path*",
+        headers: noindexHeaders,
+      },
+      {
+        source: "/beta/llms.txt",
+        headers: noindexHeaders,
+      },
+      {
+        source: "/beta/llms-full.txt",
+        headers: noindexHeaders,
+      },
+      {
+        source: "/beta/mcp-llms.txt",
         headers: noindexHeaders,
       },
     ];

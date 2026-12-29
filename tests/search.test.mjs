@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { test } from "node:test";
 import { createI18nSearchAPI, createSearchAPI } from "fumadocs-core/search/server";
@@ -1488,17 +1489,20 @@ test("getAvailableSearchScopes and coerceSearchScopeForChannel isolate Python SD
     SEARCH_SCOPE_ALL,
     SEARCH_SCOPE_DOCS,
     SEARCH_SCOPE_JAVA,
+    "mcp",
   ]);
   assert.deepEqual(getAvailableSearchScopes(CHANNEL_BETA), [
     SEARCH_SCOPE_ALL,
     SEARCH_SCOPE_DOCS,
     SEARCH_SCOPE_JAVA,
     SEARCH_SCOPE_PYTHON,
+    "mcp",
   ]);
   assert.deepEqual(getAvailableSearchScopes(undefined), [
     SEARCH_SCOPE_ALL,
     SEARCH_SCOPE_DOCS,
     SEARCH_SCOPE_JAVA,
+    "mcp",
   ]);
 
   assert.equal(
@@ -1688,4 +1692,158 @@ test("ChannelSearchDialog blocks Enter hijacking on interactive buttons, announc
       `Expected every SearchDialogListItem to pass aria-selected={undefined}, got: ${tag}`,
     );
   }
+});
+
+test("OpenSearchButton compact variant triggers setOpenSearch(true), meets 44x44px target & a11y requirements, and preserves default variant", () => {
+  const require = createRequire(path.join(REPO_ROOT, "package.json"));
+  const ts = require("typescript");
+  const source = readFileSync(path.join(REPO_ROOT, "components", "open-search-button.tsx"), "utf8");
+  const transpiled = ts.transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      jsx: ts.JsxEmit.ReactJSX,
+      target: ts.ScriptTarget.ES2022,
+      esModuleInterop: true,
+    },
+  }).outputText;
+
+  const openCalls = [];
+  const SearchIconStub = function SearchIconStub(props) {
+    return props;
+  };
+  const customRequire = (id) => {
+    if (id === "fumadocs-ui/contexts/search") {
+      return {
+        useSearchContext: () => ({
+          setOpenSearch: (open) => openCalls.push(open),
+        }),
+      };
+    }
+    if (id === "lucide-react") {
+      return { Search: SearchIconStub };
+    }
+    return require(id);
+  };
+
+  const mod = { exports: {} };
+  const fn = new Function("require", "module", "exports", transpiled);
+  fn(customRequire, mod, mod.exports);
+  const { OpenSearchButton } = mod.exports;
+
+  // Compact variant across all 4 localized search trigger labels
+  const localizedLabels = {
+    en: "Search documentation",
+    zh: "搜索文档",
+    ja: "ドキュメントを検索",
+    ko: "문서 검색",
+  };
+
+  for (const [locale, label] of Object.entries(localizedLabels)) {
+    openCalls.length = 0;
+    const compactEl = OpenSearchButton({ label, variant: "compact" });
+
+    assert.equal(compactEl.type, "button");
+    assert.equal(compactEl.props.type, "button");
+    assert.equal(compactEl.props["data-open-search-button"], "");
+    assert.equal(compactEl.props["data-open-search-variant"], "compact");
+    assert.equal(
+      compactEl.props["aria-label"],
+      label,
+      `Compact OpenSearchButton must expose localized aria-label for ${locale}`,
+    );
+    assert.match(
+      compactEl.props.className,
+      /\bmin-h-11\b/,
+      "Compact OpenSearchButton must meet >= 44px minimum height",
+    );
+    assert.match(
+      compactEl.props.className,
+      /\bmin-w-11\b/,
+      "Compact OpenSearchButton must meet >= 44px minimum width",
+    );
+    assert.match(
+      compactEl.props.className,
+      /\bfocus-visible:outline-2\b/,
+      "Compact OpenSearchButton must keep a visible focus ring",
+    );
+    assert.match(compactEl.props.className, /border-\[var\(--tb-border\)\]/);
+
+    const [iconEl, labelEl] = compactEl.props.children;
+    assert.equal(iconEl.type, SearchIconStub);
+    assert.equal(iconEl.props["aria-hidden"], "true");
+    assert.equal(labelEl.type, "span");
+    assert.equal(labelEl.props.children, label);
+    assert.match(labelEl.props.className, /\bhidden\b/);
+    assert.match(labelEl.props.className, /\bsm:inline\b/);
+
+    compactEl.props.onClick();
+    assert.deepEqual(openCalls, [true]);
+  }
+
+  // Default variant preserves existing styling and behavior
+  openCalls.length = 0;
+  const defaultEl = OpenSearchButton({ label: "Search documentation" });
+  assert.equal(defaultEl.props["data-open-search-variant"], "default");
+  assert.equal(defaultEl.props["aria-label"], undefined);
+  assert.match(defaultEl.props.className, /\bmin-h-11\b/);
+  assert.match(defaultEl.props.className, /\bpx-4\b/);
+  assert.match(defaultEl.props.className, /text-\[var\(--tb-ink\)\]/);
+  const [defaultIconEl, defaultLabelEl] = defaultEl.props.children;
+  assert.equal(defaultIconEl.props["aria-hidden"], "true");
+  assert.equal(defaultLabelEl.type, "span");
+  assert.equal(defaultLabelEl.props.children, "Search documentation");
+  assert.equal(defaultLabelEl.props.className, undefined);
+  defaultEl.props.onClick();
+  assert.deepEqual(openCalls, [true]);
+});
+
+test("docs pages mount compact OpenSearchButton with 4-locale searchTriggerLabels in both regular and cross-channel recovery mobile control bars", () => {
+  const docsPage = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
+  const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
+
+  // All 4 locales define non-empty searchTriggerLabels in lib/layout.shared.tsx
+  const searchLabelsBlock = layoutShared.match(
+    /export const searchTriggerLabels:\s*Record<Language,\s*string>\s*=\s*\{([\s\S]*?)\};/,
+  );
+  assert.ok(searchLabelsBlock, "Expected searchTriggerLabels export in lib/layout.shared.tsx");
+  for (const locale of LOCALES) {
+    assert.match(
+      searchLabelsBlock[1],
+      new RegExp(`\\b${locale}:\\s*"[^"]+"`),
+      `Missing searchTriggerLabels entry for locale ${locale}`,
+    );
+  }
+
+  // Shared mobile control bar is md:hidden and wires SidebarTrigger, compact OpenSearchButton, and compact ChannelSwitcher
+  const mobileBarBlock = docsPage.match(/function DocsMobileControlBar\([\s\S]*?\n\}\n/);
+  assert.ok(mobileBarBlock, "Expected shared DocsMobileControlBar helper in lib/docs-page.tsx");
+  assert.match(mobileBarBlock[0], /data-docs-mobile-controls=""/);
+  assert.match(mobileBarBlock[0], /\bmd:hidden\b/);
+  assert.match(
+    mobileBarBlock[0],
+    /<SidebarTrigger[\s\S]*aria-label=\{sidebarTriggerLabels\[lang\]\}/,
+  );
+  assert.match(
+    mobileBarBlock[0],
+    /<OpenSearchButton\s+variant="compact"\s+label=\{searchTriggerLabels\[lang\]\}\s*\/>/,
+  );
+  assert.match(mobileBarBlock[0], /<ChannelSwitcher[\s\S]*variant="compact"/);
+
+  // Both cross-channel recovery and regular docs page branches render DocsMobileControlBar
+  const mobileBarUsages = docsPage.match(/<DocsMobileControlBar\b/g) ?? [];
+  assert.equal(
+    mobileBarUsages.length,
+    2,
+    "Expected DocsMobileControlBar to be mounted in both cross-channel recovery and regular docs pages",
+  );
+  assert.match(
+    docsPage,
+    /<DocsMobileControlBar\b[\s\S]*?<CrossChannelRecovery\b/,
+    "Expected cross-channel recovery page to render DocsMobileControlBar",
+  );
+  assert.match(
+    docsPage,
+    /<DocsMobileControlBar\b[\s\S]*?<DocsTitle\b/,
+    "Expected regular docs page to render DocsMobileControlBar",
+  );
 });

@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
+  BookOpen,
   Check,
   Copy,
   ExternalLink,
   FileText,
   Flag,
+  Link2,
   RotateCw,
   SquarePen,
   X,
@@ -25,12 +27,16 @@ export interface PageActionLabels {
   openRawMarkdown: string;
   retryCopyMarkdown: string;
   dismissError: string;
+  llmsIndex: string;
+  copyLlmsUrl: string;
+  copiedLlmsUrl: string;
   editOnGithub: string;
   reportIssue: string;
 }
 
 export interface DocsPageActionsProps {
   markdownUrl: string;
+  llmsUrl: string;
   editUrl: string;
   issueUrl: string;
   labels: PageActionLabels;
@@ -51,9 +57,17 @@ const ACTION_ITEM_CLASS =
 const RECOVERY_ACTION_CLASS =
   "inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-red-300 bg-white px-3 py-2 text-xs font-medium text-red-900 transition-colors hover:border-red-500 hover:bg-red-100/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]";
 
-export function DocsPageActions({ markdownUrl, editUrl, issueUrl, labels }: DocsPageActionsProps) {
+export function DocsPageActions({
+  markdownUrl,
+  llmsUrl,
+  editUrl,
+  issueUrl,
+  labels,
+}: DocsPageActionsProps) {
   const [copyRecord, setCopyRecord] = useState<CopyRecord>({ url: markdownUrl, state: "idle" });
+  const [llmsUrlCopied, setLlmsUrlCopied] = useState(false);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const llmsResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const copyButtonRef = useRef<HTMLButtonElement | null>(null);
   const isCopyingRef = useRef(false);
   const copyRequestIdRef = useRef(0);
@@ -66,6 +80,9 @@ export function DocsPageActions({ markdownUrl, editUrl, issueUrl, labels }: Docs
       isCopyingRef.current = false;
       if (resetTimerRef.current) {
         clearTimeout(resetTimerRef.current);
+      }
+      if (llmsResetTimerRef.current) {
+        clearTimeout(llmsResetTimerRef.current);
       }
     };
   }, [markdownUrl]);
@@ -128,6 +145,28 @@ export function DocsPageActions({ markdownUrl, editUrl, issueUrl, labels }: Docs
     }
   }
 
+  async function handleCopyLlmsUrl() {
+    if (llmsResetTimerRef.current) {
+      clearTimeout(llmsResetTimerRef.current);
+      llmsResetTimerRef.current = null;
+    }
+    const absoluteUrl =
+      typeof window !== "undefined" ? new URL(llmsUrl, window.location.origin).toString() : llmsUrl;
+    try {
+      await navigator.clipboard.writeText(absoluteUrl);
+      setLlmsUrlCopied(true);
+      llmsResetTimerRef.current = setTimeout(() => {
+        setLlmsUrlCopied(false);
+        llmsResetTimerRef.current = null;
+      }, 2500);
+    } catch {
+      // Fallback: open index directly if clipboard API is blocked.
+      if (typeof window !== "undefined") {
+        window.open(llmsUrl, "_blank", "noopener,noreferrer");
+      }
+    }
+  }
+
   const copyLabel =
     copyState === "copying"
       ? labels.copyingMarkdown
@@ -142,7 +181,9 @@ export function DocsPageActions({ markdownUrl, editUrl, issueUrl, labels }: Docs
       ? labels.copiedMarkdown
       : copyState === "error"
         ? `${labels.copyMarkdownError}. ${labels.copyMarkdownErrorHint}`
-        : "";
+        : llmsUrlCopied
+          ? labels.copiedLlmsUrl
+          : "";
 
   return (
     <div
@@ -181,6 +222,33 @@ export function DocsPageActions({ markdownUrl, editUrl, issueUrl, labels }: Docs
         >
           <FileText className="size-3.5 shrink-0" aria-hidden="true" />
           <span>{labels.viewMarkdown}</span>
+          <ExternalLink className="size-3 shrink-0 opacity-75" aria-hidden="true" />
+        </a>
+
+        <button
+          type="button"
+          onClick={handleCopyLlmsUrl}
+          data-copy-llms-url=""
+          data-copy-state={llmsUrlCopied ? "copied" : "idle"}
+          className={`${ACTION_ITEM_CLASS} cursor-pointer`}
+        >
+          {llmsUrlCopied ? (
+            <Check className="size-3.5 shrink-0 text-[var(--tb-deep)]" aria-hidden="true" />
+          ) : (
+            <Link2 className="size-3.5 shrink-0" aria-hidden="true" />
+          )}
+          <span>{llmsUrlCopied ? labels.copiedLlmsUrl : labels.copyLlmsUrl}</span>
+        </button>
+
+        <a
+          href={llmsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-open-llms-index=""
+          className={ACTION_ITEM_CLASS}
+        >
+          <BookOpen className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>{labels.llmsIndex}</span>
           <ExternalLink className="size-3 shrink-0 opacity-75" aria-hidden="true" />
         </a>
 

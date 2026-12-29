@@ -1,6 +1,6 @@
 import { CHANNEL_BETA, CHANNEL_MANIFEST, type DocChannel } from "@/lib/channels";
 import type { Language } from "@/lib/i18n";
-import type { SdkSymbolKind } from "@/lib/search-scope.mjs";
+import type { McpSearchKind, SdkSymbolKind } from "@/lib/search-scope.mjs";
 
 const STABLE_VERSION = CHANNEL_MANIFEST.channels.stable.version;
 const BETA_VERSION = CHANNEL_MANIFEST.channels.beta.version;
@@ -20,10 +20,13 @@ export interface ChannelSearchCopy {
   scopeDocs: string;
   scopeJava: string;
   scopePython: string;
+  scopeMcp: string;
   sourceDocs: string;
   sourceJava: string;
   sourcePython: string;
+  sourceMcp: string;
   symbolKinds: Record<SdkSymbolKind, string>;
+  mcpKinds: Record<McpSearchKind, string>;
   checkingPrefix: string;
   checkingSuffix: string;
   foundEyebrowPrefix: string;
@@ -58,9 +61,11 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     scopeDocs: "Docs",
     scopeJava: "Java SDK",
     scopePython: "Python SDK",
+    scopeMcp: "MCP",
     sourceDocs: "Docs",
     sourceJava: "Java SDK",
     sourcePython: "Python SDK",
+    sourceMcp: "MCP",
     symbolKinds: {
       package: "Package",
       type: "Type",
@@ -69,6 +74,12 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
       class: "Class",
       function: "Function",
       variable: "Variable",
+    },
+    mcpKinds: {
+      tool: "Tool",
+      resource: "Resource",
+      template: "Template",
+      prompt: "Prompt",
     },
     checkingPrefix: "Checking ",
     checkingSuffix: "…",
@@ -107,9 +118,11 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     scopeDocs: "文档",
     scopeJava: "Java SDK",
     scopePython: "Python SDK",
+    scopeMcp: "MCP",
     sourceDocs: "文档",
     sourceJava: "Java SDK",
     sourcePython: "Python SDK",
+    sourceMcp: "MCP",
     symbolKinds: {
       package: "包",
       type: "类型",
@@ -118,6 +131,12 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
       class: "类",
       function: "函数",
       variable: "变量",
+    },
+    mcpKinds: {
+      tool: "工具",
+      resource: "资源",
+      template: "模板",
+      prompt: "Prompt",
     },
     checkingPrefix: "正在检查 ",
     checkingSuffix: " 通道…",
@@ -155,9 +174,11 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     scopeDocs: "ドキュメント",
     scopeJava: "Java SDK",
     scopePython: "Python SDK",
+    scopeMcp: "MCP",
     sourceDocs: "ドキュメント",
     sourceJava: "Java SDK",
     sourcePython: "Python SDK",
+    sourceMcp: "MCP",
     symbolKinds: {
       package: "パッケージ",
       type: "型",
@@ -166,6 +187,12 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
       class: "クラス",
       function: "関数",
       variable: "変数",
+    },
+    mcpKinds: {
+      tool: "ツール",
+      resource: "リソース",
+      template: "テンプレート",
+      prompt: "プロンプト",
     },
     checkingPrefix: "",
     checkingSuffix: " チャンネルを確認中…",
@@ -205,9 +232,11 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     scopeDocs: "문서",
     scopeJava: "Java SDK",
     scopePython: "Python SDK",
+    scopeMcp: "MCP",
     sourceDocs: "문서",
     sourceJava: "Java SDK",
     sourcePython: "Python SDK",
+    sourceMcp: "MCP",
     symbolKinds: {
       package: "패키지",
       type: "타입",
@@ -216,6 +245,12 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
       class: "클래스",
       function: "함수",
       variable: "변수",
+    },
+    mcpKinds: {
+      tool: "도구",
+      resource: "리소스",
+      template: "템플릿",
+      prompt: "프롬프트",
     },
     checkingPrefix: "",
     checkingSuffix: " 채널 확인 중…",
