@@ -523,6 +523,163 @@ const sdkRuntimeScript = `(() => {
    observer.observe(document.body,{childList:true});
   }
  }
+ const initJavadocLazySearch=()=>{
+  if(typeof document.getElementById!=='function')return;
+  const searchInput=document.getElementById('search-input');
+  if(!searchInput)return;
+  const resetButton=document.getElementById('reset-button');
+  const watermark='Search';
+  searchInput.disabled=false;
+  searchInput.removeAttribute?.('disabled');
+  if(resetButton){
+   resetButton.disabled=false;
+   resetButton.removeAttribute?.('disabled');
+  }
+  if(searchInput.value===''||searchInput.value==='search'||searchInput.value===watermark){
+   searchInput.value=watermark;
+   searchInput.classList?.add('watermark');
+  }
+  let loadStarted=false;
+  let searchReady=false;
+  let pendingQuery='';
+  let hadUserFocus=false;
+  const clearWatermark=()=>{
+   if(searchReady)return;
+   if(searchInput.value===watermark||searchInput.value==='search'){
+    searchInput.value='';
+    searchInput.classList?.remove('watermark');
+   }
+  };
+  const onPreloadBlur=()=>{
+   if(searchReady)return;
+   hadUserFocus=false;
+   if(searchInput.value.length===0){
+    searchInput.value=watermark;
+    searchInput.classList?.add('watermark');
+   }
+  };
+  const onPreloadInput=()=>{
+   if(searchReady)return;
+   if(searchInput.classList?.contains('watermark')){
+    searchInput.classList.remove('watermark');
+   }
+   pendingQuery=searchInput.value;
+   loadSearchAssets();
+  };
+  const onPreloadReset=(event)=>{
+   if(searchReady)return;
+   event?.preventDefault?.();
+   pendingQuery='';
+   searchInput.value='';
+   searchInput.classList?.remove('watermark');
+   searchInput.focus?.();
+  };
+  const loadScript=(src)=>{
+   const existing=document.querySelector?.('script[data-tb-lazy-search="'+src+'"]');
+   if(existing){
+    return existing.getAttribute?.('data-tb-loaded')==='true'
+     ?Promise.resolve()
+     :new Promise((resolve,reject)=>{
+      existing.addEventListener('load',()=>resolve(),{once:true});
+      existing.addEventListener('error',(err)=>reject(err),{once:true});
+     });
+   }
+   return new Promise((resolve,reject)=>{
+    const scriptEl=document.createElement('script');
+    scriptEl.type='text/javascript';
+    scriptEl.src=src;
+    scriptEl.async=true;
+    scriptEl.setAttribute('data-tb-lazy-search',src);
+    scriptEl.addEventListener('load',()=>{
+     scriptEl.setAttribute('data-tb-loaded','true');
+     resolve();
+    },{once:true});
+    scriptEl.addEventListener('error',(err)=>{
+     scriptEl.remove?.();
+     reject(err);
+    },{once:true});
+    const target=document.head||document.getElementsByTagName?.('head')?.[0]||document.body;
+    target?.appendChild(scriptEl);
+   });
+  };
+  const finalizeSearchReady=()=>{
+   searchReady=true;
+   searchInput.removeEventListener?.('blur',onPreloadBlur);
+   searchInput.removeEventListener?.('input',onPreloadInput);
+   resetButton?.removeEventListener?.('click',onPreloadReset);
+   const $=typeof window!=='undefined'?window.jQuery:null;
+   if(typeof $!=='function')return;
+   const $search=$('#search-input');
+   const liveVal=typeof searchInput.value==='string'?searchInput.value:'';
+   const currentQuery=liveVal&&liveVal!==watermark&&liveVal!=='search'?liveVal:pendingQuery;
+   if(currentQuery&&currentQuery!==watermark&&currentQuery!=='search'){
+    $search.val(currentQuery).removeClass('watermark');
+    if(hadUserFocus||document.activeElement===searchInput){
+     $search.trigger?.('focus');
+     const len=currentQuery.length;
+     if(typeof searchInput.setSelectionRange==='function'){
+      try{searchInput.setSelectionRange(len,len);}catch{}
+     }
+    }
+    if(typeof $search.catcomplete==='function'){
+     $search.catcomplete('search',currentQuery);
+    }
+   }else if(hadUserFocus||document.activeElement===searchInput){
+    $search.val('').removeClass('watermark');
+   }
+  };
+  const loadSearchAssets=()=>{
+   if(loadStarted)return;
+   loadStarted=true;
+   const rootPrefix=typeof window!=='undefined'&&typeof window.pathtoroot==='string'?window.pathtoroot:'./';
+   const indexFiles=[
+    'module-search-index.js',
+    'package-search-index.js',
+    'type-search-index.js',
+    'member-search-index.js',
+    'tag-search-index.js',
+   ];
+   for(const file of indexFiles){
+    loadScript(rootPrefix+file).catch(()=>{});
+   }
+   Promise.resolve()
+    .then(()=>(typeof window!=='undefined'&&window.jQuery?undefined:loadScript(rootPrefix+'script-dir/jquery-3.7.1.min.js')))
+    .then(()=>(typeof window!=='undefined'&&window.jQuery?.ui?.autocomplete?undefined:loadScript(rootPrefix+'script-dir/jquery-ui.min.js')))
+    .then(()=>loadScript(rootPrefix+'search.js'))
+    .then(()=>{
+     if(typeof window!=='undefined'&&typeof window.jQuery==='function'){
+      window.jQuery(finalizeSearchReady);
+     }else{
+      finalizeSearchReady();
+     }
+    })
+    .catch(()=>{
+     loadStarted=false;
+     bindFirstInteract();
+    });
+  };
+  const onFirstInteract=(event)=>{
+   if(event?.type==='focus'||event?.type==='pointerdown'){
+    hadUserFocus=true;
+   }
+   clearWatermark();
+   loadSearchAssets();
+  };
+  const bindFirstInteract=()=>{
+   searchInput.addEventListener('focus',onFirstInteract,{once:true});
+   searchInput.addEventListener('pointerdown',onFirstInteract,{once:true});
+   searchInput.addEventListener('keydown',onFirstInteract,{once:true});
+  };
+  searchInput.addEventListener('blur',onPreloadBlur);
+  searchInput.addEventListener('input',onPreloadInput);
+  resetButton?.addEventListener('click',onPreloadReset);
+  bindFirstInteract();
+ };
+ if(document.readyState==='loading'&&typeof document.addEventListener==='function'){
+  document.addEventListener('DOMContentLoaded',initJavadocLazySearch,{once:true});
+ }else{
+  initJavadocLazySearch();
+ }
 })();`;
 
 const brand =
@@ -591,6 +748,16 @@ body:has(>nav.pdoc) header.tb-header+main,body:has(>nav.pdoc) header.tb-header+n
 @media(max-width:769px){nav.pdoc{position:relative;padding:0;border-right:0;border-bottom:1px solid var(--tb-border);box-shadow:none}nav.pdoc>.tb-pdoc-toolbar{display:flex;align-items:center;padding:.625rem 3vw;background:var(--tb-soft)}nav.pdoc .tb-pdoc-nav-toggle{position:static;display:inline-flex;align-items:center;gap:.5rem;min-height:40px;padding:.375rem .75rem;border:1px solid var(--tb-border);border-radius:6px;background:var(--tb-paper);color:var(--tb-ink);font:600 13px/1.2 var(--tb-sans);cursor:pointer}nav.pdoc .tb-pdoc-nav-toggle:hover{border-color:var(--tb-violet);color:var(--tb-violet)}nav.pdoc .tb-pdoc-nav-toggle:focus-visible{outline:2px solid var(--tb-violet);outline-offset:2px}nav.pdoc .tb-pdoc-nav-toggle svg{width:18px;height:18px;flex-shrink:0}nav.pdoc>[data-tb-pdoc-nav-panel]{display:none;padding:var(--pad) 3vw;border-top:1px solid var(--tb-border)}nav.pdoc[data-pdoc-nav-open=true]>[data-tb-pdoc-nav-panel]{display:block}nav.pdoc>[data-tb-pdoc-nav-panel]>ul{margin-left:0}nav.pdoc>[data-tb-pdoc-nav-panel]>ul>li>a{padding-left:.25rem}nav.pdoc>[data-tb-pdoc-nav-panel] input[type=search]{max-width:100%;width:100%}}
 `;
 const searchAutofocus = /^[ \t]*search\.focus\(\)\[0\]\.setSelectionRange\(0, 0\);\r?\n/m;
+const searchWatermarkReset =
+  /([ \t]*)search\.val\(''\);\r?\n\1search\.prop\("disabled", false\);\r?\n\1reset\.prop\("disabled", false\);\r?\n\1search\.val\(watermark\)\.addClass\('watermark'\);/;
+const scrollThrottleBug =
+  /([ \t]*)contentDiv\.addEventListener\("scroll",\s*function\(e\)\s*\{\r?\n[ \t]*var timeoutID;\r?\n([\s\S]*?)\r?\n\1\}\);/;
+const javadocScriptTag =
+  /<script\b(?![^>]*\b(?:defer|async)\b)([^>]*\bsrc="(?:[^"]*\/)?script\.js"[^>]*)><\/script>/gi;
+const javadocJqueryScriptTags =
+  /[ \t]*<script\b[^>]*\bsrc="(?:[^"]*\/)?script-dir\/jquery(?:-[0-9.]+)?(?:-ui)?\.min\.js"[^>]*><\/script>\r?\n?/gi;
+const javadocEagerLoadScripts =
+  /\r?\n?[ \t]*loadScripts\(\s*document\s*,\s*['"]script['"]\s*\)\s*;?/g;
 let totalCount = 0;
 
 async function styleSdkRoot(root, javaManifests) {
@@ -616,8 +783,29 @@ async function styleSdkRoot(root, javaManifests) {
     throw error;
   });
   if (searchOriginal !== null) {
-    const searchStyled = searchOriginal.replace(searchAutofocus, "");
+    const searchStyled = searchOriginal
+      .replace(searchAutofocus, "")
+      .replace(
+        searchWatermarkReset,
+        "$1var existingVal = search.val();\n$1var hasUserInput = existingVal && existingVal !== 'search' && existingVal !== watermark;\n$1search.prop(\"disabled\", false);\n$1reset.prop(\"disabled\", false);\n$1if (!hasUserInput && document.activeElement !== search[0]) {\n$1    search.val(watermark).addClass('watermark');\n$1} else if (!hasUserInput) {\n$1    search.val('').removeClass('watermark');\n$1}",
+      );
     if (searchStyled !== searchOriginal) await writeFile(searchScript, searchStyled);
+  }
+  // Javadoc declares `var timeoutID;` inside the scroll listener callback, defeating the 100 ms throttle and calling
+  // history.replaceState on every scroll tick. Hoist it into the outer closure and mark the listener passive.
+  const javadocScript = path.join(root, "script.js");
+  const javadocScriptOriginal = await readFile(javadocScript, "utf8").catch((error) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  if (javadocScriptOriginal !== null) {
+    const javadocScriptStyled = javadocScriptOriginal.replace(
+      scrollThrottleBug,
+      '$1var timeoutID;\n$1contentDiv.addEventListener("scroll", function(e) {\n$2\n$1}, { passive: true });',
+    );
+    if (javadocScriptStyled !== javadocScriptOriginal) {
+      await writeFile(javadocScript, javadocScriptStyled);
+    }
   }
   async function visit(directory) {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -645,6 +833,12 @@ async function styleSdkRoot(root, javaManifests) {
         .join("/");
       const fontHref = href.replace("turboism-brand.css", "turboism-fonts.css");
       const scriptHref = href.replace("turboism-brand.css", "turboism-nav.js");
+      if (ctx.sdkKind === "java") {
+        content = content
+          .replace(javadocScriptTag, "<script$1 defer></script>")
+          .replace(javadocJqueryScriptTags, "")
+          .replace(javadocEagerLoadScripts, "");
+      }
       content = content.replace(
         /<\/head>/i,
         `<link data-turboism-style rel="stylesheet" href="${fontHref}"><link data-turboism-style rel="stylesheet" href="${href}"><script data-turboism-script src="${scriptHref}" defer></script>\n</head>`,

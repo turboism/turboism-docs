@@ -117,15 +117,15 @@ document.addEventListener("DOMContentLoaded", function(e) {
     window.addEventListener("hashchange", function(e) {
         history.replaceState(contentDiv.scrollTop, document.title);
     });
+    var timeoutID;
     contentDiv.addEventListener("scroll", function(e) {
-        var timeoutID;
         if (!timeoutID) {
             timeoutID = setTimeout(function() {
                 history.replaceState(contentDiv.scrollTop, document.title);
                 timeoutID = null;
             }, 100);
         }
-    });
+    }, { passive: true });
     if (!location.hash) {
         history.replaceState(contentDiv.scrollTop, document.title);
     }
