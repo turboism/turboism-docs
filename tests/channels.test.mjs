@@ -377,6 +377,7 @@ test("generated sync JSON files keep canonical JSON.stringify formatting", () =>
     "docs-channels.json",
     "lib/compatibility/data.json",
     "lib/compatibility/beta-data.json",
+    "lib/directory-contract/data.json",
     "lib/installer-contract/data.json",
     "sdk-metadata.json",
   ];
