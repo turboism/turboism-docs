@@ -62,7 +62,8 @@ test("StandaloneDocsShell owns the shared Violet V4 standalone document shell, s
   assert.match(shell, /<main\b[^>]*id="main-content"[^>]*tabIndex=\{-1\}/s);
   assert.match(shell, /<html\b/);
   assert.match(shell, /<body\b/);
-  assert.match(shell, /brandFontVariables/);
+  assert.match(shell, /latinFontVariables/);
+  assert.doesNotMatch(shell, /brandFontVariables|fonts-zh|fonts-ja|Noto_Serif/);
   assert.match(shell, /<BrandHeader\b/);
   assert.match(shell, /<BrandFooter\b/);
   assert.match(shell, /readLanguagePreference\(/);

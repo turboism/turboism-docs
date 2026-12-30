@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { brandFontVariables } from "@/brand/fonts";
+import { latinFontVariables } from "@/brand/fonts-latin";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { LanguageProvider } from "@/components/language-provider";
 import { LazyChannelSearchDialog } from "@/components/lazy-channel-search-dialog";
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   },
 };
 export function generateStaticParams() {
-  return languages.map((lang) => ({ lang }));
+  return languages.filter((lang) => lang !== "zh" && lang !== "ja").map((lang) => ({ lang }));
 }
 export default async function LanguageLayout({
   children,
@@ -61,7 +61,7 @@ export default async function LanguageLayout({
     },
   ];
   return (
-    <html lang={lang} className={brandFontVariables} suppressHydrationWarning>
+    <html lang={lang} className={latinFontVariables} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
         <LanguageProvider language={lang}>
           <RootProvider

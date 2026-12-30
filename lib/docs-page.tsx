@@ -78,12 +78,28 @@ function DocsMobileControlBar({
   );
 }
 
-export function generateChannelStaticParams(channel: DocChannel) {
-  return getSourceByChannel(channel)
-    .generateParams()
-    .map((params) => ({
-      lang: params.lang,
-      slug: params.slug ?? [],
+export function generateChannelStaticParams(channel: DocChannel): DocsPageParams[];
+export function generateChannelStaticParams(
+  channel: DocChannel,
+  locale: Language,
+): { slug: string[] }[];
+export function generateChannelStaticParams(
+  channel: DocChannel,
+  locale?: Language,
+): DocsPageParams[] | { slug: string[] }[] {
+  const params = getSourceByChannel(channel).generateParams();
+  if (locale) {
+    return params
+      .filter((entry) => entry.lang === locale)
+      .map((entry) => ({
+        slug: entry.slug ?? [],
+      }));
+  }
+  return params
+    .filter((entry) => entry.lang !== "zh" && entry.lang !== "ja")
+    .map((entry) => ({
+      lang: entry.lang,
+      slug: entry.slug ?? [],
     }));
 }
 
