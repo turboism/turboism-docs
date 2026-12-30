@@ -116,22 +116,32 @@ test("DocsMobileTocPopover renders a localized nav landmark without header, keep
   assert.match(layoutShared, /"On this page\(table of contents\)":\s*"このページ"/);
 });
 
-test("globals.css syncs --tb-sticky-offset below 80rem for TOC popover pages without editing brand/brand.css", () => {
+test("globals.css syncs --fd-banner-height and --tb-sticky-offset with --tb-announcement-offset", () => {
   const globalsCss = readRepoFile("app/globals.css");
   const brandCss = readRepoFile("brand/brand.css");
 
-  assert.match(globalsCss, /--tb-sticky-offset:\s*calc\(var\(--tb-header-height\)\s*\+\s*1rem\);/);
+  assert.match(
+    globalsCss,
+    /--fd-banner-height:\s*calc\(var\(--tb-header-height,\s*5rem\)\s*\+\s*var\(--tb-announcement-offset,\s*0px\)\);/,
+  );
+  assert.match(
+    globalsCss,
+    /--tb-sticky-offset:\s*calc\(\s*var\(--tb-header-height,\s*5rem\)\s*\+\s*var\(--tb-announcement-offset,\s*0px\)\s*\+\s*1rem\s*\);/,
+  );
   assert.match(
     globalsCss,
     /@media\s*\(width\s*<\s*80rem\)\s*\{[\s\S]*?html:has\(\[data-toc-popover\]\)/,
   );
   assert.match(
     globalsCss,
-    /--tb-sticky-offset:\s*calc\(\s*var\(--tb-header-height\)\s*\+\s*var\(--tb-toc-popover-height,\s*2\.5625rem\)\s*\+\s*1rem\s*\);/,
+    /--tb-sticky-offset:\s*calc\(\s*var\(--tb-header-height,\s*5rem\)\s*\+\s*var\(--tb-announcement-offset,\s*0px\)\s*\+\s*var\(--tb-toc-popover-height,\s*2\.5625rem\)\s*\+\s*1rem\s*\);/,
   );
   assert.match(globalsCss, /scroll-padding-top:\s*var\(--tb-sticky-offset\);/);
   assert.match(globalsCss, /scroll-margin-top:\s*var\(--tb-sticky-offset\);/);
-  assert.match(brandCss, /html\{scroll-padding-top:calc\(var\(--tb-header-height\) \+ 1rem\)\}/);
+  assert.match(
+    brandCss,
+    /html\{scroll-padding-top:calc\(var\(--tb-header-height\) \+ var\(--tb-announcement-offset,0px\) \+ 1rem\)\}/,
+  );
 });
 
 test("attachTocPopoverDismissHandlers closes on Escape, stops propagation, restores trigger focus, and closes on outside click", () => {

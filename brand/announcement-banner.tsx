@@ -235,7 +235,11 @@ export function AnnouncementBanner({ locale: explicitLocale }: AnnouncementBanne
   const [duration, setDuration] = useState(20);
 
   useEffect(() => {
-    if (!text) return;
+    const docEl = typeof document !== "undefined" ? document.documentElement : null;
+    if (!text) {
+      docEl?.style?.removeProperty("--tb-announcement-offset");
+      return;
+    }
     const el = root.current;
     const first = item.current;
     if (!el || !first) return;
@@ -244,8 +248,22 @@ export function AnnouncementBanner({ locale: explicitLocale }: AnnouncementBanne
         ? window.matchMedia("(prefers-reduced-motion: reduce)")
         : null;
     let frameId: number | null = null;
-    const runMeasure = () => {
+    let lastOffset = "";
+    let pendingHeight: number | undefined;
+    const syncOffset = (height: number) => {
+      if (!docEl?.style || !Number.isFinite(height) || height <= 0) return;
+      const nextOffset = `${Math.ceil(height)}px`;
+      if (nextOffset === lastOffset) return;
+      lastOffset = nextOffset;
+      docEl.style.setProperty("--tb-announcement-offset", nextOffset);
+    };
+    const runMeasure = (observedHeight?: number) => {
       frameId = null;
+      const height =
+        typeof observedHeight === "number" && Number.isFinite(observedHeight) && observedHeight > 0
+          ? observedHeight
+          : el.offsetHeight;
+      syncOffset(height);
       if (motionQuery?.matches) {
         setScroll(false);
         setPaused(false);
@@ -259,12 +277,30 @@ export function AnnouncementBanner({ locale: explicitLocale }: AnnouncementBanne
       if (!nextScroll) setPaused(false);
       setDuration(nextDuration);
     };
-    const scheduleMeasure = () => {
+    const scheduleMeasure = (entries?: ResizeObserverEntry[] | MediaQueryListEvent) => {
+      if (Array.isArray(entries)) {
+        const entry = entries[entries.length - 1];
+        const borderBox = Array.isArray(entry?.borderBoxSize)
+          ? entry.borderBoxSize[0]
+          : entry?.borderBoxSize;
+        pendingHeight =
+          typeof borderBox?.blockSize === "number" && borderBox.blockSize > 0
+            ? borderBox.blockSize
+            : undefined;
+      } else {
+        pendingHeight = undefined;
+      }
       if (frameId !== null) return;
       if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
-        frameId = window.requestAnimationFrame(runMeasure);
+        frameId = window.requestAnimationFrame(() => {
+          const measured = pendingHeight;
+          pendingHeight = undefined;
+          runMeasure(measured);
+        });
       } else {
-        runMeasure();
+        const measured = pendingHeight;
+        pendingHeight = undefined;
+        runMeasure(measured);
       }
     };
     scheduleMeasure();
@@ -283,6 +319,7 @@ export function AnnouncementBanner({ locale: explicitLocale }: AnnouncementBanne
       }
       observer?.disconnect();
       motionQuery?.removeEventListener("change", scheduleMeasure);
+      docEl?.style?.removeProperty("--tb-announcement-offset");
     };
   }, [text]);
 

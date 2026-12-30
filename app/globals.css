@@ -10,13 +10,16 @@ html > body[data-scroll-locked] {
   --removed-body-scroll-bar-size: 0px !important;
 }
 :root {
-  --fd-banner-height: 5rem;
-  --tb-sticky-offset: calc(var(--tb-header-height) + 1rem);
+  --fd-banner-height: calc(var(--tb-header-height, 5rem) + var(--tb-announcement-offset, 0px));
+  --tb-sticky-offset: calc(
+    var(--tb-header-height, 5rem) + var(--tb-announcement-offset, 0px) + 1rem
+  );
 }
 @media (width < 80rem) {
   html:has([data-toc-popover]) {
     --tb-sticky-offset: calc(
-      var(--tb-header-height) + var(--tb-toc-popover-height, 2.5625rem) + 1rem
+      var(--tb-header-height, 5rem) + var(--tb-announcement-offset, 0px) +
+        var(--tb-toc-popover-height, 2.5625rem) + 1rem
     );
     scroll-padding-top: var(--tb-sticky-offset);
   }
