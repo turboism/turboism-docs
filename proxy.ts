@@ -20,5 +20,5 @@ export default function proxy(request: NextRequest, context: Parameters<typeof h
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|(?:en|zh|ja|ko)(?:/|$)|.*\\..*).*)"],
 };
