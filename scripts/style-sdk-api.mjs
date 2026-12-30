@@ -2,6 +2,7 @@ import { readFile, writeFile, readdir, access } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderStaticHeader, staticHeaderScript } from "../brand/static-header.mjs";
+import { externalizePdocSearchScript } from "./sync-python-sdk-api.mjs";
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const targetRoots =
   process.argv.length > 2
@@ -777,6 +778,17 @@ async function styleSdkRoot(root, javaManifests) {
 
   await writeFile(path.join(root, "turboism-nav.js"), staticHeaderScript + "\n" + sdkRuntimeScript);
   await writeFile(path.join(root, "turboism-brand.css"), brand + adapter);
+  const pdocThemeCssPath = path.join(root, "pdoc-theme.css");
+  let pdocThemeCssContent = await readFile(pdocThemeCssPath, "utf8").catch((error) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  let hasPdocThemeCss = pdocThemeCssContent !== null;
+  const pdocSearchUiPath = path.join(root, "pdoc-search-ui.js");
+  let pdocSearchUiContent = await readFile(pdocSearchUiPath, "utf8").catch((error) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
   // Javadoc focuses the search box as soon as the page is ready. That steals focus from whatever the visitor has just
   // opened (the QQ panel closes on focusout), so drop only this autofocus call; the reset button still focuses it.
   const searchScript = path.join(root, "search.js");
@@ -822,6 +834,7 @@ async function styleSdkRoot(root, javaManifests) {
       const relativePath = path.relative(root, file).split(path.sep).join("/");
       const contextBar = renderSdkContextBar(ctx, relativePath, counterpartManifest);
       let content = original
+        .replace(/<link\b[^>]*data-turboism-pdoc-style[^>]*>\s*/g, "")
         .replace(/<link\b[^>]*data-turboism-style[^>]*>\s*/g, "")
         .replace(/<a\b[^>]*data-turboism-skip[^>]*>[\s\S]*?<\/a>\s*/g, "")
         .replace(/<nav\b[^>]*data-turboism-nav[\s\S]*?<\/nav>/g, "")
@@ -834,16 +847,52 @@ async function styleSdkRoot(root, javaManifests) {
         .split(path.sep)
         .join("/");
       const fontHref = href.replace("turboism-brand.css", "turboism-fonts.css");
+      const pdocStyleHref = href.replace("turboism-brand.css", "pdoc-theme.css");
       const scriptHref = href.replace("turboism-brand.css", "turboism-nav.js");
+      const isPdocPage = /<nav\b[^>]*\bclass="[^"]*\bpdoc\b[^"]*"/i.test(content);
       if (ctx.sdkKind === "java") {
         content = content
           .replace(javadocScriptTag, "<script$1 defer></script>")
           .replace(javadocJqueryScriptTags, "")
           .replace(javadocEagerLoadScripts, "");
       }
+      if (isPdocPage) {
+        const extractedStyles = [];
+        content = content.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i, (headBlock) =>
+          headBlock.replace(/[ \t]*<style\b[^>]*>([\s\S]*?)<\/style>[ \t]*\r?\n?/gi, (_, css) => {
+            const trimmed = css.trim();
+            if (trimmed) extractedStyles.push(trimmed);
+            return "";
+          }),
+        );
+        if (extractedStyles.length > 0) {
+          const nextPdocCss = `${extractedStyles.join("\n")}\n`;
+          if (pdocThemeCssContent !== nextPdocCss) {
+            await writeFile(pdocThemeCssPath, nextPdocCss);
+            pdocThemeCssContent = nextPdocCss;
+          }
+          hasPdocThemeCss = true;
+        }
+        const relDir = path.relative(path.dirname(file), root).split(path.sep).join("/");
+        const pdocRootPrefix = relDir ? `${relDir}/` : "";
+        const {
+          html: searchExternalizedHtml,
+          searchUiScript,
+          externalized,
+        } = externalizePdocSearchScript(content, pdocRootPrefix);
+        content = searchExternalizedHtml;
+        if (externalized && searchUiScript && pdocSearchUiContent !== searchUiScript) {
+          await writeFile(pdocSearchUiPath, searchUiScript);
+          pdocSearchUiContent = searchUiScript;
+        }
+      }
+      const pdocStyleTag =
+        isPdocPage && hasPdocThemeCss
+          ? `<link data-turboism-pdoc-style rel="stylesheet" href="${pdocStyleHref}">`
+          : "";
       content = content.replace(
         /<\/head>/i,
-        `<link data-turboism-style rel="stylesheet" href="${fontHref}"><link data-turboism-style rel="stylesheet" href="${href}"><script data-turboism-script src="${scriptHref}" defer></script>\n</head>`,
+        `${pdocStyleTag}<link data-turboism-style rel="stylesheet" href="${fontHref}"><link data-turboism-style rel="stylesheet" href="${href}"><script data-turboism-script src="${scriptHref}" defer></script>\n</head>`,
       );
       content = applyBetaTitleMarkers(content, file, ctx);
       if (/<div class="flex-box">/.test(content)) {

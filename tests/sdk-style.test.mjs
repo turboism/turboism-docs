@@ -1587,3 +1587,364 @@ test("turboism-nav.js lazily loads Javadoc search dependencies on first interact
     rmSync(workspace, { recursive: true, force: true });
   }
 });
+
+test("SDK styling externalizes pdoc head styles to pdoc-theme.css before brand CSS and unifies pdoc-search-ui.js across depths idempotently", async () => {
+  const workspace = mkdtempSync(path.join(tmpdir(), "turboism-pdoc-externalize-"));
+  try {
+    const pythonDir = path.join(workspace, "python-sdk");
+    mkdirSync(path.join(pythonDir, "turboism", "cubism", "service"), { recursive: true });
+
+    const redirectFile = path.join(pythonDir, "index.html");
+    const redirectMarkup =
+      '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./turboism.html"/></head></html>';
+    writeFileSync(redirectFile, redirectMarkup);
+
+    const makePdocPage = (title, prefix) =>
+      [
+        '<!doctype html><html lang="en"><head>',
+        '    <meta charset="utf-8">',
+        `    <title>${title}</title>`,
+        "    <style>/*! * Bootstrap Reboot v5.0.0 */body{margin:0}</style>",
+        "    <style>/*! syntax-highlighting.css */pre{line-height:125%;}</style>",
+        "    <style>/*! theme.css */:root{--pdoc-background:#fff;}.pdoc{--text:#212529;}</style>",
+        "    <style>/*! layout.css */nav.pdoc{z-index:1}</style>",
+        "    <style>/*! content.css */.pdoc{color:var(--text);}</style>",
+        "    <style>/*! custom.css */</style>",
+        "</head><body>",
+        '<nav class="pdoc"><div><input type="search" role="searchbox"></div></nav>',
+        `<main class="pdoc"><section id="${title}"><h1>${title}</h1></section></main>`,
+        "<script>",
+        "    function escapeHTML(html) { return html; }",
+        '    const originalContent = document.querySelector("main.pdoc");',
+        "    let currentContent = originalContent;",
+        "    function setContent(innerHTML) {",
+        "        let elem;",
+        "        if (innerHTML) {",
+        '            elem = document.createElement("main");',
+        '            elem.classList.add("pdoc");',
+        "            elem.innerHTML = innerHTML;",
+        "        } else {",
+        "            elem = originalContent;",
+        "        }",
+        "        if (currentContent !== elem) {",
+        "            currentContent.replaceWith(elem);",
+        "            currentContent = elem;",
+        "        }",
+        "    }",
+        "    function getSearchTerm() {",
+        '        return (new URL(window.location)).searchParams.get("search");',
+        "    }",
+        '    const searchBox = document.querySelector(".pdoc input[type=search]");',
+        '    searchBox.addEventListener("input", function () {',
+        "        let url = new URL(window.location);",
+        "        if (searchBox.value.trim()) {",
+        '            url.hash = "";',
+        '            url.searchParams.set("search", searchBox.value);',
+        "        } else {",
+        '            url.searchParams.delete("search");',
+        "        }",
+        '        history.replaceState("", "", url.toString());',
+        "        onInput();",
+        "    });",
+        '    window.addEventListener("popstate", onInput);',
+        "    let search, searchErr;",
+        "    async function initialize() {",
+        "        try {",
+        "            search = await new Promise((resolve, reject) => {",
+        '                const script = document.createElement("script");',
+        '                script.type = "text/javascript";',
+        "                script.async = true;",
+        "                script.onload = () => resolve(window.pdocSearch);",
+        "                script.onerror = (e) => reject(e);",
+        `                script.src = "${prefix}search.js";`,
+        '                document.getElementsByTagName("head")[0].appendChild(script);',
+        "            });",
+        "        } catch (e) {",
+        '            searchErr = "Cannot fetch search index.";',
+        "        }",
+        "        onInput();",
+        "    }",
+        "    function onInput() {",
+        "        setContent((() => {",
+        "            const term = getSearchTerm();",
+        "            if (!term) { return null }",
+        "            if (searchErr) { return `<h3>Error: ${searchErr}</h3>` }",
+        '            if (!search) { return "<h3>Searching...</h3>" }',
+        "            const results = search(term);",
+        "",
+        "            let html;",
+        "            if (results.length === 0) {",
+        "                html = `No search results for '${escapeHTML(term)}'.`",
+        "            } else {",
+        '                html = `<h4>${results.length} search result${results.length > 1 ? "s" : ""} for \'${escapeHTML(term)}\'.</h4>`;',
+        "            }",
+        "            for (let result of results.slice(0, 10)) {",
+        "                let doc = result.doc;",
+        `                let url = \`${prefix}\${doc.modulename.replaceAll(".", "/")}.html\`;`,
+        "                if (doc.qualname) { url += `#${doc.qualname}`; }",
+        '                html += `<section class="search-result"><a href="${url}">${doc.fullname}</a></section>`;',
+        "            }",
+        "            return html;",
+        "        })());",
+        "    }",
+        "    if (getSearchTerm()) {",
+        "        initialize();",
+        "        searchBox.value = getSearchTerm();",
+        "        onInput();",
+        "    } else {",
+        '        searchBox.addEventListener("focus", initialize, {once: true});',
+        "    }",
+        '    searchBox.addEventListener("keydown", e => {',
+        '        if (["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) {',
+        '            let focused = currentContent.querySelector(".search-result.focused");',
+        "            if (!focused) {",
+        '                currentContent.querySelector(".search-result").classList.add("focused");',
+        "            } else if (false) {}",
+        "        }",
+        "    });",
+        "</script></body></html>",
+      ].join("\n");
+
+    const pages = [
+      { file: path.join(pythonDir, "turboism.html"), prefix: "" },
+      { file: path.join(pythonDir, "turboism", "theme.html"), prefix: "../" },
+      { file: path.join(pythonDir, "turboism", "cubism", "service.html"), prefix: "../../" },
+      {
+        file: path.join(pythonDir, "turboism", "cubism", "service", "query.html"),
+        prefix: "../../../",
+      },
+    ];
+    for (const { file, prefix } of pages) {
+      writeFileSync(file, makePdocPage(path.basename(file, ".html"), prefix));
+    }
+
+    const run = () =>
+      spawnSync(process.execPath, [script, pythonDir], { cwd: site, encoding: "utf8" });
+    assert.equal(run().status, 0);
+
+    const pdocCssPath = path.join(pythonDir, "pdoc-theme.css");
+    const pdocSearchPath = path.join(pythonDir, "pdoc-search-ui.js");
+    assert.ok(existsSync(pdocCssPath), "pdoc-theme.css must be created");
+    assert.ok(existsSync(pdocSearchPath), "pdoc-search-ui.js must be created");
+
+    const pdocCss = readFileSync(pdocCssPath, "utf8");
+    const pdocSearchJs = readFileSync(pdocSearchPath, "utf8");
+    assert.ok(pdocCss.includes("Bootstrap Reboot"));
+    assert.ok(pdocCss.includes("syntax-highlighting.css"));
+    assert.ok(pdocCss.includes("theme.css"));
+    assert.ok(pdocCss.includes("layout.css"));
+    assert.ok(pdocCss.includes("content.css"));
+    assert.ok(pdocCss.includes("custom.css"));
+    assert.ok(pdocSearchJs.includes("const SEARCH_DEBOUNCE_MS = 80;"));
+    assert.ok(pdocSearchJs.includes("const results = search(term, 10);"));
+    assert.ok(pdocSearchJs.includes("script.src = `${pdocRoot}search.js`;"));
+    assert.ok(
+      pdocSearchJs.includes('let url = `${pdocRoot}${doc.modulename.replaceAll(".", "/")}.html`;'),
+    );
+
+    const firstSnapshots = new Map();
+    for (const { file, prefix } of pages) {
+      const html = readFileSync(file, "utf8");
+      firstSnapshots.set(file, html);
+      const head = html.match(/<head\b[^>]*>[\s\S]*?<\/head>/i)?.[0] ?? "";
+      assert.doesNotMatch(head, /<style\b/i, `<head> in ${file} must not retain inline <style>`);
+      assert.ok(
+        html.includes("<style>.tb-qq-host,.tb-qq"),
+        `Header inline .tb-qq <style> must be preserved in ${file}`,
+      );
+
+      const pdocStyleIdx = head.indexOf(
+        `<link data-turboism-pdoc-style rel="stylesheet" href="${prefix}pdoc-theme.css">`,
+      );
+      const fontsIdx = head.indexOf(
+        `<link data-turboism-style rel="stylesheet" href="${prefix}turboism-fonts.css">`,
+      );
+      const brandIdx = head.indexOf(
+        `<link data-turboism-style rel="stylesheet" href="${prefix}turboism-brand.css">`,
+      );
+      assert.ok(pdocStyleIdx !== -1, `Missing pdoc-theme.css link in ${file}`);
+      assert.ok(
+        pdocStyleIdx < fontsIdx && fontsIdx < brandIdx,
+        `pdoc-theme.css must load before turboism-fonts.css and turboism-brand.css in ${file}`,
+      );
+
+      assert.ok(
+        html.includes(
+          `<script data-turboism-pdoc-search src="${prefix}pdoc-search-ui.js" data-pdoc-root="${prefix}" defer></script>`,
+        ),
+        `Missing externalized pdoc-search-ui.js tag in ${file}`,
+      );
+      assert.doesNotMatch(
+        html,
+        /<script\b(?![^>]*\bsrc=)[^>]*>[\s\S]*?window\.pdocSearch[\s\S]*?<\/script>/i,
+      );
+      assert.equal((html.match(/data-turboism-pdoc-style/g) || []).length, 1);
+      assert.equal((html.match(/data-turboism-pdoc-search/g) || []).length, 1);
+    }
+
+    assert.equal(readFileSync(redirectFile, "utf8"), redirectMarkup);
+
+    // Second run must be strictly byte-for-byte idempotent
+    assert.equal(run().status, 0);
+    assert.equal(readFileSync(pdocCssPath, "utf8"), pdocCss);
+    assert.equal(readFileSync(pdocSearchPath, "utf8"), pdocSearchJs);
+    assert.equal(readFileSync(redirectFile, "utf8"), redirectMarkup);
+    for (const { file } of pages) {
+      assert.equal(readFileSync(file, "utf8"), firstSnapshots.get(file));
+    }
+
+    // Runtime verification: lazy-load search.js on focus and resolve nested result hrefs via data-pdoc-root
+    const listeners = new Map();
+    const makeEmitter = () => {
+      const map = new Map();
+      return {
+        addEventListener(type, fn) {
+          (map.get(type) ?? map.set(type, new Set()).get(type)).add(fn);
+        },
+        dispatch(type, ev = {}) {
+          for (const fn of [...(map.get(type) ?? [])]) fn(ev);
+        },
+      };
+    };
+    const searchBoxEmitter = makeEmitter();
+    const searchBox = { value: "", ...searchBoxEmitter };
+    let renderedMain = {
+      innerHTML: "",
+      replaceWith(next) {
+        renderedMain = next;
+      },
+      querySelector() {
+        return null;
+      },
+    };
+    const appendedScripts = [];
+    const currentScript = {
+      getAttribute(name) {
+        return name === "data-pdoc-root" ? "../../" : null;
+      },
+    };
+    const mockWindow = {
+      location: "https://turboism.dev/docs/python-sdk/turboism/cubism/service.html",
+      addEventListener(type, fn) {
+        (listeners.get(type) ?? listeners.set(type, new Set()).get(type)).add(fn);
+      },
+      scrollTo() {},
+      pdocSearch(term, limit) {
+        const res = [
+          {
+            doc: {
+              modulename: "turboism.theme",
+              qualname: "ThemeService",
+              fullname: "turboism.theme.ThemeService",
+              kind: "class",
+              doc: "Theme docs",
+            },
+          },
+        ];
+        res.totalMatches = 12;
+        assert.equal(term, "theme");
+        assert.equal(limit, 10);
+        return res;
+      },
+    };
+    const mockHistory = {
+      replaceState(_s, _t, nextUrl) {
+        mockWindow.location = nextUrl;
+      },
+    };
+    const mockDocument = {
+      currentScript,
+      querySelector(sel) {
+        if (sel === "main.pdoc") return renderedMain;
+        if (sel === ".pdoc input[type=search]") return searchBox;
+        if (sel === "nav.pdoc") return { addEventListener() {} };
+        return null;
+      },
+      getElementsByTagName(tag) {
+        if (tag === "head") {
+          return [
+            {
+              appendChild(el) {
+                appendedScripts.push(el);
+                el.onload?.();
+              },
+            },
+          ];
+        }
+        return [];
+      },
+      createElement(tag) {
+        return {
+          tagName: tag.toUpperCase(),
+          classList: { add() {} },
+          innerHTML: "",
+          replaceWith(next) {
+            renderedMain = next;
+          },
+          querySelector() {
+            return null;
+          },
+        };
+      },
+    };
+
+    new Function(
+      "document",
+      "window",
+      "history",
+      "URL",
+      "setTimeout",
+      "clearTimeout",
+      pdocSearchJs,
+    )(
+      mockDocument,
+      mockWindow,
+      mockHistory,
+      URL,
+      (fn) => {
+        fn();
+        return 1;
+      },
+      () => {},
+    );
+
+    assert.equal(appendedScripts.length, 0, "search.js must not be fetched before search focus");
+    searchBox.dispatch("focus");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(appendedScripts.length, 1);
+    assert.equal(appendedScripts[0].src, "../../search.js");
+
+    searchBox.value = "theme";
+    searchBox.dispatch("input");
+    assert.ok(renderedMain.innerHTML.includes("12 search results for 'theme'."));
+    assert.ok(renderedMain.innerHTML.includes('href="../../turboism/theme.html#ThemeService"'));
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test("next.config.ts configures Cache-Control headers for static SDK HTML pages while preserving asset cache and noindex rules", () => {
+  const nextConfig = readFileSync(path.join(site, "next.config.ts"), "utf8");
+  assert.match(
+    nextConfig,
+    /sdkHtmlCacheHeaders[\s\S]*Cache-Control[\s\S]*public, max-age=300, s-maxage=3600, stale-while-revalidate=86400/,
+  );
+  for (const source of [
+    "/sdk/:path*.html",
+    "/api/sdk/:path*.html",
+    "/sdk-beta/:path*.html",
+    "/api/sdk-beta/:path*.html",
+    "/python-sdk/:path*.html",
+    "/api/python-sdk/:path*.html",
+  ]) {
+    assert.ok(
+      nextConfig.includes(`source: "${source}"`),
+      `Missing static SDK HTML Cache-Control header rule for ${source}`,
+    );
+  }
+  assert.match(
+    nextConfig,
+    /sdkAssetCacheHeaders[\s\S]*public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800/,
+  );
+  assert.match(nextConfig, /X-Robots-Tag[\s\S]*noindex, nofollow/);
+});

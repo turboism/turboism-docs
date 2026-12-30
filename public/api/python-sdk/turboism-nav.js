@@ -501,7 +501,7 @@
   };
 };document.querySelectorAll('[data-tb-github]').forEach(node=>attachGitHubStars(node,{labelsByLocale:LABELS_BY_LOCALE}));})();
 (() => {
- const SDK_COPY={"en":{"contextLabel":"SDK channel context","kindJava":"Java Javadoc","kindPython":"Python SDK","switchBetaJava":"Beta Java","switchBetaPython":"Beta Python","switchStableJava":"Stable Java","backToBetaDocs":"Back to Beta Docs","backToStableDocs":"Back to Docs","pdocNavToggleLabel":"Modules & API","pdocNavOpen":"Open module navigation","pdocNavClose":"Close module navigation"},"zh":{"contextLabel":"SDK 通道上下文","kindJava":"Java Javadoc","kindPython":"Python SDK","switchBetaJava":"Beta Java","switchBetaPython":"Beta Python","switchStableJava":"Stable Java","backToBetaDocs":"返回 Beta 文档","backToStableDocs":"返回文档","pdocNavToggleLabel":"模块与 API","pdocNavOpen":"展开模块导航","pdocNavClose":"收起模块导航"},"ja":{"contextLabel":"SDK チャンネルコンテキスト","kindJava":"Java Javadoc","kindPython":"Python SDK","switchBetaJava":"Beta Java","switchBetaPython":"Beta Python","switchStableJava":"Stable Java","backToBetaDocs":"Beta ドキュメントに戻る","backToStableDocs":"ドキュメントに戻る","pdocNavToggleLabel":"モジュールと API","pdocNavOpen":"モジュールナビゲーションを開く","pdocNavClose":"モジュールナビゲーションを閉じる"},"ko":{"contextLabel":"SDK 채널 컨텍스트","kindJava":"Java Javadoc","kindPython":"Python SDK","switchBetaJava":"Beta Java","switchBetaPython":"Beta Python","switchStableJava":"Stable Java","backToBetaDocs":"Beta 문서로 돌아가기","backToStableDocs":"문서로 돌아가기","pdocNavToggleLabel":"모듈 및 API","pdocNavOpen":"모듈 탐색 열기","pdocNavClose":"모듈 탐색 닫기"}};
+ const SDK_COPY={"en":{"contextLabel":"SDK channel context","kindJava":"Java Javadoc","kindPython":"Python SDK","switchBetaJava":"Beta Java","switchBetaPython":"Beta Python","switchStableJava":"Stable Java","backToBetaDocs":"Back to Beta Docs","backToStableDocs":"Back to Docs","pdocNavToggleLabel":"Modules & API","pdocNavOpen":"Open module navigation","pdocNavClose":"Close module navigation","fallbackToStableRoot":"Beta-only page — Stable Java opens the Stable SDK home.","fallbackToBetaRoot":"Stable-only page — Beta Java opens the Beta SDK home.","fallbackBannerFromBeta":"That API page is only available in Beta Java SDK, so you were redirected to the Stable SDK home.","fallbackBannerFromStable":"That API page is only available in Stable Java SDK, so you were redirected to the Beta SDK home.","fallbackDismiss":"Dismiss notice"},"zh":{"contextLabel":"SDK 通道上下文","kindJava":"Java Javadoc","kindPython":"Python SDK","switchBetaJava":"Beta Java","switchBetaPython":"Beta Python","switchStableJava":"Stable Java","backToBetaDocs":"返回 Beta 文档","backToStableDocs":"返回文档","pdocNavToggleLabel":"模块与 API","pdocNavOpen":"展开模块导航","pdocNavClose":"收起模块导航","fallbackToStableRoot":"此页面仅存在于 Beta 通道，切换至 Stable Java 将打开稳定版 SDK 首页。","fallbackToBetaRoot":"此页面仅存在于稳定版通道，切换至 Beta Java 将打开 Beta SDK 首页。","fallbackBannerFromBeta":"原 API 页面仅存在于 Beta Java SDK，已为您跳转至稳定版 SDK 首页。","fallbackBannerFromStable":"原 API 页面仅存在于稳定版 Java SDK，已为您跳转至 Beta SDK 首页。","fallbackDismiss":"关闭提示"},"ja":{"contextLabel":"SDK チャンネルコンテキスト","kindJava":"Java Javadoc","kindPython":"Python SDK","switchBetaJava":"Beta Java","switchBetaPython":"Beta Python","switchStableJava":"Stable Java","backToBetaDocs":"Beta ドキュメントに戻る","backToStableDocs":"ドキュメントに戻る","pdocNavToggleLabel":"モジュールと API","pdocNavOpen":"モジュールナビゲーションを開く","pdocNavClose":"モジュールナビゲーションを閉じる","fallbackToStableRoot":"このページは Beta 専用です。Stable Java に切り替えると安定版 SDK トップへ移動します。","fallbackToBetaRoot":"このページは安定版専用です。Beta Java に切り替えると Beta SDK トップへ移動します。","fallbackBannerFromBeta":"元の API ページは Beta Java SDK 専用のため、安定版 SDK トップへ移動しました。","fallbackBannerFromStable":"元の API ページは安定版 Java SDK 専用のため、Beta SDK トップへ移動しました。","fallbackDismiss":"通知を閉じる"},"ko":{"contextLabel":"SDK 채널 컨텍스트","kindJava":"Java Javadoc","kindPython":"Python SDK","switchBetaJava":"Beta Java","switchBetaPython":"Beta Python","switchStableJava":"Stable Java","backToBetaDocs":"Beta 문서로 돌아가기","backToStableDocs":"문서로 돌아가기","pdocNavToggleLabel":"모듈 및 API","pdocNavOpen":"모듈 탐색 열기","pdocNavClose":"모듈 탐색 닫기","fallbackToStableRoot":"이 페이지는 Beta 전용입니다. Stable Java로 전환하면 안정판 SDK 홈으로 이동합니다.","fallbackToBetaRoot":"이 페이지는 안정판 전용입니다. Beta Java로 전환하면 Beta SDK 홈으로 이동합니다.","fallbackBannerFromBeta":"이전 API 페이지는 Beta Java SDK 전용이므로 안정판 SDK 홈으로 이동했습니다.","fallbackBannerFromStable":"이전 API 페이지는 안정판 Java SDK 전용이므로 Beta SDK 홈으로 이동했습니다.","fallbackDismiss":"알림 닫기"}};
  const header=document.querySelector('[data-turboism-nav]');
  const contextBar=document.querySelector('[data-turboism-sdk-context]');
  const pdocNav=document.querySelector('nav.pdoc');
@@ -533,10 +533,80 @@
    const key=node.getAttribute('data-tb-sdk-text');
    if(key&&copy[key])node.textContent=copy[key];
   });
+  document.querySelectorAll('[data-tb-sdk-fallback-key]').forEach(node=>{
+   const key=node.getAttribute('data-tb-sdk-fallback-key');
+   if(key&&copy[key])node.setAttribute('title',copy[key]);
+  });
+  document.querySelectorAll('[data-tb-sdk-fallback-dismiss]').forEach(node=>{
+   node.setAttribute('aria-label',copy.fallbackDismiss);
+  });
   updatePdocToggleLabel(safe);
  };
+ const syncSwitchHashes=()=>{
+  const hash=typeof window!=='undefined'&&window.location&&typeof window.location.hash==='string'?window.location.hash:'';
+  document.querySelectorAll('.tb-sdk-switch[data-tb-sdk-same-page="true"]').forEach(link=>{
+   if(link.getAttribute('data-tb-sdk-fallback')==='true')return;
+   const existingBase=link.getAttribute('data-tb-sdk-base-href');
+   const baseHref=existingBase||(link.getAttribute('href')||'').split('#')[0];
+   if(!existingBase&&baseHref)link.setAttribute('data-tb-sdk-base-href',baseHref);
+   if(baseHref)link.setAttribute('href',hash?baseHref+hash:baseHref);
+  });
+ };
+ const initFallbackBanner=()=>{
+  if(!contextBar||typeof document.createElement!=='function')return;
+  if(document.querySelector('[data-tb-sdk-fallback-banner]'))return;
+  const search=typeof window!=='undefined'&&window.location&&typeof window.location.search==='string'?window.location.search:'';
+  if(!search||typeof URLSearchParams!=='function')return;
+  const params=new URLSearchParams(search);
+  const source=params.get('tb_sdk_fallback');
+  const textKey=source==='from-beta'?'fallbackBannerFromBeta':source==='from-stable'?'fallbackBannerFromStable':null;
+  if(!textKey)return;
+  const copy=SDK_COPY[getLocale()]||SDK_COPY.en;
+  const banner=document.createElement('div');
+  banner.className='tb-sdk-fallback-banner';
+  banner.setAttribute('data-tb-sdk-fallback-banner','true');
+  banner.setAttribute('role','status');
+  banner.setAttribute('aria-live','polite');
+  const textNode=document.createElement('span');
+  textNode.className='tb-sdk-fallback-banner-text';
+  textNode.setAttribute('data-tb-sdk-text',textKey);
+  textNode.textContent=copy[textKey];
+  const dismissBtn=document.createElement('button');
+  dismissBtn.type='button';
+  dismissBtn.className='tb-sdk-fallback-dismiss';
+  dismissBtn.setAttribute('data-tb-sdk-fallback-dismiss','true');
+  dismissBtn.setAttribute('aria-label',copy.fallbackDismiss);
+  dismissBtn.textContent='×';
+  dismissBtn.addEventListener('click',()=>{
+   banner.remove?.();
+   if(typeof window!=='undefined'&&window.history&&typeof window.history.replaceState==='function'){
+    try{
+     const nextParams=new URLSearchParams(window.location.search||'');
+     nextParams.delete('tb_sdk_fallback');
+     const nextSearch=nextParams.toString();
+     const nextUrl=(window.location.pathname||'')+(nextSearch?'?'+nextSearch:'')+(window.location.hash||'');
+     window.history.replaceState(null,'',nextUrl);
+    }catch{}
+   }
+  });
+  banner.appendChild(textNode);
+  banner.appendChild(dismissBtn);
+  if(typeof contextBar.insertAdjacentElement==='function'){
+   contextBar.insertAdjacentElement('afterend',banner);
+  }else if(contextBar.parentNode&&typeof contextBar.parentNode.insertBefore==='function'){
+   contextBar.parentNode.insertBefore(banner,contextBar.nextSibling||null);
+  }
+ };
+ initFallbackBanner();
  applySdkLocale(getLocale());
+ syncSwitchHashes();
+ document.querySelectorAll('.tb-sdk-switch[data-tb-sdk-same-page="true"]').forEach(link=>{
+  if(typeof link.addEventListener==='function'){
+   link.addEventListener('click',syncSwitchHashes);
+  }
+ });
  if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+  window.addEventListener('hashchange',syncSwitchHashes);
   window.addEventListener('turboism:locale-change',(event)=>{
    applySdkLocale(event?.detail?.locale||getLocale());
   });
@@ -586,5 +656,162 @@
    const observer=new MutationObserver(()=>{ensurePdocMainAnchor();});
    observer.observe(document.body,{childList:true});
   }
+ }
+ const initJavadocLazySearch=()=>{
+  if(typeof document.getElementById!=='function')return;
+  const searchInput=document.getElementById('search-input');
+  if(!searchInput)return;
+  const resetButton=document.getElementById('reset-button');
+  const watermark='Search';
+  searchInput.disabled=false;
+  searchInput.removeAttribute?.('disabled');
+  if(resetButton){
+   resetButton.disabled=false;
+   resetButton.removeAttribute?.('disabled');
+  }
+  if(searchInput.value===''||searchInput.value==='search'||searchInput.value===watermark){
+   searchInput.value=watermark;
+   searchInput.classList?.add('watermark');
+  }
+  let loadStarted=false;
+  let searchReady=false;
+  let pendingQuery='';
+  let hadUserFocus=false;
+  const clearWatermark=()=>{
+   if(searchReady)return;
+   if(searchInput.value===watermark||searchInput.value==='search'){
+    searchInput.value='';
+    searchInput.classList?.remove('watermark');
+   }
+  };
+  const onPreloadBlur=()=>{
+   if(searchReady)return;
+   hadUserFocus=false;
+   if(searchInput.value.length===0){
+    searchInput.value=watermark;
+    searchInput.classList?.add('watermark');
+   }
+  };
+  const onPreloadInput=()=>{
+   if(searchReady)return;
+   if(searchInput.classList?.contains('watermark')){
+    searchInput.classList.remove('watermark');
+   }
+   pendingQuery=searchInput.value;
+   loadSearchAssets();
+  };
+  const onPreloadReset=(event)=>{
+   if(searchReady)return;
+   event?.preventDefault?.();
+   pendingQuery='';
+   searchInput.value='';
+   searchInput.classList?.remove('watermark');
+   searchInput.focus?.();
+  };
+  const loadScript=(src)=>{
+   const existing=document.querySelector?.('script[data-tb-lazy-search="'+src+'"]');
+   if(existing){
+    return existing.getAttribute?.('data-tb-loaded')==='true'
+     ?Promise.resolve()
+     :new Promise((resolve,reject)=>{
+      existing.addEventListener('load',()=>resolve(),{once:true});
+      existing.addEventListener('error',(err)=>reject(err),{once:true});
+     });
+   }
+   return new Promise((resolve,reject)=>{
+    const scriptEl=document.createElement('script');
+    scriptEl.type='text/javascript';
+    scriptEl.src=src;
+    scriptEl.async=true;
+    scriptEl.setAttribute('data-tb-lazy-search',src);
+    scriptEl.addEventListener('load',()=>{
+     scriptEl.setAttribute('data-tb-loaded','true');
+     resolve();
+    },{once:true});
+    scriptEl.addEventListener('error',(err)=>{
+     scriptEl.remove?.();
+     reject(err);
+    },{once:true});
+    const target=document.head||document.getElementsByTagName?.('head')?.[0]||document.body;
+    target?.appendChild(scriptEl);
+   });
+  };
+  const finalizeSearchReady=()=>{
+   searchReady=true;
+   searchInput.removeEventListener?.('blur',onPreloadBlur);
+   searchInput.removeEventListener?.('input',onPreloadInput);
+   resetButton?.removeEventListener?.('click',onPreloadReset);
+   const $=typeof window!=='undefined'?window.jQuery:null;
+   if(typeof $!=='function')return;
+   const $search=$('#search-input');
+   const liveVal=typeof searchInput.value==='string'?searchInput.value:'';
+   const currentQuery=liveVal&&liveVal!==watermark&&liveVal!=='search'?liveVal:pendingQuery;
+   if(currentQuery&&currentQuery!==watermark&&currentQuery!=='search'){
+    $search.val(currentQuery).removeClass('watermark');
+    if(hadUserFocus||document.activeElement===searchInput){
+     $search.trigger?.('focus');
+     const len=currentQuery.length;
+     if(typeof searchInput.setSelectionRange==='function'){
+      try{searchInput.setSelectionRange(len,len);}catch{}
+     }
+    }
+    if(typeof $search.catcomplete==='function'){
+     $search.catcomplete('search',currentQuery);
+    }
+   }else if(hadUserFocus||document.activeElement===searchInput){
+    $search.val('').removeClass('watermark');
+   }
+  };
+  const loadSearchAssets=()=>{
+   if(loadStarted)return;
+   loadStarted=true;
+   const rootPrefix=typeof window!=='undefined'&&typeof window.pathtoroot==='string'?window.pathtoroot:'./';
+   const indexFiles=[
+    'module-search-index.js',
+    'package-search-index.js',
+    'type-search-index.js',
+    'member-search-index.js',
+    'tag-search-index.js',
+   ];
+   for(const file of indexFiles){
+    loadScript(rootPrefix+file).catch(()=>{});
+   }
+   Promise.resolve()
+    .then(()=>(typeof window!=='undefined'&&window.jQuery?undefined:loadScript(rootPrefix+'script-dir/jquery-3.7.1.min.js')))
+    .then(()=>(typeof window!=='undefined'&&window.jQuery?.ui?.autocomplete?undefined:loadScript(rootPrefix+'script-dir/jquery-ui.min.js')))
+    .then(()=>loadScript(rootPrefix+'search.js'))
+    .then(()=>{
+     if(typeof window!=='undefined'&&typeof window.jQuery==='function'){
+      window.jQuery(finalizeSearchReady);
+     }else{
+      finalizeSearchReady();
+     }
+    })
+    .catch(()=>{
+     loadStarted=false;
+     bindFirstInteract();
+    });
+  };
+  const onFirstInteract=(event)=>{
+   if(event?.type==='focus'||event?.type==='pointerdown'){
+    hadUserFocus=true;
+   }
+   clearWatermark();
+   loadSearchAssets();
+  };
+  const bindFirstInteract=()=>{
+   searchInput.addEventListener('focus',onFirstInteract,{once:true});
+   searchInput.addEventListener('pointerdown',onFirstInteract,{once:true});
+   searchInput.addEventListener('keydown',onFirstInteract,{once:true});
+  };
+  searchInput.addEventListener('blur',onPreloadBlur);
+  searchInput.addEventListener('input',onPreloadInput);
+  resetButton?.addEventListener('click',onPreloadReset);
+  bindFirstInteract();
+ };
+ if(document.readyState==='loading'&&typeof document.addEventListener==='function'){
+  document.addEventListener('DOMContentLoaded',initJavadocLazySearch,{once:true});
+ }else{
+  initJavadocLazySearch();
  }
 })();

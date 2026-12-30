@@ -617,6 +617,127 @@ export function patchPythonSdkSearchPages(directory) {
   return patchedCount;
 }
 
+const PDOC_INLINE_SEARCH_SCRIPT_PATTERN = /<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+const PDOC_SEARCH_SRC_PATTERN = /script\.src\s*=\s*["']((?:\.\.\/)*)search\.js["'];/;
+const PDOC_SEARCH_URL_PATTERN =
+  /let url = `((?:\.\.\/)*)\$\{doc\.modulename\.replaceAll\("\.", "\/"\)\}\.html`;/;
+
+function isInlinePdocSearchScript(scriptBody) {
+  return (
+    scriptBody.includes("window.pdocSearch") ||
+    scriptBody.includes('document.querySelector(".pdoc input[type=search]")')
+  );
+}
+
+/**
+ * Extracts and parameterizes a pdoc inline search UI `<script>` block into a single shared
+ * `pdoc-search-ui.js` asset that resolves `search.js` and result URLs from `data-pdoc-root`.
+ * Applies `patchPythonSdkSearchHtml` first when needed and throws on unrecognized templates.
+ */
+export function externalizePdocSearchScript(html, pdocRootPrefix = "") {
+  if (typeof html !== "string") {
+    return { html, searchUiScript: null, externalized: false };
+  }
+
+  const normalizedPrefix = typeof pdocRootPrefix === "string" ? pdocRootPrefix : "";
+  const preparedHtml = patchPythonSdkSearchHtml(html);
+
+  let extractedScript = null;
+  let externalized = false;
+
+  const updatedHtml = preparedHtml.replace(PDOC_INLINE_SEARCH_SCRIPT_PATTERN, (fullMatch, body) => {
+    if (!isInlinePdocSearchScript(body)) {
+      return fullMatch;
+    }
+
+    if (!PDOC_SEARCH_SRC_PATTERN.test(body) || !PDOC_SEARCH_URL_PATTERN.test(body)) {
+      throw new Error(
+        "Unable to externalize pdoc inline search script; expected script.src or result url template changed.",
+      );
+    }
+
+    const parameterizedBody = body
+      .replace(PDOC_SEARCH_SRC_PATTERN, "script.src = `${pdocRoot}search.js`;")
+      .replace(
+        PDOC_SEARCH_URL_PATTERN,
+        'let url = `${pdocRoot}${doc.modulename.replaceAll(".", "/")}.html`;',
+      )
+      .trim();
+
+    extractedScript = [
+      "(function () {",
+      '    const pdocSearchScript = document.currentScript || document.querySelector("script[data-turboism-pdoc-search]");',
+      '    const pdocRoot = pdocSearchScript?.getAttribute("data-pdoc-root") ?? "";',
+      '    if (!document.querySelector("main.pdoc") || !document.querySelector(".pdoc input[type=search]")) {',
+      "        return;",
+      "    }",
+      "",
+      parameterizedBody,
+      "})();",
+      "",
+    ].join("\n");
+
+    externalized = true;
+    const scriptHref = `${normalizedPrefix}pdoc-search-ui.js`;
+    return `<script data-turboism-pdoc-search src="${scriptHref}" data-pdoc-root="${normalizedPrefix}" defer></script>`;
+  });
+
+  return {
+    html: updatedHtml,
+    searchUiScript: extractedScript,
+    externalized,
+  };
+}
+
+/**
+ * Recursively externalizes inline pdoc search `<script>` blocks across all module HTML pages
+ * in `directory` into a single shared `pdoc-search-ui.js` file at the root of `directory`.
+ */
+export function externalizePythonSdkSearchPages(directory) {
+  let externalizedCount = 0;
+  let sharedScript = null;
+
+  const visit = (current) => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const fullPath = join(current, entry.name);
+      if (entry.isDirectory()) {
+        visit(fullPath);
+        continue;
+      }
+      if (!entry.isFile() || !entry.name.endsWith(".html")) continue;
+      const original = readFileSync(fullPath, "utf8");
+      if (!/<body\b/i.test(original)) continue;
+      const relDir = relative(dirname(fullPath), directory).replaceAll("\\", "/");
+      const pdocRootPrefix = relDir ? `${relDir}/` : "";
+      const { html, searchUiScript, externalized } = externalizePdocSearchScript(
+        original,
+        pdocRootPrefix,
+      );
+      if (externalized) {
+        if (sharedScript === null && searchUiScript) {
+          sharedScript = searchUiScript;
+        }
+        if (html !== original) {
+          writeFileSync(fullPath, html, "utf8");
+          externalizedCount += 1;
+        }
+      }
+    }
+  };
+
+  visit(directory);
+
+  if (sharedScript !== null) {
+    const targetPath = join(directory, "pdoc-search-ui.js");
+    const existing = existsSync(targetPath) ? readFileSync(targetPath, "utf8") : null;
+    if (existing !== sharedScript) {
+      writeFileSync(targetPath, sharedScript, "utf8");
+    }
+  }
+
+  return externalizedCount;
+}
+
 /** Builds structured metadata for the published Python SDK API reference. */
 export function buildPythonSdkMetadata({ version, tag, commitSha, modules, symbolCount }) {
   const sortedModules = [...new Set(modules)].filter((mod) => !isPrivateDottedName(mod)).sort();
@@ -931,6 +1052,7 @@ async function runCli(argv) {
     } = buildLightweightPythonSearchScript(rawDocs);
     writeFileSync(searchJsPath, lightweightSearchJs, "utf8");
     const patchedHtmlCount = patchPythonSdkSearchPages(stagingDir);
+    const externalizedSearchCount = externalizePythonSdkSearchPages(stagingDir);
 
     const { blockedMatches, htmlFileCount, searchJsBytes } =
       scanPythonDocsForBlockedContent(stagingDir);
@@ -957,7 +1079,9 @@ async function runCli(argv) {
     console.log(`Excluded private modules: ${privateModules.join(", ")}`);
     console.log(`Public modules: ${modules.length}`);
     console.log(`Indexed public symbols: ${symbolCount}`);
-    console.log(`HTML pages: ${htmlFileCount} (search UI patched: ${patchedHtmlCount})`);
+    console.log(
+      `HTML pages: ${htmlFileCount} (search UI patched: ${patchedHtmlCount}, externalized: ${externalizedSearchCount})`,
+    );
     console.log(`search.js size: ${searchJsBytes} bytes`);
 
     if (!sync) {
