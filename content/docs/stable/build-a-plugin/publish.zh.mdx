@@ -20,7 +20,7 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 - 使用描述符 schema 版本 3、4 或 5。插件目录预检会拒绝 schema 版本 2。
 - `id` 使用小写反向域名。不要使用保留的 `dev.turboism.*` 命名空间或 `dev.turboism.core`。
 - `version` 使用严格的 `MAJOR.MINOR.PATCH`，并且高于该插件所有已发布版本。
-- 为插件用到的每个权限声明准确的 `reason`。插件目录预检与目录构建会通过 `isKnownPermissionId` 严格校验 **81** 项规范 SDK 权限 ID（含 Cubism 拦截与观测权限，如历史、剪贴板、纹理图集、编辑会话、物理、网格编辑、归档与导出），未知权限 ID 将被直接拒绝。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射，并覆盖 `java.awt.Desktop`、异步 NIO 通道（`AsynchronousFileChannel`、`AsynchronousSocketChannel`）、套接字工厂（`SocketFactory`、`ServerSocketFactory`）、`FileInputStream`/`FileReader`、`FileSystemProvider`、`Runtime.load`/`loadLibrary`、`java.beans.Expression`/`Statement`/`XMLDecoder` 以及 `javax.tools.ToolProvider` 等扩展 JDK 能力检查。每项检测到的敏感调用都需要有匹配的已声明权限。
+- 为插件用到的每个权限声明准确的 `reason`。插件目录预检与目录构建会通过 `isKnownPermissionId` 严格校验 **82** 项规范 SDK 权限 ID（含 Cubism 拦截与观测权限，如历史、剪贴板、纹理图集、编辑会话、物理、网格编辑、归档与导出），未知权限 ID 将被直接拒绝。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射，并覆盖 `java.awt.Desktop`、异步 NIO 通道（`AsynchronousFileChannel`、`AsynchronousSocketChannel`）、套接字工厂（`SocketFactory`、`ServerSocketFactory`）、`FileInputStream`/`FileReader`、`FileSystemProvider`、`Runtime.load`/`loadLibrary`、`java.beans.Expression`/`Statement`/`XMLDecoder` 以及 `javax.tools.ToolProvider` 等扩展 JDK 能力检查。每项检测到的敏感调用都需要有匹配的已声明权限。
 - 当 `environment.requiresCubism` 为 `true` 时，在 `META-INF/turboism/cubism-versions.json` 中声明已测试的 Editor 版本。
 - 不要把 SDK、Runtime、测试框架和 Live2D 类打入 JAR。第三方提交不要包含嵌套 JAR、agent 类、`META-INF/turboism/hooks` 或 `META-INF/turboism/contracts/`。为兼容 Stable（`<= 0.70.16`）桌面端目录校验器，通过目录分发的 JAR 应控制在 16 MiB 以内（参见[产物大小限制](#产物大小限制)）。
 - 在 `META-INF/turboism/readme/` 下放置 README 文件：英文使用 `README.md`，可选 `README_zh.md`、`README_ja.md` 和 `README_ko.md`。每个文件不得超过 1 MiB。上传文件夹或 ZIP 时，向导也会读取外层的 `README*.md` 文件作为回退。
