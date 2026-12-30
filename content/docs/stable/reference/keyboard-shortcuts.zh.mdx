@@ -1,0 +1,31 @@
+---
+title: 快捷键与命令面板速查
+description: 支持 Windows/Linux 与 macOS 修饰键切换及关键词实时检索的 Turboism 默认快捷键、交互修饰键与 Keybindings 自定义参考。
+---
+
+Turboism 提供全局**命令面板**（Windows/Linux 为 `Ctrl+K`，macOS 为 `Cmd+K`），并围绕内置[一方插件](../use/first-party-plugins)提供精简的默认快捷键与画布交互修饰键。你可以在下方一键切换 Windows/Linux 与 macOS 修饰键表示、按关键词或工作流分组即时过滤，或直接打印为单页速查表。
+
+## 快捷键速查表
+
+<KeyboardShortcutsReference />
+
+## 如何区分绑定类型
+
+Turboism 刻意避免为所有插件动作预占全局热键，以免与你原有的 Cubism Editor 键位产生冲突。上表将条目明确区分为三类：
+
+- **默认热键** — 在对应作用域（全局、命令面板、物理预览或对话框）内开箱即用；由插件注册的默认热键均可在 **Turboism → Keybindings…** 中重新映射或禁用。
+- **交互修饰键** — 在画布拖拽或输入过程中配合使用的临时修饰键（如弯曲变形器对称编辑的 `Alt + Drag` / `Option + Drag`、整行/整列变形的 `Shift + Drag`）、查询前缀（`@`）或自动生效的输入保护（**Main View IME Lock**）。
+- **可在 Keybindings… 绑定** — 已注册到动作目录但默认不占用全局热键的一方插件动作。你可以随时通过**命令面板**（`Ctrl+K` / `Cmd+K`）搜索执行，或在 **Turboism → Keybindings…** 中自由绑定个人快捷键。
+
+## 自定义快捷键
+
+1. 在 Cubism Editor 顶部菜单打开 **Turboism → Keybindings…**，或在命令面板中高亮任意命令后直接按 `Alt+K`（macOS 为 `Option+K`）跳转至对应配置行。
+2. 搜索任意受支持的 Cubism Editor 命令或 Turboism 插件动作。
+3. 录入新的按键组合、清除冲突绑定或恢复默认值。
+4. 修改即时生效，并实时同步更新命令面板中显示的快捷键徽标。
+
+关于顶部菜单结构与插件启用/禁用流程，请参阅[插件管理](../use/plugin-management)。
+
+## 单键热键与主视图输入法锁
+
+使用中文、日文或韩文输入法时，在 Cubism 主画布中按下单字母建模快捷键或 `Shift` 修饰键容易误触输入法候选框。内置的**主视图输入法锁**插件（`main-view-ime-lock`）会在主视图非文本组件上自动暂停输入法组合，避免单键热键误触；当焦点切回文本输入框、对话框或其他窗口时，输入法仍保持正常可用。

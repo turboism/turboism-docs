@@ -1,0 +1,103 @@
+import type { DocChannel } from "./channels";
+import type { Language } from "./i18n";
+
+export type ShortcutPlatform = "win-linux" | "mac";
+export type ShortcutKind = "default" | "modifier" | "bindable";
+export type ShortcutGroupId =
+  | "global-command-palette"
+  | "modeling-deformation"
+  | "physics-animation"
+  | "workflow-panels-ai"
+  | "analysis-views";
+
+export type LocalizedText = Record<Language, string>;
+
+export interface ShortcutGroupDefinition {
+  readonly id: ShortcutGroupId;
+  readonly anchor: string;
+  readonly label: LocalizedText;
+  readonly description: LocalizedText;
+}
+
+export interface KeyboardShortcutEntry {
+  readonly id: string;
+  readonly group: ShortcutGroupId;
+  readonly kind: ShortcutKind;
+  readonly keys: {
+    readonly winLinux: readonly (readonly string[])[];
+    readonly mac: readonly (readonly string[])[];
+  };
+  readonly pluginId: string;
+  readonly pluginName: LocalizedText;
+  readonly title: LocalizedText;
+  readonly context: LocalizedText;
+  readonly description: LocalizedText;
+  readonly docHref: string;
+  readonly keywords?: readonly string[];
+}
+
+export interface KeyboardShortcutGroupWithEntries extends ShortcutGroupDefinition {
+  readonly entries: readonly KeyboardShortcutEntry[];
+}
+
+export interface KeyboardShortcutsUiStrings {
+  readonly regionLabel: string;
+  readonly platformLabel: string;
+  readonly platformWinLinux: string;
+  readonly platformMac: string;
+  readonly platformNoteMac: string;
+  readonly searchLabel: string;
+  readonly searchPlaceholder: string;
+  readonly clearSearchLabel: string;
+  readonly resetLabel: string;
+  readonly printLabel: string;
+  readonly groupFilterLabel: string;
+  readonly allGroupsLabel: string;
+  readonly kindFilterLabel: string;
+  readonly allKindsLabel: string;
+  readonly kindLabels: Record<ShortcutKind, string>;
+  readonly noDefaultKeyLabel: string;
+  readonly automaticKeyLabel: string;
+  readonly colShortcut: string;
+  readonly colAction: string;
+  readonly colContext: string;
+  readonly colPlugin: string;
+  readonly docLinkLabel: string;
+  readonly orSeparator: string;
+  readonly emptyTitle: string;
+  readonly emptyDescription: string;
+  readonly summaryText: (matched: number, total: number, groupCount: number) => string;
+  readonly markdownPlatformHeader: string;
+}
+
+export declare const SHORTCUT_PLATFORMS: readonly ShortcutPlatform[];
+export declare const SHORTCUT_KINDS: readonly ShortcutKind[];
+export declare const SHORTCUT_GROUPS: readonly ShortcutGroupDefinition[];
+export declare const KEYBOARD_SHORTCUT_ENTRIES: readonly KeyboardShortcutEntry[];
+export declare const KEYBOARD_SHORTCUTS_UI_STRINGS: Record<Language, KeyboardShortcutsUiStrings>;
+
+export declare function formatKeycapToken(token: string, platform: ShortcutPlatform): string;
+export declare function detectPlatformFromNavigator(
+  platform?: string,
+  userAgent?: string,
+): ShortcutPlatform;
+export declare function getLocalizedShortcutText(
+  map: Partial<LocalizedText>,
+  locale: Language,
+): string;
+export declare function filterKeyboardShortcuts(
+  entries?: readonly KeyboardShortcutEntry[],
+  options?: {
+    query?: string;
+    group?: ShortcutGroupId | "all";
+    kind?: ShortcutKind | "all";
+    locale?: Language;
+  },
+): KeyboardShortcutEntry[];
+export declare function groupKeyboardShortcuts(
+  entries?: readonly KeyboardShortcutEntry[],
+): KeyboardShortcutGroupWithEntries[];
+export declare function renderKeyboardShortcutsMarkdown(options?: {
+  locale?: Language;
+  channel?: DocChannel;
+}): string;

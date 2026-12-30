@@ -292,8 +292,8 @@ test("CJK tokenizer supports word, substring, and mixed Latin queries", () => {
 test("channel-scoped i18n search API isolates Stable and Beta indexes across all four locales", async () => {
   const stableFiles = collectMdxFiles(STABLE_CONTENT_ROOT);
   const betaFiles = collectMdxFiles(BETA_CONTENT_ROOT);
-  assert.equal(stableFiles.length, 192, "Expected all 192 Stable MDX files to be indexed");
-  assert.equal(betaFiles.length, 196, "Expected all 196 Beta MDX files to be indexed");
+  assert.equal(stableFiles.length, 196, "Expected all 196 Stable MDX files to be indexed");
+  assert.equal(betaFiles.length, 200, "Expected all 200 Beta MDX files to be indexed");
 
   const i18n = defineI18n({
     defaultLanguage: "en",
@@ -2292,7 +2292,7 @@ test("prebuilt docs search indexes generate all 8 channel-locale shards without 
     assert.equal(parsed.channel, channel);
     assert.equal(parsed.locale, locale);
     assert.equal(parsed.type, "advanced");
-    assert.equal(parsed.pageCount, channel === CHANNEL_STABLE ? 48 : 49);
+    assert.equal(parsed.pageCount, channel === CHANNEL_STABLE ? 49 : 50);
     assert.ok(parsed.data && typeof parsed.data === "object");
 
     if (channel === CHANNEL_BETA && deletedSlugs.length > 0) {
