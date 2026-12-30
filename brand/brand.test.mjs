@@ -27,7 +27,13 @@ test("approved palette, shared fonts, and identical site navigation", () => {
   assert.doesNotMatch(css, /--color-(red|amber|green)-\d+\s*:/);
   assert.ok(css.includes("prefers-reduced-motion"));
   assert.ok(css.includes(".tb-sr-only{"));
-  assert.ok(css.includes("html{scroll-padding-top:calc(var(--tb-header-height) + 1rem)}"));
+  assert.ok(css.includes("--tb-announcement-offset:0px"));
+  assert.ok(css.includes(":root:has(.tb-announcement){--tb-announcement-offset:28px}"));
+  assert.ok(
+    css.includes(
+      "html{scroll-padding-top:calc(var(--tb-header-height) + var(--tb-announcement-offset,0px) + 1rem)}",
+    ),
+  );
   assert.ok(css.includes(".tb-skip-link{"));
   assert.ok(css.includes("z-index:70"));
   assert.ok(css.includes(".tb-footer-legal{"));
@@ -753,6 +759,9 @@ test("AnnouncementBanner keeps clear button semantics, static fixed-overlay styl
   assert.doesNotMatch(banner, /--tb-announcement-height/);
   assert.doesNotMatch(banner, /getBoundingClientRect/);
   assert.doesNotMatch(css, /body:has\(\.tb-announcement\)/);
+  assert.match(banner, /--tb-announcement-offset/);
+  assert.ok(css.includes("--tb-announcement-offset:0px"));
+  assert.ok(css.includes(":root:has(.tb-announcement){--tb-announcement-offset:28px}"));
 
   assert.match(
     css,
@@ -1112,6 +1121,168 @@ test("AnnouncementBanner skips MutationObserver when locale prop is provided and
     globalThis.document = origDocument;
     globalThis.window = origWindow;
     globalThis.MutationObserver = origMutationObserver;
+    globalThis.ResizeObserver = origResizeObserver;
+    globalThis.localStorage = origLocalStorage;
+  }
+});
+
+test("AnnouncementBanner syncs --tb-announcement-offset across motion modes, deduplicates writes, and cleans up on unmount or empty text", () => {
+  let stateIndex = 0;
+  const states = [];
+  const effects = [];
+  const refs = [];
+  let refIndex = 0;
+
+  const reactMock = {
+    useState(initial) {
+      const idx = stateIndex++;
+      if (!(idx in states)) {
+        states[idx] = typeof initial === "function" ? initial() : initial;
+      }
+      return [
+        states[idx],
+        (next) => {
+          states[idx] = typeof next === "function" ? next(states[idx]) : next;
+        },
+      ];
+    },
+    useEffect(fn) {
+      effects.push(fn);
+    },
+    useRef(initial) {
+      const idx = refIndex++;
+      if (!(idx in refs)) refs[idx] = { current: initial };
+      return refs[idx];
+    },
+  };
+
+  const { AnnouncementBanner, resetAnnouncementCache } = loadAnnouncementBannerModule(reactMock);
+  resetAnnouncementCache();
+
+  const origDocument = globalThis.document;
+  const origWindow = globalThis.window;
+  const origResizeObserver = globalThis.ResizeObserver;
+  const origLocalStorage = globalThis.localStorage;
+
+  const setCalls = [];
+  const removeCalls = [];
+  let resizeCallback = null;
+  let motionChangeCallback = null;
+  let reducedMotion = false;
+  let rafQueue = [];
+  let nextRafId = 1;
+
+  globalThis.document = {
+    documentElement: {
+      lang: "en",
+      style: {
+        setProperty(name, value) {
+          setCalls.push([name, value]);
+        },
+        removeProperty(name) {
+          removeCalls.push(name);
+        },
+      },
+    },
+  };
+  globalThis.window = {
+    matchMedia: () => ({
+      get matches() {
+        return reducedMotion;
+      },
+      addEventListener(event, cb) {
+        if (event === "change") motionChangeCallback = cb;
+      },
+      removeEventListener(event, cb) {
+        if (event === "change" && motionChangeCallback === cb) motionChangeCallback = null;
+      },
+    }),
+    requestAnimationFrame(cb) {
+      const id = nextRafId++;
+      rafQueue.push({ id, cb });
+      return id;
+    },
+    cancelAnimationFrame(id) {
+      rafQueue = rafQueue.filter((item) => item.id !== id);
+    },
+  };
+  globalThis.ResizeObserver = class {
+    constructor(cb) {
+      resizeCallback = cb;
+    }
+    observe() {}
+    disconnect() {}
+  };
+  globalThis.localStorage = {
+    getItem: () =>
+      JSON.stringify({
+        raw: "en: Scheduled maintenance across all regions this weekend",
+        fetchedAt: Date.now(),
+      }),
+    setItem() {},
+  };
+
+  const flushRaf = () => {
+    while (rafQueue.length > 0) {
+      const { cb } = rafQueue.shift();
+      cb();
+    }
+  };
+
+  try {
+    // First render with empty raw removes any stale inline offset.
+    stateIndex = 0;
+    refIndex = 0;
+    effects.length = 0;
+    AnnouncementBanner({ locale: "en" });
+    const cleanups1 = effects.map((fn) => fn());
+    assert.deepEqual(removeCalls, ["--tb-announcement-offset"]);
+
+    // Second render with cached announcement text syncs single-line offset (28px).
+    stateIndex = 0;
+    refIndex = 0;
+    effects.length = 0;
+    const rootEl = { clientWidth: 360, offsetHeight: 28, dataset: { scroll: "false" } };
+    refs[0] = { current: rootEl };
+    refs[1] = { current: { offsetWidth: 500 } };
+    AnnouncementBanner({ locale: "en" });
+    const cleanups2 = effects.map((fn) => fn());
+    flushRaf();
+    assert.deepEqual(setCalls, [["--tb-announcement-offset", "28px"]]);
+
+    // Repeating same borderBoxSize height does not trigger redundant style writes.
+    resizeCallback([{ borderBoxSize: [{ blockSize: 28 }] }]);
+    flushRaf();
+    assert.equal(setCalls.length, 1, "identical offset height should not rewrite CSS variable");
+
+    // Reduced-motion wrapping expands banner height to 65px and still syncs --tb-announcement-offset.
+    reducedMotion = true;
+    rootEl.offsetHeight = 65;
+    motionChangeCallback({});
+    flushRaf();
+    assert.deepEqual(setCalls, [
+      ["--tb-announcement-offset", "28px"],
+      ["--tb-announcement-offset", "65px"],
+    ]);
+    assert.equal(states[2], false, "reduced motion should disable marquee scroll");
+
+    // ResizeObserver fractional borderBoxSize rounds up via Math.ceil.
+    resizeCallback([{ borderBoxSize: [{ blockSize: 64.2 }] }]);
+    flushRaf();
+    assert.equal(setCalls.length, 2, "64.2 rounds to 65px so write is deduplicated");
+
+    resizeCallback([{ borderBoxSize: [{ blockSize: 72.1 }] }]);
+    flushRaf();
+    assert.deepEqual(setCalls[2], ["--tb-announcement-offset", "73px"]);
+
+    // Cleanup removes inline --tb-announcement-offset.
+    const removesBeforeCleanup = removeCalls.length;
+    for (const cleanup of [...cleanups2, ...cleanups1]) cleanup?.();
+    assert.equal(removeCalls.length, removesBeforeCleanup + 1);
+    assert.equal(removeCalls[removeCalls.length - 1], "--tb-announcement-offset");
+  } finally {
+    globalThis.document = origDocument;
+    globalThis.window = origWindow;
     globalThis.ResizeObserver = origResizeObserver;
     globalThis.localStorage = origLocalStorage;
   }
