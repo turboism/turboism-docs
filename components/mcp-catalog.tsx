@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
+import { McpCatalogInteractive, McpCopyButton } from "@/components/mcp-catalog-interactive";
 import { CHANNEL_STABLE, type DocChannel } from "@/lib/channels";
 import type { Language } from "@/lib/i18n";
+import { buildMcpCatalogFilterIndex } from "@/lib/mcp-catalog-filter.mjs";
 import {
   getLocalizedText,
   getMcpCatalogData,
@@ -137,15 +139,20 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
   const catalog = getMcpCatalogData(channel);
   const s = MCP_CATALOG_UI_STRINGS[locale];
   const groups = groupMcpToolsByDomain(catalog);
+  const filterIndex = buildMcpCatalogFilterIndex({ catalog, groups, locale });
 
   return (
-    <div data-mcp-catalog-reference="" className="not-prose my-6 space-y-10">
-      <section aria-labelledby="mcp-catalog-tools" className="space-y-4">
+    <McpCatalogInteractive locale={locale} filterIndex={filterIndex}>
+      <section data-mcp-section="tools" aria-labelledby="mcp-catalog-tools" className="space-y-4">
         <h3 id="mcp-catalog-tools" className="scroll-m-24 text-xl font-semibold text-fd-foreground">
-          {s.toolsSection} ({catalog.counts.tools})
+          {s.toolsSection}{" "}
+          <span data-mcp-section-count="" className="tabular-nums">
+            ({catalog.counts.tools})
+          </span>
         </h3>
 
         <nav
+          data-mcp-domain-nav=""
           aria-label={s.domainsLabel}
           className="flex flex-wrap gap-1.5 rounded-lg border border-fd-border bg-fd-card p-3"
         >
@@ -153,10 +160,16 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
             <a
               key={group.id}
               href={`#${group.anchor}`}
+              data-mcp-domain-chip=""
+              data-mcp-domain={group.id}
+              data-mcp-total={group.tools.length}
               className="inline-flex items-center gap-1 rounded-md border border-fd-border bg-fd-background px-2 py-1 text-xs font-medium text-fd-foreground transition-colors hover:border-fd-primary/50 hover:bg-fd-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary"
             >
               <span>{getLocalizedText(group.label, locale)}</span>
-              <span className="font-mono text-[11px] text-fd-muted-foreground">
+              <span
+                data-mcp-domain-chip-count=""
+                className="font-mono text-[11px] tabular-nums text-fd-muted-foreground"
+              >
                 ({group.tools.length})
               </span>
             </a>
@@ -165,7 +178,13 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
 
         <div className="space-y-6">
           {groups.map((group) => (
-            <div key={group.id} className="space-y-2">
+            <div
+              key={group.id}
+              data-mcp-domain-group=""
+              data-mcp-domain={group.id}
+              data-mcp-total={group.tools.length}
+              className="space-y-2"
+            >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h4
                   id={group.anchor}
@@ -176,7 +195,10 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
                     {group.id}
                   </code>
                 </h4>
-                <span className="text-xs text-fd-muted-foreground">
+                <span
+                  data-mcp-domain-group-count=""
+                  className="text-xs tabular-nums text-fd-muted-foreground"
+                >
                   {group.tools.length} {s.toolsLabel}
                 </span>
               </div>
@@ -201,15 +223,23 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
                       <tr
                         key={tool.name}
                         id={tool.anchor}
+                        data-mcp-tool-row=""
+                        data-mcp-anchor={tool.anchor}
+                        data-mcp-domain={group.id}
+                        data-mcp-effect={tool.effect}
+                        data-mcp-tx={tool.transactionEligible ? "true" : "false"}
                         className="scroll-m-24 align-top transition-colors target:bg-fd-primary/10 hover:bg-fd-muted/20"
                       >
-                        <td className="px-3 py-2.5 font-mono text-xs text-fd-foreground">
-                          <a
-                            href={`#${tool.anchor}`}
-                            className="break-all font-medium hover:underline"
-                          >
-                            {tool.name}
-                          </a>
+                        <td className="min-w-52 px-3 py-2.5 font-mono text-xs text-fd-foreground">
+                          <div className="flex items-start justify-between gap-2">
+                            <a
+                              href={`#${tool.anchor}`}
+                              className="break-all font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary"
+                            >
+                              {tool.name}
+                            </a>
+                            <McpCopyButton value={tool.name} locale={locale} />
+                          </div>
                         </td>
                         <td className="whitespace-nowrap px-3 py-2.5">
                           <div className="flex flex-wrap items-center gap-1">
@@ -249,12 +279,19 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
         </div>
       </section>
 
-      <section aria-labelledby="mcp-catalog-resources" className="space-y-3">
+      <section
+        data-mcp-section="resources"
+        aria-labelledby="mcp-catalog-resources"
+        className="space-y-3"
+      >
         <h3
           id="mcp-catalog-resources"
           className="scroll-m-24 text-xl font-semibold text-fd-foreground"
         >
-          {s.resourcesSection} ({catalog.counts.resources})
+          {s.resourcesSection}{" "}
+          <span data-mcp-section-count="" className="tabular-nums">
+            ({catalog.counts.resources})
+          </span>
         </h3>
         <McpScrollableTable labelledBy="mcp-catalog-resources">
           <table className="w-full border-collapse text-left text-sm">
@@ -273,15 +310,20 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
                 <tr
                   key={resource.uri}
                   id={resource.anchor}
+                  data-mcp-resource-row=""
+                  data-mcp-anchor={resource.anchor}
                   className="scroll-m-24 align-top target:bg-fd-primary/10 hover:bg-fd-muted/20"
                 >
-                  <td className="px-3 py-2.5 font-mono text-xs text-fd-foreground">
-                    <a
-                      href={`#${resource.anchor}`}
-                      className="break-all font-medium hover:underline"
-                    >
-                      {resource.uri}
-                    </a>
+                  <td className="min-w-52 px-3 py-2.5 font-mono text-xs text-fd-foreground">
+                    <div className="flex items-start justify-between gap-2">
+                      <a
+                        href={`#${resource.anchor}`}
+                        className="break-all font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary"
+                      >
+                        {resource.uri}
+                      </a>
+                      <McpCopyButton value={resource.uri} locale={locale} />
+                    </div>
                   </td>
                   <td className="px-3 py-2.5 leading-relaxed text-fd-foreground">
                     {getLocalizedText(resource.description, locale)}
@@ -293,12 +335,19 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
         </McpScrollableTable>
       </section>
 
-      <section aria-labelledby="mcp-catalog-templates" className="space-y-3">
+      <section
+        data-mcp-section="templates"
+        aria-labelledby="mcp-catalog-templates"
+        className="space-y-3"
+      >
         <h3
           id="mcp-catalog-templates"
           className="scroll-m-24 text-xl font-semibold text-fd-foreground"
         >
-          {s.templatesSection} ({catalog.counts.templates})
+          {s.templatesSection}{" "}
+          <span data-mcp-section-count="" className="tabular-nums">
+            ({catalog.counts.templates})
+          </span>
         </h3>
         <McpScrollableTable labelledBy="mcp-catalog-templates">
           <table className="w-full border-collapse text-left text-sm">
@@ -317,15 +366,20 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
                 <tr
                   key={template.uriTemplate}
                   id={template.anchor}
+                  data-mcp-template-row=""
+                  data-mcp-anchor={template.anchor}
                   className="scroll-m-24 align-top target:bg-fd-primary/10 hover:bg-fd-muted/20"
                 >
-                  <td className="px-3 py-2.5 font-mono text-xs text-fd-foreground">
-                    <a
-                      href={`#${template.anchor}`}
-                      className="break-all font-medium hover:underline"
-                    >
-                      {template.uriTemplate}
-                    </a>
+                  <td className="min-w-52 px-3 py-2.5 font-mono text-xs text-fd-foreground">
+                    <div className="flex items-start justify-between gap-2">
+                      <a
+                        href={`#${template.anchor}`}
+                        className="break-all font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary"
+                      >
+                        {template.uriTemplate}
+                      </a>
+                      <McpCopyButton value={template.uriTemplate} locale={locale} />
+                    </div>
                   </td>
                   <td className="px-3 py-2.5 leading-relaxed text-fd-foreground">
                     {getLocalizedText(template.description, locale)}
@@ -337,12 +391,19 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
         </McpScrollableTable>
       </section>
 
-      <section aria-labelledby="mcp-catalog-prompts" className="space-y-3">
+      <section
+        data-mcp-section="prompts"
+        aria-labelledby="mcp-catalog-prompts"
+        className="space-y-3"
+      >
         <h3
           id="mcp-catalog-prompts"
           className="scroll-m-24 text-xl font-semibold text-fd-foreground"
         >
-          {s.promptsSection} ({catalog.counts.prompts})
+          {s.promptsSection}{" "}
+          <span data-mcp-section-count="" className="tabular-nums">
+            ({catalog.counts.prompts})
+          </span>
         </h3>
         <McpScrollableTable labelledBy="mcp-catalog-prompts">
           <table className="w-full border-collapse text-left text-sm">
@@ -361,12 +422,20 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
                 <tr
                   key={prompt.name}
                   id={prompt.anchor}
+                  data-mcp-prompt-row=""
+                  data-mcp-anchor={prompt.anchor}
                   className="scroll-m-24 align-top target:bg-fd-primary/10 hover:bg-fd-muted/20"
                 >
-                  <td className="px-3 py-2.5 font-mono text-xs text-fd-foreground">
-                    <a href={`#${prompt.anchor}`} className="font-medium hover:underline">
-                      {prompt.name}
-                    </a>
+                  <td className="min-w-44 px-3 py-2.5 font-mono text-xs text-fd-foreground">
+                    <div className="flex items-start justify-between gap-2">
+                      <a
+                        href={`#${prompt.anchor}`}
+                        className="font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary"
+                      >
+                        {prompt.name}
+                      </a>
+                      <McpCopyButton value={prompt.name} locale={locale} />
+                    </div>
                   </td>
                   <td className="px-3 py-2.5 leading-relaxed text-fd-foreground">
                     {getLocalizedText(prompt.description, locale)}
@@ -378,12 +447,15 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
         </McpScrollableTable>
       </section>
 
-      <section aria-labelledby="mcp-catalog-errors" className="space-y-3">
+      <section data-mcp-section="errors" aria-labelledby="mcp-catalog-errors" className="space-y-3">
         <h3
           id="mcp-catalog-errors"
           className="scroll-m-24 text-xl font-semibold text-fd-foreground"
         >
-          {s.errorsSection} ({catalog.counts.errorCodes})
+          {s.errorsSection}{" "}
+          <span data-mcp-section-count="" className="tabular-nums">
+            ({catalog.counts.errorCodes})
+          </span>
         </h3>
         <McpScrollableTable labelledBy="mcp-catalog-errors">
           <table className="w-full border-collapse text-left text-sm">
@@ -408,12 +480,20 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
                 <tr
                   key={err.code}
                   id={err.anchor}
+                  data-mcp-error-row=""
+                  data-mcp-anchor={err.anchor}
                   className="scroll-m-24 align-top target:bg-fd-primary/10 hover:bg-fd-muted/20"
                 >
                   <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs font-medium text-fd-foreground">
-                    <a href={`#${err.anchor}`} className="hover:underline">
-                      {err.code}
-                    </a>
+                    <div className="flex items-center justify-between gap-1.5">
+                      <a
+                        href={`#${err.anchor}`}
+                        className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary"
+                      >
+                        {err.code}
+                      </a>
+                      <McpCopyButton value={err.code} locale={locale} />
+                    </div>
                   </td>
                   <td className="whitespace-nowrap px-3 py-2.5 text-xs text-fd-muted-foreground">
                     {s.layerLabels[err.layer] ?? err.layer}
@@ -430,6 +510,6 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
           </table>
         </McpScrollableTable>
       </section>
-    </div>
+    </McpCatalogInteractive>
   );
 }
