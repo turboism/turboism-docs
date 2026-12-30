@@ -162,3 +162,22 @@ ul.contains-task-list ul.contains-task-list {
 li.task-list-item {
   padding-inline-start: 0;
 }
+/* Print-friendly single-page cheat sheet layout for Keyboard Shortcuts reference. */
+@media print {
+  [data-keyboard-shortcuts-reference] [data-shortcuts-controls] {
+    display: none !important;
+  }
+  [data-keyboard-shortcuts-reference] table {
+    font-size: 11px;
+  }
+  [data-keyboard-shortcuts-reference] tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  [data-keyboard-shortcuts-reference] kbd {
+    border: 1px solid #64748b !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+  }
+}
