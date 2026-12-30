@@ -1,8 +1,10 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  assertCanonicalSourceRef,
+  isUsableGitSourceRoot,
   parseRequiredOptionValue,
   resolveTurboismSourceRoot,
   writeOrCheckJsonArtifact,
@@ -122,24 +124,12 @@ export function resolveChannelDefaultRef(channel, root = docsRoot) {
   return `v${version}`;
 }
 
-function isUsableErrorCodeSourceRoot(resolved) {
-  if (!existsSync(join(resolved, ".git"))) {
-    return false;
-  }
-  try {
-    execFileSync("git", ["-C", resolved, "rev-parse", "--git-dir"], { stdio: "ignore" });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function resolveSourceRoot(sourceArgument) {
   return resolveTurboismSourceRoot({
     sourceArgument,
     docsRoot,
     extraCandidates: [join(docsRoot, ".sdk-source")],
-    isValidRoot: isUsableErrorCodeSourceRoot,
+    isValidRoot: isUsableGitSourceRoot,
     notFoundMessage:
       "Turboism Git repository not found. Pass its directory with --source=<path> or set TURBOISM_SOURCE_ROOT.",
   });
@@ -410,39 +400,42 @@ export function resolveRuntimeErrorGroup(code) {
   return group;
 }
 
-export function buildErrorCodesData(sourceRoot, { channel, ref }) {
+export function buildErrorCodesData(sourceRoot, { channel, ref, gitRef = ref }) {
   if (!channel || !CHANNELS.includes(channel)) {
     throw new Error(`Unsupported channel "${channel}". Expected one of: ${CHANNELS.join(", ")}.`);
   }
-  if (!ref) {
-    throw new Error(`Missing Git ref for channel "${channel}".`);
+  const canonicalSourceRef = assertCanonicalSourceRef(ref, "sourceRef");
+  const readRef = String(gitRef ?? canonicalSourceRef).trim();
+  if (!readRef) {
+    throw new Error(`Missing Git read ref for channel "${channel}".`);
   }
 
-  const { short: sourceCommit, full: sourceCommitFull } = readGitCommitForRef(sourceRoot, ref);
+  const { short: sourceCommit, full: sourceCommitFull } = readGitCommitForRef(sourceRoot, readRef);
 
-  if (!gitPathExists(sourceRoot, ref, KERNEL_REPORT_SNAPSHOT_FACTORY_REL)) {
-    throw new Error(`Missing ${KERNEL_REPORT_SNAPSHOT_FACTORY_REL} at ref ${ref}.`);
+  if (!gitPathExists(sourceRoot, readRef, KERNEL_REPORT_SNAPSHOT_FACTORY_REL)) {
+    throw new Error(`Missing ${KERNEL_REPORT_SNAPSHOT_FACTORY_REL} at ref ${readRef}.`);
   }
-  if (!gitPathExists(sourceRoot, ref, NSIS_REL)) {
-    throw new Error(`Missing ${NSIS_REL} at ref ${ref}.`);
+  if (!gitPathExists(sourceRoot, readRef, NSIS_REL)) {
+    throw new Error(`Missing ${NSIS_REL} at ref ${readRef}.`);
   }
-  if (!gitPathExists(sourceRoot, ref, CONFIGURE_REL)) {
-    throw new Error(`Missing ${CONFIGURE_REL} at ref ${ref}.`);
+  if (!gitPathExists(sourceRoot, readRef, CONFIGURE_REL)) {
+    throw new Error(`Missing ${CONFIGURE_REL} at ref ${readRef}.`);
   }
 
-  const kernelSource = readGitFile(sourceRoot, ref, KERNEL_REPORT_SNAPSHOT_FACTORY_REL);
-  const nsiSource = readGitFile(sourceRoot, ref, NSIS_REL);
-  const configureSource = readGitFile(sourceRoot, ref, CONFIGURE_REL);
+  const kernelSource = readGitFile(sourceRoot, readRef, KERNEL_REPORT_SNAPSHOT_FACTORY_REL);
+  const nsiSource = readGitFile(sourceRoot, readRef, NSIS_REL);
+  const configureSource = readGitFile(sourceRoot, readRef, CONFIGURE_REL);
 
-  const hasShellLocalizer = gitPathExists(sourceRoot, ref, SHELL_RESULT_LOCALIZER_REL);
+  const hasShellLocalizer = gitPathExists(sourceRoot, readRef, SHELL_RESULT_LOCALIZER_REL);
   const hasCoordinatedUpdateService = gitPathExists(
     sourceRoot,
-    ref,
+    readRef,
     COORDINATED_UPDATE_SERVICE_REL,
   );
   const pythonPreflightPath =
-    PYTHON_PREFLIGHT_CANDIDATES.find((candidate) => gitPathExists(sourceRoot, ref, candidate)) ??
-    null;
+    PYTHON_PREFLIGHT_CANDIDATES.find((candidate) =>
+      gitPathExists(sourceRoot, readRef, candidate),
+    ) ?? null;
 
   const sourceFiles = {
     kernelReportSnapshotFactory: KERNEL_REPORT_SNAPSHOT_FACTORY_REL,
@@ -470,11 +463,11 @@ export function buildErrorCodesData(sourceRoot, { channel, ref }) {
   }
 
   if (hasShellLocalizer) {
-    const shellSource = readGitFile(sourceRoot, ref, SHELL_RESULT_LOCALIZER_REL);
+    const shellSource = readGitFile(sourceRoot, readRef, SHELL_RESULT_LOCALIZER_REL);
     const externalConstants = new Map();
     for (const rel of [COORDINATED_UPDATE_SERVICE_REL, pythonPreflightPath].filter(Boolean)) {
-      if (gitPathExists(sourceRoot, ref, rel)) {
-        for (const [k, v] of extractJavaStringConstants(readGitFile(sourceRoot, ref, rel))) {
+      if (gitPathExists(sourceRoot, readRef, rel)) {
+        for (const [k, v] of extractJavaStringConstants(readGitFile(sourceRoot, readRef, rel))) {
           externalConstants.set(k, v);
         }
       }
@@ -499,7 +492,7 @@ export function buildErrorCodesData(sourceRoot, { channel, ref }) {
       }
     }
   } else {
-    const scannedSources = scanRuntimeCodeSourcesInGitRef(sourceRoot, ref);
+    const scannedSources = scanRuntimeCodeSourcesInGitRef(sourceRoot, readRef);
     for (const [code, files] of scannedSources.entries()) {
       const sortedFiles = [...files].sort();
       const existing = byCode.get(code);
@@ -537,7 +530,7 @@ export function buildErrorCodesData(sourceRoot, { channel, ref }) {
   return {
     format: "turboism-docs.error-codes/v1",
     channel,
-    sourceRef: ref,
+    sourceRef: canonicalSourceRef,
     sourceCommit,
     sourceCommitFull,
     sourceFiles,
@@ -547,12 +540,30 @@ export function buildErrorCodesData(sourceRoot, { channel, ref }) {
   };
 }
 
-function main() {
-  const args = process.argv.slice(2);
+function recordShellLocalizerGateNotice({ channel, ref, sourceCommit, check }) {
+  const mode = check ? "verification" : "sync";
+  const message =
+    `Error codes baseline gate (${channel} ${ref}, ${sourceCommit}): ` +
+    `${SHELL_RESULT_LOCALIZER_REL} is not present in this release baseline; ` +
+    `completed ${mode} using fallback runtime source scanning.`;
+  console.log(message);
+  const summaryPath = process.env.GITHUB_STEP_SUMMARY;
+  if (summaryPath) {
+    appendFileSync(
+      summaryPath,
+      `- **Error codes (${channel})**: \`${SHELL_RESULT_LOCALIZER_REL}\` is not present in \`${ref}\` (\`${sourceCommit}\`); completed ${mode} via fallback runtime source scanning.\n`,
+      "utf8",
+    );
+  }
+}
+
+export function main(argv = process.argv.slice(2)) {
+  const args = argv;
   let sourceArgument;
   let check = false;
   let channelArg = "all";
   let refOverride;
+  let gitRefOverride;
   let outputOverride;
 
   for (const arg of args) {
@@ -564,6 +575,8 @@ function main() {
       channelArg = parseRequiredOptionValue(arg, "--channel");
     } else if (arg.startsWith("--ref=")) {
       refOverride = parseRequiredOptionValue(arg, "--ref");
+    } else if (arg.startsWith("--git-ref=")) {
+      gitRefOverride = parseRequiredOptionValue(arg, "--git-ref");
     } else if (arg.startsWith("--output=")) {
       outputOverride = resolve(parseRequiredOptionValue(arg, "--output"));
     } else if (arg.startsWith("--")) {
@@ -589,6 +602,9 @@ function main() {
   if (targetChannels.length > 1 && refOverride) {
     throw new Error("--ref can only be used with a single --channel=stable or --channel=beta.");
   }
+  if (targetChannels.length > 1 && gitRefOverride) {
+    throw new Error("--git-ref can only be used with a single --channel=stable or --channel=beta.");
+  }
   if (targetChannels.length > 1 && outputOverride) {
     throw new Error("--output can only be used with a single --channel=stable or --channel=beta.");
   }
@@ -596,19 +612,32 @@ function main() {
   const sourceRoot = resolveSourceRoot(sourceArgument);
 
   for (const channel of targetChannels) {
-    const ref = refOverride ?? resolveChannelDefaultRef(channel, docsRoot);
+    const ref = assertCanonicalSourceRef(
+      refOverride ?? resolveChannelDefaultRef(channel, docsRoot),
+      "--ref",
+    );
+    const gitRef = gitRefOverride ?? ref;
     const outputPath = outputOverride ?? defaultOutputPathForChannel(channel, docsRoot);
-    const data = buildErrorCodesData(sourceRoot, { channel, ref });
+    const data = buildErrorCodesData(sourceRoot, { channel, ref, gitRef });
     const summary = `(${data.runtimeErrorCodes.length} runtime error codes, ${data.installerExitCodes.length} installer exit codes)`;
+    const refSummary = gitRef === ref ? ref : `${ref} via ${gitRef}`;
     writeOrCheckJsonArtifact({
       outputPath,
       data,
       check,
       artifactLabel: `Error codes catalog (${channel})`,
       syncCommand: `node scripts/sync-error-codes.mjs --channel=${channel}`,
-      okMessage: `OK: ${outputPath} matches Turboism ${ref} (${data.sourceCommit}) ${summary}.`,
-      wroteMessage: `Wrote ${outputPath} from Turboism ${ref} (${data.sourceCommit}) ${summary}.`,
+      okMessage: `OK: ${outputPath} matches Turboism ${refSummary} (${data.sourceCommit}) ${summary}.`,
+      wroteMessage: `Wrote ${outputPath} from Turboism ${refSummary} (${data.sourceCommit}) ${summary}.`,
     });
+    if (!data.sourceFiles.shellResultLocalizer) {
+      recordShellLocalizerGateNotice({
+        channel,
+        ref,
+        sourceCommit: data.sourceCommit,
+        check,
+      });
+    }
   }
 }
 

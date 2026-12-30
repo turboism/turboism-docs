@@ -16,7 +16,12 @@ Run these checks locally before pushing so agent runs match `.github/workflows/c
   ```bash
   python3 scripts/check-workflows.py
   ```
-- Formatting, lint, typecheck, brand tests, docs tests, and full release check (`release:check` runs docs tests, `test:brand`, `lint`, `typecheck`, and `format:check`):
+- Documentation channel manifest check and whitespace/conflict-marker diff check (matching `.github/workflows/ci.yml`):
+  ```bash
+  npm run check:channels
+  git diff --check
+  ```
+- Formatting, lint, typecheck, brand tests, docs tests, workflow/script contract tests, and full release check (`release:check` runs docs tests, `test:brand`, `lint`, `typecheck`, and `format:check`):
   ```bash
   npm run format:check
   npm run lint

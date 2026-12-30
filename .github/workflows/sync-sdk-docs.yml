@@ -280,21 +280,35 @@ jobs:
 
       - name: Sync Stable MCP catalog
         if: steps.sync_gate.outputs.should_sync == 'true'
-        run: node scripts/sync-mcp-catalog.mjs --source-root=.sdk-source --channel=stable --stable-ref=HEAD
+        env:
+          JAVA_VERSION: ${{ steps.targets.outputs.version }}
+        run: node scripts/sync-mcp-catalog.mjs --source-root=.sdk-source --channel=stable --stable-ref="v$JAVA_VERSION" --git-ref=HEAD
 
       - name: Sync Beta MCP catalog
         if: steps.sync_gate.outputs.should_sync == 'true' && steps.targets.outputs.beta_enabled == 'true'
-        run: node scripts/sync-mcp-catalog.mjs --source-root=.beta-sdk-source --channel=beta --beta-ref=HEAD
+        env:
+          BETA_VERSION: ${{ steps.targets.outputs.beta_version }}
+        run: node scripts/sync-mcp-catalog.mjs --source-root=.beta-sdk-source --channel=beta --beta-ref="v$BETA_VERSION" --git-ref=HEAD
 
       - name: Build MCP catalog index
         if: steps.sync_gate.outputs.should_sync == 'true'
         run: node scripts/build-mcp-catalog-index.mjs
 
-      - name: Sync error codes data and reference docs
+      - name: Sync Stable error codes data and reference docs
         if: steps.sync_gate.outputs.should_sync == 'true'
+        env:
+          JAVA_VERSION: ${{ steps.targets.outputs.version }}
         run: |
-          node scripts/sync-error-codes.mjs --source=.sdk-source
-          node scripts/generate-error-codes-docs.mjs
+          node scripts/sync-error-codes.mjs --source=.sdk-source --channel=stable --ref="v$JAVA_VERSION" --git-ref=HEAD
+          node scripts/generate-error-codes-docs.mjs --channel=stable
+
+      - name: Sync Beta error codes data and reference docs
+        if: steps.sync_gate.outputs.should_sync == 'true' && steps.targets.outputs.beta_enabled == 'true'
+        env:
+          BETA_VERSION: ${{ steps.targets.outputs.beta_version }}
+        run: |
+          node scripts/sync-error-codes.mjs --source=.beta-sdk-source --channel=beta --ref="v$BETA_VERSION" --git-ref=HEAD
+          node scripts/generate-error-codes-docs.mjs --channel=beta
 
       - name: Clean temporary source checkouts
         if: always()
@@ -332,11 +346,16 @@ jobs:
             lib/directory-contract/data.json
             lib/mcp/catalog-stable.json
             lib/mcp/catalog-beta.json
-            lib/error-codes/data.json
+            lib/error-codes/data-stable.json
+            lib/error-codes/data-beta.json
             content/docs/stable/reference/error-codes.mdx
             content/docs/stable/reference/error-codes.zh.mdx
             content/docs/stable/reference/error-codes.ja.mdx
             content/docs/stable/reference/error-codes.ko.mdx
+            content/docs/beta/reference/error-codes.mdx
+            content/docs/beta/reference/error-codes.zh.mdx
+            content/docs/beta/reference/error-codes.ja.mdx
+            content/docs/beta/reference/error-codes.ko.mdx
           )
           if [ -e public/api/sdk-beta ] || git ls-files --error-unmatch public/api/sdk-beta >/dev/null 2>&1; then
             paths+=(public/api/sdk-beta)

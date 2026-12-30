@@ -18,6 +18,36 @@ export function parseRequiredOptionValue(argument, optionName) {
   return value;
 }
 
+/** Validates that a candidate directory is a readable Git worktree/repository. */
+export function isUsableGitSourceRoot(resolved) {
+  if (!existsSync(join(resolved, ".git"))) {
+    return false;
+  }
+  try {
+    execFileSync("git", ["-C", resolved, "rev-parse", "--git-dir"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Rejects symbolic HEAD references (such as `HEAD` or `HEAD~1`) as canonical
+ * metadata `sourceRef` values so shallow CI checkouts cannot pollute tracked JSON.
+ */
+export function assertCanonicalSourceRef(sourceRef, optionLabel = "sourceRef") {
+  const trimmed = String(sourceRef ?? "").trim();
+  if (!trimmed) {
+    throw new Error(`${optionLabel} requires a non-empty canonical release ref.`);
+  }
+  if (/^HEAD(?:[~^@].*)?$/i.test(trimmed)) {
+    throw new Error(
+      `${optionLabel} must be a canonical release ref (for example v0.70.16), not "${trimmed}". Pass --git-ref=HEAD to read from a shallow checkout while recording a release ref.`,
+    );
+  }
+  return trimmed;
+}
+
 /**
  * Resolves the Turboism source repository root in deterministic priority order:
  * 1. Explicit `sourceArgument` (fails closed without falling back if invalid).
