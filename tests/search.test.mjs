@@ -742,6 +742,32 @@ test("ChannelSearchDialog syncs channel tag on pathname switches and wires debou
   assert.equal(getChannelFromPathname("/docs/ja/beta/does-not-exist"), CHANNEL_BETA);
 });
 
+test("ChannelSearchDialog resyncs channel and coerces scope when reopened on the same channel", () => {
+  const dialog = readFileSync(
+    path.join(REPO_ROOT, "components", "channel-search-dialog.tsx"),
+    "utf8",
+  );
+
+  const handlerIndex = dialog.indexOf("const handleChannelChange = useCallback(");
+  const openChangeIndex = dialog.indexOf("useOnChange(open,");
+  assert.notEqual(handlerIndex, -1, "Expected handleChannelChange definition");
+  assert.notEqual(openChangeIndex, -1, "Expected useOnChange(open, ...) hook");
+  assert.ok(
+    handlerIndex < openChangeIndex,
+    "handleChannelChange must be declared before useOnChange(open, ...)",
+  );
+
+  assert.match(
+    dialog,
+    /useOnChange\(open,\s*\(nextOpen\)\s*=>\s*\{\s*if\s*\(nextOpen\)\s*\{\s*handleChannelChange\(defaultTag \?\? activeChannel\);\s*\}\s*else\s*\{\s*setIsComposing\(false\);\s*\}\s*\}\)/,
+    "ChannelSearchDialog must resync channel tag via handleChannelChange(defaultTag ?? activeChannel) when reopened and reset isComposing when closed",
+  );
+
+  // Returning from Beta's Python-only scope to Stable must coerce scope back to all.
+  assert.equal(coerceSearchScopeForChannel(SEARCH_SCOPE_PYTHON, CHANNEL_BETA), SEARCH_SCOPE_PYTHON);
+  assert.equal(coerceSearchScopeForChannel(SEARCH_SCOPE_PYTHON, CHANNEL_STABLE), SEARCH_SCOPE_ALL);
+});
+
 test("shouldProbeOppositeChannel only triggers on open dialog with non-empty query and completed zero results", () => {
   assert.equal(getOppositeChannel(CHANNEL_STABLE), CHANNEL_BETA);
   assert.equal(getOppositeChannel(CHANNEL_BETA), CHANNEL_STABLE);
