@@ -32,6 +32,8 @@ import {
   buildPdocArgs,
   buildPythonSdkMetadata,
   discoverPrivatePythonSubmodules,
+  externalizePdocSearchScript,
+  externalizePythonSdkSearchPages,
   extractPdocSearchDocuments,
   parsePythonSyncArgs,
   patchPythonSdkSearchHtml,
@@ -874,8 +876,32 @@ test("patchPythonSdkSearchHtml patches pdoc search UI idempotently and all commi
     rmSync(fixture, { recursive: true, force: true });
   }
 
-  // Verify every committed Python SDK module HTML page (excluding index.html redirect) is patched.
+  // Verify every committed Python SDK module HTML page (excluding index.html redirect) uses
+  // the shared externalized pdoc-search-ui.js containing the debounced Top-K search patch.
   const pythonSdkDir = path.join(REPO_ROOT, "public", "api", "python-sdk");
+  const sharedSearchUiPath = path.join(pythonSdkDir, "pdoc-search-ui.js");
+  assert.ok(
+    existsSync(sharedSearchUiPath),
+    "Missing shared public/api/python-sdk/pdoc-search-ui.js",
+  );
+  const sharedSearchUi = readFileSync(sharedSearchUiPath, "utf8");
+  assert.ok(
+    sharedSearchUi.includes(`const SEARCH_DEBOUNCE_MS = ${DEFAULT_SEARCH_DEBOUNCE_MS};`),
+    "Missing debounced search patch in pdoc-search-ui.js",
+  );
+  assert.ok(
+    sharedSearchUi.includes(`const results = search(term, ${DEFAULT_SEARCH_RESULT_LIMIT});`),
+    "Missing bounded Top-K search call in pdoc-search-ui.js",
+  );
+  assert.ok(
+    sharedSearchUi.includes("totalMatches"),
+    "Missing totalMatches handling in pdoc-search-ui.js",
+  );
+  assert.ok(
+    sharedSearchUi.includes('getAttribute("data-pdoc-root")'),
+    "Missing data-pdoc-root prefix resolution in pdoc-search-ui.js",
+  );
+
   const htmlFiles = [];
   const collectHtml = (dir) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -891,13 +917,17 @@ test("patchPythonSdkSearchHtml patches pdoc search UI idempotently and all commi
     if (path.relative(pythonSdkDir, file) === "index.html") continue;
     modulePages += 1;
     const html = readFileSync(file, "utf8");
+    const relDir = path.relative(path.dirname(file), pythonSdkDir).split(path.sep).join("/");
+    const expectedPrefix = relDir ? `${relDir}/` : "";
+    const expectedTag = `<script data-turboism-pdoc-search src="${expectedPrefix}pdoc-search-ui.js" data-pdoc-root="${expectedPrefix}" defer></script>`;
     assert.ok(
-      html.includes(`const SEARCH_DEBOUNCE_MS = ${DEFAULT_SEARCH_DEBOUNCE_MS};`),
-      `Missing debounced search patch in ${file}`,
+      html.includes(expectedTag),
+      `Missing externalized pdoc-search-ui.js tag (${expectedTag}) in ${file}`,
     );
-    assert.ok(
-      html.includes(`const results = search(term, ${DEFAULT_SEARCH_RESULT_LIMIT});`),
-      `Missing bounded Top-K search call in ${file}`,
+    assert.doesNotMatch(
+      html,
+      /<script\b(?![^>]*\bsrc=)[^>]*>[\s\S]*?window\.pdocSearch[\s\S]*?<\/script>/i,
+      `Inline pdoc search script should be externalized in ${file}`,
     );
   }
   const committedMeta = JSON.parse(
@@ -905,4 +935,109 @@ test("patchPythonSdkSearchHtml patches pdoc search UI idempotently and all commi
   );
   assert.equal(modulePages, committedMeta.moduleCount);
   assert.ok(modulePages >= 73);
+});
+
+test("externalizePdocSearchScript and externalizePythonSdkSearchPages unify depth prefixes idempotently and fail loudly on template drift", () => {
+  const makeRawPdocHtml = (prefix) =>
+    [
+      '<!doctype html><html><head><title>mod</title></head><body><nav class="pdoc"><input type="search"></nav><main class="pdoc"></main><script>',
+      '    const searchBox = document.querySelector(".pdoc input[type=search]");',
+      '    searchBox.addEventListener("input", function () {',
+      "        let url = new URL(window.location);",
+      "        if (searchBox.value.trim()) {",
+      '            url.hash = "";',
+      '            url.searchParams.set("search", searchBox.value);',
+      "        } else {",
+      '            url.searchParams.delete("search");',
+      "        }",
+      '        history.replaceState("", "", url.toString());',
+      "        onInput();",
+      "    });",
+      '    window.addEventListener("popstate", onInput);',
+      "    async function initialize() {",
+      '        const script = document.createElement("script");',
+      "        script.onload = () => resolve(window.pdocSearch);",
+      `        script.src = "${prefix}search.js";`,
+      "    }",
+      "    function onInput() {",
+      "        setContent((() => {",
+      "            const results = search(term);",
+      "",
+      "            let html;",
+      "            if (results.length === 0) {",
+      "                html = `No search results for '${escapeHTML(term)}'.`",
+      "            } else {",
+      '                html = `<h4>${results.length} search result${results.length > 1 ? "s" : ""} for \'${escapeHTML(term)}\'.</h4>`;',
+      "            }",
+      "            for (let result of results.slice(0, 10)) {",
+      `                let url = \`${prefix}\${doc.modulename.replaceAll(".", "/")}.html\`;`,
+      "            }",
+      "        })());",
+      "    }",
+      '    searchBox.addEventListener("keydown", e => {',
+      '        if (["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) {',
+      '            let focused = currentContent.querySelector(".search-result.focused");',
+      "            if (!focused) {",
+      '                currentContent.querySelector(".search-result").classList.add("focused");',
+      "            } else if (false) {}",
+      "        }",
+      "    });",
+      "</script></body></html>",
+    ].join("\n");
+
+  const fixture = mkdtempSync(path.join(tmpdir(), "turboism-py-ext-"));
+  try {
+    mkdirSync(path.join(fixture, "turboism", "cubism", "service"), { recursive: true });
+    const indexPath = path.join(fixture, "index.html");
+    const rootPage = path.join(fixture, "turboism.html");
+    const nestedPage = path.join(fixture, "turboism", "cubism", "service", "query.html");
+    writeFileSync(
+      indexPath,
+      '<!doctype html><html><head><meta http-equiv="refresh" content="0; url=./turboism.html"/></head></html>',
+    );
+    writeFileSync(rootPage, makeRawPdocHtml(""));
+    writeFileSync(nestedPage, makeRawPdocHtml("../../../"));
+
+    assert.equal(externalizePythonSdkSearchPages(fixture), 2);
+    const sharedJsPath = path.join(fixture, "pdoc-search-ui.js");
+    assert.ok(existsSync(sharedJsPath));
+    const sharedJs = readFileSync(sharedJsPath, "utf8");
+    assert.ok(sharedJs.includes("script.src = `${pdocRoot}search.js`;"));
+    assert.ok(
+      sharedJs.includes('let url = `${pdocRoot}${doc.modulename.replaceAll(".", "/")}.html`;'),
+    );
+    assert.ok(sharedJs.includes(`const SEARCH_DEBOUNCE_MS = ${DEFAULT_SEARCH_DEBOUNCE_MS};`));
+    assert.ok(sharedJs.includes(`const results = search(term, ${DEFAULT_SEARCH_RESULT_LIMIT});`));
+
+    const rootHtml = readFileSync(rootPage, "utf8");
+    const nestedHtml = readFileSync(nestedPage, "utf8");
+    assert.ok(
+      rootHtml.includes(
+        '<script data-turboism-pdoc-search src="pdoc-search-ui.js" data-pdoc-root="" defer></script>',
+      ),
+    );
+    assert.ok(
+      nestedHtml.includes(
+        '<script data-turboism-pdoc-search src="../../../pdoc-search-ui.js" data-pdoc-root="../../../" defer></script>',
+      ),
+    );
+
+    // Second run must be strictly idempotent
+    assert.equal(externalizePythonSdkSearchPages(fixture), 0);
+    assert.equal(readFileSync(sharedJsPath, "utf8"), sharedJs);
+    assert.equal(readFileSync(rootPage, "utf8"), rootHtml);
+    assert.equal(readFileSync(nestedPage, "utf8"), nestedHtml);
+
+    // Unrecognized inline pdoc search template must throw a readable error
+    assert.throws(
+      () =>
+        externalizePdocSearchScript(
+          '<!doctype html><html><body><script>window.pdocSearch; script.src = "custom.js";</script></body></html>',
+          "../",
+        ),
+      /Unable to externalize pdoc inline search script/,
+    );
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
 });

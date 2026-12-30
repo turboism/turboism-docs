@@ -49,6 +49,12 @@ const nextConfig: NextConfig = {
         value: "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
       },
     ];
+    const sdkHtmlCacheHeaders = [
+      {
+        key: "Cache-Control",
+        value: "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+      },
+    ];
     return [
       {
         source: "/sdk/:path+.:ext(css|js)",
@@ -73,6 +79,30 @@ const nextConfig: NextConfig = {
       {
         source: "/api/python-sdk/:path+.:ext(css|js)",
         headers: sdkAssetCacheHeaders,
+      },
+      {
+        source: "/sdk/:path*.html",
+        headers: sdkHtmlCacheHeaders,
+      },
+      {
+        source: "/api/sdk/:path*.html",
+        headers: sdkHtmlCacheHeaders,
+      },
+      {
+        source: "/sdk-beta/:path*.html",
+        headers: sdkHtmlCacheHeaders,
+      },
+      {
+        source: "/api/sdk-beta/:path*.html",
+        headers: sdkHtmlCacheHeaders,
+      },
+      {
+        source: "/python-sdk/:path*.html",
+        headers: sdkHtmlCacheHeaders,
+      },
+      {
+        source: "/api/python-sdk/:path*.html",
+        headers: sdkHtmlCacheHeaders,
       },
       {
         source: "/sdk-beta/:path*",
