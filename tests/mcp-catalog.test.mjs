@@ -5,9 +5,16 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { CHANNEL_BETA, CHANNEL_STABLE } from "../lib/channel-routing.mjs";
 import {
+  buildMcpCatalogFilterIndex,
+  filterMcpCatalog,
+  isCatalogAnchorHidden,
+} from "../lib/mcp-catalog-filter.mjs";
+import {
   buildMcpLlmsSummary,
   getMcpCatalogData,
   groupMcpToolsByDomain,
+  MCP_CATALOG_UI_STRINGS,
+  MCP_OPERATION_EFFECTS,
   renderMcpCatalogReferenceMarkdown,
   renderMcpCatalogSummaryMarkdown,
 } from "../lib/mcp-catalog-shared.mjs";
@@ -291,4 +298,200 @@ test("MCP catalog components preserve valid <dl> nesting, keyboard-scrollable ta
   for (const thTag of allThTags) {
     assert.match(thTag, /\bscope="col"/, `Every <th> must declare scope="col": ${thTag}`);
   }
+});
+
+test("in-page MCP catalog filter matches keywords, effects, transaction eligibility, and hides empty domains", () => {
+  for (const [channel, expectedTools, expectedDomains] of [
+    [CHANNEL_STABLE, 89, 20],
+    [CHANNEL_BETA, 147, 28],
+  ]) {
+    const catalog = getMcpCatalogData(channel);
+    const groups = groupMcpToolsByDomain(catalog);
+    const index = buildMcpCatalogFilterIndex({ catalog, groups, locale: "en" });
+
+    const baseline = filterMcpCatalog(index);
+    assert.equal(baseline.hasActiveFilter, false);
+    assert.equal(baseline.matchedTools, expectedTools);
+    assert.equal(baseline.totalTools, expectedTools);
+    assert.equal(baseline.matchedDomains, expectedDomains);
+    assert.equal(baseline.totalDomains, expectedDomains);
+
+    // Filter by EXTERNAL_SIDE_EFFECT
+    const externalOnly = filterMcpCatalog(index, { effects: ["EXTERNAL_SIDE_EFFECT"] });
+    assert.equal(externalOnly.hasActiveFilter, true);
+    assert.ok(externalOnly.matchedTools > 0);
+    assert.ok(externalOnly.matchedTools < expectedTools);
+    assert.ok(externalOnly.matchedDomains < expectedDomains);
+    for (const tool of catalog.tools) {
+      assert.equal(
+        externalOnly.visibleToolAnchors.has(tool.anchor),
+        tool.effect === "EXTERNAL_SIDE_EFFECT",
+      );
+    }
+
+    // Multi-select effects (OR semantics)
+    const writeOrExternal = filterMcpCatalog(index, {
+      effects: ["EXTERNAL_SIDE_EFFECT", "UNDOABLE_WRITE"],
+    });
+    assert.ok(writeOrExternal.matchedTools > externalOnly.matchedTools);
+    for (const tool of catalog.tools) {
+      assert.equal(
+        writeOrExternal.visibleToolAnchors.has(tool.anchor),
+        tool.effect === "EXTERNAL_SIDE_EFFECT" || tool.effect === "UNDOABLE_WRITE",
+      );
+    }
+
+    // Transaction eligible only
+    const txOnly = filterMcpCatalog(index, { txOnly: true });
+    assert.ok(txOnly.matchedTools > 0);
+    for (const tool of catalog.tools) {
+      assert.equal(txOnly.visibleToolAnchors.has(tool.anchor), Boolean(tool.transactionEligible));
+    }
+
+    // Combined effect + txOnly
+    const readAndTx = filterMcpCatalog(index, { effects: ["READ"], txOnly: true });
+    for (const tool of catalog.tools) {
+      assert.equal(
+        readAndTx.visibleToolAnchors.has(tool.anchor),
+        tool.effect === "READ" && Boolean(tool.transactionEligible),
+      );
+    }
+  }
+
+  // Localized keyword matching across tools, resources, templates, prompts, and error codes
+  const betaCatalog = getMcpCatalogData(CHANNEL_BETA);
+  const betaGroups = groupMcpToolsByDomain(betaCatalog);
+  const zhIndex = buildMcpCatalogFilterIndex({
+    catalog: betaCatalog,
+    groups: betaGroups,
+    locale: "zh",
+  });
+
+  // Case-insensitive tool name match
+  const modelObjects = filterMcpCatalog(zhIndex, { query: "MODEL_OBJECTS.READ" });
+  assert.equal(modelObjects.visibleToolAnchors.has("mcp-tool-turboism-model-objects-read"), true);
+  assert.ok(modelObjects.matchedTools >= 1);
+
+  // Localized Chinese domain label match ("动画" -> animation domain)
+  const zhAnimation = filterMcpCatalog(zhIndex, { query: "动画" });
+  assert.equal(zhAnimation.visibleDomainIds.has("animation"), true);
+  assert.ok((zhAnimation.domainCounts.get("animation") ?? 0) >= 1);
+
+  // Input/output summary match
+  const sampleTool = betaCatalog.tools.find((t) => t.inputSummary && t.inputSummary.length > 6);
+  assert.ok(sampleTool, "Expected a tool with non-empty inputSummary");
+  const byInputSummary = filterMcpCatalog(zhIndex, { query: sampleTool.inputSummary.slice(0, 12) });
+  assert.equal(byInputSummary.visibleToolAnchors.has(sampleTool.anchor), true);
+
+  // Synchronous error code & resource filtering
+  const staleState = filterMcpCatalog(zhIndex, { query: "stale_state" });
+  assert.ok(staleState.matchedErrors >= 1);
+  assert.equal(
+    staleState.visibleErrorAnchors.has(
+      betaCatalog.errorCodes.find((e) => e.code === "STALE_STATE").anchor,
+    ),
+    true,
+  );
+
+  const activeDoc = filterMcpCatalog(zhIndex, { query: "turboism://active/document" });
+  assert.ok(activeDoc.matchedResources >= 1);
+  assert.equal(
+    activeDoc.visibleResourceAnchors.has(
+      betaCatalog.resources.find((r) => r.uri === "turboism://active/document").anchor,
+    ),
+    true,
+  );
+
+  // Empty state when nothing matches
+  const emptyResult = filterMcpCatalog(zhIndex, { query: "__no_such_mcp_entry_xyz__" });
+  assert.equal(emptyResult.totalMatched, 0);
+  assert.equal(emptyResult.matchedTools, 0);
+  assert.equal(emptyResult.matchedDomains, 0);
+  assert.equal(emptyResult.matchedResources, 0);
+  assert.equal(emptyResult.matchedTemplates, 0);
+  assert.equal(emptyResult.matchedPrompts, 0);
+  assert.equal(emptyResult.matchedErrors, 0);
+
+  // Hash anchor visibility check
+  assert.equal(
+    isCatalogAnchorHidden("mcp-tool-turboism-model-objects-read", zhIndex, emptyResult),
+    true,
+  );
+  assert.equal(isCatalogAnchorHidden("mcp-domain-animation", zhIndex, emptyResult), true);
+  assert.equal(isCatalogAnchorHidden("mcp-catalog-errors", zhIndex, emptyResult), true);
+  assert.equal(
+    isCatalogAnchorHidden(
+      "mcp-tool-turboism-model-objects-read",
+      zhIndex,
+      filterMcpCatalog(zhIndex),
+    ),
+    false,
+  );
+  assert.equal(isCatalogAnchorHidden("unrelated-heading", zhIndex, emptyResult), false);
+});
+
+test("MCP_CATALOG_UI_STRINGS covers all 4 locales completely and keeps client bundle isolated from catalog JSON", () => {
+  const locales = ["en", "zh", "ja", "ko"];
+  const enKeys = Object.keys(MCP_CATALOG_UI_STRINGS.en).sort();
+
+  for (const locale of locales) {
+    const strings = MCP_CATALOG_UI_STRINGS[locale];
+    assert.ok(strings, `Missing UI strings for locale: ${locale}`);
+    assert.deepEqual(
+      Object.keys(strings).sort(),
+      enKeys,
+      `UI string keys mismatch for locale: ${locale}`,
+    );
+
+    for (const effect of MCP_OPERATION_EFFECTS) {
+      assert.ok(strings.effectLabels[effect], `Missing effectLabel ${effect} for ${locale}`);
+    }
+
+    assert.ok(strings.filterRegionLabel.trim().length > 0);
+    assert.ok(strings.filterSearchLabel.trim().length > 0);
+    assert.ok(strings.filterSearchPlaceholder.trim().length > 0);
+    assert.ok(strings.filterClearSearchLabel.trim().length > 0);
+    assert.ok(strings.filterEffectLabel.trim().length > 0);
+    assert.ok(strings.filterTxOnlyLabel.trim().length > 0);
+    assert.ok(strings.filterResetLabel.trim().length > 0);
+    assert.ok(strings.filterEmptyTitle.trim().length > 0);
+    assert.ok(strings.filterEmptyDescription.trim().length > 0);
+    assert.ok(strings.filterEmptyToolsDescription.trim().length > 0);
+
+    const summary = strings.filterResultsSummary(12, 147, 5, 28);
+    assert.ok(summary.includes("12") && summary.includes("147") && summary.includes("28"));
+    assert.ok(strings.copyIdentifierLabel("turboism.ping").includes("turboism.ping"));
+    assert.ok(strings.copiedIdentifierStatus("turboism.ping").includes("turboism.ping"));
+    assert.ok(strings.copyFailedStatus("turboism.ping").includes("turboism.ping"));
+
+    if (locale !== "en") {
+      assert.notEqual(
+        strings.filterResetLabel,
+        MCP_CATALOG_UI_STRINGS.en.filterResetLabel,
+        `Expected localized filterResetLabel for ${locale}`,
+      );
+      assert.notEqual(
+        strings.filterEmptyTitle,
+        MCP_CATALOG_UI_STRINGS.en.filterEmptyTitle,
+        `Expected localized filterEmptyTitle for ${locale}`,
+      );
+    }
+  }
+
+  const serverSource = readFileSync(path.join(REPO_ROOT, "components", "mcp-catalog.tsx"), "utf8");
+  assert.doesNotMatch(
+    serverSource,
+    /^\s*["']use client["']/,
+    "components/mcp-catalog.tsx must remain a Server Component",
+  );
+
+  const clientSource = readFileSync(
+    path.join(REPO_ROOT, "components", "mcp-catalog-interactive.tsx"),
+    "utf8",
+  );
+  assert.doesNotMatch(
+    clientSource,
+    /mcp-catalog-shared|catalog-(stable|beta)\.json/,
+    "components/mcp-catalog-interactive.tsx must not import raw catalog JSON modules",
+  );
 });

@@ -1,5 +1,13 @@
 import type { DocChannel } from "./channel-routing.mjs";
 import type { Language } from "./i18n";
+import type { McpOperationEffect } from "./mcp-catalog-ui-strings.mjs";
+
+export {
+  MCP_CATALOG_UI_STRINGS,
+  MCP_OPERATION_EFFECTS,
+  type McpCatalogUiStrings,
+  type McpOperationEffect,
+} from "./mcp-catalog-ui-strings.mjs";
 
 export interface LocalizedText {
   en: string;
@@ -7,9 +15,6 @@ export interface LocalizedText {
   ja: string;
   ko: string;
 }
-
-export type McpOperationEffect =
-  "READ" | "UNDOABLE_WRITE" | "HISTORY_CONTROL" | "EXTERNAL_SIDE_EFFECT" | "TRANSACTION_CONTROL";
 
 export interface McpCatalogDomain {
   id: string;
@@ -92,45 +97,6 @@ export interface McpCatalogData {
 export interface McpCatalogDomainGroup extends McpCatalogDomain {
   tools: McpCatalogTool[];
 }
-
-export const MCP_CATALOG_UI_STRINGS: Record<
-  Language,
-  {
-    summaryHeading: string;
-    releaseLabel: string;
-    pluginVersionLabel: string;
-    protocolLabel: string;
-    toolsLabel: string;
-    resourcesLabel: string;
-    templatesLabel: string;
-    promptsLabel: string;
-    domainsLabel: string;
-    jumpToLabel: string;
-    toolsSection: string;
-    resourcesSection: string;
-    templatesSection: string;
-    promptsSection: string;
-    errorsSection: string;
-    colTool: string;
-    colEffect: string;
-    colDescription: string;
-    colSchema: string;
-    colUri: string;
-    colUriTemplate: string;
-    colPrompt: string;
-    colErrorCode: string;
-    colLayer: string;
-    colRecovery: string;
-    txEligibleBadge: string;
-    txEligibleTitle: string;
-    inputPrefix: string;
-    outputPrefix: string;
-    effectLabels: Record<McpOperationEffect, string>;
-    layerLabels: Record<string, string>;
-    llmsTitle: string;
-    llmsIntro: (releaseVersion: string, pluginVersion: string, protocolVersion: string) => string;
-  }
->;
 
 export function getMcpCatalogData(channel?: DocChannel): McpCatalogData;
 export function getLocalizedText(localized: LocalizedText | string, locale?: Language): string;
