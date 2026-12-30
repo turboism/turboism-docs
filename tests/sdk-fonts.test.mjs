@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { execFileSync } from "node:child_process";
 test("SDK extraction uses actual webfont variables rather than earlier Tailwind defaults", async () => {
   const root = await mkdtemp(join(tmpdir(), "sdk-fonts-"));
@@ -119,4 +120,82 @@ test("next.config.ts configures bounded Cache-Control headers for static SDK CSS
     );
   }
   assert.match(nextConfig, /X-Robots-Tag[\s\S]*noindex, nofollow/);
+});
+
+test("locale layouts isolate CJK next/font imports and anchor Latin fonts in root layout", async () => {
+  const rootLayout = await readFile("app/layout.tsx", "utf8");
+  const langLayout = await readFile("app/[lang]/layout.tsx", "utf8");
+  const zhLayout = await readFile("app/zh/layout.tsx", "utf8");
+  const jaLayout = await readFile("app/ja/layout.tsx", "utf8");
+  const standaloneShell = await readFile("components/standalone-docs-shell.tsx", "utf8");
+
+  assert.match(rootLayout, /@\/brand\/fonts-latin/);
+  assert.doesNotMatch(rootLayout, /fonts-zh|fonts-ja|Noto_Serif/);
+
+  assert.match(langLayout, /@\/brand\/fonts-latin/);
+  assert.doesNotMatch(langLayout, /fonts-zh|fonts-ja|Noto_Serif/);
+
+  assert.match(zhLayout, /@\/brand\/fonts-latin/);
+  assert.match(zhLayout, /@\/brand\/fonts-zh/);
+  assert.doesNotMatch(zhLayout, /fonts-ja|Noto_Serif_JP/);
+
+  assert.match(jaLayout, /@\/brand\/fonts-latin/);
+  assert.match(jaLayout, /@\/brand\/fonts-ja/);
+  assert.doesNotMatch(jaLayout, /fonts-zh|Noto_Serif_SC/);
+
+  assert.match(standaloneShell, /@\/brand\/fonts-latin/);
+  assert.doesNotMatch(standaloneShell, /fonts-zh|fonts-ja|Noto_Serif/);
+});
+
+test("Next.js build output isolates Noto Serif SC/JP @font-face rules strictly to zh and ja pages", async (t) => {
+  const htmlTargets = [
+    { path: ".next/server/app/en.html", expectSC: false, expectJP: false },
+    { path: ".next/server/app/ko.html", expectSC: false, expectJP: false },
+    { path: ".next/server/app/zh.html", expectSC: true, expectJP: false },
+    { path: ".next/server/app/ja.html", expectSC: false, expectJP: true },
+    { path: ".next/server/app/_not-found.html", expectSC: false, expectJP: false },
+    { path: ".next/server/app/_global-error.html", expectSC: false, expectJP: false },
+  ];
+  if (!htmlTargets.every((entry) => existsSync(entry.path))) {
+    t.skip("Run `npm run build` first to verify production CSS chunks");
+    return;
+  }
+
+  const resolveCssChunk = (href) => {
+    const clean = href.split("?")[0];
+    const name = basename(clean);
+    for (const dir of [".next/static/chunks", ".next/static/css"]) {
+      const candidate = join(dir, name);
+      if (existsSync(candidate)) return candidate;
+    }
+    return null;
+  };
+
+  for (const target of htmlTargets) {
+    const html = await readFile(target.path, "utf8");
+    const links = [...html.matchAll(/href="([^"]*\.css[^"]*)"/g)].map((m) => m[1]);
+    assert.ok(links.length > 0, `${target.path}: expected at least one linked stylesheet`);
+    let scCount = 0;
+    let jpCount = 0;
+    for (const href of links) {
+      const cssFile = resolveCssChunk(href);
+      assert.ok(cssFile, `${target.path}: missing built CSS asset for ${href}`);
+      const css = await readFile(cssFile, "utf8");
+      const faces = css.match(/@font-face\s*\{[^{}]*\}/g) || [];
+      for (const face of faces) {
+        if (/font-family\s*:\s*['"]?Noto Serif SC/i.test(face)) scCount++;
+        if (/font-family\s*:\s*['"]?Noto Serif JP/i.test(face)) jpCount++;
+      }
+    }
+    if (target.expectSC) {
+      assert.ok(scCount > 0, `${target.path}: expected Noto Serif SC @font-face rules`);
+    } else {
+      assert.equal(scCount, 0, `${target.path}: expected 0 Noto Serif SC @font-face rules`);
+    }
+    if (target.expectJP) {
+      assert.ok(jpCount > 0, `${target.path}: expected Noto Serif JP @font-face rules`);
+    } else {
+      assert.equal(jpCount, 0, `${target.path}: expected 0 Noto Serif JP @font-face rules`);
+    }
+  }
 });

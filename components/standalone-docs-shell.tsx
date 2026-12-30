@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { brandFontVariables } from "@/brand/fonts";
+import { latinFontVariables } from "@/brand/fonts-latin";
 import { persistLanguagePreference, readLanguagePreference } from "@/brand/language-preference.mjs";
 import { BrandFooter, BrandHeader, BrandLanguage } from "@/brand/shell";
 import type { Language } from "@/lib/i18n";
@@ -42,7 +42,7 @@ export function StandaloneDocsShell({
   const htmlLang = locale === "zh" ? "zh-CN" : locale;
 
   return (
-    <html lang={htmlLang} className={brandFontVariables} suppressHydrationWarning>
+    <html lang={htmlLang} className={latinFontVariables} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
         <BrandHeader
           active="docs"

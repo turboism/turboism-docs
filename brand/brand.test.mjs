@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { attachMenu } from "./menu.mjs";
 import {
@@ -18,7 +18,9 @@ const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 test("approved palette, shared fonts, and identical site navigation", () => {
   const css = read("brand.css"),
     shell = read("shell.tsx"),
-    fonts = read("fonts.ts"),
+    fontsLatin = read("fonts-latin.ts"),
+    fontsZh = read("fonts-zh.ts"),
+    fontsJa = read("fonts-ja.ts"),
     nav = JSON.parse(read("navigation.json"));
   for (const color of ["#6A5ACD", "#EEE8AA", "#FCFBF7", "#30294B", "#756D89", "#E5E1EE"])
     assert.ok(css.includes(color));
@@ -79,8 +81,20 @@ test("approved palette, shared fonts, and identical site navigation", () => {
     resolveBrandDocsHref("ja", "https://turboism.dev/docs/"),
     "https://turboism.dev/docs/ja",
   );
-  for (const family of ["Geist", "Tinos", "Noto_Serif_SC", "Noto_Serif_JP"])
-    assert.ok(fonts.includes(family));
+  assert.equal(
+    existsSync(new URL("fonts.ts", import.meta.url)),
+    false,
+    "monolithic brand/fonts.ts must stay split into locale modules",
+  );
+  for (const token of ["Geist", "Geist_Mono", "Tinos", "latinFontVariables"])
+    assert.ok(fontsLatin.includes(token), `fonts-latin.ts must include ${token}`);
+  assert.doesNotMatch(fontsLatin, /Noto_Serif_SC|Noto_Serif_JP/);
+  for (const token of ["Noto_Serif_SC", "--font-violet-zh", "zhFontVariable"])
+    assert.ok(fontsZh.includes(token), `fonts-zh.ts must include ${token}`);
+  assert.doesNotMatch(fontsZh, /Noto_Serif_JP|Geist|Tinos/);
+  for (const token of ["Noto_Serif_JP", "--font-violet-ja", "jaFontVariable"])
+    assert.ok(fontsJa.includes(token), `fonts-ja.ts must include ${token}`);
+  assert.doesNotMatch(fontsJa, /Noto_Serif_SC|Geist|Tinos/);
   assert.match(shell, /data-turboism-brand/);
   assert.match(shell, /skipHref = "#main-content"/);
   assert.match(shell, /className="tb-skip-link"/);
