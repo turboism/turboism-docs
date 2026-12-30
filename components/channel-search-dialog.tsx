@@ -352,18 +352,20 @@ export function ChannelSearchDialog({
   const [scope, setScope] = useState<SearchScope>(SEARCH_SCOPE_ALL);
   const [isComposing, setIsComposing] = useState(false);
 
-  useOnChange(open, (nextOpen) => {
-    if (!nextOpen) {
-      setIsComposing(false);
-    }
-  });
-
   const handleChannelChange = useCallback((nextChannel: string | undefined) => {
     const resolvedChannel: DocChannel =
       nextChannel === CHANNEL_BETA ? CHANNEL_BETA : CHANNEL_STABLE;
     setTag(nextChannel);
     setScope((prevScope) => coerceSearchScopeForChannel(prevScope, resolvedChannel));
   }, []);
+
+  useOnChange(open, (nextOpen) => {
+    if (nextOpen) {
+      handleChannelChange(defaultTag ?? activeChannel);
+    } else {
+      setIsComposing(false);
+    }
+  });
 
   useOnChange(activeChannel, (nextChannel) => {
     handleChannelChange(nextChannel);
