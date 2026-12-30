@@ -3,6 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  assertCanonicalSourceRef,
+  isUsableGitSourceRoot,
+  parseRequiredOptionValue,
   readGitCommit,
   resolveTurboismSourceRoot,
   writeOrCheckJsonArtifact,
@@ -726,12 +729,24 @@ function buildSchemaSummaries(toolName, effect, descriptionEn) {
   return { inputSummary, outputSummary };
 }
 
-export function buildMcpCatalogFromGitRef({ sourceRoot, ref, channel, releaseVersion }) {
-  const commit = resolveRefCommit(sourceRoot, ref);
-  const readmeEn = gitShow(sourceRoot, ref, "plugins/mcp/README.md");
-  const readmeZh = tryGitShow(sourceRoot, ref, "plugins/mcp/README_zh.md") ?? readmeEn;
-  const readmeJa = tryGitShow(sourceRoot, ref, "plugins/mcp/README_ja.md") ?? readmeEn;
-  const readmeKo = tryGitShow(sourceRoot, ref, "plugins/mcp/README_ko.md") ?? readmeEn;
+export function buildMcpCatalogFromGitRef({
+  sourceRoot,
+  ref,
+  gitRef = ref,
+  sourceRef = ref,
+  channel,
+  releaseVersion,
+}) {
+  const canonicalSourceRef = assertCanonicalSourceRef(sourceRef, "sourceRef");
+  const readRef = String(gitRef ?? canonicalSourceRef).trim();
+  if (!readRef) {
+    throw new Error(`Missing Git read ref for MCP catalog (${channel}).`);
+  }
+  const commit = resolveRefCommit(sourceRoot, readRef);
+  const readmeEn = gitShow(sourceRoot, readRef, "plugins/mcp/README.md");
+  const readmeZh = tryGitShow(sourceRoot, readRef, "plugins/mcp/README_zh.md") ?? readmeEn;
+  const readmeJa = tryGitShow(sourceRoot, readRef, "plugins/mcp/README_ja.md") ?? readmeEn;
+  const readmeKo = tryGitShow(sourceRoot, readRef, "plugins/mcp/README_ko.md") ?? readmeEn;
 
   const pluginVersion = parseFrontmatterField(readmeEn, "version");
   const toolRowRe = /^\|\s*`(turboism\.[a-z0-9_.]+)`\s*\|\s*(.+?)\s*\|$/;
@@ -748,10 +763,10 @@ export function buildMcpCatalogFromGitRef({ sourceRoot, ref, channel, releaseVer
   const koToolMap = new Map(parseTableRows(catalogKo, toolRowRe).map((r) => [r.key, r.desc]));
 
   if (enTools.length === 0) {
-    throw new Error(`No MCP tools parsed from ${ref}:plugins/mcp/README.md`);
+    throw new Error(`No MCP tools parsed from ${readRef}:plugins/mcp/README.md`);
   }
 
-  const javaEffects = extractJavaToolEffects(sourceRoot, ref);
+  const javaEffects = extractJavaToolEffects(sourceRoot, readRef);
 
   const tools = enTools.map(({ key: name, desc: descEn }) => {
     const domain = extractDomainFromToolName(name);
@@ -844,12 +859,12 @@ export function buildMcpCatalogFromGitRef({ sourceRoot, ref, channel, releaseVer
   const promptJava =
     tryGitShow(
       sourceRoot,
-      ref,
+      readRef,
       "plugins/mcp/src/main/java/dev/turboism/plugin/mcp/domain/common/McpPromptCatalog.java",
     ) ??
     tryGitShow(
       sourceRoot,
-      ref,
+      readRef,
       "plugins/mcp/src/main/java/dev/turboism/plugin/mcp/McpPromptCatalog.java",
     );
   const prompts = parsePromptsFromJava(promptJava);
@@ -881,7 +896,7 @@ export function buildMcpCatalogFromGitRef({ sourceRoot, ref, channel, releaseVer
     version: releaseVersion,
     pluginVersion,
     protocolVersion: MCP_PROTOCOL_VERSION,
-    sourceRef: ref,
+    sourceRef: canonicalSourceRef,
     sourceCommit: commit.short,
     sourceCommitFull: commit.full,
     counts: {
@@ -900,11 +915,13 @@ export function buildMcpCatalogFromGitRef({ sourceRoot, ref, channel, releaseVer
   };
 }
 
-function parseCliArgs(argv) {
+export function parseCliArgs(argv) {
   const args = {
     sourceRoot: undefined,
     stableRef: undefined,
     betaRef: undefined,
+    gitRef: undefined,
+    output: undefined,
     channel: "all",
     check: false,
   };
@@ -913,16 +930,36 @@ function parseCliArgs(argv) {
     if (token === "--check") {
       args.check = true;
     } else if (token.startsWith("--source-root=")) {
-      args.sourceRoot = token.slice("--source-root=".length);
-    } else if (token === "--source-root" && argv[i + 1]) {
-      args.sourceRoot = argv[++i];
+      args.sourceRoot = parseRequiredOptionValue(token, "--source-root");
+    } else if (token === "--source-root") {
+      const value = argv[i + 1]?.trim();
+      if (!value || value.startsWith("--")) {
+        throw new Error("--source-root requires a non-empty value.");
+      }
+      args.sourceRoot = value;
+      i += 1;
     } else if (token.startsWith("--stable-ref=")) {
-      args.stableRef = token.slice("--stable-ref=".length);
+      args.stableRef = parseRequiredOptionValue(token, "--stable-ref");
     } else if (token.startsWith("--beta-ref=")) {
-      args.betaRef = token.slice("--beta-ref=".length);
+      args.betaRef = parseRequiredOptionValue(token, "--beta-ref");
+    } else if (token.startsWith("--git-ref=")) {
+      args.gitRef = parseRequiredOptionValue(token, "--git-ref");
+    } else if (token.startsWith("--output=")) {
+      args.output = resolve(parseRequiredOptionValue(token, "--output"));
     } else if (token.startsWith("--channel=")) {
-      args.channel = token.slice("--channel=".length);
+      args.channel = parseRequiredOptionValue(token, "--channel");
+    } else {
+      throw new Error(`Unknown option: ${token}`);
     }
+  }
+  if (!["all", "stable", "beta"].includes(args.channel)) {
+    throw new Error(`Invalid --channel value "${args.channel}". Expected stable, beta, or all.`);
+  }
+  if (args.channel === "all" && args.gitRef) {
+    throw new Error("--git-ref can only be used with a single --channel=stable or --channel=beta.");
+  }
+  if (args.channel === "all" && args.output) {
+    throw new Error("--output can only be used with a single --channel=stable or --channel=beta.");
   }
   return args;
 }
@@ -932,12 +969,15 @@ export function main(argv = process.argv.slice(2)) {
   const manifest = JSON.parse(readFileSync(join(DOCS_ROOT, "docs-channels.json"), "utf8"));
   const stableVersion = manifest.channels.stable.version;
   const betaVersion = manifest.channels.beta.version;
-  const stableRef = args.stableRef ?? `v${stableVersion}`;
-  const betaRef = args.betaRef ?? `v${betaVersion}`;
+  const stableRef = assertCanonicalSourceRef(args.stableRef ?? `v${stableVersion}`, "--stable-ref");
+  const betaRef = assertCanonicalSourceRef(args.betaRef ?? `v${betaVersion}`, "--beta-ref");
 
   const sourceRoot = resolveTurboismSourceRoot({
-    explicitRoot: args.sourceRoot,
+    sourceArgument: args.sourceRoot,
     docsRoot: DOCS_ROOT,
+    isValidRoot: isUsableGitSourceRoot,
+    notFoundMessage:
+      "Could not locate turboism/Turboism Git repository. Pass --source-root=<path> or set TURBOISM_SOURCE_ROOT.",
   });
   if (!sourceRoot || !existsSync(sourceRoot)) {
     throw new Error(
@@ -949,24 +989,27 @@ export function main(argv = process.argv.slice(2)) {
   if (args.channel === "all" || args.channel === "stable") {
     targets.push({
       channel: "stable",
-      ref: stableRef,
+      sourceRef: stableRef,
+      gitRef: args.gitRef ?? stableRef,
       releaseVersion: stableVersion,
-      outputPath: DEFAULT_STABLE_OUTPUT,
+      outputPath: args.output ?? DEFAULT_STABLE_OUTPUT,
     });
   }
   if (args.channel === "all" || args.channel === "beta") {
     targets.push({
       channel: "beta",
-      ref: betaRef,
+      sourceRef: betaRef,
+      gitRef: args.gitRef ?? betaRef,
       releaseVersion: betaVersion,
-      outputPath: DEFAULT_BETA_OUTPUT,
+      outputPath: args.output ?? DEFAULT_BETA_OUTPUT,
     });
   }
 
   for (const target of targets) {
     const payload = buildMcpCatalogFromGitRef({
       sourceRoot,
-      ref: target.ref,
+      gitRef: target.gitRef,
+      sourceRef: target.sourceRef,
       channel: target.channel,
       releaseVersion: target.releaseVersion,
     });
@@ -974,10 +1017,15 @@ export function main(argv = process.argv.slice(2)) {
       outputPath: target.outputPath,
       data: payload,
       check: args.check,
-      label: `MCP catalog (${target.channel})`,
+      artifactLabel: `MCP catalog (${target.channel})`,
+      syncCommand: "npm run sync:mcp-catalog",
     });
+    const refSummary =
+      target.gitRef === target.sourceRef
+        ? target.sourceRef
+        : `${target.sourceRef} via ${target.gitRef}`;
     console.log(
-      `${args.check ? "Verified" : "Synced"} MCP catalog (${target.channel} ${target.ref}): ` +
+      `${args.check ? "Verified" : "Synced"} MCP catalog (${target.channel} ${refSummary}): ` +
         `${payload.counts.tools} tools, ${payload.counts.resources} resources, ` +
         `${payload.counts.templates} templates, ${payload.counts.prompts} prompts -> ${target.outputPath}`,
     );

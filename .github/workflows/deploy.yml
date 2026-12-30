@@ -217,15 +217,27 @@ jobs:
       - name: Refresh documentation channel versions
         run: node scripts/sync-channels.mjs
 
-      - name: Verify error codes freshness
-        run: node scripts/sync-error-codes.mjs --source=.sdk-source --check
+      - name: Verify Stable error codes freshness
+        env:
+          RELEASE_VERSION: ${{ steps.sdk.outputs.version }}
+        run: node scripts/sync-error-codes.mjs --source=.sdk-source --channel=stable --ref="v$RELEASE_VERSION" --git-ref=HEAD --check
+
+      - name: Verify Beta error codes freshness
+        if: steps.sdk.outputs.beta_enabled == 'true'
+        env:
+          BETA_VERSION: ${{ steps.sdk.outputs.beta_version }}
+        run: node scripts/sync-error-codes.mjs --source=.beta-sdk-source --channel=beta --ref="v$BETA_VERSION" --git-ref=HEAD --check
 
       - name: Verify Stable MCP catalog freshness
-        run: node scripts/sync-mcp-catalog.mjs --source-root=.sdk-source --channel=stable --stable-ref=HEAD --check
+        env:
+          RELEASE_VERSION: ${{ steps.sdk.outputs.version }}
+        run: node scripts/sync-mcp-catalog.mjs --source-root=.sdk-source --channel=stable --stable-ref="v$RELEASE_VERSION" --git-ref=HEAD --check
 
       - name: Verify Beta MCP catalog freshness
         if: steps.sdk.outputs.beta_enabled == 'true'
-        run: node scripts/sync-mcp-catalog.mjs --source-root=.beta-sdk-source --channel=beta --beta-ref=HEAD --check
+        env:
+          BETA_VERSION: ${{ steps.sdk.outputs.beta_version }}
+        run: node scripts/sync-mcp-catalog.mjs --source-root=.beta-sdk-source --channel=beta --beta-ref="v$BETA_VERSION" --git-ref=HEAD --check
 
       - name: Validate deployment configuration
         shell: bash

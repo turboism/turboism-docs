@@ -500,122 +500,293 @@ test("sync-sdk-docs.yml sync_gate ignores stale orphaned branches when no SDK ve
   assert.equal(scheduledVersionChange.outputs.should_sync, "true");
 });
 
-test("sync-sdk-docs.yml syncs channels, directory contract, MCP catalogs, and error codes before cleanup and release:check", () => {
-  const syncWorkflow = readFileSync(path.join(WORKFLOWS_DIR, "sync-sdk-docs.yml"), "utf8");
+function parseWorkflowSteps(workflowText) {
+  const lines = workflowText.split(/\r?\n/);
+  const steps = [];
+  let current = null;
+  let offset = 0;
 
-  const directoryCheckoutMatch = syncWorkflow.match(
-    /-\s+name:\s+Check out plugin directory source\r?\n([\s\S]*?)(?=\r?\n\s+-\s+name:|\s*$)/,
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    const lineStart = offset;
+    offset += line.length + 1;
+
+    const stepMatch = line.match(/^(\s*)-\s+name:\s+(.+?)\s*$/);
+    if (stepMatch) {
+      if (current) {
+        steps.push(current);
+      }
+      current = {
+        name: stepMatch[2],
+        indent: stepMatch[1].length,
+        index: lineStart,
+        lines: [],
+      };
+      continue;
+    }
+
+    if (current) {
+      const trimmed = line.trim();
+      const lineIndent = line.length - line.trimStart().length;
+      if (
+        trimmed !== "" &&
+        lineIndent <= current.indent &&
+        !line.startsWith(`${" ".repeat(current.indent)}  `)
+      ) {
+        steps.push(current);
+        current = null;
+        continue;
+      }
+      current.lines.push(line);
+    }
+  }
+  if (current) {
+    steps.push(current);
+  }
+
+  return steps.map((step) => {
+    const body = step.lines.join("\n");
+    const propIndent = step.indent + 2;
+    let ifExpr = "";
+    const env = {};
+    let run = "";
+
+    for (let i = 0; i < step.lines.length; i += 1) {
+      const line = step.lines[i];
+      const indent = line.length - line.trimStart().length;
+      if (indent !== propIndent) continue;
+
+      const trimmed = line.trim();
+      if (trimmed.startsWith("if:")) {
+        ifExpr = trimmed.slice("if:".length).trim();
+      } else if (trimmed === "env:") {
+        for (let j = i + 1; j < step.lines.length; j += 1) {
+          const sub = step.lines[j];
+          if (sub.trim() === "") continue;
+          const subIndent = sub.length - sub.trimStart().length;
+          if (subIndent <= propIndent) break;
+          const kv = sub.match(/^\s+([A-Z0-9_]+):\s*(.+?)\s*$/);
+          if (kv) {
+            env[kv[1]] = kv[2];
+          }
+        }
+      } else if (trimmed.startsWith("run:")) {
+        const rest = trimmed.slice("run:".length).trim();
+        if (rest === "|") {
+          const runLines = [];
+          for (let j = i + 1; j < step.lines.length; j += 1) {
+            const sub = step.lines[j];
+            if (sub.trim() === "") {
+              runLines.push("");
+              continue;
+            }
+            const subIndent = sub.length - sub.trimStart().length;
+            if (subIndent <= propIndent) break;
+            runLines.push(sub.trim());
+          }
+          run = runLines.join("\n").trim();
+        } else {
+          run = rest;
+        }
+      }
+    }
+
+    return {
+      name: step.name,
+      index: step.index,
+      body,
+      ifExpr,
+      env,
+      run,
+    };
+  });
+}
+
+function getRequiredStep(steps, name) {
+  const step = steps.find((entry) => entry.name === name);
+  assert.ok(step, `expected workflow step "${name}"`);
+  return step;
+}
+
+function extractNodeScriptCommandArgs(runText, scriptRelPath) {
+  const lines = runText
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith(`node ${scriptRelPath}`));
+  assert.equal(
+    lines.length,
+    1,
+    `expected exactly one invocation of "node ${scriptRelPath}", found ${lines.length} in:\n${runText}`,
   );
-  assert.ok(directoryCheckoutMatch, "expected plugin directory checkout step");
-  const directoryCheckout = directoryCheckoutMatch[1];
+  const tokens = lines[0]
+    .split(/\s+/)
+    .slice(2)
+    .map((token) => token.replace(/^"(.*)"$/, "$1").replace(/="(.*)"$/, "=$1"));
+  return tokens;
+}
+
+test("sync-sdk-docs.yml syncs channels, directory contract, MCP catalogs, and error codes with canonical release refs", () => {
+  const syncWorkflow = readFileSync(path.join(WORKFLOWS_DIR, "sync-sdk-docs.yml"), "utf8");
+  const steps = parseWorkflowSteps(syncWorkflow);
+
+  const directoryCheckout = getRequiredStep(steps, "Check out plugin directory source");
   assert.match(
-    directoryCheckout,
+    directoryCheckout.body,
     /uses:\s+actions\/checkout@[0-9a-f]{40}/,
     "plugin directory checkout must pin a 40-char SHA",
   );
   assert.match(
-    directoryCheckout,
+    directoryCheckout.body,
     /repository:\s+turboism\/turboism-plugin-directory/,
     "plugin directory checkout must target turboism/turboism-plugin-directory",
   );
   assert.match(
-    directoryCheckout,
+    directoryCheckout.body,
     /path:\s+\.directory-source/,
     "plugin directory checkout must use .directory-source",
   );
   assert.match(
-    directoryCheckout,
+    directoryCheckout.body,
     /persist-credentials:\s+false/,
     "plugin directory checkout must set persist-credentials: false",
   );
 
-  const installerIndex = syncWorkflow.indexOf(
-    "node scripts/sync-installer-contract.mjs --source=.sdk-source",
+  const installerStep = getRequiredStep(steps, "Sync installer contract data");
+  const channelsStep = getRequiredStep(steps, "Sync documentation channel versions");
+  const directoryContractStep = getRequiredStep(steps, "Sync plugin directory contract data");
+  const stableMcpStep = getRequiredStep(steps, "Sync Stable MCP catalog");
+  const betaMcpStep = getRequiredStep(steps, "Sync Beta MCP catalog");
+  const buildMcpStep = getRequiredStep(steps, "Build MCP catalog index");
+  const stableErrorCodesStep = getRequiredStep(
+    steps,
+    "Sync Stable error codes data and reference docs",
   );
-  const channelsIndex = syncWorkflow.indexOf("node scripts/sync-channels.mjs");
-  const directoryContractIndex = syncWorkflow.indexOf(
-    "node scripts/sync-directory-contract.mjs --source=.directory-source",
+  const betaErrorCodesStep = getRequiredStep(
+    steps,
+    "Sync Beta error codes data and reference docs",
   );
-  const stableMcpIndex = syncWorkflow.indexOf(
-    "node scripts/sync-mcp-catalog.mjs --source-root=.sdk-source --channel=stable --stable-ref=HEAD",
-  );
-  const betaMcpIndex = syncWorkflow.indexOf(
-    "node scripts/sync-mcp-catalog.mjs --source-root=.beta-sdk-source --channel=beta --beta-ref=HEAD",
-  );
-  const buildMcpIndex = syncWorkflow.indexOf("node scripts/build-mcp-catalog-index.mjs");
-  const errorCodesSyncIndex = syncWorkflow.indexOf(
-    "node scripts/sync-error-codes.mjs --source=.sdk-source",
-  );
-  const errorCodesDocsIndex = syncWorkflow.indexOf("node scripts/generate-error-codes-docs.mjs");
-  const cleanupIndex = syncWorkflow.indexOf("- name: Clean temporary source checkouts");
-  const releaseCheckIndex = syncWorkflow.indexOf("npm run release:check");
-
-  assert.ok(installerIndex !== -1, "expected installer contract sync command");
-  assert.ok(channelsIndex !== -1, "expected sync-channels.mjs command");
-  assert.ok(directoryContractIndex !== -1, "expected sync-directory-contract.mjs command");
-  assert.ok(stableMcpIndex !== -1, "expected stable sync-mcp-catalog.mjs command");
-  assert.ok(betaMcpIndex !== -1, "expected beta sync-mcp-catalog.mjs command");
-  assert.ok(buildMcpIndex !== -1, "expected build-mcp-catalog-index.mjs command");
-  assert.ok(errorCodesSyncIndex !== -1, "expected sync-error-codes.mjs command");
-  assert.ok(errorCodesDocsIndex !== -1, "expected generate-error-codes-docs.mjs command");
-  assert.ok(cleanupIndex !== -1, "expected Clean temporary source checkouts step");
-  assert.ok(releaseCheckIndex !== -1, "expected npm run release:check command");
+  const cleanupStep = getRequiredStep(steps, "Clean temporary source checkouts");
+  const releaseCheckStep = getRequiredStep(steps, "Install dependencies and verify release checks");
 
   assert.ok(
-    installerIndex < channelsIndex,
+    installerStep.index < channelsStep.index,
     "sync-channels.mjs must run after sync-installer-contract.mjs",
   );
   assert.ok(
-    channelsIndex < stableMcpIndex,
+    channelsStep.index < stableMcpStep.index,
     "sync-channels.mjs must run before sync-mcp-catalog.mjs",
   );
   assert.ok(
-    stableMcpIndex < buildMcpIndex && betaMcpIndex < buildMcpIndex,
+    stableMcpStep.index < buildMcpStep.index && betaMcpStep.index < buildMcpStep.index,
     "sync-mcp-catalog.mjs steps must run before build-mcp-catalog-index.mjs",
   );
   assert.ok(
-    errorCodesSyncIndex < errorCodesDocsIndex,
-    "sync-error-codes.mjs must run before generate-error-codes-docs.mjs",
-  );
-  assert.ok(
-    directoryContractIndex < cleanupIndex &&
-      stableMcpIndex < cleanupIndex &&
-      betaMcpIndex < cleanupIndex &&
-      buildMcpIndex < cleanupIndex &&
-      errorCodesSyncIndex < cleanupIndex &&
-      errorCodesDocsIndex < cleanupIndex,
+    directoryContractStep.index < cleanupStep.index &&
+      stableMcpStep.index < cleanupStep.index &&
+      betaMcpStep.index < cleanupStep.index &&
+      buildMcpStep.index < cleanupStep.index &&
+      stableErrorCodesStep.index < cleanupStep.index &&
+      betaErrorCodesStep.index < cleanupStep.index,
     "all source-dependent sync steps must run before Clean temporary source checkouts",
   );
   assert.ok(
-    channelsIndex < releaseCheckIndex && cleanupIndex < releaseCheckIndex,
+    channelsStep.index < releaseCheckStep.index && cleanupStep.index < releaseCheckStep.index,
     "sync-channels.mjs and cleanup must run before npm run release:check",
   );
 
-  const betaMcpStepMatch = syncWorkflow.match(
-    /-\s+name:\s+Sync Beta MCP catalog\r?\n([\s\S]*?)(?=\r?\n\s+-\s+name:|\s*$)/,
+  // Stable MCP catalog contract
+  assert.equal(stableMcpStep.env.JAVA_VERSION, "${{ steps.targets.outputs.version }}");
+  const stableMcpArgs = extractNodeScriptCommandArgs(
+    stableMcpStep.run,
+    "scripts/sync-mcp-catalog.mjs",
   );
-  assert.ok(betaMcpStepMatch, "expected Sync Beta MCP catalog step");
+  assert.deepEqual(stableMcpArgs, [
+    "--source-root=.sdk-source",
+    "--channel=stable",
+    "--stable-ref=v$JAVA_VERSION",
+    "--git-ref=HEAD",
+  ]);
+
+  // Beta MCP catalog contract
   assert.match(
-    betaMcpStepMatch[1],
-    /if:.*steps\.targets\.outputs\.beta_enabled\s*==\s*'true'/,
+    betaMcpStep.ifExpr,
+    /steps\.targets\.outputs\.beta_enabled\s*==\s*'true'/,
     "Beta MCP catalog sync must be guarded by steps.targets.outputs.beta_enabled == 'true'",
   );
+  assert.equal(betaMcpStep.env.BETA_VERSION, "${{ steps.targets.outputs.beta_version }}");
+  const betaMcpArgs = extractNodeScriptCommandArgs(betaMcpStep.run, "scripts/sync-mcp-catalog.mjs");
+  assert.deepEqual(betaMcpArgs, [
+    "--source-root=.beta-sdk-source",
+    "--channel=beta",
+    "--beta-ref=v$BETA_VERSION",
+    "--git-ref=HEAD",
+  ]);
 
-  const cleanupStepMatch = syncWorkflow.match(
-    /-\s+name:\s+Clean temporary source checkouts\r?\n([\s\S]*?)(?=\r?\n\s+-\s+name:|\s*$)/,
+  // Stable error codes contract
+  assert.equal(stableErrorCodesStep.env.JAVA_VERSION, "${{ steps.targets.outputs.version }}");
+  const stableErrorSyncArgs = extractNodeScriptCommandArgs(
+    stableErrorCodesStep.run,
+    "scripts/sync-error-codes.mjs",
   );
-  assert.ok(cleanupStepMatch, "expected Clean temporary source checkouts step");
+  assert.deepEqual(stableErrorSyncArgs, [
+    "--source=.sdk-source",
+    "--channel=stable",
+    "--ref=v$JAVA_VERSION",
+    "--git-ref=HEAD",
+  ]);
+  const stableErrorDocsArgs = extractNodeScriptCommandArgs(
+    stableErrorCodesStep.run,
+    "scripts/generate-error-codes-docs.mjs",
+  );
+  assert.deepEqual(stableErrorDocsArgs, ["--channel=stable"]);
+  assert.ok(
+    stableErrorCodesStep.run.indexOf("scripts/sync-error-codes.mjs") <
+      stableErrorCodesStep.run.indexOf("scripts/generate-error-codes-docs.mjs"),
+    "sync-error-codes.mjs must run before generate-error-codes-docs.mjs for Stable",
+  );
+
+  // Beta error codes contract
   assert.match(
-    cleanupStepMatch[1],
+    betaErrorCodesStep.ifExpr,
+    /steps\.targets\.outputs\.beta_enabled\s*==\s*'true'/,
+    "Beta error codes sync must be guarded by steps.targets.outputs.beta_enabled == 'true'",
+  );
+  assert.equal(betaErrorCodesStep.env.BETA_VERSION, "${{ steps.targets.outputs.beta_version }}");
+  const betaErrorSyncArgs = extractNodeScriptCommandArgs(
+    betaErrorCodesStep.run,
+    "scripts/sync-error-codes.mjs",
+  );
+  assert.deepEqual(betaErrorSyncArgs, [
+    "--source=.beta-sdk-source",
+    "--channel=beta",
+    "--ref=v$BETA_VERSION",
+    "--git-ref=HEAD",
+  ]);
+  const betaErrorDocsArgs = extractNodeScriptCommandArgs(
+    betaErrorCodesStep.run,
+    "scripts/generate-error-codes-docs.mjs",
+  );
+  assert.deepEqual(betaErrorDocsArgs, ["--channel=beta"]);
+  assert.ok(
+    betaErrorCodesStep.run.indexOf("scripts/sync-error-codes.mjs") <
+      betaErrorCodesStep.run.indexOf("scripts/generate-error-codes-docs.mjs"),
+    "sync-error-codes.mjs must run before generate-error-codes-docs.mjs for Beta",
+  );
+
+  assert.doesNotMatch(
+    syncWorkflow,
+    /--(?:stable-ref|beta-ref|ref)=HEAD\b/,
+    "sync-sdk-docs.yml must never pass HEAD as a canonical metadata sourceRef",
+  );
+
+  assert.match(
+    cleanupStep.run,
     /\.directory-source/,
     "Clean temporary source checkouts must delete .directory-source",
   );
 
-  const prStepMatch = syncWorkflow.match(
-    /-\s+name:\s+Open or update SDK sync pull request\r?\n([\s\S]*?)(?=\r?\n\s+-\s+name:|\s*$)/,
-  );
-  assert.ok(prStepMatch, "expected Open or update SDK sync pull request step");
-  const pathsMatch = prStepMatch[1].match(/paths=\(([\s\S]*?)\)/);
+  const prStep = getRequiredStep(steps, "Open or update SDK sync pull request");
+  const pathsMatch = prStep.body.match(/paths=\(([\s\S]*?)\)/);
   assert.ok(pathsMatch, "expected paths=(...) array in PR step");
 
   const expectedPaths = [
@@ -623,11 +794,16 @@ test("sync-sdk-docs.yml syncs channels, directory contract, MCP catalogs, and er
     "lib/directory-contract/data.json",
     "lib/mcp/catalog-stable.json",
     "lib/mcp/catalog-beta.json",
-    "lib/error-codes/data.json",
+    "lib/error-codes/data-stable.json",
+    "lib/error-codes/data-beta.json",
     "content/docs/stable/reference/error-codes.mdx",
     "content/docs/stable/reference/error-codes.zh.mdx",
     "content/docs/stable/reference/error-codes.ja.mdx",
     "content/docs/stable/reference/error-codes.ko.mdx",
+    "content/docs/beta/reference/error-codes.mdx",
+    "content/docs/beta/reference/error-codes.zh.mdx",
+    "content/docs/beta/reference/error-codes.ja.mdx",
+    "content/docs/beta/reference/error-codes.ko.mdx",
   ];
   for (const expectedPath of expectedPaths) {
     const escaped = expectedPath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -637,41 +813,89 @@ test("sync-sdk-docs.yml syncs channels, directory contract, MCP catalogs, and er
       `paths=(...) must include ${expectedPath}`,
     );
   }
+  assert.doesNotMatch(
+    pathsMatch[1],
+    /^\s*lib\/error-codes\/data\.json\s*$/m,
+    "paths=(...) must not reference removed lib/error-codes/data.json",
+  );
 });
 
-test("deploy.yml verifies error codes and Stable/Beta MCP catalog freshness with --check after sync-channels", () => {
+test("deploy.yml verifies Stable/Beta error codes and MCP catalogs with canonical release refs and --git-ref=HEAD", () => {
   const deployWorkflow = readFileSync(path.join(WORKFLOWS_DIR, "deploy.yml"), "utf8");
+  const steps = parseWorkflowSteps(deployWorkflow);
 
-  const channelsIndex = deployWorkflow.indexOf("- name: Refresh documentation channel versions");
-  const errorCodesCheckIndex = deployWorkflow.indexOf(
-    "node scripts/sync-error-codes.mjs --source=.sdk-source --check",
-  );
-  const stableMcpCheckIndex = deployWorkflow.indexOf(
-    "node scripts/sync-mcp-catalog.mjs --source-root=.sdk-source --channel=stable --stable-ref=HEAD --check",
-  );
-  const betaMcpCheckIndex = deployWorkflow.indexOf(
-    "node scripts/sync-mcp-catalog.mjs --source-root=.beta-sdk-source --channel=beta --beta-ref=HEAD --check",
-  );
-
-  assert.ok(channelsIndex !== -1, "expected Refresh documentation channel versions step");
-  assert.ok(errorCodesCheckIndex !== -1, "expected error codes --check step");
-  assert.ok(stableMcpCheckIndex !== -1, "expected Stable MCP catalog --check step");
-  assert.ok(betaMcpCheckIndex !== -1, "expected Beta MCP catalog --check step");
+  const channelsStep = getRequiredStep(steps, "Refresh documentation channel versions");
+  const stableErrorCheck = getRequiredStep(steps, "Verify Stable error codes freshness");
+  const betaErrorCheck = getRequiredStep(steps, "Verify Beta error codes freshness");
+  const stableMcpCheck = getRequiredStep(steps, "Verify Stable MCP catalog freshness");
+  const betaMcpCheck = getRequiredStep(steps, "Verify Beta MCP catalog freshness");
 
   assert.ok(
-    channelsIndex < errorCodesCheckIndex &&
-      channelsIndex < stableMcpCheckIndex &&
-      channelsIndex < betaMcpCheckIndex,
+    channelsStep.index < stableErrorCheck.index &&
+      channelsStep.index < betaErrorCheck.index &&
+      channelsStep.index < stableMcpCheck.index &&
+      channelsStep.index < betaMcpCheck.index,
     "freshness --check steps must run after Refresh documentation channel versions",
   );
 
-  const betaMcpCheckStepMatch = deployWorkflow.match(
-    /-\s+name:\s+Verify Beta MCP catalog freshness\r?\n([\s\S]*?)(?=\r?\n\s+-\s+name:|\s*$)/,
+  assert.equal(stableErrorCheck.env.RELEASE_VERSION, "${{ steps.sdk.outputs.version }}");
+  assert.deepEqual(
+    extractNodeScriptCommandArgs(stableErrorCheck.run, "scripts/sync-error-codes.mjs"),
+    [
+      "--source=.sdk-source",
+      "--channel=stable",
+      "--ref=v$RELEASE_VERSION",
+      "--git-ref=HEAD",
+      "--check",
+    ],
   );
-  assert.ok(betaMcpCheckStepMatch, "expected Verify Beta MCP catalog freshness step");
+
   assert.match(
-    betaMcpCheckStepMatch[1],
-    /if:\s*steps\.sdk\.outputs\.beta_enabled\s*==\s*'true'/,
+    betaErrorCheck.ifExpr,
+    /steps\.sdk\.outputs\.beta_enabled\s*==\s*'true'/,
+    "Beta error codes freshness check must be guarded by steps.sdk.outputs.beta_enabled == 'true'",
+  );
+  assert.equal(betaErrorCheck.env.BETA_VERSION, "${{ steps.sdk.outputs.beta_version }}");
+  assert.deepEqual(
+    extractNodeScriptCommandArgs(betaErrorCheck.run, "scripts/sync-error-codes.mjs"),
+    [
+      "--source=.beta-sdk-source",
+      "--channel=beta",
+      "--ref=v$BETA_VERSION",
+      "--git-ref=HEAD",
+      "--check",
+    ],
+  );
+
+  assert.equal(stableMcpCheck.env.RELEASE_VERSION, "${{ steps.sdk.outputs.version }}");
+  assert.deepEqual(
+    extractNodeScriptCommandArgs(stableMcpCheck.run, "scripts/sync-mcp-catalog.mjs"),
+    [
+      "--source-root=.sdk-source",
+      "--channel=stable",
+      "--stable-ref=v$RELEASE_VERSION",
+      "--git-ref=HEAD",
+      "--check",
+    ],
+  );
+
+  assert.match(
+    betaMcpCheck.ifExpr,
+    /steps\.sdk\.outputs\.beta_enabled\s*==\s*'true'/,
     "Beta MCP catalog freshness check must be guarded by steps.sdk.outputs.beta_enabled == 'true'",
+  );
+  assert.equal(betaMcpCheck.env.BETA_VERSION, "${{ steps.sdk.outputs.beta_version }}");
+  assert.deepEqual(extractNodeScriptCommandArgs(betaMcpCheck.run, "scripts/sync-mcp-catalog.mjs"), [
+    "--source-root=.beta-sdk-source",
+    "--channel=beta",
+    "--beta-ref=v$BETA_VERSION",
+    "--git-ref=HEAD",
+    "--check",
+  ]);
+
+  assert.doesNotMatch(
+    deployWorkflow,
+    /--(?:stable-ref|beta-ref|ref)=HEAD\b/,
+    "deploy.yml must never pass HEAD as a canonical metadata sourceRef",
   );
 });
