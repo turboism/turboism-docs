@@ -1,58 +1,28 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  readGitCommit,
+  parseRequiredOptionValue,
   resolveTurboismSourceRoot,
   writeOrCheckJsonArtifact,
 } from "./sync-source-helpers.mjs";
 
 const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const defaultOutputPath = join(docsRoot, "lib", "error-codes", "data.json");
+const CHANNELS = ["stable", "beta"];
 
-const SHELL_RESULT_LOCALIZER_REL = join(
-  "runtime",
-  "src",
-  "main",
-  "java",
-  "dev",
-  "turboism",
-  "shell",
-  "ShellResultLocalizer.java",
-);
-const KERNEL_REPORT_SNAPSHOT_FACTORY_REL = join(
-  "runtime",
-  "src",
-  "main",
-  "java",
-  "dev",
-  "turboism",
-  "kernel",
-  "KernelReportSnapshotFactory.java",
-);
-const COORDINATED_UPDATE_SERVICE_REL = join(
-  "runtime",
-  "src",
-  "main",
-  "java",
-  "dev",
-  "turboism",
-  "pluginmanagement",
-  "CoordinatedPluginUpdateService.java",
-);
-const PYTHON_PREFLIGHT_REL = join(
-  "runtime",
-  "src",
-  "main",
-  "java",
-  "dev",
-  "turboism",
-  "script",
-  "host",
-  "PythonInterpreterPreflight.java",
-);
-const NSIS_REL = join("packaging", "windows-installer", "installer.nsi");
-const CONFIGURE_REL = join("packaging", "windows-installer", "configure_turboism.ps1");
+const SHELL_RESULT_LOCALIZER_REL =
+  "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java";
+const KERNEL_REPORT_SNAPSHOT_FACTORY_REL =
+  "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java";
+const COORDINATED_UPDATE_SERVICE_REL =
+  "runtime/src/main/java/dev/turboism/pluginmanagement/CoordinatedPluginUpdateService.java";
+const PYTHON_PREFLIGHT_CANDIDATES = [
+  "runtime/src/main/java/dev/turboism/script/host/PythonInterpreterPreflight.java",
+  "runtime/src/main/java/dev/turboism/kernel/PythonInterpreterPreflight.java",
+];
+const NSIS_REL = "packaging/windows-installer/installer.nsi";
+const CONFIGURE_REL = "packaging/windows-installer/configure_turboism.ps1";
 
 export const ERROR_CODE_GROUPS = [
   "installer-exit-codes",
@@ -138,13 +108,30 @@ const RUNTIME_CODE_GROUP_MAP = new Map([
   ["PYTHON_VERSION_INCOMPATIBLE", "python-interpreter-preflight"],
 ]);
 
+export function defaultOutputPathForChannel(channel, root = docsRoot) {
+  return join(root, "lib", "error-codes", `data-${channel}.json`);
+}
+
+export function resolveChannelDefaultRef(channel, root = docsRoot) {
+  const manifestPath = join(root, "docs-channels.json");
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const version = manifest?.channels?.[channel]?.version;
+  if (!version) {
+    throw new Error(`Missing version for channel "${channel}" in ${manifestPath}`);
+  }
+  return `v${version}`;
+}
+
 function isUsableErrorCodeSourceRoot(resolved) {
-  return (
-    existsSync(join(resolved, SHELL_RESULT_LOCALIZER_REL)) &&
-    existsSync(join(resolved, KERNEL_REPORT_SNAPSHOT_FACTORY_REL)) &&
-    existsSync(join(resolved, NSIS_REL)) &&
-    existsSync(join(resolved, CONFIGURE_REL))
-  );
+  if (!existsSync(join(resolved, ".git"))) {
+    return false;
+  }
+  try {
+    execFileSync("git", ["-C", resolved, "rev-parse", "--git-dir"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function resolveSourceRoot(sourceArgument) {
@@ -153,8 +140,88 @@ function resolveSourceRoot(sourceArgument) {
     docsRoot,
     extraCandidates: [join(docsRoot, ".sdk-source")],
     isValidRoot: isUsableErrorCodeSourceRoot,
-    notFoundMessage: `Turboism source repository with ${SHELL_RESULT_LOCALIZER_REL}, ${KERNEL_REPORT_SNAPSHOT_FACTORY_REL}, ${NSIS_REL}, and ${CONFIGURE_REL} not found. Pass its directory or set TURBOISM_SOURCE_ROOT.`,
+    notFoundMessage:
+      "Turboism Git repository not found. Pass its directory with --source=<path> or set TURBOISM_SOURCE_ROOT.",
   });
+}
+
+function readGitCommitForRef(sourceRoot, ref) {
+  const full = execFileSync("git", ["-C", sourceRoot, "rev-parse", "--verify", `${ref}^{commit}`], {
+    encoding: "utf8",
+  }).trim();
+  const short = execFileSync("git", ["-C", sourceRoot, "rev-parse", "--short=9", full], {
+    encoding: "utf8",
+  }).trim();
+  return { short, full };
+}
+
+function gitPathExists(sourceRoot, ref, relPath) {
+  try {
+    execFileSync("git", ["-C", sourceRoot, "cat-file", "-e", `${ref}:${relPath}`], {
+      stdio: "ignore",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function readGitFile(sourceRoot, ref, relPath) {
+  return execFileSync("git", ["-C", sourceRoot, "show", `${ref}:${relPath}`], {
+    encoding: "utf8",
+    maxBuffer: 16 * 1024 * 1024,
+  });
+}
+
+function scanRuntimeCodeSourcesInGitRef(sourceRoot, ref) {
+  let output = "";
+  try {
+    output = execFileSync(
+      "git",
+      [
+        "-C",
+        sourceRoot,
+        "grep",
+        "-o",
+        "-E",
+        '"[A-Z][A-Z0-9_]{3,}"',
+        ref,
+        "--",
+        "*.java",
+        ":!*/test/*",
+      ],
+      {
+        encoding: "utf8",
+        maxBuffer: 32 * 1024 * 1024,
+      },
+    );
+  } catch (error) {
+    if (error.status !== 1) {
+      throw error;
+    }
+    return new Map();
+  }
+
+  /** @type {Map<string, Set<string>>} */
+  const codeToFiles = new Map();
+  const refPrefix = `${ref}:`;
+  for (const line of output.split(/\r?\n/)) {
+    if (!line.startsWith(refPrefix)) continue;
+    const rest = line.slice(refPrefix.length);
+    const colonIdx = rest.indexOf(":");
+    if (colonIdx < 0) continue;
+    const filePath = rest.slice(0, colonIdx);
+    const literal = rest.slice(colonIdx + 1).trim();
+    const match = literal.match(/^"([A-Z0-9_]+)"$/);
+    if (!match) continue;
+    const code = match[1];
+    if (!RUNTIME_CODE_GROUP_MAP.has(code)) continue;
+    if (!codeToFiles.has(code)) {
+      codeToFiles.set(code, new Set());
+    }
+    codeToFiles.get(code).add(filePath);
+  }
+  return codeToFiles;
 }
 
 function extractJavaStringConstants(source) {
@@ -294,8 +361,8 @@ export function parseInstallerExitCodes(nsiSource, configureSource) {
     const num = Number.parseInt(match[1], 10);
     if (num === 0) continue;
     const entry = ensure(num);
-    if (!entry.sources.includes("packaging/windows-installer/installer.nsi")) {
-      entry.sources.push("packaging/windows-installer/installer.nsi");
+    if (!entry.sources.includes(NSIS_REL)) {
+      entry.sources.push(NSIS_REL);
     }
     if (!entry.symbols.includes(`SetErrorLevel ${num}`)) {
       entry.symbols.push(`SetErrorLevel ${num}`);
@@ -308,8 +375,8 @@ export function parseInstallerExitCodes(nsiSource, configureSource) {
   if (batAttentionDefine) {
     const num = Number.parseInt(batAttentionDefine[2], 10);
     const entry = ensure(num);
-    if (!entry.sources.includes("packaging/windows-installer/installer.nsi")) {
-      entry.sources.push("packaging/windows-installer/installer.nsi");
+    if (!entry.sources.includes(NSIS_REL)) {
+      entry.sources.push(NSIS_REL);
     }
     if (!entry.symbols.includes(batAttentionDefine[1])) {
       entry.symbols.push(batAttentionDefine[1]);
@@ -322,8 +389,8 @@ export function parseInstallerExitCodes(nsiSource, configureSource) {
     const symbol = match[1];
     const num = Number.parseInt(match[2], 10);
     const entry = ensure(num);
-    if (!entry.sources.includes("packaging/windows-installer/configure_turboism.ps1")) {
-      entry.sources.push("packaging/windows-installer/configure_turboism.ps1");
+    if (!entry.sources.includes(CONFIGURE_REL)) {
+      entry.sources.push(CONFIGURE_REL);
     }
     if (!entry.symbols.includes(symbol)) {
       entry.symbols.push(symbol);
@@ -343,23 +410,51 @@ export function resolveRuntimeErrorGroup(code) {
   return group;
 }
 
-export function buildErrorCodesData(sourceRoot) {
-  const shellSource = readFileSync(join(sourceRoot, SHELL_RESULT_LOCALIZER_REL), "utf8");
-  const kernelSource = readFileSync(join(sourceRoot, KERNEL_REPORT_SNAPSHOT_FACTORY_REL), "utf8");
-  const nsiSource = readFileSync(join(sourceRoot, NSIS_REL), "utf8");
-  const configureSource = readFileSync(join(sourceRoot, CONFIGURE_REL), "utf8");
-
-  const externalConstants = new Map();
-  for (const rel of [COORDINATED_UPDATE_SERVICE_REL, PYTHON_PREFLIGHT_REL]) {
-    const fullPath = join(sourceRoot, rel);
-    if (existsSync(fullPath)) {
-      for (const [k, v] of extractJavaStringConstants(readFileSync(fullPath, "utf8")).entries()) {
-        externalConstants.set(k, v);
-      }
-    }
+export function buildErrorCodesData(sourceRoot, { channel, ref }) {
+  if (!channel || !CHANNELS.includes(channel)) {
+    throw new Error(`Unsupported channel "${channel}". Expected one of: ${CHANNELS.join(", ")}.`);
+  }
+  if (!ref) {
+    throw new Error(`Missing Git ref for channel "${channel}".`);
   }
 
-  const shellEntries = parseShellResultLocalizer(shellSource, externalConstants);
+  const { short: sourceCommit, full: sourceCommitFull } = readGitCommitForRef(sourceRoot, ref);
+
+  if (!gitPathExists(sourceRoot, ref, KERNEL_REPORT_SNAPSHOT_FACTORY_REL)) {
+    throw new Error(`Missing ${KERNEL_REPORT_SNAPSHOT_FACTORY_REL} at ref ${ref}.`);
+  }
+  if (!gitPathExists(sourceRoot, ref, NSIS_REL)) {
+    throw new Error(`Missing ${NSIS_REL} at ref ${ref}.`);
+  }
+  if (!gitPathExists(sourceRoot, ref, CONFIGURE_REL)) {
+    throw new Error(`Missing ${CONFIGURE_REL} at ref ${ref}.`);
+  }
+
+  const kernelSource = readGitFile(sourceRoot, ref, KERNEL_REPORT_SNAPSHOT_FACTORY_REL);
+  const nsiSource = readGitFile(sourceRoot, ref, NSIS_REL);
+  const configureSource = readGitFile(sourceRoot, ref, CONFIGURE_REL);
+
+  const hasShellLocalizer = gitPathExists(sourceRoot, ref, SHELL_RESULT_LOCALIZER_REL);
+  const hasCoordinatedUpdateService = gitPathExists(
+    sourceRoot,
+    ref,
+    COORDINATED_UPDATE_SERVICE_REL,
+  );
+  const pythonPreflightPath =
+    PYTHON_PREFLIGHT_CANDIDATES.find((candidate) => gitPathExists(sourceRoot, ref, candidate)) ??
+    null;
+
+  const sourceFiles = {
+    kernelReportSnapshotFactory: KERNEL_REPORT_SNAPSHOT_FACTORY_REL,
+    ...(hasCoordinatedUpdateService
+      ? { coordinatedPluginUpdateService: COORDINATED_UPDATE_SERVICE_REL }
+      : {}),
+    ...(pythonPreflightPath ? { pythonInterpreterPreflight: pythonPreflightPath } : {}),
+    ...(hasShellLocalizer ? { shellResultLocalizer: SHELL_RESULT_LOCALIZER_REL } : {}),
+    installerNsi: NSIS_REL,
+    configureTurboism: CONFIGURE_REL,
+  };
+
   const kernelEntries = parseKernelReportSnapshotFactory(kernelSource);
   const installerExitCodes = parseInstallerExitCodes(nsiSource, configureSource);
 
@@ -369,30 +464,60 @@ export function buildErrorCodesData(sourceRoot) {
       code,
       anchor: code.toLowerCase(),
       group: resolveRuntimeErrorGroup(code),
-      sources: ["runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java"],
+      sources: [KERNEL_REPORT_SNAPSHOT_FACTORY_REL],
       fallbackMessage,
     });
   }
 
-  for (const { code, i18nKey } of shellEntries) {
-    const existing = byCode.get(code);
-    if (existing) {
-      if (
-        !existing.sources.includes(
-          "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java",
-        )
-      ) {
-        existing.sources.push("runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java");
+  if (hasShellLocalizer) {
+    const shellSource = readGitFile(sourceRoot, ref, SHELL_RESULT_LOCALIZER_REL);
+    const externalConstants = new Map();
+    for (const rel of [COORDINATED_UPDATE_SERVICE_REL, pythonPreflightPath].filter(Boolean)) {
+      if (gitPathExists(sourceRoot, ref, rel)) {
+        for (const [k, v] of extractJavaStringConstants(readGitFile(sourceRoot, ref, rel))) {
+          externalConstants.set(k, v);
+        }
       }
-      existing.i18nKey = i18nKey;
-    } else {
-      byCode.set(code, {
-        code,
-        anchor: code.toLowerCase(),
-        group: resolveRuntimeErrorGroup(code),
-        sources: ["runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java"],
-        i18nKey,
-      });
+    }
+
+    const shellEntries = parseShellResultLocalizer(shellSource, externalConstants);
+    for (const { code, i18nKey } of shellEntries) {
+      const existing = byCode.get(code);
+      if (existing) {
+        if (!existing.sources.includes(SHELL_RESULT_LOCALIZER_REL)) {
+          existing.sources.push(SHELL_RESULT_LOCALIZER_REL);
+        }
+        existing.i18nKey = i18nKey;
+      } else {
+        byCode.set(code, {
+          code,
+          anchor: code.toLowerCase(),
+          group: resolveRuntimeErrorGroup(code),
+          sources: [SHELL_RESULT_LOCALIZER_REL],
+          i18nKey,
+        });
+      }
+    }
+  } else {
+    const scannedSources = scanRuntimeCodeSourcesInGitRef(sourceRoot, ref);
+    for (const [code, files] of scannedSources.entries()) {
+      const sortedFiles = [...files].sort();
+      const existing = byCode.get(code);
+      if (existing) {
+        for (const file of sortedFiles) {
+          if (!existing.sources.includes(file)) {
+            existing.sources.push(file);
+          }
+        }
+        existing.sources.sort();
+      } else {
+        byCode.set(code, {
+          code,
+          anchor: code.toLowerCase(),
+          group: resolveRuntimeErrorGroup(code),
+          sources: sortedFiles,
+        });
+      }
     }
   }
 
@@ -403,20 +528,20 @@ export function buildErrorCodesData(sourceRoot) {
     return a.code.localeCompare(b.code);
   });
 
-  const { short: sourceCommit, full: sourceCommitFull } = readGitCommit(sourceRoot);
+  const activeGroups = ERROR_CODE_GROUPS.filter(
+    (groupId) =>
+      groupId === "installer-exit-codes" ||
+      runtimeErrorCodes.some((entry) => entry.group === groupId),
+  );
 
   return {
     format: "turboism-docs.error-codes/v1",
+    channel,
+    sourceRef: ref,
     sourceCommit,
     sourceCommitFull,
-    sourceFiles: {
-      shellResultLocalizer: "runtime/src/main/java/dev/turboism/shell/ShellResultLocalizer.java",
-      kernelReportSnapshotFactory:
-        "runtime/src/main/java/dev/turboism/kernel/KernelReportSnapshotFactory.java",
-      installerNsi: "packaging/windows-installer/installer.nsi",
-      configureTurboism: "packaging/windows-installer/configure_turboism.ps1",
-    },
-    groups: ERROR_CODE_GROUPS,
+    sourceFiles,
+    groups: activeGroups,
     installerExitCodes,
     runtimeErrorCodes,
   };
@@ -426,15 +551,21 @@ function main() {
   const args = process.argv.slice(2);
   let sourceArgument;
   let check = false;
-  let outputPath = defaultOutputPath;
+  let channelArg = "all";
+  let refOverride;
+  let outputOverride;
 
   for (const arg of args) {
     if (arg === "--check") {
       check = true;
     } else if (arg.startsWith("--source=")) {
-      sourceArgument = arg.slice("--source=".length).trim();
+      sourceArgument = parseRequiredOptionValue(arg, "--source");
+    } else if (arg.startsWith("--channel=")) {
+      channelArg = parseRequiredOptionValue(arg, "--channel");
+    } else if (arg.startsWith("--ref=")) {
+      refOverride = parseRequiredOptionValue(arg, "--ref");
     } else if (arg.startsWith("--output=")) {
-      outputPath = resolve(arg.slice("--output=".length).trim());
+      outputOverride = resolve(parseRequiredOptionValue(arg, "--output"));
     } else if (arg.startsWith("--")) {
       throw new Error(`Unknown option: ${arg}`);
     } else if (sourceArgument === undefined) {
@@ -444,18 +575,41 @@ function main() {
     }
   }
 
+  const targetChannels =
+    channelArg === "all"
+      ? CHANNELS
+      : CHANNELS.includes(channelArg)
+        ? [channelArg]
+        : (() => {
+            throw new Error(
+              `Invalid --channel value "${channelArg}". Expected stable, beta, or all.`,
+            );
+          })();
+
+  if (targetChannels.length > 1 && refOverride) {
+    throw new Error("--ref can only be used with a single --channel=stable or --channel=beta.");
+  }
+  if (targetChannels.length > 1 && outputOverride) {
+    throw new Error("--output can only be used with a single --channel=stable or --channel=beta.");
+  }
+
   const sourceRoot = resolveSourceRoot(sourceArgument);
-  const data = buildErrorCodesData(sourceRoot);
-  const summary = `(${data.runtimeErrorCodes.length} runtime error codes, ${data.installerExitCodes.length} installer exit codes)`;
-  writeOrCheckJsonArtifact({
-    outputPath,
-    data,
-    check,
-    artifactLabel: "Error codes catalog",
-    syncCommand: "node scripts/sync-error-codes.mjs",
-    okMessage: `OK: ${outputPath} matches Turboism ${data.sourceCommit} ${summary}.`,
-    wroteMessage: `Wrote ${outputPath} from Turboism ${data.sourceCommit} ${summary}.`,
-  });
+
+  for (const channel of targetChannels) {
+    const ref = refOverride ?? resolveChannelDefaultRef(channel, docsRoot);
+    const outputPath = outputOverride ?? defaultOutputPathForChannel(channel, docsRoot);
+    const data = buildErrorCodesData(sourceRoot, { channel, ref });
+    const summary = `(${data.runtimeErrorCodes.length} runtime error codes, ${data.installerExitCodes.length} installer exit codes)`;
+    writeOrCheckJsonArtifact({
+      outputPath,
+      data,
+      check,
+      artifactLabel: `Error codes catalog (${channel})`,
+      syncCommand: `node scripts/sync-error-codes.mjs --channel=${channel}`,
+      okMessage: `OK: ${outputPath} matches Turboism ${ref} (${data.sourceCommit}) ${summary}.`,
+      wroteMessage: `Wrote ${outputPath} from Turboism ${ref} (${data.sourceCommit}) ${summary}.`,
+    });
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

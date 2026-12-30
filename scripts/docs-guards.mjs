@@ -1353,7 +1353,56 @@ function hasGatedPythonRootCubismSidecar(raw, rel) {
   return true;
 }
 
-/** Enforces channel version allowlists, retired version bans, Beta release-tag feature gates, and unshipped Python bans in Stable docs. */
+const STABLE_ALLOWED_HOST_TOOLING_PATTERNS = [
+  /`curl`[^.\n]*`python3`/g,
+  /`python3\s+scripts\/release\/product\.py[^`]*`/g,
+];
+
+function buildDisallowedTermPatterns(term) {
+  const escaped = escapeRegExp(term);
+  const patterns = [new RegExp(`(?:^|[^a-z0-9])(${escaped})(?:$|[^a-z0-9])`, "i")];
+  if (/^[a-z]+$/i.test(term) && term.length >= 4) {
+    const capitalized = term[0].toUpperCase() + term.slice(1).toLowerCase();
+    patterns.push(new RegExp(`(?:^|[^a-z0-9])(${escapeRegExp(capitalized)})(?=[A-Z])`));
+  }
+  return patterns;
+}
+
+/**
+ * Scans Markdown/MDX text for any channel `disallowedTerms` from `docs-channels.json`,
+ * using case-insensitive non-alphanumeric boundaries (plus CamelCase boundaries for plain words)
+ * while exempting the two narrow Stable host-tooling `python3` mentions.
+ */
+export function findDisallowedChannelTerms(
+  raw,
+  disallowedTerms = [],
+  { channelId = "stable" } = {},
+) {
+  if (!Array.isArray(disallowedTerms) || disallowedTerms.length === 0) {
+    return [];
+  }
+  let text = String(raw);
+  if (channelId === "stable") {
+    for (const allowedPattern of STABLE_ALLOWED_HOST_TOOLING_PATTERNS) {
+      text = text.replace(allowedPattern, " ");
+    }
+  }
+  const hits = [];
+  for (const term of disallowedTerms) {
+    if (!term || typeof term !== "string") continue;
+    const patterns = buildDisallowedTermPatterns(term);
+    for (const pattern of patterns) {
+      const match = text.match(pattern);
+      if (match) {
+        hits.push({ term, match: (match[1] ?? match[0]).trim() });
+        break;
+      }
+    }
+  }
+  return hits;
+}
+
+/** Enforces channel version allowlists, retired version bans, disallowedTerms, Beta release-tag feature gates, and unshipped Python bans in Stable docs. */
 export function checkChannelContentGuards(repoRoot, manifestOverride = null, options = {}) {
   const errors = [];
   let manifest = manifestOverride;
@@ -1396,6 +1445,7 @@ export function checkChannelContentGuards(repoRoot, manifestOverride = null, opt
     }
 
     const disallowedPrefixes = channelConfig.disallowedVersionPrefixes ?? [];
+    const disallowedTerms = channelConfig.disallowedTerms ?? [];
 
     for (const filePath of walkFiles(contentRoot)) {
       if (!filePath.endsWith(".mdx")) continue;
@@ -1424,6 +1474,13 @@ export function checkChannelContentGuards(repoRoot, manifestOverride = null, opt
           }
           errors.push(`Disallowed version "${version}" for ${channelId} channel in ${rel}`);
         }
+      }
+
+      const disallowedTermHits = findDisallowedChannelTerms(raw, disallowedTerms, { channelId });
+      for (const hit of disallowedTermHits) {
+        errors.push(
+          `Disallowed term "${hit.term}" (matched "${hit.match}") for ${channelId} channel in ${rel}`,
+        );
       }
 
       if (channelId === "stable") {
@@ -3009,8 +3066,12 @@ export function checkBetaCompatibilityAndPluginDocs(repoRoot, contentRoot, optio
   return errors;
 }
 
-const ERROR_CODES_DEFAULT_PATH = join("lib", "error-codes", "data.json");
 const ERROR_CODES_FORMAT = "turboism-docs.error-codes/v1";
+const ERROR_CODES_GROUP_HEADING_PATTERN = /^##\s+.+\[#([a-z0-9-]+)\]\s*$/;
+
+function defaultErrorCodesManifestPath(repoRoot, channel) {
+  return join(repoRoot, "lib", "error-codes", `data-${channel}.json`);
+}
 
 function splitMarkdownTableRow(line) {
   const trimmed = line.trim();
@@ -3038,42 +3099,96 @@ function splitMarkdownTableRow(line) {
 }
 
 /**
- * Verifies that every runtime error code and installer exit code in `lib/error-codes/data.json`
+ * Verifies that every runtime error code and installer exit code in the channel-specific
+ * `lib/error-codes/data-<channel>.json` manifest matches `docs-channels.json`'s release tag,
  * is documented with a stable anchor ID and non-empty recovery steps across all locales of
- * `reference/error-codes`.
+ * `reference/error-codes`, and contains zero cross-channel leaked codes or inactive groups.
  */
 export function checkErrorCodesDocs(
   repoRoot,
   contentRoot,
-  manifestPath = join(repoRoot, ERROR_CODES_DEFAULT_PATH),
+  manifestPath = undefined,
   requiredLocales = DEFAULT_REQUIRED_LOCALES,
+  options = {},
 ) {
   const errors = [];
+  const normalizedContentRoot = contentRoot.replaceAll("\\", "/");
+  const channel = options.channel ?? (normalizedContentRoot.includes("/beta") ? "beta" : "stable");
+  const resolvedManifestPath = manifestPath ?? defaultErrorCodesManifestPath(repoRoot, channel);
 
-  if (!existsSync(manifestPath)) {
-    return [`Missing error codes catalog manifest: ${relative(repoRoot, manifestPath)}`];
+  if (!existsSync(resolvedManifestPath)) {
+    return [`Missing error codes catalog manifest: ${relative(repoRoot, resolvedManifestPath)}`];
   }
 
   let manifest;
   try {
-    manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    manifest = JSON.parse(readFileSync(resolvedManifestPath, "utf8"));
   } catch (error) {
     return [
-      `Invalid error codes catalog JSON at ${relative(repoRoot, manifestPath)}: ${error.message}`,
+      `Invalid error codes catalog JSON at ${relative(repoRoot, resolvedManifestPath)}: ${error.message}`,
     ];
   }
 
   if (manifest.format !== ERROR_CODES_FORMAT) {
     errors.push(`Unexpected error codes catalog format: ${manifest.format}`);
   }
+  if (manifest.channel !== channel) {
+    errors.push(
+      `Error codes catalog channel mismatch: expected "${channel}", got "${manifest.channel ?? "missing"}"`,
+    );
+  }
+  if (
+    !manifest.sourceRef ||
+    typeof manifest.sourceRef !== "string" ||
+    !manifest.sourceRef.startsWith("v")
+  ) {
+    errors.push(
+      `Error codes catalog for "${channel}" must be locked to a release tag sourceRef (got "${manifest.sourceRef ?? "missing"}")`,
+    );
+  } else {
+    let channelManifest = options.channelManifest ?? null;
+    if (!channelManifest) {
+      const channelManifestPath = join(repoRoot, CHANNEL_MANIFEST_FILE);
+      if (existsSync(channelManifestPath)) {
+        try {
+          channelManifest = JSON.parse(readFileSync(channelManifestPath, "utf8"));
+        } catch {
+          channelManifest = null;
+        }
+      }
+    }
+    const expectedVersion = channelManifest?.channels?.[channel]?.version;
+    if (expectedVersion) {
+      const expectedRef = `v${expectedVersion}`;
+      if (manifest.sourceRef !== expectedRef) {
+        errors.push(
+          `Error codes catalog sourceRef "${manifest.sourceRef}" does not match ${channel} channel release tag "${expectedRef}"`,
+        );
+      }
+    }
+  }
+
+  if (!manifest.sourceCommit || !/^[0-9a-f]{7,40}$/i.test(String(manifest.sourceCommit))) {
+    errors.push(`Error codes catalog for "${channel}" is missing a valid sourceCommit`);
+  }
+  if (!manifest.sourceCommitFull || !/^[0-9a-f]{40}$/i.test(String(manifest.sourceCommitFull))) {
+    errors.push(`Error codes catalog for "${channel}" is missing a valid sourceCommitFull`);
+  }
+
   const runtimeCodes = Array.isArray(manifest.runtimeErrorCodes) ? manifest.runtimeErrorCodes : [];
   const exitCodes = Array.isArray(manifest.installerExitCodes) ? manifest.installerExitCodes : [];
+  const activeGroups = new Set(Array.isArray(manifest.groups) ? manifest.groups : []);
   if (runtimeCodes.length === 0) {
     errors.push("Error codes catalog must define non-empty runtimeErrorCodes");
   }
   if (exitCodes.length === 0) {
     errors.push("Error codes catalog must define non-empty installerExitCodes");
   }
+
+  const expectedAnchors = new Set([
+    ...exitCodes.map((entry) => entry.anchor),
+    ...runtimeCodes.map((entry) => entry.anchor),
+  ]);
 
   const pagePaths = localizedGuidePaths(
     contentRoot,
@@ -3094,6 +3209,13 @@ export function checkErrorCodesDocs(
     /** @type {Map<string, string[]>} */
     const rowsByAnchor = new Map();
     for (const line of lines) {
+      const headingMatch = line.match(ERROR_CODES_GROUP_HEADING_PATTERN);
+      if (headingMatch && activeGroups.size > 0 && !activeGroups.has(headingMatch[1])) {
+        errors.push(
+          `Unexpected error code group "#${headingMatch[1]}" not active in ${channel} manifest (${manifest.sourceRef}) in ${rel}`,
+        );
+      }
+
       const cells = splitMarkdownTableRow(line);
       if (!cells || cells.length < 5) continue;
       const anchorMatch = cells[0].match(/id="([^"]+)"/);
@@ -3133,6 +3255,14 @@ export function checkErrorCodesDocs(
       }
       if (!recoveryCell) {
         errors.push(`Empty recovery steps for runtime error code "${entry.code}" in ${rel}`);
+      }
+    }
+
+    for (const [anchor] of rowsByAnchor.entries()) {
+      if (!expectedAnchors.has(anchor)) {
+        errors.push(
+          `Unexpected error code anchor "${anchor}" not in ${channel} manifest (${manifest.sourceRef}) in ${rel}`,
+        );
       }
     }
   }

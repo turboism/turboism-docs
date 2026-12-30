@@ -281,7 +281,10 @@ test("repository passes all live documentation, runtime, exception, channel, ins
       checkInstallerContractDocs(REPO_ROOT, contentRoot, undefined, undefined, { channel }),
       [],
     );
-    assert.deepEqual(checkErrorCodesDocs(REPO_ROOT, contentRoot), []);
+    assert.deepEqual(
+      checkErrorCodesDocs(REPO_ROOT, contentRoot, undefined, undefined, { channel }),
+      [],
+    );
     if (channel === "stable") {
       assert.deepEqual(checkStablePublishDocs(contentRoot), []);
     }
@@ -4413,22 +4416,77 @@ test("buildChannelSdkSymbolIndexes rejects missing or drifted python-sdk-metadat
   });
 });
 
-test("checkErrorCodesDocs verifies all 60 runtime error codes and 4 installer exit codes and catches missing entries, missing locales, and empty recovery steps", () => {
-  const data = JSON.parse(
-    readFileSync(path.join(REPO_ROOT, "lib", "error-codes", "data.json"), "utf8"),
+test("checkErrorCodesDocs verifies dual-channel tag-locked manifests (45 Stable, 54 Beta) and catches sourceRef mismatches, cross-channel leaks, missing entries, missing locales, and empty recovery steps", () => {
+  const stableData = JSON.parse(
+    readFileSync(path.join(REPO_ROOT, "lib", "error-codes", "data-stable.json"), "utf8"),
   );
-  assert.equal(data.format, "turboism-docs.error-codes/v1");
-  assert.equal(data.runtimeErrorCodes.length, 60);
-  assert.deepEqual(
-    data.installerExitCodes.map((entry) => entry.code),
-    ["2", "3", "4", "6"],
+  const betaData = JSON.parse(
+    readFileSync(path.join(REPO_ROOT, "lib", "error-codes", "data-beta.json"), "utf8"),
+  );
+  const channelManifest = JSON.parse(
+    readFileSync(path.join(REPO_ROOT, "docs-channels.json"), "utf8"),
   );
 
+  assert.equal(stableData.format, "turboism-docs.error-codes/v1");
+  assert.equal(stableData.channel, "stable");
+  assert.equal(stableData.sourceRef, `v${channelManifest.channels.stable.version}`);
+  assert.equal(stableData.runtimeErrorCodes.length, 45);
+  assert.deepEqual(
+    stableData.installerExitCodes.map((entry) => entry.code),
+    ["2", "3", "4", "6"],
+  );
+  assert.ok(!stableData.groups.includes("python-interpreter-preflight"));
+  assert.ok(!stableData.sourceFiles.shellResultLocalizer);
+  assert.ok(!stableData.sourceFiles.pythonInterpreterPreflight);
+  assert.ok(
+    stableData.runtimeErrorCodes.every((entry) => !entry.code.startsWith("PYTHON_")),
+    "Stable manifest must not contain PYTHON_* error codes",
+  );
+
+  assert.equal(betaData.format, "turboism-docs.error-codes/v1");
+  assert.equal(betaData.channel, "beta");
+  assert.equal(betaData.sourceRef, `v${channelManifest.channels.beta.version}`);
+  assert.equal(betaData.runtimeErrorCodes.length, 54);
+  assert.deepEqual(
+    betaData.installerExitCodes.map((entry) => entry.code),
+    ["2", "3", "4", "6"],
+  );
+  assert.ok(betaData.groups.includes("python-interpreter-preflight"));
+  assert.ok(!betaData.sourceFiles.shellResultLocalizer);
+  assert.equal(
+    betaData.sourceFiles.pythonInterpreterPreflight,
+    "runtime/src/main/java/dev/turboism/kernel/PythonInterpreterPreflight.java",
+  );
+  for (const mainOnlyCode of [
+    "PLUGIN_DEPENDENCY_INCOMPATIBLE",
+    "PLUGIN_DEPENDENCY_MISSING",
+    "PLUGIN_DOWNGRADE_NOT_ALLOWED",
+    "PLUGIN_UNSUPPORTED_PACKAGE_FORMAT",
+    "PLUGIN_BATCH_PARTIAL_FAILED",
+    "PLUGIN_BATCH_UNINSTALL_FAILED",
+  ]) {
+    assert.ok(
+      !betaData.runtimeErrorCodes.some((entry) => entry.code === mainOnlyCode),
+      `Beta manifest must not contain unreleased main-only code ${mainOnlyCode}`,
+    );
+  }
+
   withTempDir((dir) => {
+    const mockChannelManifest = {
+      channels: {
+        stable: { version: "0.70.16" },
+        beta: { version: "0.70.19-beta.1" },
+      },
+    };
+    writeFixtureFile(dir, "docs-channels.json", JSON.stringify(mockChannelManifest));
+
     const manifest = {
       format: "turboism-docs.error-codes/v1",
-      sourceCommit: "000000000",
-      sourceCommitFull: "0000000000000000000000000000000000000000",
+      channel: "stable",
+      sourceRef: "v0.70.16",
+      sourceCommit: "4125271d5",
+      sourceCommitFull: "4125271d55697b08de4c23dd714da771626c4c77",
+      groups: ["installer-exit-codes", "plugin-install-verification", "startup-plugin-loading"],
       installerExitCodes: [
         { code: "2", numericCode: 2, anchor: "exit-code-2", group: "installer-exit-codes" },
       ],
@@ -4445,7 +4503,7 @@ test("checkErrorCodesDocs verifies all 60 runtime error codes and 4 installer ex
         },
       ],
     };
-    writeFixtureFile(dir, "lib/error-codes/data.json", JSON.stringify(manifest));
+    writeFixtureFile(dir, "lib/error-codes/data-stable.json", JSON.stringify(manifest));
 
     const validPage = [
       "---",
@@ -4457,7 +4515,7 @@ test("checkErrorCodesDocs verifies all 60 runtime error codes and 4 installer ex
       "| --- | --- | --- | --- | --- | --- |",
       '| <span id="exit-code-2" />`2` | `installer.nsi` | Config failed | Partial | Check logs | [Install](/docs/use/installation) |',
       "",
-      "## Runtime",
+      "## Runtime [#startup-plugin-loading]",
       "| Error Code | Trigger | Blocking | Recovery | Guide |",
       "| --- | --- | --- | --- | --- |",
       '| <span id="plugin_artifact_hash_mismatch" />`PLUGIN_ARTIFACT_HASH_MISMATCH` | Hash mismatch | Yes | Retry download | [Troubleshooting](/docs/troubleshooting) |',
@@ -4469,7 +4527,10 @@ test("checkErrorCodesDocs verifies all 60 runtime error codes and 4 installer ex
     for (const suffix of ["", ".zh", ".ja", ".ko"]) {
       writeFixtureFile(contentRoot, `reference/error-codes${suffix}.mdx`, validPage);
     }
-    assert.deepEqual(checkErrorCodesDocs(dir, contentRoot), []);
+    assert.deepEqual(
+      checkErrorCodesDocs(dir, contentRoot, undefined, undefined, { channel: "stable" }),
+      [],
+    );
 
     // 1. Deleting a single runtime error code in zh fails
     writeFixtureFile(
@@ -4477,7 +4538,9 @@ test("checkErrorCodesDocs verifies all 60 runtime error codes and 4 installer ex
       "reference/error-codes.zh.mdx",
       validPage.replace(/.*PLUGIN_ARTIFACT_HASH_MISMATCH.*\n/, ""),
     );
-    const missingCodeErrors = checkErrorCodesDocs(dir, contentRoot);
+    const missingCodeErrors = checkErrorCodesDocs(dir, contentRoot, undefined, undefined, {
+      channel: "stable",
+    });
     assert.ok(
       missingCodeErrors.some(
         (msg) =>
@@ -4492,7 +4555,9 @@ test("checkErrorCodesDocs verifies all 60 runtime error codes and 4 installer ex
       "reference/error-codes.ja.mdx",
       validPage.replace("Add plugin.json", ""),
     );
-    const emptyRecoveryErrors = checkErrorCodesDocs(dir, contentRoot);
+    const emptyRecoveryErrors = checkErrorCodesDocs(dir, contentRoot, undefined, undefined, {
+      channel: "stable",
+    });
     assert.ok(
       emptyRecoveryErrors.some(
         (msg) =>
@@ -4502,10 +4567,59 @@ test("checkErrorCodesDocs verifies all 60 runtime error codes and 4 installer ex
       ),
     );
 
-    // 3. Removing a locale file completely fails
+    // 3. Injecting a cross-channel Beta error code or inactive group in Stable fails
     writeFixtureFile(contentRoot, "reference/error-codes.ja.mdx", validPage);
+    writeFixtureFile(
+      contentRoot,
+      "reference/error-codes.mdx",
+      `${validPage}\n## Python Interpreter Preflight [#python-interpreter-preflight]\n| <span id="python_runtime_unavailable" />\`PYTHON_RUNTIME_UNAVAILABLE\` | Missing | Yes | Install | [Troubleshooting](/docs/troubleshooting) |\n`,
+    );
+    const leakErrors = checkErrorCodesDocs(dir, contentRoot, undefined, undefined, {
+      channel: "stable",
+    });
+    assert.ok(
+      leakErrors.some((msg) => msg.includes("python_runtime_unavailable")),
+      `Expected cross-channel leaked anchor error, got: ${JSON.stringify(leakErrors)}`,
+    );
+    assert.ok(
+      leakErrors.some((msg) => msg.includes("#python-interpreter-preflight")),
+      `Expected inactive group error, got: ${JSON.stringify(leakErrors)}`,
+    );
+
+    // 4. Unlocked or mismatched sourceRef fails
+    writeFixtureFile(contentRoot, "reference/error-codes.mdx", validPage);
+    writeFixtureFile(
+      dir,
+      "lib/error-codes/data-stable.json",
+      JSON.stringify({ ...manifest, sourceRef: "HEAD" }),
+    );
+    const unlockedRefErrors = checkErrorCodesDocs(dir, contentRoot, undefined, undefined, {
+      channel: "stable",
+    });
+    assert.ok(
+      unlockedRefErrors.some((msg) => msg.includes("locked to a release tag")),
+      `Expected unlocked sourceRef error, got: ${JSON.stringify(unlockedRefErrors)}`,
+    );
+
+    writeFixtureFile(
+      dir,
+      "lib/error-codes/data-stable.json",
+      JSON.stringify({ ...manifest, sourceRef: "v0.70.19-beta.1" }),
+    );
+    const mismatchedRefErrors = checkErrorCodesDocs(dir, contentRoot, undefined, undefined, {
+      channel: "stable",
+    });
+    assert.ok(
+      mismatchedRefErrors.some((msg) => msg.includes("does not match stable channel release tag")),
+      `Expected mismatched sourceRef error, got: ${JSON.stringify(mismatchedRefErrors)}`,
+    );
+
+    // 5. Removing a locale file completely fails
+    writeFixtureFile(dir, "lib/error-codes/data-stable.json", JSON.stringify(manifest));
     rmSync(path.join(contentRoot, "reference", "error-codes.ko.mdx"));
-    const missingLocaleErrors = checkErrorCodesDocs(dir, contentRoot);
+    const missingLocaleErrors = checkErrorCodesDocs(dir, contentRoot, undefined, undefined, {
+      channel: "stable",
+    });
     assert.ok(
       missingLocaleErrors.some(
         (msg) =>

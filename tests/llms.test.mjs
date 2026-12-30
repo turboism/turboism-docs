@@ -33,6 +33,7 @@ import {
   parseLlmsMdxSlug,
 } from "../lib/llms-format.mjs";
 import { buildPageMarkdownPath } from "../lib/page-actions.mjs";
+import { findDisallowedChannelTerms } from "../scripts/docs-guards.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const CHANNEL_MANIFEST = JSON.parse(
@@ -312,6 +313,79 @@ test("buildLlmsIndex and buildLlmsFull highlight llm-coding-context and exclude 
       `Stable llms output must not contain disallowed version prefix "${prefix}"`,
     );
   }
+});
+
+test("real Stable MDX llms.txt and llms-full.txt obey docs-channels.json disallowedTerms and exclude Beta error codes", () => {
+  const stableMeta = CHANNEL_MANIFEST.channels.stable;
+  const stableRoot = path.join(REPO_ROOT, stableMeta.contentDir);
+  const enFiles = collectMdxFiles(stableRoot).filter((filePath) => {
+    const base = path.basename(filePath);
+    return !/\.(?:zh|ja|ko)\.mdx$/.test(base);
+  });
+  assert.ok(enFiles.length > 0, "Expected real English Stable MDX files");
+
+  const pages = enFiles.map((filePath) => {
+    const rel = path.relative(stableRoot, filePath).replaceAll("\\", "/");
+    const slugString =
+      rel === "index.mdx" ? "" : rel.replace(/\/index\.mdx$/, "").replace(/\.mdx$/, "");
+    const raw = readFileSync(filePath, "utf8");
+    const fmMatch = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+    const frontmatter = fmMatch ? fmMatch[1] : "";
+    const body = fmMatch ? fmMatch[2] : raw;
+    const titleMatch = frontmatter.match(/^title:\s*(.+)$/m);
+    const descMatch = frontmatter.match(/^description:\s*(.+)$/m);
+    const title = titleMatch ? titleMatch[1].trim().replace(/^["']|["']$/g, "") : slugString;
+    const description = descMatch ? descMatch[1].trim().replace(/^["']|["']$/g, "") : "";
+    const markdownPath = buildPageMarkdownPath({
+      language: "en",
+      channel: CHANNEL_STABLE,
+      docSlug: slugString ? slugString.split("/") : [],
+    });
+    const formattedMarkdown = formatPageMarkdown({
+      title,
+      description,
+      canonicalUrl: `https://turboism.dev/docs/en${slugString ? `/${slugString}` : ""}`,
+      channelLabel: stableMeta.label,
+      sourcePath: `content/docs/stable/${rel}`,
+      body,
+      channel: CHANNEL_STABLE,
+      language: "en",
+      pagePath: rel,
+    });
+    return {
+      slugString,
+      title,
+      description,
+      markdownUrl: `https://turboism.dev/docs${markdownPath}`,
+      formattedMarkdown,
+    };
+  });
+
+  const indexOutput = buildLlmsIndex({
+    stableVersion: stableMeta.version,
+    cubismRange: stableMeta.cubismRange,
+    docsBaseUrl: "https://turboism.dev/docs",
+    pages,
+  });
+  const fullOutput = buildLlmsFull({
+    stableVersion: stableMeta.version,
+    cubismRange: stableMeta.cubismRange,
+    docsBaseUrl: "https://turboism.dev/docs",
+    pages,
+  });
+
+  const combined = `${indexOutput}\n${fullOutput}`;
+  const disallowedHits = findDisallowedChannelTerms(combined, stableMeta.disallowedTerms, {
+    channelId: "stable",
+  });
+  assert.deepEqual(
+    disallowedHits,
+    [],
+    `Real Stable llms output must not contain disallowedTerms, found: ${JSON.stringify(disallowedHits)}`,
+  );
+  assert.doesNotMatch(combined, /PYTHON_[A-Z0-9_]+/);
+  assert.doesNotMatch(combined, /PythonInterpreterPreflight/);
+  assert.doesNotMatch(combined, /ShellResultLocalizer/);
 });
 
 test("next.config.ts, proxy.ts, and llms route handlers preserve dot-extension bypass and Beta noindex headers", () => {

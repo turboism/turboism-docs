@@ -60,11 +60,11 @@ Turboism 通过 [GitHub Releases](https://github.com/turboism/Turboism/releases)
 运行 `TurboismInstaller-<version>.exe`，这是 Windows 上推荐的路径：
 
 - 按用户运行。只有 Cubism 官方 BAT 集成这一步会通过 UAC 提权。
-- 在修改文件或配置前检查正在运行的 Cubism Editor 或 Turboism Java 进程（`Win32_Process`）；提示保存并关闭 Cubism，若用户取消则以**退出码 3** 中止安装。
+- 在修改文件或配置前检查正在运行的 Cubism Editor 或 Turboism Java 进程（`Win32_Process`）；提示保存并关闭 Cubism，若用户取消则以**[退出码 3](/docs/beta/reference/error-codes#installer-exit-codes)** 中止安装。完整退出码（`2`、`3`、`4`、`6`）请见[安装器退出码参考](/docs/beta/reference/error-codes#installer-exit-codes)。
 - 默认安装到 `%LOCALAPPDATA%\Turboism`；你可以选择其他目录。
 - 提供**选择第一方插件**页面，可查看各随包插件的元数据与 README，并取消勾选不需要启用的插件（通过 `disabled-plugins.txt` 写入 `config.json` 的 `disabledPlugins`）。
 - 扫描已安装的 Cubism Editor，并允许导入其他安装文件夹；即使未找到，Turboism 仍可安装并在之后配置。
-- 可选择开始菜单快捷方式、桌面快捷方式以及 Cubism 官方 BAT 集成。BAT 集成默认勾选且可以取消；它会添加带存在性保护的托管区块、支持幂等集成（当 BAT 需要用户决策时，`configure_turboism.ps1` 以**退出码 6** 退出作为注意提示而安装本身仍成功），并在卸载时采用区块级清理以保留用户修改。
+- 可选择开始菜单快捷方式、桌面快捷方式以及 Cubism 官方 BAT 集成。BAT 集成默认勾选且可以取消；它会添加带存在性保护的托管区块、支持幂等集成（当 BAT 需要用户决策时，`configure_turboism.ps1` 以**[退出码 6](/docs/beta/reference/error-codes#installer-exit-codes)** 退出作为注意提示而安装本身仍成功），并在卸载时采用区块级清理以保留用户修改。
 - Cubism 默认使用内置 Java 启动（向导中不包含 GraalVM 下载步骤）。如需使用 GraalVM，可在 Cubism 中打开 **Turboism 设置 > 性能**，选择 GraalVM 并点击**下载并安装**，或指定本地自定义 GraalVM 路径。
 - 在当前用户的“程序和功能”中注册卸载。
 - 可升级现有安装：重新运行新版安装器会安装当前的第一方插件，并保留现有的 `disabledPlugins` 停用设置。

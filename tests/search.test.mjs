@@ -2205,19 +2205,20 @@ test("search API returns reference/error-codes for runtime error codes, fragment
     },
   ];
 
-  const fullCodes = [
+  const sharedFullCodes = [
     "PLUGIN_ARTIFACT_HASH_MISMATCH",
     "PLUGIN_PENDING_RECOVERY_REQUIRED",
-    "PYTHON_RUNTIME_UNAVAILABLE",
     "PLUGIN_DESCRIPTOR_MISSING",
   ];
+  const betaOnlyFullCodes = ["PYTHON_RUNTIME_UNAVAILABLE"];
   const exitCodes = ["2", "3", "4", "6"];
 
   for (const { channel, prefix, api } of apis) {
     for (const locale of LOCALES) {
       const expectedUrl = `/${locale}${prefix}/reference/error-codes`;
       const queries = [
-        ...fullCodes,
+        ...sharedFullCodes,
+        ...(channel === "beta" ? betaOnlyFullCodes : []),
         locale === "en" ? "hash mismatch" : "HASH_MISMATCH",
         ...exitCodes,
       ];
@@ -2234,6 +2235,21 @@ test("search API returns reference/error-codes for runtime error codes, fragment
           results.some((item) => item.url === expectedUrl),
           `Expected ${channel}/${locale} query "${query}" to hit ${expectedUrl}, got: ${JSON.stringify(results.slice(0, 5).map((r) => r.url))}`,
         );
+      }
+
+      if (channel === "stable") {
+        const stableErrorCodesPath = path.join(
+          STABLE_CONTENT_ROOT,
+          "reference",
+          locale === "en" ? "error-codes.mdx" : `error-codes.${locale}.mdx`,
+        );
+        const stableContent = readFileSync(stableErrorCodesPath, "utf8");
+        for (const betaQuery of betaOnlyFullCodes) {
+          assert.ok(
+            !stableContent.includes(betaQuery),
+            `Stable ${locale} reference/error-codes must not include Beta-only code "${betaQuery}"`,
+          );
+        }
       }
     }
   }

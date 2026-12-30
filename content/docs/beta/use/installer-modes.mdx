@@ -40,7 +40,7 @@ The Windows installer runs per-user and walks through these pages:
 
    If you uncheck all three, the installer warns that Turboism will not activate from any normal launch path.
 
-7. **Install** — before modifying files or configuration, the installer checks for running Cubism Editor or Turboism Java processes (`SecCheckCubismClosed`) and prompts you to save and close Cubism (aborting with **exit code 3** if canceled), then verifies and installs the payload.
+7. **Install** — before modifying files or configuration, the installer checks for running Cubism Editor or Turboism Java processes (`SecCheckCubismClosed`) and prompts you to save and close Cubism (aborting with **[exit code 3](/docs/beta/reference/error-codes#installer-exit-codes)** if canceled; see [Installer Exit Codes](/docs/beta/reference/error-codes#installer-exit-codes)), then verifies and installs the payload.
 8. **Finish** — optionally launch Turboism or open the installation folder. Cubism starts with its bundled Java; there is no GraalVM wizard step. To use GraalVM, open **Turboism Settings > Performance** in Cubism and choose **Download and install**, or point to a local GraalVM installation.
 
 ### Official Cubism BAT integration
@@ -49,7 +49,7 @@ Since 0.67.0, the installer pre-selects official Cubism BAT integration. It back
 
 - You can uncheck it on the launch-options page; Start-menu shortcuts work independently of it.
 - The managed block includes existence guards for `launch-cubism-turboism.ps1` and `turboism-agent.jar`, so Cubism still launches normally if Turboism is moved or deleted without running the uninstaller, and managed launches preserve inherited `JAVA_TOOL_OPTIONS` (stripping only stale Turboism options) without freezing JVM preferences in the BAT.
-- Integration is idempotent and never silently overwrites custom edits: when a BAT file needs a user decision, `configure_turboism.ps1` exits with **exit code 6** as an attention hint while the installation itself succeeds.
+- Integration is idempotent and never silently overwrites custom edits: when a BAT file needs a user decision, `configure_turboism.ps1` exits with **[exit code 6](/docs/beta/reference/error-codes#installer-exit-codes)** as an attention hint while the installation itself succeeds.
 - Uninstall is block-scoped: if a BAT was edited after integration, only the Turboism managed block is removed while preserving every user or third-party edit (and keeping backups whenever original ownership cannot be proven).
 - Silent installs apply it as well.
 - Only the integration step elevates through UAC; the rest of the installation runs without administrator rights.
