@@ -68,6 +68,16 @@ export interface KeyboardShortcutsUiStrings {
   readonly emptyDescription: string;
   readonly summaryText: (matched: number, total: number, groupCount: number) => string;
   readonly markdownPlatformHeader: string;
+  readonly anchorLinkLabel: (title: string) => string;
+  readonly copyLinkLabel: (title: string) => string;
+  readonly copiedLinkStatus: (title: string) => string;
+  readonly copyLinkFailedStatus: (title: string) => string;
+}
+
+export interface ShortcutTocItem {
+  readonly title: string;
+  readonly url: string;
+  readonly depth: number;
 }
 
 export declare const SHORTCUT_PLATFORMS: readonly ShortcutPlatform[];
@@ -97,6 +107,13 @@ export declare function filterKeyboardShortcuts(
 export declare function groupKeyboardShortcuts(
   entries?: readonly KeyboardShortcutEntry[],
 ): KeyboardShortcutGroupWithEntries[];
+export declare function isShortcutAnchorHidden(
+  anchor: string,
+  visibleEntries?: readonly KeyboardShortcutEntry[],
+): boolean;
+export declare function mergeKeyboardShortcutsToc<
+  T extends { title: unknown; url: string; depth: number },
+>(toc: readonly T[], locale?: Language): (T | ShortcutTocItem)[];
 export declare function renderKeyboardShortcutsMarkdown(options?: {
   locale?: Language;
   channel?: DocChannel;

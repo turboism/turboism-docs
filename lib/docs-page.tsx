@@ -16,6 +16,7 @@ import { TranslationFallbackCallout } from "@/components/translation-fallback-ca
 import { CHANNEL_BETA, CHANNEL_MANIFEST, CHANNEL_STABLE, type DocChannel } from "@/lib/channels";
 import { getSourceByChannel, resolveChannelTargets } from "@/lib/source";
 import { isLanguage, type Language } from "@/lib/i18n";
+import { mergeKeyboardShortcutsToc } from "@/lib/keyboard-shortcuts-data.mjs";
 import {
   channelUiLabels,
   pageActionLabels,
@@ -257,11 +258,15 @@ export async function DocsChannelPage({
     docSlug,
   })}`;
   const llmsUrl = `${DOCS_BASE_PATH}${buildChannelLlmsPath(channel)}`;
+  const toc =
+    docSlug.join("/") === "reference/keyboard-shortcuts"
+      ? mergeKeyboardShortcutsToc(page.data.toc, lang)
+      : page.data.toc;
 
   return (
     <DocsArticlePage
       full={page.data.full}
-      toc={page.data.toc}
+      toc={toc}
       className="rounded-2xl border border-[var(--tb-border)] bg-white shadow-xs"
       tableOfContent={{
         container: { className: "border-s border-[var(--tb-border)] bg-[var(--tb-paper)]" },
