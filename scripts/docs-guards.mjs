@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readChannelDeletions } from "./compose-channels.mjs";
+import { KEYBOARD_SHORTCUT_ENTRIES } from "../lib/keyboard-shortcuts-data.mjs";
 import { compareReleaseVersions } from "./publish-sdk-api.mjs";
 import { DIRECTORY_CONTRACT_FORMAT } from "./sync-directory-contract.mjs";
 import { MIN_STRICT_PYTHON_ROOT_EXPORTS_VERSION } from "./sync-python-sdk-api.mjs";
@@ -3264,6 +3265,105 @@ export function checkErrorCodesDocs(
           `Unexpected error code anchor "${anchor}" not in ${channel} manifest (${manifest.sourceRef}) in ${rel}`,
         );
       }
+    }
+  }
+
+  return errors;
+}
+
+const FORBIDDEN_MAC_CMD_SHORTCUT_PATTERN = /\bCmd\s*\+\s*(?:Option\s*\+\s*M|K)\b/i;
+const UNRELEASED_SHORTCUT_PROSE_PATTERNS = [
+  { label: "Alt+K / Option+K", pattern: /\b(?:Alt|Option)\s*\+\s*K\b/i },
+  { label: "@ query prefix", pattern: /`@`/ },
+];
+const STABLE_FORBIDDEN_SHORTCUT_PROSE_PATTERNS = [
+  {
+    label: "Beta-only Physics preview scope",
+    pattern: /Physics preview|物理预览|物理プレビュー|물리 미리 보기/i,
+  },
+  {
+    label: "Beta-only Physics GIF Recorder",
+    pattern: /Physics GIF Recorder|physics-gif-recorder|\bF7\b|\bF8\b|\bF9\b/i,
+  },
+];
+const UNRELEASED_MAIN_SHORTCUT_IDS = new Set([
+  "command-palette-entities",
+  "command-palette-configure-shortcut",
+  "shell-settings-search",
+  "acp-rename-session",
+]);
+
+/**
+ * Verifies static keyboard shortcuts invariants across MDX content and the
+ * `lib/keyboard-shortcuts-data.mjs` dataset (runs offline without upstream source).
+ */
+export function checkKeyboardShortcutsDocs(
+  repoRoot,
+  requiredLocales = DEFAULT_REQUIRED_LOCALES,
+  entries = KEYBOARD_SHORTCUT_ENTRIES,
+) {
+  const errors = [];
+
+  for (const channelDir of ["stable", "beta"]) {
+    const contentRoot = join(repoRoot, "content", "docs", channelDir);
+    if (!existsSync(contentRoot)) continue;
+
+    for (const filePath of walkFiles(contentRoot)) {
+      if (!filePath.endsWith(".mdx")) continue;
+      const rel = relative(repoRoot, filePath).replaceAll("\\", "/");
+      const raw = readFileSync(filePath, "utf8");
+      if (FORBIDDEN_MAC_CMD_SHORTCUT_PATTERN.test(raw)) {
+        errors.push(
+          `Forbidden macOS Cmd shortcut mislabeling (use literal Ctrl per KeyStrokeCodec) in ${rel}`,
+        );
+      }
+    }
+
+    const shortcutPages = localizedGuidePaths(
+      contentRoot,
+      join("reference", "keyboard-shortcuts"),
+      requiredLocales,
+    );
+    for (const pagePath of shortcutPages) {
+      if (!existsSync(pagePath)) continue;
+      const rel = relative(repoRoot, pagePath).replaceAll("\\", "/");
+      const raw = readFileSync(pagePath, "utf8");
+      for (const { label, pattern } of UNRELEASED_SHORTCUT_PROSE_PATTERNS) {
+        if (pattern.test(raw)) {
+          errors.push(`Unreleased shortcut reference (${label}) found in ${rel}`);
+        }
+      }
+      if (channelDir === "stable") {
+        for (const { label, pattern } of STABLE_FORBIDDEN_SHORTCUT_PROSE_PATTERNS) {
+          if (pattern.test(raw)) {
+            errors.push(`Beta-only shortcut reference (${label}) leaked into Stable page ${rel}`);
+          }
+        }
+      }
+    }
+  }
+
+  for (const entry of entries) {
+    if (UNRELEASED_MAIN_SHORTCUT_IDS.has(entry.id)) {
+      errors.push(`Unreleased main-only shortcut entry "${entry.id}" must not be published`);
+    }
+    if (!Array.isArray(entry.channels) || entry.channels.length === 0) {
+      errors.push(`Shortcut entry "${entry.id}" must declare non-empty channels metadata`);
+    }
+    if (
+      !entry.source ||
+      !Array.isArray(entry.source.pluginDirs) ||
+      !entry.source.file ||
+      !entry.source.symbol
+    ) {
+      errors.push(`Shortcut entry "${entry.id}" is missing required source provenance metadata`);
+    }
+    const hasWinCtrl = entry.keys.winLinux.some((combo) => combo.includes("Ctrl"));
+    const hasMacCmd = entry.keys.mac.some((combo) => combo.includes("Cmd"));
+    if (hasWinCtrl && hasMacCmd) {
+      errors.push(
+        `Shortcut entry "${entry.id}" maps Ctrl to Cmd on macOS, contradicting literal KeyStrokeCodec semantics`,
+      );
     }
   }
 
