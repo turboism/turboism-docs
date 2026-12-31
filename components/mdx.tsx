@@ -13,7 +13,6 @@ import {
   CompatibilityReleaseTable,
   CompatibilityReviewedRange,
 } from "@/components/compatibility-tables";
-import { KeyboardShortcutsReference } from "@/components/keyboard-shortcuts-reference";
 import { McpCatalogReference, McpCatalogSummary } from "@/components/mcp-catalog";
 import { SdkApiChannelNotice } from "@/components/sdk-api-channel-notice";
 import { resolveDocsLinkHref, type DocChannel } from "@/lib/channels";
@@ -108,9 +107,6 @@ export function getMDXComponents(components?: MDXComponents, linkContext?: MdxLi
     ),
     McpCatalogReference: (props: ComponentProps<typeof McpCatalogReference>) => (
       <McpCatalogReference channel={activeChannel} locale={activeLanguage} {...props} />
-    ),
-    KeyboardShortcutsReference: (props: ComponentProps<typeof KeyboardShortcutsReference>) => (
-      <KeyboardShortcutsReference channel={activeChannel} locale={activeLanguage} {...props} />
     ),
     a: (props) => {
       const href = linkContext

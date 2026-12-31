@@ -162,6 +162,12 @@ ul.contains-task-list ul.contains-task-list {
 li.task-list-item {
   padding-inline-start: 0;
 }
+/* Toggle server-rendered Windows/Linux vs macOS keycaps and macOS note via platform attribute. */
+[data-keyboard-shortcuts-reference][data-shortcut-platform="win-linux"] [data-shortcut-keys="mac"],
+[data-keyboard-shortcuts-reference][data-shortcut-platform="mac"] [data-shortcut-keys="win-linux"],
+[data-keyboard-shortcuts-reference][data-shortcut-platform="win-linux"] [data-shortcuts-mac-note] {
+  display: none;
+}
 /* Print-friendly single-page cheat sheet layout for Keyboard Shortcuts reference. */
 @media print {
   [data-keyboard-shortcuts-reference] [data-shortcuts-controls] {

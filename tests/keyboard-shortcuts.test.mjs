@@ -6,12 +6,18 @@ import {
   KEYBOARD_SHORTCUTS_UI_STRINGS,
   SHORTCUT_GROUPS,
   SHORTCUT_KINDS,
+  buildKeyboardShortcutsFilterIndex,
   detectPlatformFromNavigator,
   filterKeyboardShortcuts,
   formatKeycapToken,
+  getKeyboardShortcutsClientStrings,
   groupKeyboardShortcuts,
   renderKeyboardShortcutsMarkdown,
 } from "../lib/keyboard-shortcuts-data.mjs";
+import {
+  filterKeyboardShortcutsIndex,
+  formatKeyboardShortcutsSummary,
+} from "../lib/keyboard-shortcuts-filter.mjs";
 import { SUPPORTED_LLMS_COMPONENTS, renderCustomMdxComponent } from "../lib/llms-components.mjs";
 
 test("keyboard shortcuts dataset has unique IDs, valid groups/kinds, and full 4-locale parity", () => {
@@ -166,5 +172,57 @@ test("KeyboardShortcutsReference expands cleanly in llms-components for all loca
     });
     assert.ok(betaRendered?.isBlock);
     assert.ok(betaRendered.rendered.includes("(/docs/beta/use/first-party-plugins)"));
+  }
+});
+
+test("buildKeyboardShortcutsFilterIndex and filterKeyboardShortcutsIndex match filterKeyboardShortcuts across all locales", () => {
+  const sampleQueries = ["", "ctrl+k", "option", "对称", "warp", "gif", "f7", "nonexistent-xyz"];
+
+  for (const locale of DOC_LANGUAGES) {
+    const index = buildKeyboardShortcutsFilterIndex(KEYBOARD_SHORTCUT_ENTRIES, locale);
+    assert.equal(index.total, KEYBOARD_SHORTCUT_ENTRIES.length);
+    assert.equal(index.entries.length, KEYBOARD_SHORTCUT_ENTRIES.length);
+    assert.deepEqual(JSON.parse(JSON.stringify(index)), index, "Filter index must be JSON-safe");
+
+    for (const query of sampleQueries) {
+      for (const group of ["all", "global-command-palette", "physics-animation"]) {
+        for (const kind of ["all", "default", "bindable"]) {
+          const direct = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+            query,
+            group,
+            kind,
+            locale,
+          });
+          const indexed = filterKeyboardShortcutsIndex(index, { query, group, kind });
+          assert.deepEqual(
+            [...indexed.visibleEntryIds],
+            direct.map((entry) => entry.id),
+            `Mismatch for locale=${locale} query=${query} group=${group} kind=${kind}`,
+          );
+          assert.equal(indexed.matchedCount, direct.length);
+          assert.equal(indexed.matchedGroupCount, groupKeyboardShortcuts(direct).length);
+        }
+      }
+    }
+  }
+});
+
+test("getKeyboardShortcutsClientStrings is strictly serializable and matches summaryText across all locales", () => {
+  for (const locale of DOC_LANGUAGES) {
+    const clientStrings = getKeyboardShortcutsClientStrings(locale);
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(clientStrings)),
+      clientStrings,
+      `Client strings for ${locale} must be strictly JSON-serializable`,
+    );
+
+    const legacy = KEYBOARD_SHORTCUTS_UI_STRINGS[locale];
+    for (const groupCount of [0, 1, 2, 5]) {
+      assert.equal(
+        formatKeyboardShortcutsSummary(clientStrings.summaryTemplates, 7, 34, groupCount),
+        legacy.summaryText(7, 34, groupCount),
+        `Summary formatting mismatch for locale=${locale} groupCount=${groupCount}`,
+      );
+    }
   }
 });

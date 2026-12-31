@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import type { ComponentType } from "react";
+import type { ComponentProps, ComponentType } from "react";
 import type { MDXComponents } from "mdx/types";
 import { DocsBody, DocsDescription, DocsTitle } from "fumadocs-ui/layouts/docs/page";
 import { SidebarTrigger } from "fumadocs-ui/layouts/docs/slots/sidebar";
@@ -258,6 +258,17 @@ export async function DocsChannelPage({
   })}`;
   const llmsUrl = `${DOCS_BASE_PATH}${buildChannelLlmsPath(channel)}`;
 
+  let pageScopedComponents: MDXComponents | undefined;
+  if (docSlug.join("/") === "reference/keyboard-shortcuts") {
+    const { KeyboardShortcutsReference } =
+      await import("@/components/keyboard-shortcuts-reference");
+    pageScopedComponents = {
+      KeyboardShortcutsReference: (props: ComponentProps<typeof KeyboardShortcutsReference>) => (
+        <KeyboardShortcutsReference channel={channel} locale={lang} {...props} />
+      ),
+    };
+  }
+
   return (
     <DocsArticlePage
       full={page.data.full}
@@ -297,7 +308,7 @@ export async function DocsChannelPage({
         className="[&_a]:text-[var(--tb-violet)] [&_a:hover]:text-[var(--tb-deep)]"
       >
         <MDX
-          components={getMDXComponents(undefined, {
+          components={getMDXComponents(pageScopedComponents, {
             language: lang,
             channel,
             pagePath: page.path,
