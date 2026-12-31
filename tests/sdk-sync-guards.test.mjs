@@ -297,6 +297,7 @@ test("discoverPrivatePythonSubmodules and buildPdocArgs exclude underscore-prefi
       "turboism._runtime",
       "turboism.cubism._internal",
       "turboism.cubism._ipc_helper",
+      "turboism.plugin_cli",
     ]);
 
     const pdocArgs = buildPdocArgs({
@@ -310,13 +311,14 @@ test("discoverPrivatePythonSubmodules and buildPdocArgs exclude underscore-prefi
     assert.ok(pdocArgs.includes("!turboism._runtime"));
     assert.ok(pdocArgs.includes("!turboism.cubism._internal"));
     assert.ok(pdocArgs.includes("!turboism.cubism._ipc_helper"));
+    assert.ok(pdocArgs.includes("!turboism.plugin_cli"));
     assert.ok(pdocArgs.includes("--no-show-source"));
   } finally {
     rmSync(fixture, { recursive: true, force: true });
   }
 });
 
-test("scanPythonDocsForBlockedContent blocks private _*.html pages and oversized search.js", () => {
+test("scanPythonDocsForBlockedContent blocks private _*.html pages, plugin_cli.html, and oversized search.js", () => {
   const fixture = mkdtempSync(path.join(tmpdir(), "turboism-py-scan-"));
   try {
     mkdirSync(path.join(fixture, "turboism"), { recursive: true });
@@ -324,6 +326,7 @@ test("scanPythonDocsForBlockedContent blocks private _*.html pages and oversized
     writeFileSync(path.join(fixture, "turboism.html"), "<html><body>ok</body></html>");
     writeFileSync(path.join(fixture, "turboism", "_dispatch_table.html"), "<html></html>");
     writeFileSync(path.join(fixture, "turboism", "_runtime.html"), "<html></html>");
+    writeFileSync(path.join(fixture, "turboism", "plugin_cli.html"), "<html></html>");
     writeFileSync(path.join(fixture, "search.js"), "x".repeat(2048));
 
     const overBudget = scanPythonDocsForBlockedContent(fixture, [], { maxSearchJsBytes: 1024 });
@@ -338,11 +341,17 @@ test("scanPythonDocsForBlockedContent blocks private _*.html pages and oversized
       ),
     );
     assert.ok(
+      overBudget.blockedMatches.some((match) =>
+        match.includes("private module page: turboism/plugin_cli.html"),
+      ),
+    );
+    assert.ok(
       overBudget.blockedMatches.some((match) => match.includes("search index exceeds size budget")),
     );
 
     rmSync(path.join(fixture, "turboism", "_dispatch_table.html"));
     rmSync(path.join(fixture, "turboism", "_runtime.html"));
+    rmSync(path.join(fixture, "turboism", "plugin_cli.html"));
     writeFileSync(path.join(fixture, "search.js"), "x".repeat(512));
 
     const clean = scanPythonDocsForBlockedContent(fixture, [], { maxSearchJsBytes: 1024 });
@@ -390,6 +399,13 @@ test("buildLightweightPythonSearchScript excludes private symbols and provides w
               kind: "class",
               doc: "<p>Internal IPC bridge.</p>",
             },
+            "turboism.plugin_cli.main": {
+              fullname: "turboism.plugin_cli.main",
+              modulename: "turboism.plugin_cli",
+              qualname: "main",
+              kind: "function",
+              doc: "<p>CLI entrypoint.</p>",
+            },
           },
         },
         _isPrebuiltIndex: true,
@@ -400,13 +416,14 @@ test("buildLightweightPythonSearchScript excludes private symbols and provides w
   ].join("\n");
 
   const extracted = extractPdocSearchDocuments(rawSearchJs);
-  assert.equal(extracted.length, 4);
+  assert.equal(extracted.length, 5);
 
   const { script, modules, symbolCount } = buildLightweightPythonSearchScript(extracted);
   assert.deepEqual(modules, ["turboism.cubism.model", "turboism.plugin"]);
   assert.equal(symbolCount, 2);
   assert.doesNotMatch(script, /_runtime/);
   assert.doesNotMatch(script, /__init__/);
+  assert.doesNotMatch(script, /plugin_cli/);
 
   const sandbox = { window: {} };
   vm.runInNewContext(script, sandbox);
@@ -427,6 +444,7 @@ test("buildLightweightPythonSearchScript excludes private symbols and provides w
 
   assert.deepEqual(Array.from(sandbox.window.pdocSearch("_runtime")), []);
   assert.deepEqual(Array.from(sandbox.window.pdocSearch("BridgeConnection")), []);
+  assert.deepEqual(Array.from(sandbox.window.pdocSearch("plugin_cli")), []);
 });
 
 test("buildPythonSdkMetadata returns sorted public modules and committed python-sdk artifacts satisfy guards", () => {
@@ -434,7 +452,13 @@ test("buildPythonSdkMetadata returns sorted public modules and committed python-
     version: "0.70.19-beta.1",
     tag: "v0.70.19-beta.1",
     commitSha: "2b475824707265681f384c9e9502f0c43e5097f5",
-    modules: ["turboism.ui", "turboism._runtime", "turboism.action", "turboism.action"],
+    modules: [
+      "turboism.ui",
+      "turboism._runtime",
+      "turboism.plugin_cli",
+      "turboism.action",
+      "turboism.action",
+    ],
     symbolCount: 42,
   });
   assert.deepEqual(meta, {

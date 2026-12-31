@@ -28,6 +28,7 @@ export const DEFAULT_MAX_SEARCH_JS_BYTES = Math.floor(1.5 * 1024 * 1024);
 export const BASELINE_PRIVATE_PYTHON_MODULES = Object.freeze([
   "turboism._dispatch_table",
   "turboism._runtime",
+  "turboism.plugin_cli",
 ]);
 export const MIN_STRICT_PYTHON_ROOT_EXPORTS_VERSION = "0.70.19-beta.2";
 export const REQUIRED_ROOT_PYTHON_EXPORTS = Object.freeze([
@@ -162,6 +163,13 @@ export function buildPdocArgs({
 
 function isPrivateDottedName(dottedName) {
   if (typeof dottedName !== "string" || dottedName.length === 0) return false;
+  if (
+    BASELINE_PRIVATE_PYTHON_MODULES.some(
+      (mod) => dottedName === mod || dottedName.startsWith(`${mod}.`),
+    )
+  ) {
+    return true;
+  }
   return dottedName.split(".").some((segment) => segment.startsWith("_"));
 }
 
@@ -777,9 +785,13 @@ export function scanPythonDocsForBlockedContent(
       const ext = extname(name);
       const pathSegments = relativePath.split("/");
 
+      const htmlModuleDottedName =
+        ext === ".html" ? relativePath.slice(0, -ext.length).replaceAll("/", ".") : "";
       if (
         ext === ".html" &&
-        (basename(name).startsWith("_") || pathSegments.some((segment) => segment.startsWith("_")))
+        (basename(name).startsWith("_") ||
+          pathSegments.some((segment) => segment.startsWith("_")) ||
+          isPrivateDottedName(htmlModuleDottedName))
       ) {
         blockedMatches.push(`private module page: ${relativePath}`);
       }
