@@ -4628,3 +4628,32 @@ test("checkErrorCodesDocs verifies dual-channel tag-locked manifests (45 Stable,
     );
   });
 });
+
+test("first-party-plugins docs expose stable cross-locale section anchors and Texture Atlas Model Image Lock", () => {
+  const expectedAnchors = ["modeling", "workflow", "analysis-and-performance", "appearance"];
+  const channelManifest = JSON.parse(
+    readFileSync(path.join(REPO_ROOT, "docs-channels.json"), "utf8"),
+  );
+
+  for (const channel of ["stable", "beta"]) {
+    const contentRoot = path.join(REPO_ROOT, channelManifest.channels[channel].contentDir);
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      const filePath = path.join(contentRoot, "use", `first-party-plugins${suffix}.mdx`);
+      const source = readFileSync(filePath, "utf8");
+      const slugs = extractHeadingSlugs(source);
+
+      for (const anchor of expectedAnchors) {
+        assert.ok(
+          slugs.has(anchor),
+          `Expected ${channel} use/first-party-plugins${suffix}.mdx to define heading anchor #${anchor}`,
+        );
+      }
+
+      assert.match(
+        source,
+        /\|\s*Texture Atlas Model Image Lock\s*\|/,
+        `Expected ${channel} use/first-party-plugins${suffix}.mdx to document Texture Atlas Model Image Lock`,
+      );
+    }
+  }
+});
