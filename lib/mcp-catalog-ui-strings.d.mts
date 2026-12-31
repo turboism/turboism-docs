@@ -1,7 +1,7 @@
 import type { Language } from "./i18n";
+import type { McpCatalogClientStrings, McpOperationEffect } from "./mcp-catalog-client.mjs";
 
-export type McpOperationEffect =
-  "READ" | "UNDOABLE_WRITE" | "HISTORY_CONTROL" | "EXTERNAL_SIDE_EFFECT" | "TRANSACTION_CONTROL";
+export type { McpCatalogClientStrings, McpOperationEffect };
 
 export const MCP_OPERATION_EFFECTS: readonly McpOperationEffect[];
 
@@ -61,3 +61,5 @@ export interface McpCatalogUiStrings {
 }
 
 export const MCP_CATALOG_UI_STRINGS: Record<Language, McpCatalogUiStrings>;
+
+export function buildMcpCatalogClientStrings(locale?: Language): McpCatalogClientStrings;
