@@ -54,6 +54,8 @@ import {
   SEARCH_SCOPE_PYTHON,
   coerceSearchScopeForChannel,
   getAvailableSearchScopes,
+  type ErrorCodeBlocking,
+  type ErrorCodeSearchResultItem,
   type McpSearchResultItem,
   type SdkSearchResultItem,
   type SearchScope,
@@ -78,6 +80,7 @@ interface ProbeState {
 type UnifiedSearchResult = SortedResult & {
   sdk?: SdkSearchResultItem["sdk"];
   mcp?: McpSearchResultItem["mcp"];
+  errorCode?: ErrorCodeSearchResultItem["errorCode"];
 };
 
 const clientSearchCache = createSearchResultCache<UnifiedSearchResult[]>(
@@ -108,6 +111,17 @@ function isMcpSearchResult(item: unknown): item is McpSearchResultItem {
     candidate.mcp &&
     typeof candidate.mcp === "object" &&
     typeof candidate.mcp.name === "string" &&
+    typeof candidate.url === "string",
+  );
+}
+
+function isErrorCodeSearchResult(item: unknown): item is ErrorCodeSearchResultItem {
+  if (!item || typeof item !== "object") return false;
+  const candidate = item as Partial<ErrorCodeSearchResultItem>;
+  return Boolean(
+    candidate.errorCode &&
+    typeof candidate.errorCode === "object" &&
+    typeof candidate.errorCode.code === "string" &&
     typeof candidate.url === "string",
   );
 }
@@ -324,6 +338,100 @@ function McpSearchResultListItem({
   );
 }
 
+const ERROR_CODE_BLOCKING_BADGE_CLASS: Record<ErrorCodeBlocking, string> = {
+  yes: "border-rose-300/90 bg-rose-50 text-rose-900 dark:border-rose-400/40 dark:bg-rose-500/15 dark:text-rose-200",
+  no: "border-emerald-300/90 bg-emerald-50 text-emerald-900 dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-200",
+  partial:
+    "border-amber-300/90 bg-amber-50 text-amber-950 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-200",
+};
+
+function renderErrorCodeItemNode(item: ErrorCodeSearchResultItem, copy: ChannelSearchCopy) {
+  const { errorCode } = item;
+  const kindLabel = copy.errorCodeKinds[errorCode.kind] ?? copy.sourceErrorCode;
+  const blockingClass =
+    ERROR_CODE_BLOCKING_BADGE_CLASS[errorCode.blocking] ??
+    "border-fd-border bg-fd-secondary text-fd-muted-foreground";
+
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate font-mono text-sm font-medium text-fd-foreground">
+          {item.content}
+        </span>
+        <span className="flex shrink-0 items-center gap-1">
+          <span className="inline-flex items-center rounded border border-fd-border bg-fd-secondary px-1.5 py-0.5 text-[10px] font-semibold leading-none text-fd-foreground">
+            {kindLabel}
+          </span>
+          <span
+            className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-medium leading-none ${blockingClass}`}
+          >
+            {copy.errorCodeBlockingPrefix} {errorCode.blockingLabel}
+          </span>
+        </span>
+      </div>
+      {errorCode.groupLabel && (
+        <span className="truncate text-xs text-fd-muted-foreground">{errorCode.groupLabel}</span>
+      )}
+      {errorCode.summary && (
+        <span className="truncate text-xs text-fd-muted-foreground/90">{errorCode.summary}</span>
+      )}
+    </div>
+  );
+}
+
+function ErrorCodeSearchResultListItem({
+  itemId,
+  errorCodeItem,
+  copy,
+  onClose,
+}: {
+  itemId: string;
+  errorCodeItem: ErrorCodeSearchResultItem;
+  copy: ChannelSearchCopy;
+  onClose: () => void;
+}) {
+  const { active: activeId, setActive } = useSearchList();
+  const active = itemId === activeId;
+
+  const setAnchorRef = useCallback(
+    (element: HTMLAnchorElement | null) => {
+      if (active && element) {
+        element.scrollIntoView({ block: "nearest" });
+      }
+    },
+    [active],
+  );
+
+  return (
+    <a
+      ref={setAnchorRef}
+      href={errorCodeItem.url}
+      data-active={active ? "true" : "false"}
+      data-search-result-source="error-code"
+      data-search-result-kind={errorCodeItem.errorCode.kind}
+      data-search-result-url={errorCodeItem.url}
+      onPointerMove={() => setActive(itemId)}
+      onClick={(event) => {
+        if (
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          event.button !== 0
+        ) {
+          return;
+        }
+        onClose();
+      }}
+      className={`relative block shrink-0 select-none overflow-hidden rounded-lg px-2.5 py-2 text-start text-sm no-underline ${
+        active ? "bg-fd-accent text-fd-accent-foreground" : ""
+      }`}
+    >
+      {renderErrorCodeItemNode(errorCodeItem, copy)}
+    </a>
+  );
+}
+
 /**
  * Channel-scoped docs search dialog with unified Java/Python SDK symbol search,
  * scope filtering, and on-demand opposite-channel fallback probing when the
@@ -432,18 +540,30 @@ export function ChannelSearchDialog({
     }));
   }, [links]);
 
-  const { listItems, sdkItemsById, mcpItemsById } = useMemo<{
+  const { listItems, sdkItemsById, mcpItemsById, errorCodeItemsById } = useMemo<{
     listItems: SearchItemType[] | null;
     sdkItemsById: Map<string, SdkSearchResultItem>;
     mcpItemsById: Map<string, McpSearchResultItem>;
+    errorCodeItemsById: Map<string, ErrorCodeSearchResultItem>;
   }>(() => {
     const sdkMap = new Map<string, SdkSearchResultItem>();
     const mcpMap = new Map<string, McpSearchResultItem>();
+    const errorCodeMap = new Map<string, ErrorCodeSearchResultItem>();
     if (query.data === "empty") {
-      return { listItems: defaultItems, sdkItemsById: sdkMap, mcpItemsById: mcpMap };
+      return {
+        listItems: defaultItems,
+        sdkItemsById: sdkMap,
+        mcpItemsById: mcpMap,
+        errorCodeItemsById: errorCodeMap,
+      };
     }
     if (!Array.isArray(query.data)) {
-      return { listItems: null, sdkItemsById: sdkMap, mcpItemsById: mcpMap };
+      return {
+        listItems: null,
+        sdkItemsById: sdkMap,
+        mcpItemsById: mcpMap,
+        errorCodeItemsById: errorCodeMap,
+      };
     }
     const items = query.data.map((rawItem): SearchItemType => {
       if (isSdkSearchResult(rawItem)) {
@@ -468,9 +588,25 @@ export function ChannelSearchDialog({
           },
         };
       }
+      if (isErrorCodeSearchResult(rawItem)) {
+        errorCodeMap.set(rawItem.id, rawItem);
+        return {
+          type: "action",
+          id: rawItem.id,
+          node: null,
+          onSelect: () => {
+            window.location.assign(rawItem.url);
+          },
+        };
+      }
       return rawItem;
     });
-    return { listItems: items, sdkItemsById: sdkMap, mcpItemsById: mcpMap };
+    return {
+      listItems: items,
+      sdkItemsById: sdkMap,
+      mcpItemsById: mcpMap,
+      errorCodeItemsById: errorCodeMap,
+    };
   }, [query.data, defaultItems]);
 
   const canProbe = shouldProbeOppositeChannel({
@@ -820,6 +956,17 @@ export function ChannelSearchDialog({
                     <McpSearchResultListItem
                       itemId={item.id}
                       mcpItem={mcpItem}
+                      copy={copy}
+                      onClose={() => onOpenChange(false)}
+                    />
+                  );
+                }
+                const errorCodeItem = errorCodeItemsById.get(item.id);
+                if (errorCodeItem) {
+                  return (
+                    <ErrorCodeSearchResultListItem
+                      itemId={item.id}
+                      errorCodeItem={errorCodeItem}
                       copy={copy}
                       onClose={() => onOpenChange(false)}
                     />

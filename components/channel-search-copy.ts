@@ -1,6 +1,6 @@
 import { CHANNEL_BETA, CHANNEL_MANIFEST, type DocChannel } from "@/lib/channels";
 import type { Language } from "@/lib/i18n";
-import type { McpSearchKind, SdkSymbolKind } from "@/lib/search-scope.mjs";
+import type { ErrorCodeSearchKind, McpSearchKind, SdkSymbolKind } from "@/lib/search-scope.mjs";
 
 const STABLE_VERSION = CHANNEL_MANIFEST.channels.stable.version;
 const BETA_VERSION = CHANNEL_MANIFEST.channels.beta.version;
@@ -25,8 +25,11 @@ export interface ChannelSearchCopy {
   sourceJava: string;
   sourcePython: string;
   sourceMcp: string;
+  sourceErrorCode: string;
+  errorCodeBlockingPrefix: string;
   symbolKinds: Record<SdkSymbolKind, string>;
   mcpKinds: Record<McpSearchKind, string>;
+  errorCodeKinds: Record<ErrorCodeSearchKind, string>;
   checkingPrefix: string;
   checkingSuffix: string;
   foundEyebrowPrefix: string;
@@ -66,6 +69,8 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     sourceJava: "Java SDK",
     sourcePython: "Python SDK",
     sourceMcp: "MCP",
+    sourceErrorCode: "Error Code",
+    errorCodeBlockingPrefix: "Blocking:",
     symbolKinds: {
       package: "Package",
       type: "Type",
@@ -80,6 +85,10 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
       resource: "Resource",
       template: "Template",
       prompt: "Prompt",
+    },
+    errorCodeKinds: {
+      runtime: "Error Code",
+      "exit-code": "Exit Code",
     },
     checkingPrefix: "Checking ",
     checkingSuffix: "…",
@@ -123,6 +132,8 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     sourceJava: "Java SDK",
     sourcePython: "Python SDK",
     sourceMcp: "MCP",
+    sourceErrorCode: "错误码",
+    errorCodeBlockingPrefix: "阻断：",
     symbolKinds: {
       package: "包",
       type: "类型",
@@ -137,6 +148,10 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
       resource: "资源",
       template: "模板",
       prompt: "Prompt",
+    },
+    errorCodeKinds: {
+      runtime: "错误码",
+      "exit-code": "退出码",
     },
     checkingPrefix: "正在检查 ",
     checkingSuffix: " 通道…",
@@ -179,6 +194,8 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     sourceJava: "Java SDK",
     sourcePython: "Python SDK",
     sourceMcp: "MCP",
+    sourceErrorCode: "エラーコード",
+    errorCodeBlockingPrefix: "中断:",
     symbolKinds: {
       package: "パッケージ",
       type: "型",
@@ -193,6 +210,10 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
       resource: "リソース",
       template: "テンプレート",
       prompt: "プロンプト",
+    },
+    errorCodeKinds: {
+      runtime: "エラーコード",
+      "exit-code": "終了コード",
     },
     checkingPrefix: "",
     checkingSuffix: " チャンネルを確認中…",
@@ -237,6 +258,8 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
     sourceJava: "Java SDK",
     sourcePython: "Python SDK",
     sourceMcp: "MCP",
+    sourceErrorCode: "오류 코드",
+    errorCodeBlockingPrefix: "차단:",
     symbolKinds: {
       package: "패키지",
       type: "타입",
@@ -251,6 +274,10 @@ export const channelSearchCopy: Record<Language, ChannelSearchCopy> = {
       resource: "리소스",
       template: "템플릿",
       prompt: "프롬프트",
+    },
+    errorCodeKinds: {
+      runtime: "오류 코드",
+      "exit-code": "종료 코드",
     },
     checkingPrefix: "",
     checkingSuffix: " 채널 확인 중…",
