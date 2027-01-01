@@ -8,13 +8,17 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from "react";
 import { Check, Keyboard, Printer, RotateCcw, Search, X } from "lucide-react";
+import { copyMarkdownText } from "@/lib/copy-markdown.mjs";
 import {
   detectPlatformFromNavigator,
   filterKeyboardShortcutsIndex,
   formatKeyboardShortcutsSummary,
+  formatShortcutTitleTemplate,
+  isShortcutAnchorHiddenInIndex,
   SHORTCUT_KINDS,
   type KeyboardShortcutsClientStrings,
   type KeyboardShortcutsFilterIndex,
@@ -34,6 +38,91 @@ const KIND_CHIP_ACTIVE_CLASS: Record<ShortcutKind, string> = {
 
 const CHIP_INACTIVE_CLASS =
   "border-fd-border bg-fd-background text-fd-muted-foreground hover:border-fd-primary/50 hover:bg-fd-accent/50 hover:text-fd-foreground";
+
+const CHIP_DISABLED_CLASS =
+  "cursor-not-allowed border-fd-border/60 bg-fd-muted/30 text-fd-muted-foreground/60 opacity-60";
+
+const PLATFORM_STORAGE_KEY = "turboism-docs-shortcuts-platform";
+const platformStoreListeners = new Set<() => void>();
+
+function readStoredPlatform(): ShortcutPlatform | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const stored = window.localStorage.getItem(PLATFORM_STORAGE_KEY);
+    if (stored === "mac" || stored === "win-linux") {
+      return stored;
+    }
+  } catch {
+    // Ignore storage access errors in private browsing or restricted environments.
+  }
+  return null;
+}
+
+function writeStoredPlatform(platform: ShortcutPlatform) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(PLATFORM_STORAGE_KEY, platform);
+  } catch {
+    // Ignore storage write errors in private browsing or restricted environments.
+  }
+  for (const listener of platformStoreListeners) {
+    listener();
+  }
+}
+
+function subscribePlatformStore(callback: () => void) {
+  platformStoreListeners.add(callback);
+  if (typeof window === "undefined") {
+    return () => {
+      platformStoreListeners.delete(callback);
+    };
+  }
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === PLATFORM_STORAGE_KEY) {
+      callback();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    platformStoreListeners.delete(callback);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getClientStoredPlatformSnapshot(): ShortcutPlatform | null {
+  return readStoredPlatform();
+}
+
+function getServerStoredPlatformSnapshot(): ShortcutPlatform | null {
+  return null;
+}
+
+function decodeHashAnchor(rawHash: string): string {
+  const trimmed = rawHash.replace(/^#/, "");
+  if (!trimmed) return "";
+  try {
+    return decodeURIComponent(trimmed);
+  } catch {
+    return trimmed;
+  }
+}
+
+function subscribeHashStore(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("hashchange", callback);
+  return () => {
+    window.removeEventListener("hashchange", callback);
+  };
+}
+
+function getClientHashSnapshot(): string {
+  if (typeof window === "undefined") return "";
+  return decodeHashAnchor(window.location.hash);
+}
+
+function getServerHashSnapshot(): string {
+  return "";
+}
 
 function subscribeNoop() {
   return () => {};
@@ -62,18 +151,37 @@ export function KeyboardShortcutsInteractive({
   const searchInputId = useId();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const pendingScrollAnchorRef = useRef<string | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeCopyButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const detectedPlatform = useSyncExternalStore(
     subscribeNoop,
     getClientPlatformSnapshot,
     getServerPlatformSnapshot,
   );
+  const storedPlatform = useSyncExternalStore(
+    subscribePlatformStore,
+    getClientStoredPlatformSnapshot,
+    getServerStoredPlatformSnapshot,
+  );
+  const activeHash = useSyncExternalStore(
+    subscribeHashStore,
+    getClientHashSnapshot,
+    getServerHashSnapshot,
+  );
   const [manualPlatform, setManualPlatform] = useState<ShortcutPlatform | null>(null);
-  const platform: ShortcutPlatform = manualPlatform ?? detectedPlatform;
+  const platform: ShortcutPlatform = manualPlatform ?? storedPlatform ?? detectedPlatform;
+
+  const selectPlatform = useCallback((nextPlatform: ShortcutPlatform) => {
+    setManualPlatform(nextPlatform);
+    writeStoredPlatform(nextPlatform);
+  }, []);
 
   const [query, setQuery] = useState("");
   const [selectedGroup, setSelectedGroup] = useState<ShortcutGroupId | "all">("all");
   const [selectedKind, setSelectedKind] = useState<ShortcutKind | "all">("all");
+  const [liveAnnouncement, setLiveAnnouncement] = useState("");
 
   const filterResult = useMemo(
     () =>
@@ -85,11 +193,117 @@ export function KeyboardShortcutsInteractive({
     [filterIndex, query, selectedGroup, selectedKind],
   );
 
+  const filterResultRef = useRef(filterResult);
+  useEffect(() => {
+    filterResultRef.current = filterResult;
+  }, [filterResult]);
+
+  const hasGroupDynamicCounts = query.trim().length > 0 || selectedKind !== "all";
+
   const resetFilters = useCallback(() => {
     setQuery("");
     setSelectedGroup("all");
     setSelectedKind("all");
   }, []);
+
+  const announce = useCallback((message: string) => {
+    setLiveAnnouncement("");
+    requestAnimationFrame(() => {
+      setLiveAnnouncement(message);
+    });
+  }, []);
+
+  const resetCopyButtonState = useCallback(
+    (button: HTMLButtonElement | null) => {
+      if (!button) return;
+      const entryTitle = button.dataset.shortcutTitle ?? "";
+      const idleLabel = formatShortcutTitleTemplate(strings.copyLinkLabelTemplate, entryTitle);
+      button.dataset.copyState = "idle";
+      button.setAttribute("aria-label", idleLabel);
+      button.setAttribute("title", idleLabel);
+    },
+    [strings.copyLinkLabelTemplate],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleContainerClick = useCallback(
+    (event: ReactMouseEvent<HTMLDivElement>) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const button = target.closest<HTMLButtonElement>("[data-shortcut-copy-link]");
+      if (!button) return;
+
+      const entryId = button.dataset.shortcutCopyLink ?? "";
+      const entryTitle = button.dataset.shortcutTitle ?? "";
+      if (!entryId) return;
+
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+      if (activeCopyButtonRef.current && activeCopyButtonRef.current !== button) {
+        resetCopyButtonState(activeCopyButtonRef.current);
+      }
+      activeCopyButtonRef.current = button;
+
+      const anchor = `#shortcut-${entryId}`;
+      const shareUrl =
+        typeof window !== "undefined"
+          ? `${window.location.origin}${window.location.pathname}${window.location.search}${anchor}`
+          : anchor;
+
+      void copyMarkdownText(shareUrl).then((result) => {
+        if (activeCopyButtonRef.current !== button) return;
+        if (result.ok) {
+          const copiedLabel = formatShortcutTitleTemplate(
+            strings.copiedLinkStatusTemplate,
+            entryTitle,
+          );
+          button.dataset.copyState = "copied";
+          button.setAttribute("aria-label", copiedLabel);
+          button.setAttribute("title", copiedLabel);
+          announce(copiedLabel);
+          copyTimerRef.current = setTimeout(() => {
+            resetCopyButtonState(button);
+            if (activeCopyButtonRef.current === button) {
+              activeCopyButtonRef.current = null;
+            }
+            copyTimerRef.current = null;
+          }, 2000);
+          return;
+        }
+
+        const failedLabel = formatShortcutTitleTemplate(
+          strings.copyLinkFailedStatusTemplate,
+          entryTitle,
+        );
+        button.dataset.copyState = "error";
+        button.setAttribute("aria-label", failedLabel);
+        button.setAttribute("title", failedLabel);
+        announce(failedLabel);
+        copyTimerRef.current = setTimeout(() => {
+          resetCopyButtonState(button);
+          if (activeCopyButtonRef.current === button) {
+            activeCopyButtonRef.current = null;
+          }
+          copyTimerRef.current = null;
+        }, 3000);
+      });
+    },
+    [
+      announce,
+      resetCopyButtonState,
+      strings.copiedLinkStatusTemplate,
+      strings.copyLinkFailedStatusTemplate,
+    ],
+  );
 
   const handlePrint = useCallback(() => {
     if (typeof window !== "undefined" && typeof window.print === "function") {
@@ -97,7 +311,22 @@ export function KeyboardShortcutsInteractive({
     }
   }, []);
 
-  // Synchronize row and group visibility/counts onto the server-rendered tables.
+  // Synchronize active hash highlight onto the matching server-rendered row.
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+
+    root.querySelectorAll<HTMLElement>("[data-shortcut-row]").forEach((row) => {
+      if (activeHash && row.id === activeHash) {
+        row.dataset.shortcutHighlighted = "true";
+      } else {
+        delete row.dataset.shortcutHighlighted;
+      }
+    });
+  }, [activeHash]);
+
+  // Synchronize row and group visibility/counts onto the server-rendered tables,
+  // and scroll to a revealed anchor on the next frame after filters clear.
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return;
@@ -123,7 +352,63 @@ export function KeyboardShortcutsInteractive({
         countEl.textContent = String(count);
       }
     });
-  }, [filterResult]);
+
+    if (
+      pendingScrollAnchorRef.current &&
+      !isShortcutAnchorHiddenInIndex(pendingScrollAnchorRef.current, filterIndex, filterResult)
+    ) {
+      const targetId = pendingScrollAnchorRef.current;
+      pendingScrollAnchorRef.current = null;
+      requestAnimationFrame(() => {
+        const target = document.getElementById(targetId);
+        if (!target) return;
+        const prefersReducedMotion =
+          typeof window !== "undefined" &&
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        target.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+          block: "start",
+        });
+      });
+    }
+  }, [filterIndex, filterResult]);
+
+  // Ensure #shortcuts-* and #shortcut-* navigation never lands on a filtered-out entry.
+  useEffect(() => {
+    function revealAnchorIfHidden(rawHash: string) {
+      const anchor = decodeHashAnchor(rawHash);
+      if (!anchor) return;
+      if (isShortcutAnchorHiddenInIndex(anchor, filterIndex, filterResultRef.current)) {
+        pendingScrollAnchorRef.current = anchor;
+        setQuery("");
+        setSelectedGroup("all");
+        setSelectedKind("all");
+      }
+    }
+
+    function handleHashChange() {
+      revealAnchorIfHidden(window.location.hash);
+    }
+
+    function handleDocumentClick(event: MouseEvent) {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!link) return;
+      const href = link.getAttribute("href");
+      if (!href || href === "#") return;
+      revealAnchorIfHidden(href);
+    }
+
+    revealAnchorIfHidden(window.location.hash);
+    window.addEventListener("hashchange", handleHashChange);
+    document.addEventListener("click", handleDocumentClick, true);
+    return () => {
+      window.removeEventListener("hashchange", handleHashChange);
+      document.removeEventListener("click", handleDocumentClick, true);
+    };
+  }, [filterIndex]);
 
   const summary = formatKeyboardShortcutsSummary(
     strings.summaryTemplates,
@@ -135,6 +420,7 @@ export function KeyboardShortcutsInteractive({
   return (
     <div
       ref={containerRef}
+      onClick={handleContainerClick}
       data-keyboard-shortcuts-reference=""
       data-shortcut-platform={platform}
       className="not-prose my-6 space-y-6"
@@ -158,7 +444,7 @@ export function KeyboardShortcutsInteractive({
               type="button"
               aria-pressed={platform === "win-linux"}
               data-platform-option="win-linux"
-              onClick={() => setManualPlatform("win-linux")}
+              onClick={() => selectPlatform("win-linux")}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary ${
                 platform === "win-linux"
                   ? "bg-fd-primary text-fd-primary-foreground"
@@ -172,7 +458,7 @@ export function KeyboardShortcutsInteractive({
               type="button"
               aria-pressed={platform === "mac"}
               data-platform-option="mac"
-              onClick={() => setManualPlatform("mac")}
+              onClick={() => selectPlatform("mac")}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary ${
                 platform === "mac"
                   ? "bg-fd-primary text-fd-primary-foreground"
@@ -252,6 +538,8 @@ export function KeyboardShortcutsInteractive({
             type="button"
             aria-pressed={selectedGroup === "all"}
             data-group-filter="all"
+            data-group-count={filterResult.baseMatchedCount}
+            data-group-total={filterIndex.total}
             onClick={() => setSelectedGroup("all")}
             className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary ${
               selectedGroup === "all"
@@ -261,27 +549,40 @@ export function KeyboardShortcutsInteractive({
           >
             <span>{strings.allGroupsLabel}</span>
             <span className="font-mono text-[11px] tabular-nums opacity-80">
-              ({filterIndex.total})
+              {hasGroupDynamicCounts
+                ? `(${filterResult.baseMatchedCount}/${filterIndex.total})`
+                : `(${filterIndex.total})`}
             </span>
           </button>
           {filterIndex.groups.map((group) => {
             const active = selectedGroup === group.id;
+            const count = filterResult.groupMatchCounts.get(group.id) ?? 0;
+            const isDisabled = hasGroupDynamicCounts && count === 0 && !active;
             return (
               <button
                 key={group.id}
                 type="button"
                 aria-pressed={active}
+                disabled={isDisabled}
+                aria-disabled={isDisabled || undefined}
                 data-group-filter={group.id}
-                onClick={() => setSelectedGroup(active ? "all" : group.id)}
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary ${
+                data-group-count={count}
+                data-group-total={group.total}
+                onClick={() => {
+                  if (isDisabled) return;
+                  setSelectedGroup(active ? "all" : group.id);
+                }}
+                className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary ${
                   active
-                    ? "border-fd-primary bg-fd-primary text-fd-primary-foreground"
-                    : CHIP_INACTIVE_CLASS
+                    ? "cursor-pointer border-fd-primary bg-fd-primary text-fd-primary-foreground"
+                    : isDisabled
+                      ? CHIP_DISABLED_CLASS
+                      : `cursor-pointer ${CHIP_INACTIVE_CLASS}`
                 }`}
               >
                 <span>{group.label}</span>
                 <span className="font-mono text-[11px] tabular-nums opacity-80">
-                  ({group.total})
+                  {hasGroupDynamicCounts ? `(${count}/${group.total})` : `(${group.total})`}
                 </span>
               </button>
             );
@@ -366,7 +667,7 @@ export function KeyboardShortcutsInteractive({
       {children}
 
       <span role="status" aria-live="polite" className="sr-only">
-        {summary}
+        {liveAnnouncement || summary}
       </span>
     </div>
   );

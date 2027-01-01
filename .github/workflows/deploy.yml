@@ -239,6 +239,21 @@ jobs:
           BETA_VERSION: ${{ steps.sdk.outputs.beta_version }}
         run: node scripts/sync-mcp-catalog.mjs --source-root=.beta-sdk-source --channel=beta --beta-ref="v$BETA_VERSION" --git-ref=HEAD --check
 
+      - name: Check out plugin directory source for contract freshness check
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: turboism/turboism-plugin-directory
+          path: .directory-source
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify plugin directory contract freshness
+        run: node scripts/sync-directory-contract.mjs --source=.directory-source --check
+
+      - name: Clean temporary plugin directory source
+        if: always()
+        run: rm -rf .directory-source
+
       - name: Validate deployment configuration
         shell: bash
         env:

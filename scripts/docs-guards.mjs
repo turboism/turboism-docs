@@ -2283,6 +2283,39 @@ function checkDeclaredPermissionCounts(raw, rel) {
   }
   return errors;
 }
+
+const DECLARED_PYTHON_AST_MODULE_COUNT_SPECS = Object.freeze([
+  {
+    group: "filesystemModules",
+    expected: PUBLISH_CONTRACT_BASELINE.pythonAst.filesystemModulesCount,
+    pattern: /`?filesystemModules`?\s*[（(]\s*(?:\*\*)?(\d+)(?:\*\*)?\s*(?:modules?|项|項目|개)/gi,
+  },
+  {
+    group: "dynamicModules",
+    expected: PUBLISH_CONTRACT_BASELINE.pythonAst.dynamicModulesCount,
+    pattern: /`?dynamicModules`?\s*[（(]\s*(?:\*\*)?(\d+)(?:\*\*)?\s*(?:modules?|项|項目|개)/gi,
+  },
+]);
+
+function checkDeclaredPythonAstModuleCounts(raw, rel) {
+  const errors = [];
+  for (const { group, expected, pattern } of DECLARED_PYTHON_AST_MODULE_COUNT_SPECS) {
+    const reported = new Set();
+    let matchedAny = false;
+    for (const match of raw.matchAll(pattern)) {
+      matchedAny = true;
+      const declared = Number.parseInt(match[1], 10);
+      if (declared !== expected && !reported.has(declared)) {
+        reported.add(declared);
+        errors.push(`Found stale ${declared} ${group} count (expected ${expected}) in ${rel}`);
+      }
+    }
+    if (!matchedAny) {
+      errors.push(`Missing declared ${group} count (${expected}) in ${rel}`);
+    }
+  }
+  return errors;
+}
 const STALE_DUNDER_COUNT_PATTERNS = [
   {
     label: "stale 13 sensitive dunder attributes claim",
@@ -2367,8 +2400,11 @@ const SHARED_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
   ...PUBLISH_CONTRACT_BASELINE.javaBytecode.representativeTargets.map((target) => {
     if (target === "java.awt.Desktop") return target;
     if (target === "java.lang.Runtime") return "loadLibrary";
+    if (target === "com.sun.net.httpserver.*") return "HttpServer";
+    if (target.endsWith(".*")) return target;
     return target.slice(target.lastIndexOf(".") + 1);
   }),
+  "URL.getContent",
   "/publishers/<publisherSlug>",
   ...PUBLISH_CONTRACT_BASELINE.routing.reservedRouteSlugs.map((slug) => `\`${slug}\``),
 ]);
@@ -2384,20 +2420,32 @@ const BETA_ONLY_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
   "PEP 263",
   ...PUBLISH_CONTRACT_BASELINE.pythonAst.namespaceReflectionBuiltins,
   "filesystemModules",
-  ...PUBLISH_CONTRACT_BASELINE.pythonAst.filesystemModules.filter(
-    (mod) => mod === "sqlite3" || mod === "zipfile",
+  ...PUBLISH_CONTRACT_BASELINE.pythonAst.filesystemModules.filter((mod) =>
+    ["sqlite3", "_sqlite3", "zipfile", "_codecs", "_bz2", "_lzma", "_dbm", "_gdbm"].includes(mod),
   ),
   "dynamicModules",
-  ...PUBLISH_CONTRACT_BASELINE.pythonAst.dynamicModules.filter(
-    (mod) => mod === "importlib" || mod === "timeit",
+  ...PUBLISH_CONTRACT_BASELINE.pythonAst.dynamicModules.filter((mod) =>
+    [
+      "importlib",
+      "timeit",
+      "_imp",
+      "_frozen_importlib",
+      "zipimport",
+      "pkgutil",
+      "pydoc",
+      "_pickle",
+      "_operator.attrgetter",
+    ].includes(mod),
   ),
   "processModules",
   ...PUBLISH_CONTRACT_BASELINE.pythonAst.processModules.filter(
-    (mod) => mod === "asyncio.subprocess",
+    (mod) => mod === "asyncio.subprocess" || mod === "_multiprocessing",
   ),
   "osProcessAttrs",
   "networkModules",
-  ...PUBLISH_CONTRACT_BASELINE.pythonAst.networkModules.filter((mod) => mod === "webbrowser"),
+  ...PUBLISH_CONTRACT_BASELINE.pythonAst.networkModules.filter(
+    (mod) => mod === "webbrowser" || mod === "_socket" || mod === "_ssl",
+  ),
   "pathlibReadMethods",
   "pathlibWriteMethods",
   ...(PUBLISH_CONTRACT_BASELINE.pythonAst.pathlibPathOpenAudited ? ["pathlib.Path.open"] : []),
@@ -2509,6 +2557,7 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       }
     }
     errors.push(...checkDeclaredPermissionCounts(raw, rel));
+    errors.push(...checkDeclaredPythonAstModuleCounts(raw, rel));
     for (const token of [
       compressedLimit,
       uncompressedLimit,

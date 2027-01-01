@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { AlertCircle, Check, Copy, Link2 } from "lucide-react";
 import { KeyboardShortcutsInteractive } from "@/components/keyboard-shortcuts-interactive";
 import { CHANNEL_STABLE, resolveDocsLinkHref, type DocChannel } from "@/lib/channels";
 import type { Language } from "@/lib/i18n";
@@ -167,13 +168,16 @@ export function KeyboardShortcutsReference({
                       channel,
                       pagePath: "reference/keyboard-shortcuts",
                     });
+                    const entryTitle = getLocalizedShortcutText(entry.title, locale);
+                    const rowAnchor = `shortcut-${entry.id}`;
+                    const copyButtonLabel = s.copyLinkLabel(entryTitle);
                     return (
                       <tr
                         key={entry.id}
-                        id={`shortcut-${entry.id}`}
+                        id={rowAnchor}
                         data-shortcut-row={entry.id}
                         data-shortcut-kind={entry.kind}
-                        className="scroll-m-24 align-top transition-colors hover:bg-fd-muted/20 print:break-inside-avoid"
+                        className="group/shortcut-row scroll-m-24 align-top transition-colors hover:bg-fd-muted/20 target:bg-fd-primary/10 target:ring-1 target:ring-inset target:ring-fd-primary/40 data-[shortcut-highlighted=true]:bg-fd-primary/10 data-[shortcut-highlighted=true]:ring-1 data-[shortcut-highlighted=true]:ring-inset data-[shortcut-highlighted=true]:ring-fd-primary/40 print:break-inside-avoid"
                       >
                         <td className="px-3 py-2.5">
                           <div className="space-y-1.5">
@@ -193,9 +197,45 @@ export function KeyboardShortcutsReference({
                           </div>
                         </td>
                         <td className="px-3 py-2.5 text-fd-foreground">
-                          <p className="font-medium leading-snug">
-                            {getLocalizedShortcutText(entry.title, locale)}
-                          </p>
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="font-medium leading-snug">{entryTitle}</p>
+                            <div className="flex shrink-0 items-center gap-1 print:hidden">
+                              <a
+                                href={`#${rowAnchor}`}
+                                aria-label={s.anchorLinkLabel(entryTitle)}
+                                title={s.anchorLinkLabel(entryTitle)}
+                                data-shortcut-anchor-link={entry.id}
+                                className="inline-flex size-6 items-center justify-center rounded border border-transparent text-fd-muted-foreground opacity-70 transition-colors hover:border-fd-border hover:bg-fd-accent hover:text-fd-foreground hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary group-hover/shortcut-row:opacity-100"
+                              >
+                                <Link2 className="size-3.5" aria-hidden="true" />
+                              </a>
+                              <button
+                                type="button"
+                                aria-label={copyButtonLabel}
+                                title={copyButtonLabel}
+                                data-shortcut-copy-link={entry.id}
+                                data-shortcut-title={entryTitle}
+                                data-copy-state="idle"
+                                className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded border border-transparent text-fd-muted-foreground opacity-70 transition-colors hover:border-fd-border hover:bg-fd-accent hover:text-fd-foreground hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary group-hover/shortcut-row:opacity-100 data-[copy-state=copied]:border-emerald-700/30 data-[copy-state=copied]:bg-emerald-500/10 data-[copy-state=copied]:text-emerald-800 data-[copy-state=copied]:opacity-100 dark:data-[copy-state=copied]:border-emerald-400/30 dark:data-[copy-state=copied]:text-emerald-200 data-[copy-state=error]:border-red-700/30 data-[copy-state=error]:bg-red-500/10 data-[copy-state=error]:text-red-800 data-[copy-state=error]:opacity-100 dark:data-[copy-state=error]:border-red-400/30 dark:data-[copy-state=error]:text-red-200"
+                              >
+                                <Copy
+                                  data-copy-icon="idle"
+                                  className="size-3.5"
+                                  aria-hidden="true"
+                                />
+                                <Check
+                                  data-copy-icon="copied"
+                                  className="size-3.5"
+                                  aria-hidden="true"
+                                />
+                                <AlertCircle
+                                  data-copy-icon="error"
+                                  className="size-3.5"
+                                  aria-hidden="true"
+                                />
+                              </button>
+                            </div>
+                          </div>
                           <p className="mt-1 text-xs leading-relaxed text-fd-muted-foreground">
                             {getLocalizedShortcutText(entry.description, locale)}
                           </p>

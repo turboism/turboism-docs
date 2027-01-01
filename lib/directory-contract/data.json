@@ -1,7 +1,7 @@
 {
   "format": "turboism-docs.directory-contract/v1",
-  "sourceCommit": "a1494d6ed",
-  "sourceCommitFull": "a1494d6edee5b51a3fadf8826520333c498244cd",
+  "sourceCommit": "abb3a71f7",
+  "sourceCommitFull": "abb3a71f774d17a76e2688ba45df06cd72641d05",
   "sourceFiles": {
     "permissionIds": "lib/permissions/permission-ids.txt",
     "pythonAstRules": "lib/submissions/python-ast-rules.json",
@@ -10,7 +10,7 @@
     "ownership": "lib/submissions/ownership.mjs"
   },
   "permissions": {
-    "canonicalCount": 82,
+    "canonicalCount": 85,
     "ids": [
       "turboism.action.register",
       "turboism.action.invoke",
@@ -32,6 +32,9 @@
       "turboism.ui.canvas.hint",
       "turboism.ui.appearance.modify",
       "turboism.ui.appearance.observe",
+      "turboism.ui.workspace.modify",
+      "turboism.ui.workspace.observe",
+      "turboism.ui.workspace.intercept",
       "turboism.config.plugin.read",
       "turboism.config.plugin.write",
       "turboism.cubism.project.read",
@@ -142,20 +145,26 @@
         "utf-8-sig",
         "utf8-sig"
       ],
-      "filesystemModulesCount": 10,
+      "filesystemModulesCount": 16,
       "filesystemModules": [
         "codecs",
+        "_codecs",
         "fileinput",
         "tarfile",
         "zipfile",
         "gzip",
         "bz2",
+        "_bz2",
         "lzma",
+        "_lzma",
         "shelve",
         "dbm",
-        "sqlite3"
+        "_dbm",
+        "_gdbm",
+        "sqlite3",
+        "_sqlite3"
       ],
-      "processModulesCount": 9,
+      "processModulesCount": 10,
       "processModules": [
         "subprocess",
         "pty",
@@ -164,8 +173,69 @@
         "asyncio.create_subprocess_shell",
         "asyncio.create_subprocess_exec",
         "multiprocessing",
+        "_multiprocessing",
         "concurrent.futures",
         "_winapi"
+      ],
+      "osLikeModulesCount": 3,
+      "osLikeModules": [
+        "os",
+        "posix",
+        "nt"
+      ],
+      "ioLikeModulesCount": 2,
+      "ioLikeModules": [
+        "io",
+        "_io"
+      ],
+      "partialSensitiveModulesCount": 12,
+      "partialSensitiveModules": [
+        "os",
+        "posix",
+        "nt",
+        "io",
+        "_io",
+        "shutil",
+        "tempfile",
+        "asyncio",
+        "sys",
+        "operator",
+        "_operator",
+        "pathlib"
+      ],
+      "ioOpenAttrsCount": 3,
+      "ioOpenAttrs": [
+        "open",
+        "FileIO",
+        "open_code"
+      ],
+      "asyncioProcessAttrsCount": 2,
+      "asyncioProcessAttrs": [
+        "create_subprocess_shell",
+        "create_subprocess_exec"
+      ],
+      "asyncioNetworkAttrsCount": 3,
+      "asyncioNetworkAttrs": [
+        "start_server",
+        "open_connection",
+        "create_connection"
+      ],
+      "sysDynamicAttrsCount": 1,
+      "sysDynamicAttrs": [
+        "modules"
+      ],
+      "operatorDynamicAttrsCount": 1,
+      "operatorDynamicAttrs": [
+        "attrgetter"
+      ],
+      "tempfileWriteAttrsCount": 6,
+      "tempfileWriteAttrs": [
+        "TemporaryFile",
+        "NamedTemporaryFile",
+        "SpooledTemporaryFile",
+        "TemporaryDirectory",
+        "mkstemp",
+        "mkdtemp"
       ],
       "osProcessAttrsCount": 23,
       "osProcessAttrs": [
@@ -193,11 +263,49 @@
         "execvpe",
         "startfile"
       ],
-      "networkModulesCount": 25,
+      "osWriteAttrsCount": 15,
+      "osWriteAttrs": [
+        "remove",
+        "unlink",
+        "rmdir",
+        "removedirs",
+        "mkdir",
+        "makedirs",
+        "rename",
+        "renames",
+        "replace",
+        "chmod",
+        "chown",
+        "symlink",
+        "link",
+        "truncate",
+        "open"
+      ],
+      "osReadAttrsCount": 3,
+      "osReadAttrs": [
+        "listdir",
+        "scandir",
+        "walk"
+      ],
+      "shutilWriteAttrsCount": 9,
+      "shutilWriteAttrs": [
+        "rmtree",
+        "copy",
+        "copy2",
+        "copyfile",
+        "copytree",
+        "move",
+        "make_archive",
+        "unpack_archive",
+        "chown"
+      ],
+      "networkModulesCount": 27,
       "networkModules": [
         "socket",
+        "_socket",
         "socketserver",
         "ssl",
+        "_ssl",
         "http",
         "http.client",
         "http.server",
@@ -221,15 +329,33 @@
         "asyncio.open_connection",
         "asyncio.create_connection"
       ],
-      "dynamicModulesCount": 18,
+      "nativeUnsafeModulesCount": 7,
+      "nativeUnsafeModules": [
+        "ctypes",
+        "_ctypes",
+        "cffi",
+        "mmap",
+        "fcntl",
+        "winreg",
+        "msvcrt"
+      ],
+      "dynamicModulesCount": 26,
       "dynamicModules": [
         "importlib",
         "importlib.util",
+        "_imp",
+        "_frozen_importlib",
+        "_frozen_importlib_external",
+        "zipimport",
+        "pkgutil",
+        "pydoc",
         "runpy",
         "pickle",
+        "_pickle",
         "marshal",
         "builtins",
         "operator.attrgetter",
+        "_operator.attrgetter",
         "sys.modules",
         "timeit",
         "cProfile",
@@ -241,6 +367,39 @@
         "doctest",
         "trace",
         "linecache"
+      ],
+      "dynamicBuiltinsCount": 4,
+      "dynamicBuiltins": [
+        "eval",
+        "exec",
+        "compile",
+        "__import__"
+      ],
+      "reflectionBuiltinsCount": 3,
+      "reflectionBuiltins": [
+        "getattr",
+        "setattr",
+        "delattr"
+      ],
+      "extraSensitiveBuiltinsCount": 8,
+      "extraSensitiveBuiltins": [
+        "open",
+        "__builtins__",
+        "globals",
+        "locals",
+        "vars",
+        "dir",
+        "type",
+        "object"
+      ],
+      "sensitiveWildcardExtraModulesCount": 6,
+      "sensitiveWildcardExtraModules": [
+        "shutil",
+        "tempfile",
+        "asyncio",
+        "sys",
+        "operator",
+        "_operator"
       ],
       "pathlibReadMethodsCount": 6,
       "pathlibReadMethods": [
@@ -282,16 +441,22 @@
       "java.awt.Desktop",
       "javax.net.SocketFactory",
       "javax.net.ServerSocketFactory",
+      "com.sun.net.httpserver.*",
       "java.nio.channels.AsynchronousFileChannel",
       "java.nio.channels.AsynchronousSocketChannel",
       "java.io.FileInputStream",
       "java.io.FileReader",
       "java.nio.file.spi.FileSystemProvider",
+      "java.util.Formatter",
+      "java.util.zip.ZipFile",
+      "java.util.jar.JarFile",
+      "javax.imageio.ImageIO",
       "java.lang.Runtime",
       "java.beans.Expression",
       "java.beans.Statement",
       "java.beans.XMLDecoder",
-      "javax.tools.ToolProvider"
+      "javax.tools.ToolProvider",
+      "javax.naming.*"
     ],
     "targetsByCategory": {
       "process_execution": [
@@ -315,7 +480,9 @@
         "javax.net.SocketFactory",
         "javax.net.ServerSocketFactory",
         "javax.net.ssl.*",
+        "com.sun.net.httpserver.*",
         "java.net.URL",
+        "javax.imageio.ImageIO",
         "java.awt.Desktop"
       ],
       "filesystem_io": [
@@ -332,6 +499,10 @@
         "java.util.Scanner",
         "java.io.PrintWriter",
         "java.io.PrintStream",
+        "java.util.Formatter",
+        "java.util.zip.ZipFile",
+        "java.util.jar.JarFile",
+        "javax.imageio.ImageIO",
         "java.awt.Desktop"
       ],
       "native_or_unsafe": [
@@ -351,7 +522,8 @@
         "java.beans.Expression",
         "java.beans.Statement",
         "java.beans.XMLDecoder",
-        "javax.tools.ToolProvider"
+        "javax.tools.ToolProvider",
+        "javax.naming.*"
       ]
     }
   },

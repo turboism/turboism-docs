@@ -20,7 +20,7 @@ Plugin Directory はキュレーション方式です。`reviewed-third-party` �
 - 記述子の schema version 3、4、または 5 を使用します。ディレクトリのプリフライトは schema version 2 を拒否します。
 - 小文字の逆ドメイン形式の `id` を使用します。予約済みの `dev.turboism.*` 名前空間と `dev.turboism.core` は使用できません。
 - `version` は厳密な `MAJOR.MINOR.PATCH` 形式にし、そのプラグインの公開済みすべてのバージョンより高くします。
-- プラグインが使うすべての permission を正確な `reason` 付きで宣言します。ディレクトリのプリフライトとカタログビルドは `isKnownPermissionId` によって **82** 種類の正規 SDK permission ID（履歴・クリップボード・テクスチャアトラス・編集セッション・物理・メッシュ編集・アーカイブ・エクスポートを含む Cubism インターセプト/観測権限を含む）を厳格に検証し、未知の permission ID を拒否します。プリフライトはプロセス実行、ネットワークアクセス、ファイルシステムアクセス、ネイティブまたは unsafe API、動的ロードまたはリフレクションをバイトコード監査し、`java.awt.Desktop`、非同期 NIO チャネル（`AsynchronousFileChannel`、`AsynchronousSocketChannel`）、ソケットファクトリ（`SocketFactory`、`ServerSocketFactory`）、`FileInputStream`/`FileReader`、`FileSystemProvider`、`Runtime.load`/`loadLibrary`、`java.beans.Expression`/`Statement`/`XMLDecoder`、および `javax.tools.ToolProvider` などの拡張 JDK 機能も検査します。検出された各機密呼び出しには、一致する宣言済み permission が必要です。
+- プラグインが使うすべての permission を正確な `reason` 付きで宣言します。ディレクトリのプリフライトとカタログビルドは `isKnownPermissionId` によって **85** 種類の正規 SDK permission ID（履歴・クリップボード・テクスチャアトラス・編集セッション・物理・メッシュ編集・アーカイブ・エクスポートを含む Cubism インターセプト/観測権限を含む）を厳格に検証し、未知の permission ID を拒否します。プリフライトはプロセス実行、ネットワークアクセス、ファイルシステムアクセス、ネイティブまたは unsafe API、動的ロードまたはリフレクションをバイトコード監査し、`java.awt.Desktop`、非同期 NIO チャネル（`AsynchronousFileChannel`、`AsynchronousSocketChannel`）、ソケットファクトリ（`SocketFactory`、`ServerSocketFactory`）、`HttpServer`（`com.sun.net.httpserver.*`）、`URL.getContent`、`FileInputStream`/`FileReader`、`FileSystemProvider`、`Formatter`、`ZipFile`/`JarFile`、`ImageIO`、`Runtime.load`/`loadLibrary`、`java.beans.Expression`/`Statement`/`XMLDecoder`、`javax.tools.ToolProvider`、および `javax.naming.*` などの拡張 JDK 機能も検査します。検出された各機密呼び出しには、一致する宣言済み permission が必要です。
 - `environment.requiresCubism` が `true` の場合は、テスト済みの Editor バージョンを `META-INF/turboism/cubism-versions.json` に宣言します。
 - SDK、Runtime、テストフレームワーク、Live2D のクラスを JAR に含めないでください。サードパーティ提出ではネストした JAR、agent クラス、`META-INF/turboism/hooks`、`META-INF/turboism/contracts/` を追加しません。Stable（`<= 0.70.16`）のデスクトップカタログ検証器との互換性のため、カタログ配布する JAR は 16 MiB 以下に保ってください（[成果物サイズの上限](#成果物サイズの上限)を参照）。
 - README ファイルを `META-INF/turboism/readme/` に配置します。英語は `README.md`、任意で `README_zh.md`、`README_ja.md`、`README_ko.md` です。各ファイルは 1 MiB 以下に保ちます。ウィザードはフォルダーまたは ZIP アップロードの外側にある `README*.md` もフォールバックとして読み取ります。
@@ -84,7 +84,108 @@ Stable（`<= 0.70.16`）デスクトップクライアント（`PluginCatalogVer
 
 ## 公開済みプラグインを更新する
 
-プラグインの `id` とディレクトリ slug は変更しません。リリースごとに manifest の `version` を厳密に高い `MAJOR.MINOR.PATCH` へ上げ、プリフライトを再実行して再提出します。ディレクトリは最新のカタログリリースより高くないバージョンを拒否し、公開済みのバージョンやアセットを上書きしません。既存ユーザーが更新をインストールする可能性があるため、メタデータ、permission、互換性の変更を慎重に確認してください。
+プラグインの `id` とディレクトリ slug は変更しません。リリースごとに manifest の `version` を厳密に高い `MAJOR.MINOR.PATCH` へ上げ、Web ウィザードまたは下記の GitHub Actions OIDC 自動リリースからプリフライトを再実行して再提出します。ディレクトリは最新のカタログリリースより高くないバージョンを拒否し、公開済みのバージョンやアセットを上書きしません。既存ユーザーが更新をインストールする可能性があるため、メタデータ、permission、互換性の変更を慎重に確認してください。
+
+### GitHub Actions (OIDC) でリリースを自動化する
+
+公開リポジトリが[提出ウィザード](https://turboism.dev/plugins/submit)で初回の所有権登録を完了すると、GitHub Actions OIDC（`id-token: write`）を使って以降のリリースを自動化できます。長期の API トークンや静的シークレットは不要です。
+
+#### 1. デフォルトブランチで信頼されたリリースワークフローを許可する
+
+リポジトリの**デフォルトブランチ**に `.github/turboism-publishers.json` を追加し、OIDC 経由のリリースを許可するワークフローパスを宣言します。既存の `publishers` は `trustedWorkflows` と完全に互換性を保ちます：
+
+```json title=".github/turboism-publishers.json"
+{
+  "publishers": ["your-github-login"],
+  "trustedWorkflows": [
+    {
+      "workflow": ".github/workflows/release.yml",
+      "environment": "release"
+    }
+  ]
+}
+```
+
+- `trustedWorkflows` にはワークフローパス文字列（例: `".github/workflows/release.yml"`）、または `workflow` と任意の GitHub Actions `environment` 制限を持つオブジェクトを指定できます。
+- ディレクトリは常にデフォルトブランチの `.github/turboism-publishers.json` を参照し、Pull Request や Fork のコンテキストからのリクエストを拒否します。
+
+#### 2. 公式 GitHub Actions リリースワークフローを追加する
+
+プラグインリポジトリに `.github/workflows/release.yml` を作成します。バージョンタグ（例: `v1.2.0`）をプッシュすると、JAR のビルド、GitHub Release の作成、`audience=https://turboism.dev` の短命 OIDC JWT の取得、および `POST https://turboism.dev/plugins/api/submissions/ci-release` の呼び出しが自動実行されます：
+
+```yaml title=".github/workflows/release.yml"
+name: Release Plugin
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Build plugin JAR
+        run: ./gradlew clean build
+
+      - name: Locate built JAR
+        id: jar
+        run: |
+          JAR_PATH="$(ls build/libs/*.jar | grep -vE '-(sources|javadoc)\.jar$' | head -n 1)"
+          echo "path=${JAR_PATH}" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "${JAR_PATH}")" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" "${{ steps.jar.outputs.path }}" \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes
+
+      - name: Submit release to Turboism Plugin Directory
+        env:
+          ASSET_FILE_NAME: ${{ steps.jar.outputs.name }}
+        run: |
+          set -euo pipefail
+          OIDC_JWT="$(curl -fsSL \
+            -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://turboism.dev" \
+            | jq -er '.value')"
+
+          PAYLOAD="$(jq -nc \
+            --arg repository "${GITHUB_REPOSITORY}" \
+            --arg tag "${GITHUB_REF_NAME}" \
+            --arg assetFileName "${ASSET_FILE_NAME}" \
+            '{repository: $repository, tag: $tag, assetFileName: $assetFileName}')"
+
+          HTTP_STATUS="$(curl -sS -o response.json -w "%{http_code}" \
+            -X POST "https://turboism.dev/plugins/api/submissions/ci-release" \
+            -H "Authorization: Bearer ${OIDC_JWT}" \
+            -H "Content-Type: application/json" \
+            -d "${PAYLOAD}")"
+
+          cat response.json
+          test "${HTTP_STATUS}" -eq 200 -o "${HTTP_STATUS}" -eq 201
+```
+
+#### ドライランと fail-closed セキュリティゲート
+
+- **ドライランプリフライト**: リクエスト JSON に `"dryRun": true` を指定すると、ディレクトリ PR を作成・更新せずに OIDC 認証、`.github/turboism-publishers.json` 検証、JAR プリフライト、`evaluateAutoMergeEligibility` の評価を実行できます。
+- **プリフライト失敗（`422`）**: 記述子検証・バージョン増加チェック・アーカイブ規則に失敗した場合、HTTP `422` と構造化 `error.details.issues` を返し、PR を作成せずに CI ステップを失敗させます。
+- **手動セキュリティレビュー（`201`）**: すべての OIDC 提出はウィザードと同じ `evaluateAutoMergeEligibility` fail-closed ゲートを通過します。`high` リスク、未宣言の機密機能、ネイティブ拡張バイナリ、または静的監査レポート欠落が検出された場合、`needs-security-review` ラベル付きのレビュー PR を作成し、PR URL と `autoMerge.manualReviewReasons` を返します。
 
 ### ダッシュボードからのメタデータ編集と公開状態の切り替え
 

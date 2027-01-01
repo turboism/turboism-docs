@@ -9,6 +9,7 @@ export type ShortcutGroupId =
 
 export interface KeyboardShortcutsFilterGroup {
   readonly id: ShortcutGroupId;
+  readonly anchor: string;
   readonly label: string;
   readonly total: number;
 }
@@ -30,6 +31,8 @@ export interface KeyboardShortcutsFilterResult {
   readonly hasActiveFilter: boolean;
   readonly visibleEntryIds: ReadonlySet<string>;
   readonly groupCounts: ReadonlyMap<string, number>;
+  readonly groupMatchCounts: ReadonlyMap<string, number>;
+  readonly baseMatchedCount: number;
   readonly matchedCount: number;
   readonly totalCount: number;
   readonly matchedGroupCount: number;
@@ -59,6 +62,9 @@ export interface KeyboardShortcutsClientStrings {
   readonly emptyTitle: string;
   readonly emptyDescription: string;
   readonly summaryTemplates: KeyboardShortcutsSummaryTemplates;
+  readonly copyLinkLabelTemplate: string;
+  readonly copiedLinkStatusTemplate: string;
+  readonly copyLinkFailedStatusTemplate: string;
 }
 
 export declare const SHORTCUT_PLATFORMS: readonly ShortcutPlatform[];
@@ -81,9 +87,15 @@ export declare function filterKeyboardShortcutsIndex(
     kind?: ShortcutKind | "all";
   },
 ): KeyboardShortcutsFilterResult;
+export declare function isShortcutAnchorHiddenInIndex(
+  anchor: string,
+  index: KeyboardShortcutsFilterIndex,
+  filterResult: KeyboardShortcutsFilterResult,
+): boolean;
 export declare function formatKeyboardShortcutsSummary(
   templates: KeyboardShortcutsSummaryTemplates,
   matched: number,
   total: number,
   groupCount: number,
 ): string;
+export declare function formatShortcutTitleTemplate(template: string, title: string): string;

@@ -75,6 +75,8 @@ export function renderErrorCodesMdx(data, locale, options = {}) {
     "",
     `> ${page.note}`,
     "",
+    "<ErrorCodesInteractive>",
+    "",
   ];
 
   // 1. Installer Exit Codes group
@@ -96,7 +98,7 @@ export function renderErrorCodesMdx(data, locale, options = {}) {
       }
       const loc = meta[locale];
       const blocking = page.blockingLabels[meta.blocking];
-      const codeCell = `<span id="${entry.anchor}" />\`${entry.code}\``;
+      const codeCell = `<span id="${entry.anchor}" data-error-codes-anchor="${entry.anchor}" />\`${entry.code}\``;
       const trigger = rewriteDocsLinksForChannel(escapeCell(loc.trigger), channel);
       const recovery = rewriteDocsLinksForChannel(escapeCell(loc.recovery), channel);
       lines.push(
@@ -131,7 +133,7 @@ export function renderErrorCodesMdx(data, locale, options = {}) {
       }
       const loc = meta[locale];
       const blocking = page.blockingLabels[meta.blocking];
-      const codeCell = `<span id="${entry.anchor}" />\`${entry.code}\``;
+      const codeCell = `<span id="${entry.anchor}" data-error-codes-anchor="${entry.anchor}" />\`${entry.code}\``;
       const trigger = rewriteDocsLinksForChannel(escapeCell(loc.trigger), channel);
       const recovery = rewriteDocsLinksForChannel(escapeCell(loc.recovery), channel);
       lines.push(
@@ -140,6 +142,8 @@ export function renderErrorCodesMdx(data, locale, options = {}) {
     }
     lines.push("");
   }
+
+  lines.push("</ErrorCodesInteractive>");
 
   return `${lines.join("\n").trimEnd()}\n`;
 }

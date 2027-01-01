@@ -8,6 +8,7 @@ import { createFromSource } from "fumadocs-core/search/server";
 import { loader } from "fumadocs-core/source";
 import remarkMdx from "remark-mdx";
 import { CHANNEL_BETA, CHANNEL_STABLE } from "../lib/channel-routing.mjs";
+import { cleanProcessedMarkdown } from "../lib/llms-format.mjs";
 import { createSearchLocaleOptions } from "../lib/search-tokenizer.mjs";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
@@ -18,6 +19,17 @@ export const DOCS_SEARCH_CHANNELS = [CHANNEL_STABLE, CHANNEL_BETA];
 export const DOCS_SEARCH_LOCALES = ["en", "zh", "ja", "ko"];
 
 const META_FILENAME_PATTERN = /^meta(?:\.[a-z-]+)?\.json$/;
+const LOCALE_MDX_SUFFIX_PATTERN = /\.(zh|ja|ko)\.mdx$/;
+
+/**
+ * Infers the documentation locale from a content-relative MDX path.
+ *
+ * @param {string} relPath
+ */
+function inferLocaleFromRelPath(relPath) {
+  const match = relPath.match(LOCALE_MDX_SUFFIX_PATTERN);
+  return match ? match[1] : "en";
+}
 
 const DOCS_I18N = defineI18n({
   defaultLanguage: "en",
@@ -38,13 +50,30 @@ export function getDocsSearchIndexFilename(channel, locale) {
 }
 
 /**
+ * Extracts Fumadocs `structuredData` from expanded Markdown. Tries `remark-mdx` first so any
+ * remaining inline JSX wrappers are stripped cleanly, and falls back to standard Markdown parsing
+ * when expanded component prose contains literal braces (such as JSON envelope notation).
+ *
+ * @param {string} markdown
+ */
+function structureExpandedMarkdown(markdown) {
+  try {
+    return structure(markdown, [remarkMdx]);
+  } catch {
+    return structure(markdown);
+  }
+}
+
+/**
  * Walks a docs content root and builds lightweight Fumadocs virtual source files
  * containing only frontmatter metadata, `structuredData`, and `meta*.json` tree files
- * (stripping `processedMarkdown` and compiled MDX JSX).
+ * (expanding registered custom MDX components via the shared `llms-format` pipeline
+ * before structuring, and stripping `processedMarkdown` and compiled MDX JSX).
  *
  * @param {string} contentRoot
+ * @param {"stable" | "beta"} channel
  */
-function collectChannelSourceFiles(contentRoot) {
+function collectChannelSourceFiles(contentRoot, channel) {
   if (!existsSync(contentRoot)) {
     throw new Error(
       `Missing docs content directory: ${contentRoot}. Run scripts/compose-channels.mjs first.`,
@@ -77,7 +106,13 @@ function collectChannelSourceFiles(contentRoot) {
           parsed.data && typeof parsed.data === "object"
             ? /** @type {Record<string, unknown>} */ (parsed.data)
             : {};
-        const structuredData = structure(parsed.content, [remarkMdx]);
+        const language = inferLocaleFromRelPath(relPath);
+        const expandedContent = cleanProcessedMarkdown(parsed.content, {
+          channel,
+          language,
+          pagePath: relPath,
+        });
+        const structuredData = structureExpandedMarkdown(expandedContent);
         files.push({
           type: "page",
           path: relPath,
@@ -124,7 +159,7 @@ export async function buildChannelDocsSearchIndexes(repoRoot = DEFAULT_REPO_ROOT
   const shards = [];
 
   for (const { channel, baseUrl, contentRoot } of channelConfigs) {
-    const files = collectChannelSourceFiles(contentRoot);
+    const files = collectChannelSourceFiles(contentRoot, channel);
     const source = loader({
       baseUrl,
       i18n: DOCS_I18N,

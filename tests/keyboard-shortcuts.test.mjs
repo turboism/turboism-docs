@@ -12,11 +12,15 @@ import {
   formatKeycapToken,
   getKeyboardShortcutsClientStrings,
   groupKeyboardShortcuts,
+  isShortcutAnchorHidden,
+  mergeKeyboardShortcutsToc,
   renderKeyboardShortcutsMarkdown,
 } from "../lib/keyboard-shortcuts-data.mjs";
 import {
   filterKeyboardShortcutsIndex,
   formatKeyboardShortcutsSummary,
+  formatShortcutTitleTemplate,
+  isShortcutAnchorHiddenInIndex,
 } from "../lib/keyboard-shortcuts-filter.mjs";
 import { SUPPORTED_LLMS_COMPONENTS, renderCustomMdxComponent } from "../lib/llms-components.mjs";
 
@@ -86,6 +90,10 @@ test("UI strings cover all 4 locales and formatKeycapToken renders macOS symbols
     assert.ok(s.platformWinLinux.trim().length > 0);
     assert.ok(s.platformMac.trim().length > 0);
     assert.ok(s.summaryText(5, 25, 2).includes("5"));
+    assert.ok(s.anchorLinkLabel("Command Palette").includes("Command Palette"));
+    assert.ok(s.copyLinkLabel("Command Palette").includes("Command Palette"));
+    assert.ok(s.copiedLinkStatus("Command Palette").includes("Command Palette"));
+    assert.ok(s.copyLinkFailedStatus("Command Palette").includes("Command Palette"));
     for (const kind of SHORTCUT_KINDS) {
       assert.ok(s.kindLabels[kind]?.trim(), `Missing kind label ${kind} for ${locale}`);
     }
@@ -165,6 +173,19 @@ test("KeyboardShortcutsReference expands cleanly in llms-components for all loca
     assert.ok(stableMd.includes("`Cmd+K`"));
     assert.ok(stableMd.includes("(/docs/use/first-party-plugins)"));
     assert.equal(/<[A-Z][A-Za-z0-9]*/.test(stableMd), false, "No raw JSX tags in Markdown output");
+    for (const group of SHORTCUT_GROUPS) {
+      assert.ok(
+        stableMd.includes(`[#${group.anchor}]`),
+        `Expected group anchor [#${group.anchor}] in Markdown output (${locale})`,
+      );
+    }
+    const uniquePluginIds = new Set(KEYBOARD_SHORTCUT_ENTRIES.map((e) => e.pluginId));
+    for (const pluginId of uniquePluginIds) {
+      assert.ok(
+        stableMd.includes(`\`${pluginId}\``),
+        `Expected pluginId \`${pluginId}\` in Markdown output (${locale})`,
+      );
+    }
 
     const betaRendered = renderCustomMdxComponent("KeyboardShortcutsReference", "", {
       locale,
@@ -176,7 +197,18 @@ test("KeyboardShortcutsReference expands cleanly in llms-components for all loca
 });
 
 test("buildKeyboardShortcutsFilterIndex and filterKeyboardShortcutsIndex match filterKeyboardShortcuts across all locales", () => {
-  const sampleQueries = ["", "ctrl+k", "option", "对称", "warp", "gif", "f7", "nonexistent-xyz"];
+  const sampleQueries = [
+    "",
+    "ctrl+k",
+    "⌘K",
+    "⌥+K",
+    "option",
+    "对称",
+    "warp",
+    "gif",
+    "f7",
+    "nonexistent-xyz",
+  ];
 
   for (const locale of DOC_LANGUAGES) {
     const index = buildKeyboardShortcutsFilterIndex(KEYBOARD_SHORTCUT_ENTRIES, locale);
@@ -187,6 +219,12 @@ test("buildKeyboardShortcutsFilterIndex and filterKeyboardShortcutsIndex match f
     for (const query of sampleQueries) {
       for (const group of ["all", "global-command-palette", "physics-animation"]) {
         for (const kind of ["all", "default", "bindable"]) {
+          const baseDirect = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+            query,
+            group: "all",
+            kind,
+            locale,
+          });
           const direct = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
             query,
             group,
@@ -200,6 +238,7 @@ test("buildKeyboardShortcutsFilterIndex and filterKeyboardShortcutsIndex match f
             `Mismatch for locale=${locale} query=${query} group=${group} kind=${kind}`,
           );
           assert.equal(indexed.matchedCount, direct.length);
+          assert.equal(indexed.baseMatchedCount, baseDirect.length);
           assert.equal(indexed.matchedGroupCount, groupKeyboardShortcuts(direct).length);
         }
       }
@@ -207,7 +246,7 @@ test("buildKeyboardShortcutsFilterIndex and filterKeyboardShortcutsIndex match f
   }
 });
 
-test("getKeyboardShortcutsClientStrings is strictly serializable and matches summaryText across all locales", () => {
+test("getKeyboardShortcutsClientStrings is strictly serializable and matches summaryText and copy templates across all locales", () => {
   for (const locale of DOC_LANGUAGES) {
     const clientStrings = getKeyboardShortcutsClientStrings(locale);
     assert.deepEqual(
@@ -224,5 +263,157 @@ test("getKeyboardShortcutsClientStrings is strictly serializable and matches sum
         `Summary formatting mismatch for locale=${locale} groupCount=${groupCount}`,
       );
     }
+
+    const sampleTitle = "Command Palette";
+    assert.equal(
+      formatShortcutTitleTemplate(clientStrings.copyLinkLabelTemplate, sampleTitle),
+      legacy.copyLinkLabel(sampleTitle),
+      `copyLinkLabelTemplate mismatch for locale=${locale}`,
+    );
+    assert.equal(
+      formatShortcutTitleTemplate(clientStrings.copiedLinkStatusTemplate, sampleTitle),
+      legacy.copiedLinkStatus(sampleTitle),
+      `copiedLinkStatusTemplate mismatch for locale=${locale}`,
+    );
+    assert.equal(
+      formatShortcutTitleTemplate(clientStrings.copyLinkFailedStatusTemplate, sampleTitle),
+      legacy.copyLinkFailedStatus(sampleTitle),
+      `copyLinkFailedStatusTemplate mismatch for locale=${locale}`,
+    );
   }
+});
+
+test("filterKeyboardShortcuts matches macOS rendered keycap symbols consistently with Cmd/Option", () => {
+  const cmdKHits = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+    query: "Cmd+K",
+    locale: "en",
+  });
+  const symbolCmdKCompact = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+    query: "⌘K",
+    locale: "en",
+  });
+  const symbolCmdKPlus = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+    query: "⌘+K",
+    locale: "en",
+  });
+  assert.deepEqual(
+    symbolCmdKCompact.map((e) => e.id),
+    cmdKHits.map((e) => e.id),
+    "⌘K must match the same entries as Cmd+K",
+  );
+  assert.deepEqual(
+    symbolCmdKPlus.map((e) => e.id),
+    cmdKHits.map((e) => e.id),
+    "⌘+K must match the same entries as Cmd+K",
+  );
+
+  const optionKHits = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+    query: "Option+K",
+    locale: "zh",
+  });
+  const symbolOptionKCompact = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+    query: "⌥K",
+    locale: "zh",
+  });
+  const symbolOptionKPlus = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+    query: "⌥+K",
+    locale: "zh",
+  });
+  assert.ok(optionKHits.length > 0);
+  assert.deepEqual(
+    symbolOptionKCompact.map((e) => e.id),
+    optionKHits.map((e) => e.id),
+    "⌥K must match the same entries as Option+K",
+  );
+  assert.deepEqual(
+    symbolOptionKPlus.map((e) => e.id),
+    optionKHits.map((e) => e.id),
+    "⌥+K must match the same entries as Option+K",
+  );
+
+  assert.ok(
+    filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, { query: "⇧", locale: "en" }).length > 0,
+    "⇧ must match Shift macOS shortcuts",
+  );
+  assert.ok(
+    filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, { query: "↩", locale: "en" }).length > 0,
+    "↩ must match Return macOS shortcuts",
+  );
+});
+
+test("mergeKeyboardShortcutsToc injects 5 localized depth-3 group items after the first H2", () => {
+  const staticToc = [
+    { title: "Shortcuts cheat sheet", url: "#shortcuts-cheat-sheet", depth: 2 },
+    { title: "How to read binding types", url: "#how-to-read-binding-types", depth: 2 },
+  ];
+
+  for (const locale of DOC_LANGUAGES) {
+    const merged = mergeKeyboardShortcutsToc(staticToc, locale);
+    assert.equal(merged.length, staticToc.length + SHORTCUT_GROUPS.length);
+    assert.equal(merged[0].url, "#shortcuts-cheat-sheet");
+    assert.equal(merged[merged.length - 1].url, "#how-to-read-binding-types");
+
+    for (let i = 0; i < SHORTCUT_GROUPS.length; i++) {
+      const item = merged[i + 1];
+      const group = SHORTCUT_GROUPS[i];
+      assert.equal(item.depth, 3);
+      assert.equal(item.url, `#${group.anchor}`);
+      assert.equal(item.title, group.label[locale]);
+    }
+
+    // Re-merging is idempotent (no duplicate group anchors).
+    const mergedAgain = mergeKeyboardShortcutsToc(merged, locale);
+    assert.equal(mergedAgain.length, merged.length);
+  }
+});
+
+test("isShortcutAnchorHidden and isShortcutAnchorHiddenInIndex detect filtered-out group and row anchors safely", () => {
+  const modifierOnly = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+    kind: "modifier",
+    locale: "en",
+  });
+  const index = buildKeyboardShortcutsFilterIndex(KEYBOARD_SHORTCUT_ENTRIES, "en");
+  const modifierIndexResult = filterKeyboardShortcutsIndex(index, { kind: "modifier" });
+
+  // Physics & Animation has 0 modifier entries, so its group anchor is hidden under kind=modifier.
+  assert.equal(isShortcutAnchorHidden("#shortcuts-physics-animation", modifierOnly), true);
+  assert.equal(isShortcutAnchorHidden("shortcuts-modeling-deformation", modifierOnly), false);
+  assert.equal(
+    isShortcutAnchorHiddenInIndex("#shortcuts-physics-animation", index, modifierIndexResult),
+    true,
+  );
+  assert.equal(
+    isShortcutAnchorHiddenInIndex("shortcuts-modeling-deformation", index, modifierIndexResult),
+    false,
+  );
+
+  // Command Palette open is kind=default, so it is hidden under kind=modifier.
+  assert.equal(isShortcutAnchorHidden("#shortcut-command-palette-open", modifierOnly), true);
+  assert.equal(isShortcutAnchorHidden("#shortcut-warp-alt-symmetry-vertical", modifierOnly), false);
+  assert.equal(
+    isShortcutAnchorHiddenInIndex("#shortcut-command-palette-open", index, modifierIndexResult),
+    true,
+  );
+  assert.equal(
+    isShortcutAnchorHiddenInIndex(
+      "#shortcut-warp-alt-symmetry-vertical",
+      index,
+      modifierIndexResult,
+    ),
+    false,
+  );
+
+  // Unknown or non-shortcut anchors are never treated as hidden shortcut anchors.
+  assert.equal(isShortcutAnchorHidden("#how-to-read-binding-types", modifierOnly), false);
+  assert.equal(isShortcutAnchorHidden("#shortcut-does-not-exist", modifierOnly), false);
+  assert.equal(isShortcutAnchorHidden("", modifierOnly), false);
+  assert.equal(
+    isShortcutAnchorHiddenInIndex("#how-to-read-binding-types", index, modifierIndexResult),
+    false,
+  );
+  assert.equal(
+    isShortcutAnchorHiddenInIndex("#shortcut-does-not-exist", index, modifierIndexResult),
+    false,
+  );
+  assert.equal(isShortcutAnchorHiddenInIndex("", index, modifierIndexResult), false);
 });

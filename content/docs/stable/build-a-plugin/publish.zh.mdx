@@ -20,7 +20,7 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 - 使用描述符 schema 版本 3、4 或 5。插件目录预检会拒绝 schema 版本 2。
 - `id` 使用小写反向域名。不要使用保留的 `dev.turboism.*` 命名空间或 `dev.turboism.core`。
 - `version` 使用严格的 `MAJOR.MINOR.PATCH`，并且高于该插件所有已发布版本。
-- 为插件用到的每个权限声明准确的 `reason`。插件目录预检与目录构建会通过 `isKnownPermissionId` 严格校验 **82** 项规范 SDK 权限 ID（含 Cubism 拦截与观测权限，如历史、剪贴板、纹理图集、编辑会话、物理、网格编辑、归档与导出），未知权限 ID 将被直接拒绝。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射，并覆盖 `java.awt.Desktop`、异步 NIO 通道（`AsynchronousFileChannel`、`AsynchronousSocketChannel`）、套接字工厂（`SocketFactory`、`ServerSocketFactory`）、`FileInputStream`/`FileReader`、`FileSystemProvider`、`Runtime.load`/`loadLibrary`、`java.beans.Expression`/`Statement`/`XMLDecoder` 以及 `javax.tools.ToolProvider` 等扩展 JDK 能力检查。每项检测到的敏感调用都需要有匹配的已声明权限。
+- 为插件用到的每个权限声明准确的 `reason`。插件目录预检与目录构建会通过 `isKnownPermissionId` 严格校验 **85** 项规范 SDK 权限 ID（含 Cubism 拦截与观测权限，如历史、剪贴板、纹理图集、编辑会话、物理、网格编辑、归档与导出），未知权限 ID 将被直接拒绝。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射，并覆盖 `java.awt.Desktop`、异步 NIO 通道（`AsynchronousFileChannel`、`AsynchronousSocketChannel`）、套接字工厂（`SocketFactory`、`ServerSocketFactory`）、`HttpServer`（`com.sun.net.httpserver.*`）、`URL.getContent`、`FileInputStream`/`FileReader`、`FileSystemProvider`、`Formatter`、`ZipFile`/`JarFile`、`ImageIO`、`Runtime.load`/`loadLibrary`、`java.beans.Expression`/`Statement`/`XMLDecoder`、`javax.tools.ToolProvider` 以及 `javax.naming.*` 等扩展 JDK 能力检查。每项检测到的敏感调用都需要有匹配的已声明权限。
 - 当 `environment.requiresCubism` 为 `true` 时，在 `META-INF/turboism/cubism-versions.json` 中声明已测试的 Editor 版本。
 - 不要把 SDK、Runtime、测试框架和 Live2D 类打入 JAR。第三方提交不要包含嵌套 JAR、agent 类、`META-INF/turboism/hooks` 或 `META-INF/turboism/contracts/`。为兼容 Stable（`<= 0.70.16`）桌面端目录校验器，通过目录分发的 JAR 应控制在 16 MiB 以内（参见[产物大小限制](#产物大小限制)）。
 - 在 `META-INF/turboism/readme/` 下放置 README 文件：英文使用 `README.md`，可选 `README_zh.md`、`README_ja.md` 和 `README_ko.md`。每个文件不得超过 1 MiB。上传文件夹或 ZIP 时，向导也会读取外层的 `README*.md` 文件作为回退。
@@ -84,7 +84,108 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 
 ## 更新已发布的插件
 
-保持插件 `id` 与目录 slug 不变。每次发布都将 manifest 中的 `version` 提升为严格更高的 `MAJOR.MINOR.PATCH`，然后重新运行预检并提交。插件目录会拒绝不高于最新目录版本的版本号，并且不会覆盖已发布的版本或资产。请仔细检查元数据、权限和兼容性变更，因为现有用户可能会安装该更新。
+保持插件 `id` 与目录 slug 不变。每次发布都将 manifest 中的 `version` 提升为严格更高的 `MAJOR.MINOR.PATCH`，然后通过网页向导或下方的 GitHub Actions OIDC 自动化工作流重新运行预检并提交。插件目录会拒绝不高于最新目录版本的版本号，并且不会覆盖已发布的版本或资产。请仔细检查元数据、权限和兼容性变更，因为现有用户可能会安装该更新。
+
+### 使用 GitHub Actions (OIDC) 自动发布
+
+在公开仓库通过[提交向导](https://turboism.dev/plugins/submit)完成首次认领与所有权绑定后，即可使用 GitHub Actions OIDC（`id-token: write`）自动发布后续版本，无需申请或轮换长期静态 API Token。
+
+#### 1. 在默认分支声明受信任的发布工作流
+
+在仓库的**默认分支**中添加 `.github/turboism-publishers.json`，声明允许通过 OIDC 触发发布的 workflow 路径。现有的 `publishers` 字段与新增的 `trustedWorkflows` 完全向后兼容：
+
+```json title=".github/turboism-publishers.json"
+{
+  "publishers": ["your-github-login"],
+  "trustedWorkflows": [
+    {
+      "workflow": ".github/workflows/release.yml",
+      "environment": "release"
+    }
+  ]
+}
+```
+
+- `trustedWorkflows` 支持直接填写工作流路径字符串（如 `".github/workflows/release.yml"`），或填写包含 `workflow` 与可选 GitHub Actions `environment` 限制的对象。
+- 插件目录始终从仓库默认分支读取 `.github/turboism-publishers.json`，并拒绝 Pull Request 或 Fork 上下文触发的请求。
+
+#### 2. 添加官方 GitHub Actions 发版工作流
+
+在插件仓库中创建 `.github/workflows/release.yml`。推送版本标签（如 `v1.2.0`）时，工作流会自动构建 JAR、创建 GitHub Release、向 GitHub 申请受众为 `https://turboism.dev` 的短时效 OIDC JWT，并调用 `POST https://turboism.dev/plugins/api/submissions/ci-release`：
+
+```yaml title=".github/workflows/release.yml"
+name: Release Plugin
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Build plugin JAR
+        run: ./gradlew clean build
+
+      - name: Locate built JAR
+        id: jar
+        run: |
+          JAR_PATH="$(ls build/libs/*.jar | grep -vE '-(sources|javadoc)\.jar$' | head -n 1)"
+          echo "path=${JAR_PATH}" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "${JAR_PATH}")" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" "${{ steps.jar.outputs.path }}" \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes
+
+      - name: Submit release to Turboism Plugin Directory
+        env:
+          ASSET_FILE_NAME: ${{ steps.jar.outputs.name }}
+        run: |
+          set -euo pipefail
+          OIDC_JWT="$(curl -fsSL \
+            -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://turboism.dev" \
+            | jq -er '.value')"
+
+          PAYLOAD="$(jq -nc \
+            --arg repository "${GITHUB_REPOSITORY}" \
+            --arg tag "${GITHUB_REF_NAME}" \
+            --arg assetFileName "${ASSET_FILE_NAME}" \
+            '{repository: $repository, tag: $tag, assetFileName: $assetFileName}')"
+
+          HTTP_STATUS="$(curl -sS -o response.json -w "%{http_code}" \
+            -X POST "https://turboism.dev/plugins/api/submissions/ci-release" \
+            -H "Authorization: Bearer ${OIDC_JWT}" \
+            -H "Content-Type: application/json" \
+            -d "${PAYLOAD}")"
+
+          cat response.json
+          test "${HTTP_STATUS}" -eq 200 -o "${HTTP_STATUS}" -eq 201
+```
+
+#### 演练预检与 fail-closed 安全门禁
+
+- **演练预检（Dry Run）**：在请求 JSON 中传入 `"dryRun": true`，即可完整执行 OIDC 鉴权、`.github/turboism-publishers.json` 校验、权威 JAR 预检与 `evaluateAutoMergeEligibility` 评估，而不会在目录仓库创建或更新 PR。
+- **预检失败（`422`）**：若 JAR 未通过描述符校验、版本号递增检查或归档规则，端点返回 HTTP `422` 与结构化 `error.details.issues` 列表，并直接使 CI 步骤失败。
+- **人工安全审查（`201`）**：所有 OIDC 提交均经过与网页向导相同的 `evaluateAutoMergeEligibility` fail-closed 安全门禁。命中 `high` 风险、未声明敏感能力、原生扩展二进制或缺少静态安全审计报告的版本仍会创建带 `needs-security-review` 标签的审查 PR，并在响应中返回 PR 链接与 `autoMerge.manualReviewReasons`。
 
 ### 在控制台编辑元数据或切换可见性
 

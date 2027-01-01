@@ -168,6 +168,13 @@ li.task-list-item {
 [data-keyboard-shortcuts-reference][data-shortcut-platform="win-linux"] [data-shortcuts-mac-note] {
   display: none;
 }
+/* Toggle server-rendered shortcut row copy-link button icons via data-copy-state attribute. */
+[data-shortcut-copy-link]:not([data-copy-state="copied"]) [data-copy-icon="copied"],
+[data-shortcut-copy-link]:not([data-copy-state="error"]) [data-copy-icon="error"],
+[data-shortcut-copy-link][data-copy-state="copied"] [data-copy-icon="idle"],
+[data-shortcut-copy-link][data-copy-state="error"] [data-copy-icon="idle"] {
+  display: none;
+}
 /* Print-friendly single-page cheat sheet layout for Keyboard Shortcuts reference. */
 @media print {
   [data-keyboard-shortcuts-reference] [data-shortcuts-controls] {

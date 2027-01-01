@@ -20,7 +20,7 @@ Build the plugin from a clean tree with `./gradlew clean build`, and submit the 
 - Use descriptor schema version 3, 4, or 5. Directory preflight rejects schema version 2.
 - Use a lowercase reverse-domain `id`. Do not use the reserved `dev.turboism.*` namespace or `dev.turboism.core`.
 - Use a strict `MAJOR.MINOR.PATCH` `version` that is higher than every published version of the plugin.
-- Declare every permission the plugin uses with an accurate `reason`. Directory preflight and catalog builds strictly enforce the **82** canonical SDK permission IDs (`isKnownPermissionId`, including Cubism intercept and observe permissions such as history, clipboard, texture-atlas, edit-session, physics, mesh-edit, archive, and export) and reject unknown permission IDs. Preflight runs a bytecode audit for process execution, network access, filesystem access, native or unsafe APIs, and dynamic loading or reflection—including `java.awt.Desktop`, async NIO channels (`AsynchronousFileChannel`, `AsynchronousSocketChannel`), socket factories (`SocketFactory`, `ServerSocketFactory`), `FileInputStream`/`FileReader`, `FileSystemProvider`, `Runtime.load`/`loadLibrary`, `java.beans.Expression`/`Statement`/`XMLDecoder`, and `javax.tools.ToolProvider`. Each detected sensitive call needs a matching declared permission.
+- Declare every permission the plugin uses with an accurate `reason`. Directory preflight and catalog builds strictly enforce the **85** canonical SDK permission IDs (`isKnownPermissionId`, including Cubism intercept and observe permissions such as history, clipboard, texture-atlas, edit-session, physics, mesh-edit, archive, and export) and reject unknown permission IDs. Preflight runs a bytecode audit for process execution, network access, filesystem access, native or unsafe APIs, and dynamic loading or reflection—including `java.awt.Desktop`, async NIO channels (`AsynchronousFileChannel`, `AsynchronousSocketChannel`), socket factories (`SocketFactory`, `ServerSocketFactory`), `HttpServer` (`com.sun.net.httpserver.*`), `URL.getContent`, `FileInputStream`/`FileReader`, `FileSystemProvider`, `Formatter`, `ZipFile`/`JarFile`, `ImageIO`, `Runtime.load`/`loadLibrary`, `java.beans.Expression`/`Statement`/`XMLDecoder`, `javax.tools.ToolProvider`, and `javax.naming.*`. Each detected sensitive call needs a matching declared permission.
 - When `environment.requiresCubism` is `true`, declare the tested Editor versions in `META-INF/turboism/cubism-versions.json`.
 - Keep SDK, Runtime, test-framework, and Live2D classes out of the JAR. Do not add nested JARs, agent classes, `META-INF/turboism/hooks`, or `META-INF/turboism/contracts/` to a third-party submission. Keep catalog-distributed JARs at or below 16 MiB for the Stable (`<= 0.70.16`) desktop catalog verifier (see [Artifact size limits](#artifact-size-limits)).
 - Bundle README files under `META-INF/turboism/readme/`: `README.md` for English, and optional `README_zh.md`, `README_ja.md`, and `README_ko.md` files. Keep each file at or below 1 MiB. The wizard also reads outer `README*.md` files from a folder or ZIP upload as a fallback.
@@ -84,7 +84,108 @@ After preflight and CI checks pass, `evaluateAutoMergeEligibility` decides wheth
 
 ## Update a published plugin
 
-Keep the plugin `id` and directory slug stable. Bump `version` in the manifest to a strictly higher `MAJOR.MINOR.PATCH` value for each release, then run preflight and submit again. The directory rejects a version that is not higher than the latest catalog release and never overwrites a published version or asset. Review metadata, permission, and compatibility changes carefully because existing users may install the update.
+Keep the plugin `id` and directory slug stable. Bump `version` in the manifest to a strictly higher `MAJOR.MINOR.PATCH` value for each release, then run preflight and submit again—either through the web wizard or automatically from GitHub Actions OIDC (below). The directory rejects a version that is not higher than the latest catalog release and never overwrites a published version or asset. Review metadata, permission, and compatibility changes carefully because existing users may install the update.
+
+### Automate releases with GitHub Actions (OIDC)
+
+Once your public repository has completed its initial claim and ownership binding through [the submission wizard](https://turboism.dev/plugins/submit), you can automate subsequent releases using GitHub Actions OIDC (`id-token: write`). No long-lived API tokens or static repository secrets are required.
+
+#### 1. Authorize your release workflow on the default branch
+
+Add a `.github/turboism-publishers.json` file to your repository's **default branch** listing the workflow paths allowed to publish releases via OIDC. Existing `publishers` entries remain fully supported alongside `trustedWorkflows`:
+
+```json title=".github/turboism-publishers.json"
+{
+  "publishers": ["your-github-login"],
+  "trustedWorkflows": [
+    {
+      "workflow": ".github/workflows/release.yml",
+      "environment": "release"
+    }
+  ]
+}
+```
+
+- `trustedWorkflows` accepts either a workflow path string (for example, `".github/workflows/release.yml"`) or an object with `workflow` and an optional GitHub Actions `environment` restriction.
+- The directory always reads `.github/turboism-publishers.json` from the repository's default branch and rejects pull request or fork workflow contexts.
+
+#### 2. Add the official GitHub Actions release workflow
+
+Create `.github/workflows/release.yml` in your plugin repository. Pushing a version tag (such as `v1.2.0`) builds the JAR, publishes a GitHub Release, requests a short-lived GitHub OIDC token for audience `https://turboism.dev`, and calls `POST https://turboism.dev/plugins/api/submissions/ci-release`:
+
+```yaml title=".github/workflows/release.yml"
+name: Release Plugin
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Build plugin JAR
+        run: ./gradlew clean build
+
+      - name: Locate built JAR
+        id: jar
+        run: |
+          JAR_PATH="$(ls build/libs/*.jar | grep -vE '-(sources|javadoc)\.jar$' | head -n 1)"
+          echo "path=${JAR_PATH}" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "${JAR_PATH}")" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" "${{ steps.jar.outputs.path }}" \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes
+
+      - name: Submit release to Turboism Plugin Directory
+        env:
+          ASSET_FILE_NAME: ${{ steps.jar.outputs.name }}
+        run: |
+          set -euo pipefail
+          OIDC_JWT="$(curl -fsSL \
+            -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://turboism.dev" \
+            | jq -er '.value')"
+
+          PAYLOAD="$(jq -nc \
+            --arg repository "${GITHUB_REPOSITORY}" \
+            --arg tag "${GITHUB_REF_NAME}" \
+            --arg assetFileName "${ASSET_FILE_NAME}" \
+            '{repository: $repository, tag: $tag, assetFileName: $assetFileName}')"
+
+          HTTP_STATUS="$(curl -sS -o response.json -w "%{http_code}" \
+            -X POST "https://turboism.dev/plugins/api/submissions/ci-release" \
+            -H "Authorization: Bearer ${OIDC_JWT}" \
+            -H "Content-Type: application/json" \
+            -d "${PAYLOAD}")"
+
+          cat response.json
+          test "${HTTP_STATUS}" -eq 200 -o "${HTTP_STATUS}" -eq 201
+```
+
+#### Dry runs and fail-closed security gates
+
+- **Dry-run preflight**: Pass `"dryRun": true` in the JSON request body to run full OIDC authentication, `.github/turboism-publishers.json` verification, authoritative JAR preflight, and `evaluateAutoMergeEligibility` checks without creating or updating a directory pull request.
+- **Preflight failures (`422`)**: If the JAR fails descriptor validation, version increment checks, or archive rules, the endpoint returns HTTP `422` with a structured `error.details.issues` list and fails the CI step without opening a pull request.
+- **Manual security review (`201`)**: Every OIDC submission passes through the same `evaluateAutoMergeEligibility` fail-closed security gate as wizard submissions. Packages that trigger `high` risk findings, undeclared sensitive capabilities, native extension binaries, or a missing static security audit report still open a pull request labeled `needs-security-review` and return the pull request URL along with `autoMerge.manualReviewReasons`.
 
 ### Edit metadata or toggle visibility from the dashboard
 

@@ -13,6 +13,7 @@ import {
   parseReservedRouteSlugs,
   resolveDirectorySourceRoot,
 } from "../scripts/sync-directory-contract.mjs";
+import { checkBetaPublishDocs } from "../scripts/docs-guards.mjs";
 
 const REPO_ROOT = resolve(import.meta.dirname, "..");
 const SYNC_SCRIPT = join(REPO_ROOT, "scripts", "sync-directory-contract.mjs");
@@ -79,9 +80,26 @@ const SAMPLE_PYTHON_AST_RULES = JSON.stringify(
         "sqlite3",
       ],
       processModules: ["subprocess", "asyncio.subprocess", "multiprocessing", "_winapi"],
+      osLikeModules: ["os", "posix", "nt"],
+      ioLikeModules: ["io", "_io"],
+      partialSensitiveModules: ["os", "io", "shutil", "tempfile", "asyncio", "sys", "operator"],
+      ioOpenAttrs: ["open", "FileIO", "open_code"],
+      asyncioProcessAttrs: ["create_subprocess_shell", "create_subprocess_exec"],
+      asyncioNetworkAttrs: ["start_server", "open_connection", "create_connection"],
+      sysDynamicAttrs: ["modules"],
+      operatorDynamicAttrs: ["attrgetter"],
+      tempfileWriteAttrs: ["TemporaryFile", "NamedTemporaryFile", "mkstemp"],
       osProcessAttrs: ["system", "popen", "startfile"],
+      osWriteAttrs: ["remove", "unlink", "mkdir", "open"],
+      osReadAttrs: ["listdir", "scandir", "walk"],
+      shutilWriteAttrs: ["rmtree", "copy", "move"],
       networkModules: ["socket", "http.client", "urllib.request", "webbrowser"],
+      nativeUnsafeModules: ["ctypes", "_ctypes", "cffi", "mmap"],
       dynamicModules: ["importlib", "runpy", "pickle", "timeit", "code", "pdb"],
+      dynamicBuiltins: ["eval", "exec", "compile", "__import__"],
+      reflectionBuiltins: ["getattr", "setattr", "delattr"],
+      extraSensitiveBuiltins: ["open", "__builtins__", "globals", "locals", "vars"],
+      sensitiveWildcardExtraModules: ["shutil", "tempfile", "asyncio", "sys", "operator"],
       pathlibReadMethods: ["read_text", "read_bytes", "open", "iterdir", "glob", "rglob"],
       pathlibWriteMethods: ["write_text", "write_bytes", "unlink", "mkdir"],
       maxAliasPasses: 8,
@@ -143,6 +161,13 @@ const CAPABILITY_RULES = Object.freeze([
   },
   {
     category: CAPABILITY_CATEGORIES.NETWORK_IO,
+    matchType: "prefix",
+    owner: "com/sun/net/httpserver/",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_NETWORK_FETCH]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.NETWORK_IO,
     matchType: "exact",
     owner: "java/nio/channels/AsynchronousSocketChannel",
     methods: null,
@@ -175,6 +200,34 @@ const CAPABILITY_RULES = Object.freeze([
     owner: "java/nio/file/spi/FileSystemProvider",
     methods: null,
     permissions: Object.freeze([PERMISSION_FILE_READ, PERMISSION_FILE_WRITE]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.FILESYSTEM_IO,
+    matchType: "exact",
+    owner: "java/util/Formatter",
+    methods: CONSTRUCTOR_METHODS,
+    permissions: Object.freeze([PERMISSION_FILE_WRITE]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.FILESYSTEM_IO,
+    matchType: "exact",
+    owner: "java/util/zip/ZipFile",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_FILE_READ]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.FILESYSTEM_IO,
+    matchType: "exact",
+    owner: "java/util/jar/JarFile",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_FILE_READ]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.FILESYSTEM_IO,
+    matchType: "exact",
+    owner: "javax/imageio/ImageIO",
+    methods: IMAGEIO_FILE_READ_METHODS,
+    permissions: Object.freeze([PERMISSION_FILE_READ]),
   },
   {
     category: CAPABILITY_CATEGORIES.NATIVE_OR_UNSAFE,
@@ -215,6 +268,13 @@ const CAPABILITY_RULES = Object.freeze([
     category: CAPABILITY_CATEGORIES.DYNAMIC_LOADING_OR_REFLECTION,
     matchType: "exact",
     owner: "javax/tools/ToolProvider",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_HOST_UNSAFE]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.DYNAMIC_LOADING_OR_REFLECTION,
+    matchType: "prefix",
+    owner: "javax/naming/",
     methods: null,
     permissions: Object.freeze([PERMISSION_HOST_UNSAFE]),
   },
@@ -287,6 +347,14 @@ test("parsePythonAstRules extracts quotas, dunder attrs, module groups, pathlib.
   assert.equal(parsed.rules.filesystemModulesCount, 10);
   assert.ok(parsed.rules.filesystemModules.includes("sqlite3"));
   assert.equal(parsed.rules.processModulesCount, 4);
+  assert.equal(parsed.rules.partialSensitiveModulesCount, 7);
+  assert.equal(parsed.rules.sensitiveWildcardExtraModulesCount, 5);
+  assert.equal(parsed.rules.nativeUnsafeModulesCount, 4);
+  assert.equal(parsed.rules.dynamicBuiltinsCount, 4);
+  assert.equal(parsed.rules.reflectionBuiltinsCount, 3);
+  assert.equal(parsed.rules.extraSensitiveBuiltinsCount, 5);
+  assert.deepEqual(parsed.rules.operatorDynamicAttrs, ["attrgetter"]);
+  assert.deepEqual(parsed.rules.sysDynamicAttrs, ["modules"]);
   assert.equal(parsed.rules.osProcessAttrsCount, 3);
   assert.equal(parsed.rules.networkModulesCount, 4);
   assert.equal(parsed.rules.dynamicModulesCount, 6);
@@ -472,48 +540,133 @@ test("sync-directory-contract CLI writes snapshot and --check detects permission
   });
 });
 
-test("checked-in lib/directory-contract/data.json matches expected schema and authoritative counts", () => {
+test("checked-in lib/directory-contract/data.json matches expected schema and structural invariants", () => {
   const snapshotPath = join(REPO_ROOT, "lib", "directory-contract", "data.json");
   const snapshot = JSON.parse(readFileSync(snapshotPath, "utf8"));
   assert.equal(snapshot.format, DIRECTORY_CONTRACT_FORMAT);
-  assert.equal(snapshot.permissions.canonicalCount, 82);
-  assert.equal(snapshot.permissions.ids.length, 82);
+  assert.equal(snapshot.permissions.canonicalCount, snapshot.permissions.ids.length);
+  assert.ok(snapshot.permissions.canonicalCount >= 85);
+  for (const workspacePerm of [
+    "turboism.ui.workspace.modify",
+    "turboism.ui.workspace.observe",
+    "turboism.ui.workspace.intercept",
+  ]) {
+    assert.ok(
+      snapshot.permissions.ids.includes(workspacePerm),
+      `Expected ${workspacePerm} in checked-in directory contract permissions`,
+    );
+  }
   assert.equal(snapshot.pythonAst.quotas.maxVendoredPythonFiles, 1024);
   assert.equal(snapshot.pythonAst.quotas.maxTotalVendoredPythonBytes, 33554432);
   assert.deepEqual(snapshot.pythonAst.quotas.pythonSourceExtensions, [".py", ".pyw"]);
-  assert.equal(snapshot.pythonAst.rules.sensitiveDunderAttrsCount, 14);
-  assert.ok(snapshot.pythonAst.rules.sensitiveDunderAttrs.includes("__dict__"));
-  assert.deepEqual(snapshot.pythonAst.rules.namespaceReflectionBuiltins, [
-    "vars",
-    "globals",
-    "locals",
-  ]);
-  assert.deepEqual(snapshot.pythonAst.rules.allowedPep263Encodings, [
-    "utf-8",
-    "utf8",
-    "utf-8-sig",
-    "utf8-sig",
-  ]);
-  assert.equal(snapshot.pythonAst.rules.filesystemModulesCount, 10);
-  assert.ok(snapshot.pythonAst.rules.filesystemModules.includes("sqlite3"));
-  assert.equal(snapshot.pythonAst.rules.dynamicModulesCount, 18);
-  assert.ok(snapshot.pythonAst.rules.dynamicModules.includes("timeit"));
-  assert.equal(snapshot.pythonAst.rules.processModulesCount, 9);
-  assert.equal(snapshot.pythonAst.rules.osProcessAttrsCount, 23);
-  assert.equal(snapshot.pythonAst.rules.networkModulesCount, 25);
-  assert.ok(snapshot.pythonAst.rules.pathlibReadMethods.includes("open"));
-  assert.equal(snapshot.pythonAst.rules.pathlibWriteMethodsCount, 11);
-  assert.equal(snapshot.pythonAst.rules.pathlibPathOpenAudited, true);
-  assert.ok(snapshot.javaBytecode.representativeTargets.includes("java.awt.Desktop"));
+
+  const rules = snapshot.pythonAst.rules;
+  assert.equal(rules.sensitiveDunderAttrsCount, rules.sensitiveDunderAttrs.length);
+  assert.ok(rules.sensitiveDunderAttrsCount >= 14);
+  assert.ok(rules.sensitiveDunderAttrs.includes("__dict__"));
+  assert.deepEqual(rules.namespaceReflectionBuiltins, ["vars", "globals", "locals"]);
+  assert.deepEqual(rules.allowedPep263Encodings, ["utf-8", "utf8", "utf-8-sig", "utf8-sig"]);
+
+  const arrayRuleChecks = [
+    [
+      "filesystemModules",
+      16,
+      ["codecs", "_codecs", "zipfile", "_bz2", "_lzma", "_dbm", "_gdbm", "sqlite3", "_sqlite3"],
+    ],
+    [
+      "dynamicModules",
+      26,
+      [
+        "importlib",
+        "_imp",
+        "_frozen_importlib",
+        "zipimport",
+        "pkgutil",
+        "pydoc",
+        "pickle",
+        "_pickle",
+        "_operator.attrgetter",
+        "timeit",
+      ],
+    ],
+    [
+      "processModules",
+      10,
+      ["subprocess", "asyncio.subprocess", "multiprocessing", "_multiprocessing"],
+    ],
+    ["osProcessAttrs", 23, ["system", "popen", "startfile"]],
+    ["networkModules", 27, ["socket", "_socket", "ssl", "_ssl", "webbrowser"]],
+    ["partialSensitiveModules", 12, ["os", "io", "_io", "operator", "_operator", "pathlib"]],
+    ["sensitiveWildcardExtraModules", 6, ["shutil", "operator", "_operator"]],
+    ["nativeUnsafeModules", 7, ["ctypes", "_ctypes", "cffi", "mmap"]],
+    ["dynamicBuiltins", 4, ["eval", "exec", "compile", "__import__"]],
+    ["reflectionBuiltins", 3, ["getattr", "setattr", "delattr"]],
+    ["extraSensitiveBuiltins", 8, ["open", "__builtins__", "globals", "locals", "vars"]],
+    ["operatorDynamicAttrs", 1, ["attrgetter"]],
+    ["sysDynamicAttrs", 1, ["modules"]],
+    ["osLikeModules", 3, ["os", "posix", "nt"]],
+    ["ioLikeModules", 2, ["io", "_io"]],
+    ["ioOpenAttrs", 3, ["open", "FileIO", "open_code"]],
+    ["asyncioProcessAttrs", 2, ["create_subprocess_shell", "create_subprocess_exec"]],
+    ["asyncioNetworkAttrs", 3, ["start_server", "open_connection", "create_connection"]],
+    ["tempfileWriteAttrs", 6, ["TemporaryFile", "NamedTemporaryFile"]],
+    ["osWriteAttrs", 15, ["remove", "unlink", "open"]],
+    ["osReadAttrs", 3, ["listdir", "scandir", "walk"]],
+    ["shutilWriteAttrs", 9, ["rmtree", "copy", "move"]],
+    ["pathlibReadMethods", 6, ["open", "read_text"]],
+    ["pathlibWriteMethods", 11, ["write_text", "unlink"]],
+  ];
+
+  for (const [key, minLength, requiredItems] of arrayRuleChecks) {
+    const arr = rules[key];
+    assert.ok(Array.isArray(arr), `Expected pythonAst.rules.${key} to be an array`);
+    assert.equal(
+      rules[`${key}Count`],
+      arr.length,
+      `Expected pythonAst.rules.${key}Count to equal ${key}.length`,
+    );
+    assert.ok(
+      arr.length >= minLength,
+      `Expected pythonAst.rules.${key} to have at least ${minLength} items, got ${arr.length}`,
+    );
+    for (const item of requiredItems) {
+      assert.ok(arr.includes(item), `Expected "${item}" in pythonAst.rules.${key}`);
+    }
+  }
+  assert.equal(rules.pathlibPathOpenAudited, true);
+
+  for (const target of [
+    "java.awt.Desktop",
+    "com.sun.net.httpserver.*",
+    "java.nio.channels.AsynchronousFileChannel",
+    "java.util.Formatter",
+    "java.util.zip.ZipFile",
+    "java.util.jar.JarFile",
+    "javax.imageio.ImageIO",
+    "javax.naming.*",
+  ]) {
+    assert.ok(
+      snapshot.javaBytecode.representativeTargets.includes(target),
+      `Expected ${target} in javaBytecode.representativeTargets`,
+    );
+  }
   assert.ok(
-    snapshot.javaBytecode.representativeTargets.includes(
-      "java.nio.channels.AsynchronousFileChannel",
-    ),
+    snapshot.javaBytecode.targetsByCategory.network_io.includes("com.sun.net.httpserver.*"),
   );
   assert.ok(
     snapshot.javaBytecode.targetsByCategory.filesystem_io.includes(
       "java.nio.file.spi.FileSystemProvider",
     ),
+  );
+  assert.ok(
+    snapshot.javaBytecode.targetsByCategory.filesystem_io.includes("java.util.zip.ZipFile"),
+  );
+  assert.ok(
+    snapshot.javaBytecode.targetsByCategory.filesystem_io.includes("java.util.jar.JarFile"),
+  );
+  assert.ok(snapshot.javaBytecode.targetsByCategory.filesystem_io.includes("java.util.Formatter"));
+  assert.ok(
+    snapshot.javaBytecode.targetsByCategory.filesystem_io.includes("javax.imageio.ImageIO"),
   );
   assert.ok(snapshot.javaBytecode.targetsByCategory.native_or_unsafe.includes("java.lang.Runtime"));
   for (const target of [
@@ -521,15 +674,62 @@ test("checked-in lib/directory-contract/data.json matches expected schema and au
     "java.beans.Statement",
     "java.beans.XMLDecoder",
     "javax.tools.ToolProvider",
+    "javax.naming.*",
   ]) {
     assert.ok(
       snapshot.javaBytecode.targetsByCategory.dynamic_loading_or_reflection.includes(target),
       `Expected ${target} in dynamic_loading_or_reflection`,
     );
   }
-  assert.equal(snapshot.routing.reservedRouteSlugsCount, 11);
-  assert.equal(snapshot.routing.reservedRouteSlugs.length, 11);
+  assert.equal(
+    snapshot.routing.reservedRouteSlugsCount,
+    snapshot.routing.reservedRouteSlugs.length,
+  );
+  assert.ok(snapshot.routing.reservedRouteSlugsCount >= 11);
   assert.ok(snapshot.routing.reservedRouteSlugs.includes("publishers"));
+});
+
+test("checkBetaPublishDocs rejects stale filesystemModules and dynamicModules counts across locales", () => {
+  withTempDir((root) => {
+    const contentRoot = join(root, "content", "docs", "beta");
+    const betaSourceDir = join(REPO_ROOT, "content", "docs", "beta");
+    const copyFixture = (relPath, transform = (text) => text) => {
+      const src = join(betaSourceDir, relPath);
+      const dst = join(contentRoot, relPath);
+      mkdirSync(join(dst, ".."), { recursive: true });
+      writeFileSync(dst, transform(readFileSync(src, "utf8")), "utf8");
+    };
+
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      copyFixture(`build-a-plugin/python-sdk${suffix}.mdx`);
+      copyFixture(`build-a-plugin/overview${suffix}.mdx`);
+      copyFixture(`build-a-plugin/llm-coding-context${suffix}.mdx`);
+      copyFixture(`concepts/automation${suffix}.mdx`);
+      copyFixture(`troubleshooting${suffix}.mdx`);
+      copyFixture(`build-a-plugin/publish${suffix}.mdx`, (raw) =>
+        raw
+          .replace(/(`filesystemModules`\s*[（(])16/g, "$110")
+          .replace(/(`dynamicModules`\s*[（(])26/g, "$118"),
+      );
+    }
+
+    const errors = checkBetaPublishDocs(contentRoot);
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      const pubFile = `build-a-plugin/publish${suffix}.mdx`;
+      assert.ok(
+        errors.some(
+          (msg) => msg.includes("Found stale 10 filesystemModules count") && msg.includes(pubFile),
+        ),
+        `Expected stale filesystemModules count error for ${pubFile}, got: ${errors.join("\n")}`,
+      );
+      assert.ok(
+        errors.some(
+          (msg) => msg.includes("Found stale 18 dynamicModules count") && msg.includes(pubFile),
+        ),
+        `Expected stale dynamicModules count error for ${pubFile}, got: ${errors.join("\n")}`,
+      );
+    }
+  });
 });
 
 test("buildDirectoryContractData produces complete contract from fixture repository", () => {

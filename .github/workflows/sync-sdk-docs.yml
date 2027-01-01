@@ -1,6 +1,8 @@
 name: Sync SDK API Docs
 
 on:
+  repository_dispatch:
+    types: [directory-permissions-updated]
   schedule:
     - cron: "17 */6 * * *" # Check for new approved Java Stable and Python SDK releases every 6 hours.
   workflow_dispatch:
@@ -50,6 +52,34 @@ jobs:
           node scripts/publish-sdk-api.mjs check-beta
           node scripts/publish-sdk-api.mjs check-python
 
+      - name: Check plugin directory upstream HEAD against directory contract snapshot
+        id: directory_target
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          default_branch="$(gh api repos/turboism/turboism-plugin-directory --jq '.default_branch')"
+          upstream_sha="$(gh api "repos/turboism/turboism-plugin-directory/commits/${default_branch}" --jq '.sha')"
+          local_sha="$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync("lib/directory-contract/data.json", "utf8")).sourceCommitFull)')"
+
+          if [ -z "$upstream_sha" ]; then
+            echo "::error::Failed to resolve upstream HEAD commit for turboism/turboism-plugin-directory (${default_branch})."
+            exit 1
+          fi
+
+          directory_changed="false"
+          if [ "$upstream_sha" != "$local_sha" ]; then
+            directory_changed="true"
+          fi
+
+          {
+            printf 'directory_changed=%s\n' "$directory_changed"
+            printf 'upstream_sha=%s\n' "$upstream_sha"
+            printf 'local_sha=%s\n' "$local_sha"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Plugin directory contract check: directory_changed=${directory_changed} (local=${local_sha}, upstream=${upstream_sha})"
+
       - name: Decide whether SDK sync is required
         id: sync_gate
         env:
@@ -58,6 +88,7 @@ jobs:
           STABLE_CHANGED: ${{ steps.targets.outputs.stable_changed }}
           BETA_CHANGED: ${{ steps.targets.outputs.beta_changed }}
           PYTHON_CHANGED: ${{ steps.targets.outputs.python_changed }}
+          DIRECTORY_CHANGED: ${{ steps.directory_target.outputs.directory_changed }}
           JAVA_VERSION: ${{ steps.targets.outputs.version }}
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -67,7 +98,7 @@ jobs:
           pr_number="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
 
           has_version_change="false"
-          if [ "$STABLE_CHANGED" = "true" ] || [ "$BETA_CHANGED" = "true" ] || [ "$PYTHON_CHANGED" = "true" ]; then
+          if [ "$STABLE_CHANGED" = "true" ] || [ "$BETA_CHANGED" = "true" ] || [ "$PYTHON_CHANGED" = "true" ] || [ "${DIRECTORY_CHANGED:-false}" = "true" ]; then
             has_version_change="true"
           fi
 
@@ -77,16 +108,19 @@ jobs:
           fi
 
           should_sync="false"
-          reason="all SDK channels are already synced"
-          if [ "$EVENT_NAME" != "schedule" ] && [ "${FORCE_SYNC:-true}" != "false" ]; then
+          reason="all SDK channels and directory contract are already synced"
+          if [ "$EVENT_NAME" = "repository_dispatch" ]; then
+            should_sync="true"
+            reason="directory-permissions-updated repository_dispatch event"
+          elif [ "$EVENT_NAME" != "schedule" ] && [ "${FORCE_SYNC:-true}" != "false" ]; then
             should_sync="true"
             reason="manual workflow_dispatch run"
           elif [ "$has_version_change" = "true" ]; then
             should_sync="true"
-            reason="one or more SDK channels advanced (stable=${STABLE_CHANGED:-false}, beta=${BETA_CHANGED:-false}, python=${PYTHON_CHANGED:-false})"
+            reason="one or more upstream sources advanced (stable=${STABLE_CHANGED:-false}, beta=${BETA_CHANGED:-false}, python=${PYTHON_CHANGED:-false}, directory=${DIRECTORY_CHANGED:-false})"
           elif [ "$has_orphaned_branch" = "true" ]; then
-            reason="all SDK channels are already synced; ignoring stale remote branch '${branch}' with no open pull request"
-            echo "::notice::All SDK channels are already synced; ignoring stale remote branch '${branch}' (${remote_sha}) with no open pull request. Delete it manually if it is no longer needed."
+            reason="all SDK channels and directory contract are already synced; ignoring stale remote branch '${branch}' with no open pull request"
+            echo "::notice::All SDK channels and directory contract are already synced; ignoring stale remote branch '${branch}' (${remote_sha}) with no open pull request. Delete it manually if it is no longer needed."
           fi
 
           {
@@ -102,9 +136,9 @@ jobs:
               printf '### SDK Sync Skipped (Already Up to Date)\n\n'
               printf -- '- **Reason**: %s\n' "$reason"
               printf -- '- **Target branch**: `%s`\n' "$branch"
-              printf -- '- **Channel diff**: stable=`%s`, beta=`%s`, python=`%s`\n' "${STABLE_CHANGED:-false}" "${BETA_CHANGED:-false}" "${PYTHON_CHANGED:-false}"
+              printf -- '- **Channel diff**: stable=`%s`, beta=`%s`, python=`%s`, directory=`%s`\n' "${STABLE_CHANGED:-false}" "${BETA_CHANGED:-false}" "${PYTHON_CHANGED:-false}" "${DIRECTORY_CHANGED:-false}"
               if [ "$has_orphaned_branch" = "true" ]; then
-                printf -- '- **Stale remote branch**: `%s` (`%s`, no open PR; ignored because all SDK channels are already synced)\n' "$branch" "$remote_sha"
+                printf -- '- **Stale remote branch**: `%s` (`%s`, no open PR; ignored because all SDK channels and directory contract are already synced)\n' "$branch" "$remote_sha"
               fi
             } >> "$GITHUB_STEP_SUMMARY"
           fi

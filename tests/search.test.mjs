@@ -31,6 +31,7 @@ import {
   createChannelSearchHandler,
   normalizeSearchLocale,
 } from "../lib/search-route.mjs";
+import { loadChannelErrorCodesIndex, searchErrorCodes } from "../lib/error-codes-search.mjs";
 import {
   DEFAULT_FUSED_SDK_LIMIT,
   DEFAULT_SEARCH_SCOPE,
@@ -55,6 +56,7 @@ import {
   getAvailableSearchScopes,
 } from "../lib/search-scope.mjs";
 import { CHANNEL_BETA, CHANNEL_STABLE, getChannelFromPathname } from "../lib/channel-routing.mjs";
+import { KEYBOARD_SHORTCUT_ENTRIES, SHORTCUT_GROUPS } from "../lib/keyboard-shortcuts-data.mjs";
 import {
   DEFAULT_CLIENT_SEARCH_CACHE_MAX_SIZE,
   buildOppositeChannelSearchUrl,
@@ -2198,57 +2200,74 @@ test("search API returns reference/error-codes for runtime error codes, fragment
     parser: "dot",
   });
 
-  const apis = [
-    {
-      channel: "stable",
-      prefix: "",
-      api: createI18nSearchAPI("advanced", {
-        i18n,
-        indexes: stableFiles.map(parseMdxRecord(STABLE_CONTENT_ROOT, "")),
-        localeMap: createSearchLocaleMap(),
-      }),
+  const stableApi = createI18nSearchAPI("advanced", {
+    i18n,
+    indexes: stableFiles.map(parseMdxRecord(STABLE_CONTENT_ROOT, "")),
+    localeMap: createSearchLocaleMap(),
+  });
+  const betaApi = createI18nSearchAPI("advanced", {
+    i18n,
+    indexes: betaFiles.map(parseMdxRecord(BETA_CONTENT_ROOT, "/beta")),
+    localeMap: createSearchLocaleMap(),
+  });
+
+  const handler = createChannelSearchHandler({
+    defaultLocale: "en",
+    locales: LOCALES,
+    createStableHandler: () => stableApi,
+    createBetaHandler: () => betaApi,
+    searchErrorCodes: ({ channel, locale, query, limit, includeScore }) => {
+      const index = loadChannelErrorCodesIndex(channel);
+      return searchErrorCodes(index, query, { locale, limit, includeScore });
     },
-    {
-      channel: "beta",
-      prefix: "/beta",
-      api: createI18nSearchAPI("advanced", {
-        i18n,
-        indexes: betaFiles.map(parseMdxRecord(BETA_CONTENT_ROOT, "/beta")),
-        localeMap: createSearchLocaleMap(),
-      }),
-    },
+  });
+
+  const sharedCases = [
+    { query: "PLUGIN_ARTIFACT_HASH_MISMATCH", anchor: "plugin_artifact_hash_mismatch" },
+    { query: "PLUGIN_PENDING_RECOVERY_REQUIRED", anchor: "plugin_pending_recovery_required" },
+    { query: "PLUGIN_DESCRIPTOR_MISSING", anchor: "plugin_descriptor_missing" },
+    { query: "HASH_MISMATCH", anchor: "plugin_artifact_hash_mismatch" },
+    { query: "2", anchor: "exit-code-2" },
+    { query: "3", anchor: "exit-code-3" },
+    { query: "4", anchor: "exit-code-4" },
+    { query: "6", anchor: "exit-code-6" },
+  ];
+  const betaOnlyCases = [
+    { query: "PYTHON_RUNTIME_UNAVAILABLE", anchor: "python_runtime_unavailable" },
   ];
 
-  const sharedFullCodes = [
-    "PLUGIN_ARTIFACT_HASH_MISMATCH",
-    "PLUGIN_PENDING_RECOVERY_REQUIRED",
-    "PLUGIN_DESCRIPTOR_MISSING",
-  ];
-  const betaOnlyFullCodes = ["PYTHON_RUNTIME_UNAVAILABLE"];
-  const exitCodes = ["2", "3", "4", "6"];
-
-  for (const { channel, prefix, api } of apis) {
+  for (const { channel, prefix } of [
+    { channel: "stable", prefix: "" },
+    { channel: "beta", prefix: "/beta" },
+  ]) {
     for (const locale of LOCALES) {
-      const expectedUrl = `/${locale}${prefix}/reference/error-codes`;
-      const queries = [
-        ...sharedFullCodes,
-        ...(channel === "beta" ? betaOnlyFullCodes : []),
-        locale === "en" ? "hash mismatch" : "HASH_MISMATCH",
-        ...exitCodes,
+      const cases = [
+        ...sharedCases,
+        ...(locale === "en"
+          ? [{ query: "hash mismatch", anchor: "plugin_artifact_hash_mismatch" }]
+          : []),
+        ...(channel === "beta" ? betaOnlyCases : []),
       ];
 
-      for (const query of queries) {
+      for (const { query, anchor } of cases) {
+        const expectedAnchorUrl = `/docs/${locale}${prefix}/reference/error-codes#${anchor}`;
         const reqUrl = new URL("https://turboism.dev/docs/api/search");
         reqUrl.searchParams.set("query", query);
         reqUrl.searchParams.set("locale", locale);
+        reqUrl.searchParams.set("channel", channel);
 
-        const response = await api.GET(new Request(reqUrl));
+        const response = await handler(new Request(reqUrl));
         assert.equal(response.status, 200);
         const results = await response.json();
+        const hit = results.find((item) => item.url === expectedAnchorUrl);
         assert.ok(
-          results.some((item) => item.url === expectedUrl),
-          `Expected ${channel}/${locale} query "${query}" to hit ${expectedUrl}, got: ${JSON.stringify(results.slice(0, 5).map((r) => r.url))}`,
+          hit,
+          `Expected ${channel}/${locale} query "${query}" to hit ${expectedAnchorUrl}, got: ${JSON.stringify(results.slice(0, 5).map((r) => r.url))}`,
         );
+        assert.ok(hit.errorCode, `Expected structured errorCode metadata on hit for "${query}"`);
+        assert.equal(hit.errorCode.anchor, anchor);
+        assert.ok(hit.errorCode.groupLabel, "Expected localized groupLabel");
+        assert.ok(hit.errorCode.blockingLabel, "Expected localized blockingLabel");
       }
 
       if (channel === "stable") {
@@ -2258,10 +2277,22 @@ test("search API returns reference/error-codes for runtime error codes, fragment
           locale === "en" ? "error-codes.mdx" : `error-codes.${locale}.mdx`,
         );
         const stableContent = readFileSync(stableErrorCodesPath, "utf8");
-        for (const betaQuery of betaOnlyFullCodes) {
+        for (const { query: betaQuery } of betaOnlyCases) {
           assert.ok(
             !stableContent.includes(betaQuery),
             `Stable ${locale} reference/error-codes must not include Beta-only code "${betaQuery}"`,
+          );
+          const reqUrl = new URL("https://turboism.dev/docs/api/search");
+          reqUrl.searchParams.set("query", betaQuery);
+          reqUrl.searchParams.set("locale", locale);
+          reqUrl.searchParams.set("channel", "stable");
+          const response = await handler(new Request(reqUrl));
+          assert.equal(response.status, 200);
+          const results = await response.json();
+          assert.equal(
+            results.some((item) => item.errorCode?.code === betaQuery),
+            false,
+            `Stable ${locale} search must not leak Beta-only code "${betaQuery}"`,
           );
         }
       }
@@ -2548,5 +2579,69 @@ test("createChannelSearchHandler scope=all uses direct handler.search() without 
     assert.equal(responseJsonCalls, 1);
   } finally {
     Response.json = originalResponseJson;
+  }
+});
+
+test("prebuilt docs search shards expand KeyboardShortcutsReference with group anchors, bindings, and plugin IDs across all 8 (channel, locale) shards", async () => {
+  const generatedDir = path.join(REPO_ROOT, "lib", "generated");
+  const uniquePluginIds = [...new Set(KEYBOARD_SHORTCUT_ENTRIES.map((e) => e.pluginId))];
+  const boundEntries = KEYBOARD_SHORTCUT_ENTRIES.filter((e) => e.keys.winLinux.length > 0);
+  assert.equal(uniquePluginIds.length, 18);
+  assert.equal(boundEntries.length, 25);
+
+  for (const channel of DOCS_SEARCH_CHANNELS) {
+    const expectedPathPrefix =
+      channel === CHANNEL_BETA
+        ? "/beta/reference/keyboard-shortcuts"
+        : "/reference/keyboard-shortcuts";
+
+    for (const locale of DOCS_SEARCH_LOCALES) {
+      const shardPath = path.join(generatedDir, getDocsSearchIndexFilename(channel, locale));
+      assert.ok(existsSync(shardPath), `Missing prebuilt shard ${shardPath}`);
+      const payload = JSON.parse(readFileSync(shardPath, "utf8"));
+      assert.equal(payload.schemaVersion, DOCS_SEARCH_INDEX_SCHEMA_VERSION);
+
+      // Verify serialized index contains all 5 group anchors and all 18 plugin IDs for this locale.
+      const serialized = readFileSync(shardPath, "utf8");
+      for (const group of SHORTCUT_GROUPS) {
+        assert.ok(
+          serialized.includes(`#${group.anchor}`),
+          `Expected #${group.anchor} in ${channel}:${locale} shard`,
+        );
+      }
+
+      const handler = await loadChannelDocsSearchHandler(channel, locale, generatedDir);
+
+      // Query by shortcut keybinding (Alt+K) -> must hit reference/keyboard-shortcuts with a #shortcuts-* anchor.
+      const altKHits = await handler.search("Alt+K", { limit: 60 });
+      assert.ok(
+        altKHits.some(
+          (item) =>
+            item.url.includes(`/${locale}${expectedPathPrefix}#shortcuts-`) ||
+            item.url === `/${locale}${expectedPathPrefix}`,
+        ),
+        `Expected Alt+K to hit /${locale}${expectedPathPrefix} in ${channel}:${locale}`,
+      );
+
+      // Query by plugin ID (warp-deformer-alt-symmetry) -> must hit #shortcuts-modeling-deformation.
+      const pluginHits = await handler.search("warp-deformer-alt-symmetry", { limit: 60 });
+      assert.ok(
+        pluginHits.some(
+          (item) =>
+            item.url === `/${locale}${expectedPathPrefix}#shortcuts-modeling-deformation` ||
+            item.url === `/${locale}${expectedPathPrefix}`,
+        ),
+        `Expected warp-deformer-alt-symmetry to hit /${locale}${expectedPathPrefix}#shortcuts-modeling-deformation in ${channel}:${locale}`,
+      );
+
+      // Every pluginId in KEYBOARD_SHORTCUT_ENTRIES must be retrievable on reference/keyboard-shortcuts.
+      for (const pluginId of uniquePluginIds) {
+        const hits = await handler.search(pluginId, { limit: 60 });
+        assert.ok(
+          hits.some((item) => item.url.startsWith(`/${locale}${expectedPathPrefix}`)),
+          `Expected pluginId "${pluginId}" to hit /${locale}${expectedPathPrefix} in ${channel}:${locale}`,
+        );
+      }
+    }
   }
 });

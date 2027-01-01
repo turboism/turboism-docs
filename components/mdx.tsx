@@ -13,6 +13,7 @@ import {
   CompatibilityReleaseTable,
   CompatibilityReviewedRange,
 } from "@/components/compatibility-tables";
+import { ErrorCodesInteractive } from "@/components/error-codes";
 import { SdkApiChannelNotice } from "@/components/sdk-api-channel-notice";
 import { resolveDocsLinkHref, type DocChannel } from "@/lib/channels";
 import type { Language } from "@/lib/i18n";
@@ -100,6 +101,9 @@ export function getMDXComponents(components?: MDXComponents, linkContext?: MdxLi
     ),
     SdkApiChannelNotice: (props: ComponentProps<typeof SdkApiChannelNotice>) => (
       <SdkApiChannelNotice channel={activeChannel} {...props} />
+    ),
+    ErrorCodesInteractive: (props: ComponentProps<typeof ErrorCodesInteractive>) => (
+      <ErrorCodesInteractive channel={activeChannel} locale={activeLanguage} {...props} />
     ),
     a: (props) => {
       const href = linkContext
