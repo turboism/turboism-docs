@@ -1055,7 +1055,9 @@ test("AnnouncementBanner skips MutationObserver when locale prop is provided and
     constructor(cb) {
       resizeCallback = cb;
     }
-    observe() {}
+    observe(target) {
+      resizeCallback?.([{ target, borderBoxSize: [{ blockSize: target?.offsetHeight ?? 28 }] }]);
+    }
     disconnect() {}
   };
   globalThis.localStorage = {
@@ -1212,7 +1214,9 @@ test("AnnouncementBanner syncs --tb-announcement-offset across motion modes, ded
     constructor(cb) {
       resizeCallback = cb;
     }
-    observe() {}
+    observe(target) {
+      resizeCallback?.([{ target, borderBoxSize: [{ blockSize: target?.offsetHeight ?? 28 }] }]);
+    }
     disconnect() {}
   };
   globalThis.localStorage = {
@@ -1282,6 +1286,352 @@ test("AnnouncementBanner syncs --tb-announcement-offset across motion modes, ded
     for (const cleanup of [...cleanups2, ...cleanups1]) cleanup?.();
     assert.equal(removeCalls.length, removesBeforeCleanup + 1);
     assert.equal(removeCalls[removeCalls.length - 1], "--tb-announcement-offset");
+  } finally {
+    globalThis.document = origDocument;
+    globalThis.window = origWindow;
+    globalThis.ResizeObserver = origResizeObserver;
+    globalThis.localStorage = origLocalStorage;
+  }
+});
+
+test("AnnouncementBanner reads all layout geometry before writing --tb-announcement-offset and avoids duplicate mount measurement", () => {
+  let stateIndex = 0;
+  const states = [];
+  const effects = [];
+  const refs = [];
+  let refIndex = 0;
+
+  const reactMock = {
+    useState(initial) {
+      const idx = stateIndex++;
+      if (!(idx in states)) {
+        states[idx] = typeof initial === "function" ? initial() : initial;
+      }
+      return [
+        states[idx],
+        (next) => {
+          states[idx] = typeof next === "function" ? next(states[idx]) : next;
+        },
+      ];
+    },
+    useEffect(fn) {
+      effects.push(fn);
+    },
+    useRef(initial) {
+      const idx = refIndex++;
+      if (!(idx in refs)) refs[idx] = { current: initial };
+      return refs[idx];
+    },
+  };
+
+  const { AnnouncementBanner, resetAnnouncementCache } = loadAnnouncementBannerModule(reactMock);
+  resetAnnouncementCache();
+
+  const origDocument = globalThis.document;
+  const origWindow = globalThis.window;
+  const origResizeObserver = globalThis.ResizeObserver;
+  const origLocalStorage = globalThis.localStorage;
+
+  const ops = [];
+  let resizeCallback = null;
+  let motionChangeCallback = null;
+  let reducedMotion = false;
+  let observeCalls = 0;
+  let rafScheduledCount = 0;
+  let rafQueue = [];
+  let nextRafId = 1;
+  let currentHeight = 28;
+
+  globalThis.document = {
+    documentElement: {
+      lang: "en",
+      style: {
+        setProperty(name, value) {
+          ops.push(`write:${name}=${value}`);
+        },
+        removeProperty(name) {
+          ops.push(`remove:${name}`);
+        },
+      },
+    },
+  };
+  globalThis.window = {
+    matchMedia: () => ({
+      get matches() {
+        return reducedMotion;
+      },
+      addEventListener(event, cb) {
+        if (event === "change") motionChangeCallback = cb;
+      },
+      removeEventListener(event, cb) {
+        if (event === "change" && motionChangeCallback === cb) motionChangeCallback = null;
+      },
+    }),
+    requestAnimationFrame(cb) {
+      rafScheduledCount++;
+      const id = nextRafId++;
+      rafQueue.push({ id, cb });
+      return id;
+    },
+    cancelAnimationFrame(id) {
+      rafQueue = rafQueue.filter((item) => item.id !== id);
+    },
+  };
+  globalThis.ResizeObserver = class {
+    constructor(cb) {
+      resizeCallback = cb;
+    }
+    observe(target) {
+      observeCalls++;
+      resizeCallback?.([{ target, borderBoxSize: [{ blockSize: currentHeight }] }]);
+    }
+    disconnect() {}
+  };
+  globalThis.localStorage = {
+    getItem: () =>
+      JSON.stringify({
+        raw: "en: Scheduled maintenance across all regions this weekend",
+        fetchedAt: Date.now(),
+      }),
+    setItem() {},
+  };
+
+  const flushRaf = () => {
+    while (rafQueue.length > 0) {
+      const { cb } = rafQueue.shift();
+      cb();
+    }
+  };
+
+  try {
+    // Initial render hydrates cached announcement text.
+    stateIndex = 0;
+    refIndex = 0;
+    effects.length = 0;
+    AnnouncementBanner({ locale: "en" });
+    const cleanups1 = effects.map((fn) => fn());
+
+    // Mount with cached text: ResizeObserver should drive a single initial measurement.
+    ops.length = 0;
+    stateIndex = 0;
+    refIndex = 0;
+    effects.length = 0;
+    const rootEl = {
+      dataset: { scroll: "false" },
+      get offsetHeight() {
+        ops.push("read:offsetHeight");
+        return currentHeight;
+      },
+      get clientWidth() {
+        ops.push("read:clientWidth");
+        return 320;
+      },
+    };
+    const itemEl = {
+      get offsetWidth() {
+        ops.push("read:offsetWidth");
+        return 480;
+      },
+    };
+    refs[0] = { current: rootEl };
+    refs[1] = { current: itemEl };
+
+    AnnouncementBanner({ locale: "en" });
+    const cleanups2 = effects.map((fn) => fn());
+    assert.equal(observeCalls, 1, "ResizeObserver.observe must be called once on mount");
+    assert.equal(
+      rafScheduledCount,
+      1,
+      "mount with ResizeObserver must schedule only one initial rAF",
+    );
+
+    flushRaf();
+    assert.deepEqual(
+      ops,
+      ["read:offsetWidth", "read:clientWidth", "write:--tb-announcement-offset=28px"],
+      "borderBoxSize measurement must read widths before writing --tb-announcement-offset and skip el.offsetHeight",
+    );
+
+    // Fallback path when ResizeObserver entry lacks borderBoxSize: el.offsetHeight + widths must all precede write.
+    ops.length = 0;
+    currentHeight = 40;
+    resizeCallback([{}]);
+    flushRaf();
+    assert.deepEqual(
+      ops,
+      [
+        "read:offsetHeight",
+        "read:offsetWidth",
+        "read:clientWidth",
+        "write:--tb-announcement-offset=40px",
+      ],
+      "fallback height measurement must complete all DOM reads before writing --tb-announcement-offset",
+    );
+
+    // Dynamic prefers-reduced-motion toggle reads fallback el.offsetHeight before writing and skips width reads.
+    ops.length = 0;
+    reducedMotion = true;
+    currentHeight = 64;
+    motionChangeCallback({});
+    flushRaf();
+    assert.deepEqual(
+      ops,
+      ["read:offsetHeight", "write:--tb-announcement-offset=64px"],
+      "reduced-motion change must read el.offsetHeight before writing --tb-announcement-offset",
+    );
+    assert.equal(states[2], false, "reduced motion should disable marquee scroll");
+
+    for (const cleanup of [...cleanups2, ...cleanups1]) cleanup?.();
+  } finally {
+    globalThis.document = origDocument;
+    globalThis.window = origWindow;
+    globalThis.ResizeObserver = origResizeObserver;
+    globalThis.localStorage = origLocalStorage;
+  }
+});
+
+test("AnnouncementBanner falls back to scheduleMeasure when ResizeObserver is unavailable", () => {
+  let stateIndex = 0;
+  const states = [];
+  const effects = [];
+  const refs = [];
+  let refIndex = 0;
+
+  const reactMock = {
+    useState(initial) {
+      const idx = stateIndex++;
+      if (!(idx in states)) {
+        states[idx] = typeof initial === "function" ? initial() : initial;
+      }
+      return [
+        states[idx],
+        (next) => {
+          states[idx] = typeof next === "function" ? next(states[idx]) : next;
+        },
+      ];
+    },
+    useEffect(fn) {
+      effects.push(fn);
+    },
+    useRef(initial) {
+      const idx = refIndex++;
+      if (!(idx in refs)) refs[idx] = { current: initial };
+      return refs[idx];
+    },
+  };
+
+  const { AnnouncementBanner, resetAnnouncementCache } = loadAnnouncementBannerModule(reactMock);
+  resetAnnouncementCache();
+
+  const origDocument = globalThis.document;
+  const origWindow = globalThis.window;
+  const origResizeObserver = globalThis.ResizeObserver;
+  const origLocalStorage = globalThis.localStorage;
+
+  const ops = [];
+  let rafQueue = [];
+  let nextRafId = 1;
+
+  globalThis.document = {
+    documentElement: {
+      lang: "en",
+      style: {
+        setProperty(name, value) {
+          ops.push(`write:${name}=${value}`);
+        },
+        removeProperty(name) {
+          ops.push(`remove:${name}`);
+        },
+      },
+    },
+  };
+  globalThis.window = {
+    matchMedia: () => ({
+      matches: false,
+      addEventListener() {},
+      removeEventListener() {},
+    }),
+    requestAnimationFrame(cb) {
+      const id = nextRafId++;
+      rafQueue.push({ id, cb });
+      return id;
+    },
+    cancelAnimationFrame(id) {
+      rafQueue = rafQueue.filter((item) => item.id !== id);
+    },
+  };
+  globalThis.ResizeObserver = undefined;
+  globalThis.localStorage = {
+    getItem: () =>
+      JSON.stringify({
+        raw: "en: Scheduled maintenance across all regions this weekend",
+        fetchedAt: Date.now(),
+      }),
+    setItem() {},
+  };
+
+  try {
+    stateIndex = 0;
+    refIndex = 0;
+    effects.length = 0;
+    AnnouncementBanner({ locale: "en" });
+    const cleanups1 = effects.map((fn) => fn());
+
+    ops.length = 0;
+    stateIndex = 0;
+    refIndex = 0;
+    effects.length = 0;
+    refs[0] = {
+      current: {
+        dataset: { scroll: "false" },
+        get offsetHeight() {
+          ops.push("read:offsetHeight");
+          return 30;
+        },
+        get clientWidth() {
+          ops.push("read:clientWidth");
+          return 240;
+        },
+      },
+    };
+    refs[1] = {
+      current: {
+        get offsetWidth() {
+          ops.push("read:offsetWidth");
+          return 420;
+        },
+      },
+    };
+
+    AnnouncementBanner({ locale: "en" });
+    const cleanups2 = effects.map((fn) => fn());
+    assert.equal(
+      rafQueue.length,
+      1,
+      "environment without ResizeObserver must fall back to scheduleMeasure()",
+    );
+
+    while (rafQueue.length > 0) {
+      const { cb } = rafQueue.shift();
+      cb();
+    }
+    assert.deepEqual(
+      ops,
+      [
+        "read:offsetHeight",
+        "read:offsetWidth",
+        "read:clientWidth",
+        "write:--tb-announcement-offset=30px",
+      ],
+      "ResizeObserver fallback must read all layout properties before writing --tb-announcement-offset",
+    );
+    assert.equal(
+      states[2],
+      true,
+      "scroll state should still compute accurately without ResizeObserver",
+    );
+
+    for (const cleanup of [...cleanups2, ...cleanups1]) cleanup?.();
   } finally {
     globalThis.document = origDocument;
     globalThis.window = origWindow;
