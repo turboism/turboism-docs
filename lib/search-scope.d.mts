@@ -3,6 +3,8 @@ export type SdkLanguage = "java" | "python";
 export type SdkSymbolKind =
   "package" | "type" | "member" | "module" | "class" | "function" | "variable";
 export type McpSearchKind = "tool" | "resource" | "template" | "prompt";
+export type ErrorCodeSearchKind = "runtime" | "exit-code";
+export type ErrorCodeBlocking = "yes" | "no" | "partial";
 
 export interface SdkSymbolMetadata {
   language: SdkLanguage;
@@ -35,6 +37,25 @@ export interface McpSearchResultItem {
   url: string;
   content: string;
   mcp: McpSearchMetadata;
+}
+
+export interface ErrorCodeSearchMetadata {
+  code: string;
+  kind: ErrorCodeSearchKind;
+  anchor: string;
+  group: string;
+  groupLabel: string;
+  blocking: ErrorCodeBlocking;
+  blockingLabel: string;
+  summary: string;
+}
+
+export interface ErrorCodeSearchResultItem {
+  id: string;
+  type: "page";
+  url: string;
+  content: string;
+  errorCode: ErrorCodeSearchMetadata;
 }
 
 export declare const SEARCH_SCOPE_ALL: "all";
