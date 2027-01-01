@@ -134,6 +134,10 @@ function collectSourceFiles(dir) {
 
 test("RootProvider configures /docs/api/search matching basePath with lazy ChannelSearchDialog and preload: false", () => {
   const nextConfig = readFileSync(path.join(REPO_ROOT, "next.config.ts"), "utf8");
+  const sharedLayout = readFileSync(
+    path.join(REPO_ROOT, "components", "docs-language-layout.tsx"),
+    "utf8",
+  );
   const langLayout = readFileSync(path.join(REPO_ROOT, "app", "[lang]", "layout.tsx"), "utf8");
   const lazyWrapper = readFileSync(
     path.join(REPO_ROOT, "components", "lazy-channel-search-dialog.tsx"),
@@ -142,12 +146,22 @@ test("RootProvider configures /docs/api/search matching basePath with lazy Chann
 
   assert.match(nextConfig, /basePath:\s*["']\/docs["']/);
   assert.doesNotMatch(
+    sharedLayout,
+    /^import\s+\{[^}]*ChannelSearchDialog[^}]*\}\s+from\s+["']@\/components\/channel-search-dialog["']/m,
+    "components/docs-language-layout.tsx must not statically import ChannelSearchDialog",
+  );
+  assert.doesNotMatch(
     langLayout,
     /^import\s+\{[^}]*ChannelSearchDialog[^}]*\}\s+from\s+["']@\/components\/channel-search-dialog["']/m,
     "app/[lang]/layout.tsx must not statically import ChannelSearchDialog",
   );
   assert.match(
     langLayout,
+    /<DocsLanguageLayout\b/,
+    "app/[lang]/layout.tsx must delegate shell rendering to DocsLanguageLayout",
+  );
+  assert.match(
+    sharedLayout,
     /<RootProvider[^>]*search=\{\{[\s\S]*SearchDialog:\s*LazyChannelSearchDialog[\s\S]*preload:\s*false[\s\S]*options:\s*\{[\s\S]*api:\s*["']\/docs\/api\/search["'][\s\S]*tags:\s*searchTags[\s\S]*\}[\s\S]*\}\}/,
     "RootProvider must wire LazyChannelSearchDialog, set preload: false, and pass search.options.api=/docs/api/search with localized tags",
   );
