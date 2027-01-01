@@ -34,6 +34,7 @@ export const MIN_STRICT_PYTHON_ROOT_EXPORTS_VERSION = "0.70.19-beta.2";
 export const REQUIRED_ROOT_PYTHON_EXPORTS = Object.freeze([
   "ClosableSdkObject",
   "DeferredAuthoringTransaction",
+  "ScriptCancelledError",
   "SdkEnum",
   "SdkEnumValue",
   "SdkException",

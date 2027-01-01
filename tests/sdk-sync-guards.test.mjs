@@ -514,8 +514,9 @@ test("buildPythonSdkMetadata returns sorted public modules and committed python-
 });
 
 test("validatePythonRootExports rejects missing root HTML/search exports, Java package leaks, and private search entries", () => {
-  assert.equal(REQUIRED_ROOT_PYTHON_EXPORTS.length, 16);
+  assert.equal(REQUIRED_ROOT_PYTHON_EXPORTS.length, 17);
   assert.ok(REQUIRED_ROOT_PYTHON_EXPORTS.includes("ClosableSdkObject"));
+  assert.ok(REQUIRED_ROOT_PYTHON_EXPORTS.includes("ScriptCancelledError"));
   assert.ok(REQUIRED_ROOT_PYTHON_EXPORTS.includes("SdkWritableStream"));
 
   const fixture = mkdtempSync(path.join(tmpdir(), "turboism-py-root-exports-"));
@@ -541,7 +542,10 @@ test("validatePythonRootExports rejects missing root HTML/search exports, Java p
 
     // Missing symbols from turboism.html + Java Javadoc leak
     const withoutMissingHtmlExports = REQUIRED_ROOT_PYTHON_EXPORTS.filter(
-      (sym) => sym !== "authoring_transaction" && sym !== "ClosableSdkObject",
+      (sym) =>
+        sym !== "authoring_transaction" &&
+        sym !== "ClosableSdkObject" &&
+        sym !== "ScriptCancelledError",
     )
       .map((sym) => `<section id="${sym}"></section>`)
       .join("");
@@ -554,7 +558,8 @@ test("validatePythonRootExports rejects missing root HTML/search exports, Java p
       m: ["turboism", "turboism._runtime"],
       e: [
         ...REQUIRED_ROOT_PYTHON_EXPORTS.filter(
-          (sym) => sym !== "SdkFuture" && sym !== "SdkWritableStream",
+          (sym) =>
+            sym !== "SdkFuture" && sym !== "SdkWritableStream" && sym !== "ScriptCancelledError",
         ).map((sym) => [0, sym, 1, ""]),
         [1, "BridgeConnection", 1, ""],
       ],
@@ -566,6 +571,9 @@ test("validatePythonRootExports rejects missing root HTML/search exports, Java p
       errors.some((msg) => msg.includes('Missing top-level export "authoring_transaction"')),
     );
     assert.ok(errors.some((msg) => msg.includes('Missing top-level export "ClosableSdkObject"')));
+    assert.ok(
+      errors.some((msg) => msg.includes('Missing top-level export "ScriptCancelledError"')),
+    );
     assert.ok(errors.some((msg) => msg.includes("dev.turboism.sdk.")));
     assert.ok(
       errors.some((msg) => msg.includes('Missing top-level search entry "turboism.SdkFuture"')),
@@ -573,6 +581,11 @@ test("validatePythonRootExports rejects missing root HTML/search exports, Java p
     assert.ok(
       errors.some((msg) =>
         msg.includes('Missing top-level search entry "turboism.SdkWritableStream"'),
+      ),
+    );
+    assert.ok(
+      errors.some((msg) =>
+        msg.includes('Missing top-level search entry "turboism.ScriptCancelledError"'),
       ),
     );
     assert.ok(

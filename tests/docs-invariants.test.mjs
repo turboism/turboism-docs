@@ -4120,7 +4120,7 @@ test("validatePythonRootExports gates strict root export checks on >= 0.70.19-be
     // 0.70.19-beta.1 skips strict root exports and disallowed root docstring checks
     assert.deepEqual(validatePythonRootExports(dir, { version: "0.70.19-beta.1" }), []);
 
-    // 0.70.19-beta.2 and 0.70.20 enforce all 16 REQUIRED_ROOT_PYTHON_EXPORTS + disallowed root doc patterns
+    // 0.70.19-beta.2 and 0.70.20 enforce all 17 REQUIRED_ROOT_PYTHON_EXPORTS + disallowed root doc patterns
     for (const strictVersion of ["0.70.19-beta.2", "0.70.20"]) {
       const strictErrors = validatePythonRootExports(dir, { version: strictVersion });
       assert.ok(
@@ -4134,10 +4134,20 @@ test("validatePythonRootExports gates strict root export checks on >= 0.70.19-be
         `Expected missing ClosableSdkObject HTML export error for ${strictVersion}, got: ${strictErrors.join("; ")}`,
       );
       assert.ok(
+        strictErrors.some((msg) => msg.includes('Missing top-level export "ScriptCancelledError"')),
+        `Expected missing ScriptCancelledError HTML export error for ${strictVersion}, got: ${strictErrors.join("; ")}`,
+      );
+      assert.ok(
         strictErrors.some((msg) =>
           msg.includes('Missing top-level search entry "turboism.SdkFuture"'),
         ),
         `Expected missing root search entry error for ${strictVersion}, got: ${strictErrors.join("; ")}`,
+      );
+      assert.ok(
+        strictErrors.some((msg) =>
+          msg.includes('Missing top-level search entry "turboism.ScriptCancelledError"'),
+        ),
+        `Expected missing turboism.ScriptCancelledError search entry error for ${strictVersion}, got: ${strictErrors.join("; ")}`,
       );
       assert.ok(
         strictErrors.some((msg) =>
