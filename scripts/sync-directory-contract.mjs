@@ -17,6 +17,7 @@ const PYTHON_AST_RULES_REL_PATH = join("lib", "submissions", "python-ast-rules.j
 const PYTHON_AST_SCAN_REL_PATH = join("lib", "submissions", "python-ast-scan.mjs");
 const BYTECODE_SCAN_REL_PATH = join("lib", "submissions", "bytecode-scan.mjs");
 const OWNERSHIP_REL_PATH = join("lib", "submissions", "ownership.mjs");
+const PROFILE_CONSTANTS_REL_PATH = join("lib", "profile", "constants.mjs");
 
 const BYTES_PER_MIB = 1024 * 1024;
 
@@ -48,6 +49,19 @@ const REPRESENTATIVE_BYTECODE_TARGETS = Object.freeze([
   "java.beans.XMLDecoder",
   "javax.tools.ToolProvider",
   "javax.naming.*",
+  "java.net.InetAddress",
+  "javax.swing.JEditorPane",
+  "javax.xml.parsers.DocumentBuilder",
+  "javax.xml.parsers.SAXParser",
+  "java.util.logging.FileHandler",
+  "javax.imageio.stream.FileImageInputStream",
+  "javax.imageio.stream.FileImageOutputStream",
+  "java.nio.file.FileSystems",
+  "javax.xml.transform.stream.StreamSource",
+  "javax.xml.transform.stream.StreamResult",
+  "javax.xml.transform.Transformer",
+  "javax.xml.transform.TransformerFactory",
+  "jdk.jshell.*",
 ]);
 
 function isUsableDirectorySourceRoot(resolved) {
@@ -56,7 +70,8 @@ function isUsableDirectorySourceRoot(resolved) {
     existsSync(join(resolved, PYTHON_AST_RULES_REL_PATH)) &&
     existsSync(join(resolved, PYTHON_AST_SCAN_REL_PATH)) &&
     existsSync(join(resolved, BYTECODE_SCAN_REL_PATH)) &&
-    existsSync(join(resolved, OWNERSHIP_REL_PATH))
+    existsSync(join(resolved, OWNERSHIP_REL_PATH)) &&
+    existsSync(join(resolved, PROFILE_CONSTANTS_REL_PATH))
   );
 }
 
@@ -73,7 +88,7 @@ export function resolveDirectorySourceRoot({
   env = process.env,
   extraCandidates = [],
 } = {}) {
-  const notFoundMessage = `turboism-plugin-directory source repository with ${PERMISSION_IDS_REL_PATH}, ${PYTHON_AST_RULES_REL_PATH}, ${PYTHON_AST_SCAN_REL_PATH}, ${BYTECODE_SCAN_REL_PATH}, and ${OWNERSHIP_REL_PATH} not found. Pass its directory or set TURBOISM_PLUGIN_DIRECTORY_ROOT.`;
+  const notFoundMessage = `turboism-plugin-directory source repository with ${PERMISSION_IDS_REL_PATH}, ${PYTHON_AST_RULES_REL_PATH}, ${PYTHON_AST_SCAN_REL_PATH}, ${BYTECODE_SCAN_REL_PATH}, ${OWNERSHIP_REL_PATH}, and ${PROFILE_CONSTANTS_REL_PATH} not found. Pass its directory or set TURBOISM_PLUGIN_DIRECTORY_ROOT.`;
 
   if (sourceArgument) {
     const resolved = resolve(sourceArgument);
@@ -478,24 +493,44 @@ export function parseReservedRouteSlugs(source) {
   };
 }
 
+export function parseAuthorProfileConstants(source) {
+  const normalized = source.replace(/\r\n/g, "\n");
+  const parseConst = (name) => {
+    const match = normalized.match(new RegExp(`export\\s+const\\s+${name}\\s*=\\s*(-?\\d+)\\s*;`));
+    if (!match) {
+      throw new Error(`Could not locate ${name} in lib/profile/constants.mjs`);
+    }
+    return requirePositiveInteger(Number.parseInt(match[1], 10), name);
+  };
+
+  return {
+    maxNicknameLength: parseConst("MAX_NICKNAME_LENGTH"),
+    maxWebsiteLength: parseConst("MAX_WEBSITE_LENGTH"),
+    maxEmailLength: parseConst("MAX_EMAIL_LENGTH"),
+  };
+}
+
 export function buildDirectoryContractData(sourceRoot) {
   const permissionIdsPath = join(sourceRoot, PERMISSION_IDS_REL_PATH);
   const pythonAstRulesPath = join(sourceRoot, PYTHON_AST_RULES_REL_PATH);
   const pythonAstScanPath = join(sourceRoot, PYTHON_AST_SCAN_REL_PATH);
   const bytecodeScanPath = join(sourceRoot, BYTECODE_SCAN_REL_PATH);
   const ownershipPath = join(sourceRoot, OWNERSHIP_REL_PATH);
+  const profileConstantsPath = join(sourceRoot, PROFILE_CONSTANTS_REL_PATH);
 
   const permissionIdsSource = readFileSync(permissionIdsPath, "utf8");
   const pythonAstRulesSource = readFileSync(pythonAstRulesPath, "utf8");
   const pythonAstScanSource = readFileSync(pythonAstScanPath, "utf8");
   const bytecodeScanSource = readFileSync(bytecodeScanPath, "utf8");
   const ownershipSource = readFileSync(ownershipPath, "utf8");
+  const profileConstantsSource = readFileSync(profileConstantsPath, "utf8");
   const { short: sourceCommit, full: sourceCommitFull } = readGitCommit(sourceRoot);
 
   const permissions = parsePermissionIds(permissionIdsSource);
   const pythonAst = parsePythonAstRules(pythonAstRulesSource, pythonAstScanSource);
   const javaBytecode = parseJavaBytecodeRules(bytecodeScanSource);
   const routing = parseReservedRouteSlugs(ownershipSource);
+  const authorProfile = parseAuthorProfileConstants(profileConstantsSource);
 
   return {
     format: DIRECTORY_CONTRACT_FORMAT,
@@ -507,11 +542,13 @@ export function buildDirectoryContractData(sourceRoot) {
       pythonAstScan: "lib/submissions/python-ast-scan.mjs",
       bytecodeScan: "lib/submissions/bytecode-scan.mjs",
       ownership: "lib/submissions/ownership.mjs",
+      profileConstants: "lib/profile/constants.mjs",
     },
     permissions,
     pythonAst,
     javaBytecode,
     routing,
+    authorProfile,
   };
 }
 

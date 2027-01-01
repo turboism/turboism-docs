@@ -2255,10 +2255,22 @@ export const PUBLISH_CONTRACT_BASELINE = Object.freeze({
     representativeTargets: Object.freeze([
       ...DIRECTORY_CONTRACT.javaBytecode.representativeTargets,
     ]),
+    targetsByCategory: Object.freeze(
+      Object.fromEntries(
+        Object.entries(DIRECTORY_CONTRACT.javaBytecode.targetsByCategory).map(
+          ([category, targets]) => [category, Object.freeze([...targets])],
+        ),
+      ),
+    ),
   }),
   routing: Object.freeze({
     reservedRouteSlugsCount: DIRECTORY_CONTRACT.routing.reservedRouteSlugsCount,
     reservedRouteSlugs: Object.freeze([...DIRECTORY_CONTRACT.routing.reservedRouteSlugs]),
+  }),
+  authorProfile: Object.freeze({
+    maxNicknameLength: DIRECTORY_CONTRACT.authorProfile.maxNicknameLength,
+    maxWebsiteLength: DIRECTORY_CONTRACT.authorProfile.maxWebsiteLength,
+    maxEmailLength: DIRECTORY_CONTRACT.authorProfile.maxEmailLength,
   }),
 });
 
@@ -2383,6 +2395,95 @@ const STALE_GITHUB_RELEASE_JAR_ONLY_PATTERNS = [
   /16\s*MiB\s*이하의\s*`?\.jar`?\s*자산|`?\.jar`?\s*자산만\s*표시/,
 ];
 
+const STALE_PER_PLUGIN_AUTHOR_EDIT_PATTERNS = Object.freeze([
+  {
+    label: "stale per-plugin display nickname wizard claim (en)",
+    pattern: /\bset\s+(?:the\s+)?slug,\s*category,\s*tags,\s*display\s+nickname\b/i,
+  },
+  {
+    label: "stale per-plugin display author dashboard edit claim (en)",
+    pattern:
+      /\b(?:update|edit)\s+(?:a\s+)?(?:published\s+plugin'?s|per-plugin)\s+display\s+(?:`?author`?|nickname)\b/i,
+  },
+  {
+    label: "stale per-plugin display nickname wizard claim (zh)",
+    pattern: /在向导中设置[^。\n]{0,30}展示昵称|设置单插件展示昵称/,
+  },
+  {
+    label: "stale per-plugin display author dashboard edit claim (zh)",
+    pattern: /修改(?:已发布插件|单个插件|单插件)的展示\s*`?author`?/,
+  },
+  {
+    label: "stale per-plugin display nickname wizard claim (ja)",
+    pattern: /slug、カテゴリ、タグ、表示ニックネーム/,
+  },
+  {
+    label: "stale per-plugin display author dashboard edit claim (ja)",
+    pattern: /公開済みプラグインの表示\s*`?author`?/,
+  },
+  {
+    label: "stale per-plugin display nickname wizard claim (ko)",
+    pattern: /slug,\s*범주,\s*태그,\s*표시\s*닉네임/,
+  },
+  {
+    label: "stale per-plugin display author dashboard edit claim (ko)",
+    pattern: /공개된\s*플러그인의\s*표시\s*`?author`?/,
+  },
+]);
+
+const BASELINE_GENERIC_BYTECODE_TARGETS = new Set([
+  "java.lang.ProcessBuilder",
+  "java.net.http.*",
+  "java.net.Socket",
+  "java.net.ServerSocket",
+  "java.net.DatagramSocket",
+  "java.net.MulticastSocket",
+  "java.net.URLConnection",
+  "java.net.HttpURLConnection",
+  "java.nio.channels.SocketChannel",
+  "java.nio.channels.ServerSocketChannel",
+  "java.nio.channels.DatagramChannel",
+  "java.nio.channels.AsynchronousServerSocketChannel",
+  "javax.net.ssl.*",
+  "java.net.URL",
+  "java.nio.file.Files",
+  "java.io.FileOutputStream",
+  "java.io.FileWriter",
+  "java.io.RandomAccessFile",
+  "java.nio.channels.FileChannel",
+  "java.io.File",
+  "java.util.Scanner",
+  "java.io.PrintWriter",
+  "java.io.PrintStream",
+  "sun.misc.Unsafe",
+  "jdk.internal.misc.Unsafe",
+  "java.lang.foreign.*",
+  "java.lang.System",
+  "java.net.URLClassLoader",
+  "java.lang.ClassLoader",
+  "java.lang.reflect.*",
+  "java.lang.invoke.MethodHandles$Lookup",
+  "javax.script.*",
+  "java.lang.Class",
+]);
+
+function formatMonitoredBytecodeTargetToken(target) {
+  if (target === "java.awt.Desktop") return target;
+  if (target === "java.lang.Runtime") return "loadLibrary";
+  if (target === "com.sun.net.httpserver.*") return "HttpServer";
+  if (target.endsWith(".*")) return target;
+  return target.slice(target.lastIndexOf(".") + 1);
+}
+
+const MONITORED_BYTECODE_CAPABILITY_TOKENS = Object.freeze([
+  ...new Set(
+    Object.values(PUBLISH_CONTRACT_BASELINE.javaBytecode.targetsByCategory)
+      .flat()
+      .filter((target) => !BASELINE_GENERIC_BYTECODE_TARGETS.has(target))
+      .map(formatMonitoredBytecodeTargetToken),
+  ),
+]);
+
 const SHARED_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
   "POST /api/media/upload",
   "2 MiB",
@@ -2398,16 +2499,20 @@ const SHARED_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
   "missing_security_audit",
   "3 MiB",
   "localStorage",
-  ...PUBLISH_CONTRACT_BASELINE.javaBytecode.representativeTargets.map((target) => {
-    if (target === "java.awt.Desktop") return target;
-    if (target === "java.lang.Runtime") return "loadLibrary";
-    if (target === "com.sun.net.httpserver.*") return "HttpServer";
-    if (target.endsWith(".*")) return target;
-    return target.slice(target.lastIndexOf(".") + 1);
-  }),
+  ...MONITORED_BYTECODE_CAPABILITY_TOKENS,
   "URL.getContent",
   "/publishers/<publisherSlug>",
   ...PUBLISH_CONTRACT_BASELINE.routing.reservedRouteSlugs.map((slug) => `\`${slug}\``),
+  "/api/profile",
+  "AuthorProfileModal",
+  String(PUBLISH_CONTRACT_BASELINE.authorProfile.maxNicknameLength),
+  String(PUBLISH_CONTRACT_BASELINE.authorProfile.maxWebsiteLength),
+  String(PUBLISH_CONTRACT_BASELINE.authorProfile.maxEmailLength),
+  "cross_origin_rejected",
+  "unsupported_media_type",
+  "/api/directory",
+  "`access`",
+  "`perm`",
 ]);
 const BETA_ONLY_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
   "skipped-python",
@@ -2507,7 +2612,10 @@ export function checkStablePublishDocs(contentRoot, requiredLocales = DEFAULT_RE
       continue;
     }
     const raw = readFileSync(filePath, "utf8");
-    for (const { label, pattern } of STALE_ARCHIVE_LIMIT_PATTERNS) {
+    for (const { label, pattern } of [
+      ...STALE_ARCHIVE_LIMIT_PATTERNS,
+      ...STALE_PER_PLUGIN_AUTHOR_EDIT_PATTERNS,
+    ]) {
       if (pattern.test(raw)) {
         errors.push(`Found ${label} in ${rel}`);
       }
@@ -2552,6 +2660,7 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       ...STALE_BETA_VERIFIER_CAP_PATTERNS,
       ...STALE_PREFLIGHT_REQUIRES_CUBISM_FALSE_PATTERNS,
       ...STALE_DUNDER_COUNT_PATTERNS,
+      ...STALE_PER_PLUGIN_AUTHOR_EDIT_PATTERNS,
     ]) {
       if (pattern.test(raw)) {
         errors.push(`Found ${label} in ${rel}`);
