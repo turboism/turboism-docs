@@ -7,13 +7,14 @@ import { test } from "node:test";
 import {
   DIRECTORY_CONTRACT_FORMAT,
   buildDirectoryContractData,
+  parseAuthorProfileConstants,
   parseJavaBytecodeRules,
   parsePermissionIds,
   parsePythonAstRules,
   parseReservedRouteSlugs,
   resolveDirectorySourceRoot,
 } from "../scripts/sync-directory-contract.mjs";
-import { checkBetaPublishDocs } from "../scripts/docs-guards.mjs";
+import { checkBetaPublishDocs, checkStablePublishDocs } from "../scripts/docs-guards.mjs";
 
 const REPO_ROOT = resolve(import.meta.dirname, "..");
 const SYNC_SCRIPT = join(REPO_ROOT, "scripts", "sync-directory-contract.mjs");
@@ -134,6 +135,12 @@ export const RESERVED_ROUTE_SLUGS = Object.freeze([
   "sitemap.xml",
   "robots.txt",
 ]);
+`;
+
+const SAMPLE_PROFILE_CONSTANTS = `
+export const MAX_NICKNAME_LENGTH = 60;
+export const MAX_WEBSITE_LENGTH = 200;
+export const MAX_EMAIL_LENGTH = 120;
 `;
 
 const SAMPLE_BYTECODE_SCAN = `
@@ -278,6 +285,111 @@ const CAPABILITY_RULES = Object.freeze([
     methods: null,
     permissions: Object.freeze([PERMISSION_HOST_UNSAFE]),
   },
+  {
+    category: CAPABILITY_CATEGORIES.NETWORK_IO,
+    matchType: "exact",
+    owner: "java/net/InetAddress",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_NETWORK_FETCH]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.NETWORK_IO,
+    matchType: "exact",
+    owner: "javax/swing/JEditorPane",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_NETWORK_FETCH]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.NETWORK_IO,
+    matchType: "exact",
+    owner: "javax/xml/parsers/DocumentBuilder",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_NETWORK_FETCH]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.NETWORK_IO,
+    matchType: "exact",
+    owner: "javax/xml/parsers/SAXParser",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_NETWORK_FETCH]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.FILESYSTEM_IO,
+    matchType: "exact",
+    owner: "java/util/logging/FileHandler",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_FILE_WRITE]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.FILESYSTEM_IO,
+    matchType: "exact",
+    owner: "javax/imageio/stream/FileImageInputStream",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_FILE_READ]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.FILESYSTEM_IO,
+    matchType: "exact",
+    owner: "javax/imageio/stream/FileImageOutputStream",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_FILE_WRITE]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.FILESYSTEM_IO,
+    matchType: "exact",
+    owner: "java/nio/file/FileSystems",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_FILE_READ, PERMISSION_FILE_WRITE]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.FILESYSTEM_IO,
+    matchType: "exact",
+    owner: "javax/xml/parsers/DocumentBuilder",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_FILE_READ]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.FILESYSTEM_IO,
+    matchType: "exact",
+    owner: "javax/xml/parsers/SAXParser",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_FILE_READ]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.FILESYSTEM_IO,
+    matchType: "exact",
+    owner: "javax/xml/transform/stream/StreamSource",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_FILE_READ]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.FILESYSTEM_IO,
+    matchType: "exact",
+    owner: "javax/xml/transform/stream/StreamResult",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_FILE_WRITE]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.DYNAMIC_LOADING_OR_REFLECTION,
+    matchType: "exact",
+    owner: "javax/xml/transform/Transformer",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_HOST_UNSAFE]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.DYNAMIC_LOADING_OR_REFLECTION,
+    matchType: "exact",
+    owner: "javax/xml/transform/TransformerFactory",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_HOST_UNSAFE]),
+  },
+  {
+    category: CAPABILITY_CATEGORIES.DYNAMIC_LOADING_OR_REFLECTION,
+    matchType: "prefix",
+    owner: "jdk/jshell/",
+    methods: null,
+    permissions: Object.freeze([PERMISSION_HOST_UNSAFE]),
+  },
 ]);
 `;
 
@@ -289,11 +401,13 @@ function createFakeDirectoryRepo(
     pythonAstScan = SAMPLE_PYTHON_AST_SCAN,
     bytecodeScan = SAMPLE_BYTECODE_SCAN,
     ownership = SAMPLE_OWNERSHIP,
+    profileConstants = SAMPLE_PROFILE_CONSTANTS,
     initGit = true,
   } = {},
 ) {
   mkdirSync(join(rootDir, "lib", "permissions"), { recursive: true });
   mkdirSync(join(rootDir, "lib", "submissions"), { recursive: true });
+  mkdirSync(join(rootDir, "lib", "profile"), { recursive: true });
   writeFileSync(join(rootDir, "lib", "permissions", "permission-ids.txt"), permissionIds, "utf8");
   writeFileSync(
     join(rootDir, "lib", "submissions", "python-ast-rules.json"),
@@ -303,6 +417,7 @@ function createFakeDirectoryRepo(
   writeFileSync(join(rootDir, "lib", "submissions", "python-ast-scan.mjs"), pythonAstScan, "utf8");
   writeFileSync(join(rootDir, "lib", "submissions", "bytecode-scan.mjs"), bytecodeScan, "utf8");
   writeFileSync(join(rootDir, "lib", "submissions", "ownership.mjs"), ownership, "utf8");
+  writeFileSync(join(rootDir, "lib", "profile", "constants.mjs"), profileConstants, "utf8");
 
   if (initGit) {
     execFileSync("git", ["init", "-q"], { cwd: rootDir });
@@ -386,6 +501,11 @@ test("parseJavaBytecodeRules extracts normalized categories and verifies represe
   );
   assert.ok(parsed.representativeTargets.includes("java.awt.Desktop"));
   assert.ok(parsed.representativeTargets.includes("java.beans.XMLDecoder"));
+  assert.ok(parsed.representativeTargets.includes("java.net.InetAddress"));
+  assert.ok(parsed.representativeTargets.includes("jdk.jshell.*"));
+  assert.ok(parsed.targetsByCategory.network_io.includes("java.net.InetAddress"));
+  assert.ok(parsed.targetsByCategory.filesystem_io.includes("java.util.logging.FileHandler"));
+  assert.ok(parsed.targetsByCategory.dynamic_loading_or_reflection.includes("jdk.jshell.*"));
 
   assert.throws(
     () => parseJavaBytecodeRules(SAMPLE_BYTECODE_SCAN.replace("java/awt/Desktop", "java/lang/Foo")),
@@ -397,6 +517,31 @@ test("parseJavaBytecodeRules extracts normalized categories and verifies represe
         SAMPLE_BYTECODE_SCAN.replace("java/lang/Runtime", "java/lang/OtherNative"),
       ),
     /java\.lang\.Runtime/,
+  );
+  assert.throws(
+    () => parseJavaBytecodeRules(SAMPLE_BYTECODE_SCAN.replace("jdk/jshell/", "jdk/other/")),
+    /jdk\.jshell\.\*/,
+  );
+});
+
+test("parseAuthorProfileConstants extracts profile length limits and rejects missing or non-positive values", () => {
+  const parsed = parseAuthorProfileConstants(SAMPLE_PROFILE_CONSTANTS);
+  assert.deepEqual(parsed, {
+    maxNicknameLength: 60,
+    maxWebsiteLength: 200,
+    maxEmailLength: 120,
+  });
+
+  assert.throws(
+    () => parseAuthorProfileConstants("export const MAX_NICKNAME_LENGTH = 60;\n"),
+    /MAX_WEBSITE_LENGTH/,
+  );
+  assert.throws(
+    () =>
+      parseAuthorProfileConstants(
+        SAMPLE_PROFILE_CONSTANTS.replace("MAX_EMAIL_LENGTH = 120", "MAX_EMAIL_LENGTH = 0"),
+      ),
+    /positive integer for MAX_EMAIL_LENGTH/,
   );
 });
 
@@ -537,6 +682,20 @@ test("sync-directory-contract CLI writes snapshot and --check detects permission
         ),
       /Directory contract is out of date/,
     );
+
+    // Tampering with authorProfile limits causes --check to fail
+    const tamperedProfile = structuredClone(generated);
+    tamperedProfile.authorProfile.maxNicknameLength = 120;
+    writeFileSync(outputPath, `${JSON.stringify(tamperedProfile, null, 2)}\n`, "utf8");
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [SYNC_SCRIPT, "--check", `--source=${repoDir}`, `--output=${outputPath}`],
+          { encoding: "utf8", stdio: "pipe" },
+        ),
+      /Directory contract is out of date/,
+    );
   });
 });
 
@@ -545,17 +704,22 @@ test("checked-in lib/directory-contract/data.json matches expected schema and st
   const snapshot = JSON.parse(readFileSync(snapshotPath, "utf8"));
   assert.equal(snapshot.format, DIRECTORY_CONTRACT_FORMAT);
   assert.equal(snapshot.permissions.canonicalCount, snapshot.permissions.ids.length);
-  assert.ok(snapshot.permissions.canonicalCount >= 82);
+  assert.ok(snapshot.permissions.canonicalCount >= 85);
   for (const workspacePerm of [
     "turboism.ui.workspace.modify",
     "turboism.ui.workspace.observe",
     "turboism.ui.workspace.intercept",
   ]) {
     assert.ok(
-      !snapshot.permissions.ids.includes(workspacePerm),
-      `Expected ${workspacePerm} to remain removed from the checked-in directory contract permissions`,
+      snapshot.permissions.ids.includes(workspacePerm),
+      `Expected ${workspacePerm} to be present in the checked-in directory contract permissions`,
     );
   }
+  assert.deepEqual(snapshot.authorProfile, {
+    maxNicknameLength: 60,
+    maxWebsiteLength: 200,
+    maxEmailLength: 120,
+  });
   assert.equal(snapshot.pythonAst.quotas.maxVendoredPythonFiles, 1024);
   assert.equal(snapshot.pythonAst.quotas.maxTotalVendoredPythonBytes, 33554432);
   assert.deepEqual(snapshot.pythonAst.quotas.pythonSourceExtensions, [".py", ".pyw"]);
@@ -675,10 +839,39 @@ test("checked-in lib/directory-contract/data.json matches expected schema and st
     "java.beans.XMLDecoder",
     "javax.tools.ToolProvider",
     "javax.naming.*",
+    "javax.xml.transform.Transformer",
+    "javax.xml.transform.TransformerFactory",
+    "jdk.jshell.*",
   ]) {
     assert.ok(
       snapshot.javaBytecode.targetsByCategory.dynamic_loading_or_reflection.includes(target),
       `Expected ${target} in dynamic_loading_or_reflection`,
+    );
+  }
+  for (const target of [
+    "java.net.InetAddress",
+    "javax.swing.JEditorPane",
+    "javax.xml.parsers.DocumentBuilder",
+    "javax.xml.parsers.SAXParser",
+  ]) {
+    assert.ok(
+      snapshot.javaBytecode.targetsByCategory.network_io.includes(target),
+      `Expected ${target} in network_io`,
+    );
+  }
+  for (const target of [
+    "java.util.logging.FileHandler",
+    "javax.imageio.stream.FileImageInputStream",
+    "javax.imageio.stream.FileImageOutputStream",
+    "java.nio.file.FileSystems",
+    "javax.xml.parsers.DocumentBuilder",
+    "javax.xml.parsers.SAXParser",
+    "javax.xml.transform.stream.StreamSource",
+    "javax.xml.transform.stream.StreamResult",
+  ]) {
+    assert.ok(
+      snapshot.javaBytecode.targetsByCategory.filesystem_io.includes(target),
+      `Expected ${target} in filesystem_io`,
     );
   }
   assert.equal(
@@ -687,6 +880,73 @@ test("checked-in lib/directory-contract/data.json matches expected schema and st
   );
   assert.ok(snapshot.routing.reservedRouteSlugsCount >= 11);
   assert.ok(snapshot.routing.reservedRouteSlugs.includes("publishers"));
+});
+
+test("checkStablePublishDocs and checkBetaPublishDocs reject missing PR #274 JDK APIs, missing profile/filter tokens, and stale per-plugin author edit claims across locales", () => {
+  withTempDir((root) => {
+    const stableContentRoot = join(root, "content", "docs", "stable");
+    const stableSourceDir = join(REPO_ROOT, "content", "docs", "stable");
+    const staleWizardSnippets = {
+      "": "You can set the slug, category, tags, display nickname, homepage and support URLs.",
+      ".zh": "你可以直接在向导中设置 slug、分类、标签、展示昵称、主页与支持 URL。",
+      ".ja": "slug、カテゴリ、タグ、表示ニックネーム、ホームページを設定できます。",
+      ".ko": "slug, 범주, 태그, 표시 닉네임, 홈페이지를 설정할 수 있습니다.",
+    };
+    const staleDashboardSnippets = {
+      "": "Verified owners can update a published plugin's display `author`, `homepageUrl`.",
+      ".zh": "已验证的插件所有者可以直接修改已发布插件的展示 `author`、`homepageUrl`。",
+      ".ja": "認証済みの所有者は公開済みプラグインの表示 `author`、`homepageUrl` を編集できます。",
+      ".ko": "인증된 소유자는 공개된 플러그인의 표시 `author`, `homepageUrl`을 수정할 수 있습니다.",
+    };
+
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      const rel = `build-a-plugin/publish${suffix}.mdx`;
+      const src = readFileSync(join(stableSourceDir, rel), "utf8");
+      const mutated =
+        src
+          .replaceAll("jdk.jshell.*", "jdk.removed.*")
+          .replaceAll("InetAddress", "RemovedAddr")
+          .replaceAll("/api/profile", "/api/removed")
+          .replaceAll("`perm`", "`removed`") +
+        `\n${staleWizardSnippets[suffix]}\n${staleDashboardSnippets[suffix]}\n`;
+      const dst = join(stableContentRoot, rel);
+      mkdirSync(join(dst, ".."), { recursive: true });
+      writeFileSync(dst, mutated, "utf8");
+    }
+
+    const errors = checkStablePublishDocs(stableContentRoot);
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      const pubFile = `build-a-plugin/publish${suffix}.mdx`;
+      assert.ok(
+        errors.some((msg) => msg.includes('"jdk.jshell.*"') && msg.includes(pubFile)),
+        `Expected missing jdk.jshell.* error for ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"InetAddress"') && msg.includes(pubFile)),
+        `Expected missing InetAddress error for ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"/api/profile"') && msg.includes(pubFile)),
+        `Expected missing /api/profile error for ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"`perm`"') && msg.includes(pubFile)),
+        `Expected missing \`perm\` error for ${pubFile}`,
+      );
+      assert.ok(
+        errors.some(
+          (msg) => msg.includes("stale per-plugin display nickname") && msg.includes(pubFile),
+        ),
+        `Expected stale per-plugin display nickname error for ${pubFile}`,
+      );
+      assert.ok(
+        errors.some(
+          (msg) => msg.includes("stale per-plugin display author") && msg.includes(pubFile),
+        ),
+        `Expected stale per-plugin display author error for ${pubFile}`,
+      );
+    }
+  });
 });
 
 test("checkBetaPublishDocs rejects stale filesystemModules and dynamicModules counts across locales", () => {
@@ -744,5 +1004,10 @@ test("buildDirectoryContractData produces complete contract from fixture reposit
     assert.equal(data.javaBytecode.categories.length, 5);
     assert.equal(data.routing.reservedRouteSlugsCount, 11);
     assert.ok(data.routing.reservedRouteSlugs.includes("publishers"));
+    assert.deepEqual(data.authorProfile, {
+      maxNicknameLength: 60,
+      maxWebsiteLength: 200,
+      maxEmailLength: 120,
+    });
   });
 });

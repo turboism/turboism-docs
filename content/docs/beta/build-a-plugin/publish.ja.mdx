@@ -20,7 +20,7 @@ Plugin Directory はキュレーション方式です。`reviewed-third-party` �
 - 記述子の schema version 3、4、または 5 を使用します。ディレクトリのプリフライトは schema version 2 を拒否します。
 - 小文字の逆ドメイン形式の `id` を使用します。予約済みの `dev.turboism.*` 名前空間と `dev.turboism.core` は使用できません。
 - `version` は厳密な `MAJOR.MINOR.PATCH` 形式にし、そのプラグインの公開済みすべてのバージョンより高くします。
-- プラグインが使うすべての permission を正確な `reason` 付きで宣言します。ディレクトリのプリフライトとカタログビルドは `isKnownPermissionId` によって **82** 種類の正規 SDK permission ID（履歴・クリップボード・テクスチャアトラス・編集セッション・物理・メッシュ編集・アーカイブ・エクスポートを含む Cubism インターセプト/観測権限を含む）を厳格に検証し、未知の permission ID を拒否します。プリフライトはプロセス実行、ネットワークアクセス、ファイルシステムアクセス、ネイティブまたは unsafe API、動的ロードまたはリフレクションをバイトコード監査し、`java.awt.Desktop`、非同期 NIO チャネル（`AsynchronousFileChannel`、`AsynchronousSocketChannel`）、ソケットファクトリ（`SocketFactory`、`ServerSocketFactory`）、`HttpServer`（`com.sun.net.httpserver.*`）、`URL.getContent`、`FileInputStream`/`FileReader`、`FileSystemProvider`、`Formatter`、`ZipFile`/`JarFile`、`ImageIO`、`Runtime.load`/`loadLibrary`、`java.beans.Expression`/`Statement`/`XMLDecoder`、`javax.tools.ToolProvider`、および `javax.naming.*` などの拡張 JDK 機能も検査します。検出された各機密呼び出しには、一致する宣言済み permission が必要です。
+- プラグインが使うすべての permission を正確な `reason` 付きで宣言します。ディレクトリのプリフライトとカタログビルドは `isKnownPermissionId` によって **85** 種類の正規 SDK permission ID（履歴・クリップボード・テクスチャアトラス・編集セッション・物理・メッシュ編集・アーカイブ・エクスポートを含む Cubism インターセプト/観測権限を含む）を厳格に検証し、未知の permission ID を拒否します。プリフライトはプロセス実行、ネットワークアクセス、ファイルシステムアクセス、ネイティブまたは unsafe API、動的ロードまたはリフレクションをバイトコード監査し、`java.awt.Desktop`、ネットワーク機能（`turboism.network.fetch` が必要：`AsynchronousSocketChannel`、`SocketFactory`、`ServerSocketFactory`、`HttpServer`（`com.sun.net.httpserver.*`）、`URL.getContent`、`InetAddress`、`JEditorPane`、`DocumentBuilder`、`SAXParser`）、ファイルシステム機能（`turboism.file.read` / `turboism.file.write` が必要：`AsynchronousFileChannel`、`FileInputStream`/`FileReader`、`FileSystemProvider`、`Formatter`、`ZipFile`/`JarFile`、`ImageIO`、`FileHandler`、`FileImageInputStream`、`FileImageOutputStream`、`FileSystems`、`DocumentBuilder`、`SAXParser`、`StreamSource`、`StreamResult`）、`Runtime.load`/`loadLibrary`、および動的ロード・リフレクション機能（`turboism.host.unsafe` が必要：`java.beans.Expression`/`Statement`/`XMLDecoder`、`javax.tools.ToolProvider`、`javax.naming.*`、`Transformer`、`TransformerFactory`、`jdk.jshell.*`）などの拡張 JDK 機能も検査します。検出された各機密呼び出しには、一致する宣言済み permission が必要です。
 - `environment.requiresCubism` が `true` の場合は、テスト済みの Editor バージョンを `META-INF/turboism/cubism-versions.json` に宣言します。
 - SDK、Runtime、テストフレームワーク、Live2D のクラスを JAR に含めないでください。サードパーティ提出ではネストした JAR、agent クラス、`META-INF/turboism/hooks`、`META-INF/turboism/contracts/` を追加しません。Beta（`>= 0.70.19-beta.1`）向けカタログ配布 JAR は 32 MiB 以下に保ち、Stable（`<= 0.70.16`）も対象とする場合のみ 16 MiB 以下に保ってください（[成果物サイズの上限](#成果物サイズの上限)を参照）。
 - README ファイルを `META-INF/turboism/readme/` に配置します。英語は `README.md`、任意で `README_zh.md`、`README_ja.md`、`README_ko.md` です。各ファイルは 1 MiB 以下に保ちます。ウィザードはフォルダーまたは ZIP アップロードの外側にある `README*.md` もフォールバックとして読み取ります。
@@ -33,7 +33,7 @@ Plugin Directory はキュレーション方式です。`reviewed-third-party` �
 - `plugin.json`（`schemaVersion` `2`–`5`、`language: "py"` または `"python"`、最大 64 KiB）を ZIP のルートまたは単一のトップレベルフォルダーに置き、入口の `.py` ファイルと補助モジュールを含めます。
 - ローカルランタイムのインストールと Plugin Directory はどちらも同じ Python `.zip` 上限（圧縮後 32 MiB 以下・展開後 128 MiB 以下・エントリ数 2,048 以下）を適用します（ウィザードの生の分割アップロードは正規化前最大 128 MiB）。ディレクトリのプリフライトはさらに圧縮率上限 **100** 倍を強制し、`.pyc`・`.pyo`・`.whl`・`.egg` 拡張子のアーカイブエントリを拒否し、`.so`・`.pyd`・`.dll`・`.dylib` ネイティブ拡張バイナリを手動セキュリティレビュー対象として検出します。Beta（`>= 0.70.19-beta.1`）のデスクトップカタログ検証器（`PluginCatalogVerifier`）も最大 32 MiB のカタログ配布パッケージに対応しています（[成果物サイズの上限](#成果物サイズの上限)を参照）。
 - 絶対パス、上位ディレクトリ参照、シンボリックリンクを含まない安全な相対パスを使用します。`.git`、`.venv`、`__pycache__`、エディター状態、ビルドキャッシュを除外します。
-- 文書化された Python manifest フィールド（任意の `python` オブジェクトと `requiresPython` / `vendorDir` を含む）のみを使用します。プリフライトは未知のフィールドを拒否し、`vendorDir` がアーカイブ内の安全な相対ディレクトリであり、上位参照やシンボリックリンクを含まないことを検証します。従来の v2 省略表記（トップレベル `hotReload`、文字列の `permissions`、文字列の `authors`、`permissions[].reason` の省略、依存関係の `versionRange`/`optional`）は `schemaVersion` が `2` の場合のみ許可されます。`schemaVersion` `3`–`5` では正規フィールド（`category`、`lifecycle.hotReload`、空でない `reason` を持つオブジェクト形式の permission、オブジェクト形式の author、依存関係の `version`/`type`）と任意の `i18n` オブジェクト（`baseName` および `locales`）の検証が必要です。宣言する permission ID はすべて **82** 種類の正規 SDK permission ID（`isKnownPermissionId`）に含まれている必要があります。
+- 文書化された Python manifest フィールド（任意の `python` オブジェクトと `requiresPython` / `vendorDir` を含む）のみを使用します。プリフライトは未知のフィールドを拒否し、`vendorDir` がアーカイブ内の安全な相対ディレクトリであり、上位参照やシンボリックリンクを含まないことを検証します。従来の v2 省略表記（トップレベル `hotReload`、文字列の `permissions`、文字列の `authors`、`permissions[].reason` の省略、依存関係の `versionRange`/`optional`）は `schemaVersion` が `2` の場合のみ許可されます。`schemaVersion` `3`–`5` では正規フィールド（`category`、`lifecycle.hotReload`、空でない `reason` を持つオブジェクト形式の permission、オブジェクト形式の author、依存関係の `version`/`type`）と任意の `i18n` オブジェクト（`baseName` および `locales`）の検証が必要です。宣言する permission ID はすべて **85** 種類の正規 SDK permission ID（`isKnownPermissionId`）に含まれている必要があります。
 - `plugin.json` で `i18n` を宣言すると、プリフライトは ZIP 内から該当する `.properties` ローカライズバンドル（`<baseName>.properties` および `<baseName>_<locale>.properties`）を自動抽出し、ローカライズされた `plugin.name` と `plugin.description` を設定します。
 - プリフライトとランタイムの既定値に注意してください。`environment` または `environment.requiresCubism` が省略または `null` の場合、Plugin Directory プリフライトとランタイム（`PythonPluginManifestReader.normalize`）の双方が `environment.requiresCubism` を `true` として扱います。Cubism に依存しない Python プラグインは `"environment": { "requiresCubism": false }` を明示する必要があります。`turboismApi` の既定値は `[0.70.0,1.0.0)` です。正規の permission ID と Python ランタイム互換の下限 `0.70.17` 以上（例: `"[0.70.17,)"`）を指定してください。
 - パッケージのルートまたは単一のトップレベルフォルダーに `README.md` を含め、任意で `README_zh.md`、`README_ja.md`、`README_ko.md` を含めます。各ファイルは 1 MiB 以下にします。
@@ -78,7 +78,7 @@ Beta（`>= 0.70.19-beta.1`）デスクトップクライアントは Plugin Dire
 
 1. [提出ページ](https://turboism.dev/plugins/submit) を開き、提示されたプロバイダーでサインインします。GitHub Release Import には GitHub サインインが必要です。
 2. **Direct Package Upload** または **GitHub Release Import** を選択します。
-   - **Direct Package Upload** は Java の `.jar`、Python の `.zip`、または展開済みのプラグインフォルダーを受け付けます（生の分割アップロードは最大 128 MiB。正規化後は Java `.jar` が圧縮最大 32 MiB・展開後 128 MiB、Python `.zip` が圧縮後最大 32 MiB・展開後 128 MiB・2,048 エントリ）。ウィザードは OS と IDE の不要ファイルを除去し、単一のトップレベルフォルダーを展開し、圧縮フォルダーから 1 つのプラグイン JAR を抽出し、決定的に再パッケージします。プラグインを再ビルドせずに slug、カテゴリ、タグ、表示ニックネーム、ホームページとサポート URL、ローカライズ概要を設定できます。
+   - **Direct Package Upload** は Java の `.jar`、Python の `.zip`、または展開済みのプラグインフォルダーを受け付けます（生の分割アップロードは最大 128 MiB。正規化後は Java `.jar` が圧縮最大 32 MiB・展開後 128 MiB、Python `.zip` が圧縮後最大 32 MiB・展開後 128 MiB・2,048 エントリ）。ウィザードは OS と IDE の不要ファイルを除去し、単一のトップレベルフォルダーを展開し、圧縮フォルダーから 1 つのプラグイン JAR を抽出し、決定的に再パッケージします。プラグインを再ビルドせずに slug、カテゴリ、タグ、ホームページとサポート URL、ローカライズ概要を設定できます。公開される作成者署名はプラグイン単位ではなく、アカウント単位の **Author Profile**（`AuthorProfileModal` / `/api/profile`）で管理します。
    - **GitHub Release Import** は公開リポジトリの Release と Java `.jar`（圧縮 32 MiB 以下・展開後 128 MiB）または Python `.zip`（圧縮後 32 MiB 以下・展開後 128 MiB・2,048 エントリ）のアセットを 1 つリンクします（Beta `>= 0.70.19-beta.1` デスクトップクライアントは 32 MiB 以下に対応；Stable `<= 0.70.16` 向けのみ 16 MiB 以下に保ってください）。リポジトリの所有者、公開組織のメンバー、または `.github/turboism-publishers.json` に記載されたユーザーである必要があります。
 3. プリフライトを実行し、すべての指摘を解消します。プリフライトは記述子、schema、ID と所有権ルール、バージョン増分、permission、互換性メタデータ、アーカイブ制限、README 上限、Java バイトコードまたは Python AST 監査を検証します。
 4. ディレクトリカードと README プレビューを確認し、パッケージの正当な公開権限を持つことを確認します。
@@ -99,7 +99,7 @@ Beta（`>= 0.70.19-beta.1`）デスクトップクライアントは Plugin Dire
 ### 公開ページとコミュニティ機能
 
 - **評価とバージョン別レビュー**: サインイン済みユーザーはプラグイン詳細ページで 1〜5 つ星の評価とバージョン別レビューを投稿でき、認証済みの所有者は公式な作成者返信を行えます。
-- **検索と絞り込み**: 公開ディレクトリは常駐カテゴリ絞り込みと複数タグの積集合（AND）フィルタリング、およびリリースごとの多言語変更履歴インラインプレビューを備えています。
+- **検索と絞り込み**: 公開ディレクトリはプラグインカード上にコンパクトな権限サマリーを表示し、常駐カテゴリ絞り込み、複数タグの積集合（AND）フィルタリング、`GET /api/directory` の `access` レベルおよび繰り返し指定可能な `perm` パラメーターによる多次元権限フィルタリング、さらにリリースごとの多言語変更履歴インラインプレビューを備えています。
 - **安全性と報告**: 各プラグインページには事前入力済みの問題報告リンクとセキュリティアドバイザリリンクが用意されています。
 
 ### PR 自動マージのセキュリティゲート
@@ -116,7 +116,8 @@ Beta（`>= 0.70.19-beta.1`）デスクトップクライアントは Plugin Dire
 
 - **サードパーティ slug の名前空間とルート**: サードパーティプラグインのカタログ slug は、認証済み GitHub ログインに基づく `<author>-<localSlug>` として名前空間化され、異なる作者間の衝突を防ぎます。公開 URL は `/<ownerLogin>/<localSlug>` となり、公式プラグインは `/<slug>` のまま、公開者プロフィールページは `/publishers/<publisherSlug>` で提供されます。
 - **予約済みルート slug**: `submit`、`dashboard`、`publishers`、`api`、`admin`、`auth`、`login`、`logout`、`not-found`、`sitemap.xml`、`robots.txt` は予約されており使用できません。
-- **なりすまし防止の表示名ルール**: カスタム作成者表示名は 1〜120 文字で、制御文字や双方向オーバーライド文字を含めず、NFKC 正規化後に公式・ブランド用語（`Turboism`、`Live2D`、`Cubism Inc`/`Official`/`Team`/`Staff`、`Official`、`Verified`、`Administrator`、`官方`、`公式`、`공식`）を含まない必要があります。
+- **アカウント単位の Author Profile（`/api/profile`）**: 所有する全プラグインの公開作成者署名は、アカウント単位の **Author Profile**（`AuthorProfileModal`）と `GET`/`PUT`/`POST /api/profile`（認証済み OAuth セッションが必要）で一元管理します。編集可能なフィールドは `nickname`（最大 **60** 文字）、`website`（最大 **200** 文字、`http://` または `https://` のみ）、`email`（最大 **120** 文字）です。`PUT`/`POST` は同一オリジン検証（HTTP `403` `cross_origin_rejected`）と `Content-Type: application/json`（HTTP `415` `unsupported_media_type`）を強制します。公開作成者名はアカウントの `nickname` → 認証済みアカウントログイン名 → 従来のマニフェスト `author` の順でフォールバック解決されます。
+- **従来のマニフェストなりすまし防止表示名ルール**: アカウント単位の `nickname`（最大 60 文字）とは別に、サードパーティプラグインの従来のマニフェスト表示名は 1〜120 文字で制御文字や双方向オーバーライド文字を含めず、NFKC 正規化後に公式・ブランド用語（`Turboism`、`Live2D`、`Cubism Inc`/`Official`/`Team`/`Staff`、`Official`、`Verified`、`Administrator`、`官方`、`公式`、`공식`）を含まないことが検証されます。
 - **カスタム HTTPS URL の正規化**: カスタムの `homepageUrl` および `supportUrl` は最大 2,048 文字の有効な公開 `https://` URL である必要があり、制御文字・双方向オーバーライド文字・埋め込み認証情報（`user:pass@`）、および `localhost`・`.localhost`・ループバック/未指定 IP（`127.0.0.1`、`0.0.0.0`、`[::1]`）・ドットなしホスト名は拒否されます。
 
 ## 公開済みプラグインを更新する
@@ -125,7 +126,7 @@ Beta（`>= 0.70.19-beta.1`）デスクトップクライアントは Plugin Dire
 
 ### ダッシュボードからのメタデータ編集と公開状態の切り替え
 
-- **バージョンを上げないメタデータ編集**: 認証済みの所有者は、Plugin Directory ダッシュボードから公開済みプラグインの表示 `author`、`homepageUrl`、`supportUrl`、`category`、`tags`、およびローカライズ概要（`en`、`zh`/`zh-Hans`、`zh-Hant`、`ja`、`ko`）を、`version` を上げたりパッケージを再アップロードしたりせずに編集できます。すべての変更は同じなりすまし防止・HTTPS URL・カテゴリ・タグ検証を経て公開ディレクトリへ即時反映されます。
+- **バージョンを上げないメタデータ編集**: 認証済みの所有者は、Plugin Directory ダッシュボードから公開済みプラグインの `homepageUrl`、`supportUrl`、`category`、`tags`、およびローカライズ概要（`en`、`zh`/`zh-Hans`、`zh-Hant`、`ja`、`ko`）を、`version` を上げたりパッケージを再アップロードしたりせずに編集できます。すべての変更は同じ HTTPS URL・カテゴリ・タグ検証を経て公開ディレクトリへ即時反映されます。所有する全プラグインの公開作成者名・Web サイト・連絡先メールを変更する場合は、アカウント単位の **Author Profile**（`AuthorProfileModal` / `/api/profile`）を更新してください。
 - **掲載の表示/非表示切り替え**: 認証済みの所有者は、リリースを削除したり新バージョンを再提出したりすることなく、ダッシュボードから公開ディレクトリ上の表示/非表示を直接切り替えられます。
 
 ## 公式プラグインを公開する

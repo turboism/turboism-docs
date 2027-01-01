@@ -2253,12 +2253,12 @@ test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits, 16 MiB 
     const contentRoot = path.join(dir, "content", "docs", "stable");
     const reservedSlugs =
       "`submit` `dashboard` `publishers` `api` `admin` `auth` `login` `logout` `not-found` `sitemap.xml` `robots.txt` /publishers/<publisherSlug>";
-    const sharedCapabilities = `POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 82 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage java.awt.Desktop SocketFactory ServerSocketFactory HttpServer URL.getContent AsynchronousFileChannel AsynchronousSocketChannel FileInputStream FileReader FileSystemProvider Formatter ZipFile JarFile ImageIO loadLibrary Expression Statement XMLDecoder ToolProvider javax.naming.* ${reservedSlugs}`;
+    const sharedCapabilities = `POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 85 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage java.awt.Desktop SocketFactory ServerSocketFactory HttpServer URL.getContent AsynchronousFileChannel AsynchronousSocketChannel FileInputStream FileReader FileSystemProvider Formatter ZipFile JarFile ImageIO loadLibrary Expression Statement XMLDecoder ToolProvider javax.naming.* InetAddress JEditorPane DocumentBuilder SAXParser FileHandler FileImageInputStream FileImageOutputStream FileSystems StreamSource StreamResult Transformer TransformerFactory jdk.jshell.* /api/profile AuthorProfileModal 60 200 120 cross_origin_rejected unsupported_media_type /api/directory \`access\` \`perm\` ${reservedSlugs}`;
     const validPages = {
-      "": `Normalized Java \`.jar\` up to 32 MiB compressed / 128 MiB uncompressed. Stable (\`<= 0.70.16\`) desktop catalog verifier cap is 16 MiB. Enforces **82** canonical SDK permission IDs. ${sharedCapabilities}`,
-      ".zh": `规范化 Java \`.jar\` 压缩上限 32 MiB、解压上限 128 MiB。Stable（\`<= 0.70.16\`）桌面端目录校验器上限为 16 MiB。严格校验 **82** 项规范 SDK 权限 ID。${sharedCapabilities}`,
-      ".ja": `正規化 Java \`.jar\` は圧縮後 32 MiB、展開後 128 MiB。Stable（\`<= 0.70.16\`）デスクトップカタログ検証器は 16 MiB。**82** 種類の正規 SDK permission ID を検証。${sharedCapabilities}`,
-      ".ko": `정규화 Java \`.jar\` 압축 32 MiB, 비압축 128 MiB. Stable(\`<= 0.70.16\`) 데스크톱 카탈로그 검증기 상한은 16 MiB. **82**개 표준 SDK 권한 ID를 검증. ${sharedCapabilities}`,
+      "": `Normalized Java \`.jar\` up to 32 MiB compressed / 128 MiB uncompressed. Stable (\`<= 0.70.16\`) desktop catalog verifier cap is 16 MiB. Enforces **85** canonical SDK permission IDs. ${sharedCapabilities}`,
+      ".zh": `规范化 Java \`.jar\` 压缩上限 32 MiB、解压上限 128 MiB。Stable（\`<= 0.70.16\`）桌面端目录校验器上限为 16 MiB。严格校验 **85** 项规范 SDK 权限 ID。${sharedCapabilities}`,
+      ".ja": `正規化 Java \`.jar\` は圧縮後 32 MiB、展開後 128 MiB。Stable（\`<= 0.70.16\`）デスクトップカタログ検証器は 16 MiB。**85** 種類の正規 SDK permission ID を検証。${sharedCapabilities}`,
+      ".ko": `정규화 Java \`.jar\` 압축 32 MiB, 비압축 128 MiB. Stable(\`<= 0.70.16\`) 데스크톱 카탈로그 검증기 상한은 16 MiB. **85**개 표준 SDK 권한 ID를 검증. ${sharedCapabilities}`,
     };
     for (const [suffix, body] of Object.entries(validPages)) {
       writeFixtureFile(contentRoot, `build-a-plugin/publish${suffix}.mdx`, body);
@@ -2296,8 +2296,14 @@ test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits, 16 MiB 
       );
       assert.ok(errors.some((msg) => msg.includes('"32 MiB"') && msg.includes(pubFile)));
       assert.ok(errors.some((msg) => msg.includes('"0.70.16"') && msg.includes(pubFile)));
-      assert.ok(errors.some((msg) => msg.includes('"82"') && msg.includes(pubFile)));
+      assert.ok(errors.some((msg) => msg.includes('"85"') && msg.includes(pubFile)));
       assert.ok(errors.some((msg) => msg.includes('"java.awt.Desktop"') && msg.includes(pubFile)));
+      assert.ok(errors.some((msg) => msg.includes('"jdk.jshell.*"') && msg.includes(pubFile)));
+      assert.ok(errors.some((msg) => msg.includes('"/api/profile"') && msg.includes(pubFile)));
+      assert.ok(
+        errors.some((msg) => msg.includes('"cross_origin_rejected"') && msg.includes(pubFile)),
+      );
+      assert.ok(errors.some((msg) => msg.includes('"`perm`"') && msg.includes(pubFile)));
       assert.ok(
         errors.some((msg) => msg.includes('"FileSystemProvider"') && msg.includes(pubFile)),
       );
@@ -2332,7 +2338,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
     const contentRoot = path.join(dir, "content", "docs", "beta");
     const reservedSlugs =
       "`submit` `dashboard` `publishers` `api` `admin` `auth` `login` `logout` `not-found` `sitemap.xml` `robots.txt` /publishers/<publisherSlug>";
-    const sharedCapabilities = `POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 82 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage java.awt.Desktop SocketFactory ServerSocketFactory HttpServer URL.getContent AsynchronousFileChannel AsynchronousSocketChannel FileInputStream FileReader FileSystemProvider Formatter ZipFile JarFile ImageIO loadLibrary Expression Statement XMLDecoder ToolProvider javax.naming.* ${reservedSlugs} skipped-python skipped_python_audit NFKC SENSITIVE_DUNDER_ATTRS MAX_ALIAS_PASSES MAX_ALIAS_HOPS 14 __dict__ PEP 263 vars globals locals filesystemModules (16 modules) _codecs _bz2 _lzma _dbm _gdbm sqlite3 _sqlite3 zipfile dynamicModules (26 modules) importlib _imp _frozen_importlib zipimport pkgutil pydoc _pickle _operator.attrgetter timeit processModules asyncio.subprocess _multiprocessing osProcessAttrs networkModules _socket _ssl webbrowser pathlibReadMethods pathlibWriteMethods pathlib.Path.open turboism.host.unsafe 1,024 32 MiB .py .pyw`;
+    const sharedCapabilities = `POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 85 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage java.awt.Desktop SocketFactory ServerSocketFactory HttpServer URL.getContent AsynchronousFileChannel AsynchronousSocketChannel FileInputStream FileReader FileSystemProvider Formatter ZipFile JarFile ImageIO loadLibrary Expression Statement XMLDecoder ToolProvider javax.naming.* InetAddress JEditorPane DocumentBuilder SAXParser FileHandler FileImageInputStream FileImageOutputStream FileSystems StreamSource StreamResult Transformer TransformerFactory jdk.jshell.* /api/profile AuthorProfileModal 60 200 120 cross_origin_rejected unsupported_media_type /api/directory \`access\` \`perm\` ${reservedSlugs} skipped-python skipped_python_audit NFKC SENSITIVE_DUNDER_ATTRS MAX_ALIAS_PASSES MAX_ALIAS_HOPS 14 __dict__ PEP 263 vars globals locals filesystemModules (16 modules) _codecs _bz2 _lzma _dbm _gdbm sqlite3 _sqlite3 zipfile dynamicModules (26 modules) importlib _imp _frozen_importlib zipimport pkgutil pydoc _pickle _operator.attrgetter timeit processModules asyncio.subprocess _multiprocessing osProcessAttrs networkModules _socket _ssl webbrowser pathlibReadMethods pathlibWriteMethods pathlib.Path.open turboism.host.unsafe 1,024 32 MiB .py .pyw`;
     const pythonPreflightTokens = "100 .pyc .pyo .whl .egg .so .pyd .dll .dylib";
     const validPublishPages = {
       "": [
@@ -2605,8 +2611,20 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         `Expected stale 13 sensitive dunder attributes violation in ${pubFile}`,
       );
       assert.ok(
-        errors.some((msg) => msg.includes('"82"') && msg.includes(pubFile)),
-        `Expected missing 82 permission count violation in ${pubFile}`,
+        errors.some((msg) => msg.includes('"85"') && msg.includes(pubFile)),
+        `Expected missing 85 permission count violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"jdk.jshell.*"') && msg.includes(pubFile)),
+        `Expected missing jdk.jshell.* violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"/api/profile"') && msg.includes(pubFile)),
+        `Expected missing /api/profile violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"`access`"') && msg.includes(pubFile)),
+        `Expected missing \`access\` violation in ${pubFile}`,
       );
       assert.ok(
         errors.some((msg) => msg.includes('"`publishers`"') && msg.includes(pubFile)),

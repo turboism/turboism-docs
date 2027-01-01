@@ -20,7 +20,7 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 - 使用描述符 schema 版本 3、4 或 5。插件目录预检会拒绝 schema 版本 2。
 - `id` 使用小写反向域名。不要使用保留的 `dev.turboism.*` 命名空间或 `dev.turboism.core`。
 - `version` 使用严格的 `MAJOR.MINOR.PATCH`，并且高于该插件所有已发布版本。
-- 为插件用到的每个权限声明准确的 `reason`。插件目录预检与目录构建会通过 `isKnownPermissionId` 严格校验 **82** 项规范 SDK 权限 ID（含 Cubism 拦截与观测权限，如历史、剪贴板、纹理图集、编辑会话、物理、网格编辑、归档与导出），未知权限 ID 将被直接拒绝。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射，并覆盖 `java.awt.Desktop`、异步 NIO 通道（`AsynchronousFileChannel`、`AsynchronousSocketChannel`）、套接字工厂（`SocketFactory`、`ServerSocketFactory`）、`HttpServer`（`com.sun.net.httpserver.*`）、`URL.getContent`、`FileInputStream`/`FileReader`、`FileSystemProvider`、`Formatter`、`ZipFile`/`JarFile`、`ImageIO`、`Runtime.load`/`loadLibrary`、`java.beans.Expression`/`Statement`/`XMLDecoder`、`javax.tools.ToolProvider` 以及 `javax.naming.*` 等扩展 JDK 能力检查。每项检测到的敏感调用都需要有匹配的已声明权限。
+- 为插件用到的每个权限声明准确的 `reason`。插件目录预检与目录构建会通过 `isKnownPermissionId` 严格校验 **85** 项规范 SDK 权限 ID（含 Cubism 拦截与观测权限，如历史、剪贴板、纹理图集、编辑会话、物理、网格编辑、归档与导出），未知权限 ID 将被直接拒绝。预检会执行字节码审计，检查进程执行、网络访问、文件系统访问、原生或 unsafe API，以及动态加载或反射，并覆盖：`java.awt.Desktop`；网络能力（要求 `turboism.network.fetch`）如异步 NIO 通道（`AsynchronousSocketChannel`）、套接字工厂（`SocketFactory`、`ServerSocketFactory`）、`HttpServer`（`com.sun.net.httpserver.*`）、`URL.getContent`、`InetAddress`、`JEditorPane`、`DocumentBuilder` 与 `SAXParser`；文件系统能力（要求 `turboism.file.read` / `turboism.file.write`）如 `AsynchronousFileChannel`、`FileInputStream`/`FileReader`、`FileSystemProvider`、`Formatter`、`ZipFile`/`JarFile`、`ImageIO`、`FileHandler`、`FileImageInputStream`、`FileImageOutputStream`、`FileSystems`、`DocumentBuilder`、`SAXParser`、`StreamSource` 与 `StreamResult`；原生加载 `Runtime.load`/`loadLibrary`；以及动态加载与反射（要求 `turboism.host.unsafe`）如 `java.beans.Expression`/`Statement`/`XMLDecoder`、`javax.tools.ToolProvider`、`javax.naming.*`、`Transformer`、`TransformerFactory` 与 `jdk.jshell.*` 等扩展 JDK 能力检查。每项检测到的敏感调用都需要有匹配的已声明权限。
 - 当 `environment.requiresCubism` 为 `true` 时，在 `META-INF/turboism/cubism-versions.json` 中声明已测试的 Editor 版本。
 - 不要把 SDK、Runtime、测试框架和 Live2D 类打入 JAR。第三方提交不要包含嵌套 JAR、agent 类、`META-INF/turboism/hooks` 或 `META-INF/turboism/contracts/`。面向 Beta（`>= 0.70.19-beta.1`）分发时，通过目录分发的 JAR 上限为 32 MiB；若需同时兼容 Stable（`<= 0.70.16`），请控制在 16 MiB 以内（参见[产物大小限制](#产物大小限制)）。
 - 在 `META-INF/turboism/readme/` 下放置 README 文件：英文使用 `README.md`，可选 `README_zh.md`、`README_ja.md` 和 `README_ko.md`。每个文件不得超过 1 MiB。上传文件夹或 ZIP 时，向导也会读取外层的 `README*.md` 文件作为回退。
@@ -33,7 +33,7 @@ description: 通过精选插件目录或官方发布流程打包、预检并发�
 - 将 `plugin.json`（`schemaVersion` `2`–`5`、`language: "py"` 或 `"python"`，最大 64 KiB）放在 ZIP 根目录或单一顶层文件夹中，并包含入口 `.py` 文件和辅助模块。
 - 本地运行时安装与插件目录对 Python `.zip` 执行一致的上限：压缩后不超过 32 MiB、解压后不超过 128 MiB、条目数不超过 2,048（向导的原始分片上传在规范化前仍接受最大 128 MiB）。插件目录预检同时强制执行最大 **100** 倍压缩比上限，禁止归档中包含 `.pyc`、`.pyo`、`.whl`、`.egg` 后缀文件，并将 `.so`、`.pyd`、`.dll`、`.dylib` 原生扩展二进制文件识别为需要人工安全审核。Beta（`>= 0.70.19-beta.1`）桌面端目录校验器（`PluginCatalogVerifier`）同样支持最大 32 MiB 的目录分发包（参见[产物大小限制](#产物大小限制)）。
 - 仅使用安全的相对路径，不得包含绝对路径、目录穿越片段或符号链接。排除 `.git`、`.venv`、`__pycache__`、编辑器状态和构建缓存。
-- 仅使用文档列出的 Python manifest 字段（包括可选的 `python` 对象及其 `requiresPython` 和 `vendorDir`）；预检会拒绝未知字段，并校验 `vendorDir` 是归档内安全存在的相对目录且不含路径穿越或符号链接。旧版 v2 简写字段（顶层 `hotReload`、字符串 `permissions`、字符串 `authors`、可省略的 `permissions[].reason` 以及依赖项 `versionRange`/`optional`）仅在 `schemaVersion` 为 `2` 时允许；`schemaVersion` `3`–`5` 必须使用规范字段（`category`、`lifecycle.hotReload`、带非空 `reason` 的对象权限、对象作者及依赖项 `version`/`type`）并校验可选 `i18n` 对象（`baseName` 与 `locales`）。所有声明的权限 ID 同样必须属于 **82** 项规范 SDK 权限 ID（`isKnownPermissionId`）。
+- 仅使用文档列出的 Python manifest 字段（包括可选的 `python` 对象及其 `requiresPython` 和 `vendorDir`）；预检会拒绝未知字段，并校验 `vendorDir` 是归档内安全存在的相对目录且不含路径穿越或符号链接。旧版 v2 简写字段（顶层 `hotReload`、字符串 `permissions`、字符串 `authors`、可省略的 `permissions[].reason` 以及依赖项 `versionRange`/`optional`）仅在 `schemaVersion` 为 `2` 时允许；`schemaVersion` `3`–`5` 必须使用规范字段（`category`、`lifecycle.hotReload`、带非空 `reason` 的对象权限、对象作者及依赖项 `version`/`type`）并校验可选 `i18n` 对象（`baseName` 与 `locales`）。所有声明的权限 ID 同样必须属于 **85** 项规范 SDK 权限 ID（`isKnownPermissionId`）。
 - 当 `plugin.json` 声明了 `i18n` 时，预检会自动从 ZIP 中提取对应的 `.properties` 多语包（`<baseName>.properties` 与 `<baseName>_<locale>.properties`），用于填充本地化 `plugin.name` 与 `plugin.description`。
 - 注意预检与运行时默认值：当 `environment` 或 `environment.requiresCubism` 省略或为 `null` 时，插件目录预检与运行时（`PythonPluginManifestReader.normalize`）均将 `environment.requiresCubism` 默认设为 `true`。不依赖 Cubism 的 Python 插件必须显式声明 `"environment": { "requiresCubism": false }`。省略 `turboismApi` 时默认为 `[0.70.0,1.0.0)`；请声明规范的权限 ID 并将 `turboismApi` 设置为下限至少为 `0.70.17` 的范围（例如 `"[0.70.17,)"`）以确保 Python 运行时兼容。
 - 在包根目录或单一顶层文件夹中包含 `README.md`，可选 `README_zh.md`、`README_ja.md` 和 `README_ko.md`。每个文件不得超过 1 MiB。
@@ -78,7 +78,7 @@ Beta（`>= 0.70.19-beta.1`）桌面客户端支持最大 **32 MiB** 的目录分
 
 1. 打开[提交页面](https://turboism.dev/plugins/submit)，使用站点提供的登录方式登录。GitHub Release 导入需要使用 GitHub 登录。
 2. 选择 **直接上传包** 或 **GitHub Release 导入**。
-   - **直接上传包** 接受 Java `.jar`、Python `.zip` 或解压后的插件文件夹（原始分片上传最大 128 MiB；规范化后 Java `.jar` 最大 32 MiB 压缩 / 128 MiB 解压，Python `.zip` 最大 32 MiB 压缩 / 128 MiB 解压 / 2,048 个条目）。向导会清理系统与 IDE 垃圾文件、解包单一顶层文件夹、从压缩文件夹中提取单个插件 JAR，并确定性地重新打包。你可以直接在向导中设置 slug、分类、标签、展示昵称、主页与支持 URL，以及本地化简介，无需重新构建插件。
+   - **直接上传包** 接受 Java `.jar`、Python `.zip` 或解压后的插件文件夹（原始分片上传最大 128 MiB；规范化后 Java `.jar` 最大 32 MiB 压缩 / 128 MiB 解压，Python `.zip` 最大 32 MiB 压缩 / 128 MiB 解压 / 2,048 个条目）。向导会清理系统与 IDE 垃圾文件、解包单一顶层文件夹、从压缩文件夹中提取单个插件 JAR，并确定性地重新打包。你可以直接在向导中设置 slug、分类、标签、主页与支持 URL 以及本地化简介，无需重新构建插件。公开作者署名统一通过账号级 **Author Profile**（`AuthorProfileModal` / `/api/profile`）管理，不再按单个插件单独设置。
    - **GitHub Release 导入** 关联公开仓库的 Release 和一个 Java `.jar`（最大 32 MiB 压缩、128 MiB 解压）或 Python `.zip`（最大 32 MiB 压缩、128 MiB 解压、2,048 个条目）资产（Beta `>= 0.70.19-beta.1` 桌面端支持最大 32 MiB；仅需兼容 Stable `<= 0.70.16` 时请保持在 16 MiB 以内）。你必须是仓库所有者、发布组织成员，或列在 `.github/turboism-publishers.json` 中。
 3. 运行预检并解决所有问题。预检会校验描述符、schema、ID 与归属规则、版本递增、权限、兼容性元数据、归档限制、README 大小以及 Java 字节码或 Python AST 审计。
 4. 检查目录卡片和 README 预览，然后确认你拥有该包的合法发布权限。
@@ -99,7 +99,7 @@ Beta（`>= 0.70.19-beta.1`）桌面客户端支持最大 **32 MiB** 的目录分
 ### 公开页面与社区能力
 
 - **评分与版本评价**：登录用户可在插件详情页提交 1–5 星评分与按版本关联的评价，已验证的插件所有者可发布官方作者回复。
-- **发现与筛选**：公开目录提供常驻分类筛选与多标签交集筛选，并在版本列表中支持多语言变更日志内联预览。
+- **发现与筛选**：公开目录在插件卡片上提供紧凑权限摘要，并支持常驻分类筛选、多标签交集筛选、通过 `GET /api/directory` 的 `access` 访问级别与可重复 `perm` 参数进行多维权限筛选，以及版本列表中的多语言变更日志内联预览。
 - **安全与举报**：每个插件页面均提供预填举报与安全通告链接，方便社区反馈与漏洞上报。
 
 ### PR 自动合并安全门禁
@@ -116,7 +116,8 @@ Beta（`>= 0.70.19-beta.1`）桌面客户端支持最大 **32 MiB** 的目录分
 
 - **第三方 Slug 命名空间与路由**：第三方插件的目录 slug 会按已验证的 GitHub 登录名加上作者命名空间 `<author>-<localSlug>`，避免不同作者之间冲突，对外路由为 `/<ownerLogin>/<localSlug>`。官方插件保持在 `/<slug>`，发布者主页位于 `/publishers/<publisherSlug>`。
 - **保留路由 Slug**：`submit`、`dashboard`、`publishers`、`api`、`admin`、`auth`、`login`、`logout`、`not-found`、`sitemap.xml` 与 `robots.txt` 为系统保留路径，不可申请。
-- **反冒充展示昵称规则**：自定义作者展示名称须为 1–120 个字符，不得包含控制字符或双向覆盖字符，并在 NFKC 规范化后禁止包含官方或品牌保留词，如 `Turboism`、`Live2D`、`Cubism Inc`/`Official`/`Team`/`Staff`、`Official`、`Verified`、`Administrator`、`官方`、`公式` 和 `공식`。
+- **账号级 Author Profile（`/api/profile`）**：你名下所有插件的公开作者署名统一在账号级 **Author Profile**（`AuthorProfileModal`）中通过 `GET`、`PUT`、`POST /api/profile`（需已登录 OAuth 会话）管理。可编辑字段包括 `nickname`（不超过 **60** 个字符）、`website`（不超过 **200** 个字符，仅允许 `http://` 或 `https://`）和 `email`（不超过 **120** 个字符）。`PUT`/`POST` 会强制校验同源请求（HTTP `403` `cross_origin_rejected`）与 `Content-Type: application/json`（HTTP `415` `unsupported_media_type`）。公开作者署名按以下回退顺序解析：账号 `nickname` → 已验证账号登录名 → 历史清单 `author`。
+- **历史清单反冒充展示名规则**：与账号级 `nickname`（最多 60 个字符）相区分，第三方插件历史清单中的展示名称校验范围为 1–120 个字符，不得包含控制字符或双向覆盖字符，并在 NFKC 规范化后禁止包含官方或品牌保留词，如 `Turboism`、`Live2D`、`Cubism Inc`/`Official`/`Team`/`Staff`、`Official`、`Verified`、`Administrator`、`官方`、`公式` 和 `공식`。
 - **自定义 HTTPS URL 规范化**：自定义 `homepageUrl` 和 `supportUrl` 必须是有效的公开 `https://` 网址，长度不超过 2,048 个字符，不得包含控制字符、双向覆盖字符或内嵌凭据（`user:pass@`），且禁止指向 `localhost`、`.localhost`、回环/未指定 IP（`127.0.0.1`、`0.0.0.0`、`[::1]`）或不含点号的主机名。
 
 ## 更新已发布的插件
@@ -125,7 +126,7 @@ Beta（`>= 0.70.19-beta.1`）桌面客户端支持最大 **32 MiB** 的目录分
 
 ### 在控制台编辑元数据或切换可见性
 
-- **无需提升版本即可编辑元数据**：已验证的插件所有者可以直接在插件目录控制台中修改已发布插件的展示 `author`、`homepageUrl`、`supportUrl`、`category`、`tags` 以及本地化简介（`en`、`zh`/`zh-Hans`、`zh-Hant`、`ja`、`ko`），无需提升 `version` 或重新上传插件包。所有修改都会经过相同的反冒充、HTTPS URL、分类和标签校验，并立即刷新公开目录。
+- **无需提升版本即可编辑元数据**：已验证的插件所有者可以直接在插件目录控制台中修改已发布插件的 `homepageUrl`、`supportUrl`、`category`、`tags` 以及本地化简介（`en`、`zh`/`zh-Hans`、`zh-Hant`、`ja`、`ko`），无需提升 `version` 或重新上传插件包。所有修改都会经过相同的 HTTPS URL、分类和标签校验，并立即刷新公开目录。如需更改名下所有插件的公开作者名称、个人主页或联系邮箱，请在账号级 **Author Profile**（`AuthorProfileModal` / `/api/profile`）中统一编辑。
 - **切换列表可见性**：已验证的所有者可以直接在控制台中隐藏或重新显示已发布的插件，无需删除发布记录或提交新版本。
 
 ## 发布官方插件
