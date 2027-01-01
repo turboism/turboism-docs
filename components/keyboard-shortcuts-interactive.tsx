@@ -12,7 +12,9 @@ import {
   type ReactNode,
 } from "react";
 import { Check, Keyboard, Printer, RotateCcw, Search, X } from "lucide-react";
+import { useInteractiveReferenceNavigation } from "@/components/use-interactive-reference-navigation";
 import { copyMarkdownText } from "@/lib/copy-markdown.mjs";
+import { decodeHashAnchor } from "@/lib/hash-anchor.mjs";
 import {
   detectPlatformFromNavigator,
   filterKeyboardShortcutsIndex,
@@ -97,16 +99,6 @@ function getServerStoredPlatformSnapshot(): ShortcutPlatform | null {
   return null;
 }
 
-function decodeHashAnchor(rawHash: string): string {
-  const trimmed = rawHash.replace(/^#/, "");
-  if (!trimmed) return "";
-  try {
-    return decodeURIComponent(trimmed);
-  } catch {
-    return trimmed;
-  }
-}
-
 function subscribeHashStore(callback: () => void) {
   if (typeof window === "undefined") return () => {};
   window.addEventListener("hashchange", callback);
@@ -151,7 +143,6 @@ export function KeyboardShortcutsInteractive({
   const searchInputId = useId();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const pendingScrollAnchorRef = useRef<string | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeCopyButtonRef = useRef<HTMLButtonElement | null>(null);
 
@@ -181,7 +172,6 @@ export function KeyboardShortcutsInteractive({
   const [query, setQuery] = useState("");
   const [selectedGroup, setSelectedGroup] = useState<ShortcutGroupId | "all">("all");
   const [selectedKind, setSelectedKind] = useState<ShortcutKind | "all">("all");
-  const [liveAnnouncement, setLiveAnnouncement] = useState("");
 
   const filterResult = useMemo(
     () =>
@@ -193,11 +183,6 @@ export function KeyboardShortcutsInteractive({
     [filterIndex, query, selectedGroup, selectedKind],
   );
 
-  const filterResultRef = useRef(filterResult);
-  useEffect(() => {
-    filterResultRef.current = filterResult;
-  }, [filterResult]);
-
   const hasGroupDynamicCounts = query.trim().length > 0 || selectedKind !== "all";
 
   const resetFilters = useCallback(() => {
@@ -206,12 +191,17 @@ export function KeyboardShortcutsInteractive({
     setSelectedKind("all");
   }, []);
 
-  const announce = useCallback((message: string) => {
-    setLiveAnnouncement("");
-    requestAnimationFrame(() => {
-      setLiveAnnouncement(message);
-    });
-  }, []);
+  const { liveAnnouncement, announce, flushPendingScroll } = useInteractiveReferenceNavigation({
+    isAnchorHidden: (anchor) => isShortcutAnchorHiddenInIndex(anchor, filterIndex, filterResult),
+    onRevealHiddenAnchor: () => {
+      setQuery("");
+      setSelectedGroup("all");
+      setSelectedKind("all");
+    },
+    checkInitialHash: true,
+    scrollBlock: "start",
+    respectReducedMotionSmooth: true,
+  });
 
   const resetCopyButtonState = useCallback(
     (button: HTMLButtonElement | null) => {
@@ -353,62 +343,8 @@ export function KeyboardShortcutsInteractive({
       }
     });
 
-    if (
-      pendingScrollAnchorRef.current &&
-      !isShortcutAnchorHiddenInIndex(pendingScrollAnchorRef.current, filterIndex, filterResult)
-    ) {
-      const targetId = pendingScrollAnchorRef.current;
-      pendingScrollAnchorRef.current = null;
-      requestAnimationFrame(() => {
-        const target = document.getElementById(targetId);
-        if (!target) return;
-        const prefersReducedMotion =
-          typeof window !== "undefined" &&
-          typeof window.matchMedia === "function" &&
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        target.scrollIntoView({
-          behavior: prefersReducedMotion ? "auto" : "smooth",
-          block: "start",
-        });
-      });
-    }
-  }, [filterIndex, filterResult]);
-
-  // Ensure #shortcuts-* and #shortcut-* navigation never lands on a filtered-out entry.
-  useEffect(() => {
-    function revealAnchorIfHidden(rawHash: string) {
-      const anchor = decodeHashAnchor(rawHash);
-      if (!anchor) return;
-      if (isShortcutAnchorHiddenInIndex(anchor, filterIndex, filterResultRef.current)) {
-        pendingScrollAnchorRef.current = anchor;
-        setQuery("");
-        setSelectedGroup("all");
-        setSelectedKind("all");
-      }
-    }
-
-    function handleHashChange() {
-      revealAnchorIfHidden(window.location.hash);
-    }
-
-    function handleDocumentClick(event: MouseEvent) {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
-      if (!link) return;
-      const href = link.getAttribute("href");
-      if (!href || href === "#") return;
-      revealAnchorIfHidden(href);
-    }
-
-    revealAnchorIfHidden(window.location.hash);
-    window.addEventListener("hashchange", handleHashChange);
-    document.addEventListener("click", handleDocumentClick, true);
-    return () => {
-      window.removeEventListener("hashchange", handleHashChange);
-      document.removeEventListener("click", handleDocumentClick, true);
-    };
-  }, [filterIndex]);
+    flushPendingScroll();
+  }, [filterResult, flushPendingScroll]);
 
   const summary = formatKeyboardShortcutsSummary(
     strings.summaryTemplates,

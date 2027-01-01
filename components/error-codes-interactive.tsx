@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AlertCircle, Check, Copy, Link2, RotateCcw, Search, X } from "lucide-react";
+import { useInteractiveReferenceNavigation } from "@/components/use-interactive-reference-navigation";
 import { copyMarkdownText } from "@/lib/copy-markdown.mjs";
 import {
   filterErrorCodes,
@@ -38,16 +39,6 @@ interface ErrorCodesInteractiveClientProps {
   locale: Language;
   filterIndex: ErrorCodesFilterIndex;
   children: ReactNode;
-}
-
-function decodeHashAnchor(rawHash: string): string {
-  const trimmed = rawHash.replace(/^#/, "");
-  if (!trimmed) return "";
-  try {
-    return decodeURIComponent(trimmed);
-  } catch {
-    return trimmed;
-  }
 }
 
 interface ErrorCodeCopyButtonProps {
@@ -152,14 +143,11 @@ export function ErrorCodesInteractiveClient({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const pendingScrollAnchorRef = useRef<string | null>(null);
   const hasInteractedRef = useRef(false);
-  const filterAnnounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [query, setQuery] = useState("");
   const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
   const [selectedBlocking, setSelectedBlocking] = useState<ErrorCodeBlocking[]>([]);
-  const [liveAnnouncement, setLiveAnnouncement] = useState("");
   const [portalTargets, setPortalTargets] = useState<RowPortalTarget[]>([]);
 
   const filterResult = useMemo(
@@ -172,21 +160,32 @@ export function ErrorCodesInteractiveClient({
     [filterIndex, query, selectedGroups, selectedBlocking],
   );
 
-  const filterResultRef = useRef(filterResult);
-  useEffect(() => {
-    filterResultRef.current = filterResult;
-  }, [filterResult]);
+  const debouncedSummaryMessage =
+    filterResult.matchedEntries === 0
+      ? s.filterEmptyTitle
+      : s.filterResultsSummary(
+          filterResult.matchedEntries,
+          filterResult.totalEntries,
+          filterResult.matchedGroups,
+          filterResult.totalGroups,
+        );
 
-  const announce = useCallback((message: string) => {
-    if (filterAnnounceTimerRef.current) {
-      clearTimeout(filterAnnounceTimerRef.current);
-      filterAnnounceTimerRef.current = null;
-    }
-    setLiveAnnouncement("");
-    requestAnimationFrame(() => {
-      setLiveAnnouncement(message);
-    });
-  }, []);
+  const { liveAnnouncement, announce, flushPendingScroll } = useInteractiveReferenceNavigation({
+    isAnchorHidden: (anchor) => isErrorCodeAnchorHidden(anchor, filterIndex, filterResult),
+    onRevealHiddenAnchor: () => {
+      setQuery("");
+      setSelectedGroups([]);
+      setSelectedBlocking([]);
+    },
+    checkInitialHash: true,
+    resolveScrollTarget: (el) => el.closest("tr") ?? el,
+    scrollBlock: "center",
+    debouncedAnnouncement: {
+      message: debouncedSummaryMessage,
+      trigger: filterResult,
+      enabledRef: hasInteractedRef,
+    },
+  });
 
   const resetFilters = useCallback(() => {
     hasInteractedRef.current = true;
@@ -299,79 +298,8 @@ export function ErrorCodesInteractiveClient({
       }
     }
 
-    if (pendingScrollAnchorRef.current) {
-      const targetId = pendingScrollAnchorRef.current;
-      pendingScrollAnchorRef.current = null;
-      requestAnimationFrame(() => {
-        const target = document.getElementById(targetId);
-        const scrollTarget = target?.closest("tr") ?? target;
-        scrollTarget?.scrollIntoView({ block: "center" });
-      });
-    }
-  }, [filterIndex, filterResult]);
-
-  // Announce filter count updates politely after user interaction.
-  useEffect(() => {
-    if (!hasInteractedRef.current) return;
-    if (filterAnnounceTimerRef.current) {
-      clearTimeout(filterAnnounceTimerRef.current);
-    }
-    const summaryText =
-      filterResult.matchedEntries === 0
-        ? s.filterEmptyTitle
-        : s.filterResultsSummary(
-            filterResult.matchedEntries,
-            filterResult.totalEntries,
-            filterResult.matchedGroups,
-            filterResult.totalGroups,
-          );
-    filterAnnounceTimerRef.current = setTimeout(() => {
-      setLiveAnnouncement(summaryText);
-      filterAnnounceTimerRef.current = null;
-    }, 250);
-    return () => {
-      if (filterAnnounceTimerRef.current) {
-        clearTimeout(filterAnnounceTimerRef.current);
-        filterAnnounceTimerRef.current = null;
-      }
-    };
-  }, [filterResult, s]);
-
-  // Ensure #anchor navigation never lands on a hidden error code or group.
-  useEffect(() => {
-    function revealAnchorIfHidden(rawHash: string) {
-      const anchor = decodeHashAnchor(rawHash);
-      if (!anchor) return;
-      if (isErrorCodeAnchorHidden(anchor, filterIndex, filterResultRef.current)) {
-        pendingScrollAnchorRef.current = anchor;
-        setQuery("");
-        setSelectedGroups([]);
-        setSelectedBlocking([]);
-      }
-    }
-
-    function handleHashChange() {
-      revealAnchorIfHidden(window.location.hash);
-    }
-
-    function handleDocumentClick(event: MouseEvent) {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
-      if (!link) return;
-      const href = link.getAttribute("href");
-      if (!href || href === "#") return;
-      revealAnchorIfHidden(href);
-    }
-
-    revealAnchorIfHidden(window.location.hash);
-    window.addEventListener("hashchange", handleHashChange);
-    document.addEventListener("click", handleDocumentClick, true);
-    return () => {
-      window.removeEventListener("hashchange", handleHashChange);
-      document.removeEventListener("click", handleDocumentClick, true);
-    };
-  }, [filterIndex]);
+    flushPendingScroll();
+  }, [filterIndex, filterResult, flushPendingScroll]);
 
   const summaryText = s.filterResultsSummary(
     filterResult.matchedEntries,

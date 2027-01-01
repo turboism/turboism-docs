@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { Check, RotateCcw, Search, X } from "lucide-react";
+import { useInteractiveReferenceNavigation } from "@/components/use-interactive-reference-navigation";
 import { copyMarkdownText } from "@/lib/copy-markdown.mjs";
 import {
   buildMcpCatalogDomCache,
@@ -49,16 +50,6 @@ interface McpCatalogInteractiveProps {
   children: ReactNode;
 }
 
-function decodeHashAnchor(rawHash: string): string {
-  const trimmed = rawHash.replace(/^#/, "");
-  if (!trimmed) return "";
-  try {
-    return decodeURIComponent(trimmed);
-  } catch {
-    return trimmed;
-  }
-}
-
 export function McpCatalogInteractive({
   filterIndex,
   strings: s,
@@ -67,9 +58,7 @@ export function McpCatalogInteractive({
   const searchInputId = useId();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const pendingScrollAnchorRef = useRef<string | null>(null);
   const hasInteractedRef = useRef(false);
-  const filterAnnounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const domCacheRef = useRef<{
     root: HTMLDivElement;
     filterIndex: McpCatalogFilterIndex;
@@ -80,28 +69,33 @@ export function McpCatalogInteractive({
   const deferredQuery = useDeferredValue(query);
   const [selectedEffects, setSelectedEffects] = useState<McpOperationEffect[]>([]);
   const [txOnly, setTxOnly] = useState(false);
-  const [liveAnnouncement, setLiveAnnouncement] = useState("");
 
   const filterResult = useMemo(
     () => filterMcpCatalog(filterIndex, { query: deferredQuery, effects: selectedEffects, txOnly }),
     [filterIndex, deferredQuery, selectedEffects, txOnly],
   );
 
-  const filterResultRef = useRef(filterResult);
-  useEffect(() => {
-    filterResultRef.current = filterResult;
-  }, [filterResult]);
+  const debouncedSummaryMessage =
+    filterResult.totalMatched === 0
+      ? s.filterEmptyTitle
+      : formatMcpFilterResultsSummary(s.filterResultsSummaryTemplate, filterResult);
 
-  const announce = useCallback((message: string) => {
-    if (filterAnnounceTimerRef.current) {
-      clearTimeout(filterAnnounceTimerRef.current);
-      filterAnnounceTimerRef.current = null;
-    }
-    setLiveAnnouncement("");
-    requestAnimationFrame(() => {
-      setLiveAnnouncement(message);
+  const { liveAnnouncement, announce, hasPendingScroll, flushPendingScroll } =
+    useInteractiveReferenceNavigation({
+      isAnchorHidden: (anchor) => isCatalogAnchorHidden(anchor, filterIndex, filterResult),
+      onRevealHiddenAnchor: () => {
+        hasInteractedRef.current = true;
+        setQuery("");
+        setSelectedEffects([]);
+        setTxOnly(false);
+      },
+      scrollBlock: "start",
+      debouncedAnnouncement: {
+        message: debouncedSummaryMessage,
+        trigger: filterResult,
+        enabledRef: hasInteractedRef,
+      },
     });
-  }, []);
 
   const copyDelegateRef = useRef<McpCopyDelegate | null>(null);
 
@@ -143,11 +137,7 @@ export function McpCatalogInteractive({
     const root = containerRef.current;
     if (!root) return;
 
-    if (
-      !hasInteractedRef.current &&
-      !filterResult.hasActiveFilter &&
-      !pendingScrollAnchorRef.current
-    ) {
+    if (!hasInteractedRef.current && !filterResult.hasActiveFilter && !hasPendingScroll()) {
       return;
     }
 
@@ -163,76 +153,8 @@ export function McpCatalogInteractive({
 
     syncMcpCatalogDom(entry.cache, filterResult, s.toolsLabel);
 
-    if (
-      pendingScrollAnchorRef.current &&
-      !isCatalogAnchorHidden(pendingScrollAnchorRef.current, filterIndex, filterResult)
-    ) {
-      const targetId = pendingScrollAnchorRef.current;
-      pendingScrollAnchorRef.current = null;
-      requestAnimationFrame(() => {
-        const target = document.getElementById(targetId);
-        target?.scrollIntoView({ block: "start" });
-      });
-    }
-  }, [filterIndex, filterResult, s.toolsLabel]);
-
-  // Announce filter count updates politely after user interaction.
-  useEffect(() => {
-    if (!hasInteractedRef.current) return;
-    if (filterAnnounceTimerRef.current) {
-      clearTimeout(filterAnnounceTimerRef.current);
-    }
-    const summaryText =
-      filterResult.totalMatched === 0
-        ? s.filterEmptyTitle
-        : formatMcpFilterResultsSummary(s.filterResultsSummaryTemplate, filterResult);
-    filterAnnounceTimerRef.current = setTimeout(() => {
-      setLiveAnnouncement(summaryText);
-      filterAnnounceTimerRef.current = null;
-    }, 250);
-    return () => {
-      if (filterAnnounceTimerRef.current) {
-        clearTimeout(filterAnnounceTimerRef.current);
-        filterAnnounceTimerRef.current = null;
-      }
-    };
-  }, [filterResult, s.filterEmptyTitle, s.filterResultsSummaryTemplate]);
-
-  // Ensure #anchor navigation never lands on a hidden catalog entry.
-  useEffect(() => {
-    function revealAnchorIfHidden(rawHash: string) {
-      const anchor = decodeHashAnchor(rawHash);
-      if (!anchor) return;
-      if (isCatalogAnchorHidden(anchor, filterIndex, filterResultRef.current)) {
-        hasInteractedRef.current = true;
-        pendingScrollAnchorRef.current = anchor;
-        setQuery("");
-        setSelectedEffects([]);
-        setTxOnly(false);
-      }
-    }
-
-    function handleHashChange() {
-      revealAnchorIfHidden(window.location.hash);
-    }
-
-    function handleDocumentClick(event: MouseEvent) {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
-      if (!link) return;
-      const href = link.getAttribute("href");
-      if (!href || href === "#") return;
-      revealAnchorIfHidden(href);
-    }
-
-    window.addEventListener("hashchange", handleHashChange);
-    document.addEventListener("click", handleDocumentClick, true);
-    return () => {
-      window.removeEventListener("hashchange", handleHashChange);
-      document.removeEventListener("click", handleDocumentClick, true);
-    };
-  }, [filterIndex]);
+    flushPendingScroll();
+  }, [filterIndex, filterResult, flushPendingScroll, hasPendingScroll, s.toolsLabel]);
 
   const summaryText = formatMcpFilterResultsSummary(s.filterResultsSummaryTemplate, filterResult);
 
