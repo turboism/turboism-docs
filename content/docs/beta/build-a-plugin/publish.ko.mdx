@@ -121,7 +121,178 @@ Beta(`>= 0.70.19-beta.1`) 데스크톱 클라이언트는 플러그인 디렉터
 
 ## 공개된 플러그인 업데이트
 
-플러그인 `id`와 디렉터리 slug를 유지하세요. 릴리스마다 매니페스트의 `version`을 엄격히 더 높은 `MAJOR.MINOR.PATCH`로 올린 뒤 사전 검사를 다시 실행하고 제출합니다. 디렉터리는 최신 카탈로그 릴리스보다 높지 않은 버전을 거부하며 이미 공개된 버전이나 자산을 덮어쓰지 않습니다. 기존 사용자가 업데이트를 설치할 수 있으므로 메타데이터, 권한, 호환성 변경을 주의 깊게 검토하세요.
+플러그인 `id`와 디렉터리 slug를 유지하세요. 릴리스마다 매니페스트의 `version`을 엄격히 더 높은 `MAJOR.MINOR.PATCH`로 올린 뒤 웹 마법사 또는 아래의 GitHub Actions OIDC 자동 릴리스로 사전 검사를 다시 실행하고 제출합니다. 디렉터리는 최신 카탈로그 릴리스보다 높지 않은 버전을 거부하며 이미 공개된 버전이나 자산을 덮어쓰지 않습니다. 기존 사용자가 업데이트를 설치할 수 있으므로 메타데이터, 권한, 호환성 변경을 주의 깊게 검토하세요.
+
+### GitHub Actions (OIDC)로 릴리스 자동화
+
+공개 저장소가 [제출 마법사](https://turboism.dev/plugins/submit)에서 최초 소유권 등록을 완료하면 GitHub Actions OIDC(`id-token: write`)를 통해 이후 Java `.jar` 또는 Python `.zip` 릴리스를 자동화할 수 있습니다. 장기 API 토큰이나 정적 시크릿이 필요하지 않습니다.
+
+#### 1. 기본 브랜치에서 신뢰할 수 있는 릴리스 워크플로 승인
+
+저장소의 **기본 브랜치**에 `.github/turboism-publishers.json` 파일을 추가해 OIDC 릴리스를 허용할 워크플로 경로를 선언하세요. 기존 `publishers` 필드는 `trustedWorkflows`와 완전히 호환됩니다:
+
+```json title=".github/turboism-publishers.json"
+{
+  "publishers": ["your-github-login"],
+  "trustedWorkflows": [
+    {
+      "workflow": ".github/workflows/release.yml",
+      "environment": "release"
+    }
+  ]
+}
+```
+
+- `trustedWorkflows`에는 워크플로 경로 문자열(예: `".github/workflows/release.yml"`) 또는 `workflow`와 선택적 GitHub Actions `environment` 제한을 포함한 객체를 지정할 수 있습니다.
+- 디렉터리는 항상 저장소의 기본 브랜치에서 `.github/turboism-publishers.json`을 읽으며 Pull Request나 포크 컨텍스트의 요청을 거부합니다.
+
+#### 2. 공식 GitHub Actions 릴리스 워크플로 추가
+
+플러그인 저장소에 `.github/workflows/release.yml`을 추가하세요. 버전 태그(예: `v1.2.0`)를 푸시하면 Java `.jar` 빌드 또는 Python `.zip` 패키징, GitHub Release 게시, `audience=https://turboism.dev` 대상의 단기 OIDC JWT 발급, `POST https://turboism.dev/plugins/api/submissions/ci-release` 호출이 자동으로 수행됩니다:
+
+- `POST https://turboism.dev/plugins/api/submissions/ci-release`는 Java `.jar`와 Python `.zip` 릴리스 자산을 모두 기본 지원합니다.
+- 태그 트리거 워크플로에서 `tag`를 생략하면 OIDC `ref`(`refs/tags/<tag>`)에서 자동으로 추론되며, 그 외 트리거에서는 `tag`를 명시해야 합니다.
+- GitHub Release에 `.jar` 또는 `.zip` 자산이 하나만 첨부된 경우 `assetFileName`을 생략해도 자동 일치합니다. 여러 `.jar` 또는 `.zip` 자산이 있는 경우에는 `assetFileName`을 명시적으로 지정하세요.
+
+**Java 플러그인(`.jar`) 워크플로:**
+
+```yaml title=".github/workflows/release.yml"
+name: Release Java Plugin
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Build plugin JAR
+        run: ./gradlew clean build
+
+      - name: Locate built JAR
+        id: jar
+        run: |
+          JAR_PATH="$(ls build/libs/*.jar | grep -vE '-(sources|javadoc)\.jar$' | head -n 1)"
+          echo "path=${JAR_PATH}" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "${JAR_PATH}")" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" "${{ steps.jar.outputs.path }}" \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes
+
+      - name: Submit release to Turboism Plugin Directory
+        env:
+          ASSET_FILE_NAME: ${{ steps.jar.outputs.name }}
+        run: |
+          set -euo pipefail
+          OIDC_JWT="$(curl -fsSL \
+            -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://turboism.dev" \
+            | jq -er '.value')"
+
+          PAYLOAD="$(jq -nc \
+            --arg repository "${GITHUB_REPOSITORY}" \
+            --arg tag "${GITHUB_REF_NAME}" \
+            --arg assetFileName "${ASSET_FILE_NAME}" \
+            '{repository: $repository, tag: $tag, assetFileName: $assetFileName}')"
+
+          HTTP_STATUS="$(curl -sS -o response.json -w "%{http_code}" \
+            -X POST "https://turboism.dev/plugins/api/submissions/ci-release" \
+            -H "Authorization: Bearer ${OIDC_JWT}" \
+            -H "Content-Type: application/json" \
+            -d "${PAYLOAD}")"
+
+          cat response.json
+          test "${HTTP_STATUS}" -eq 200 -o "${HTTP_STATUS}" -eq 201
+```
+
+**Python 플러그인(`.zip`) 워크플로:**
+
+```yaml title=".github/workflows/release.yml"
+name: Release Python Plugin
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Package Python plugin ZIP
+        id: pkg
+        run: |
+          ZIP_NAME="my-python-plugin-${GITHUB_REF_NAME}.zip"
+          zip -r "${ZIP_NAME}" plugin.json main.py README.md CHANGELOG.md \
+            -x '*/__pycache__/*' '*.pyc' '*.pyo' '.git/*' '.venv/*'
+          echo "path=${ZIP_NAME}" >> "$GITHUB_OUTPUT"
+          echo "name=${ZIP_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" "${{ steps.pkg.outputs.path }}" \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes
+
+      - name: Submit release to Turboism Plugin Directory
+        env:
+          ASSET_FILE_NAME: ${{ steps.pkg.outputs.name }}
+        run: |
+          set -euo pipefail
+          OIDC_JWT="$(curl -fsSL \
+            -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://turboism.dev" \
+            | jq -er '.value')"
+
+          PAYLOAD="$(jq -nc \
+            --arg repository "${GITHUB_REPOSITORY}" \
+            --arg tag "${GITHUB_REF_NAME}" \
+            --arg assetFileName "${ASSET_FILE_NAME}" \
+            '{repository: $repository, tag: $tag, assetFileName: $assetFileName}')"
+
+          HTTP_STATUS="$(curl -sS -o response.json -w "%{http_code}" \
+            -X POST "https://turboism.dev/plugins/api/submissions/ci-release" \
+            -H "Authorization: Bearer ${OIDC_JWT}" \
+            -H "Content-Type: application/json" \
+            -d "${PAYLOAD}")"
+
+          cat response.json
+          test "${HTTP_STATUS}" -eq 200 -o "${HTTP_STATUS}" -eq 201
+```
+
+#### 드라이런 및 fail-closed 보안 게이트
+
+- **드라이런 사전 검사**: 요청 JSON에 `"dryRun": true`를 전달하면 디렉터리 PR을 생성하거나 업데이트하지 않고 OIDC 인증, `.github/turboism-publishers.json` 검증, Java `.jar` 또는 Python `.zip` 사전 검사, `evaluateAutoMergeEligibility` 평가를 모두 실행할 수 있습니다(HTTP `200`과 `X-Turboism-Dry-Run: true` 반환).
+- **사전 검사 실패(`422`)**: `.jar` 또는 `.zip`이 설명자 검증, 버전 증가 확인, 아카이브 규칙 또는 Java 바이트코드 / Python AST 사전 검사에 실패하면 HTTP `422`와 구조화된 `error.details.issues` 목록을 반환하고 PR을 열지 않은 채 CI 단계를 실패 처리합니다.
+- **수동 보안 검토(`201`)**: 모든 OIDC 제출은 웹 마법사와 동일한 5가지 `evaluateAutoMergeEligibility` fail-closed 게이트를 거칩니다. `high` 위험, 선언되지 않은 민감한 기능, 네이티브 확장 바이너리, 정적 보안 감사 보고서 누락(`missing_security_audit`), 또는 Python 정적 AST 감사 건너뛰기(`skipped-python`, `skipped_python_audit` 기록)가 감지되면 `needs-security-review` 레이블이 붙은 검토 PR을 열고 PR URL과 `autoMerge.manualReviewReasons`를 반환합니다.
 
 ### 대시보드에서 메타데이터 편집 및 공개 여부 전환
 

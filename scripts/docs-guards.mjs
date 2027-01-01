@@ -2407,6 +2407,11 @@ const SHARED_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
   }),
   "URL.getContent",
   "/publishers/<publisherSlug>",
+  "/api/submissions/ci-release",
+  "trustedWorkflows",
+  "id-token: write",
+  "dryRun",
+  "autoMerge.manualReviewReasons",
   ...PUBLISH_CONTRACT_BASELINE.routing.reservedRouteSlugs.map((slug) => `\`${slug}\``),
 ]);
 const BETA_ONLY_PUBLISH_CAPABILITY_TOKENS = Object.freeze([
@@ -2470,6 +2475,14 @@ const BETA_PYTHON_SECTION_CAPABILITY_TOKENS = Object.freeze([
   ".pyd",
   ".dll",
   ".dylib",
+]);
+const OIDC_PUBLISH_SECTION_PATTERN =
+  /^###\s+[^\n]*OIDC[^\n]*\n([\s\S]*?)(?=^#{2,3}\s|(?![\s\S]))/im;
+const BETA_OIDC_SECTION_CAPABILITY_TOKENS = Object.freeze([
+  ".jar",
+  ".zip",
+  "Python",
+  "skipped_python_audit",
 ]);
 const STABLE_FORBIDDEN_PUBLISH_TOKENS = Object.freeze([
   "skipped-python",
@@ -2600,6 +2613,18 @@ export function checkBetaPublishDocs(contentRoot, requiredLocales = DEFAULT_REQU
       for (const token of BETA_PYTHON_SECTION_CAPABILITY_TOKENS) {
         if (!pythonSection.includes(token)) {
           errors.push(`Missing required Beta Python ZIP capability token "${token}" in ${rel}`);
+        }
+      }
+    }
+
+    const oidcSectionMatch = raw.match(OIDC_PUBLISH_SECTION_PATTERN);
+    if (!oidcSectionMatch) {
+      errors.push(`Missing GitHub Actions OIDC release section in ${rel}`);
+    } else {
+      const oidcSection = oidcSectionMatch[1];
+      for (const token of BETA_OIDC_SECTION_CAPABILITY_TOKENS) {
+        if (!oidcSection.includes(token)) {
+          errors.push(`Missing required Beta OIDC capability token "${token}" in ${rel}`);
         }
       }
     }
