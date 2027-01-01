@@ -283,6 +283,15 @@ export async function DocsChannelPage({
       ),
     };
   }
+  if (docSlug.join("/") === "reference/error-codes") {
+    const { ErrorCodesInteractive } = await import("@/components/error-codes");
+    routeMdxComponents = {
+      ...routeMdxComponents,
+      ErrorCodesInteractive: (props: ComponentProps<typeof ErrorCodesInteractive>) => (
+        <ErrorCodesInteractive channel={channel} locale={lang} {...props} />
+      ),
+    };
+  }
 
   return (
     <DocsArticlePage

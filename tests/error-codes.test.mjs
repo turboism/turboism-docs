@@ -10,6 +10,10 @@ import {
   isErrorCodeAnchorHidden,
 } from "../lib/error-codes-filter.mjs";
 import {
+  formatErrorCodesSummary,
+  formatErrorCodeTemplate,
+} from "../lib/error-codes-filter-runtime.mjs";
+import {
   buildErrorCodeResultUrl,
   fuseErrorCodeSearchResults,
   loadChannelErrorCodesIndex,
@@ -18,6 +22,7 @@ import {
 import {
   ERROR_CODE_BLOCKING_VALUES,
   ERROR_CODES_UI_STRINGS,
+  getErrorCodesClientStrings,
 } from "../lib/error-codes-ui-strings.mjs";
 import { cleanProcessedMarkdown } from "../lib/llms-format.mjs";
 
@@ -198,4 +203,151 @@ test("cleanProcessedMarkdown strips ErrorCodesInteractive wrapper while preservi
   assert.equal(cleaned.includes("</ErrorCodesInteractive>"), false);
   assert.ok(cleaned.includes("## Installer Exit Codes [#installer-exit-codes]"));
   assert.ok(cleaned.includes("`PLUGIN_ARTIFACT_HASH_MISMATCH`"));
+});
+
+test("buildErrorCodesFilterIndex caches immutable indexes per (channel, locale)", () => {
+  for (const locale of DOC_LANGUAGES) {
+    const stableA = buildErrorCodesFilterIndex({ channel: CHANNEL_STABLE, locale });
+    const stableB = buildErrorCodesFilterIndex({ channel: CHANNEL_STABLE, locale });
+    const betaA = buildErrorCodesFilterIndex({ channel: CHANNEL_BETA, locale });
+    const betaB = buildErrorCodesFilterIndex({ channel: CHANNEL_BETA, locale });
+
+    assert.equal(stableA, stableB, `Stable cache hit must return same instance for ${locale}`);
+    assert.equal(betaA, betaB, `Beta cache hit must return same instance for ${locale}`);
+    assert.notEqual(stableA, betaA, `Stable and Beta indexes must stay isolated for ${locale}`);
+
+    assert.equal(Object.isFrozen(stableA), true);
+    assert.equal(Object.isFrozen(stableA.blockingLabels), true);
+    assert.equal(Object.isFrozen(stableA.groups), true);
+    assert.equal(Object.isFrozen(stableA.entries), true);
+    assert.equal(Object.isFrozen(stableA.groups[0]), true);
+    assert.equal(Object.isFrozen(stableA.entries[0]), true);
+  }
+
+  assert.notEqual(
+    buildErrorCodesFilterIndex({ channel: CHANNEL_STABLE, locale: "en" }),
+    buildErrorCodesFilterIndex({ channel: CHANNEL_STABLE, locale: "zh" }),
+  );
+});
+
+test("getErrorCodesClientStrings returns serializable single-locale templates matching UI strings", () => {
+  for (const locale of DOC_LANGUAGES) {
+    const clientStrings = getErrorCodesClientStrings(locale);
+    const uiStrings = ERROR_CODES_UI_STRINGS[locale];
+
+    assert.equal(Object.isFrozen(clientStrings), true);
+    assert.deepEqual(JSON.parse(JSON.stringify(clientStrings)), clientStrings);
+    for (const [key, value] of Object.entries(clientStrings)) {
+      assert.equal(
+        typeof value,
+        "string",
+        `Client string "${key}" for ${locale} must be a serializable string`,
+      );
+    }
+
+    assert.equal(
+      formatErrorCodesSummary(clientStrings.filterResultsSummaryTemplate, 12, 49, 2, 6),
+      uiStrings.filterResultsSummary(12, 49, 2, 6),
+    );
+    assert.equal(
+      formatErrorCodeTemplate(clientStrings.copyCodeLabelTemplate, "PLUGIN_INSTALL_BUSY"),
+      uiStrings.copyCodeLabel("PLUGIN_INSTALL_BUSY"),
+    );
+    assert.equal(
+      formatErrorCodeTemplate(clientStrings.copiedCodeStatusTemplate, "PLUGIN_INSTALL_BUSY"),
+      uiStrings.copiedCodeStatus("PLUGIN_INSTALL_BUSY"),
+    );
+    assert.equal(
+      formatErrorCodeTemplate(clientStrings.copyCodeFailedStatusTemplate, "PLUGIN_INSTALL_BUSY"),
+      uiStrings.copyCodeFailedStatus("PLUGIN_INSTALL_BUSY"),
+    );
+    assert.equal(
+      formatErrorCodeTemplate(clientStrings.copyLinkLabelTemplate, "PLUGIN_INSTALL_BUSY"),
+      uiStrings.copyLinkLabel("PLUGIN_INSTALL_BUSY"),
+    );
+    assert.equal(
+      formatErrorCodeTemplate(clientStrings.copiedLinkStatusTemplate, "PLUGIN_INSTALL_BUSY"),
+      uiStrings.copiedLinkStatus("PLUGIN_INSTALL_BUSY"),
+    );
+    assert.equal(
+      formatErrorCodeTemplate(clientStrings.copyLinkFailedStatusTemplate, "PLUGIN_INSTALL_BUSY"),
+      uiStrings.copyLinkFailedStatus("PLUGIN_INSTALL_BUSY"),
+    );
+  }
+});
+
+test("ErrorCodesInteractive enforces route-level registration and client bundle boundaries", () => {
+  const mdxSource = readFileSync(path.join(REPO_ROOT, "components", "mdx.tsx"), "utf8");
+  const docsPageSource = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
+  const clientSource = readFileSync(
+    path.join(REPO_ROOT, "components", "error-codes-interactive.tsx"),
+    "utf8",
+  );
+  const runtimeSource = readFileSync(
+    path.join(REPO_ROOT, "lib", "error-codes-filter-runtime.mjs"),
+    "utf8",
+  );
+
+  assert.equal(
+    mdxSource.includes("ErrorCodesInteractive"),
+    false,
+    "components/mdx.tsx must not globally register ErrorCodesInteractive",
+  );
+  assert.equal(
+    mdxSource.includes("@/components/error-codes"),
+    false,
+    "components/mdx.tsx must not statically import @/components/error-codes",
+  );
+  assert.match(
+    docsPageSource,
+    /docSlug\.join\("\/"\)\s*===\s*"reference\/error-codes"[\s\S]*?import\("@\/components\/error-codes"\)/,
+    "lib/docs-page.tsx must dynamically import @/components/error-codes on reference/error-codes",
+  );
+
+  assert.equal(
+    clientSource.includes("error-codes-filter-runtime.mjs"),
+    true,
+    "ErrorCodesInteractiveClient must import from error-codes-filter-runtime.mjs",
+  );
+  assert.equal(
+    clientSource.includes("error-codes-filter.mjs"),
+    false,
+    "ErrorCodesInteractiveClient must not import server-side error-codes-filter.mjs",
+  );
+  assert.equal(
+    clientSource.includes("error-codes-ui-strings.mjs"),
+    false,
+    "ErrorCodesInteractiveClient must not import all-locale error-codes-ui-strings.mjs",
+  );
+  assert.equal(
+    clientSource.includes("catalog.mjs"),
+    false,
+    "ErrorCodesInteractiveClient must not import catalog.mjs",
+  );
+  assert.equal(
+    clientSource.includes("data-stable.json") || clientSource.includes("data-beta.json"),
+    false,
+    "ErrorCodesInteractiveClient must not import channel JSON data",
+  );
+  assert.equal(
+    clientSource.includes("createPortal"),
+    false,
+    "ErrorCodesInteractiveClient must not mount row copy buttons via createPortal",
+  );
+
+  assert.equal(
+    runtimeSource.includes("catalog.mjs"),
+    false,
+    "error-codes-filter-runtime.mjs must not import catalog.mjs",
+  );
+  assert.equal(
+    runtimeSource.includes("data-stable.json") || runtimeSource.includes("data-beta.json"),
+    false,
+    "error-codes-filter-runtime.mjs must not import channel JSON data",
+  );
+  assert.equal(
+    runtimeSource.includes("error-codes-ui-strings.mjs"),
+    false,
+    "error-codes-filter-runtime.mjs must not import error-codes-ui-strings.mjs",
+  );
 });

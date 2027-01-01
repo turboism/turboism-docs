@@ -1,6 +1,7 @@
+import type { ErrorCodeBlocking, ErrorCodesClientStrings } from "./error-codes-filter-runtime.mjs";
 import type { Language } from "./i18n";
 
-export type ErrorCodeBlocking = "yes" | "no" | "partial";
+export type { ErrorCodeBlocking, ErrorCodesClientStrings };
 
 export declare const ERROR_CODE_BLOCKING_VALUES: readonly ErrorCodeBlocking[];
 
@@ -29,5 +30,7 @@ export interface ErrorCodesUiStrings {
   copyLinkFailedStatus: (code: string) => string;
   exitCodeDisplayPrefix: string;
 }
+
+export function getErrorCodesClientStrings(locale?: Language | string): ErrorCodesClientStrings;
 
 export declare const ERROR_CODES_UI_STRINGS: Readonly<Record<Language, ErrorCodesUiStrings>>;

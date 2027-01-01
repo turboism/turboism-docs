@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ErrorCodesInteractiveClient } from "@/components/error-codes-interactive";
 import { CHANNEL_STABLE, type DocChannel } from "@/lib/channels";
 import { buildErrorCodesFilterIndex } from "@/lib/error-codes-filter.mjs";
+import { getErrorCodesClientStrings } from "@/lib/error-codes-ui-strings.mjs";
 import type { Language } from "@/lib/i18n";
 
 interface ErrorCodesInteractiveProps {
@@ -16,8 +17,9 @@ export function ErrorCodesInteractive({
   children,
 }: ErrorCodesInteractiveProps) {
   const filterIndex = buildErrorCodesFilterIndex({ channel, locale });
+  const strings = getErrorCodesClientStrings(locale);
   return (
-    <ErrorCodesInteractiveClient locale={locale} filterIndex={filterIndex}>
+    <ErrorCodesInteractiveClient filterIndex={filterIndex} strings={strings}>
       {children}
     </ErrorCodesInteractiveClient>
   );
