@@ -24,9 +24,7 @@ import {
   sidebarTriggerLabels,
 } from "@/lib/layout.shared";
 import {
-  buildChannelLlmsPath,
   buildDocIssueUrl,
-  buildEditOnGithubUrl,
   buildPageMarkdownPath,
   resolveTrackedDocSourcePath,
 } from "@/lib/page-actions.mjs";
@@ -244,7 +242,6 @@ export async function DocsChannelPage({
     channel,
     pagePath: page.path,
   });
-  const editUrl = buildEditOnGithubUrl(trackedSourcePath);
   const issueUrl = buildDocIssueUrl({
     title: page.data.title,
     canonicalUrl,
@@ -258,7 +255,6 @@ export async function DocsChannelPage({
     channel,
     docSlug,
   })}`;
-  const llmsUrl = `${DOCS_BASE_PATH}${buildChannelLlmsPath(channel)}`;
   const toc =
     docSlug.join("/") === "reference/keyboard-shortcuts"
       ? mergeKeyboardShortcutsToc(page.data.toc, lang, channel)
@@ -302,15 +298,17 @@ export async function DocsChannelPage({
         />
       )}
       {fallbackLanguage && <TranslationFallbackCallout language={fallbackLanguage} />}
-      <DocsTitle className="text-[var(--tb-ink)]">{page.data.title}</DocsTitle>
-      <DocsDescription>{page.data.description}</DocsDescription>
-      <DocsPageActions
-        markdownUrl={markdownUrl}
-        llmsUrl={llmsUrl}
-        editUrl={editUrl}
-        issueUrl={issueUrl}
-        labels={pageActionLabels[lang]}
-      />
+      <div className="mb-4 border-b border-[var(--tb-border)]">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+          <DocsTitle className="text-[var(--tb-ink)]">{page.data.title}</DocsTitle>
+          <DocsPageActions
+            markdownUrl={markdownUrl}
+            issueUrl={issueUrl}
+            labels={pageActionLabels[lang]}
+          />
+        </div>
+        <DocsDescription>{page.data.description}</DocsDescription>
+      </div>
       <DocsBody
         lang={fallbackLanguage ? "en" : lang}
         className="[&_a]:text-[var(--tb-violet)] [&_a:hover]:text-[var(--tb-deep)]"

@@ -10,7 +10,6 @@ import {
   DOCS_ISSUE_LABEL,
   DOCS_ISSUE_TEMPLATE,
   buildDocIssueUrl,
-  buildEditOnGithubUrl,
   buildPageMarkdownPath,
   normalizeDocPagePath,
   resolveTrackedDocSourcePath,
@@ -97,10 +96,6 @@ test("resolveTrackedDocSourcePath preserves English fallback source file when no
       repoRoot: dir,
     });
     assert.equal(stableFallback, "content/docs/stable/use/overview.mdx");
-    assert.equal(
-      buildEditOnGithubUrl(stableFallback),
-      `https://github.com/${DOCS_GITHUB_REPO}/edit/main/content/docs/stable/use/overview.mdx`,
-    );
 
     const betaFallback = resolveTrackedDocSourcePath({
       channel: CHANNEL_BETA,
@@ -108,10 +103,6 @@ test("resolveTrackedDocSourcePath preserves English fallback source file when no
       repoRoot: dir,
     });
     assert.equal(betaFallback, "content/docs/beta/build-a-plugin/manifest.mdx");
-    assert.equal(
-      buildEditOnGithubUrl(betaFallback),
-      `https://github.com/${DOCS_GITHUB_REPO}/edit/main/content/docs/beta/build-a-plugin/manifest.mdx`,
-    );
   });
 });
 
@@ -177,7 +168,7 @@ test("buildPageMarkdownPath formats Stable and Beta root and nested .mdx routes"
   );
 });
 
-test("pageActionLabels provides all four locales with View Markdown and error recovery copy, and DocsPageActions is omitted on CrossChannelRecovery", () => {
+test("pageActionLabels provides all four locales with error recovery copy, DocsPageActions renders Copy Markdown and Report docs issue as title-row violet text links, and is omitted on CrossChannelRecovery", () => {
   const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
   assert.match(layoutShared, /export const pageActionLabels: Record<Language, PageActionLabels>/);
 
@@ -188,11 +179,9 @@ test("pageActionLabels provides all four locales with View Markdown and error re
     "copiedMarkdown",
     "copyMarkdownError",
     "copyMarkdownErrorHint",
-    "viewMarkdown",
     "openRawMarkdown",
     "retryCopyMarkdown",
     "dismissError",
-    "editOnGithub",
     "reportIssue",
   ];
 
@@ -222,9 +211,14 @@ test("pageActionLabels provides all four locales with View Markdown and error re
     "utf8",
   );
   assert.match(actionsComponent, /data-copy-markdown=""/);
-  assert.match(actionsComponent, /data-view-markdown=""/);
-  assert.match(actionsComponent, /data-edit-on-github=""/);
   assert.match(actionsComponent, /data-report-docs-issue=""/);
+  assert.doesNotMatch(actionsComponent, /data-view-markdown=""/);
+  assert.doesNotMatch(actionsComponent, /data-copy-llms-url=""/);
+  assert.doesNotMatch(actionsComponent, /data-open-llms-index=""/);
+  assert.doesNotMatch(actionsComponent, /data-edit-on-github=""/);
+  assert.doesNotMatch(actionsComponent, /llmsUrl|editUrl/);
+  assert.match(actionsComponent, /text-\[var\(--tb-violet\)\]/);
+  assert.doesNotMatch(actionsComponent, /ACTION_ITEM_CLASS/);
   assert.match(actionsComponent, /data-copy-error-panel=""/);
   assert.match(actionsComponent, /data-copy-error-open-markdown=""/);
   assert.match(actionsComponent, /data-copy-error-retry=""/);
@@ -245,6 +239,18 @@ test("pageActionLabels provides all four locales with View Markdown and error re
   const recoveryIndex = docsPage.indexOf("<CrossChannelRecovery");
   const actionsIndex = docsPage.indexOf("<DocsPageActions");
   assert.ok(recoveryIndex > 0 && actionsIndex > recoveryIndex);
+  assert.match(
+    docsPage,
+    /flex flex-wrap items-baseline justify-between/,
+    "lib/docs-page.tsx must place DocsPageActions on the title line",
+  );
+  const titleRowIndex = docsPage.indexOf("flex flex-wrap items-baseline justify-between");
+  const titleIndex = docsPage.indexOf("<DocsTitle", titleRowIndex);
+  const descriptionIndex = docsPage.indexOf("<DocsDescription", titleRowIndex);
+  assert.ok(
+    titleIndex > titleRowIndex && actionsIndex > titleIndex && actionsIndex < descriptionIndex,
+    "DocsPageActions must sit between DocsTitle and DocsDescription inside the title row",
+  );
 });
 
 test("copyMarkdownText uses navigator.clipboard.writeText when available and reports clipboard failure on rejection", async () => {
