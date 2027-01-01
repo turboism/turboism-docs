@@ -264,11 +264,22 @@ export async function DocsChannelPage({
   if (isMcpCatalogPagePath(page.path)) {
     const { McpCatalogReference, McpCatalogSummary } = await import("@/components/mcp-catalog");
     routeMdxComponents = {
+      ...routeMdxComponents,
       McpCatalogSummary: (props: ComponentProps<typeof McpCatalogSummary>) => (
         <McpCatalogSummary channel={channel} locale={lang} {...props} />
       ),
       McpCatalogReference: (props: ComponentProps<typeof McpCatalogReference>) => (
         <McpCatalogReference channel={channel} locale={lang} {...props} />
+      ),
+    };
+  }
+  if (docSlug.join("/") === "reference/keyboard-shortcuts") {
+    const { KeyboardShortcutsReference } =
+      await import("@/components/keyboard-shortcuts-reference");
+    routeMdxComponents = {
+      ...routeMdxComponents,
+      KeyboardShortcutsReference: (props: ComponentProps<typeof KeyboardShortcutsReference>) => (
+        <KeyboardShortcutsReference channel={channel} locale={lang} {...props} />
       ),
     };
   }

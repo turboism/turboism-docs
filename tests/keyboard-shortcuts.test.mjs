@@ -8,15 +8,23 @@ import {
   KEYBOARD_SHORTCUTS_UI_STRINGS,
   SHORTCUT_GROUPS,
   SHORTCUT_KINDS,
+  buildKeyboardShortcutsFilterIndex,
   detectPlatformFromNavigator,
   filterKeyboardShortcuts,
   formatKeycapToken,
+  getKeyboardShortcutsClientStrings,
   getKeyboardShortcutsForChannel,
   groupKeyboardShortcuts,
   isShortcutAnchorHidden,
   mergeKeyboardShortcutsToc,
   renderKeyboardShortcutsMarkdown,
 } from "../lib/keyboard-shortcuts-data.mjs";
+import {
+  filterKeyboardShortcutsIndex,
+  formatKeyboardShortcutsSummary,
+  formatShortcutTitleTemplate,
+  isShortcutAnchorHiddenInIndex,
+} from "../lib/keyboard-shortcuts-filter.mjs";
 import { SUPPORTED_LLMS_COMPONENTS, renderCustomMdxComponent } from "../lib/llms-components.mjs";
 import { verifyKeyboardShortcutsAgainstSource } from "../scripts/verify-keyboard-shortcuts.mjs";
 
@@ -419,6 +427,112 @@ test("KeyboardShortcutsReference expands cleanly in llms-components with strict 
   }
 });
 
+test("buildKeyboardShortcutsFilterIndex and filterKeyboardShortcutsIndex match filterKeyboardShortcuts across all locales and channels", () => {
+  const sampleQueries = [
+    "",
+    "ctrl+k",
+    "⌃K",
+    "⌥+P",
+    "option",
+    "对称",
+    "warp",
+    "gif",
+    "f7",
+    "nonexistent-xyz",
+  ];
+
+  for (const locale of DOC_LANGUAGES) {
+    const index = buildKeyboardShortcutsFilterIndex(KEYBOARD_SHORTCUT_ENTRIES, locale);
+    assert.equal(index.total, KEYBOARD_SHORTCUT_ENTRIES.length);
+    assert.equal(index.entries.length, KEYBOARD_SHORTCUT_ENTRIES.length);
+    assert.equal(index.groups.length, SHORTCUT_GROUPS.length);
+    assert.deepEqual(JSON.parse(JSON.stringify(index)), index, "Filter index must be JSON-safe");
+
+    const stableEntries = getKeyboardShortcutsForChannel(CHANNEL_STABLE);
+    const stableIndex = buildKeyboardShortcutsFilterIndex(stableEntries, locale);
+    assert.equal(stableIndex.total, stableEntries.length);
+    assert.equal(
+      stableIndex.groups.length,
+      4,
+      "Stable filter index omits empty physics-animation group",
+    );
+    assert.equal(
+      stableIndex.groups.some((group) => group.id === "physics-animation"),
+      false,
+    );
+
+    const betaEntries = getKeyboardShortcutsForChannel(CHANNEL_BETA);
+    const betaIndex = buildKeyboardShortcutsFilterIndex(betaEntries, locale);
+    assert.equal(betaIndex.total, betaEntries.length);
+    assert.equal(betaIndex.groups.length, 5, "Beta filter index includes all 5 groups");
+
+    for (const query of sampleQueries) {
+      for (const group of ["all", "global-command-palette", "physics-animation"]) {
+        for (const kind of ["all", "default", "bindable"]) {
+          const baseDirect = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+            query,
+            group: "all",
+            kind,
+            locale,
+          });
+          const direct = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+            query,
+            group,
+            kind,
+            locale,
+          });
+          const indexed = filterKeyboardShortcutsIndex(index, { query, group, kind });
+          assert.deepEqual(
+            [...indexed.visibleEntryIds],
+            direct.map((entry) => entry.id),
+            `Mismatch for locale=${locale} query=${query} group=${group} kind=${kind}`,
+          );
+          assert.equal(indexed.matchedCount, direct.length);
+          assert.equal(indexed.baseMatchedCount, baseDirect.length);
+          assert.equal(indexed.matchedGroupCount, groupKeyboardShortcuts(direct).length);
+        }
+      }
+    }
+  }
+});
+
+test("getKeyboardShortcutsClientStrings is strictly serializable and matches summaryText and copy templates across all locales", () => {
+  for (const locale of DOC_LANGUAGES) {
+    const clientStrings = getKeyboardShortcutsClientStrings(locale);
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(clientStrings)),
+      clientStrings,
+      `Client strings for ${locale} must be strictly JSON-serializable`,
+    );
+
+    const legacy = KEYBOARD_SHORTCUTS_UI_STRINGS[locale];
+    for (const groupCount of [0, 1, 2, 5]) {
+      assert.equal(
+        formatKeyboardShortcutsSummary(clientStrings.summaryTemplates, 7, 30, groupCount),
+        legacy.summaryText(7, 30, groupCount),
+        `Summary formatting mismatch for locale=${locale} groupCount=${groupCount}`,
+      );
+    }
+
+    const sampleTitle = "Command Palette";
+    assert.equal(
+      formatShortcutTitleTemplate(clientStrings.copyLinkLabelTemplate, sampleTitle),
+      legacy.copyLinkLabel(sampleTitle),
+      `copyLinkLabelTemplate mismatch for locale=${locale}`,
+    );
+    assert.equal(
+      formatShortcutTitleTemplate(clientStrings.copiedLinkStatusTemplate, sampleTitle),
+      legacy.copiedLinkStatus(sampleTitle),
+      `copiedLinkStatusTemplate mismatch for locale=${locale}`,
+    );
+    assert.equal(
+      formatShortcutTitleTemplate(clientStrings.copyLinkFailedStatusTemplate, sampleTitle),
+      legacy.copyLinkFailedStatus(sampleTitle),
+      `copyLinkFailedStatusTemplate mismatch for locale=${locale}`,
+    );
+  }
+});
+
 test("verifyKeyboardShortcutsAgainstSource validates locked release tags and rejects drift when TURBOISM_SOURCE_ROOT is available", (t) => {
   const sourceRoot = process.env.TURBOISM_SOURCE_ROOT;
   if (!sourceRoot || !existsSync(sourceRoot)) {
@@ -589,22 +703,53 @@ test("mergeKeyboardShortcutsToc injects channel-appropriate localized depth-3 gr
   }
 });
 
-test("isShortcutAnchorHidden detects filtered-out group and row anchors safely", () => {
+test("isShortcutAnchorHidden and isShortcutAnchorHiddenInIndex detect filtered-out group and row anchors safely", () => {
   const modifierOnly = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
     kind: "modifier",
     locale: "en",
   });
+  const index = buildKeyboardShortcutsFilterIndex(KEYBOARD_SHORTCUT_ENTRIES, "en");
+  const modifierIndexResult = filterKeyboardShortcutsIndex(index, { kind: "modifier" });
 
   // Physics & Animation has 0 modifier entries, so its group anchor is hidden under kind=modifier.
   assert.equal(isShortcutAnchorHidden("#shortcuts-physics-animation", modifierOnly), true);
   assert.equal(isShortcutAnchorHidden("shortcuts-modeling-deformation", modifierOnly), false);
+  assert.equal(
+    isShortcutAnchorHiddenInIndex("#shortcuts-physics-animation", index, modifierIndexResult),
+    true,
+  );
+  assert.equal(
+    isShortcutAnchorHiddenInIndex("shortcuts-modeling-deformation", index, modifierIndexResult),
+    false,
+  );
 
   // Command Palette open is kind=default, so it is hidden under kind=modifier.
   assert.equal(isShortcutAnchorHidden("#shortcut-command-palette-open", modifierOnly), true);
   assert.equal(isShortcutAnchorHidden("#shortcut-warp-alt-symmetry-vertical", modifierOnly), false);
+  assert.equal(
+    isShortcutAnchorHiddenInIndex("#shortcut-command-palette-open", index, modifierIndexResult),
+    true,
+  );
+  assert.equal(
+    isShortcutAnchorHiddenInIndex(
+      "#shortcut-warp-alt-symmetry-vertical",
+      index,
+      modifierIndexResult,
+    ),
+    false,
+  );
 
   // Unknown or non-shortcut anchors are never treated as hidden shortcut anchors.
   assert.equal(isShortcutAnchorHidden("#how-to-read-binding-types", modifierOnly), false);
   assert.equal(isShortcutAnchorHidden("#shortcut-does-not-exist", modifierOnly), false);
   assert.equal(isShortcutAnchorHidden("", modifierOnly), false);
+  assert.equal(
+    isShortcutAnchorHiddenInIndex("#how-to-read-binding-types", index, modifierIndexResult),
+    false,
+  );
+  assert.equal(
+    isShortcutAnchorHiddenInIndex("#shortcut-does-not-exist", index, modifierIndexResult),
+    false,
+  );
+  assert.equal(isShortcutAnchorHiddenInIndex("", index, modifierIndexResult), false);
 });

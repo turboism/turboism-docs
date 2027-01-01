@@ -1,14 +1,20 @@
 import type { DocChannel } from "./channels";
 import type { Language } from "./i18n";
+import type {
+  KeyboardShortcutsClientStrings,
+  KeyboardShortcutsFilterIndex,
+  ShortcutGroupId,
+  ShortcutKind,
+  ShortcutPlatform,
+} from "./keyboard-shortcuts-filter.mjs";
 
-export type ShortcutPlatform = "win-linux" | "mac";
-export type ShortcutKind = "default" | "modifier" | "bindable";
-export type ShortcutGroupId =
-  | "global-command-palette"
-  | "modeling-deformation"
-  | "physics-animation"
-  | "workflow-panels-ai"
-  | "analysis-views";
+export type {
+  KeyboardShortcutsClientStrings,
+  KeyboardShortcutsFilterIndex,
+  ShortcutGroupId,
+  ShortcutKind,
+  ShortcutPlatform,
+};
 
 export type LocalizedText = Record<Language, string>;
 
@@ -105,6 +111,13 @@ export declare function getLocalizedShortcutText(
   map: Partial<LocalizedText>,
   locale: Language,
 ): string;
+export declare function getKeyboardShortcutsClientStrings(
+  locale?: Language,
+): KeyboardShortcutsClientStrings;
+export declare function buildKeyboardShortcutsFilterIndex(
+  entries?: readonly KeyboardShortcutEntry[],
+  locale?: Language,
+): KeyboardShortcutsFilterIndex;
 export declare function getKeyboardShortcutsForChannel(
   channel?: DocChannel,
   entries?: readonly KeyboardShortcutEntry[],
