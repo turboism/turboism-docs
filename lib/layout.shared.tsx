@@ -31,6 +31,25 @@ export const sidebarDialogLabels: Record<Language, string> = {
   ko: "탐색 사이드바",
 };
 
+export const sidebarCollapseLabels: Record<Language, { collapse: string; expand: string }> = {
+  en: {
+    collapse: "Collapse navigation sidebar",
+    expand: "Expand navigation sidebar",
+  },
+  zh: {
+    collapse: "收起导航侧边栏",
+    expand: "展开导航侧边栏",
+  },
+  ja: {
+    collapse: "ナビゲーションサイドバーを折りたたむ",
+    expand: "ナビゲーションサイドバーを展開する",
+  },
+  ko: {
+    collapse: "탐색 사이드바 접기",
+    expand: "탐색 사이드바 펼치기",
+  },
+};
+
 export const pageActionLabels: Record<Language, PageActionLabels> = {
   en: {
     toolbarLabel: "Page actions",
@@ -253,6 +272,7 @@ export const translations = i18n
       "Search(search trigger)": searchTriggerLabels.en,
       "Open Sidebar(sidebar)(aria-label)": sidebarTriggerLabels.en,
       "Close Sidebar(sidebar)(aria-label)": "Close navigation sidebar",
+      "Collapse Sidebar(sidebar)(aria-label)": sidebarCollapseLabels.en.collapse,
       "Choose a language(language switcher)(aria-label)": "English — Choose a language",
     },
     ko: {
@@ -265,6 +285,7 @@ export const translations = i18n
       "Next Page(pagination)": "다음 페이지",
       "Open Sidebar(sidebar)(aria-label)": sidebarTriggerLabels.ko,
       "Close Sidebar(sidebar)(aria-label)": "탐색 사이드바 닫기",
+      "Collapse Sidebar(sidebar)(aria-label)": sidebarCollapseLabels.ko.collapse,
       "Choose a language(language switcher)": "언어 선택",
       "Choose a language(language switcher)(aria-label)": "한국어 — 언어 선택",
     },
@@ -278,6 +299,7 @@ export const translations = i18n
       "Next Page(pagination)": "下一页",
       "Open Sidebar(sidebar)(aria-label)": sidebarTriggerLabels.zh,
       "Close Sidebar(sidebar)(aria-label)": "关闭导航侧边栏",
+      "Collapse Sidebar(sidebar)(aria-label)": sidebarCollapseLabels.zh.collapse,
       "Choose a language(language switcher)": "选择语言",
       "Choose a language(language switcher)(aria-label)": "简体中文 — 选择语言",
     },
@@ -291,6 +313,7 @@ export const translations = i18n
       "Next Page(pagination)": "次のページ",
       "Open Sidebar(sidebar)(aria-label)": sidebarTriggerLabels.ja,
       "Close Sidebar(sidebar)(aria-label)": "ナビゲーションサイドバーを閉じる",
+      "Collapse Sidebar(sidebar)(aria-label)": sidebarCollapseLabels.ja.collapse,
       "Choose a language(language switcher)": "言語を選択",
       "Choose a language(language switcher)(aria-label)": "日本語 — 言語を選択",
     },

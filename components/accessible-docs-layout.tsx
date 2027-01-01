@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { DocsLayout, type DocsLayoutProps } from "fumadocs-ui/layouts/docs";
 import {
@@ -12,6 +12,9 @@ import {
 } from "fumadocs-ui/layouts/docs/slots/sidebar";
 
 const MOBILE_DRAWER_ID = "nd-sidebar-mobile";
+const DESKTOP_SIDEBAR_ID = "nd-sidebar";
+const DESKTOP_SIDEBAR_PANEL_SELECTOR = "[data-sidebar-panel]";
+const SIDEBAR_COLLAPSE_TRIGGER_SELECTOR = "button[data-collapsed]";
 const RADIX_POPPER_SELECTOR = "[data-radix-popper-content-wrapper]";
 const CHANNEL_MENU_SELECTOR = "[data-channel-menu]";
 const SKIP_INERT_TAGS = new Set(["SCRIPT", "STYLE", "LINK", "META", "TEMPLATE"]);
@@ -30,11 +33,24 @@ const FOCUSABLE_SELECTOR = [
 ].join(", ");
 
 const DEFAULT_DIALOG_LABEL = "Navigation sidebar";
+const DEFAULT_COLLAPSE_SIDEBAR_LABEL = "Collapse navigation sidebar";
+const DEFAULT_EXPAND_SIDEBAR_LABEL = "Expand navigation sidebar";
+
+interface DesktopSidebarLabels {
+  collapseSidebarLabel: string;
+  expandSidebarLabel: string;
+}
 
 const MobileDrawerDialogLabelContext = createContext<string>(DEFAULT_DIALOG_LABEL);
+const DesktopSidebarLabelsContext = createContext<DesktopSidebarLabels>({
+  collapseSidebarLabel: DEFAULT_COLLAPSE_SIDEBAR_LABEL,
+  expandSidebarLabel: DEFAULT_EXPAND_SIDEBAR_LABEL,
+});
 
 export interface AccessibleDocsLayoutProps extends DocsLayoutProps {
   dialogLabel?: string;
+  collapseSidebarLabel?: string;
+  expandSidebarLabel?: string;
 }
 
 interface InertRecord {
@@ -309,34 +325,213 @@ function MobileDrawerAccessibilityController() {
   return null;
 }
 
+function setElementInert(element: HTMLElement | null, inert: boolean): void {
+  if (!element) return;
+  if (inert) {
+    element.inert = true;
+    if (!element.hasAttribute("inert")) {
+      element.setAttribute("inert", "");
+    }
+  } else {
+    element.inert = false;
+    if (element.hasAttribute("inert")) {
+      element.removeAttribute("inert");
+    }
+  }
+}
+
+function getCollapseTriggers(
+  sidebar: HTMLElement | null,
+  panel: HTMLElement | null,
+): HTMLElement[] {
+  const triggers: HTMLElement[] = [];
+  if (sidebar) {
+    triggers.push(
+      ...Array.from(sidebar.querySelectorAll<HTMLElement>(SIDEBAR_COLLAPSE_TRIGGER_SELECTOR)),
+    );
+  }
+  if (panel) {
+    triggers.push(
+      ...Array.from(panel.querySelectorAll<HTMLElement>(SIDEBAR_COLLAPSE_TRIGGER_SELECTOR)),
+    );
+  }
+  return triggers;
+}
+
+export interface DesktopSidebarAccessibilityOptions {
+  sidebar: HTMLElement;
+  panel: HTMLElement | null;
+  doc: Document;
+  collapsed: boolean;
+  hovered: boolean;
+  collapseLabel: string;
+  expandLabel: string;
+}
+
+export function syncDesktopSidebarAccessibility({
+  sidebar,
+  panel,
+  doc,
+  collapsed,
+  hovered,
+  collapseLabel,
+  expandLabel,
+}: DesktopSidebarAccessibilityOptions): void {
+  const sidebarVisible = !collapsed || hovered;
+  const visibleContainer = sidebarVisible ? sidebar : panel;
+  const hiddenContainer = sidebarVisible ? panel : sidebar;
+
+  // Clear inert on the visible container before transferring focus into it.
+  setElementInert(visibleContainer, false);
+
+  const activeElement = doc.activeElement;
+  if (hiddenContainer && activeElement && hiddenContainer.contains(activeElement)) {
+    const targetTrigger = visibleContainer?.querySelector<HTMLElement>(
+      SIDEBAR_COLLAPSE_TRIGGER_SELECTOR,
+    );
+    if (targetTrigger && typeof targetTrigger.focus === "function") {
+      targetTrigger.focus();
+    }
+  }
+
+  setElementInert(hiddenContainer, true);
+
+  const expandedValue = collapsed ? "false" : "true";
+  const label = collapsed ? expandLabel : collapseLabel;
+
+  for (const trigger of getCollapseTriggers(sidebar, panel)) {
+    trigger.setAttribute("aria-controls", DESKTOP_SIDEBAR_ID);
+    trigger.setAttribute("aria-expanded", expandedValue);
+    trigger.setAttribute("aria-label", label);
+  }
+}
+
+export function clearDesktopSidebarAccessibility(
+  sidebar: HTMLElement | null,
+  panel: HTMLElement | null,
+): void {
+  setElementInert(sidebar, false);
+  setElementInert(panel, false);
+
+  for (const trigger of getCollapseTriggers(sidebar, panel)) {
+    trigger.removeAttribute("aria-controls");
+    trigger.removeAttribute("aria-expanded");
+  }
+}
+
+function DesktopSidebarAccessibilityController() {
+  const { mode, collapsed } = useSidebar();
+  const { collapseSidebarLabel, expandSidebarLabel } = useContext(DesktopSidebarLabelsContext);
+  const isDesktopMode = mode === "full";
+
+  const stateRef = useRef({
+    collapsed,
+    collapseSidebarLabel,
+    expandSidebarLabel,
+  });
+
+  useEffect(() => {
+    stateRef.current = {
+      collapsed,
+      collapseSidebarLabel,
+      expandSidebarLabel,
+    };
+  });
+
+  const syncFromDom = () => {
+    const sidebar = document.getElementById(DESKTOP_SIDEBAR_ID);
+    if (!sidebar) return;
+    const panel = document.querySelector<HTMLElement>(DESKTOP_SIDEBAR_PANEL_SELECTOR);
+    const attrCollapsed = sidebar.getAttribute("data-collapsed");
+    const isCollapsed =
+      attrCollapsed !== null ? attrCollapsed === "true" : stateRef.current.collapsed;
+    const isHovered = sidebar.getAttribute("data-hovered") === "true";
+
+    syncDesktopSidebarAccessibility({
+      sidebar,
+      panel,
+      doc: document,
+      collapsed: isCollapsed,
+      hovered: isHovered,
+      collapseLabel: stateRef.current.collapseSidebarLabel,
+      expandLabel: stateRef.current.expandSidebarLabel,
+    });
+  };
+
+  useEffect(() => {
+    if (!isDesktopMode) return;
+
+    const sidebar = document.getElementById(DESKTOP_SIDEBAR_ID);
+    if (!sidebar) return;
+
+    syncFromDom();
+
+    const observer =
+      typeof MutationObserver === "function"
+        ? new MutationObserver(() => {
+            syncFromDom();
+          })
+        : null;
+
+    observer?.observe(sidebar, {
+      attributes: true,
+      attributeFilter: ["data-collapsed", "data-hovered"],
+    });
+
+    return () => {
+      observer?.disconnect();
+      const currentSidebar = document.getElementById(DESKTOP_SIDEBAR_ID) ?? sidebar;
+      const currentPanel = document.querySelector<HTMLElement>(DESKTOP_SIDEBAR_PANEL_SELECTOR);
+      clearDesktopSidebarAccessibility(currentSidebar, currentPanel);
+    };
+  }, [isDesktopMode]);
+
+  useEffect(() => {
+    if (!isDesktopMode) return;
+    syncFromDom();
+  }, [isDesktopMode, collapsed, collapseSidebarLabel, expandSidebarLabel]);
+
+  return null;
+}
+
 function AccessibleSidebarRoot(props: SidebarProps) {
   return (
     <>
       <Sidebar {...props} />
       <MobileDrawerAccessibilityController />
+      <DesktopSidebarAccessibilityController />
     </>
   );
 }
 
 export function AccessibleDocsLayout({
   dialogLabel = DEFAULT_DIALOG_LABEL,
+  collapseSidebarLabel = DEFAULT_COLLAPSE_SIDEBAR_LABEL,
+  expandSidebarLabel = DEFAULT_EXPAND_SIDEBAR_LABEL,
   slots,
   ...props
 }: AccessibleDocsLayoutProps) {
+  const desktopSidebarLabels = useMemo(
+    () => ({ collapseSidebarLabel, expandSidebarLabel }),
+    [collapseSidebarLabel, expandSidebarLabel],
+  );
+
   return (
     <MobileDrawerDialogLabelContext.Provider value={dialogLabel}>
-      <DocsLayout
-        {...props}
-        slots={{
-          ...slots,
-          sidebar: {
-            provider: slots?.sidebar?.provider ?? SidebarProvider,
-            root: AccessibleSidebarRoot,
-            trigger: slots?.sidebar?.trigger ?? SidebarTrigger,
-            useSidebar: slots?.sidebar?.useSidebar ?? useSidebar,
-          },
-        }}
-      />
+      <DesktopSidebarLabelsContext.Provider value={desktopSidebarLabels}>
+        <DocsLayout
+          {...props}
+          slots={{
+            ...slots,
+            sidebar: {
+              provider: slots?.sidebar?.provider ?? SidebarProvider,
+              root: AccessibleSidebarRoot,
+              trigger: slots?.sidebar?.trigger ?? SidebarTrigger,
+              useSidebar: slots?.sidebar?.useSidebar ?? useSidebar,
+            },
+          }}
+        />
+      </DesktopSidebarLabelsContext.Provider>
     </MobileDrawerDialogLabelContext.Provider>
   );
 }
