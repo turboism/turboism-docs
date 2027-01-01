@@ -175,6 +175,13 @@ li.task-list-item {
 [data-shortcut-copy-link][data-copy-state="error"] [data-copy-icon="idle"] {
   display: none;
 }
+/* Toggle error-code row copy button icons via data-copy-state attribute. */
+[data-error-codes-copy-button]:not([data-copy-state="copied"]) [data-copy-icon="copied"],
+[data-error-codes-copy-button]:not([data-copy-state="error"]) [data-copy-icon="error"],
+[data-error-codes-copy-button][data-copy-state="copied"] [data-copy-icon="idle"],
+[data-error-codes-copy-button][data-copy-state="error"] [data-copy-icon="idle"] {
+  display: none;
+}
 /* Print-friendly single-page cheat sheet layout for Keyboard Shortcuts reference. */
 @media print {
   [data-keyboard-shortcuts-reference] [data-shortcuts-controls] {
