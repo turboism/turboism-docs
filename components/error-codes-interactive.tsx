@@ -1,6 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import { AlertCircle, Check, Copy, Link2, RotateCcw, Search, X } from "lucide-react";
 import { copyMarkdownText } from "@/lib/copy-markdown.mjs";
@@ -48,6 +57,23 @@ function decodeHashAnchor(rawHash: string): string {
   } catch {
     return trimmed;
   }
+}
+
+function subscribeHashStore(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("hashchange", callback);
+  return () => {
+    window.removeEventListener("hashchange", callback);
+  };
+}
+
+function getClientHashSnapshot(): string {
+  if (typeof window === "undefined") return "";
+  return decodeHashAnchor(window.location.hash);
+}
+
+function getServerHashSnapshot(): string {
+  return "";
 }
 
 interface ErrorCodeCopyButtonProps {
@@ -156,6 +182,11 @@ export function ErrorCodesInteractiveClient({
   const hasInteractedRef = useRef(false);
   const filterAnnounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const activeHash = useSyncExternalStore(
+    subscribeHashStore,
+    getClientHashSnapshot,
+    getServerHashSnapshot,
+  );
   const [query, setQuery] = useState("");
   const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
   const [selectedBlocking, setSelectedBlocking] = useState<ErrorCodeBlocking[]>([]);
@@ -241,7 +272,7 @@ export function ErrorCodesInteractiveClient({
       if (!host) {
         host = document.createElement("span");
         host.dataset.errorCodesRowActions = entry.anchor;
-        host.className = "ml-1.5 inline-flex items-center gap-0.5 align-middle";
+        host.className = "inline-flex items-center gap-0.5";
         cell.appendChild(host);
         createdHosts.push(host);
       }
@@ -261,6 +292,21 @@ export function ErrorCodesInteractiveClient({
       }
     };
   }, [filterIndex]);
+
+  // Synchronize active hash highlight onto the matching server-rendered error-code row.
+  useEffect(() => {
+    const contentRoot = contentRef.current;
+    if (!contentRoot) return;
+
+    contentRoot.querySelectorAll<HTMLTableRowElement>("tr[data-error-codes-row]").forEach((row) => {
+      const rowAnchor = row.dataset.errorCodesRow ?? "";
+      if (activeHash && rowAnchor === activeHash) {
+        row.dataset.errorCodesHighlighted = "true";
+      } else {
+        delete row.dataset.errorCodesHighlighted;
+      }
+    });
+  }, [activeHash, filterIndex]);
 
   // Synchronize visibility onto server-rendered table rows and group sections.
   useEffect(() => {

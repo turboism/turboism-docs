@@ -2304,6 +2304,133 @@ test("search API returns reference/error-codes for runtime error codes, fragment
   }
 });
 
+test("createChannelSearchHandler fuses structured errorCode cards into scope=docs without leaking SDK, MCP, or Beta-only codes", async () => {
+  let sdkCalls = 0;
+  let mcpCalls = 0;
+
+  const GET = createChannelSearchHandler({
+    defaultLocale: "en",
+    locales: LOCALES,
+    createStableHandler: (locale) => ({
+      search: async () => [
+        {
+          id: `/${locale}/troubleshooting`,
+          type: "page",
+          url: `/${locale}/troubleshooting`,
+          content: "Troubleshooting",
+        },
+      ],
+    }),
+    createBetaHandler: (locale) => ({
+      search: async () => [
+        {
+          id: `/${locale}/beta/troubleshooting`,
+          type: "page",
+          url: `/${locale}/beta/troubleshooting`,
+          content: "Beta Troubleshooting",
+        },
+      ],
+    }),
+    searchSdkSymbols: async () => {
+      sdkCalls += 1;
+      return [
+        {
+          id: "sdk:stable:java:type:dev.turboism.sdk.PluginHash::1",
+          type: "page",
+          url: "/docs/sdk/dev/turboism/sdk/PluginHash.html",
+          content: "PluginHash",
+          sdk: { language: "java", symbol: "PluginHash", kind: "type" },
+          _score: 1200,
+        },
+      ];
+    },
+    searchMcpCatalog: async () => {
+      mcpCalls += 1;
+      return [
+        {
+          id: "mcp:stable:tool:verify_plugin",
+          type: "page",
+          url: "/docs/en/build-a-plugin/mcp#tool-verify-plugin",
+          content: "verify_plugin",
+          mcp: { kind: "tool", name: "verify_plugin", domain: "plugins" },
+          _score: 1100,
+        },
+      ];
+    },
+    searchErrorCodes: ({ channel, locale, query, limit, includeScore }) => {
+      const index = loadChannelErrorCodesIndex(channel);
+      return searchErrorCodes(index, query, { locale, limit, includeScore });
+    },
+  });
+
+  // Runtime error code query under scope=docs
+  const hashRes = await GET(
+    new Request(
+      "https://turboism.dev/docs/api/search?query=PLUGIN_ARTIFACT_HASH_MISMATCH&locale=en&channel=stable&scope=docs",
+    ),
+  );
+  assert.equal(hashRes.status, 200);
+  assert.equal(hashRes.headers.get("cache-control"), SEARCH_CACHE_CONTROL);
+  const hashResults = await hashRes.json();
+  assert.equal(
+    hashResults[0]?.url,
+    "/docs/en/reference/error-codes#plugin_artifact_hash_mismatch",
+    "Expected scope=docs to promote exact runtime error code card to top",
+  );
+  assert.equal(hashResults[0]?.errorCode?.code, "PLUGIN_ARTIFACT_HASH_MISMATCH");
+  assert.equal(hashResults[0]?.errorCode?.anchor, "plugin_artifact_hash_mismatch");
+  assert.ok(hashResults.every((item) => !item.sdk && !item.mcp));
+  assert.equal(sdkCalls, 0, "scope=docs must skip searchSdkSymbols");
+  assert.equal(mcpCalls, 0, "scope=docs must skip searchMcpCatalog");
+
+  // Installer exit code query under scope=docs
+  const exitRes = await GET(
+    new Request("https://turboism.dev/docs/api/search?query=6&locale=zh&channel=stable&scope=docs"),
+  );
+  assert.equal(exitRes.status, 200);
+  const exitResults = await exitRes.json();
+  assert.equal(
+    exitResults[0]?.url,
+    "/docs/zh/reference/error-codes#exit-code-6",
+    "Expected scope=docs to return structured exit-code card for query=6",
+  );
+  assert.equal(exitResults[0]?.errorCode?.kind, "exit-code");
+  assert.equal(exitResults[0]?.errorCode?.anchor, "exit-code-6");
+  assert.ok(exitResults.every((item) => !item.sdk && !item.mcp));
+  assert.equal(sdkCalls, 0);
+  assert.equal(mcpCalls, 0);
+
+  // Stable/Beta channel isolation under scope=docs
+  const stablePythonRes = await GET(
+    new Request(
+      "https://turboism.dev/docs/api/search?query=PYTHON_RUNTIME_UNAVAILABLE&locale=en&channel=stable&scope=docs",
+    ),
+  );
+  assert.equal(stablePythonRes.status, 200);
+  const stablePythonResults = await stablePythonRes.json();
+  assert.equal(
+    stablePythonResults.some((item) => item.errorCode?.code === "PYTHON_RUNTIME_UNAVAILABLE"),
+    false,
+    "Stable scope=docs must not return Beta-only PYTHON_RUNTIME_UNAVAILABLE",
+  );
+
+  const betaPythonRes = await GET(
+    new Request(
+      "https://turboism.dev/docs/api/search?query=PYTHON_RUNTIME_UNAVAILABLE&locale=en&channel=beta&scope=docs",
+    ),
+  );
+  assert.equal(betaPythonRes.status, 200);
+  const betaPythonResults = await betaPythonRes.json();
+  assert.equal(
+    betaPythonResults[0]?.url,
+    "/docs/en/beta/reference/error-codes#python_runtime_unavailable",
+    "Beta scope=docs must return Beta-only PYTHON_RUNTIME_UNAVAILABLE",
+  );
+  assert.ok(betaPythonResults.every((item) => !item.sdk && !item.mcp));
+  assert.equal(sdkCalls, 0);
+  assert.equal(mcpCalls, 0);
+});
+
 test("prebuilt docs search indexes generate all 8 channel-locale shards without processedMarkdown or deleted Beta pages", async () => {
   const generatedDir = path.join(REPO_ROOT, "lib", "generated");
   const expectedFiles = [];

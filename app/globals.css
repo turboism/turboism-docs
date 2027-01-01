@@ -175,6 +175,36 @@ li.task-list-item {
 [data-shortcut-copy-link][data-copy-state="error"] [data-copy-icon="idle"] {
   display: none;
 }
+/* Highlight targeted error-code table rows via :has(:target) (works without JS) and synced hash state. */
+[data-error-codes-content] tbody tr {
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-error-codes-content] tbody tr {
+    transition: none;
+  }
+}
+[data-error-codes-content] tbody tr:has([data-error-codes-anchor]:target),
+[data-error-codes-content] tbody tr[data-error-codes-highlighted="true"] {
+  background-color: color-mix(in oklab, var(--color-fd-primary) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-fd-primary) 40%, transparent);
+}
+/* Reserve inline-end space in the first column so hydrating copy-action portals never reflows the table. */
+[data-error-codes-content] td:has([data-error-codes-anchor]) {
+  position: relative;
+  padding-inline-end: 4.5rem;
+}
+[data-error-codes-content] [data-error-codes-row-actions] {
+  position: absolute;
+  inset-inline-end: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+}
 /* Print-friendly single-page cheat sheet layout for Keyboard Shortcuts reference. */
 @media print {
   [data-keyboard-shortcuts-reference] [data-shortcuts-controls] {
