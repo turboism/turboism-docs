@@ -5,10 +5,19 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { CHANNEL_BETA, CHANNEL_STABLE } from "../lib/channel-routing.mjs";
 import {
+  buildMcpCatalogDomCache,
+  createMcpCopyDelegate,
+  formatMcpCopyMessage,
+  formatMcpFilterResultsSummary,
+  isMcpCatalogPagePath,
+  syncMcpCatalogDom,
+} from "../lib/mcp-catalog-client.mjs";
+import {
   buildMcpCatalogFilterIndex,
   filterMcpCatalog,
   isCatalogAnchorHidden,
 } from "../lib/mcp-catalog-filter.mjs";
+import { buildMcpCatalogClientStrings } from "../lib/mcp-catalog-ui-strings.mjs";
 import {
   buildMcpLlmsSummary,
   getMcpCatalogData,
@@ -493,5 +502,324 @@ test("MCP_CATALOG_UI_STRINGS covers all 4 locales completely and keeps client bu
     clientSource,
     /mcp-catalog-shared|catalog-(stable|beta)\.json/,
     "components/mcp-catalog-interactive.tsx must not import raw catalog JSON modules",
+  );
+  assert.doesNotMatch(
+    clientSource,
+    /mcp-catalog-ui-strings|MCP_CATALOG_UI_STRINGS/,
+    "components/mcp-catalog-interactive.tsx must not statically import 4-locale UI strings",
+  );
+  assert.match(
+    clientSource,
+    /\buseDeferredValue\b/,
+    "components/mcp-catalog-interactive.tsx must defer keyword filter updates",
+  );
+  assert.doesNotMatch(
+    serverSource,
+    /\bMcpCopyButton\b/,
+    "components/mcp-catalog.tsx must not instantiate per-row client McpCopyButton components",
+  );
+  assert.match(
+    serverSource,
+    /data-mcp-copy-button=""/,
+    "components/mcp-catalog.tsx must render static server-side copy buttons",
+  );
+});
+
+test("buildMcpCatalogClientStrings extracts serializable single-locale templates matching all 4 locales", () => {
+  for (const locale of ["en", "zh", "ja", "ko"]) {
+    const full = MCP_CATALOG_UI_STRINGS[locale];
+    const client = buildMcpCatalogClientStrings(locale);
+
+    // Must be pure JSON-serializable data (no functions).
+    const roundTripped = JSON.parse(JSON.stringify(client));
+    assert.deepEqual(roundTripped, client);
+
+    assert.equal(
+      formatMcpFilterResultsSummary(client.filterResultsSummaryTemplate, {
+        matchedTools: 12,
+        totalTools: 147,
+        matchedDomains: 5,
+        totalDomains: 28,
+      }),
+      full.filterResultsSummary(12, 147, 5, 28),
+    );
+
+    // Includes `{...}` braces and `$&` to verify single-pass substitution safety.
+    const uriTemplate = "turboism://model/{modelId}/parameters?x=$&";
+    assert.equal(
+      formatMcpCopyMessage(client.copyIdentifierLabelTemplate, uriTemplate),
+      full.copyIdentifierLabel(uriTemplate),
+    );
+    assert.equal(
+      formatMcpCopyMessage(client.copiedIdentifierStatusTemplate, uriTemplate),
+      full.copiedIdentifierStatus(uriTemplate),
+    );
+    assert.equal(
+      formatMcpCopyMessage(client.copyFailedStatusTemplate, uriTemplate),
+      full.copyFailedStatus(uriTemplate),
+    );
+  }
+});
+
+test("createMcpCopyDelegate handles delegated clicks, error fallback, rapid repeat timer resets, and dispose", async () => {
+  const strings = buildMcpCatalogClientStrings("zh");
+  const announcements = [];
+  const scheduled = new Map();
+  let nextTimerId = 1;
+  const clearedTimers = [];
+
+  function setTimer(callback, delayMs) {
+    const id = nextTimerId++;
+    scheduled.set(id, {
+      callback: () => {
+        scheduled.delete(id);
+        callback();
+      },
+      delayMs,
+    });
+    return id;
+  }
+
+  function clearTimer(id) {
+    clearedTimers.push(id);
+    scheduled.delete(id);
+  }
+
+  function createMockCopyButton(value) {
+    const attrs = new Map([
+      ["aria-label", formatMcpCopyMessage(strings.copyIdentifierLabelTemplate, value)],
+      ["title", formatMcpCopyMessage(strings.copyIdentifierLabelTemplate, value)],
+    ]);
+    const button = {
+      dataset: { copyValue: value, copyState: "idle" },
+      setAttribute(name, val) {
+        attrs.set(name, val);
+      },
+      getAttribute(name) {
+        return attrs.get(name) ?? null;
+      },
+      closest(selector) {
+        return selector === "[data-mcp-copy-button]" ? button : null;
+      },
+    };
+    const svgChild = {
+      closest(selector) {
+        return selector === "[data-mcp-copy-button]" ? button : null;
+      },
+    };
+    return { button, svgChild, attrs };
+  }
+
+  let copyResults = [{ ok: true }, { ok: false }];
+  const copiedValues = [];
+  const delegate = createMcpCopyDelegate({
+    strings,
+    copyText: async (value) => {
+      copiedValues.push(value);
+      return copyResults.shift() ?? { ok: true };
+    },
+    announce: (msg) => announcements.push(msg),
+    setTimer,
+    clearTimer,
+  });
+
+  // Unrelated click is ignored.
+  assert.equal(delegate.handleClick({ target: { closest: () => null } }), null);
+
+  // Success path via nested SVG target.
+  const first = createMockCopyButton("turboism.ping");
+  const okHandled = await delegate.handleClick({ target: first.svgChild });
+  assert.equal(okHandled, true);
+  assert.deepEqual(copiedValues, ["turboism.ping"]);
+  assert.equal(first.button.dataset.copyState, "copied");
+  assert.equal(first.attrs.get("aria-label"), "已复制 turboism.ping");
+  assert.equal(first.attrs.get("title"), "已复制 turboism.ping");
+  assert.deepEqual(announcements, ["已复制 turboism.ping"]);
+  assert.equal(scheduled.size, 1);
+  const [firstTimerId, firstTimer] = [...scheduled.entries()][0];
+  assert.equal(firstTimer.delayMs, 2000);
+
+  // Rapid repeat click clears previous timer before resetting.
+  const failHandled = await delegate.handleClick({ target: first.button });
+  assert.equal(failHandled, true);
+  assert.ok(clearedTimers.includes(firstTimerId));
+  assert.equal(first.button.dataset.copyState, "error");
+  assert.equal(
+    first.attrs.get("aria-label"),
+    MCP_CATALOG_UI_STRINGS.zh.copyFailedStatus("turboism.ping"),
+  );
+  assert.equal(scheduled.size, 1);
+  const [, errorTimer] = [...scheduled.entries()][0];
+  assert.equal(errorTimer.delayMs, 3000);
+
+  // Firing reset timer restores idle state and idle aria-label/title.
+  errorTimer.callback();
+  assert.equal(first.button.dataset.copyState, "idle");
+  assert.equal(first.attrs.get("aria-label"), "复制 turboism.ping");
+  assert.equal(first.attrs.get("title"), "复制 turboism.ping");
+
+  // Dispose clears active timers.
+  copyResults = [{ ok: true }];
+  await delegate.handleClick({ target: first.button });
+  assert.equal(scheduled.size, 1);
+  delegate.dispose();
+  assert.equal(scheduled.size, 0);
+});
+
+test("buildMcpCatalogDomCache and syncMcpCatalogDom avoid repeated queries and perform diff-only writes", () => {
+  let hiddenWrites = 0;
+  let textWrites = 0;
+  let queryCalls = 0;
+
+  function makeNode({ dataset = {}, textContent = "", children = {} } = {}) {
+    let hidden = false;
+    let text = textContent;
+    return {
+      dataset,
+      get hidden() {
+        return hidden;
+      },
+      set hidden(value) {
+        hiddenWrites += 1;
+        hidden = value;
+      },
+      get textContent() {
+        return text;
+      },
+      set textContent(value) {
+        textWrites += 1;
+        text = value;
+      },
+      querySelector(selector) {
+        queryCalls += 1;
+        return children[selector] ?? null;
+      },
+    };
+  }
+
+  const catalog = getMcpCatalogData(CHANNEL_STABLE);
+  const groups = groupMcpToolsByDomain(catalog);
+  const index = buildMcpCatalogFilterIndex({ catalog, groups, locale: "en" });
+
+  const toolRows = index.tools.map((t) => makeNode({ dataset: { mcpAnchor: t.anchor } }));
+  const resourceRows = index.resources.map((r) => makeNode({ dataset: { mcpAnchor: r.anchor } }));
+  const templateRows = index.resourceTemplates.map((t) =>
+    makeNode({ dataset: { mcpAnchor: t.anchor } }),
+  );
+  const promptRows = index.prompts.map((p) => makeNode({ dataset: { mcpAnchor: p.anchor } }));
+  const errorRows = index.errorCodes.map((e) => makeNode({ dataset: { mcpAnchor: e.anchor } }));
+  const domainGroups = index.domains.map((d) =>
+    makeNode({
+      dataset: { mcpDomain: d.id, mcpTotal: String(d.total) },
+      children: { "[data-mcp-domain-group-count]": makeNode({ textContent: `${d.total} Tools` }) },
+    }),
+  );
+  const domainChips = index.domains.map((d) =>
+    makeNode({
+      dataset: { mcpDomain: d.id, mcpTotal: String(d.total) },
+      children: { "[data-mcp-domain-chip-count]": makeNode({ textContent: `(${d.total})` }) },
+    }),
+  );
+  const domainNav = makeNode();
+  const sections = [
+    ["tools", `(${index.tools.length})`],
+    ["resources", `(${index.resources.length})`],
+    ["templates", `(${index.resourceTemplates.length})`],
+    ["prompts", `(${index.prompts.length})`],
+    ["errors", `(${index.errorCodes.length})`],
+  ].map(([key, initialCount]) =>
+    makeNode({
+      dataset: { mcpSection: key },
+      children: { "[data-mcp-section-count]": makeNode({ textContent: initialCount }) },
+    }),
+  );
+
+  const queryMap = {
+    "[data-mcp-tool-row]": toolRows,
+    "[data-mcp-resource-row]": resourceRows,
+    "[data-mcp-template-row]": templateRows,
+    "[data-mcp-prompt-row]": promptRows,
+    "[data-mcp-error-row]": errorRows,
+    "[data-mcp-domain-group]": domainGroups,
+    "[data-mcp-domain-chip]": domainChips,
+    "[data-mcp-section]": sections,
+  };
+  const root = {
+    querySelectorAll(selector) {
+      queryCalls += 1;
+      return queryMap[selector] ?? [];
+    },
+    querySelector(selector) {
+      queryCalls += 1;
+      return selector === "[data-mcp-domain-nav]" ? domainNav : null;
+    },
+  };
+
+  const cache = buildMcpCatalogDomCache(root);
+  const buildQueries = queryCalls;
+  assert.ok(buildQueries > 0);
+
+  // Syncing baseline state performs 0 queries and 0 writes because SSR defaults already match.
+  syncMcpCatalogDom(cache, filterMcpCatalog(index), "Tools");
+  assert.equal(queryCalls, buildQueries);
+  assert.equal(hiddenWrites, 0);
+  assert.equal(textWrites, 0);
+
+  // Applying a filter performs 0 queries and writes only changed nodes.
+  const readFilter = filterMcpCatalog(index, { effects: ["READ"] });
+  syncMcpCatalogDom(cache, readFilter, "Tools");
+  assert.equal(queryCalls, buildQueries);
+  assert.ok(hiddenWrites > 0);
+  assert.ok(textWrites > 0);
+
+  // Re-applying identical filter performs 0 queries and 0 writes.
+  const writesAfterFirstFilter = hiddenWrites + textWrites;
+  syncMcpCatalogDom(cache, readFilter, "Tools");
+  assert.equal(queryCalls, buildQueries);
+  assert.equal(hiddenWrites + textWrites, writesAfterFirstFilter);
+});
+
+test("route-scoped MDX registration isolates McpCatalogReference to MCP catalog pages", () => {
+  for (const validPath of [
+    "build-a-plugin/mcp.mdx",
+    "build-a-plugin/mcp.zh.mdx",
+    "build-a-plugin/mcp.ja.mdx",
+    "build-a-plugin/mcp.ko.mdx",
+    "/build-a-plugin/mcp.mdx",
+    "build-a-plugin\\mcp.zh.mdx",
+    "build-a-plugin/mcp",
+  ]) {
+    assert.equal(isMcpCatalogPagePath(validPath), true, `Expected MCP page match: ${validPath}`);
+  }
+
+  for (const nonMcpPath of [
+    "",
+    "index.mdx",
+    "use/index.mdx",
+    "build-a-plugin/index.mdx",
+    "build-a-plugin/mcp-bridge.mdx",
+    "build-a-plugin/mcp/advanced.mdx",
+    "reference/keyboard-shortcuts.mdx",
+  ]) {
+    assert.equal(isMcpCatalogPagePath(nonMcpPath), false, `Expected non-MCP path: ${nonMcpPath}`);
+  }
+
+  const mdxSource = readFileSync(path.join(REPO_ROOT, "components", "mdx.tsx"), "utf8");
+  assert.doesNotMatch(
+    mdxSource,
+    /components\/mcp-catalog|McpCatalogReference|McpCatalogSummary/,
+    "components/mdx.tsx must not globally import or register MCP catalog components",
+  );
+
+  const docsPageSource = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
+  assert.match(
+    docsPageSource,
+    /isMcpCatalogPagePath\(page\.path\)/,
+    "lib/docs-page.tsx must gate MCP catalog MDX components with isMcpCatalogPagePath",
+  );
+  assert.match(
+    docsPageSource,
+    /import\("@\/components\/mcp-catalog"\)/,
+    "lib/docs-page.tsx must dynamically import MCP catalog components only on MCP routes",
   );
 });

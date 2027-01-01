@@ -14,10 +14,23 @@ function countMatches(source, pattern) {
 }
 
 test("LanguageLayout stays a non-landmark div so DocsLayout and NotFound do not nest main landmarks", () => {
-  const layout = readRepoFile("app/[lang]/layout.tsx");
+  const sharedLayout = readRepoFile("components/docs-language-layout.tsx");
+  const langLayout = readRepoFile("app/[lang]/layout.tsx");
+  const zhLayout = readRepoFile("app/zh/layout.tsx");
+  const jaLayout = readRepoFile("app/ja/layout.tsx");
   const seo = readRepoFile("lib/seo.ts");
-  assert.equal(countMatches(layout, /<main\b/g), 0);
-  assert.match(layout, /title:\s*\{\s*default:\s*SITE_NAME,\s*template:\s*TITLE_TEMPLATE\s*\}/);
+
+  assert.equal(countMatches(sharedLayout, /<main\b/g), 0);
+  assert.match(sharedLayout, /<div\s+className="pt-20 flex-1">\{children\}<\/div>/);
+  assert.match(
+    sharedLayout,
+    /export const docsLanguageMetadata:\s*Metadata\s*=\s*\{[\s\S]*title:\s*\{\s*default:\s*SITE_NAME,\s*template:\s*TITLE_TEMPLATE\s*\}/,
+  );
+  for (const layout of [langLayout, zhLayout, jaLayout]) {
+    assert.equal(countMatches(layout, /<main\b/g), 0);
+    assert.match(layout, /export const metadata:\s*Metadata\s*=\s*docsLanguageMetadata;/);
+    assert.match(layout, /<DocsLanguageLayout\b/);
+  }
   assert.match(seo, /export const SITE_NAME = ["']Turboism Docs["'];/);
   assert.match(seo, /export const TITLE_TEMPLATE = ["']%s · Turboism Docs["'];/);
 });
