@@ -545,15 +545,22 @@ test("checked-in lib/directory-contract/data.json matches expected schema and st
   const snapshot = JSON.parse(readFileSync(snapshotPath, "utf8"));
   assert.equal(snapshot.format, DIRECTORY_CONTRACT_FORMAT);
   assert.equal(snapshot.permissions.canonicalCount, snapshot.permissions.ids.length);
-  assert.ok(snapshot.permissions.canonicalCount >= 82);
-  for (const workspacePerm of [
+  assert.ok(snapshot.permissions.canonicalCount >= 92);
+  for (const requiredPerm of [
     "turboism.ui.workspace.modify",
     "turboism.ui.workspace.observe",
     "turboism.ui.workspace.intercept",
+    "turboism.cubism.import.observe",
+    "turboism.cubism.import.intercept",
+    "turboism.cubism.deform-brush.intercept",
+    "turboism.cubism.modeling-guide.intercept",
+    "turboism.cubism.art-mesh-mirror.intercept",
+    "turboism.cubism.temp-snapshot.intercept",
+    "turboism.cubism.modeling-solo.intercept",
   ]) {
     assert.ok(
-      !snapshot.permissions.ids.includes(workspacePerm),
-      `Expected ${workspacePerm} to remain removed from the checked-in directory contract permissions`,
+      snapshot.permissions.ids.includes(requiredPerm),
+      `Expected ${requiredPerm} in checked-in directory contract permissions`,
     );
   }
   assert.equal(snapshot.pythonAst.quotas.maxVendoredPythonFiles, 1024);
