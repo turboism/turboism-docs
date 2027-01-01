@@ -25,6 +25,7 @@ import {
   checkErrorCodesDocs,
   checkGeneratedApiVersionParity,
   checkInstallerContractDocs,
+  checkKeyboardShortcutsDocs,
   checkKnownExceptionsDocumented,
   checkLocaleParity,
   checkPythonSdkSnippets,
@@ -4636,6 +4637,39 @@ test("checkErrorCodesDocs verifies dual-channel tag-locked manifests (45 Stable,
           msg.includes("Missing error codes reference page") && msg.includes("error-codes.ko.mdx"),
       ),
     );
+  });
+});
+
+test("keyboard shortcuts docs and dataset enforce channel isolation and literal macOS Ctrl bindings", () => {
+  assert.deepEqual(checkKeyboardShortcutsDocs(REPO_ROOT), []);
+
+  withTempDir((dir) => {
+    writeFixtureFile(
+      dir,
+      "content/docs/stable/reference/keyboard-shortcuts.mdx",
+      "---\ntitle: Shortcuts\ndescription: Test\n---\nPress `Cmd+K` or `Alt+K` or `@` in Physics preview.\n",
+    );
+    const errors = checkKeyboardShortcutsDocs(
+      dir,
+      [],
+      [
+        {
+          id: "command-palette-open",
+          channels: ["stable"],
+          keys: { winLinux: [["Ctrl", "K"]], mac: [["Cmd", "K"]] },
+          source: {
+            pluginDirs: ["command-palette"],
+            file: "CommandPalettePlugin.java",
+            symbol: "S",
+          },
+        },
+      ],
+    );
+    assert.ok(errors.some((msg) => msg.includes("Forbidden macOS Cmd shortcut mislabeling")));
+    assert.ok(errors.some((msg) => msg.includes("Alt+K / Option+K")));
+    assert.ok(errors.some((msg) => msg.includes("@ query prefix")));
+    assert.ok(errors.some((msg) => msg.includes("Beta-only Physics preview scope")));
+    assert.ok(errors.some((msg) => msg.includes("maps Ctrl to Cmd on macOS")));
   });
 });
 

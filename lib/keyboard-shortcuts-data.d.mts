@@ -19,8 +19,17 @@ export interface ShortcutGroupDefinition {
   readonly description: LocalizedText;
 }
 
+export interface ShortcutSourceProvenance {
+  readonly pluginDirs: readonly string[];
+  readonly file: string;
+  readonly symbol: string;
+  readonly defaultShortcutLiteral?: string;
+  readonly keyStrokeToken?: string;
+}
+
 export interface KeyboardShortcutEntry {
   readonly id: string;
+  readonly channels: readonly DocChannel[];
   readonly group: ShortcutGroupId;
   readonly kind: ShortcutKind;
   readonly keys: {
@@ -33,6 +42,7 @@ export interface KeyboardShortcutEntry {
   readonly context: LocalizedText;
   readonly description: LocalizedText;
   readonly docHref: string;
+  readonly source: ShortcutSourceProvenance;
   readonly keywords?: readonly string[];
 }
 
@@ -95,9 +105,14 @@ export declare function getLocalizedShortcutText(
   map: Partial<LocalizedText>,
   locale: Language,
 ): string;
+export declare function getKeyboardShortcutsForChannel(
+  channel?: DocChannel,
+  entries?: readonly KeyboardShortcutEntry[],
+): KeyboardShortcutEntry[];
 export declare function filterKeyboardShortcuts(
   entries?: readonly KeyboardShortcutEntry[],
   options?: {
+    channel?: DocChannel;
     query?: string;
     group?: ShortcutGroupId | "all";
     kind?: ShortcutKind | "all";
@@ -106,6 +121,9 @@ export declare function filterKeyboardShortcuts(
 ): KeyboardShortcutEntry[];
 export declare function groupKeyboardShortcuts(
   entries?: readonly KeyboardShortcutEntry[],
+  options?: {
+    channel?: DocChannel;
+  },
 ): KeyboardShortcutGroupWithEntries[];
 export declare function isShortcutAnchorHidden(
   anchor: string,
@@ -113,7 +131,7 @@ export declare function isShortcutAnchorHidden(
 ): boolean;
 export declare function mergeKeyboardShortcutsToc<
   T extends { title: unknown; url: string; depth: number },
->(toc: readonly T[], locale?: Language): (T | ShortcutTocItem)[];
+>(toc: readonly T[], locale?: Language, channel?: DocChannel): (T | ShortcutTocItem)[];
 export declare function renderKeyboardShortcutsMarkdown(options?: {
   locale?: Language;
   channel?: DocChannel;

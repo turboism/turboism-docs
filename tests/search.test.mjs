@@ -56,7 +56,11 @@ import {
   getAvailableSearchScopes,
 } from "../lib/search-scope.mjs";
 import { CHANNEL_BETA, CHANNEL_STABLE, getChannelFromPathname } from "../lib/channel-routing.mjs";
-import { KEYBOARD_SHORTCUT_ENTRIES, SHORTCUT_GROUPS } from "../lib/keyboard-shortcuts-data.mjs";
+import {
+  KEYBOARD_SHORTCUT_ENTRIES,
+  getKeyboardShortcutsForChannel,
+  groupKeyboardShortcuts,
+} from "../lib/keyboard-shortcuts-data.mjs";
 import {
   DEFAULT_CLIENT_SEARCH_CACHE_MAX_SIZE,
   buildOppositeChannelSearchUrl,
@@ -2582,14 +2586,13 @@ test("createChannelSearchHandler scope=all uses direct handler.search() without 
   }
 });
 
-test("prebuilt docs search shards expand KeyboardShortcutsReference with group anchors, bindings, and plugin IDs across all 8 (channel, locale) shards", async () => {
+test("prebuilt docs search shards expand KeyboardShortcutsReference with channel-isolated group anchors, bindings, and plugin IDs across all 8 (channel, locale) shards", async () => {
   const generatedDir = path.join(REPO_ROOT, "lib", "generated");
-  const uniquePluginIds = [...new Set(KEYBOARD_SHORTCUT_ENTRIES.map((e) => e.pluginId))];
-  const boundEntries = KEYBOARD_SHORTCUT_ENTRIES.filter((e) => e.keys.winLinux.length > 0);
-  assert.equal(uniquePluginIds.length, 18);
-  assert.equal(boundEntries.length, 25);
 
   for (const channel of DOCS_SEARCH_CHANNELS) {
+    const channelEntries = getKeyboardShortcutsForChannel(channel);
+    const channelGroups = groupKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, { channel });
+    const uniquePluginIds = [...new Set(channelEntries.map((e) => e.pluginId))];
     const expectedPathPrefix =
       channel === CHANNEL_BETA
         ? "/beta/reference/keyboard-shortcuts"
@@ -2601,26 +2604,33 @@ test("prebuilt docs search shards expand KeyboardShortcutsReference with group a
       const payload = JSON.parse(readFileSync(shardPath, "utf8"));
       assert.equal(payload.schemaVersion, DOCS_SEARCH_INDEX_SCHEMA_VERSION);
 
-      // Verify serialized index contains all 5 group anchors and all 18 plugin IDs for this locale.
+      // Verify serialized index contains all channel-available group anchors for this locale.
       const serialized = readFileSync(shardPath, "utf8");
-      for (const group of SHORTCUT_GROUPS) {
+      for (const group of channelGroups) {
         assert.ok(
           serialized.includes(`#${group.anchor}`),
           `Expected #${group.anchor} in ${channel}:${locale} shard`,
         );
       }
+      if (channel === CHANNEL_STABLE) {
+        assert.equal(
+          serialized.includes("#shortcuts-physics-animation"),
+          false,
+          `Stable shard ${channel}:${locale} must omit empty #shortcuts-physics-animation`,
+        );
+      }
 
       const handler = await loadChannelDocsSearchHandler(channel, locale, generatedDir);
 
-      // Query by shortcut keybinding (Alt+K) -> must hit reference/keyboard-shortcuts with a #shortcuts-* anchor.
-      const altKHits = await handler.search("Alt+K", { limit: 60 });
+      // Query by shortcut keybinding (Ctrl+K) -> must hit reference/keyboard-shortcuts with a #shortcuts-* anchor.
+      const ctrlKHits = await handler.search("Ctrl+K", { limit: 60 });
       assert.ok(
-        altKHits.some(
+        ctrlKHits.some(
           (item) =>
             item.url.includes(`/${locale}${expectedPathPrefix}#shortcuts-`) ||
             item.url === `/${locale}${expectedPathPrefix}`,
         ),
-        `Expected Alt+K to hit /${locale}${expectedPathPrefix} in ${channel}:${locale}`,
+        `Expected Ctrl+K to hit /${locale}${expectedPathPrefix} in ${channel}:${locale}`,
       );
 
       // Query by plugin ID (warp-deformer-alt-symmetry) -> must hit #shortcuts-modeling-deformation.
@@ -2634,7 +2644,7 @@ test("prebuilt docs search shards expand KeyboardShortcutsReference with group a
         `Expected warp-deformer-alt-symmetry to hit /${locale}${expectedPathPrefix}#shortcuts-modeling-deformation in ${channel}:${locale}`,
       );
 
-      // Every pluginId in KEYBOARD_SHORTCUT_ENTRIES must be retrievable on reference/keyboard-shortcuts.
+      // Every channel-available pluginId must be retrievable on reference/keyboard-shortcuts.
       for (const pluginId of uniquePluginIds) {
         const hits = await handler.search(pluginId, { limit: 60 });
         assert.ok(

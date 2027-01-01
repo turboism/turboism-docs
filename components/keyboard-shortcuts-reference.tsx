@@ -28,6 +28,7 @@ import {
   detectPlatformFromNavigator,
   filterKeyboardShortcuts,
   formatKeycapToken,
+  getKeyboardShortcutsForChannel,
   getLocalizedShortcutText,
   groupKeyboardShortcuts,
   isShortcutAnchorHidden,
@@ -258,15 +259,21 @@ export function KeyboardShortcutsReference({
   } | null>(null);
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
 
+  const channelEntries = useMemo(
+    () => getKeyboardShortcutsForChannel(channel, KEYBOARD_SHORTCUT_ENTRIES),
+    [channel],
+  );
+
   const baseFilteredEntries = useMemo(
     () =>
-      filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+      filterKeyboardShortcuts(channelEntries, {
+        channel,
         query,
         group: "all",
         kind: selectedKind,
         locale,
       }),
-    [query, selectedKind, locale],
+    [channelEntries, channel, query, selectedKind, locale],
   );
 
   const filteredEntries = useMemo(
@@ -282,15 +289,23 @@ export function KeyboardShortcutsReference({
     filteredEntriesRef.current = filteredEntries;
   }, [filteredEntries]);
 
-  const groupedEntries = useMemo(() => groupKeyboardShortcuts(filteredEntries), [filteredEntries]);
+  const groupedEntries = useMemo(
+    () => groupKeyboardShortcuts(filteredEntries, { channel }),
+    [filteredEntries, channel],
+  );
 
   const groupTotals = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const entry of KEYBOARD_SHORTCUT_ENTRIES) {
+    for (const entry of channelEntries) {
       counts.set(entry.group, (counts.get(entry.group) ?? 0) + 1);
     }
     return counts;
-  }, []);
+  }, [channelEntries]);
+
+  const visibleGroups = useMemo(
+    () => SHORTCUT_GROUPS.filter((group) => (groupTotals.get(group.id) ?? 0) > 0),
+    [groupTotals],
+  );
 
   const groupMatchCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -421,7 +436,7 @@ export function KeyboardShortcutsReference({
 
   const summary = s.summaryText(
     filteredEntries.length,
-    KEYBOARD_SHORTCUT_ENTRIES.length,
+    channelEntries.length,
     groupedEntries.length,
   );
 
@@ -545,7 +560,7 @@ export function KeyboardShortcutsReference({
             aria-pressed={selectedGroup === "all"}
             data-group-filter="all"
             data-group-count={baseFilteredEntries.length}
-            data-group-total={KEYBOARD_SHORTCUT_ENTRIES.length}
+            data-group-total={channelEntries.length}
             onClick={() => setSelectedGroup("all")}
             className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary ${
               selectedGroup === "all"
@@ -556,11 +571,11 @@ export function KeyboardShortcutsReference({
             <span>{s.allGroupsLabel}</span>
             <span className="font-mono text-[11px] tabular-nums opacity-80">
               {hasGroupDynamicCounts
-                ? `(${baseFilteredEntries.length}/${KEYBOARD_SHORTCUT_ENTRIES.length})`
-                : `(${KEYBOARD_SHORTCUT_ENTRIES.length})`}
+                ? `(${baseFilteredEntries.length}/${channelEntries.length})`
+                : `(${channelEntries.length})`}
             </span>
           </button>
-          {SHORTCUT_GROUPS.map((group) => {
+          {visibleGroups.map((group) => {
             const active = selectedGroup === group.id;
             const total = groupTotals.get(group.id) ?? 0;
             const count = groupMatchCounts.get(group.id) ?? 0;

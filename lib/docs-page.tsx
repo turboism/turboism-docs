@@ -261,7 +261,7 @@ export async function DocsChannelPage({
   const llmsUrl = `${DOCS_BASE_PATH}${buildChannelLlmsPath(channel)}`;
   const toc =
     docSlug.join("/") === "reference/keyboard-shortcuts"
-      ? mergeKeyboardShortcutsToc(page.data.toc, lang)
+      ? mergeKeyboardShortcutsToc(page.data.toc, lang, channel)
       : page.data.toc;
 
   let routeMdxComponents: MDXComponents | undefined;
