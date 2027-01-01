@@ -476,8 +476,18 @@ test("checked-in lib/directory-contract/data.json matches expected schema and au
   const snapshotPath = join(REPO_ROOT, "lib", "directory-contract", "data.json");
   const snapshot = JSON.parse(readFileSync(snapshotPath, "utf8"));
   assert.equal(snapshot.format, DIRECTORY_CONTRACT_FORMAT);
-  assert.equal(snapshot.permissions.canonicalCount, 82);
-  assert.equal(snapshot.permissions.ids.length, 82);
+  assert.equal(snapshot.permissions.canonicalCount, 85);
+  assert.equal(snapshot.permissions.ids.length, 85);
+  for (const workspacePerm of [
+    "turboism.ui.workspace.modify",
+    "turboism.ui.workspace.observe",
+    "turboism.ui.workspace.intercept",
+  ]) {
+    assert.ok(
+      snapshot.permissions.ids.includes(workspacePerm),
+      `Expected ${workspacePerm} in checked-in directory contract permissions`,
+    );
+  }
   assert.equal(snapshot.pythonAst.quotas.maxVendoredPythonFiles, 1024);
   assert.equal(snapshot.pythonAst.quotas.maxTotalVendoredPythonBytes, 33554432);
   assert.deepEqual(snapshot.pythonAst.quotas.pythonSourceExtensions, [".py", ".pyw"]);
@@ -494,13 +504,13 @@ test("checked-in lib/directory-contract/data.json matches expected schema and au
     "utf-8-sig",
     "utf8-sig",
   ]);
-  assert.equal(snapshot.pythonAst.rules.filesystemModulesCount, 10);
+  assert.equal(snapshot.pythonAst.rules.filesystemModulesCount, 16);
   assert.ok(snapshot.pythonAst.rules.filesystemModules.includes("sqlite3"));
-  assert.equal(snapshot.pythonAst.rules.dynamicModulesCount, 18);
+  assert.equal(snapshot.pythonAst.rules.dynamicModulesCount, 26);
   assert.ok(snapshot.pythonAst.rules.dynamicModules.includes("timeit"));
-  assert.equal(snapshot.pythonAst.rules.processModulesCount, 9);
+  assert.equal(snapshot.pythonAst.rules.processModulesCount, 10);
   assert.equal(snapshot.pythonAst.rules.osProcessAttrsCount, 23);
-  assert.equal(snapshot.pythonAst.rules.networkModulesCount, 25);
+  assert.equal(snapshot.pythonAst.rules.networkModulesCount, 27);
   assert.ok(snapshot.pythonAst.rules.pathlibReadMethods.includes("open"));
   assert.equal(snapshot.pythonAst.rules.pathlibWriteMethodsCount, 11);
   assert.equal(snapshot.pythonAst.rules.pathlibPathOpenAudited, true);
