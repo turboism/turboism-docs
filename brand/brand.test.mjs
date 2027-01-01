@@ -725,6 +725,7 @@ test("loadGitHubStars uses fresh cache, falls back across endpoints, and updates
 test("AnnouncementBanner keeps clear button semantics, static fixed-overlay styles, and zero-CLS layout", () => {
   const banner = read("announcement-banner.tsx");
   const css = read("brand.css");
+  const sharedLayout = read("../components/docs-language-layout.tsx");
   const langLayout = read("../app/[lang]/layout.tsx");
 
   // Action button uses dynamic localized pause/resume labels without conflicting aria-pressed state.
@@ -781,8 +782,9 @@ test("AnnouncementBanner keeps clear button semantics, static fixed-overlay styl
   assert.match(css, /animation:none/);
   assert.match(css, /\.tb-announcement-toggle\{display:none\}/);
 
-  // Docs root layout passes locale explicitly so AnnouncementBanner skips MutationObserver.
-  assert.match(langLayout, /<AnnouncementBanner\s+locale=\{lang\}\s*\/>/);
+  // Docs shared language layout passes locale explicitly so AnnouncementBanner skips MutationObserver.
+  assert.match(sharedLayout, /<AnnouncementBanner\s+locale=\{lang\}\s*\/>/);
+  assert.match(langLayout, /<DocsLanguageLayout\b/);
 });
 
 function loadAnnouncementBannerModule(reactMock = {}) {

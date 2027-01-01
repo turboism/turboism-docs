@@ -29,6 +29,7 @@ import {
   buildPageMarkdownPath,
   resolveTrackedDocSourcePath,
 } from "@/lib/page-actions.mjs";
+import { isMcpCatalogPagePath } from "@/lib/mcp-catalog-client.mjs";
 import {
   DEFAULT_DESCRIPTION,
   DOCS_BASE_PATH,
@@ -258,11 +259,24 @@ export async function DocsChannelPage({
   })}`;
   const llmsUrl = `${DOCS_BASE_PATH}${buildChannelLlmsPath(channel)}`;
 
-  let pageScopedComponents: MDXComponents | undefined;
+  let routeMdxComponents: MDXComponents | undefined;
+  if (isMcpCatalogPagePath(page.path)) {
+    const { McpCatalogReference, McpCatalogSummary } = await import("@/components/mcp-catalog");
+    routeMdxComponents = {
+      ...routeMdxComponents,
+      McpCatalogSummary: (props: ComponentProps<typeof McpCatalogSummary>) => (
+        <McpCatalogSummary channel={channel} locale={lang} {...props} />
+      ),
+      McpCatalogReference: (props: ComponentProps<typeof McpCatalogReference>) => (
+        <McpCatalogReference channel={channel} locale={lang} {...props} />
+      ),
+    };
+  }
   if (docSlug.join("/") === "reference/keyboard-shortcuts") {
     const { KeyboardShortcutsReference } =
       await import("@/components/keyboard-shortcuts-reference");
-    pageScopedComponents = {
+    routeMdxComponents = {
+      ...routeMdxComponents,
       KeyboardShortcutsReference: (props: ComponentProps<typeof KeyboardShortcutsReference>) => (
         <KeyboardShortcutsReference channel={channel} locale={lang} {...props} />
       ),
@@ -308,7 +322,7 @@ export async function DocsChannelPage({
         className="[&_a]:text-[var(--tb-violet)] [&_a:hover]:text-[var(--tb-deep)]"
       >
         <MDX
-          components={getMDXComponents(pageScopedComponents, {
+          components={getMDXComponents(routeMdxComponents, {
             language: lang,
             channel,
             pagePath: page.path,

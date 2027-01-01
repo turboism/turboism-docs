@@ -8,7 +8,12 @@ import {
 } from "@/components/channel-switcher";
 import type { DocChannel } from "@/lib/channels";
 import { getMissingChannelSlugs, getSourceByChannel } from "@/lib/source";
-import { baseOptions, channelUiLabels, sidebarDialogLabels } from "@/lib/layout.shared";
+import {
+  baseOptions,
+  channelUiLabels,
+  sidebarCollapseLabels,
+  sidebarDialogLabels,
+} from "@/lib/layout.shared";
 import { isLanguage } from "@/lib/i18n";
 
 export async function DocsChannelLayout({
@@ -53,6 +58,8 @@ export async function DocsChannelLayout({
       <AccessibleDocsLayout
         {...baseOptions(lang)}
         dialogLabel={sidebarDialogLabels[lang]}
+        collapseSidebarLabel={sidebarCollapseLabels[lang].collapse}
+        expandSidebarLabel={sidebarCollapseLabels[lang].expand}
         tree={activeSource.getPageTree(lang)}
         sidebar={{
           className: "bg-white/95 lg:bg-white/60 backdrop-blur-md",
