@@ -263,19 +263,24 @@ export function AnnouncementBanner({ locale: explicitLocale }: AnnouncementBanne
         typeof observedHeight === "number" && Number.isFinite(observedHeight) && observedHeight > 0
           ? observedHeight
           : el.offsetHeight;
+      const reducedMotion = Boolean(motionQuery?.matches);
+      let nextScroll = false;
+      let nextDuration: number | null = null;
+      if (!reducedMotion) {
+        const natural = first.offsetWidth - (el.dataset.scroll === "true" ? GAP : 0);
+        const available = el.clientWidth - 32;
+        nextScroll = natural > available;
+        nextDuration = Math.max(8, (natural + GAP) / SPEED);
+      }
       syncOffset(height);
-      if (motionQuery?.matches) {
+      if (reducedMotion) {
         setScroll(false);
         setPaused(false);
         return;
       }
-      const natural = first.offsetWidth - (el.dataset.scroll === "true" ? GAP : 0);
-      const available = el.clientWidth - 32;
-      const nextScroll = natural > available;
-      const nextDuration = Math.max(8, (natural + GAP) / SPEED);
       setScroll(nextScroll);
       if (!nextScroll) setPaused(false);
-      setDuration(nextDuration);
+      if (nextDuration !== null) setDuration(nextDuration);
     };
     const scheduleMeasure = (entries?: ResizeObserverEntry[] | MediaQueryListEvent) => {
       if (Array.isArray(entries)) {
@@ -303,10 +308,13 @@ export function AnnouncementBanner({ locale: explicitLocale }: AnnouncementBanne
         runMeasure(measured);
       }
     };
-    scheduleMeasure();
     const observer =
       typeof ResizeObserver === "function" ? new ResizeObserver(scheduleMeasure) : null;
-    observer?.observe(el);
+    if (observer) {
+      observer.observe(el);
+    } else {
+      scheduleMeasure();
+    }
     motionQuery?.addEventListener("change", scheduleMeasure);
     return () => {
       if (
