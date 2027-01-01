@@ -2253,7 +2253,7 @@ test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits, 16 MiB 
     const contentRoot = path.join(dir, "content", "docs", "stable");
     const reservedSlugs =
       "`submit` `dashboard` `publishers` `api` `admin` `auth` `login` `logout` `not-found` `sitemap.xml` `robots.txt` /publishers/<publisherSlug>";
-    const sharedCapabilities = `POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 82 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage java.awt.Desktop SocketFactory ServerSocketFactory HttpServer URL.getContent AsynchronousFileChannel AsynchronousSocketChannel FileInputStream FileReader FileSystemProvider Formatter ZipFile JarFile ImageIO loadLibrary Expression Statement XMLDecoder ToolProvider javax.naming.* ${reservedSlugs}`;
+    const sharedCapabilities = `POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 82 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage java.awt.Desktop SocketFactory ServerSocketFactory HttpServer URL.getContent AsynchronousFileChannel AsynchronousSocketChannel FileInputStream FileReader FileSystemProvider Formatter ZipFile JarFile ImageIO loadLibrary Expression Statement XMLDecoder ToolProvider javax.naming.* /api/submissions/ci-release trustedWorkflows id-token: write dryRun autoMerge.manualReviewReasons ${reservedSlugs}`;
     const validPages = {
       "": `Normalized Java \`.jar\` up to 32 MiB compressed / 128 MiB uncompressed. Stable (\`<= 0.70.16\`) desktop catalog verifier cap is 16 MiB. Enforces **82** canonical SDK permission IDs. ${sharedCapabilities}`,
       ".zh": `规范化 Java \`.jar\` 压缩上限 32 MiB、解压上限 128 MiB。Stable（\`<= 0.70.16\`）桌面端目录校验器上限为 16 MiB。严格校验 **82** 项规范 SDK 权限 ID。${sharedCapabilities}`,
@@ -2321,6 +2321,19 @@ test("checkStablePublishDocs enforces 32 MiB / 128 MiB directory limits, 16 MiB 
         errors.some((msg) => msg.includes('"needs-security-review"') && msg.includes(pubFile)),
       );
       assert.ok(errors.some((msg) => msg.includes('"localStorage"') && msg.includes(pubFile)));
+      assert.ok(
+        errors.some(
+          (msg) => msg.includes('"/api/submissions/ci-release"') && msg.includes(pubFile),
+        ),
+      );
+      assert.ok(errors.some((msg) => msg.includes('"trustedWorkflows"') && msg.includes(pubFile)));
+      assert.ok(errors.some((msg) => msg.includes('"id-token: write"') && msg.includes(pubFile)));
+      assert.ok(errors.some((msg) => msg.includes('"dryRun"') && msg.includes(pubFile)));
+      assert.ok(
+        errors.some(
+          (msg) => msg.includes('"autoMerge.manualReviewReasons"') && msg.includes(pubFile),
+        ),
+      );
       assert.ok(errors.some((msg) => msg.includes('"skipped-python"') && msg.includes(pubFile)));
       assert.ok(errors.some((msg) => msg.includes('"pathlib.Path.open"') && msg.includes(pubFile)));
     }
@@ -2332,7 +2345,7 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
     const contentRoot = path.join(dir, "content", "docs", "beta");
     const reservedSlugs =
       "`submit` `dashboard` `publishers` `api` `admin` `auth` `login` `logout` `not-found` `sitemap.xml` `robots.txt` /publishers/<publisherSlug>";
-    const sharedCapabilities = `POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 82 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage java.awt.Desktop SocketFactory ServerSocketFactory HttpServer URL.getContent AsynchronousFileChannel AsynchronousSocketChannel FileInputStream FileReader FileSystemProvider Formatter ZipFile JarFile ImageIO loadLibrary Expression Statement XMLDecoder ToolProvider javax.naming.* ${reservedSlugs} skipped-python skipped_python_audit NFKC SENSITIVE_DUNDER_ATTRS MAX_ALIAS_PASSES MAX_ALIAS_HOPS 14 __dict__ PEP 263 vars globals locals filesystemModules (16 modules) _codecs _bz2 _lzma _dbm _gdbm sqlite3 _sqlite3 zipfile dynamicModules (26 modules) importlib _imp _frozen_importlib zipimport pkgutil pydoc _pickle _operator.attrgetter timeit processModules asyncio.subprocess _multiprocessing osProcessAttrs networkModules _socket _ssl webbrowser pathlibReadMethods pathlibWriteMethods pathlib.Path.open turboism.host.unsafe 1,024 32 MiB .py .pyw`;
+    const sharedCapabilities = `POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 82 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage java.awt.Desktop SocketFactory ServerSocketFactory HttpServer URL.getContent AsynchronousFileChannel AsynchronousSocketChannel FileInputStream FileReader FileSystemProvider Formatter ZipFile JarFile ImageIO loadLibrary Expression Statement XMLDecoder ToolProvider javax.naming.* /api/submissions/ci-release trustedWorkflows id-token: write dryRun autoMerge.manualReviewReasons ${reservedSlugs} skipped-python skipped_python_audit NFKC SENSITIVE_DUNDER_ATTRS MAX_ALIAS_PASSES MAX_ALIAS_HOPS 14 __dict__ PEP 263 vars globals locals filesystemModules (16 modules) _codecs _bz2 _lzma _dbm _gdbm sqlite3 _sqlite3 zipfile dynamicModules (26 modules) importlib _imp _frozen_importlib zipimport pkgutil pydoc _pickle _operator.attrgetter timeit processModules asyncio.subprocess _multiprocessing osProcessAttrs networkModules _socket _ssl webbrowser pathlibReadMethods pathlibWriteMethods pathlib.Path.open turboism.host.unsafe 1,024 32 MiB .py .pyw`;
     const pythonPreflightTokens = "100 .pyc .pyo .whl .egg .so .pyd .dll .dylib";
     const validPublishPages = {
       "": [
@@ -2345,6 +2358,8 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         '- Preflight and runtime default `environment.requiresCubism` to `true`; set `"environment": { "requiresCubism": false }` for non-Cubism plugins and run scanPythonZip.',
         "## Submit through the Plugin Directory wizard",
         `- **GitHub Release Import** links one Java \`.jar\` (32 MiB) or Python \`.zip\` (32 MiB) asset. ${sharedCapabilities}`,
+        "### Automate releases with GitHub Actions (OIDC)",
+        "- Supports Java `.jar` and Python `.zip` assets via `/api/submissions/ci-release`, `trustedWorkflows`, `id-token: write`, `dryRun`, `autoMerge.manualReviewReasons`, and `skipped_python_audit`.",
       ].join("\n"),
       ".zh": [
         "## 准备 Java 插件 JAR",
@@ -2356,6 +2371,8 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         "- 预检与运行时均将 `environment.requiresCubism` 默认设为 `true`，并运行 scanPythonZip。",
         "## 通过插件目录向导提交",
         `- **GitHub Release 导入** 关联 Java \`.jar\`（32 MiB）或 Python \`.zip\`（32 MiB）资产。${sharedCapabilities}`,
+        "### 使用 GitHub Actions (OIDC) 自动发布",
+        "- 支持 Java `.jar` 与 Python `.zip` 资产，覆盖 `/api/submissions/ci-release`、`trustedWorkflows`、`id-token: write`、`dryRun`、`autoMerge.manualReviewReasons` 与 `skipped_python_audit`。",
       ].join("\n"),
       ".ja": [
         "## Java プラグイン JAR を準備する",
@@ -2367,6 +2384,8 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         "- プリフライトとランタイムは `environment.requiresCubism` を既定で `true` とし scanPythonZip を実行します。",
         "## Plugin Directory ウィザードで提出する",
         `- **GitHub Release Import** は Java \`.jar\`（32 MiB）または Python \`.zip\`（32 MiB）アセットをリンクします。${sharedCapabilities}`,
+        "### GitHub Actions (OIDC) でリリースを自動化する",
+        "- Java `.jar` と Python `.zip` の両方をサポートし、`/api/submissions/ci-release`、`trustedWorkflows`、`id-token: write`、`dryRun`、`autoMerge.manualReviewReasons`、`skipped_python_audit` を検証します。",
       ].join("\n"),
       ".ko": [
         "## Java 플러그인 JAR 준비",
@@ -2378,6 +2397,8 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         "- 사전 검사와 런타임 모두 `environment.requiresCubism` 기본값을 `true`로 처리하며 scanPythonZip을 실행합니다.",
         "## 플러그인 디렉터리 마법사로 제출",
         `- **GitHub Release 가져오기**는 Java \`.jar\`(32 MiB) 또는 Python \`.zip\`(32 MiB) 자산을 연결합니다. ${sharedCapabilities}`,
+        "### GitHub Actions (OIDC)로 릴리스 자동화",
+        "- Java `.jar` 및 Python `.zip` 자산을 지원하며 `/api/submissions/ci-release`, `trustedWorkflows`, `id-token: write`, `dryRun`, `autoMerge.manualReviewReasons`, `skipped_python_audit`를 다룹니다.",
       ].join("\n"),
     };
     const validPythonSdkPages = {
@@ -2685,6 +2706,37 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         `Expected missing Python ZIP CHANGELOG.md token violation in ${pubFile}`,
       );
       assert.ok(
+        errors.some(
+          (msg) => msg.includes('"/api/submissions/ci-release"') && msg.includes(pubFile),
+        ),
+        `Expected missing OIDC ci-release endpoint token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"trustedWorkflows"') && msg.includes(pubFile)),
+        `Expected missing OIDC trustedWorkflows token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"id-token: write"') && msg.includes(pubFile)),
+        `Expected missing OIDC id-token: write token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some((msg) => msg.includes('"dryRun"') && msg.includes(pubFile)),
+        `Expected missing OIDC dryRun token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some(
+          (msg) => msg.includes('"autoMerge.manualReviewReasons"') && msg.includes(pubFile),
+        ),
+        `Expected missing OIDC autoMerge.manualReviewReasons token violation in ${pubFile}`,
+      );
+      assert.ok(
+        errors.some(
+          (msg) =>
+            msg.includes("Missing GitHub Actions OIDC release section") && msg.includes(pubFile),
+        ),
+        `Expected missing OIDC release section violation in ${pubFile}`,
+      );
+      assert.ok(
         errors.some((msg) => msg.includes("100 MiB") && msg.includes(sdkFile)),
         `Expected stale 100 MiB violation in ${sdkFile}`,
       );
@@ -2721,6 +2773,108 @@ test("checkBetaPublishDocs flags stale Java/Python archive limits, Beta 16 MiB v
         `Expected stale schemaVersion: 2 violation in ${automationFile}`,
       );
     }
+  });
+});
+
+test("checkBetaPublishDocs rejects Beta OIDC sections that omit Python .zip coverage or core OIDC contract tokens", () => {
+  withTempDir((dir) => {
+    const contentRoot = path.join(dir, "content", "docs", "beta");
+    const reservedSlugs =
+      "`submit` `dashboard` `publishers` `api` `admin` `auth` `login` `logout` `not-found` `sitemap.xml` `robots.txt` /publishers/<publisherSlug>";
+    const sharedWithoutOidc = `POST /api/media/upload 2 MiB 64x64 4096x4096 altText META-INF/turboism/changelog/CHANGELOG.md 64 KiB 82 isKnownPermissionId needs-security-review evaluateAutoMergeEligibility missing_security_audit 3 MiB localStorage java.awt.Desktop SocketFactory ServerSocketFactory HttpServer URL.getContent AsynchronousFileChannel AsynchronousSocketChannel FileInputStream FileReader FileSystemProvider Formatter ZipFile JarFile ImageIO loadLibrary Expression Statement XMLDecoder ToolProvider javax.naming.* ${reservedSlugs} skipped-python skipped_python_audit NFKC SENSITIVE_DUNDER_ATTRS MAX_ALIAS_PASSES MAX_ALIAS_HOPS 14 __dict__ PEP 263 vars globals locals filesystemModules (16 modules) _codecs _bz2 _lzma _dbm _gdbm sqlite3 _sqlite3 zipfile dynamicModules (26 modules) importlib _imp _frozen_importlib zipimport pkgutil pydoc _pickle _operator.attrgetter timeit processModules asyncio.subprocess _multiprocessing osProcessAttrs networkModules _socket _ssl webbrowser pathlibReadMethods pathlibWriteMethods pathlib.Path.open turboism.host.unsafe 1,024 32 MiB .py .pyw`;
+    const pythonPreflightTokens = "100 .pyc .pyo .whl .egg .so .pyd .dll .dylib";
+    const basePublishPrefix = [
+      "## Prepare a Java plugin JAR",
+      "- Normalized Java JAR up to 32 MiB compressed / 128 MiB uncompressed; Beta (`>= 0.70.19-beta.1`) desktop verifier accepts 32 MiB, Stable (`<= 0.70.16`) accepts 16 MiB.",
+      "## Prepare a Python plugin ZIP",
+      `- Directory preflight rules: ${pythonPreflightTokens}`,
+      '- Put `plugin.json` (`schemaVersion` `2`–`5`, `language: "py"` or `"python"`, at most 64 KiB) at root with `i18n` `.properties` bundles and `CHANGELOG.md`.',
+      `- Both local runtime and Plugin Directory enforce 32 MiB / 128 MiB / 2,048 entries. ${sharedWithoutOidc}`,
+    ].join("\n");
+
+    const validOther =
+      "Both runtime and Plugin Directory preflight accept `schemaVersion` `2` through `5`, default `environment.requiresCubism` to `true`, and enforce **32 MiB** compressed (128 MiB uncompressed, 2,048 entries) with Beta (`>= 0.70.19-beta.1`) desktop verifier.";
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(contentRoot, `build-a-plugin/python-sdk${suffix}.mdx`, validOther);
+      writeFixtureFile(contentRoot, `build-a-plugin/overview${suffix}.mdx`, validOther);
+      writeFixtureFile(contentRoot, `build-a-plugin/llm-coding-context${suffix}.mdx`, validOther);
+      writeFixtureFile(contentRoot, `concepts/automation${suffix}.mdx`, validOther);
+      writeFixtureFile(contentRoot, `troubleshooting${suffix}.mdx`, validOther);
+    }
+
+    // Fixture 1: .jar-only OIDC section (missing Python, .zip, and skipped_python_audit inside OIDC section)
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        contentRoot,
+        `build-a-plugin/publish${suffix}.mdx`,
+        [
+          basePublishPrefix,
+          "### Automate releases with GitHub Actions (OIDC)",
+          "- Uses `/api/submissions/ci-release`, `trustedWorkflows`, `id-token: write`, `dryRun`, and `autoMerge.manualReviewReasons` for Java `.jar` releases only.",
+        ].join("\n"),
+      );
+    }
+    const jarOnlyErrors = checkBetaPublishDocs(contentRoot);
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      const pubFile = `build-a-plugin/publish${suffix}.mdx`;
+      assert.ok(
+        jarOnlyErrors.some((msg) => msg.includes('".zip"') && msg.includes(pubFile)),
+        `Expected missing .zip Beta OIDC token error in ${pubFile}`,
+      );
+      assert.ok(
+        jarOnlyErrors.some((msg) => msg.includes('"Python"') && msg.includes(pubFile)),
+        `Expected missing Python Beta OIDC token error in ${pubFile}`,
+      );
+      assert.ok(
+        jarOnlyErrors.some(
+          (msg) => msg.includes('"skipped_python_audit"') && msg.includes(pubFile),
+        ),
+        `Expected missing skipped_python_audit Beta OIDC token error in ${pubFile}`,
+      );
+    }
+
+    // Fixture 2: OIDC section missing trustedWorkflows and /api/submissions/ci-release
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        contentRoot,
+        `build-a-plugin/publish${suffix}.mdx`,
+        [
+          basePublishPrefix,
+          "### Automate releases with GitHub Actions (OIDC)",
+          "- Uses `id-token: write`, `dryRun`, `autoMerge.manualReviewReasons`, Java `.jar`, Python `.zip`, and `skipped_python_audit`.",
+        ].join("\n"),
+      );
+    }
+    const missingContractErrors = checkBetaPublishDocs(contentRoot);
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      const pubFile = `build-a-plugin/publish${suffix}.mdx`;
+      assert.ok(
+        missingContractErrors.some(
+          (msg) => msg.includes('"trustedWorkflows"') && msg.includes(pubFile),
+        ),
+        `Expected missing trustedWorkflows error in ${pubFile}`,
+      );
+      assert.ok(
+        missingContractErrors.some(
+          (msg) => msg.includes('"/api/submissions/ci-release"') && msg.includes(pubFile),
+        ),
+        `Expected missing /api/submissions/ci-release error in ${pubFile}`,
+      );
+    }
+
+    // Fixture 3: Complete Beta OIDC section covering both Java .jar and Python .zip passes cleanly
+    for (const suffix of ["", ".zh", ".ja", ".ko"]) {
+      writeFixtureFile(
+        contentRoot,
+        `build-a-plugin/publish${suffix}.mdx`,
+        [
+          basePublishPrefix,
+          "### Automate releases with GitHub Actions (OIDC)",
+          "- Uses `/api/submissions/ci-release`, `trustedWorkflows`, `id-token: write`, `dryRun`, `autoMerge.manualReviewReasons`, Java `.jar`, Python `.zip`, and `skipped_python_audit`.",
+        ].join("\n"),
+      );
+    }
+    assert.deepEqual(checkBetaPublishDocs(contentRoot), []);
   });
 });
 
