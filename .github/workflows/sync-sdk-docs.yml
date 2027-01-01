@@ -1,6 +1,8 @@
 name: Sync SDK API Docs
 
 on:
+  repository_dispatch:
+    types: [directory-permissions-updated]
   schedule:
     - cron: "17 */6 * * *" # Check for new approved Java Stable and Python SDK releases every 6 hours.
   workflow_dispatch:
@@ -107,7 +109,10 @@ jobs:
 
           should_sync="false"
           reason="all SDK channels and directory contract are already synced"
-          if [ "$EVENT_NAME" != "schedule" ] && [ "${FORCE_SYNC:-true}" != "false" ]; then
+          if [ "$EVENT_NAME" = "repository_dispatch" ]; then
+            should_sync="true"
+            reason="directory-permissions-updated repository_dispatch event"
+          elif [ "$EVENT_NAME" != "schedule" ] && [ "${FORCE_SYNC:-true}" != "false" ]; then
             should_sync="true"
             reason="manual workflow_dispatch run"
           elif [ "$has_version_change" = "true" ]; then

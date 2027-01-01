@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { RootProvider } from "fumadocs-ui/provider/next";
+import { AnnouncementBanner } from "@/components/announcement-banner";
 import { LanguageProvider } from "@/components/language-provider";
 import { LazyChannelSearchDialog } from "@/components/lazy-channel-search-dialog";
 import { SiteHeader } from "@/components/site-header";
@@ -76,7 +77,8 @@ export function DocsLanguageLayout({
             theme={{ enabled: false }}
           >
             <SiteHeader />
-            {children}
+            <AnnouncementBanner locale={lang} />
+            <div className="pt-20 flex-1">{children}</div>
             <SiteFooter />
           </RootProvider>
         </LanguageProvider>

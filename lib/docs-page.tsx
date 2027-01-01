@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import type { ComponentType } from "react";
+import type { ComponentProps, ComponentType } from "react";
 import type { MDXComponents } from "mdx/types";
 import { DocsBody, DocsDescription, DocsTitle } from "fumadocs-ui/layouts/docs/page";
 import { SidebarTrigger } from "fumadocs-ui/layouts/docs/slots/sidebar";
@@ -29,6 +29,7 @@ import {
   buildPageMarkdownPath,
   resolveTrackedDocSourcePath,
 } from "@/lib/page-actions.mjs";
+import { isMcpCatalogPagePath } from "@/lib/mcp-catalog-client.mjs";
 import {
   DEFAULT_DESCRIPTION,
   DOCS_BASE_PATH,
@@ -258,6 +259,19 @@ export async function DocsChannelPage({
   })}`;
   const llmsUrl = `${DOCS_BASE_PATH}${buildChannelLlmsPath(channel)}`;
 
+  let routeMdxComponents: MDXComponents | undefined;
+  if (isMcpCatalogPagePath(page.path)) {
+    const { McpCatalogReference, McpCatalogSummary } = await import("@/components/mcp-catalog");
+    routeMdxComponents = {
+      McpCatalogSummary: (props: ComponentProps<typeof McpCatalogSummary>) => (
+        <McpCatalogSummary channel={channel} locale={lang} {...props} />
+      ),
+      McpCatalogReference: (props: ComponentProps<typeof McpCatalogReference>) => (
+        <McpCatalogReference channel={channel} locale={lang} {...props} />
+      ),
+    };
+  }
+
   return (
     <DocsArticlePage
       full={page.data.full}
@@ -297,7 +311,7 @@ export async function DocsChannelPage({
         className="[&_a]:text-[var(--tb-violet)] [&_a:hover]:text-[var(--tb-deep)]"
       >
         <MDX
-          components={getMDXComponents(undefined, {
+          components={getMDXComponents(routeMdxComponents, {
             language: lang,
             channel,
             pagePath: page.path,

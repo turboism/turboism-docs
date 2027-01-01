@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { McpCatalogInteractive, McpCopyButton } from "@/components/mcp-catalog-interactive";
+import { AlertCircle, Check, Copy } from "lucide-react";
+import { McpCatalogInteractive } from "@/components/mcp-catalog-interactive";
 import { CHANNEL_STABLE, type DocChannel } from "@/lib/channels";
 import type { Language } from "@/lib/i18n";
 import { buildMcpCatalogFilterIndex } from "@/lib/mcp-catalog-filter.mjs";
@@ -10,6 +11,7 @@ import {
   MCP_CATALOG_UI_STRINGS,
   type McpOperationEffect,
 } from "@/lib/mcp-catalog-shared.mjs";
+import { buildMcpCatalogClientStrings } from "@/lib/mcp-catalog-ui-strings.mjs";
 
 interface McpCatalogProps {
   channel?: DocChannel;
@@ -38,6 +40,36 @@ function McpScrollableTable({ labelledBy, children }: { labelledBy: string; chil
     >
       {children}
     </div>
+  );
+}
+
+function McpStaticCopyButton({ value, label }: { value: string; label: string }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      data-mcp-copy-button=""
+      data-copy-value={value}
+      data-copy-state="idle"
+      className="group/mcp-copy inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary data-[copy-state=idle]:border-transparent data-[copy-state=idle]:text-fd-muted-foreground data-[copy-state=idle]:hover:border-fd-border data-[copy-state=idle]:hover:bg-fd-accent data-[copy-state=idle]:hover:text-fd-foreground data-[copy-state=copied]:border-emerald-700/30 data-[copy-state=copied]:bg-emerald-500/10 data-[copy-state=copied]:text-emerald-800 dark:data-[copy-state=copied]:border-emerald-400/30 dark:data-[copy-state=copied]:text-emerald-200 data-[copy-state=error]:border-red-700/30 data-[copy-state=error]:bg-red-500/10 data-[copy-state=error]:text-red-800 dark:data-[copy-state=error]:border-red-400/30 dark:data-[copy-state=error]:text-red-200"
+    >
+      <Copy
+        className="hidden size-3.5 group-data-[copy-state=idle]/mcp-copy:block"
+        data-mcp-copy-icon="idle"
+        aria-hidden="true"
+      />
+      <Check
+        className="hidden size-3.5 group-data-[copy-state=copied]/mcp-copy:block"
+        data-mcp-copy-icon="copied"
+        aria-hidden="true"
+      />
+      <AlertCircle
+        className="hidden size-3.5 group-data-[copy-state=error]/mcp-copy:block"
+        data-mcp-copy-icon="error"
+        aria-hidden="true"
+      />
+    </button>
   );
 }
 
@@ -138,11 +170,12 @@ export function McpCatalogSummary({ channel = CHANNEL_STABLE, locale = "en" }: M
 export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }: McpCatalogProps) {
   const catalog = getMcpCatalogData(channel);
   const s = MCP_CATALOG_UI_STRINGS[locale];
+  const clientStrings = buildMcpCatalogClientStrings(locale);
   const groups = groupMcpToolsByDomain(catalog);
   const filterIndex = buildMcpCatalogFilterIndex({ catalog, groups, locale });
 
   return (
-    <McpCatalogInteractive locale={locale} filterIndex={filterIndex}>
+    <McpCatalogInteractive filterIndex={filterIndex} strings={clientStrings}>
       <section data-mcp-section="tools" aria-labelledby="mcp-catalog-tools" className="space-y-4">
         <h3 id="mcp-catalog-tools" className="scroll-m-24 text-xl font-semibold text-fd-foreground">
           {s.toolsSection}{" "}
@@ -238,7 +271,10 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
                             >
                               {tool.name}
                             </a>
-                            <McpCopyButton value={tool.name} locale={locale} />
+                            <McpStaticCopyButton
+                              value={tool.name}
+                              label={s.copyIdentifierLabel(tool.name)}
+                            />
                           </div>
                         </td>
                         <td className="whitespace-nowrap px-3 py-2.5">
@@ -322,7 +358,10 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
                       >
                         {resource.uri}
                       </a>
-                      <McpCopyButton value={resource.uri} locale={locale} />
+                      <McpStaticCopyButton
+                        value={resource.uri}
+                        label={s.copyIdentifierLabel(resource.uri)}
+                      />
                     </div>
                   </td>
                   <td className="px-3 py-2.5 leading-relaxed text-fd-foreground">
@@ -378,7 +417,10 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
                       >
                         {template.uriTemplate}
                       </a>
-                      <McpCopyButton value={template.uriTemplate} locale={locale} />
+                      <McpStaticCopyButton
+                        value={template.uriTemplate}
+                        label={s.copyIdentifierLabel(template.uriTemplate)}
+                      />
                     </div>
                   </td>
                   <td className="px-3 py-2.5 leading-relaxed text-fd-foreground">
@@ -434,7 +476,10 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
                       >
                         {prompt.name}
                       </a>
-                      <McpCopyButton value={prompt.name} locale={locale} />
+                      <McpStaticCopyButton
+                        value={prompt.name}
+                        label={s.copyIdentifierLabel(prompt.name)}
+                      />
                     </div>
                   </td>
                   <td className="px-3 py-2.5 leading-relaxed text-fd-foreground">
@@ -492,7 +537,10 @@ export function McpCatalogReference({ channel = CHANNEL_STABLE, locale = "en" }:
                       >
                         {err.code}
                       </a>
-                      <McpCopyButton value={err.code} locale={locale} />
+                      <McpStaticCopyButton
+                        value={err.code}
+                        label={s.copyIdentifierLabel(err.code)}
+                      />
                     </div>
                   </td>
                   <td className="whitespace-nowrap px-3 py-2.5 text-xs text-fd-muted-foreground">
