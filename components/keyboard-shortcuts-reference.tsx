@@ -7,6 +7,7 @@ import {
   buildKeyboardShortcutsFilterIndex,
   formatKeycapToken,
   getKeyboardShortcutsClientStrings,
+  getKeyboardShortcutsForChannel,
   getLocalizedShortcutText,
   groupKeyboardShortcuts,
   KEYBOARD_SHORTCUT_ENTRIES,
@@ -103,8 +104,9 @@ export function KeyboardShortcutsReference({
   locale = "en",
 }: KeyboardShortcutsReferenceProps) {
   const s = KEYBOARD_SHORTCUTS_UI_STRINGS[locale] ?? KEYBOARD_SHORTCUTS_UI_STRINGS.en;
-  const groupedEntries = groupKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES);
-  const filterIndex = buildKeyboardShortcutsFilterIndex(KEYBOARD_SHORTCUT_ENTRIES, locale);
+  const channelEntries = getKeyboardShortcutsForChannel(channel, KEYBOARD_SHORTCUT_ENTRIES);
+  const groupedEntries = groupKeyboardShortcuts(channelEntries, { channel });
+  const filterIndex = buildKeyboardShortcutsFilterIndex(channelEntries, locale);
   const clientStrings = getKeyboardShortcutsClientStrings(locale);
 
   return (
