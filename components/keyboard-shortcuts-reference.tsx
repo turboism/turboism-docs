@@ -3,14 +3,26 @@
 import {
   Fragment,
   useCallback,
+  useEffect,
   useId,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
-import { Check, Keyboard, Printer, RotateCcw, Search, X } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  Copy,
+  Keyboard,
+  Link2,
+  Printer,
+  RotateCcw,
+  Search,
+  X,
+} from "lucide-react";
 import { CHANNEL_STABLE, resolveDocsLinkHref, type DocChannel } from "@/lib/channels";
+import { copyMarkdownText } from "@/lib/copy-markdown.mjs";
 import type { Language } from "@/lib/i18n";
 import {
   detectPlatformFromNavigator,
@@ -18,6 +30,7 @@ import {
   formatKeycapToken,
   getLocalizedShortcutText,
   groupKeyboardShortcuts,
+  isShortcutAnchorHidden,
   KEYBOARD_SHORTCUT_ENTRIES,
   KEYBOARD_SHORTCUTS_UI_STRINGS,
   SHORTCUT_GROUPS,
@@ -52,6 +65,91 @@ const KIND_CHIP_ACTIVE_CLASS: Record<ShortcutKind, string> = {
 
 const CHIP_INACTIVE_CLASS =
   "border-fd-border bg-fd-background text-fd-muted-foreground hover:border-fd-primary/50 hover:bg-fd-accent/50 hover:text-fd-foreground";
+
+const CHIP_DISABLED_CLASS =
+  "cursor-not-allowed border-fd-border/60 bg-fd-muted/30 text-fd-muted-foreground/60 opacity-60";
+
+const PLATFORM_STORAGE_KEY = "turboism-docs-shortcuts-platform";
+const platformStoreListeners = new Set<() => void>();
+
+function readStoredPlatform(): ShortcutPlatform | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const stored = window.localStorage.getItem(PLATFORM_STORAGE_KEY);
+    if (stored === "mac" || stored === "win-linux") {
+      return stored;
+    }
+  } catch {
+    // Ignore storage access errors in private browsing or restricted environments.
+  }
+  return null;
+}
+
+function writeStoredPlatform(platform: ShortcutPlatform) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(PLATFORM_STORAGE_KEY, platform);
+  } catch {
+    // Ignore storage write errors in private browsing or restricted environments.
+  }
+  for (const listener of platformStoreListeners) {
+    listener();
+  }
+}
+
+function subscribePlatformStore(callback: () => void) {
+  platformStoreListeners.add(callback);
+  if (typeof window === "undefined") {
+    return () => {
+      platformStoreListeners.delete(callback);
+    };
+  }
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === PLATFORM_STORAGE_KEY) {
+      callback();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    platformStoreListeners.delete(callback);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getClientStoredPlatformSnapshot(): ShortcutPlatform | null {
+  return readStoredPlatform();
+}
+
+function getServerStoredPlatformSnapshot(): ShortcutPlatform | null {
+  return null;
+}
+
+function decodeHashAnchor(rawHash: string): string {
+  const trimmed = rawHash.replace(/^#/, "");
+  if (!trimmed) return "";
+  try {
+    return decodeURIComponent(trimmed);
+  } catch {
+    return trimmed;
+  }
+}
+
+function subscribeHashStore(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("hashchange", callback);
+  return () => {
+    window.removeEventListener("hashchange", callback);
+  };
+}
+
+function getClientHashSnapshot(): string {
+  if (typeof window === "undefined") return "";
+  return decodeHashAnchor(window.location.hash);
+}
+
+function getServerHashSnapshot(): string {
+  return "";
+}
 
 const KBD_CLASS =
   "inline-flex min-w-[1.5rem] items-center justify-center rounded-md border border-fd-border border-b-2 bg-fd-secondary px-1.5 py-0.5 font-mono text-[11px] font-semibold leading-none text-fd-foreground shadow-[inset_0_-1px_0_rgba(0,0,0,0.08)] dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]";
@@ -125,29 +223,64 @@ export function KeyboardShortcutsReference({
   const s = KEYBOARD_SHORTCUTS_UI_STRINGS[locale];
   const searchInputId = useId();
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const pendingScrollAnchorRef = useRef<string | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const detectedPlatform = useSyncExternalStore(
     subscribeNoop,
     getClientPlatformSnapshot,
     getServerPlatformSnapshot,
   );
+  const storedPlatform = useSyncExternalStore(
+    subscribePlatformStore,
+    getClientStoredPlatformSnapshot,
+    getServerStoredPlatformSnapshot,
+  );
+  const activeHash = useSyncExternalStore(
+    subscribeHashStore,
+    getClientHashSnapshot,
+    getServerHashSnapshot,
+  );
   const [manualPlatform, setManualPlatform] = useState<ShortcutPlatform | null>(null);
-  const platform: ShortcutPlatform = manualPlatform ?? detectedPlatform;
+  const platform: ShortcutPlatform = manualPlatform ?? storedPlatform ?? detectedPlatform;
+
+  const selectPlatform = useCallback((nextPlatform: ShortcutPlatform) => {
+    setManualPlatform(nextPlatform);
+    writeStoredPlatform(nextPlatform);
+  }, []);
 
   const [query, setQuery] = useState("");
   const [selectedGroup, setSelectedGroup] = useState<ShortcutGroupId | "all">("all");
   const [selectedKind, setSelectedKind] = useState<ShortcutKind | "all">("all");
+  const [copyFeedback, setCopyFeedback] = useState<{
+    entryId: string;
+    status: "copied" | "error";
+  } | null>(null);
+  const [liveAnnouncement, setLiveAnnouncement] = useState("");
 
-  const filteredEntries = useMemo(
+  const baseFilteredEntries = useMemo(
     () =>
       filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
         query,
-        group: selectedGroup,
+        group: "all",
         kind: selectedKind,
         locale,
       }),
-    [query, selectedGroup, selectedKind, locale],
+    [query, selectedKind, locale],
   );
+
+  const filteredEntries = useMemo(
+    () =>
+      selectedGroup === "all"
+        ? baseFilteredEntries
+        : baseFilteredEntries.filter((entry) => entry.group === selectedGroup),
+    [baseFilteredEntries, selectedGroup],
+  );
+
+  const filteredEntriesRef = useRef(filteredEntries);
+  useEffect(() => {
+    filteredEntriesRef.current = filteredEntries;
+  }, [filteredEntries]);
 
   const groupedEntries = useMemo(() => groupKeyboardShortcuts(filteredEntries), [filteredEntries]);
 
@@ -159,13 +292,125 @@ export function KeyboardShortcutsReference({
     return counts;
   }, []);
 
-  const hasActiveFilter =
-    query.trim().length > 0 || selectedGroup !== "all" || selectedKind !== "all";
+  const groupMatchCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const entry of baseFilteredEntries) {
+      counts.set(entry.group, (counts.get(entry.group) ?? 0) + 1);
+    }
+    return counts;
+  }, [baseFilteredEntries]);
+
+  const hasGroupDynamicCounts = query.trim().length > 0 || selectedKind !== "all";
+  const hasActiveFilter = hasGroupDynamicCounts || selectedGroup !== "all";
 
   const resetFilters = useCallback(() => {
     setQuery("");
     setSelectedGroup("all");
     setSelectedKind("all");
+  }, []);
+
+  const announce = useCallback((message: string) => {
+    setLiveAnnouncement("");
+    requestAnimationFrame(() => {
+      setLiveAnnouncement(message);
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyAnchorLink = useCallback(
+    async (entryId: string, entryTitle: string) => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+
+      const anchor = `#shortcut-${entryId}`;
+      const shareUrl =
+        typeof window !== "undefined"
+          ? `${window.location.origin}${window.location.pathname}${window.location.search}${anchor}`
+          : anchor;
+
+      const result = await copyMarkdownText(shareUrl);
+      if (result.ok) {
+        setCopyFeedback({ entryId, status: "copied" });
+        announce(s.copiedLinkStatus(entryTitle));
+        copyTimerRef.current = setTimeout(() => {
+          setCopyFeedback(null);
+          copyTimerRef.current = null;
+        }, 2000);
+        return;
+      }
+
+      setCopyFeedback({ entryId, status: "error" });
+      announce(s.copyLinkFailedStatus(entryTitle));
+      copyTimerRef.current = setTimeout(() => {
+        setCopyFeedback(null);
+        copyTimerRef.current = null;
+      }, 3000);
+    },
+    [announce, s],
+  );
+
+  // Scroll to a revealed anchor on the next frame after filters clear.
+  useEffect(() => {
+    if (!pendingScrollAnchorRef.current) return;
+    const targetId = pendingScrollAnchorRef.current;
+    pendingScrollAnchorRef.current = null;
+    requestAnimationFrame(() => {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  }, [filteredEntries]);
+
+  // Ensure #shortcuts-* and #shortcut-* navigation never lands on a filtered-out entry.
+  useEffect(() => {
+    function revealAnchorIfHidden(rawHash: string) {
+      const anchor = decodeHashAnchor(rawHash);
+      if (!anchor) return;
+      if (isShortcutAnchorHidden(anchor, filteredEntriesRef.current)) {
+        pendingScrollAnchorRef.current = anchor;
+        setQuery("");
+        setSelectedGroup("all");
+        setSelectedKind("all");
+      }
+    }
+
+    function handleHashChange() {
+      revealAnchorIfHidden(window.location.hash);
+    }
+
+    function handleDocumentClick(event: MouseEvent) {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!link) return;
+      const href = link.getAttribute("href");
+      if (!href || href === "#") return;
+      revealAnchorIfHidden(href);
+    }
+
+    revealAnchorIfHidden(window.location.hash);
+    window.addEventListener("hashchange", handleHashChange);
+    document.addEventListener("click", handleDocumentClick, true);
+    return () => {
+      window.removeEventListener("hashchange", handleHashChange);
+      document.removeEventListener("click", handleDocumentClick, true);
+    };
   }, []);
 
   const handlePrint = useCallback(() => {
@@ -205,7 +450,7 @@ export function KeyboardShortcutsReference({
               type="button"
               aria-pressed={platform === "win-linux"}
               data-platform-option="win-linux"
-              onClick={() => setManualPlatform("win-linux")}
+              onClick={() => selectPlatform("win-linux")}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary ${
                 platform === "win-linux"
                   ? "bg-fd-primary text-fd-primary-foreground"
@@ -219,7 +464,7 @@ export function KeyboardShortcutsReference({
               type="button"
               aria-pressed={platform === "mac"}
               data-platform-option="mac"
-              onClick={() => setManualPlatform("mac")}
+              onClick={() => selectPlatform("mac")}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary ${
                 platform === "mac"
                   ? "bg-fd-primary text-fd-primary-foreground"
@@ -299,6 +544,8 @@ export function KeyboardShortcutsReference({
             type="button"
             aria-pressed={selectedGroup === "all"}
             data-group-filter="all"
+            data-group-count={baseFilteredEntries.length}
+            data-group-total={KEYBOARD_SHORTCUT_ENTRIES.length}
             onClick={() => setSelectedGroup("all")}
             className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary ${
               selectedGroup === "all"
@@ -308,27 +555,42 @@ export function KeyboardShortcutsReference({
           >
             <span>{s.allGroupsLabel}</span>
             <span className="font-mono text-[11px] tabular-nums opacity-80">
-              ({KEYBOARD_SHORTCUT_ENTRIES.length})
+              {hasGroupDynamicCounts
+                ? `(${baseFilteredEntries.length}/${KEYBOARD_SHORTCUT_ENTRIES.length})`
+                : `(${KEYBOARD_SHORTCUT_ENTRIES.length})`}
             </span>
           </button>
           {SHORTCUT_GROUPS.map((group) => {
             const active = selectedGroup === group.id;
             const total = groupTotals.get(group.id) ?? 0;
+            const count = groupMatchCounts.get(group.id) ?? 0;
+            const isDisabled = hasGroupDynamicCounts && count === 0 && !active;
             return (
               <button
                 key={group.id}
                 type="button"
                 aria-pressed={active}
+                disabled={isDisabled}
+                aria-disabled={isDisabled || undefined}
                 data-group-filter={group.id}
-                onClick={() => setSelectedGroup(active ? "all" : group.id)}
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary ${
+                data-group-count={count}
+                data-group-total={total}
+                onClick={() => {
+                  if (isDisabled) return;
+                  setSelectedGroup(active ? "all" : group.id);
+                }}
+                className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary ${
                   active
-                    ? "border-fd-primary bg-fd-primary text-fd-primary-foreground"
-                    : CHIP_INACTIVE_CLASS
+                    ? "cursor-pointer border-fd-primary bg-fd-primary text-fd-primary-foreground"
+                    : isDisabled
+                      ? CHIP_DISABLED_CLASS
+                      : `cursor-pointer ${CHIP_INACTIVE_CLASS}`
                 }`}
               >
                 <span>{getLocalizedShortcutText(group.label, locale)}</span>
-                <span className="font-mono text-[11px] tabular-nums opacity-80">({total})</span>
+                <span className="font-mono text-[11px] tabular-nums opacity-80">
+                  {hasGroupDynamicCounts ? `(${count}/${total})` : `(${total})`}
+                </span>
               </button>
             );
           })}
@@ -466,13 +728,29 @@ export function KeyboardShortcutsReference({
                         channel,
                         pagePath: "reference/keyboard-shortcuts",
                       });
+                      const entryTitle = getLocalizedShortcutText(entry.title, locale);
+                      const rowAnchor = `shortcut-${entry.id}`;
+                      const isHighlighted = activeHash === rowAnchor;
+                      const copyState =
+                        copyFeedback?.entryId === entry.id ? copyFeedback.status : "idle";
+                      const copyButtonLabel =
+                        copyState === "copied"
+                          ? s.copiedLinkStatus(entryTitle)
+                          : copyState === "error"
+                            ? s.copyLinkFailedStatus(entryTitle)
+                            : s.copyLinkLabel(entryTitle);
                       return (
                         <tr
                           key={entry.id}
-                          id={`shortcut-${entry.id}`}
+                          id={rowAnchor}
                           data-shortcut-row={entry.id}
                           data-shortcut-kind={entry.kind}
-                          className="scroll-m-24 align-top transition-colors hover:bg-fd-muted/20 print:break-inside-avoid"
+                          data-shortcut-highlighted={isHighlighted ? "true" : undefined}
+                          className={`group/shortcut-row scroll-m-24 align-top transition-colors hover:bg-fd-muted/20 target:bg-fd-primary/10 target:ring-1 target:ring-inset target:ring-fd-primary/40 print:break-inside-avoid ${
+                            isHighlighted
+                              ? "bg-fd-primary/10 ring-1 ring-inset ring-fd-primary/40"
+                              : ""
+                          }`}
                         >
                           <td className="px-3 py-2.5">
                             <div className="space-y-1.5">
@@ -487,9 +765,43 @@ export function KeyboardShortcutsReference({
                             </div>
                           </td>
                           <td className="px-3 py-2.5 text-fd-foreground">
-                            <p className="font-medium leading-snug">
-                              {getLocalizedShortcutText(entry.title, locale)}
-                            </p>
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="font-medium leading-snug">{entryTitle}</p>
+                              <div className="flex shrink-0 items-center gap-1 print:hidden">
+                                <a
+                                  href={`#${rowAnchor}`}
+                                  aria-label={s.anchorLinkLabel(entryTitle)}
+                                  title={s.anchorLinkLabel(entryTitle)}
+                                  data-shortcut-anchor-link={entry.id}
+                                  className="inline-flex size-6 items-center justify-center rounded border border-transparent text-fd-muted-foreground opacity-70 transition-colors hover:border-fd-border hover:bg-fd-accent hover:text-fd-foreground hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary group-hover/shortcut-row:opacity-100"
+                                >
+                                  <Link2 className="size-3.5" aria-hidden="true" />
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyAnchorLink(entry.id, entryTitle)}
+                                  aria-label={copyButtonLabel}
+                                  title={copyButtonLabel}
+                                  data-shortcut-copy-link={entry.id}
+                                  data-copy-state={copyState}
+                                  className={`inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded border transition-colors focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary ${
+                                    copyState === "copied"
+                                      ? "border-emerald-700/30 bg-emerald-500/10 text-emerald-800 opacity-100 dark:border-emerald-400/30 dark:text-emerald-200"
+                                      : copyState === "error"
+                                        ? "border-red-700/30 bg-red-500/10 text-red-800 opacity-100 dark:border-red-400/30 dark:text-red-200"
+                                        : "border-transparent text-fd-muted-foreground opacity-70 hover:border-fd-border hover:bg-fd-accent hover:text-fd-foreground hover:opacity-100 group-hover/shortcut-row:opacity-100"
+                                  }`}
+                                >
+                                  {copyState === "copied" ? (
+                                    <Check className="size-3.5" aria-hidden="true" />
+                                  ) : copyState === "error" ? (
+                                    <AlertCircle className="size-3.5" aria-hidden="true" />
+                                  ) : (
+                                    <Copy className="size-3.5" aria-hidden="true" />
+                                  )}
+                                </button>
+                              </div>
+                            </div>
                             <p className="mt-1 text-xs leading-relaxed text-fd-muted-foreground">
                               {getLocalizedShortcutText(entry.description, locale)}
                             </p>
@@ -520,7 +832,7 @@ export function KeyboardShortcutsReference({
       )}
 
       <span role="status" aria-live="polite" className="sr-only">
-        {summary}
+        {liveAnnouncement || summary}
       </span>
     </div>
   );
