@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import Link from "next/link";
 import { AlertCircle, Check, Copy, Link2 } from "lucide-react";
 import { KeyboardShortcutsInteractive } from "@/components/keyboard-shortcuts-interactive";
 import { CHANNEL_STABLE, resolveDocsLinkHref, type DocChannel } from "@/lib/channels";
@@ -37,12 +38,26 @@ function PlatformKeycapsList({
   entry,
   platform,
   orSeparator,
+  unboundLabel,
 }: {
   entry: KeyboardShortcutEntry;
   platform: ShortcutPlatform;
   orSeparator: string;
+  unboundLabel: string;
 }) {
   const combos = platform === "mac" ? entry.keys.mac : entry.keys.winLinux;
+  if (combos.length === 0) {
+    return (
+      <div data-shortcut-keys={platform} className="flex flex-wrap items-center gap-1.5">
+        <span
+          data-shortcut-unbound=""
+          className="inline-flex items-center rounded-md border border-dashed border-fd-border bg-fd-muted/40 px-2 py-0.5 text-xs text-fd-muted-foreground"
+        >
+          {unboundLabel}
+        </span>
+      </div>
+    );
+  }
   return (
     <div data-shortcut-keys={platform} className="flex flex-wrap items-center gap-1.5">
       {combos.map((combo, comboIdx) => (
@@ -79,22 +94,32 @@ function ShortcutKeycaps({
   automaticKeyLabel: string;
   noDefaultKeyLabel: string;
 }) {
+  const unboundLabel = entry.kind === "modifier" ? automaticKeyLabel : noDefaultKeyLabel;
   if (entry.keys.winLinux.length === 0 && entry.keys.mac.length === 0) {
-    const label = entry.kind === "modifier" ? automaticKeyLabel : noDefaultKeyLabel;
     return (
       <span
         data-shortcut-unbound=""
         className="inline-flex items-center rounded-md border border-dashed border-fd-border bg-fd-muted/40 px-2 py-0.5 text-xs text-fd-muted-foreground"
       >
-        {label}
+        {unboundLabel}
       </span>
     );
   }
 
   return (
     <>
-      <PlatformKeycapsList entry={entry} platform="win-linux" orSeparator={orSeparator} />
-      <PlatformKeycapsList entry={entry} platform="mac" orSeparator={orSeparator} />
+      <PlatformKeycapsList
+        entry={entry}
+        platform="win-linux"
+        orSeparator={orSeparator}
+        unboundLabel={unboundLabel}
+      />
+      <PlatformKeycapsList
+        entry={entry}
+        platform="mac"
+        orSeparator={orSeparator}
+        unboundLabel={unboundLabel}
+      />
     </>
   );
 }
@@ -164,12 +189,13 @@ export function KeyboardShortcutsReference({
                 </thead>
                 <tbody className="divide-y divide-fd-border">
                   {group.entries.map((entry) => {
-                    const docHref = resolveDocsLinkHref({
-                      href: entry.docHref,
-                      language: locale,
-                      channel,
-                      pagePath: "reference/keyboard-shortcuts",
-                    });
+                    const docHref =
+                      resolveDocsLinkHref({
+                        href: entry.docHref,
+                        language: locale,
+                        channel,
+                        pagePath: "reference/keyboard-shortcuts",
+                      }) ?? entry.docHref;
                     const entryTitle = getLocalizedShortcutText(entry.title, locale);
                     const rowAnchor = `shortcut-${entry.id}`;
                     const copyButtonLabel = s.copyLinkLabel(entryTitle);
@@ -246,12 +272,12 @@ export function KeyboardShortcutsReference({
                           {getLocalizedShortcutText(entry.context, locale)}
                         </td>
                         <td className="px-3 py-2.5 text-xs">
-                          <a
+                          <Link
                             href={docHref}
                             className="font-medium text-fd-foreground underline decoration-fd-border underline-offset-4 hover:text-fd-primary hover:decoration-fd-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary"
                           >
                             {getLocalizedShortcutText(entry.pluginName, locale)}
-                          </a>
+                          </Link>
                           <div className="mt-1 font-mono text-[11px] text-fd-muted-foreground">
                             {entry.pluginId}
                           </div>
