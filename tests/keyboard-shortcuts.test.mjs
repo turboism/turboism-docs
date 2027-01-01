@@ -13,6 +13,8 @@ import {
   formatKeycapToken,
   getKeyboardShortcutsForChannel,
   groupKeyboardShortcuts,
+  isShortcutAnchorHidden,
+  mergeKeyboardShortcutsToc,
   renderKeyboardShortcutsMarkdown,
 } from "../lib/keyboard-shortcuts-data.mjs";
 import { SUPPORTED_LLMS_COMPONENTS, renderCustomMdxComponent } from "../lib/llms-components.mjs";
@@ -250,6 +252,10 @@ test("UI strings cover all 4 locales, avoid Stable leaks, and formatKeycapToken 
     assert.ok(s.platformWinLinux.trim().length > 0);
     assert.ok(s.platformMac.trim().length > 0);
     assert.ok(s.summaryText(5, 25, 2).includes("5"));
+    assert.ok(s.anchorLinkLabel("Command Palette").includes("Command Palette"));
+    assert.ok(s.copyLinkLabel("Command Palette").includes("Command Palette"));
+    assert.ok(s.copiedLinkStatus("Command Palette").includes("Command Palette"));
+    assert.ok(s.copyLinkFailedStatus("Command Palette").includes("Command Palette"));
     for (const kind of SHORTCUT_KINDS) {
       assert.ok(s.kindLabels[kind]?.trim(), `Missing kind label ${kind} for ${locale}`);
     }
@@ -358,6 +364,29 @@ test("KeyboardShortcutsReference expands cleanly in llms-components with strict 
     );
     assert.ok(stableMd.includes("(/docs/use/first-party-plugins)"));
     assert.equal(/<[A-Z][A-Za-z0-9]*/.test(stableMd), false, "No raw JSX tags in Markdown output");
+    const stableGroups = groupKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+      channel: CHANNEL_STABLE,
+    });
+    for (const group of stableGroups) {
+      assert.ok(
+        stableMd.includes(`[#${group.anchor}]`),
+        `Expected Stable group anchor [#${group.anchor}] in Markdown output (${locale})`,
+      );
+    }
+    assert.equal(
+      stableMd.includes("[#shortcuts-physics-animation]"),
+      false,
+      `Stable Markdown must omit empty #shortcuts-physics-animation group (${locale})`,
+    );
+    const stablePluginIds = new Set(
+      getKeyboardShortcutsForChannel(CHANNEL_STABLE).map((e) => e.pluginId),
+    );
+    for (const pluginId of stablePluginIds) {
+      assert.ok(
+        stableMd.includes(`\`${pluginId}\``),
+        `Expected Stable pluginId \`${pluginId}\` in Markdown output (${locale})`,
+      );
+    }
 
     const betaRendered = renderCustomMdxComponent("KeyboardShortcutsReference", "", {
       locale,
@@ -372,6 +401,21 @@ test("KeyboardShortcutsReference expands cleanly in llms-components with strict 
       false,
       "Beta Markdown must not contain Cmd+K",
     );
+    for (const group of SHORTCUT_GROUPS) {
+      assert.ok(
+        betaRendered.rendered.includes(`[#${group.anchor}]`),
+        `Expected Beta group anchor [#${group.anchor}] in Markdown output (${locale})`,
+      );
+    }
+    const betaPluginIds = new Set(
+      getKeyboardShortcutsForChannel(CHANNEL_BETA).map((e) => e.pluginId),
+    );
+    for (const pluginId of betaPluginIds) {
+      assert.ok(
+        betaRendered.rendered.includes(`\`${pluginId}\``),
+        `Expected Beta pluginId \`${pluginId}\` in Markdown output (${locale})`,
+      );
+    }
   }
 });
 
@@ -441,4 +485,126 @@ test("verifyKeyboardShortcutsAgainstSource validates locked release tags and rej
     ),
     `Expected KeyStrokeCodec literal Ctrl error, got: ${badMacCmdResult.errors.join("; ")}`,
   );
+});
+
+test("filterKeyboardShortcuts matches macOS rendered keycap symbols consistently with Ctrl/Option", () => {
+  const ctrlKHits = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+    query: "Ctrl+K",
+    locale: "en",
+  });
+  const symbolCtrlKCompact = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+    query: "⌃K",
+    locale: "en",
+  });
+  const symbolCtrlKPlus = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+    query: "⌃+K",
+    locale: "en",
+  });
+  assert.ok(ctrlKHits.length > 0);
+  assert.deepEqual(
+    symbolCtrlKCompact.map((e) => e.id),
+    ctrlKHits.map((e) => e.id),
+    "⌃K must match the same entries as Ctrl+K",
+  );
+  assert.deepEqual(
+    symbolCtrlKPlus.map((e) => e.id),
+    ctrlKHits.map((e) => e.id),
+    "⌃+K must match the same entries as Ctrl+K",
+  );
+
+  const optionPHits = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+    channel: CHANNEL_BETA,
+    query: "Option+P",
+    locale: "zh",
+  });
+  const symbolOptionPCompact = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+    channel: CHANNEL_BETA,
+    query: "⌥P",
+    locale: "zh",
+  });
+  const symbolOptionPPlus = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+    channel: CHANNEL_BETA,
+    query: "⌥+P",
+    locale: "zh",
+  });
+  assert.ok(optionPHits.length > 0);
+  assert.deepEqual(
+    symbolOptionPCompact.map((e) => e.id),
+    optionPHits.map((e) => e.id),
+    "⌥P must match the same entries as Option+P",
+  );
+  assert.deepEqual(
+    symbolOptionPPlus.map((e) => e.id),
+    optionPHits.map((e) => e.id),
+    "⌥+P must match the same entries as Option+P",
+  );
+
+  assert.ok(
+    filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, { query: "⇧", locale: "en" }).length > 0,
+    "⇧ must match Shift macOS shortcuts",
+  );
+  assert.ok(
+    filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, { query: "↩", locale: "en" }).length > 0,
+    "↩ must match Return macOS shortcuts",
+  );
+});
+
+test("mergeKeyboardShortcutsToc injects channel-appropriate localized depth-3 group items after the first H2", () => {
+  const staticToc = [
+    { title: "Shortcuts cheat sheet", url: "#shortcuts-cheat-sheet", depth: 2 },
+    { title: "How to read binding types", url: "#how-to-read-binding-types", depth: 2 },
+  ];
+
+  for (const locale of DOC_LANGUAGES) {
+    const mergedAll = mergeKeyboardShortcutsToc(staticToc, locale);
+    assert.equal(mergedAll.length, staticToc.length + SHORTCUT_GROUPS.length);
+    assert.equal(mergedAll[0].url, "#shortcuts-cheat-sheet");
+    assert.equal(mergedAll[mergedAll.length - 1].url, "#how-to-read-binding-types");
+
+    for (let i = 0; i < SHORTCUT_GROUPS.length; i++) {
+      const item = mergedAll[i + 1];
+      const group = SHORTCUT_GROUPS[i];
+      assert.equal(item.depth, 3);
+      assert.equal(item.url, `#${group.anchor}`);
+      assert.equal(item.title, group.label[locale]);
+    }
+
+    // Re-merging is idempotent (no duplicate group anchors).
+    const mergedAgain = mergeKeyboardShortcutsToc(mergedAll, locale);
+    assert.equal(mergedAgain.length, mergedAll.length);
+
+    // Stable omits empty physics-animation group; Beta keeps all 5 groups.
+    const mergedStable = mergeKeyboardShortcutsToc(staticToc, locale, CHANNEL_STABLE);
+    assert.equal(mergedStable.length, staticToc.length + 4);
+    assert.equal(
+      mergedStable.some((item) => item.url === "#shortcuts-physics-animation"),
+      false,
+    );
+    const mergedBeta = mergeKeyboardShortcutsToc(staticToc, locale, CHANNEL_BETA);
+    assert.equal(mergedBeta.length, staticToc.length + 5);
+    assert.equal(
+      mergedBeta.some((item) => item.url === "#shortcuts-physics-animation"),
+      true,
+    );
+  }
+});
+
+test("isShortcutAnchorHidden detects filtered-out group and row anchors safely", () => {
+  const modifierOnly = filterKeyboardShortcuts(KEYBOARD_SHORTCUT_ENTRIES, {
+    kind: "modifier",
+    locale: "en",
+  });
+
+  // Physics & Animation has 0 modifier entries, so its group anchor is hidden under kind=modifier.
+  assert.equal(isShortcutAnchorHidden("#shortcuts-physics-animation", modifierOnly), true);
+  assert.equal(isShortcutAnchorHidden("shortcuts-modeling-deformation", modifierOnly), false);
+
+  // Command Palette open is kind=default, so it is hidden under kind=modifier.
+  assert.equal(isShortcutAnchorHidden("#shortcut-command-palette-open", modifierOnly), true);
+  assert.equal(isShortcutAnchorHidden("#shortcut-warp-alt-symmetry-vertical", modifierOnly), false);
+
+  // Unknown or non-shortcut anchors are never treated as hidden shortcut anchors.
+  assert.equal(isShortcutAnchorHidden("#how-to-read-binding-types", modifierOnly), false);
+  assert.equal(isShortcutAnchorHidden("#shortcut-does-not-exist", modifierOnly), false);
+  assert.equal(isShortcutAnchorHidden("", modifierOnly), false);
 });

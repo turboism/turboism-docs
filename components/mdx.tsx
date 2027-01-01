@@ -13,6 +13,7 @@ import {
   CompatibilityReleaseTable,
   CompatibilityReviewedRange,
 } from "@/components/compatibility-tables";
+import { ErrorCodesInteractive } from "@/components/error-codes";
 import { KeyboardShortcutsReference } from "@/components/keyboard-shortcuts-reference";
 import { SdkApiChannelNotice } from "@/components/sdk-api-channel-notice";
 import { resolveDocsLinkHref, type DocChannel } from "@/lib/channels";
@@ -104,6 +105,9 @@ export function getMDXComponents(components?: MDXComponents, linkContext?: MdxLi
     ),
     KeyboardShortcutsReference: (props: ComponentProps<typeof KeyboardShortcutsReference>) => (
       <KeyboardShortcutsReference channel={activeChannel} locale={activeLanguage} {...props} />
+    ),
+    ErrorCodesInteractive: (props: ComponentProps<typeof ErrorCodesInteractive>) => (
+      <ErrorCodesInteractive channel={activeChannel} locale={activeLanguage} {...props} />
     ),
     a: (props) => {
       const href = linkContext

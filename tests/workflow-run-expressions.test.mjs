@@ -349,6 +349,7 @@ function runSyncGateScenario({
   stableChanged = "false",
   betaChanged = "false",
   pythonChanged = "false",
+  directoryChanged = "false",
   javaVersion = "0.70.16",
   remoteSha = "",
   headSha = "d05302db00000000000000000000000000000000",
@@ -415,6 +416,7 @@ function runSyncGateScenario({
         STABLE_CHANGED: stableChanged,
         BETA_CHANGED: betaChanged,
         PYTHON_CHANGED: pythonChanged,
+        DIRECTORY_CHANGED: directoryChanged,
         JAVA_VERSION: javaVersion,
         GITHUB_OUTPUT: outputFile,
         GITHUB_STEP_SUMMARY: summaryFile,
@@ -498,6 +500,19 @@ test("sync-sdk-docs.yml sync_gate ignores stale orphaned branches when no SDK ve
     remoteSha: staleSha,
   });
   assert.equal(scheduledVersionChange.outputs.should_sync, "true");
+
+  // 5. Scheduled run with only plugin directory upstream change must run.
+  const scheduledDirectoryChange = runSyncGateScenario({
+    script,
+    eventName: "schedule",
+    stableChanged: "false",
+    betaChanged: "false",
+    pythonChanged: "false",
+    directoryChanged: "true",
+    remoteSha: staleSha,
+  });
+  assert.equal(scheduledDirectoryChange.outputs.should_sync, "true");
+  assert.match(scheduledDirectoryChange.outputs.reason, /directory=true/);
 });
 
 function parseWorkflowSteps(workflowText) {
@@ -628,6 +643,20 @@ function extractNodeScriptCommandArgs(runText, scriptRelPath) {
 test("sync-sdk-docs.yml syncs channels, directory contract, MCP catalogs, and error codes with canonical release refs", () => {
   const syncWorkflow = readFileSync(path.join(WORKFLOWS_DIR, "sync-sdk-docs.yml"), "utf8");
   const steps = parseWorkflowSteps(syncWorkflow);
+
+  const directoryTargetStep = getRequiredStep(
+    steps,
+    "Check plugin directory upstream HEAD against directory contract snapshot",
+  );
+  const syncGateStep = getRequiredStep(steps, "Decide whether SDK sync is required");
+  assert.ok(
+    directoryTargetStep.index < syncGateStep.index,
+    "directory_target check must run before sync_gate",
+  );
+  assert.equal(
+    syncGateStep.env.DIRECTORY_CHANGED,
+    "${{ steps.directory_target.outputs.directory_changed }}",
+  );
 
   const directoryCheckout = getRequiredStep(steps, "Check out plugin directory source");
   assert.match(
@@ -892,6 +921,47 @@ test("deploy.yml verifies Stable/Beta error codes and MCP catalogs with canonica
     "--git-ref=HEAD",
     "--check",
   ]);
+
+  const directoryCheckout = getRequiredStep(
+    steps,
+    "Check out plugin directory source for contract freshness check",
+  );
+  const directoryCheck = getRequiredStep(steps, "Verify plugin directory contract freshness");
+  const directoryCleanup = getRequiredStep(steps, "Clean temporary plugin directory source");
+  const buildReleaseStep = getRequiredStep(steps, "Build release");
+
+  assert.match(
+    directoryCheckout.body,
+    /uses:\s+actions\/checkout@[0-9a-f]{40}/,
+    "deploy.yml plugin directory checkout must pin a 40-char SHA",
+  );
+  assert.match(
+    directoryCheckout.body,
+    /repository:\s+turboism\/turboism-plugin-directory/,
+    "deploy.yml plugin directory checkout must target turboism/turboism-plugin-directory",
+  );
+  assert.match(
+    directoryCheckout.body,
+    /path:\s+\.directory-source/,
+    "deploy.yml plugin directory checkout must use .directory-source",
+  );
+  assert.match(
+    directoryCheckout.body,
+    /persist-credentials:\s+false/,
+    "deploy.yml plugin directory checkout must set persist-credentials: false",
+  );
+  assert.deepEqual(
+    extractNodeScriptCommandArgs(directoryCheck.run, "scripts/sync-directory-contract.mjs"),
+    ["--source=.directory-source", "--check"],
+  );
+  assert.equal(directoryCleanup.ifExpr, "always()");
+  assert.match(directoryCleanup.run, /rm\s+-rf\s+\.directory-source/);
+  assert.ok(
+    directoryCheckout.index < directoryCheck.index &&
+      directoryCheck.index < directoryCleanup.index &&
+      directoryCleanup.index < buildReleaseStep.index,
+    "deploy.yml must checkout, verify, and clean .directory-source before Build release",
+  );
 
   assert.doesNotMatch(
     deployWorkflow,
