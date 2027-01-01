@@ -32,16 +32,22 @@ const REPRESENTATIVE_BYTECODE_TARGETS = Object.freeze([
   "java.awt.Desktop",
   "javax.net.SocketFactory",
   "javax.net.ServerSocketFactory",
+  "com.sun.net.httpserver.*",
   "java.nio.channels.AsynchronousFileChannel",
   "java.nio.channels.AsynchronousSocketChannel",
   "java.io.FileInputStream",
   "java.io.FileReader",
   "java.nio.file.spi.FileSystemProvider",
+  "java.util.Formatter",
+  "java.util.zip.ZipFile",
+  "java.util.jar.JarFile",
+  "javax.imageio.ImageIO",
   "java.lang.Runtime",
   "java.beans.Expression",
   "java.beans.Statement",
   "java.beans.XMLDecoder",
   "javax.tools.ToolProvider",
+  "javax.naming.*",
 ]);
 
 function isUsableDirectorySourceRoot(resolved) {
@@ -222,9 +228,62 @@ export function parsePythonAstRules(source, scanSource = null) {
     "rules.filesystemModules",
   );
   const processModules = requireNonEmptyStringArray(rules.processModules, "rules.processModules");
+  const osLikeModules = requireNonEmptyStringArray(rules.osLikeModules, "rules.osLikeModules");
+  const ioLikeModules = requireNonEmptyStringArray(rules.ioLikeModules, "rules.ioLikeModules");
+  const partialSensitiveModules = requireNonEmptyStringArray(
+    rules.partialSensitiveModules,
+    "rules.partialSensitiveModules",
+  );
+  const ioOpenAttrs = requireNonEmptyStringArray(rules.ioOpenAttrs, "rules.ioOpenAttrs");
+  const asyncioProcessAttrs = requireNonEmptyStringArray(
+    rules.asyncioProcessAttrs,
+    "rules.asyncioProcessAttrs",
+  );
+  const asyncioNetworkAttrs = requireNonEmptyStringArray(
+    rules.asyncioNetworkAttrs,
+    "rules.asyncioNetworkAttrs",
+  );
+  const sysDynamicAttrs = requireNonEmptyStringArray(
+    rules.sysDynamicAttrs,
+    "rules.sysDynamicAttrs",
+  );
+  const operatorDynamicAttrs = requireNonEmptyStringArray(
+    rules.operatorDynamicAttrs,
+    "rules.operatorDynamicAttrs",
+  );
+  const tempfileWriteAttrs = requireNonEmptyStringArray(
+    rules.tempfileWriteAttrs,
+    "rules.tempfileWriteAttrs",
+  );
   const osProcessAttrs = requireNonEmptyStringArray(rules.osProcessAttrs, "rules.osProcessAttrs");
+  const osWriteAttrs = requireNonEmptyStringArray(rules.osWriteAttrs, "rules.osWriteAttrs");
+  const osReadAttrs = requireNonEmptyStringArray(rules.osReadAttrs, "rules.osReadAttrs");
+  const shutilWriteAttrs = requireNonEmptyStringArray(
+    rules.shutilWriteAttrs,
+    "rules.shutilWriteAttrs",
+  );
   const networkModules = requireNonEmptyStringArray(rules.networkModules, "rules.networkModules");
+  const nativeUnsafeModules = requireNonEmptyStringArray(
+    rules.nativeUnsafeModules,
+    "rules.nativeUnsafeModules",
+  );
   const dynamicModules = requireNonEmptyStringArray(rules.dynamicModules, "rules.dynamicModules");
+  const dynamicBuiltins = requireNonEmptyStringArray(
+    rules.dynamicBuiltins,
+    "rules.dynamicBuiltins",
+  );
+  const reflectionBuiltins = requireNonEmptyStringArray(
+    rules.reflectionBuiltins,
+    "rules.reflectionBuiltins",
+  );
+  const extraSensitiveBuiltins = requireNonEmptyStringArray(
+    rules.extraSensitiveBuiltins,
+    "rules.extraSensitiveBuiltins",
+  );
+  const sensitiveWildcardExtraModules = requireNonEmptyStringArray(
+    rules.sensitiveWildcardExtraModules,
+    "rules.sensitiveWildcardExtraModules",
+  );
   const pathlibReadMethods = requireNonEmptyStringArray(
     rules.pathlibReadMethods,
     "rules.pathlibReadMethods",
@@ -269,12 +328,46 @@ export function parsePythonAstRules(source, scanSource = null) {
       filesystemModules,
       processModulesCount: processModules.length,
       processModules,
+      osLikeModulesCount: osLikeModules.length,
+      osLikeModules,
+      ioLikeModulesCount: ioLikeModules.length,
+      ioLikeModules,
+      partialSensitiveModulesCount: partialSensitiveModules.length,
+      partialSensitiveModules,
+      ioOpenAttrsCount: ioOpenAttrs.length,
+      ioOpenAttrs,
+      asyncioProcessAttrsCount: asyncioProcessAttrs.length,
+      asyncioProcessAttrs,
+      asyncioNetworkAttrsCount: asyncioNetworkAttrs.length,
+      asyncioNetworkAttrs,
+      sysDynamicAttrsCount: sysDynamicAttrs.length,
+      sysDynamicAttrs,
+      operatorDynamicAttrsCount: operatorDynamicAttrs.length,
+      operatorDynamicAttrs,
+      tempfileWriteAttrsCount: tempfileWriteAttrs.length,
+      tempfileWriteAttrs,
       osProcessAttrsCount: osProcessAttrs.length,
       osProcessAttrs,
+      osWriteAttrsCount: osWriteAttrs.length,
+      osWriteAttrs,
+      osReadAttrsCount: osReadAttrs.length,
+      osReadAttrs,
+      shutilWriteAttrsCount: shutilWriteAttrs.length,
+      shutilWriteAttrs,
       networkModulesCount: networkModules.length,
       networkModules,
+      nativeUnsafeModulesCount: nativeUnsafeModules.length,
+      nativeUnsafeModules,
       dynamicModulesCount: dynamicModules.length,
       dynamicModules,
+      dynamicBuiltinsCount: dynamicBuiltins.length,
+      dynamicBuiltins,
+      reflectionBuiltinsCount: reflectionBuiltins.length,
+      reflectionBuiltins,
+      extraSensitiveBuiltinsCount: extraSensitiveBuiltins.length,
+      extraSensitiveBuiltins,
+      sensitiveWildcardExtraModulesCount: sensitiveWildcardExtraModules.length,
+      sensitiveWildcardExtraModules,
       pathlibReadMethodsCount: pathlibReadMethods.length,
       pathlibReadMethods,
       pathlibWriteMethodsCount: pathlibWriteMethods.length,
