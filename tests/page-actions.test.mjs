@@ -168,7 +168,7 @@ test("buildPageMarkdownPath formats Stable and Beta root and nested .mdx routes"
   );
 });
 
-test("pageActionLabels provides all four locales with error recovery copy, DocsPageActions renders Copy Markdown and Report docs issue as title-row violet text links, and is omitted on CrossChannelRecovery", () => {
+test("pageActionLabels provides all four locales with error recovery copy and new-tab hints, DocsPageHeader renders stabilized actions in the title row and error panel below description, and is omitted on CrossChannelRecovery", () => {
   const layoutShared = readFileSync(path.join(REPO_ROOT, "lib", "layout.shared.tsx"), "utf8");
   assert.match(layoutShared, /export const pageActionLabels: Record<Language, PageActionLabels>/);
 
@@ -183,6 +183,7 @@ test("pageActionLabels provides all four locales with error recovery copy, DocsP
     "retryCopyMarkdown",
     "dismissError",
     "reportIssue",
+    "opensInNewTab",
   ];
 
   const labelsBlockMatch = layoutShared.match(
@@ -218,6 +219,8 @@ test("pageActionLabels provides all four locales with error recovery copy, DocsP
   assert.doesNotMatch(actionsComponent, /data-edit-on-github=""/);
   assert.doesNotMatch(actionsComponent, /llmsUrl|editUrl/);
   assert.match(actionsComponent, /text-\[var\(--tb-violet\)\]/);
+  assert.match(actionsComponent, /ACTION_ERROR_LINK_CLASS/);
+  assert.match(actionsComponent, /text-red-700 hover:text-red-900/);
   assert.doesNotMatch(actionsComponent, /ACTION_ITEM_CLASS/);
   assert.match(actionsComponent, /data-copy-error-panel=""/);
   assert.match(actionsComponent, /data-copy-error-open-markdown=""/);
@@ -235,22 +238,64 @@ test("pageActionLabels provides all four locales with error recovery copy, DocsP
   assert.match(actionsComponent, /ref=\{copyButtonRef\}/);
   assert.match(actionsComponent, /copyButtonRef\.current\?\.focus\(\)/);
 
+  // Copy button uses CSS Grid stacking to reserve stable width across all 4 states
+  assert.match(actionsComponent, /inline-grid max-w-full items-center justify-items-end/);
+  assert.match(actionsComponent, /col-start-1 row-start-1/);
+  assert.match(actionsComponent, /invisible select-none pointer-events-none/);
+  assert.match(
+    actionsComponent,
+    /copyState === "error" \? ACTION_ERROR_LINK_CLASS : ACTION_LINK_CLASS/,
+  );
+
+  // Report docs issue link has ExternalLink icon and sr-only new-tab hint
+  const reportLinkMatch = actionsComponent.match(
+    /<a[\s\S]*?data-report-docs-issue=""[\s\S]*?<\/a>/,
+  );
+  assert.ok(reportLinkMatch, "Expected data-report-docs-issue anchor");
+  assert.match(reportLinkMatch[0], /gap-1/);
+  assert.match(reportLinkMatch[0], /<ExternalLink\b/);
+  assert.match(
+    reportLinkMatch[0],
+    /<span className="sr-only">[^<]*\{labels\.opensInNewTab\}[^<]*<\/span>/,
+  );
+
+  // Open raw Markdown recovery link also has ExternalLink icon and sr-only new-tab hint
+  const openMarkdownMatch = actionsComponent.match(
+    /<a[\s\S]*?data-copy-error-open-markdown=""[\s\S]*?<\/a>/,
+  );
+  assert.ok(openMarkdownMatch, "Expected data-copy-error-open-markdown anchor");
+  assert.match(openMarkdownMatch[0], /<ExternalLink\b/);
+  assert.match(
+    openMarkdownMatch[0],
+    /<span className="sr-only">[^<]*\{labels\.opensInNewTab\}[^<]*<\/span>/,
+  );
+
+  // Title row contains {title} and actions group; {description} follows; error panel renders after {description}
+  const titleRowIndex = actionsComponent.indexOf("flex flex-wrap items-baseline justify-between");
+  const titleSlotIndex = actionsComponent.indexOf("{title}", titleRowIndex);
+  const actionsGroupIndex = actionsComponent.indexOf('data-docs-page-actions=""', titleRowIndex);
+  const descriptionSlotIndex = actionsComponent.indexOf("{description}", titleRowIndex);
+  const errorPanelIndex = actionsComponent.indexOf('data-copy-error-panel=""', titleRowIndex);
+  assert.ok(
+    titleRowIndex > 0 &&
+      titleSlotIndex > titleRowIndex &&
+      actionsGroupIndex > titleSlotIndex &&
+      descriptionSlotIndex > actionsGroupIndex &&
+      errorPanelIndex > descriptionSlotIndex,
+    "DocsPageHeader must render {title} and actions in the title row, followed by {description}, followed by data-copy-error-panel",
+  );
+
   const docsPage = readFileSync(path.join(REPO_ROOT, "lib", "docs-page.tsx"), "utf8");
   const recoveryIndex = docsPage.indexOf("<CrossChannelRecovery");
-  const actionsIndex = docsPage.indexOf("<DocsPageActions");
-  assert.ok(recoveryIndex > 0 && actionsIndex > recoveryIndex);
-  assert.match(
-    docsPage,
-    /flex flex-wrap items-baseline justify-between/,
-    "lib/docs-page.tsx must place DocsPageActions on the title line",
-  );
-  const titleRowIndex = docsPage.indexOf("flex flex-wrap items-baseline justify-between");
-  const titleIndex = docsPage.indexOf("<DocsTitle", titleRowIndex);
-  const descriptionIndex = docsPage.indexOf("<DocsDescription", titleRowIndex);
+  const headerIndex = docsPage.indexOf("<DocsPageHeader");
   assert.ok(
-    titleIndex > titleRowIndex && actionsIndex > titleIndex && actionsIndex < descriptionIndex,
-    "DocsPageActions must sit between DocsTitle and DocsDescription inside the title row",
+    recoveryIndex > 0 && headerIndex > recoveryIndex,
+    "DocsPageHeader must only render on standard docs pages after CrossChannelRecovery",
   );
+  assert.doesNotMatch(docsPage, /<DocsPageActions\b/);
+  const headerBlock = docsPage.slice(headerIndex, docsPage.indexOf("/>", headerIndex) + 2);
+  assert.match(headerBlock, /title=\{<DocsTitle\b/);
+  assert.match(headerBlock, /description=\{<DocsDescription\b/);
 });
 
 test("copyMarkdownText uses navigator.clipboard.writeText when available and reports clipboard failure on rejection", async () => {
