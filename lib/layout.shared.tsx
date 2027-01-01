@@ -62,6 +62,7 @@ export const pageActionLabels: Record<Language, PageActionLabels> = {
     retryCopyMarkdown: "Retry",
     dismissError: "Dismiss",
     reportIssue: "Report docs issue",
+    opensInNewTab: "opens in a new tab",
   },
   zh: {
     toolbarLabel: "页面操作",
@@ -74,6 +75,7 @@ export const pageActionLabels: Record<Language, PageActionLabels> = {
     retryCopyMarkdown: "重试",
     dismissError: "关闭",
     reportIssue: "报告文档问题",
+    opensInNewTab: "在新标签页中打开",
   },
   ja: {
     toolbarLabel: "ページ操作",
@@ -87,6 +89,7 @@ export const pageActionLabels: Record<Language, PageActionLabels> = {
     retryCopyMarkdown: "再試行",
     dismissError: "閉じる",
     reportIssue: "ドキュメントの問題を報告",
+    opensInNewTab: "新しいタブで開く",
   },
   ko: {
     toolbarLabel: "페이지 작업",
@@ -99,6 +102,7 @@ export const pageActionLabels: Record<Language, PageActionLabels> = {
     retryCopyMarkdown: "다시 시도",
     dismissError: "닫기",
     reportIssue: "문서 문제 신고",
+    opensInNewTab: "새 탭에서 열림",
   },
 };
 

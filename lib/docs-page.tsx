@@ -9,7 +9,7 @@ import { BetaPrereleaseBanner } from "@/components/beta-prerelease-banner";
 import { ChannelSwitcher } from "@/components/channel-switcher";
 import { CrossChannelRecovery } from "@/components/cross-channel-recovery";
 import { DocsArticlePage } from "@/components/docs-article-page";
-import { DocsPageActions } from "@/components/docs-page-actions";
+import { DocsPageHeader } from "@/components/docs-page-actions";
 import { getMDXComponents } from "@/components/mdx";
 import { OpenSearchButton } from "@/components/open-search-button";
 import { TranslationFallbackCallout } from "@/components/translation-fallback-callout";
@@ -309,17 +309,13 @@ export async function DocsChannelPage({
         />
       )}
       {fallbackLanguage && <TranslationFallbackCallout language={fallbackLanguage} />}
-      <div className="mb-4 border-b border-[var(--tb-border)]">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-          <DocsTitle className="text-[var(--tb-ink)]">{page.data.title}</DocsTitle>
-          <DocsPageActions
-            markdownUrl={markdownUrl}
-            issueUrl={issueUrl}
-            labels={pageActionLabels[lang]}
-          />
-        </div>
-        <DocsDescription>{page.data.description}</DocsDescription>
-      </div>
+      <DocsPageHeader
+        title={<DocsTitle className="text-[var(--tb-ink)]">{page.data.title}</DocsTitle>}
+        description={<DocsDescription>{page.data.description}</DocsDescription>}
+        markdownUrl={markdownUrl}
+        issueUrl={issueUrl}
+        labels={pageActionLabels[lang]}
+      />
       <DocsBody
         lang={fallbackLanguage ? "en" : lang}
         className="[&_a]:text-[var(--tb-violet)] [&_a:hover]:text-[var(--tb-deep)]"

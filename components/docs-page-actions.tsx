@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertCircle, ExternalLink, FileText, RotateCw, X } from "lucide-react";
 import { fetchAndCopyMarkdown } from "@/lib/copy-markdown.mjs";
 
@@ -15,12 +15,18 @@ export interface PageActionLabels {
   retryCopyMarkdown: string;
   dismissError: string;
   reportIssue: string;
+  opensInNewTab: string;
 }
 
 export interface DocsPageActionsProps {
   markdownUrl: string;
   issueUrl: string;
   labels: PageActionLabels;
+}
+
+export interface DocsPageHeaderProps extends DocsPageActionsProps {
+  title: ReactNode;
+  description?: ReactNode;
 }
 
 type CopyState = "idle" | "copying" | "copied" | "error";
@@ -32,13 +38,23 @@ interface CopyRecord {
 
 const markdownCache = new Map<string, string>();
 
-const ACTION_LINK_CLASS =
-  "inline-flex min-h-11 items-center px-1 text-xs font-medium text-[var(--tb-violet)] underline-offset-4 transition-colors hover:text-[var(--tb-deep)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]";
+const ACTION_LINK_BASE_CLASS =
+  "inline-flex min-h-11 items-center px-1 text-xs font-medium underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]";
+
+const ACTION_LINK_CLASS = `${ACTION_LINK_BASE_CLASS} text-[var(--tb-violet)] hover:text-[var(--tb-deep)]`;
+
+const ACTION_ERROR_LINK_CLASS = `${ACTION_LINK_BASE_CLASS} text-red-700 hover:text-red-900`;
 
 const RECOVERY_ACTION_CLASS =
   "inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-red-300 bg-white px-3 py-2 text-xs font-medium text-red-900 transition-colors hover:border-red-500 hover:bg-red-100/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tb-violet)]";
 
-export function DocsPageActions({ markdownUrl, issueUrl, labels }: DocsPageActionsProps) {
+export function DocsPageHeader({
+  title,
+  description,
+  markdownUrl,
+  issueUrl,
+  labels,
+}: DocsPageHeaderProps) {
   const [copyRecord, setCopyRecord] = useState<CopyRecord>({ url: markdownUrl, state: "idle" });
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const copyButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -115,14 +131,12 @@ export function DocsPageActions({ markdownUrl, issueUrl, labels }: DocsPageActio
     }
   }
 
-  const copyLabel =
-    copyState === "copying"
-      ? labels.copyingMarkdown
-      : copyState === "copied"
-        ? labels.copiedMarkdown
-        : copyState === "error"
-          ? labels.copyMarkdownError
-          : labels.copyMarkdown;
+  const copyStateEntries: { state: CopyState; label: string; isError?: boolean }[] = [
+    { state: "idle", label: labels.copyMarkdown },
+    { state: "copying", label: labels.copyingMarkdown },
+    { state: "copied", label: labels.copiedMarkdown },
+    { state: "error", label: labels.copyMarkdownError, isError: true },
+  ];
 
   const liveAnnouncement =
     copyState === "copied"
@@ -132,41 +146,72 @@ export function DocsPageActions({ markdownUrl, issueUrl, labels }: DocsPageActio
         : "";
 
   return (
-    <div
-      role="group"
-      aria-label={labels.toolbarLabel}
-      data-docs-page-actions=""
-      className="ml-auto flex min-w-0 flex-col gap-2"
-    >
-      <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-        <button
-          ref={copyButtonRef}
-          type="button"
-          onClick={handleCopyMarkdown}
-          aria-disabled={isCopying || undefined}
-          aria-busy={isCopying || undefined}
-          data-copy-markdown=""
-          data-copy-state={copyState}
-          className={`${ACTION_LINK_CLASS} cursor-pointer aria-disabled:cursor-wait aria-disabled:opacity-70`}
+    <div className="mb-4 border-b border-[var(--tb-border)]">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+        {title}
+        <div
+          role="group"
+          aria-label={labels.toolbarLabel}
+          data-docs-page-actions=""
+          className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-4 gap-y-2"
         >
-          <span>{copyLabel}</span>
-        </button>
+          <button
+            ref={copyButtonRef}
+            type="button"
+            onClick={handleCopyMarkdown}
+            aria-disabled={isCopying || undefined}
+            aria-busy={isCopying || undefined}
+            data-copy-markdown=""
+            data-copy-state={copyState}
+            className={`${
+              copyState === "error" ? ACTION_ERROR_LINK_CLASS : ACTION_LINK_CLASS
+            } max-w-full cursor-pointer aria-disabled:cursor-wait aria-disabled:opacity-70`}
+          >
+            <span className="inline-grid max-w-full items-center justify-items-end">
+              {copyStateEntries.map(({ state, label, isError }) => {
+                const isActive = copyState === state;
+                return (
+                  <span
+                    key={state}
+                    aria-hidden={isActive ? undefined : true}
+                    className={`col-start-1 row-start-1 inline-flex max-w-full items-center gap-1 text-right ${
+                      isActive ? "" : "invisible select-none pointer-events-none"
+                    }`}
+                  >
+                    {isError ? (
+                      <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                    ) : null}
+                    <span className="min-w-0 break-words">{label}</span>
+                  </span>
+                );
+              })}
+            </span>
+          </button>
 
-        <a
-          href={issueUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-report-docs-issue=""
-          className={ACTION_LINK_CLASS}
-        >
-          <span>{labels.reportIssue}</span>
-        </a>
+          <a
+            href={issueUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-report-docs-issue=""
+            className={`${ACTION_LINK_CLASS} gap-1`}
+          >
+            <span>{labels.reportIssue}</span>
+            <ExternalLink className="size-3 shrink-0 opacity-75" aria-hidden="true" />
+            <span className="sr-only"> ({labels.opensInNewTab})</span>
+          </a>
+
+          <span role="status" aria-live="polite" className="sr-only">
+            {liveAnnouncement}
+          </span>
+        </div>
       </div>
+
+      {description}
 
       {copyState === "error" ? (
         <div
           data-copy-error-panel=""
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-300 bg-red-50/90 px-3.5 py-2.5 text-xs text-red-900"
+          className="mt-3 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-300 bg-red-50/90 px-3.5 py-2.5 text-xs text-red-900"
         >
           <p className="my-0 flex items-center gap-2 font-medium">
             <AlertCircle className="size-4 shrink-0 text-red-700" aria-hidden="true" />
@@ -183,6 +228,7 @@ export function DocsPageActions({ markdownUrl, issueUrl, labels }: DocsPageActio
               <FileText className="size-3.5 shrink-0" aria-hidden="true" />
               <span>{labels.openRawMarkdown}</span>
               <ExternalLink className="size-3 shrink-0 opacity-75" aria-hidden="true" />
+              <span className="sr-only"> ({labels.opensInNewTab})</span>
             </a>
             <button
               type="button"
@@ -205,10 +251,6 @@ export function DocsPageActions({ markdownUrl, issueUrl, labels }: DocsPageActio
           </div>
         </div>
       ) : null}
-
-      <span role="status" aria-live="polite" className="sr-only">
-        {liveAnnouncement}
-      </span>
     </div>
   );
 }
