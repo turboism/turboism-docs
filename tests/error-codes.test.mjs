@@ -199,3 +199,42 @@ test("cleanProcessedMarkdown strips ErrorCodesInteractive wrapper while preservi
   assert.ok(cleaned.includes("## Installer Exit Codes [#installer-exit-codes]"));
   assert.ok(cleaned.includes("`PLUGIN_ARTIFACT_HASH_MISMATCH`"));
 });
+
+test("error-codes CSS and client component wire :has(:target) highlight, hashchange sync, and reserved row-action slot", () => {
+  const globalsCss = readFileSync(path.join(REPO_ROOT, "app", "globals.css"), "utf8");
+  const interactiveSource = readFileSync(
+    path.join(REPO_ROOT, "components", "error-codes-interactive.tsx"),
+    "utf8",
+  );
+
+  assert.match(
+    globalsCss,
+    /\[data-error-codes-content\]\s+tbody\s+tr:has\(\[data-error-codes-anchor\]:target\)/,
+    "app/globals.css must style targeted error-code rows via :has([data-error-codes-anchor]:target)",
+  );
+  assert.match(
+    globalsCss,
+    /\[data-error-codes-content\]\s+tbody\s+tr\[data-error-codes-highlighted="true"\]/,
+    "app/globals.css must style hash-synced error-code rows via data-error-codes-highlighted",
+  );
+  assert.match(
+    globalsCss,
+    /\[data-error-codes-content\]\s+td:has\(\[data-error-codes-anchor\]\)\s*\{[\s\S]*padding-inline-end:\s*4\.5rem;/,
+    "app/globals.css must reserve inline-end space in the first column to prevent hydration reflow",
+  );
+  assert.match(
+    globalsCss,
+    /\[data-error-codes-content\]\s+\[data-error-codes-row-actions\]\s*\{[\s\S]*position:\s*absolute;/,
+    "app/globals.css must position [data-error-codes-row-actions] inside the reserved slot",
+  );
+  assert.match(
+    interactiveSource,
+    /\buseSyncExternalStore\b/,
+    "components/error-codes-interactive.tsx must subscribe to hashchange via useSyncExternalStore",
+  );
+  assert.match(
+    interactiveSource,
+    /row\.dataset\.errorCodesHighlighted\s*=\s*"true"/,
+    "components/error-codes-interactive.tsx must sync data-error-codes-highlighted onto the active row",
+  );
+});
